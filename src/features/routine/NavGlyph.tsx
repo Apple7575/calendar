@@ -1,0 +1,5 @@
+import React from 'react';
+import Svg,{Path,Ellipse,Rect,Circle} from 'react-native-svg';
+export function NavGlyph({kind,color,selected}:{kind:string;color:string;selected:boolean}){
+ return <Svg width={29} height={29} viewBox="0 0 32 32" opacity={selected?1:.8}>{kind==='Today'?<Path d="M3 14 16 3l13 11v14a2 2 0 0 1-2 2h-7V20h-8v10H5a2 2 0 0 1-2-2Z" fill={color}/>:kind==='Study'?<><Path d="M3 5c5-2 10-1 12 1v23c-3-2-7-3-12-1ZM29 5c-5-2-10-1-12 1v23c3-2 7-3 12-1Z" fill={color}/></>:kind==='Bori'?<><Ellipse cx="17" cy="22" rx="12" ry="9" fill={color}/><Ellipse cx="11" cy="8" rx="5" ry="8" rotation={-45} origin="11,8" fill={color}/><Ellipse cx="23" cy="6" rx="5" ry="8" rotation={40} origin="23,6" fill={color}/><Circle cx="13" cy="21" r="1.8" fill="white"/><Circle cx="22" cy="21" r="1.8" fill="white"/><Path d="M15 25q3 3 5 0" stroke="white" strokeWidth="1.7" fill="none"/></>:<><Rect x="3" y="16" width="6" height="14" rx="2" fill={color}/><Rect x="13" y="3" width="6" height="27" rx="2" fill={color}/><Rect x="23" y="10" width="6" height="20" rx="2" fill={color}/></>}</Svg>;
+}

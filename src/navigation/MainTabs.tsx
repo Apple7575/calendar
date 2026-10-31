@@ -1,3 +1,4 @@
+import {NavGlyph} from "../features/routine/NavGlyph";
 import { Ionicons } from "@expo/vector-icons";
 import { BottomTabBarProps, createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { BlurView } from "expo-blur";
@@ -22,48 +23,10 @@ const items: Record<string, { label: string; icon: keyof typeof Ionicons.glyphMa
   Records: { label: "기록", icon: "journal-outline", active: "journal" },
 };
 
-function FloatingTabs({ state, navigation }: BottomTabBarProps) {
-  const theme = useTheme(), c = theme.colors;
-  const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
-  const [width, setWidth] = useState(0);
-  const [opaque, setOpaque] = useState(false);
-  useEffect(() => {
-    let active = true;
-    if (Platform.OS === "ios") AccessibilityInfo.isReduceTransparencyEnabled().then(value => { if (active) setOpaque(value); }).catch(() => {});
-    const listener = AccessibilityInfo.addEventListener("reduceTransparencyChanged", setOpaque);
-    return () => { active = false; listener.remove(); };
-  }, []);
-  const selectedIndex = useRef(new Animated.Value(state.index)).current;
-  useEffect(() => {
-    if (reduced) { selectedIndex.setValue(state.index); return; }
-    const animation = Animated.timing(selectedIndex, { toValue: state.index, duration: motion.step, easing: motion.ease, useNativeDriver: true });
-    animation.start(); return () => animation.stop();
-  }, [state.index, reduced, selectedIndex]);
-  const itemWidth = Math.max(0, width - 14) / state.routes.length;
-  return <View style={{ position: "absolute", bottom: Math.max(insets.bottom, 16), left: 16, right: 16,
-    borderRadius: 34, shadowColor: c.shadow, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 20 }}>
-    <BlurView onLayout={event => setWidth(event.nativeEvent.layout.width)} intensity={opaque ? 100 : 24} tint={theme.isDark ? "systemUltraThinMaterialDark" : "systemUltraThinMaterialLight"} style={{ borderRadius: 34, overflow: "hidden", padding: 6,
-      flexDirection: "row", minHeight: 68, borderWidth: 1, borderColor: theme.isDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.7)",
-      backgroundColor: opaque ? c.card : "transparent" }}>
-      {!opaque ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, backgroundColor: theme.isDark ? "rgba(18,23,32,0.2)" : "rgba(255,255,255,0.14)" }} /> : null}
-      {width > 0 ? <Animated.View pointerEvents="none" style={{ position: "absolute", left: 7, top: 7, bottom: 7, width: itemWidth,
-        borderRadius: 28, backgroundColor: c.primarySoft, transform: [{ translateX: Animated.multiply(selectedIndex, itemWidth) }] }} /> : null}
-      {state.routes.map((route, index) => {
-        const selected = state.index === index, item = items[route.name];
-        return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }}
-          onPress={() => {
-            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!selected && !event.defaultPrevented) navigation.navigate(route.name, route.params);
-          }} onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
-          style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", gap: 3, paddingVertical: 7,
-            borderRadius: 28, transform: [{ scale: pressed ? 0.95 : 1 }] })}>
-          <Ionicons name={selected ? item.active : item.icon} size={23} color={selected ? c.primary : c.textMuted} />
-          <Text style={{ fontSize: 11, fontWeight: selected ? "800" : "600", color: selected ? c.primary : c.textMuted }}>{item.label}</Text>
-        </Pressable>;
-      })}
-    </BlurView>
-  </View>;
+function FloatingTabs({state,navigation}:BottomTabBarProps){
+ const {colors:c}=useTheme(),insets=useSafeAreaInsets();
+ const tones:Record<string,string>={Today:'#329E17',Study:'#009FF2',Bori:'#E99050',Records:'#7C65D9'};
+ return <View style={{flexDirection:'row',paddingTop:8,paddingBottom:Math.max(insets.bottom,10),backgroundColor:c.card,borderTopWidth:1,borderColor:c.border}}>{state.routes.map((route,index)=>{const item=items[route.name],selected=state.index===index,color=selected?tones[route.name]:c.textMuted;return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{selected}} onPress={()=>{const event=navigation.emit({type:'tabPress',target:route.key,canPreventDefault:true});if(!selected&&!event.defaultPrevented)navigation.navigate(route.name,route.params)}} onLongPress={()=>navigation.emit({type:'tabLongPress',target:route.key})} style={({pressed})=>({flex:1,alignItems:'center',justifyContent:'center',minHeight:54,gap:4,transform:[{scale:pressed?.92:1}]})}><NavGlyph kind={route.name} color={color} selected={selected}/><Text style={{fontSize:11,fontWeight:selected?'800':'600',color}}>{item.label}</Text></Pressable>})}</View>;
 }
 
 export function MainTabs() {

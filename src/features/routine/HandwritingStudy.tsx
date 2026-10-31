@@ -8,7 +8,7 @@ import {acceptHandwriting,outputCarry,outputPreview,outputUnitsOnDay,OUTPUT_POLI
 import {getDay} from '../../lib/routineModel';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Link} from './ui';
-import {BoriScene} from './experience';
+
 import {useStudyFeedback} from './useStudyFeedback';
 import {CelebrationSurface} from './CelebrationSurface';
 
@@ -48,7 +48,7 @@ export function HandwritingStudy(){
  };
  return <View style={{gap:16}}>
   <CardView><Copy weight="800" size={21}>{subject} · 손으로 남긴 공부</Copy><Copy>오늘 {today}자 / 기본 목표 {OUTPUT_POLICY.goalUnits}자</Copy><Copy muted size={13}>목표를 넘어도 계속 적립돼요. 타이머 없이 공부하고 사진만 찍어도 돼요.</Copy></CardView>
-  {saved?<Modal visible presentationStyle="fullScreen" animationType="fade" onRequestClose={()=>setSaved(null)}><CelebrationSurface title={`${saved.units}자,\n내 힘으로 남겼어요!`} subtitle="손글씨 공부 기록 완료" onClose={()=>setSaved(null)} footer={<Action label="좋아요, 계속 공부할게요" onPress={()=>setSaved(null)}/>}><CardView style={{alignSelf:'stretch',alignItems:'center',gap:5}}><Copy muted size={12}>이번 손글씨 공부로 받은 시간</Copy><Copy size={44} weight="800">+{saved.minutes}분</Copy><Copy size={13}>{saved.minutes?!getDay(data,dayKey).paid.morning?'아침 루틴 후 사용할 수 있어요.':'시간 보관함에 적립했어요.':`${outputCarry(data)}자가 모였어요. ${100-outputCarry(data)}자 더 쓰면 +5분이에요.`}</Copy><Copy muted size={12}>손글씨 보상에는 하루 상한이 없어요.</Copy></CardView></CelebrationSurface></Modal>:null}
+  {saved?<Modal visible presentationStyle="fullScreen" animationType="fade" onRequestClose={()=>setSaved(null)}><CelebrationSurface variant="study" title={`${saved.units}자,\n내 힘으로 남겼어요!`} subtitle="손글씨 공부 기록 완료" onClose={()=>setSaved(null)} footer={<Action label="좋아요, 계속 공부할게요" onPress={()=>setSaved(null)}/>}><CardView style={{alignSelf:'stretch',alignItems:'center',gap:5}}><Copy muted size={12}>이번 손글씨 공부로 받은 시간</Copy><Copy size={44} weight="800">+{saved.minutes}분</Copy><Copy size={13}>{saved.minutes?!getDay(data,dayKey).paid.morning?'아침 루틴 후 사용할 수 있어요.':'시간 보관함에 적립했어요.':`${outputCarry(data)}자가 모였어요. ${100-outputCarry(data)}자 더 쓰면 +5분이에요.`}</Copy><Copy muted size={12}>손글씨 보상에는 하루 상한이 없어요.</Copy></CardView></CelebrationSurface></Modal>:null}
   {pending&&preview?<CardView><Copy size={21} weight="800">이렇게 읽었어요</Copy><Copy muted size={13}>{pending.analysis.languages.map(l=>({ko:'한글',en:'영어',ja:'일본어',math:'수식'}[l])).join(' · ')} · 새 분량 {preview.units}자{preview.duplicateUnits?` · 중복 제외 ${preview.duplicateUnits}자`:''}</Copy><ScrollView style={{maxHeight:240}} nestedScrollEnabled><Copy>{pending.analysis.lines.join('\n')}</Copy></ScrollView><Copy muted size={12}>틀리게 읽은 부분이 많으면 다시 찍어 주세요. 글자 수는 공백·문장부호를 뺀 문자와 숫자 기준이에요.</Copy><Action label={preview.units?`기록 저장 · ${preview.minutes?`+${preview.minutes}분`:`${preview.remainder}자 이어 모으기`}`:'이미 기록한 내용이에요'} disabled={busy||!preview.units} onPress={()=>void save()}/><Link label="이 결과 버리고 다시 찍기" disabled={busy} onPress={()=>{void update(s=>({...s,handwritingPending:undefined})).then(()=>setPhoto(null)).catch(e=>setError(e.message))}}/></CardView>:<CardView>
    {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="선택한 공부 노트" style={{width:'100%',height:260,borderRadius:18}} resizeMode="contain"/><Action label={busy?'손글씨를 읽고 있어요…':'AI로 읽기'} disabled={busy} onPress={()=>void analyze()}/></>:null}
    <Action label={photo?'다른 노트 찍기':'노트 사진 찍기'} disabled={busy} onPress={()=>void pick(true)}/><Link label="앨범에서 노트 선택" disabled={busy} onPress={()=>void pick(false)}/>

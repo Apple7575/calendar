@@ -1,0 +1,525 @@
+{
+  "version": 3,
+  "sceneCount": 60,
+  "stages": 3,
+  "notes": "B47/B48 are previews only; product growth is never changed by playback.",
+  "scenes": [
+    {
+      "id": "B01",
+      "label": "숨 쉬기",
+      "act": "breathe",
+      "prop": null,
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B02",
+      "label": "사용자 발견",
+      "act": "notice",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B03",
+      "label": "반갑게 인사",
+      "act": "wave",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B04",
+      "label": "아침 기지개",
+      "act": "stretch",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B05",
+      "label": "하품과 눈 비비기",
+      "act": "yawn",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B06",
+      "label": "볼을 톡",
+      "act": "cheek",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B07",
+      "label": "간지러워 웃기",
+      "act": "laugh",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B08",
+      "label": "잎을 올려다보기",
+      "act": "look",
+      "prop": null,
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B09",
+      "label": "작은 걸음",
+      "act": "walk",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B10",
+      "label": "다시 만나 인사",
+      "act": "welcome",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B11",
+      "label": "이불 접기",
+      "act": "fold",
+      "prop": "blanket",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B12",
+      "label": "양치하기",
+      "act": "brush",
+      "prop": "brush",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B13",
+      "label": "수건으로 닦기",
+      "act": "wash",
+      "prop": "towel",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B14",
+      "label": "약통 확인",
+      "act": "check",
+      "prop": "medicine",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B15",
+      "label": "좌우 스트레칭",
+      "act": "sideStretch",
+      "prop": null,
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B16",
+      "label": "명상과 호흡",
+      "act": "meditate",
+      "prop": null,
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B17",
+      "label": "책장 넘기기",
+      "act": "read",
+      "prop": "book",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B18",
+      "label": "연필로 쓰기",
+      "act": "write",
+      "prop": "pencil",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B19",
+      "label": "바구니에 정리",
+      "act": "tidy",
+      "prop": "basket",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B20",
+      "label": "가방 챙기기",
+      "act": "pack",
+      "prop": "bag",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B21",
+      "label": "힘 있게 끄덕",
+      "act": "nod",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B22",
+      "label": "박수",
+      "act": "clap",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B23",
+      "label": "잘했어요",
+      "act": "thumb",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B24",
+      "label": "하이파이브",
+      "act": "highfive",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B25",
+      "label": "두 팔 벌려 점프",
+      "act": "jump",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B26",
+      "label": "책 덮고 환호",
+      "act": "bookWin",
+      "prop": "book",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B27",
+      "label": "기쁜 춤",
+      "act": "dance",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B28",
+      "label": "리본 펼치기",
+      "act": "ribbonWin",
+      "prop": "ribbon",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B29",
+      "label": "운동 완료",
+      "act": "workoutWin",
+      "prop": "towel",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B30",
+      "label": "저녁 인사",
+      "act": "bow",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B31",
+      "label": "책 펴기",
+      "act": "openBook",
+      "prop": "book",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B32",
+      "label": "생각하기",
+      "act": "think",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B33",
+      "label": "평가 후 끄덕",
+      "act": "understand",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B34",
+      "label": "한 번 더 응원",
+      "act": "again",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B35",
+      "label": "응원 깃발",
+      "act": "flag",
+      "prop": "flag",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B36",
+      "label": "책상에서 쓰기",
+      "act": "desk",
+      "prop": "desk",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B37",
+      "label": "잠깐 몸 풀기",
+      "act": "seatedStretch",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B38",
+      "label": "휴식 스트레칭",
+      "act": "restStretch",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B39",
+      "label": "물 마시기",
+      "act": "drink",
+      "prop": "cup",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B40",
+      "label": "이어폰으로 듣기",
+      "act": "listen",
+      "prop": "headphones",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B41",
+      "label": "화분에 물 주기",
+      "act": "water",
+      "prop": "watering",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B42",
+      "label": "새싹 관찰",
+      "act": "inspect",
+      "prop": "plant",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B43",
+      "label": "소품 구경",
+      "act": "explore",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B44",
+      "label": "의자에 앉기",
+      "act": "sit",
+      "prop": "chair",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B45",
+      "label": "쿠션에서 졸기",
+      "act": "doze",
+      "prop": "cushion",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B46",
+      "label": "새 소품 발견",
+      "act": "surprise",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B47",
+      "label": "봉오리 성장 미리보기",
+      "act": "bud",
+      "prop": "plant",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B48",
+      "label": "꽃 피우기 미리보기",
+      "act": "bloom",
+      "prop": "flower",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B49",
+      "label": "앨범 펼치기",
+      "act": "album",
+      "prop": "album",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B50",
+      "label": "기념 사진 포즈",
+      "act": "photo",
+      "prop": "frame",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B51",
+      "label": "일기 질문",
+      "act": "question",
+      "prop": "diary",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B52",
+      "label": "일기장 안기",
+      "act": "hug",
+      "prop": "diary",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B53",
+      "label": "사진 꽂기",
+      "act": "insert",
+      "prop": "album",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B54",
+      "label": "시간 빛 담기",
+      "act": "deposit",
+      "prop": "chest",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B55",
+      "label": "시간 보관함 열기",
+      "act": "unlock",
+      "prop": "chest",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B56",
+      "label": "달력에 도장",
+      "act": "stamp",
+      "prop": "calendar",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B57",
+      "label": "백업 상자 보관",
+      "act": "store",
+      "prop": "box",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B58",
+      "label": "돋보기 탐색",
+      "act": "search",
+      "prop": "magnifier",
+      "loop": true,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B59",
+      "label": "연결 확인",
+      "act": "connect",
+      "prop": "plug",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    },
+    {
+      "id": "B60",
+      "label": "다시 시작 권하기",
+      "act": "invite",
+      "loop": false,
+      "frames": 120,
+      "poster": 52
+    }
+  ]
+}

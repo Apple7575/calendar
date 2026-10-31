@@ -1,48 +1,13 @@
-import React, { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import { useThemeControls } from "../../theme/ThemeContext";
-import { BoriMascot } from "./BoriMascot";
-import { BoriStage, BoriState, boriStageLabels } from "./boriAssets";
-import { Action, CardView, Copy, Link, u } from "./ui";
-
-const states: { value: BoriState; title: string; description: string }[] = [
-  { value: "blink", title: "기본", description: "가만히 숨 쉬고 눈을 깜빡여요. 보리를 눌러보세요." },
-  { value: "tap", title: "터치", description: "통통 튄 뒤 기본 동작으로 돌아와요." },
-  { value: "success", title: "완료", description: "실천을 마쳤을 때 한 번 기뻐하고 돌아와요." },
-  { value: "failure", title: "쉬어가기", description: "잠시 쉬는 동작이에요. 루틴을 놓쳤다고 보여주지는 않아요." },
-  { value: "focus", title: "집중", description: "학습하며 차분하게 호흡해요." },
-  { value: "encourage", title: "응원", description: "작은 응원을 건네고 기본 동작으로 돌아와요." },
-  { value: "sleepy", title: "졸림", description: "편안하게 졸며 쉬고 있어요." },
-  { value: "grow", title: "성장", description: "새로운 성장 단계를 축하해요." },
-];
-export function BoriPreviewScreen() {
-  const { theme, setThemeId } = useThemeControls(), c = theme.colors;
-  const [state, setState] = useState<BoriState>("blink"), [version, setVersion] = useState(0);
-  const [stage, setStage] = useState<BoriStage>("sprout");
-  return <View style={{ flex: 1, backgroundColor: c.surface }}><ScrollView contentContainerStyle={{ alignItems: "center", padding: 24, paddingTop: 40, gap: 20 }}>
-    <View style={{ width: "100%", maxWidth: 520, gap: 20 }}>
-      <View style={u.between}><View><Copy muted size={13}>함께 자라는 루틴 친구 · v3</Copy><Copy size={32} weight="800">보리를 만나보세요</Copy></View><Link label={theme.isDark ? "밝게" : "어둡게"} onPress={() => setThemeId(theme.isDark ? "routine" : "dark")} /></View>
-      <View accessibilityRole="tablist" accessibilityLabel="성장 단계" style={{ flexDirection: "row", gap: 8 }}>
-        {(["sprout", "growing", "blooming"] as const).map(value => <Pressable key={value} accessibilityRole="tab" accessibilityLabel={boriStageLabels[value]} accessibilityState={{ selected: stage === value }}
-          onPress={() => { setStage(value); setVersion(v => v + 1); }} style={{ flex: 1, minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: stage === value ? c.primarySoft : c.card }}>
-          <Text style={{ color: stage === value ? c.primary : c.text, fontWeight: "700" }}>{boriStageLabels[value]}</Text>
-        </Pressable>)}
-      </View>
-      <CardView style={{ alignItems: "center", gap: 12, paddingVertical: 24 }}>
-        <BoriMascot key={`${stage}-${state}-${version}`} size={230} stage={stage} state={state} />
-        <Copy size={23} weight="800">{boriStageLabels[stage]} · {states.find(s => s.value === state)?.title}</Copy>
-        <Copy muted size={14}>{states.find(s => s.value === state)?.description}</Copy>
-      </CardView>
-      <View accessibilityRole="tablist" style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {states.map(item => <Pressable key={item.value} accessibilityRole="tab" accessibilityLabel={item.title} accessibilityState={{ selected: state === item.value }}
-          onPress={() => { setState(item.value); setVersion(v => v + 1); }}
-          style={{ flexGrow: 1, minHeight: 48, minWidth: 70, alignItems: "center", justifyContent: "center", borderRadius: 16, padding: 10, backgroundColor: state === item.value ? c.primary : c.card }}>
-          <Text style={{ color: state === item.value ? theme.isDark ? c.background : c.white : c.text, fontWeight: "700" }}>{item.title}</Text>
-        </Pressable>)}
-      </View>
-      <Action secondary label="다시 재생" onPress={() => setVersion(v => v + 1)} />
-      <Action label="앱 화면에서 보기" onPress={() => { window.location.href = "/"; }} />
-      <Copy muted size={12}>3단계 × 8동작을 확인할 수 있어요. 여기서 고른 단계는 실제 성장 기록에 영향을 주지 않아요. ‘동작 줄이기’를 켜면 단계에 맞는 정적 이미지로 표시돼요.</Copy>
-    </View>
-  </ScrollView></View>;
+import React,{useState} from 'react';
+import {Pressable,ScrollView,TextInput,View} from 'react-native';
+import {useThemeControls} from '../../theme/ThemeContext';
+import {BoriActor} from './BoriActor';
+import {actingScenes,ActingId} from './actingAssets';
+import {BoriStage,boriStageLabels} from './boriAssets';
+import {Action,Copy,Link,u} from './ui';
+import {Segments} from './experience';
+export function BoriPreviewScreen(){
+ const {theme,setThemeId}=useThemeControls(),c=theme.colors,[id,setId]=useState<ActingId>('B25'),[stage,setStage]=useState<BoriStage>('sprout'),[version,setVersion]=useState(0),[query,setQuery]=useState(''),[small,setSmall]=useState(false),[still,setStill]=useState(false);
+ const current=actingScenes.find(s=>s.id===id)!,index=actingScenes.indexOf(current),select=(value:ActingId)=>{setId(value);setVersion(v=>v+1)};
+ return <View style={{flex:1,backgroundColor:c.surface}}><ScrollView contentContainerStyle={{alignItems:'center',padding:20,gap:16}}><View style={{width:'100%',maxWidth:760,gap:16}}><View style={u.between}><Copy size={25} weight="800">보리 동작 검수 · V3</Copy><Link label={theme.isDark?'밝게':'어둡게'} onPress={()=>setThemeId(theme.isDark?'routine':'dark')}/></View><Copy muted size={12}>60개 장면 · 성장별 180개 Lottie · 실제 기록과 분리된 미리보기</Copy><Segments value={stage} onChange={setStage} items={(['sprout','growing','blooming']as const).map(s=>({id:s,label:boriStageLabels[s]}))}/><View style={{alignItems:'center',borderWidth:1,borderColor:c.border,borderRadius:18,padding:15,backgroundColor:theme.isDark?'#173354':'#E9F6FF'}}><BoriActor key={`${id}-${stage}-${version}-${small}`} scene={id} stage={stage} size={small?90:270} staticPose={still}/><Copy size={21} weight="800">{id} · {current.label}</Copy><Copy muted size={12}>{current.loop?'4초 자연 반복':'4초 1회 후 정지'} · 팔다리·표정·소품 개별 레이어</Copy></View><View style={u.row}><View style={{flex:1}}><Action secondary label="이전 동작" onPress={()=>select(actingScenes[(index+59)%60].id)}/></View><View style={{flex:1}}><Action label="다시 재생" onPress={()=>setVersion(v=>v+1)}/></View><View style={{flex:1}}><Action secondary label="다음 동작" onPress={()=>select(actingScenes[(index+1)%60].id)}/></View></View><View style={u.row}><Link label={small?'큰 크기로':'작은 크기 검수'} onPress={()=>setSmall(!small)}/><Link label={still?'움직임 보기':'동작 줄이기 검수'} onPress={()=>setStill(!still)}/></View><TextInput accessibilityLabel="동작 검색" value={query} onChangeText={setQuery} placeholder="ID 또는 행동 검색" placeholderTextColor={c.textMuted} style={{padding:15,borderRadius:14,backgroundColor:c.inputBg,color:c.text}}/><View style={{flexDirection:'row',flexWrap:'wrap',gap:7}}>{actingScenes.filter(s=>(s.id+s.label).includes(query)).map(s=><Pressable key={s.id} accessibilityRole="button" accessibilityLabel={`${s.id} ${s.label}`} accessibilityState={{selected:id===s.id}} onPress={()=>select(s.id)} style={{width:'31%',flexGrow:1,padding:12,borderRadius:12,borderWidth:1,borderColor:id===s.id?c.primary:c.border,backgroundColor:id===s.id?c.primarySoft:c.card}}><Copy size={12} weight="700">{s.id} {s.label}</Copy></Pressable>)}</View><Action label="앱으로 돌아가기" onPress={()=>{window.location.href='/'}}/></View></ScrollView></View>;
 }

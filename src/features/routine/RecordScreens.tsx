@@ -15,6 +15,7 @@ import { Action, CardView, Copy, Icon, Link, Mascot, Page, u } from "./ui";
 import { MotionSwap } from "./motion";
 import { AccountConnection } from "./AccountConnection";
 import {activityDays,activityStatusLabel,isActivityComplete,routineActivities,RoutineActivity} from '../../lib/routineActivity';
+import {BoriActor} from './BoriActor';
 
 function Mark({ activity }: { activity:RoutineActivity }) {
   const { colors: c } = useTheme();
@@ -41,9 +42,6 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
     setMonth(key); setSelected(key + "-01");
   };
   return <Page embedded={embedded} title="캘린더" right={<Link label="일정 보기" onPress={() => navigation.navigate("LegacyCalendar")} />}>
-    <View style={{gap:12}}><View style={u.row}><Mascot size={58} happy={monthly.length > 0} /><View style={{ flex: 1 }}><Copy size={22} weight="800">차곡차곡 쌓이는 하루</Copy><Copy muted size={13}>작게 한 날도, 운동한 날도 남아요.</Copy></View></View>
-      <View style={u.row}><View style={{ flex: 1 }}><Copy muted>이번 달 실천</Copy><Copy size={30} weight="800">{monthly.length}일</Copy></View><View style={{ flex: 1 }}><Copy muted>작게만 한 날</Copy><Copy size={30} weight="800">{monthly.filter(key=>!routineActivities(data,key).some(a=>a.status==='full')).length}일</Copy></View></View>
-    </View>
     <CardView style={{ padding: 16 }}>
       <View style={u.between}><Link label="〈 이전" onPress={() => move(-1)} /><Copy size={19} weight="800">{month.replace("-", "년 ")}월</Copy><Link label="다음 〉" onPress={() => move(1)} /></View>
       <View style={{ flexDirection: "row" }}>{["월", "화", "수", "목", "금", "토", "일"].map(d => <View style={{ width: `${100 / 7}%`, alignItems: "center" }} key={d}><Copy muted size={12}>{d}</Copy></View>)}</View>
@@ -57,9 +55,10 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
           <Copy muted size={10}>{count?`${count}개 실천`:partial?'진행 중':' '}</Copy>
         </Pressable>;
       })}</View>)}</MotionSwap>
-      <Copy muted size={11}>간단한 완료도 실천 1개예요. 날짜를 누르면 저녁 루틴과 집중 공부까지 볼 수 있어요.</Copy>
+      <View style={u.row}><Copy size={11}>✓ 완료</Copy><Copy size={11}>◐ 작게</Copy><Copy size={11}>· 진행 중</Copy></View>
       <View style={u.between}><Link label="일정 추가" onPress={()=>navigation.navigate('EventEdit',{date:selected})}/><Link label="일정 전체·편집" onPress={()=>navigation.navigate('LegacyCalendar')}/></View>
     </CardView>
+    <View style={[u.row,{backgroundColor:c.successSoft,borderRadius:18,padding:12}]}><BoriActor scene="B56" size={67}/><View><Copy weight="800">이번 달 {monthly.length}일 실천!</Copy><Copy muted size={12}>작게 마친 날도 포함돼요.</Copy></View></View>
     <MotionSwap transitionKey={selected} direction={direction}><CardView><Copy size={20} weight="800">{selected.replace(/-/g, ".")}의 기록</Copy>
       {routineActivities(data,selected).map(activity => <View key={activity.id} style={u.between}>
         <View style={u.row}><Mark activity={activity} /><Copy weight="700">{activity.title}</Copy></View>
@@ -80,15 +79,15 @@ export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
   const records = Array.from({ length: 7 }, (_, i) => {
     const key = addDays(dayKey, i - 6); return { key, day: getDay(data, key) };
   });
-  const max = Math.max(1, ...records.map(r => r.day.responses));
-  const total = records.reduce((sum, r) => sum + r.day.responses, 0);
+  const counts=records.map(r=>routineActivities(data,r.key).filter(isActivityComplete).length),max=Math.max(1,...counts),practiceDays=counts.filter(n=>n>0).length;
+  const [details,setDetails]=useState(false);
   return <Page embedded={embedded} title="나의 기록">
-    <CardView><Copy muted>최근 7일 학습 응답</Copy><Copy size={42} weight="800">{total}회</Copy>
+    <View style={u.between}><View><Copy muted>이번 주</Copy><Copy size={35} weight="800">{practiceDays}일 실천!</Copy><Copy muted size={13}>{practiceDays?'하나씩 해낸 기록이에요.':'첫 실천을 시작해 볼까요?'}</Copy></View><BoriActor scene={practiceDays?'B27':'B60'} size={125}/></View>
+    <CardView><Copy weight="700">날짜별 완료한 목표</Copy>
       <View style={{ flexDirection: "row", alignItems: "flex-end", height: 150, gap: 10 }}>{records.map(({ key, day }) => <View key={key} style={{ flex: 1, alignItems: "center", gap: 8 }}>
-        <Copy size={11} muted>{day.responses || "–"}</Copy><View style={{ width: "70%", height: Math.max(3, day.responses / max * 100), borderRadius: 6, backgroundColor: key === dayKey ? c.primary : c.primarySoft }} />
+        <Copy size={11} muted>{counts[records.findIndex(r=>r.key===key)] || "–"}</Copy><View style={{ width: "70%", height: Math.max(3, counts[records.findIndex(r=>r.key===key)] / max * 100), borderRadius: 7, backgroundColor: key === dayKey ? c.primary : c.success }} />
         <Copy size={11} muted>{Number(key.slice(-2))}일</Copy>
       </View>)}</View>
-      <Copy muted size={12}>같은 카드를 여러 번 학습하면 응답 횟수에 각각 포함돼요.</Copy>
     </CardView>
     <CardView><Copy size={20} weight="800">꾸준히 쌓아 온 실천</Copy>
       <View style={u.between}><Copy muted>이번 주 실천한 날 · 최소 목표 포함</Copy><Copy weight="800">{records.filter(r => routineActivities(data,r.key).some(isActivityComplete)).length}일</Copy></View>
@@ -96,7 +95,7 @@ export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
       <View style={u.between}><Copy muted>이번 주 학습 시간</Copy><Copy weight="800">{Math.round(records.reduce((n, r) => n + r.day.studySeconds, 0) / 60)}분</Copy></View>
       <View style={u.between}><Copy muted>이번 주 적립 시간</Copy><Copy weight="800">{records.reduce((n, r) => n + earned(r.day), 0)}분</Copy></View>
     </CardView>
-    <Copy muted size={12}>이 화면은 새 루틴 기능으로 실제 저장한 기록을 보여줘요. 기존 일기와 리포트는 더보기에서 볼 수 있어요.</Copy>
+    <Link label={details?'계산 기준 접기':'통계 계산 기준'} onPress={()=>setDetails(!details)}/>{details?<Copy muted size={12}>실천일은 전체·작은 목표 완료가 하나 이상인 날이에요. 학습 시간은 기록된 카드 학습 시간이며, 순수 집중 타이머 시간과 구분해요. 예정 없는 운동은 실패로 계산하지 않아요.</Copy>:null}
   </Page>;
 }
 

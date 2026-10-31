@@ -33,6 +33,7 @@ import { MotionProvider } from "./src/features/routine/motion";
 import { DesktopDeckManager } from "./src/features/routine/DesktopDeckManager";
 import { RoutineSetupScreen } from "./src/features/routine/RoutineSetupScreen";
 import { BoriPreviewScreen } from "./src/features/routine/BoriPreview.web";
+import {v3ReviewData} from './src/features/routine/v3ReviewData';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 function DeviceOnly({ navigation }: { navigation: { goBack: () => void } }) {
@@ -41,21 +42,22 @@ function DeviceOnly({ navigation }: { navigation: { goBack: () => void } }) {
 function Preview() {
   const {session}=useSession();
   const demo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('studyDemo')==='1';
-  const [demoData]=useState(()=>demo?mergePublishedDeck(emptyData(),{...n3Deck,schema:'routine.japanese-deck.v1'}):undefined);
+  const v3=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('v3')==='1';
+  const [demoData]=useState(()=>v3?v3ReviewData({...n3Deck,schema:'routine.japanese-deck.v1'}):demo?mergePublishedDeck(emptyData(),{...n3Deck,schema:'routine.japanese-deck.v1'}):undefined);
   const { colors: c } = useTheme();
   const navigation = useNavigationContainerRef<RootStackParamList>();
   return <View style={{ flex: 1, backgroundColor: "#E9ECEF", alignItems: "center" }}>
     <View style={{ width: "100%", maxWidth: 460, flex: 1, backgroundColor: c.surface }}>
-      <View style={{ paddingVertical: 9, paddingHorizontal: 16, backgroundColor: c.primarySoft }}><Text style={{ color: c.text, fontSize: 12, textAlign: "center" }}>웹 미리보기 · 이 브라우저에만 기록 저장 · 앱 차단 미지원</Text>
+      <View style={{ paddingVertical: 9, paddingHorizontal: 16, backgroundColor: c.primarySoft }}><Text style={{ color: c.text, fontSize: 12, textAlign: "center" }}>{v3?'V3 검수 샘플 · 실제 기록과 분리 · 앱 차단 미지원':'웹 미리보기 · 이 브라우저에만 기록 저장 · 앱 차단 미지원'}</Text>
       </View>
-      <RoutineProvider key={session?.user.id??'preview'} userId={session?`web-preview:${session.user.id}`:demo?'web-study-demo':'web-preview'} cloudUserId={session?.user.id} initialData={demoData}>
+      <RoutineProvider key={v3?'design-review':session?.user.id??'preview'} userId={v3?'web-v3-design-review':session?`web-preview:${session.user.id}`:demo?'web-study-demo':'web-preview'} cloudUserId={v3?undefined:session?.user.id} initialData={demoData}>
         <NavigationContainer ref={navigation} onReady={()=>{if(demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Main" component={MainTabs} />
             <Stack.Screen name="SettingsHub" component={SettingsHubScreen}/>
             <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen}/>
             <Stack.Screen name="TimeWallet" component={TimeWalletScreen}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen}/>
-            <Stack.Screen name="DiaryDetail" component={DiaryDetailScreen}/>
+            <Stack.Screen name="DiaryDetail" component={v3?DeviceOnly:DiaryDetailScreen}/>
             <Stack.Screen name="RoutineMorning" component={RoutineMorningScreen} />
             <Stack.Screen name="RoutineWorkout" component={RoutineWorkoutScreen} />
             <Stack.Screen name="RoutineReward" component={RoutineRewardScreen} />
@@ -69,10 +71,10 @@ function Preview() {
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} />
             <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="DayDetail" component={DayDetailScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="DayDetail" component={v3?DeviceOnly:DayDetailScreen} options={{headerShown:false}}/>
             <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="DiaryListen" component={DiaryListenScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="DiaryEdit" component={DiaryEditScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="DiaryListen" component={v3?DeviceOnly:DiaryListenScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="DiaryEdit" component={v3?DeviceOnly:DiaryEditScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} />
             {(["RoutineScreenTime", "LegacyCalendar", "LegacyToday", "LegacyReport", "LegacyInterests", "Gallery", "Camera", "Routines", "Settings", "Workout", "EventEdit"] as const).map(name => <Stack.Screen key={name} name={name} component={DeviceOnly} />)}
           </Stack.Navigator>

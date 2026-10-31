@@ -25,12 +25,16 @@ import { tapSuccess } from '../../lib/haptics';
 import {StudyFeedback,useStudyFeedback} from './useStudyFeedback';
 import {AdditionalCompletionCard} from './AdditionalCompletionCard';
 import {StudyFinishedCelebration} from './StudyFinishedCelebration';
+import {StudyPlayerTheme} from '../../theme/ThemeContext';
 
 
 export { StudySettingsScreen,StudyPreferencesScreen } from './StudySettingsScreens';
 export { StudyHomeScreen } from './StudyHomeScreen';
 
 export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps<"RoutineStudySession">) {
+  return <StudyPlayerTheme><RoutineStudySessionContent route={route} navigation={navigation}/></StudyPlayerTheme>;
+}
+function RoutineStudySessionContent({ route, navigation }: RootScreenProps<"RoutineStudySession">) {
   const { data, ready, dayKey, update,undoStudy,retryStudyAdjustment } = useRoutine();
   const deckId=route.params.deckId;
   const additional = route.params.mode === "additional";

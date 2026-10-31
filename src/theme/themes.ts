@@ -148,11 +148,11 @@ const mint: Theme = {
 
 const routine: Theme = {
   ...mint, id: "routine", name: "보리의 정원", colors: {
-    ...mint.colors, background: "#FFFCF5", surface: "#FFFCF5", card: "#FFFFFF",
-    text: "#283D32", textMuted: "#657366", border: "#E3E7D9",
-    primary: "#347B50", primarySoft: "#E6F1D5", success: "#347B50",
-    successSoft: "#E6F1D5", inputBg: "#F3F3E7", dotEvent: "#B8754B",
-    shadow: "#6A7D56", gradient: ["#F9DCC0", "#ECF3D7"],
+    ...mint.colors, background: "#FFFFFF", surface: "#FFFFFF", card: "#FFFFFF",
+    text: "#101D43", textMuted: "#67748B", border: "#E8EDF3",
+    primary: "#009FF2", primarySoft: "#E9F6FF", success: "#49B620",
+    successSoft: "#ECF9E4", inputBg: "#F3F6FA", dotEvent: "#F5AF25",
+    shadow: "#184876", gradient: ["#E1F6FF", "#F3FAE4"],
   },
 };
 

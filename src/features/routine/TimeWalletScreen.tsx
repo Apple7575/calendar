@@ -5,15 +5,16 @@ import {getDay} from '../../lib/routineModel';
 import {timeWallet} from '../../lib/timeWallet';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Link,Page,u} from './ui';
-import {BoriScene,MenuRow} from './experience';
+import {MenuRow} from './experience';
 import {RewardUseToggle} from './RewardUseToggle';
 import {RewardSourcesCard} from './RewardSourcesCard';
+import {BoriActor} from './BoriActor';
 export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  const {data,dayKey,native}=useRoutine(),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native);
  const rows=[['아침 루틴',day.paid.morning],['오늘 단어 목표',day.paid.words],['운동',day.paid.gym],['추가 단어',day.bonus?.words??0],['이전 집중 공부',day.bonus?.book??0],['짧은 복습',day.bonus?.quick??0],['하루 순서 보너스',day.bonus?.order??0],['이전 자유 공부',day.bonus?.freeStudy??0],['손글씨 공부',day.bonus?.handwriting??0]] as const;
  const next=new Date();next.setHours(4,0,0,0);if(next.getTime()<=Date.now())next.setDate(next.getDate()+1);
- return <Page title="시간 보관함" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>
-  <BoriScene size={100} mood={wallet.available?'celebrate':'cheer'} title={wallet.available?`지금 ${wallet.available}분 사용할 수 있어요`:wallet.localEarned?`${wallet.localEarned}분을 모았어요`:'작은 실천이 시간이 돼요'} description={wallet.reason}/>
+ return <Page title="사용 시간" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>
+  <View style={u.between}><View style={{flex:1}}><Copy size={14} weight="700">지금 사용할 수 있는 시간</Copy><Copy size={53} weight="800">{wallet.available}분</Copy><Copy muted size={12}>{wallet.reason}</Copy></View><BoriActor scene={wallet.available?'B55':wallet.localEarned?'B54':'B60'} size={145}/></View>
   <RewardUseToggle onConnect={()=>navigation.navigate('RoutineScreenTime')}/>
   <CardView><View style={u.between}><Copy>지금 사용 가능</Copy><Copy size={30} weight="800">{wallet.available}분</Copy></View><View style={u.between}><Copy muted>사용 조건 대기</Copy><Copy>{wallet.held}분</Copy></View><View style={u.between}><Copy muted>{wallet.connected?'기기 반영 대기':'연결 전 실천 적립'}</Copy><Copy>{wallet.pending}분</Copy></View>
   {!day.paid.morning?<Action label="아침 루틴 하러 가기" onPress={()=>navigation.navigate('GuidedRoutine',{slot:'morning'})}/>:null}</CardView>
