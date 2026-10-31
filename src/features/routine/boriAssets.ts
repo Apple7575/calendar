@@ -3,7 +3,7 @@ export type BoriStage = "sprout" | "growing" | "blooming";
 export type MascotMood = "sleepy" | "focus" | "cheer" | "proud" | "celebrate";
 
 // Explicit paths let Metro bundle all 24 animations for offline playback.
-export const boriAnimations = {
+const rawBoriAnimations = {
   sprout: {
     blink: require("../../../assets/bori/growth-v3/bori_sprout_blink.json"),
     tap: require("../../../assets/bori/growth-v3/bori_sprout_tap.json"),
@@ -35,10 +35,12 @@ export const boriAnimations = {
     grow: require("../../../assets/bori/growth-v3/bori_blooming_grow.json"),
   },
 };
+const {withFriendlyEyes}=require('./boriEyeStyle.cjs') as {withFriendlyEyes:<T>(doc:T)=>T};
+export const boriAnimations=Object.fromEntries(Object.entries(rawBoriAnimations).map(([stage,states])=>[stage,Object.fromEntries(Object.entries(states).map(([state,doc])=>[state,withFriendlyEyes(doc)]))])) as typeof rawBoriAnimations;
 export const boriStatic = {
-  sprout: require("../../../assets/bori/growth-v3/bori_static_sprout.png"),
-  growing: require("../../../assets/bori/growth-v3/bori_static_growing.png"),
-  blooming: require("../../../assets/bori/growth-v3/bori_static_blooming.png"),
+  sprout: require("../../../assets/bori/eyes-v3/static-sprout.png"),
+  growing: require("../../../assets/bori/eyes-v3/static-growing.png"),
+  blooming: require("../../../assets/bori/eyes-v3/static-blooming.png"),
 };
 export const boriStageLabels: Record<BoriStage, string> = { sprout: "새싹 보리", growing: "봉오리 보리", blooming: "꽃 보리" };
 export const loopingBori = (state: BoriState) => state === "blink" || state === "focus" || state === "sleepy";

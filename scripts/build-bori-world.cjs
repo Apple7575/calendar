@@ -1,6 +1,7 @@
 /* Original Bori vector rig, independently articulated limbs, eyes, leaves and handled props.
  * Reproducible scene sources. No generated animation is allowed to mutate product records. */
 const fs=require('fs'),path=require('path');
+const {withFriendlyEyes}=require('../src/features/routine/boriEyeStyle.cjs');
 const root=path.join(__dirname,'..'),out=path.join(root,'assets/bori/acting-v3');fs.mkdirSync(out,{recursive:true});
 const scenes=[
  ['B01','숨 쉬기','breathe',null,true],['B02','사용자 발견','notice'],['B03','반갑게 인사','wave'],['B04','아침 기지개','stretch'],['B05','하품과 눈 비비기','yawn'],['B06','볼을 톡','cheek'],['B07','간지러워 웃기','laugh'],['B08','잎을 올려다보기','look',null,true],['B09','작은 걸음','walk'],['B10','다시 만나 인사','welcome'],
@@ -130,7 +131,7 @@ function make(scene,stage){
   const target=JSON.parse(fs.readFileSync(path.join(root,'assets/bori/growth-v3',`bori_${scene.act==='bud'?'growing':'blooming'}_blink.json`),'utf8')).layers.find(l=>l.nm==='growth ornament');
   const ornament=d.layers.find(l=>l.nm==='growth ornament');ornament.shapes=target.shapes;ornament.ks.o=c(100);ornament.ks.s=anim([[0,[0,0]],[30,[10,10]],[62,[118,118]],[82,[95,95]],[100,[100,100]],[120,[100,100]]]);
  }
- return d;
+ return withFriendlyEyes(d);
 }
 for(const stage of ['sprout','growing','blooming'])for(const scene of scenes)fs.writeFileSync(path.join(out,`${scene.id}_${stage}.json`),JSON.stringify(make(scene,stage)));
 fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({version:3,sceneCount:60,stages:3,notes:'B47/B48 are previews only; product growth is never changed by playback.',scenes},null,2));

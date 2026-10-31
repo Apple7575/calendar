@@ -45,6 +45,11 @@
 - `src/features/routine/actingAssets.ts`: Metro의 명시적 require 레지스트리.
 - `BoriActor`: 화면 포커스·백그라운드 정지·실패 대체·모션 줄이기 정지 포즈.
 
+눈 수정: 흰자 → 검은 눈동자 → 큰/작은 하이라이트 순서로 표현한다.
+Lottie는 도형 배열을 뒤에서 앞으로 그리므로 하이라이트를 배열 앞에 둔다.
+`boriEyeStyle.cjs`를 생성기와 기본 동작이 함께 사용하며, 정적 대체 이미지도 같은 벡터에서 렌더링한다.
+재생성: `node scripts/build-bori-world.cjs`, `node scripts/render-bori-eye-posters.cjs`.
+
 모든 장면은 검수 도구에서 실제 재생할 수 있다. 실제 화면에 연결한 장면과, 앞으로 세부 이벤트에
 연결할 수 있도록 제작해 둔 장면을 구분해서 검수한다. 파일 수가 개별 연기의 완성도를 증명하지는 않는다.
 성장 장면 B47·B48은 미리보기와 기존 성장 조건이 실제 충족된 경우에만 표시하며,
