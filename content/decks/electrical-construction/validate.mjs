@@ -7,13 +7,13 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (p) => readFileSync(join(here, p), "utf8");
 const { sources } = JSON.parse(read("sources/sources.json"));
-const cards = JSON.parse(read("sample-cards.json"));
+const cards = JSON.parse(read("cards.json"));
 const schema = JSON.parse(read("card.schema.json"));
 
 // NFKC: 원문의 옴 기호(U+2126)와 그리스 문자 Ω(U+03A9)처럼 같은 글자의 다른 코드를 맞춘다.
 const squash = (s) => s.normalize("NFKC").replace(/\s+/g, " ").trim();
 const numbers = (s) => (s.replace(/(\d),(\d)/g, "$1$2").match(/\d+(?:\.\d+)?/g) ?? []);
-// extract가 null인 출처는 저장소에 발췌본이 없다. 이런 출처의 문구는 대조할 수 없으므로 카드 근거로 쓰면 오류로 처리한다.
+// extract가 null인 출처는 저장소에 발췌본이 없어 대조할 수 없다. 이런 출처를 단 카드는 needs_review여야 한다.
 const byId = new Map(sources.map((s) => [s.id, { ...s, text: s.extract ? squash(read(`sources/${s.extract}`)) : null }]));
 
 const errors = [];
@@ -41,7 +41,11 @@ for (const c of cards) {
   for (const s of c.sources ?? []) {
     const src = byId.get(s.source_id);
     if (!src) { fail(id, `없는 출처: ${s.source_id}`); continue; }
-    if (src.text === null) { fail(id, `발췌본이 없는 출처는 근거로 쓸 수 없다: ${s.source_id}`); continue; }
+    if (src.text === null) {
+      if (s.quote) fail(id, `발췌본이 없는 출처의 문구는 대조할 수 없다: ${s.source_id}`);
+      if (c.review_status === "source_checked") fail(id, `발췌본이 없는 출처로 source_checked 처리할 수 없다: ${s.source_id}`);
+      continue;
+    }
     if (s.quote) {
       if (!src.text.includes(squash(s.quote))) fail(id, `원문에 없는 문구: ${s.quote}`);
       quoted.push(s.quote);

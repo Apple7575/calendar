@@ -3,6 +3,16 @@
   "note": "원본 파일은 저장소에 넣지 않는다. 카드에 쓰인 법령·고시·공고 조항만 sources/의 발췌본으로 둔다. Q-net과 law.go.kr 원문은 직접 대조하지 못했다.",
   "sources": [
     {
+      "id": "web_secondary",
+      "title": "웹에 게시된 법령·계약예규 사본과 해설 (카드별 url과 clause 참고)",
+      "url": null,
+      "sha256": null,
+      "authority": "secondary",
+      "basis_date": null,
+      "extract": null,
+      "note": "저장소에 대조 파일이 없다. 이 출처를 단 카드는 모두 needs_review다. 자료 시점이 다를 수 있어 원문 확인이 필요하다."
+    },
+    {
       "id": "exam_standard",
       "title": "전기공사기사 출제기준(필기·실기), 적용기간 2024.01.01~2026.12.31",
       "url": "https://elec.inup.co.kr/standard/%EC%A0%84%EA%B8%B0%EA%B3%B5%EC%82%AC%EA%B8%B0%EC%82%AC_%EC%B6%9C%EC%A0%9C%EA%B8%B0%EC%A4%80(2024.1.1~2026.12.31).pdf",
