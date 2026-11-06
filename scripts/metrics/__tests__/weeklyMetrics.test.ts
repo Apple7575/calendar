@@ -41,6 +41,7 @@ describe('weekRows',()=>{
   expect(w.weekKey).toBe('2026-11-02');
   expect(w.complete).toBe(true);
   expect(w.studyDays).toBe(3);
+  expect(w.focus30Days).toBe(1); // 11-02: 25+25 min; 11-03: 25; 11-04: 10
   expect(w.morningDays).toBe(2);
   expect(w.emergencies).toBe(1);
   expect(w.penaltyMinutes).toBe(40); // emergency 30 + missed promise 10
@@ -61,7 +62,7 @@ describe('weekRows',()=>{
  it('never prints notes or reasons',()=>{
   const text=formatReport(weekRows(data,'2026-11-02',NOW));
   expect(text).not.toContain('비밀');
-  expect(text).toContain('| 2026-11-02 | 3 |');
+  expect(text).toContain('| 2026-11-02 | 3 | 1 |');
  });
 });
 
@@ -80,7 +81,7 @@ describe('leftoverByDay',()=>{
 });
 
 describe('compare',()=>{
- const row=(weekKey:string,studyDays:number,firstStartMedian:number|null=400)=>({weekKey,complete:true,studyDays,studyHours:studyDays,firstStartMedian,startDays:studyDays,promiseSet:0,promiseKept:0,promiseMissed:0,stake:null,leftoverMinutes:0,leftoverDays10:0,leftoverKnownDays:0,emergencies:1,penaltyMinutes:0,penaltyWon:0,earnedWon:0,interestWon:0,stakeNetWon:0,promiseNetWon:0,morningDays:5,rule:null});
+ const row=(weekKey:string,studyDays:number,firstStartMedian:number|null=400)=>({weekKey,complete:true,studyDays,focus30Days:studyDays,studyHours:studyDays,firstStartMedian,startDays:studyDays,promiseSet:0,promiseKept:0,promiseMissed:0,stake:null,leftoverMinutes:0,leftoverDays10:0,leftoverKnownDays:0,emergencies:1,penaltyMinutes:0,penaltyWon:0,earnedWon:0,interestWon:0,stakeNetWon:0,promiseNetWon:0,morningDays:5,rule:null});
  const rows=[row('2026-09-28',9),row('2026-10-05',3),row('2026-10-12',4),row('2026-10-19',3),row('2026-10-26',2),
   row('2026-11-02',7),row('2026-11-09',5,360),row('2026-11-16',4,350),row('2026-11-23',3,340),row('2026-11-30',5,360)];
  it('uses the 4 weeks before the install week and skips the install week',()=>{

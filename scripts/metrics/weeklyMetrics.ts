@@ -12,6 +12,7 @@ import {ruleLabel,weeklySummary} from '../../src/lib/weeklyReview';
 export type WeekRow={
  weekKey:string;complete:boolean;
  /** M1 */ studyDays:number;
+ /** M1b: days with 30+ minutes of focus sessions (routineDay of completedAt). */ focus30Days:number;
  /** M2 */ studyHours:number;
  /** M3: minutes after 04:00 (so 01:00 sorts after 23:00), median over days with a start. */ firstStartMedian:number|null;startDays:number;
  /** M4 */ promiseSet:number;promiseKept:number;promiseMissed:number;
@@ -39,6 +40,16 @@ export function clockLabel(minutesAfter4:number|null){
  if(minutesAfter4===null)return '—';
  const total=(Math.round(minutesAfter4)+240)%1440;
  return `${String(Math.floor(total/60)).padStart(2,'0')}:${String(total%60).padStart(2,'0')}`;
+}
+
+/** Focus seconds per routine day, by when each session ended (the same day rule as studyDayKeys). */
+function focusSecondsByDay(data:RoutineData){
+ const out=new Map<string,number>();
+ for(const s of Array.isArray(data.bookSessions)?data.bookSessions:[]){
+  const t=Date.parse(s?.completedAt);if(!Number.isFinite(t)||!(s.seconds>0))continue;
+  const key=routineDay(new Date(t));out.set(key,(out.get(key)??0)+s.seconds);
+ }
+ return out;
 }
 
 /** Earliest focus start of each routine day, as minutes after that day's 04:00. */
@@ -72,7 +83,7 @@ export function leftoverByDay(data:RoutineData,fromKey:string,now=Date.now()){
 }
 
 export function weekRows(data:RoutineData,fromKey:string,now=Date.now()):WeekRow[]{
- const today=routineDay(new Date(now)),starts=firstStarts(data),leftover=leftoverByDay(data,weekKeyOf(fromKey),now);
+ const today=routineDay(new Date(now)),starts=firstStarts(data),focus=focusSecondsByDay(data),leftover=leftoverByDay(data,weekKeyOf(fromKey),now);
  const promises=obj(data.dayPromises)?data.dayPromises:{},stakes=obj(data.weeklyStakes)?data.weeklyStakes:{},reviews=obj(data.weeklyReviews)?data.weeklyReviews:{};
  const entries=Array.isArray(data.money?.entries)?data.money!.entries:[];
  const rows:WeekRow[]=[];
@@ -88,6 +99,7 @@ export function weekRows(data:RoutineData,fromKey:string,now=Date.now()):WeekRow
   rows.push({
    weekKey:week,complete:days[6]<today,
    studyDays:studyDayKeys(data,week).length,
+   focus30Days:days.filter(k=>(focus.get(k)??0)>=1800).length,
    studyHours:Math.round(s.studySeconds/360)/10,
    firstStartMedian:median(startMins),startDays:startMins.length,
    promiseSet:outcomes.length,
@@ -108,8 +120,8 @@ export function weekRows(data:RoutineData,fromKey:string,now=Date.now()):WeekRow
 
 export type Comparison={
  installWeek:string;baselineWeeks:string[];afterWeeks:string[];
- baseline:{studyDays:number|null;studyHours:number|null;firstStart:number|null;leftoverDays10:number|null;emergencies:number;morningDays:number|null};
- after:{studyDays:number|null;studyHours:number|null;firstStart:number|null;leftoverDays10:number|null;emergencies:number;morningDays:number|null};
+ baseline:{studyDays:number|null;focus30Days:number|null;studyHours:number|null;firstStart:number|null;leftoverDays10:number|null;emergencies:number;morningDays:number|null};
+ after:{studyDays:number|null;focus30Days:number|null;studyHours:number|null;firstStart:number|null;leftoverDays10:number|null;emergencies:number;morningDays:number|null};
  /** M1 rule: of the first 4 weeks after install, how many beat the baseline median by 1 day or more. Met at 3 of 4. */
  m1:{weeksBeating:number;weeksSeen:number;met:boolean|null};
  /** M3 rule: the after median is at least 30 minutes earlier. */
@@ -121,7 +133,7 @@ export function compare(rows:WeekRow[],installDay:string,afterLimit=8):Compariso
  const installWeek=weekKeyOf(installDay),done=rows.filter(r=>r.complete);
  const base=done.filter(r=>r.weekKey<installWeek).slice(-4),after=done.filter(r=>r.weekKey>installWeek).slice(0,afterLimit);
  const side=(rs:WeekRow[])=>({
-  studyDays:median(rs.map(r=>r.studyDays)),studyHours:median(rs.map(r=>r.studyHours)),
+  studyDays:median(rs.map(r=>r.studyDays)),focus30Days:median(rs.map(r=>r.focus30Days)),studyHours:median(rs.map(r=>r.studyHours)),
   firstStart:median(rs.flatMap(r=>r.firstStartMedian===null?[]:[r.firstStartMedian])),
   leftoverDays10:median(rs.filter(r=>r.leftoverKnownDays>0).map(r=>r.leftoverDays10)),
   emergencies:rs.reduce((n,r)=>n+r.emergencies,0),morningDays:median(rs.map(r=>r.morningDays)),
@@ -139,14 +151,15 @@ const won=(v:number)=>`${v<0?'−':''}${Math.abs(v).toLocaleString('ko-KR')}`;
 
 /** A plain-text table: numbers and fixed labels only. */
 export function formatReport(rows:WeekRow[],cmp?:Comparison){
- const head='| 주(월) | M1 공부한 날 | M2 공부 시간 | M3 첫 시작 중앙값(날) | M4 약속 지킴/놓침/정함 | M5 예치금 | M6 남긴 분 · 10분+ 날/아는 날 | M7 긴급 | M8 벌점 분·원 | M8 받은 원 · 이자 · 예치금 · 약속 | M9 아침 | 고른 규칙 |';
- const lines=[head,'|'+'---|'.repeat(12)];
- for(const r of rows)lines.push(`| ${r.weekKey}${r.complete?'':' (진행 중)'} | ${r.studyDays} | ${r.studyHours}h | ${clockLabel(r.firstStartMedian)} (${r.startDays}) | ${r.promiseKept}/${r.promiseMissed}/${r.promiseSet} | ${r.stake?`${won(r.stake.amount)} ${r.stake.targetDays}일 ${r.stake.status}`:'—'} | ${r.leftoverKnownDays?`${r.leftoverMinutes} · ${r.leftoverDays10}/${r.leftoverKnownDays}`:'—'} | ${r.emergencies} | ${r.penaltyMinutes} · ${won(r.penaltyWon)} | ${won(r.earnedWon)} · ${won(r.interestWon)} · ${won(r.stakeNetWon)} · ${won(r.promiseNetWon)} | ${r.morningDays} | ${r.rule??'—'} |`);
+ const head='| 주(월) | M1 공부한 날 | M1b 30분+ 집중 | M2 공부 시간 | M3 첫 시작 중앙값(날) | M4 약속 지킴/놓침/정함 | M5 예치금 | M6 남긴 분 · 10분+ 날/아는 날 | M7 긴급 | M8 벌점 분·원 | M8 받은 원 · 이자 · 예치금 · 약속 | M9 아침 | 고른 규칙 |';
+ const lines=[head,'|'+'---|'.repeat(13)];
+ for(const r of rows)lines.push(`| ${r.weekKey}${r.complete?'':' (진행 중)'} | ${r.studyDays} | ${r.focus30Days} | ${r.studyHours}h | ${clockLabel(r.firstStartMedian)} (${r.startDays}) | ${r.promiseKept}/${r.promiseMissed}/${r.promiseSet} | ${r.stake?`${won(r.stake.amount)} ${r.stake.targetDays}일 ${r.stake.status}`:'—'} | ${r.leftoverKnownDays?`${r.leftoverMinutes} · ${r.leftoverDays10}/${r.leftoverKnownDays}`:'—'} | ${r.emergencies} | ${r.penaltyMinutes} · ${won(r.penaltyWon)} | ${won(r.earnedWon)} · ${won(r.interestWon)} · ${won(r.stakeNetWon)} · ${won(r.promiseNetWon)} | ${r.morningDays} | ${r.rule??'—'} |`);
  if(cmp){
   const verdict=(m:boolean|null)=>m===null?'아직 판단 전':m?'기준 충족':'기준 미달';
   lines.push('',`설치 주 ${cmp.installWeek} (비교에서 뺌) · 기준 ${cmp.baselineWeeks.length}주 · 설치 뒤 ${cmp.afterWeeks.length}주`,
    '| 지표 | 기준(중앙값) | 설치 뒤(중앙값) |','|---|---|---|',
    `| M1 공부한 날 | ${n(cmp.baseline.studyDays)} | ${n(cmp.after.studyDays)} |`,
+   `| M1b 30분+ 집중한 날 | ${n(cmp.baseline.focus30Days)} | ${n(cmp.after.focus30Days)} |`,
    `| M2 공부 시간(h) | ${n(cmp.baseline.studyHours)} | ${n(cmp.after.studyHours)} |`,
    `| M3 첫 시작 | ${clockLabel(cmp.baseline.firstStart)} | ${clockLabel(cmp.after.firstStart)} |`,
    `| M6 10분+ 남긴 날 | ${n(cmp.baseline.leftoverDays10)} | ${n(cmp.after.leftoverDays10)} |`,
