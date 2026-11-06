@@ -1,13 +1,14 @@
 {
   "cli": {
     "version": ">= 12.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "production": {
-      "autoIncrement": true,
+      "autoIncrement": false,
       "node": "22.14.0",
       "channel": "production",
+      "credentialsSource": "local",
       "ios": {
         "image": "macos-sequoia-15.6-xcode-26.0"
       }
