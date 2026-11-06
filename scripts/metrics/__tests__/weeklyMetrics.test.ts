@@ -1,6 +1,6 @@
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 import {emptyData,type RoutineData} from '../../../src/lib/routineModel';
-import {clockLabel,compare,formatReport,leftoverByDay,median,weekRows} from '../weeklyMetrics';
+import {clockLabel,compare,formatReport,leftoverByDay,median,studyDayOld,weekRows} from '../weeklyMetrics';
 
 // Fake data only. Weeks start on Mondays: 2026-10-05, 10-12, 10-19, 10-26, 11-02 (install), 11-09 …
 const at=(day:string,h:number,m=0)=>{const [y,mo,d]=day.split('-').map(Number);return new Date(y,mo-1,d,h,m);};
@@ -41,6 +41,7 @@ describe('weekRows',()=>{
   expect(w.weekKey).toBe('2026-11-02');
   expect(w.complete).toBe(true);
   expect(w.studyDays).toBe(3);
+  expect(w.studyDaysOld).toBe(3); // every session has a note and no output mode
   expect(w.focus30Days).toBe(1); // 11-02: 25+25 min; 11-03: 25; 11-04: 10
   expect(w.morningDays).toBe(2);
   expect(w.emergencies).toBe(1);
@@ -62,7 +63,17 @@ describe('weekRows',()=>{
  it('never prints notes or reasons',()=>{
   const text=formatReport(weekRows(data,'2026-11-02',NOW));
   expect(text).not.toContain('비밀');
-  expect(text).toContain('| 2026-11-02 | 3 | 1 |');
+  expect(text).toContain('| 2026-11-02 | 3 | 3 | 1 |');
+ });
+});
+
+describe('studyDayOld',()=>{
+ it('counts 500+ output units or a noted non-output session, and nothing else',()=>{
+  const out=(day:string,units:number)=>({id:'h'+day,imageHash:'x',subject:'일본어',at:at(day,12).toISOString(),day,lines:[],languages:[],units,duplicateUnits:0,minutes:0,policyVersion:1 as const});
+  const data={...emptyData(),
+   bookSessions:[{...session('a','2026-11-03',10,0,5400,''),rewardMode:'output' as const},session('b','2026-11-04',10,0,600),{...session('c','2026-11-05',10),rewardMode:'output' as const}],
+   handwritingReceipts:[out('2026-11-03',401),out('2026-11-05',500)]} as RoutineData;
+  expect(['2026-11-03','2026-11-04','2026-11-05'].map(k=>studyDayOld(data,k))).toEqual([false,true,true]);
  });
 });
 
@@ -81,7 +92,7 @@ describe('leftoverByDay',()=>{
 });
 
 describe('compare',()=>{
- const row=(weekKey:string,studyDays:number,firstStartMedian:number|null=400)=>({weekKey,complete:true,studyDays,focus30Days:studyDays,studyHours:studyDays,firstStartMedian,startDays:studyDays,promiseSet:0,promiseKept:0,promiseMissed:0,stake:null,leftoverMinutes:0,leftoverDays10:0,leftoverKnownDays:0,emergencies:1,penaltyMinutes:0,penaltyWon:0,earnedWon:0,interestWon:0,stakeNetWon:0,promiseNetWon:0,morningDays:5,rule:null});
+ const row=(weekKey:string,studyDays:number,firstStartMedian:number|null=400)=>({weekKey,complete:true,studyDays,studyDaysOld:studyDays,focus30Days:studyDays,studyHours:studyDays,firstStartMedian,startDays:studyDays,promiseSet:0,promiseKept:0,promiseMissed:0,stake:null,leftoverMinutes:0,leftoverDays10:0,leftoverKnownDays:0,emergencies:1,penaltyMinutes:0,penaltyWon:0,earnedWon:0,interestWon:0,stakeNetWon:0,promiseNetWon:0,morningDays:5,rule:null});
  const rows=[row('2026-09-28',9),row('2026-10-05',3),row('2026-10-12',4),row('2026-10-19',3),row('2026-10-26',2),
   row('2026-11-02',7),row('2026-11-09',5,360),row('2026-11-16',4,350),row('2026-11-23',3,340),row('2026-11-30',5,360)];
  it('uses the 4 weeks before the install week and skips the install week',()=>{
