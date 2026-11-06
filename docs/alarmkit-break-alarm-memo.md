@@ -5,7 +5,7 @@
 
 ## 0. 한 줄 요약
 
-AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집중 모드를 넘어서 울린다**(Apple 문서로 확인). **entitlement는 필요 없고**(강한 추정, 1-2 참고) Info.plist 키 하나만 있으면 된다. 그래서 지금 쓰는 로컬 자격증명 프로필로도 될 것이다.
+AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집중 모드를 넘어서 울린다**(Apple 문서로 확인). **entitlement는 필요 없고**(11/7 포털 확인) Info.plist 키 하나만 있으면 된다. 그래서 지금 쓰는 로컬 자격증명 프로필로 된다.
 **카운트다운 알람(5분 뒤)도 된다.** 다만 카운트다운을 쓰려면 Live Activity 화면(위젯 확장)이 필요하다. 이 부분이 2차 #7(잠금 화면 집중 타이머)과 겹친다.
 쓸 만한 Expo 모듈은 없다. `modules/`에 작은 로컬 모듈을 직접 만드는 것을 권한다. 새 네이티브 부품이 필요하다.
 
@@ -26,7 +26,7 @@ AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집�
 |---|---|---|
 | `NSAlarmKitUsageDescription` (Info.plist) | **필요(확인)** | 없거나 빈 문자열이면 알람을 예약할 수 없다. 처음 권한 창에 이 문장이 나온다. 제안: "쉬는 시간이 끝나면 무음 모드에서도 깨워 드리려고 알람을 써요." |
 | 사용자 권한 | **필요(확인)** | `AlarmManager.shared.requestAuthorization()`. 부르지 않아도 첫 예약 때 시스템이 묻는다. 거절하면 알람이 예약되지 않는다. 그때는 지금의 알림 방식으로 돌아간다. |
-| entitlement | **필요 없음(강한 추정)** | Apple 샘플은 Info.plist 키만 쓰고 entitlement를 말하지 않는다(확인). "`com.apple.developer.alarmkit` 키는 없고, 넣으면 서명이 실패한다"는 말은 개발자 보고(Apple 포럼 797950)와 Flutter 패키지 설명에서 나왔다. Apple 공식 답변은 아니다. **빌드 54 전에 Apple Developer 포털의 App ID Capabilities에 AlarmKit 항목이 없는지 한 번 보면 확정된다.** 확정되면 로컬 자격증명 프로필을 바꿀 일이 없다. |
+| entitlement | **필요 없음(확정, 11/7 포털 확인)** | 팀장이 Apple Developer에서 App ID `com.newblueday.mycalendar`의 Capabilities 목록을 봤고, AlarmKit 항목이 없었다(읽기만 함). Apple 샘플도 Info.plist 키만 쓴다. "`com.apple.developer.alarmkit` 키를 넣으면 서명이 실패한다"는 개발자 보고(Apple 포럼 797950)와도 맞는다. **로컬 자격증명 프로필을 바꿀 일이 없다.** 같은 날 켜져 있던 것: Family Controls(Distribution), App Groups, HealthKit, Push Notifications. 꺼져 있던 것: Time Sensitive Notifications. |
 | `NSSupportsLiveActivities` (Info.plist) | 카운트다운 화면을 만들 때 필요(**추정**) | ActivityKit Live Activity를 쓰는 앱의 일반 조건이다. 2차 #7에서도 어차피 필요하다. |
 | 배포 대상 iOS | 26.0 | AlarmKit은 iOS 26 이상이다. 앱 전체를 올리지 않고 `@available(iOS 26.0, *)`로 감싸는 것을 권한다. |
 | Xcode | 26 | **확인**: Expo SDK 54는 EAS에서 기본으로 Xcode 26을 쓴다. 우리 `eas.json`에는 이미지 지정이 없어 기본값을 쓴다. |
@@ -76,6 +76,7 @@ Apple 공식 샘플 "Scheduling an alarm with AlarmKit"(WWDC25 세션 230)를 �
 
 ## 3. 위험한 점
 
+0. **대체 경로는 Time Sensitive 알림**: iOS 26 미만이거나 알람 권한이 거절된 경우의 대안이다. 다만 이 기능은 포털에서 꺼져 있다(11/7). 켜려면 capability와 entitlement가 바뀌어 프로필을 새로 만들어야 한다. 집중 모드는 넘을 수 있지만 무음 스위치는 못 넘는다(**추정**, 확인 못 함). 지금은 기존 일반 알림을 대체 경로로 쓰고, 이것은 켜지 않는 것을 권한다.
 1. **entitlement를 넣지 말 것.** 인터넷 예제나 AI가 만든 `com.apple.developer.alarmkit` 키를 넣으면 서명이 실패한다(포럼 보고). 리뷰 항목에 넣는다.
 2. **두 번 울림**: AlarmKit 알람과 기존 알림을 둘 다 걸면 두 번 울린다. → `apply()`에서 하나만 고른다. jest로 확인한다.
 3. **권한 거절**: 거절하면 AlarmKit 예약이 조용히 실패한다. → 실패하면 알림 방식으로 돌아가고, 설정 화면에 "알람 권한 꺼짐"을 한 줄 보여 준다.
