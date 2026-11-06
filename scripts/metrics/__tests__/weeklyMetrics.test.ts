@@ -107,6 +107,11 @@ describe('compare',()=>{
   expect(c.m1).toEqual({weeksBeating:3,weeksSeen:4,met:true});
   expect(c.m3).toEqual({earlierMinutes:45,met:true});
  });
+ it('warns when the baseline has fewer than 4 weeks',()=>{
+  expect(formatReport(rows,compare(rows,'2026-11-04'))).not.toContain('약한 근거');
+  const short=rows.slice(3);
+  expect(formatReport(short,compare(short,'2026-11-04'))).toContain('약한 근거: 기준 주가 2주뿐');
+ });
  it('does not judge before 4 weeks have passed',()=>{
   const c=compare(rows.slice(0,8),'2026-11-04');
   expect(c.m1.met).toBeNull();

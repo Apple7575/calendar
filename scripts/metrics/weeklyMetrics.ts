@@ -170,6 +170,7 @@ export function formatReport(rows:WeekRow[],cmp?:Comparison){
  if(cmp){
   const verdict=(m:boolean|null)=>m===null?'아직 판단 전':m?'기준 충족':'기준 미달';
   lines.push('',`설치 주 ${cmp.installWeek} (비교에서 뺌) · 기준 ${cmp.baselineWeeks.length}주 · 설치 뒤 ${cmp.afterWeeks.length}주`,
+   ...(cmp.baselineWeeks.length<4?[`⚠ 약한 근거: 기준 주가 ${cmp.baselineWeeks.length}주뿐이에요(계획은 4주). 판단보다 설치 뒤 주별 추세를 보세요.`]:[]),
    '| 지표 | 기준(중앙값) | 설치 뒤(중앙값) |','|---|---|---|',
    `| M1 공부한 날 | ${n(cmp.baseline.studyDays)} | ${n(cmp.after.studyDays)} |`,
    `| 30분 이상 집중한 날 | ${n(cmp.baseline.focus30Days)} | ${n(cmp.after.focus30Days)} |`,
