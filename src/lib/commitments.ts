@@ -13,8 +13,8 @@ export const COMMITMENT_POLICY={
  stake:{amounts:[5000,10000,20000],bonusRate:0.1},
  promise:{windowMinutes:15,minutes:10,won:1000,earliest:'04:15',latest:'23:45'},
  interest:{perMinutes:10,won:300,weeklyCapWon:5000,lookbackDays:14},
- rules:{stakeDays:[4,5,6],morningWords:[10,15,20],reflectTime:[2000,2030,2050]},
- defaults:{stakeDays:5,morningWords:10,reflectTime:2030},
+ rules:{stakeDays:[4,5,6],morningWords:[10,15,20],reflectTime:[2000,2040,2050]},
+ defaults:{stakeDays:5,morningWords:10,reflectTime:2040},
 } as const;
 
 export type StakeAmount=typeof COMMITMENT_POLICY.stake.amounts[number];
@@ -26,6 +26,8 @@ export type WeeklyStakeRow={amount:StakeAmount;targetDays:number;placedAt:string
 export type PromiseOutcome={status:'kept'|'missed';at:string;day:string;minutes:number;won:number};
 export type DayPromiseRow={startAt:string;setAt:string;outcome?:PromiseOutcome};
 export type InterestDay={unusedMinutes:number;won:number;emergency:boolean};
+export type WeeklyNote={text:string;at:string};
+export const WEEKLY_NOTE_CHARS=40;
 
 const P=COMMITMENT_POLICY,MIN=60000;
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
@@ -83,9 +85,36 @@ export function saveWeeklyReview(data:RoutineData,weekKey:string,rule?:WeeklyRul
  return {...data,weeklyReviews:{...reviews(data),[weekKey]:{doneAt:new Date(now).toISOString(),...(rule?{rule:{kind:rule.kind,value:rule.value}}:{})}}};
 }
 
+/* A one-line note for the week, written in the Monday review (Grace, build 51). */
+const validNote=(n:unknown):n is WeeklyNote=>obj(n)&&typeof n.text==='string'&&!!n.text.trim()&&[...n.text].length<=WEEKLY_NOTE_CHARS&&typeof n.at==='string'&&Number.isFinite(Date.parse(n.at));
+function notes(data:RoutineData):Record<string,WeeklyNote>{
+ const out:Record<string,WeeklyNote>={},raw=data.weeklyNotes;if(!obj(raw))return out;
+ for(const [k,v] of Object.entries(raw))if(DAY_KEY.test(k)&&validNote(v))out[k]={text:v.text,at:v.at};
+ return out;
+}
+export const weeklyNote=(data:RoutineData,weekKey:string):WeeklyNote|undefined=>notes(data)[weekKey];
+/** Saves the week's note trimmed, up to 40 characters. An empty note removes it. It can be rewritten. */
+export function saveWeeklyNote(data:RoutineData,weekKey:string,text:string,now=Date.now()):RoutineData{
+ if(!DAY_KEY.test(weekKey)||weekKeyOf(weekKey)!==weekKey)throw new Error('주간 메모는 월요일 기준으로 저장해요.');
+ const clean=String(text??'').trim();
+ if([...clean].length>WEEKLY_NOTE_CHARS)throw new Error('한 줄 메모는 40자까지 적을 수 있어요.');
+ const {[weekKey]:_old,...rest}=notes(data);
+ if(!clean){const {weeklyNotes:_gone,...base}=data;return Object.keys(rest).length?{...base,weeklyNotes:rest}:base}
+ return {...data,weeklyNotes:{...rest,[weekKey]:{text:clean,at:new Date(now).toISOString()}}};
+}
+
 /* Studied days: the same rule as the calendar's 집중 공부 완료. */
-export function studyDayKeys(data:RoutineData,weekKey:string){
- return weekDays(weekKey).filter(k=>routineActivities(data,k).some(a=>a.id==='book'&&isActivityComplete(a)));
+/**
+ * Focus minutes that also make a studied day, alongside the calendar's rule (OR). The team lead
+ * chose 25 (2026-11-06); null would turn it off. Real study only: paused time is never in a session's seconds.
+ */
+export const STUDY_DAY_FOCUS_MINUTES:number|null=25;
+/** Seconds of finished focus sessions on a day, by the 04:00 day of when each ended, in any study mode. */
+export function focusSecondsOnDay(data:RoutineData,dayKey:string){
+ return (Array.isArray(data.bookSessions)?data.bookSessions:[]).filter(s=>s&&whole(s.seconds)&&Number.isFinite(Date.parse(s.completedAt))&&routineDay(new Date(s.completedAt))===dayKey).reduce((n,s)=>n+s.seconds,0);
+}
+export function studyDayKeys(data:RoutineData,weekKey:string,focusMinutes:number|null=STUDY_DAY_FOCUS_MINUTES){
+ return weekDays(weekKey).filter(k=>routineActivities(data,k).some(a=>a.id==='book'&&isActivityComplete(a))||focusMinutes!==null&&focusSecondsOnDay(data,k)>=focusMinutes*60);
 }
 
 /* Weekly stake. */
@@ -150,6 +179,17 @@ function settlePromises(data:RoutineData,now:number):RoutineData{
   next=addMoney(next,'promise:'+dayKey,kept?won:-won,now,kept?'내일 약속 지킴':'내일 약속 놓침');
  }
  return next;
+}
+
+export type PromiseOutcomeRow={promiseDay:string;startAt:string;status:'kept'|'missed';minutes:number;won:number;label:string};
+/** Promise results charged or paid on a day, worded for the day record (user decision: no confirm screen, but say it once). */
+export function promiseOutcomesOn(data:RoutineData,day:string):PromiseOutcomeRow[]{
+ return Object.entries(promises(data)).filter(([,r])=>r.outcome?.day===day).sort(([a],[b])=>a.localeCompare(b)).map(([promiseDay,r])=>{
+  const o=r.outcome!,d=toDate(promiseDay),when=promiseDay===day?'오늘':promiseDay===addDays(day,-1)?'어제':`${d.getMonth()+1}월 ${d.getDate()}일`;
+  const sign=o.status==='kept'?'+':'−',amounts=[sign+o.minutes+'분',...(o.won?[o.won.toLocaleString('ko-KR')+'원']:[])];
+  const label=`${when} 약속(${r.startAt})을 ${o.status==='kept'?'지켜서':'놓쳐서'} ${amounts.join('·')}`;
+  return {promiseDay,startAt:r.startAt,status:o.status,minutes:o.minutes,won:o.won,label};
+ });
 }
 
 /* Interest on unused time. */

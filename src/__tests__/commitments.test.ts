@@ -3,9 +3,10 @@ import type {RoutineData} from '../lib/routineModel';
 import {moneySummary,PROPOSED_MONEY_RATES,startMoneyRewards} from '../lib/moneyRewards';
 import {penaltyMinutesOnDay,rewardSyncExtras} from '../lib/focusPenalty';
 import {dailyTimeline} from '../lib/dailyTimeline';
+import {pauseBookTimer,resumeBookTimer,startBookTimer,stopBookTimer} from '../lib/bookStudy';
 import {
- activeWeeklyRules,COMMITMENT_POLICY,dayPromise,placeWeeklyStake,reconcileCommitments,saveWeeklyReview,setTomorrowPromise,
- studyDayKeys,weekKeyOf,weeklyInterest,weeklyStake,
+ activeWeeklyRules,COMMITMENT_POLICY,dayPromise,promiseOutcomesOn,placeWeeklyStake,reconcileCommitments,saveWeeklyReview,setTomorrowPromise,
+ STUDY_DAY_FOCUS_MINUTES,studyDayKeys,weekKeyOf,weeklyInterest,weeklyStake,saveWeeklyNote,weeklyNote,
 } from '../lib/commitments';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
@@ -38,9 +39,10 @@ describe('studied days',()=>{
   let d=emptyData();for(const day of [8,9,11,15,16])d=studied(d,day);
   expect(studyDayKeys(d,MON)).toEqual([key(9),key(11),key(15)]);
  });
- test('a session without a note is not a studied day',()=>{
-  const d=studied(emptyData(),9);
-  expect(studyDayKeys({...d,bookSessions:d.bookSessions!.map(s=>({...s,note:' '}))},MON)).toEqual([]);
+ test('by the calendar rule alone, a session without a note is not a studied day; 25 focus minutes make it one',()=>{
+  const d=studied(emptyData(),9),bare={...d,bookSessions:d.bookSessions!.map(s=>({...s,note:' '}))};
+  expect(studyDayKeys(bare,MON,null)).toEqual([]);
+  expect(studyDayKeys(bare,MON)).toEqual([MON]);
  });
 });
 
@@ -104,13 +106,13 @@ describe('weekly stake',()=>{
 
 describe('weekly rules',()=>{
  test('defaults',()=>{
-  expect(activeWeeklyRules(emptyData(),MON)).toEqual({stakeDays:5,morningWords:10,reflectTime:2030});
+  expect(activeWeeklyRules(emptyData(),MON)).toEqual({stakeDays:5,morningWords:10,reflectTime:2040});
  });
  test('a rule applies from the next Monday, and the latest of each kind carries on',()=>{
   let d=saveWeeklyReview(emptyData(),'2026-11-02',{kind:'morningWords',value:15},t(2,9));
   d=saveWeeklyReview(d,MON,{kind:'reflectTime',value:2050},t(9,9));
-  expect(activeWeeklyRules(d,key(8))).toEqual({stakeDays:5,morningWords:10,reflectTime:2030});
-  expect(activeWeeklyRules(d,MON)).toEqual({stakeDays:5,morningWords:15,reflectTime:2030});
+  expect(activeWeeklyRules(d,key(8))).toEqual({stakeDays:5,morningWords:10,reflectTime:2040});
+  expect(activeWeeklyRules(d,MON)).toEqual({stakeDays:5,morningWords:15,reflectTime:2040});
   expect(activeWeeklyRules(d,'2026-11-16')).toEqual({stakeDays:5,morningWords:15,reflectTime:2050});
  });
  test('a review is saved once; values outside the list are refused',()=>{
@@ -120,9 +122,14 @@ describe('weekly rules',()=>{
   expect(()=>saveWeeklyReview(emptyData(),MON,{kind:'stakeDays',value:7},t(9,9))).toThrow();
   expect(()=>saveWeeklyReview(emptyData(),key(10),undefined,t(10,9))).toThrow();
  });
+ test('a reflect time saved under the old 20:30 choice is ignored and falls back to 20:40',()=>{
+  const d={...emptyData(),weeklyReviews:{[MON]:{doneAt:'x',rule:{kind:'reflectTime',value:2030}}}} as unknown as RoutineData;
+  expect(activeWeeklyRules(d,'2026-11-16').reflectTime).toBe(2040);
+  expect(()=>saveWeeklyReview(emptyData(),MON,{kind:'reflectTime',value:2030},t(9,9))).toThrow();
+ });
  test('broken saved reviews are ignored, never thrown',()=>{
   const d={...emptyData(),weeklyReviews:{[MON]:{doneAt:'x',rule:{kind:'stakeDays',value:99}},bad:null}} as unknown as RoutineData;
-  expect(activeWeeklyRules(d,'2026-11-16')).toEqual({stakeDays:5,morningWords:10,reflectTime:2030});
+  expect(activeWeeklyRules(d,'2026-11-16')).toEqual({stakeDays:5,morningWords:10,reflectTime:2040});
  });
 });
 
@@ -185,14 +192,52 @@ describe('tomorrow\'s promise',()=>{
   expect(penaltyMinutesOnDay(d,key(10))).toBe(0);
   expect(penaltyMinutesOnDay(d,key(11))).toBe(10);
  });
- test('the kept minutes reach the phone on a 5-minute key it already accepts',()=>{
+ const native={supportsHandwritingRewards:true,supportsMinuteHandwriting:true,supportsSpeakingRewards:true,supportsPromiseRewards:true};
+ test('the kept minutes reach the phone on their own promise key, apart from speaking',()=>{
   const d=reconcileCommitments(startAt(promised(),t(10,9)),t(10,9,1));
-  expect(rewardSyncExtras(d,key(10),{supportsHandwritingRewards:true,supportsMinuteHandwriting:true,supportsSpeakingRewards:true})).toMatchObject({speaking:10});
+  expect(rewardSyncExtras(d,key(10),native)).toMatchObject({promise:10,speaking:0});
   const missed=reconcileCommitments(promised(),t(10,10));
-  expect(rewardSyncExtras(missed,key(10),{supportsHandwritingRewards:true,supportsMinuteHandwriting:true})).toMatchObject({penalty:10});
+  expect(rewardSyncExtras(missed,key(10),native)).toMatchObject({promise:0,penalty:10});
+ });
+ test('a build without the promise key is never sent it, which would fail the whole sync',()=>{
+  const d=reconcileCommitments(startAt(promised(),t(10,9)),t(10,9,1));
+  const sent=rewardSyncExtras(d,key(10),{...native,supportsPromiseRewards:false});
+  expect(sent).not.toHaveProperty('promise');
+  expect(sent).toMatchObject({speaking:0});
+ });
+ test('a broken saved value sends 0, never a value the phone refuses',()=>{
+  const d=withDay(emptyData(),key(10),day=>({...day,bonus:{promise:7}}));
+  expect(rewardSyncExtras(d,key(10),native)).toMatchObject({promise:0});
+ });
+ test('Swift accepts only 0 or 10, says it can, and both copies match; the provider re-sends on change',()=>{
+  const fs=require('fs'),path=require('path'),read=(f:string)=>(fs.readFileSync(path.join(__dirname,'../..',f),'utf8') as string).replace(/\r/g,'');
+  expect(read('modules/routine-screen-time/ios/RoutineScreenTimeModule.swift')).toContain('"promise": [0, 10]');
+  expect(read('modules/routine-screen-time/ios/ScreenTimeState.swift')).toContain('"supportsPromiseRewards": true');
+  expect(read('targets/screentime/ScreenTimeState.swift')).toBe(read('modules/routine-screen-time/ios/ScreenTimeState.swift'));
+  const provider=read('src/features/routine/RoutineProvider.tsx');
+  expect(provider).toContain('bonus?.promise,');
+  expect(provider).toContain('native?.supportsPromiseRewards');
  });
 });
 
+describe('telling the user once the result is in',()=>{
+ const promised=(d:RoutineData=wallet(0))=>setTomorrowPromise(d,MON,'09:00',t(9,20,30));
+ test('a promise missed and found the next day reads as yesterday, on the day it was charged',()=>{
+  const d=reconcileCommitments(promised(wallet(3000)),t(11,8));
+  expect(promiseOutcomesOn(d,key(11))).toEqual([{promiseDay:key(10),startAt:'09:00',status:'missed',minutes:10,won:1000,label:'어제 약속(09:00)을 놓쳐서 −10분·1,000원'}]);
+  expect(promiseOutcomesOn(d,key(10))).toEqual([]);
+ });
+ test('found the same day it reads as today; without the wallet only minutes',()=>{
+  expect(promiseOutcomesOn(reconcileCommitments(promised(emptyData()),t(10,10)),key(10))[0].label).toBe('오늘 약속(09:00)을 놓쳐서 −10분');
+ });
+ test('a kept one says so too',()=>{
+  const d=reconcileCommitments({...promised(),bookSessions:[{id:'s',subject:'수능',startedAt:new Date(t(10,9,5)).toISOString(),completedAt:new Date(t(10,10)).toISOString(),seconds:3300,note:'',next:''}]},t(10,10));
+  expect(promiseOutcomesOn(d,key(10))[0].label).toBe('오늘 약속(09:00)을 지켜서 +10분·1,000원');
+ });
+ test('older than yesterday names the date',()=>{
+  expect(promiseOutcomesOn(reconcileCommitments(promised(emptyData()),t(13,8)),key(13))[0].label).toBe('11월 10일 약속(09:00)을 놓쳐서 −10분');
+ });
+});
 describe('interest on unused time',()=>{
  const base=()=>wallet(0);
  test('each full 10 minutes left at 04:00 pays 300원; money only',()=>{
@@ -255,5 +300,75 @@ describe('saved values',()=>{
  });
  test('policy numbers live in one place',()=>{
   expect(COMMITMENT_POLICY).toMatchObject({stake:{amounts:[5000,10000,20000],bonusRate:0.1},promise:{windowMinutes:15,minutes:10,won:1000},interest:{perMinutes:10,won:300,weeklyCapWon:5000}});
+ });
+});
+
+describe('a one-line note for the week',()=>{
+ test('saved trimmed, with the time it was written',()=>{
+  const d=saveWeeklyNote(emptyData(),MON,'  집중이 잘 된 주  ',t(9,9));
+  expect(weeklyNote(d,MON)).toEqual({text:'집중이 잘 된 주',at:new Date(t(9,9)).toISOString()});
+ });
+ test('40 characters at most',()=>{
+  expect(weeklyNote(saveWeeklyNote(emptyData(),MON,'가'.repeat(40),t(9,9)),MON)?.text).toHaveLength(40);
+  expect(()=>saveWeeklyNote(emptyData(),MON,'가'.repeat(41),t(9,9))).toThrow(/40자/);
+ });
+ test('an empty note removes it',()=>{
+  const d=saveWeeklyNote(saveWeeklyNote(emptyData(),MON,'메모',t(9,9)),MON,'   ',t(9,10));
+  expect(weeklyNote(d,MON)).toBeUndefined();
+  expect(d.weeklyNotes?.[MON]).toBeUndefined();
+  expect(saveWeeklyNote(emptyData(),MON,'',t(9,9)).weeklyNotes).toBeUndefined();
+ });
+ test('can be rewritten, and only under a Monday key',()=>{
+  const d=saveWeeklyNote(saveWeeklyNote(emptyData(),MON,'처음',t(9,9)),MON,'다시',t(10,9));
+  expect(weeklyNote(d,MON)?.text).toBe('다시');
+  expect(()=>saveWeeklyNote(emptyData(),key(10),'메모',t(10,9))).toThrow();
+ });
+ test('broken saved notes are dropped, never thrown, and the review stays',()=>{
+  const d={...saveWeeklyReview(emptyData(),MON,undefined,t(9,9)),weeklyNotes:{[MON]:{text:'가'.repeat(41),at:'x'},'2026-11-16':{text:7},bad:null}} as unknown as RoutineData;
+  expect(weeklyNote(d,MON)).toBeUndefined();
+  expect(weeklyNote(d,'2026-11-16')).toBeUndefined();
+  expect(d.weeklyReviews?.[MON]).toBeDefined();
+  expect(weeklyNote(saveWeeklyNote(d,'2026-11-16','새로',t(16,9)),'2026-11-16')?.text).toBe('새로');
+ });
+});
+
+describe('a studied day by focus minutes (team lead: 25, 2026-11-06)',()=>{
+ const session=(id:string,end:number,seconds:number,mode:'output'|'standard'='output')=>({id,subject:'수능',startedAt:new Date(end-seconds*1000).toISOString(),completedAt:new Date(end).toISOString(),seconds,note:'',next:'',rewardMode:mode});
+ const withSessions=(...rows:ReturnType<typeof session>[]):RoutineData=>({...emptyData(),bookSessions:rows});
+ test('the value is 25, and it is what studyDayKeys uses by default',()=>{
+  expect(STUDY_DAY_FOCUS_MINUTES).toBe(25);
+  expect(studyDayKeys(withSessions(session('a',t(9,12),24*60+59)),MON)).toEqual([]);
+  expect(studyDayKeys(withSessions(session('a',t(9,12),25*60)),MON)).toEqual([MON]);
+ });
+ test.each([25,30])('N=%i: N−1 minutes is not a studied day, N minutes is',n=>{
+  expect(studyDayKeys(withSessions(session('a',t(9,12),(n-1)*60+59)),MON,n)).toEqual([]);
+  expect(studyDayKeys(withSessions(session('a',t(9,12),n*60)),MON,n)).toEqual([MON]);
+ });
+ test('several sessions on a day add up, in any study mode',()=>{
+  expect(studyDayKeys(withSessions(session('a',t(9,10),15*60),session('b',t(9,15),10*60,'standard')),MON,25)).toEqual([MON]);
+ });
+ test('the day is where the session ended, by the 04:00 rule',()=>{
+  const d=withSessions(session('a',t(10,3,59),25*60),session('b',t(10,4,1),25*60));
+  expect(studyDayKeys(d,MON,25)).toEqual([MON,key(10)]);
+  // A session ending at 03:59 Monday belongs to the Sunday before, outside this week.
+  expect(studyDayKeys(withSessions(session('c',t(9,3,59),25*60)),MON,25)).toEqual([]);
+ });
+ test('paused time is not study time',()=>{
+  let d=startBookTimer(emptyData(),'run','수능',t(9,9),1500,'standard');
+  d=pauseBookTimer(d,t(9,9,20));
+  d=resumeBookTimer(d,t(9,10,20));
+  d=stopBookTimer(d,t(9,10,24));
+  expect(d.bookSessions![0].seconds).toBe(24*60);
+  expect(studyDayKeys(d,MON,25)).toEqual([]);
+  expect(studyDayKeys(d,MON,24)).toEqual([MON]);
+ });
+ test('the old rule still counts on its own (OR)',()=>{
+  expect(studyDayKeys(studied(emptyData(),9),MON,30)).toEqual([MON]);
+ });
+ test('the stake and its settlement use the same rule',()=>{
+  let d=placeWeeklyStake(wallet(20000),MON,5000,t(9,8));
+  d={...d,bookSessions:[9,10,11,12,13].map(day=>session('s'+day,t(day,12),30*60))};
+  expect(weeklyStake(d,MON).stake?.studyDays).toBe(5);
+  expect(weeklyStake(reconcileCommitments(d,t(16,4)),MON).stake).toMatchObject({status:'won',studyDays:5});
  });
 });
