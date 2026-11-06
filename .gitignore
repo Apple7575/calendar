@@ -46,3 +46,7 @@ supabase/.temp/
 # EAS에서 내려받은 iOS 서명 정보(인증서 비밀번호 포함)
 credentials.json
 credentials/
+
+# Personal routine records: keep backup exports out of the repo (scripts/metrics reads them from outside)
+routine-backup-*.json
+scripts/metrics/data/
