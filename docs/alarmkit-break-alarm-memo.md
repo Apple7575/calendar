@@ -5,7 +5,7 @@
 
 ## 0. 한 줄 요약
 
-AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집중 모드를 넘어서 울린다**(Apple 문서로 확인). **entitlement는 필요 없고** Info.plist 키 하나만 있으면 된다. 그래서 지금 쓰는 로컬 자격증명 프로필로도 된다.
+AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집중 모드를 넘어서 울린다**(Apple 문서로 확인). **entitlement는 필요 없고**(강한 추정, 1-2 참고) Info.plist 키 하나만 있으면 된다. 그래서 지금 쓰는 로컬 자격증명 프로필로도 될 것이다.
 **카운트다운 알람(5분 뒤)도 된다.** 다만 카운트다운을 쓰려면 Live Activity 화면(위젯 확장)이 필요하다. 이 부분이 2차 #7(잠금 화면 집중 타이머)과 겹친다.
 쓸 만한 Expo 모듈은 없다. `modules/`에 작은 로컬 모듈을 직접 만드는 것을 권한다. 새 네이티브 부품이 필요하다.
 
@@ -26,7 +26,7 @@ AlarmKit으로 빌드 53의 한계를 풀 수 있다. **무음 스위치와 집�
 |---|---|---|
 | `NSAlarmKitUsageDescription` (Info.plist) | **필요(확인)** | 없거나 빈 문자열이면 알람을 예약할 수 없다. 처음 권한 창에 이 문장이 나온다. 제안: "쉬는 시간이 끝나면 무음 모드에서도 깨워 드리려고 알람을 써요." |
 | 사용자 권한 | **필요(확인)** | `AlarmManager.shared.requestAuthorization()`. 부르지 않아도 첫 예약 때 시스템이 묻는다. 거절하면 알람이 예약되지 않는다. 그때는 지금의 알림 방식으로 돌아간다. |
-| entitlement | **필요 없음** | `com.apple.developer.alarmkit` 같은 키는 없다. 넣으면 서명이 실패한다는 개발자 보고가 있다(Apple 포럼 797950). Apple 샘플도 Info.plist 키만 쓴다. **로컬 자격증명 프로필을 바꿀 일이 없다.** |
+| entitlement | **필요 없음(강한 추정)** | Apple 샘플은 Info.plist 키만 쓰고 entitlement를 말하지 않는다(확인). "`com.apple.developer.alarmkit` 키는 없고, 넣으면 서명이 실패한다"는 말은 개발자 보고(Apple 포럼 797950)와 Flutter 패키지 설명에서 나왔다. Apple 공식 답변은 아니다. **빌드 54 전에 Apple Developer 포털의 App ID Capabilities에 AlarmKit 항목이 없는지 한 번 보면 확정된다.** 확정되면 로컬 자격증명 프로필을 바꿀 일이 없다. |
 | `NSSupportsLiveActivities` (Info.plist) | 카운트다운 화면을 만들 때 필요(**추정**) | ActivityKit Live Activity를 쓰는 앱의 일반 조건이다. 2차 #7에서도 어차피 필요하다. |
 | 배포 대상 iOS | 26.0 | AlarmKit은 iOS 26 이상이다. 앱 전체를 올리지 않고 `@available(iOS 26.0, *)`로 감싸는 것을 권한다. |
 | Xcode | 26 | **확인**: Expo SDK 54는 EAS에서 기본으로 Xcode 26을 쓴다. 우리 `eas.json`에는 이미지 지정이 없어 기본값을 쓴다. |
