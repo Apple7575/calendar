@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Image, Pressable, View } from "react-native";
 import { addDays, monthWeeks, parseDateKey, todayKey } from "../../lib/dateUtils";
 import { earned, getDay } from "../../lib/routineModel";
@@ -13,6 +13,9 @@ import { MotionSwap } from "./motion";
 import { AccountConnection } from "./AccountConnection";
 import {activityDays,isActivityComplete,routineActivities} from '../../lib/routineActivity';
 import {stickerFor} from '../../lib/calendarSticker';
+import {monthAlbumCard} from '../../lib/monthAlbum';
+import {saveMonthAlbum,type MonthAlbumSaveResult} from '../../lib/monthAlbumSave';
+import {MonthAlbumCardView} from './MonthAlbumCard';
 
 const STICKERS={
   'done1-otter':require('../../../assets/stickers/done1-otter.png'),'done1-cat':require('../../../assets/stickers/done1-cat.png'),'done1-bear':require('../../../assets/stickers/done1-bear.png'),'done1-hedgehog':require('../../../assets/stickers/done1-hedgehog.png'),
@@ -40,6 +43,21 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
   const { data, dayKey } = useRoutine();
   const [month, setMonth] = useState(todayKey().slice(0, 7));
   const [direction, setDirection] = useState<1 | -1>(1);
+  // S2-07 한 달 앨범 카드: 실천한 날이 있는 달만 저장 버튼이 보인다. 카드는 화면 밖에 그려 두고 찍는다.
+  const album=monthAlbumCard(data,month,dayKey),albumRef=useRef<View>(null);
+  const [albumState,setAlbumState]=useState<{month:string;result:MonthAlbumSaveResult|'saving'}|null>(null);
+  const albumNote=albumState?.month===month?ALBUM_NOTE[albumState.result]:null;
+  // 두 번 누르기 막기는 state가 아니라 ref로(Felix 리뷰): state는 다음 그리기 전까지 옛 값이라 빠른 두 번째 탭이 지나갈 수 있다.
+  const albumSaving=useRef(false),albumLoaded=useRef('');
+  const albumKey=album?`${month}:${album.stickers.length}`:'';
+  const albumReady=async()=>{
+    for(let waited=0;albumLoaded.current!==albumKey&&waited<2000;waited+=50)await new Promise(r=>setTimeout(r,50));
+    await new Promise<void>(r=>requestAnimationFrame(()=>r()));
+  };
+  const saveAlbum=async()=>{
+    if(!album||albumSaving.current)return;albumSaving.current=true;setAlbumState({month,result:'saving'});
+    try{setAlbumState({month,result:await saveMonthAlbum(albumRef.current,month,undefined,albumReady)});}finally{albumSaving.current=false;}
+  };
   const monthly = activityDays(data).filter(key=>key.startsWith(month)&&routineActivities(data,key).some(isActivityComplete));
   const small = monthly.filter(key=>!routineActivities(data,key).some(a=>a.status==='full')).length;
   const move = (delta: number) => {
@@ -62,10 +80,14 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
         </Pressable>;
       })}</View>)}</MotionSwap>
       <Copy variant="caption" muted>간단한 완료도 실천 1개. 날짜를 누르면 자세히 봐요.</Copy>
+      {album?<View style={{alignItems:"center"}}><Link label={albumState?.month===month&&albumState.result==='saving'?"저장하는 중…":"이 달 카드 저장"} disabled={albumState?.month===month&&albumState.result==='saving'} onPress={()=>void saveAlbum()}/>{albumNote?<Copy variant="caption" muted>{albumNote}</Copy>:null}</View>:null}
       <View style={u.between}><Link label="일정 추가" onPress={()=>navigation.navigate('EventEdit',{date:dayKey})}/><Link label="일정 전체·편집" onPress={()=>navigation.navigate('LegacyCalendar')}/></View>
     </CardView>
+    {album?<View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:"absolute",left:-10000,top:0,pointerEvents:"none"}}><MonthAlbumCardView key={albumKey} ref={albumRef} card={album} onReady={()=>{albumLoaded.current=albumKey;}}/></View>:null}
   </Page>;
 }
+
+const ALBUM_NOTE:Record<MonthAlbumSaveResult|'saving',string|null>={saving:null,saved:'사진첩에 저장했어요.',downloaded:'카드 그림을 내려받았어요.',denied:'설정에서 사진 추가를 허용하면 저장돼요.',failed:'저장하지 못했어요. 다시 눌러 주세요.'};
 
 export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
   const { data, dayKey } = useRoutine();
