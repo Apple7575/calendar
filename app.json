@@ -23,7 +23,8 @@
         "NSHealthShareUsageDescription": "수면 시간을 일기에 자동으로 기록하기 위해 건강 데이터를 읽습니다.",
         "NSHealthUpdateUsageDescription": "건강 데이터를 수정하지 않습니다.",
         "NSSpeechRecognitionUsageDescription": "말하는 내용을 실시간으로 글로 바꾸기 위해 음성 인식을 사용합니다.",
-        "NSMicrophoneUsageDescription": "음성으로 일기와 기록을 작성하고 말하기 연습을 하기 위해 마이크를 사용합니다."
+        "NSMicrophoneUsageDescription": "음성으로 일기와 기록을 작성하고 말하기 연습을 하기 위해 마이크를 사용합니다.",
+        "NSAlarmKitUsageDescription": "쉬는 시간이 끝나면 무음 모드에서도 깨워 드리려고 알람을 써요."
       },
       "entitlements": {
         "com.apple.developer.family-controls": true,
