@@ -28,3 +28,14 @@ test('그려진 글자는 카드 글자 목록 그대로',async()=>{
 test('그림은 그 달 동물 얼굴 하나와 실천한 날 스티커뿐',async()=>{
  expect((await rendered()).images).toBe(1+card.stickers.length);
 });
+
+test('그림이 모두 불러와지면(실패 포함) 한 번만 알린다',async()=>{
+ const onReady=jest.fn();let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(MonthAlbumCardView,{card,onReady}))});
+ const images=tree.root.findAllByType(Image);
+ await renderer.act(async()=>{images.slice(0,-1).forEach((i:any)=>i.props.onLoad?.())});
+ expect(onReady).not.toHaveBeenCalled();
+ await renderer.act(async()=>{images[images.length-1].props.onError?.();images[0].props.onLoad?.()});
+ expect(onReady).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>tree.unmount());
+});

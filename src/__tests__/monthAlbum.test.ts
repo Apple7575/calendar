@@ -45,12 +45,18 @@ describe('한 달 앨범 카드 내용',()=>{
 });
 
 describe('카드에 개인 기록이 섞이지 않는다',()=>{
- const SECRET=['비밀 공부 메모','다음엔 3장','회로 이론','아침 산책 목표','일기 사진'];
+ // Felix 리뷰(S2-07): RoutineData에 실제로 있는 개인 칸을 모두 채워 본다. 오늘(11-20) 뒤 날짜에 두어 숫자는 바꾸지 않는다.
+ const SECRET=['비밀 공부 메모','다음엔 3장','회로 이론','첫 행동 비밀','다음 행동 비밀','집중 계획 비밀','필기 글 비밀','주간 메모 비밀','말하기 답 비밀','말하기 주제 비밀','큰 목표 비밀','목표 이유 비밀','아침 산책 목표'];
  function withPrivate(){
   const data=november();
   return {...data,
    bookSessions:[{id:'b1',subject:'회로 이론',startedAt:'2026-11-05T09:00:00',completedAt:'2026-11-05T09:25:00',seconds:1500,note:'비밀 공부 메모',next:'다음엔 3장'}],
-   diary:{'2026-11-05':{text:'일기 사진',photos:['file:///private/photo.jpg']}},
+   priorityDays:{'2026-11-25':{day:'2026-11-25',createdAt:'2026-11-25T08:00:00Z',updatedAt:'2026-11-25T08:00:00Z',tasks:[{id:'p1',subject:'회로 이론',action:'첫 행동 비밀',preparation:'',target:'',minimum:120,nextAction:'다음 행동 비밀'}]}},
+   focusPlans:[{id:'f1',cycleId:'c1',subject:'회로 이론',text:'집중 계획 비밀',at:'2026-11-25T09:00:00Z',day:'2026-11-25',minutes:5}],
+   handwritingReceipts:[{id:'h1',imageHash:'x',subject:'회로 이론',at:'2026-11-25T09:30:00Z',day:'2026-11-25',lines:['필기 글 비밀'],languages:['ko'],units:6,duplicateUnits:0,minutes:0,policyVersion:1}],
+   weeklyNotes:{'2026-11-16':{text:'주간 메모 비밀',at:'2026-11-22T10:00:00Z'}},
+   speakingRecords:[{id:'s1',at:'2026-11-25T10:00:00Z',day:'2026-11-25',topicId:'t',topicTitle:'말하기 주제 비밀',question:'q',answer:'말하기 답 비밀',seconds:30,status:'answered'}],
+   primaryGoal:{id:'g',title:'큰 목표 비밀',why:'목표 이유 비밀',weeklyTargetDays:3,createdAt:'2026-11-01T00:00:00Z',updatedAt:'2026-11-01T00:00:00Z'},
    goals:[{title:'아침 산책 목표'}],
   } as unknown as RoutineData;
  }

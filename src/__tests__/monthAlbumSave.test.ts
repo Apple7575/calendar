@@ -20,7 +20,8 @@ test('허락되면 1080x1350 PNG로 찍어 사진첩에 저장한다',async()=>{
  const d=deps();
  expect(await saveMonthAlbum({},'2026-11',d)).toBe('saved');
  expect(d.requestAddOnly).toHaveBeenCalledWith(true);
- expect(d.capture).toHaveBeenCalledWith({},expect.objectContaining({format:'png',width:1080,height:1350}));
+ // Felix 리뷰: 화면 밖 뷰는 iOS 기본 방식에서 빈 그림이 될 수 있어 renderInContext로 찍는다.
+ expect(d.capture).toHaveBeenCalledWith({},expect.objectContaining({format:'png',width:1080,height:1350,useRenderInContext:true}));
  expect(d.saveToLibrary).toHaveBeenCalledWith('file:///tmp/card.png');
  expect(d.alert).not.toHaveBeenCalled();
 });
@@ -50,4 +51,11 @@ test('찍기나 저장이 실패하면 failed, 알림창은 띄우지 않는다'
  const d=deps({saveToLibrary:jest.fn(async()=>{throw new Error('disk')})});
  expect(await saveMonthAlbum({},'2026-11',d)).toBe('failed');
  expect(d.alert).not.toHaveBeenCalled();
+});
+
+test('그림이 다 불러와질 때까지 기다린 뒤에 찍는다',async()=>{
+ const order:string[]=[];
+ const d=deps({capture:jest.fn(async()=>{order.push('capture');return 'file:///tmp/card.png';})});
+ await saveMonthAlbum({},'2026-11',d,async()=>{await Promise.resolve();order.push('ready');});
+ expect(order).toEqual(['ready','capture']);
 });

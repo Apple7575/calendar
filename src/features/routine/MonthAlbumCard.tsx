@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useRef } from "react";
 import { Image, Text, View } from "react-native";
 import type { MonthAlbumCard } from "../../lib/monthAlbum";
 
@@ -20,12 +20,15 @@ const FACES = {
 const C = { paper: "#F8F5EE", card: "#FFFDF9", line: "#E9E4D8", ink: "#29261D", muted: "#6A6658", brand: "#3E6A2A", soft: "#E9F0D9", stage: "#FFF1E2" };
 export const MONTH_ALBUM_VIEW = { width: 360, height: 450 } as const;
 
-export const MonthAlbumCardView = forwardRef<View, { card: MonthAlbumCard }>(function MonthAlbumCardView({ card }, ref) {
+export const MonthAlbumCardView = forwardRef<View, { card: MonthAlbumCard; onReady?: () => void }>(function MonthAlbumCardView({ card, onReady }, ref) {
   const stickers = new Map(card.stickers.map(s => [s.dayKey, s]));
+  // 동물 얼굴 1장 + 스티커 수만큼 불러오기(실패 포함)가 끝나면 한 번 알린다. 찍기 전에 그림이 비지 않게(Felix 리뷰).
+  const settled = useRef(new Set<string>()), told = useRef(false), total = 1 + card.stickers.length;
+  const settle = (id: string) => () => { settled.current.add(id); if (!told.current && settled.current.size >= total) { told.current = true; onReady?.(); } };
   return (
     <View ref={ref} collapsable={false} style={{ ...MONTH_ALBUM_VIEW, backgroundColor: C.paper, padding: 22, gap: 14 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Image source={FACES[card.animal]} style={{ width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: "#fff" }} />
+        <Image source={FACES[card.animal]} onLoad={settle("face")} onError={settle("face")} style={{ width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: "#fff" }} />
         <View>
           <Text style={{ fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.6, color: C.ink }}>{card.title}</Text>
           <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: "700", color: C.muted }}>{card.animalName}</Text>
@@ -40,7 +43,7 @@ export const MonthAlbumCardView = forwardRef<View, { card: MonthAlbumCard }>(fun
                 <View key={key ?? `empty-${i}-${j}`} style={{ width: `${100 / 7}%`, height: 40, alignItems: "center", justifyContent: "center" }}>
                   {key && sticker ? (
                     <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.soft, alignItems: "center", justifyContent: "center" }}>
-                      <Image source={STICKERS[`done${sticker.pose}-${sticker.animal}`]} style={{ width: 32, height: 32 }} resizeMode="contain" />
+                      <Image source={STICKERS[`done${sticker.pose}-${sticker.animal}`]} onLoad={settle(key)} onError={settle(key)} style={{ width: 32, height: 32 }} resizeMode="contain" />
                       <View style={{ position: "absolute", right: -3, bottom: -3, minWidth: 16, height: 16, paddingHorizontal: 2, borderRadius: 8, backgroundColor: C.card, alignItems: "center", justifyContent: "center" }}>
                         <Text style={{ fontSize: 10, lineHeight: 13, fontWeight: "800", color: C.ink }}>{String(Number(key.slice(-2)))}</Text>
                       </View>

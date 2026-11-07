@@ -47,7 +47,17 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
   const album=monthAlbumCard(data,month,dayKey),albumRef=useRef<View>(null);
   const [albumState,setAlbumState]=useState<{month:string;result:MonthAlbumSaveResult|'saving'}|null>(null);
   const albumNote=albumState?.month===month?ALBUM_NOTE[albumState.result]:null;
-  const saveAlbum=async()=>{if(!album||albumState?.result==='saving')return;setAlbumState({month,result:'saving'});setAlbumState({month,result:await saveMonthAlbum(albumRef.current,month)});};
+  // 두 번 누르기 막기는 state가 아니라 ref로(Felix 리뷰): state는 다음 그리기 전까지 옛 값이라 빠른 두 번째 탭이 지나갈 수 있다.
+  const albumSaving=useRef(false),albumLoaded=useRef('');
+  const albumKey=album?`${month}:${album.stickers.length}`:'';
+  const albumReady=async()=>{
+    for(let waited=0;albumLoaded.current!==albumKey&&waited<2000;waited+=50)await new Promise(r=>setTimeout(r,50));
+    await new Promise<void>(r=>requestAnimationFrame(()=>r()));
+  };
+  const saveAlbum=async()=>{
+    if(!album||albumSaving.current)return;albumSaving.current=true;setAlbumState({month,result:'saving'});
+    try{setAlbumState({month,result:await saveMonthAlbum(albumRef.current,month,undefined,albumReady)});}finally{albumSaving.current=false;}
+  };
   const monthly = activityDays(data).filter(key=>key.startsWith(month)&&routineActivities(data,key).some(isActivityComplete));
   const small = monthly.filter(key=>!routineActivities(data,key).some(a=>a.status==='full')).length;
   const move = (delta: number) => {
@@ -73,7 +83,7 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
       {album?<View style={{alignItems:"center"}}><Link label={albumState?.month===month&&albumState.result==='saving'?"저장하는 중…":"이 달 카드 저장"} disabled={albumState?.month===month&&albumState.result==='saving'} onPress={()=>void saveAlbum()}/>{albumNote?<Copy variant="caption" muted>{albumNote}</Copy>:null}</View>:null}
       <View style={u.between}><Link label="일정 추가" onPress={()=>navigation.navigate('EventEdit',{date:dayKey})}/><Link label="일정 전체·편집" onPress={()=>navigation.navigate('LegacyCalendar')}/></View>
     </CardView>
-    {album?<View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:"absolute",left:-10000,top:0,pointerEvents:"none"}}><MonthAlbumCardView ref={albumRef} card={album}/></View>:null}
+    {album?<View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:"absolute",left:-10000,top:0,pointerEvents:"none"}}><MonthAlbumCardView key={albumKey} ref={albumRef} card={album} onReady={()=>{albumLoaded.current=albumKey;}}/></View>:null}
   </Page>;
 }
 

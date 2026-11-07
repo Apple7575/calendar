@@ -54,9 +54,11 @@ function nativeless():MonthAlbumSaveDeps{
  };
 }
 
-export async function saveMonthAlbum(view:unknown,month:string,deps:MonthAlbumSaveDeps=defaultDeps()):Promise<MonthAlbumSaveResult>{
+/** ready: 카드 그림(동물 얼굴·스티커)이 다 불러와지고 한 프레임 지난 뒤 끝나는 기다림. 찍기 전에 기다린다. */
+export async function saveMonthAlbum(view:unknown,month:string,deps:MonthAlbumSaveDeps=defaultDeps(),ready:()=>Promise<void>=async()=>{}):Promise<MonthAlbumSaveResult>{
  try{
   if(deps.os==='web'){
+   await ready();
    const uri=await deps.capture(view,{format:'png',result:'data-uri',...MONTH_ALBUM_SIZE});
    deps.download(uri,`month-album-${month}.png`);
    return 'downloaded';
@@ -69,7 +71,9 @@ export async function saveMonthAlbum(view:unknown,month:string,deps:MonthAlbumSa
    }
    return 'denied';
   }
-  const uri=await deps.capture(view,{format:'png',result:'tmpfile',...MONTH_ALBUM_SIZE});
+  await ready();
+  // 화면 밖(left -10000)에 그린 뷰는 iOS 기본 방식(drawViewHierarchyInRect)에서 빈 그림이 될 수 있다(Felix 리뷰).
+  const uri=await deps.capture(view,{format:'png',result:'tmpfile',useRenderInContext:true,...MONTH_ALBUM_SIZE});
   await deps.saveToLibrary(uri);
   return 'saved';
  }catch{return 'failed';}
