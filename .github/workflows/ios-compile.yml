@@ -1,0 +1,136 @@
+# CH-01 draft: compile the Swift (app, modules/*, targets/widget, targets/screentime) before an EAS build is spent.
+# No signing, no secrets, no upload: it only answers "does it compile with the Xcode EAS uses".
+# What it cannot catch: signing/provisioning (entitlements are only checked against a list), App Store processing, device behavior.
+#
+# Private repo budget (decision #9): about 190 macOS minutes a month on the Free plan, so this runs ONLY by hand
+# (Actions → iOS compile check → Run workflow). No push or pull_request trigger. Minutes spent on a cancelled run still count.
+name: iOS compile check
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Debug is faster and catches the same Swift errors; Release is closest to the EAS build"
+        type: choice
+        options: [Debug, Release]
+        default: Debug
+
+# Read the code only. No pull_request_target, no secrets.
+permissions:
+  contents: read
+
+# Two clicks on the same branch: the older run is cancelled, so runners are not spent twice.
+concurrency:
+  group: ios-compile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-15
+    # A stuck run must not eat the month: the goal is under 20 minutes warm.
+    timeout-minutes: 35
+    env:
+      # The runner's default is Xcode 16.4, which has no AlarmKit SDK: `#if canImport(AlarmKit)` would quietly drop the code
+      # and the check would pass for the wrong reason. 26.0 matches the EAS image macos-sequoia-15.6-xcode-26.0
+      # (on the runner /Applications/Xcode_26.0.app links to 26.0.1).
+      DEVELOPER_DIR: /Applications/Xcode_26.0.app/Contents/Developer
+      CI: "1"
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1500M
+      # Read by react_native_post_install when the Podfile does not pass apple.ccacheEnabled itself (set below too).
+      USE_CCACHE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Fail in seconds, before anything slow, if the image ever changes.
+      - name: Xcode must be 26.0.x
+        run: |
+          xcodebuild -version
+          xcodebuild -version | head -1 | grep -E '^Xcode 26\.0(\.[0-9]+)?$'
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0" # same as eas.json
+
+      # Cache 1: node_modules (npm ci takes minutes; a hit skips it).
+      - name: Restore node_modules
+        id: nm
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node22.14.0-${{ hashFiles('package-lock.json', 'patches/**') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: npm ci
+
+      # Cheap checks first: a wrong key fails here in about a minute instead of after the compile.
+      - name: Entitlements (config)
+        run: node scripts/check-entitlements.cjs
+
+      - name: Prebuild (as EAS does in eas-build-post-install)
+        run: |
+          node scripts/sync-screen-time.js
+          npx expo prebuild --platform ios --no-install
+          # ccache only here in CI, in the generated file: app.json stays as it is.
+          node -e "const f='ios/Podfile.properties.json',p=require('./'+f);p['apple.ccacheEnabled']='true';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+
+      - name: Entitlements (generated files)
+        run: node scripts/check-entitlements.cjs --generated
+
+      # Cache 2: Pods. Keyed on what decides them: the lockfile, app.json plugins and our local pods.
+      - name: Restore Pods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-xcode26.0-${{ hashFiles('package-lock.json', 'app.json', 'modules/**/*.podspec') }}
+      - name: Pods
+        run: |
+          brew install ccache
+          cd ios && pod install
+
+      # Cache 3: compiled objects (ccache) instead of DerivedData. DerivedData for this app is several GB and restoring it
+      # costs minutes; ccache holds only the C/ObjC/C++ objects of React Native and the pods, which is where most of the time goes.
+      # Our own Swift is small and is compiled fresh every time, which is the part we want checked anyway.
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ccache
+          key: ccache-xcode26.0-${{ inputs.configuration }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+          restore-keys: |
+            ccache-xcode26.0-${{ inputs.configuration }}-${{ hashFiles('package-lock.json') }}-
+            ccache-xcode26.0-${{ inputs.configuration }}-
+
+      - name: Compile for device, unsigned
+        id: compile
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "workspace=$WS scheme=$SCHEME configuration=${{ inputs.configuration }}"
+          ccache -z || true
+          set -o pipefail
+          # SKIP_BUNDLING: the JS bundle is not what this checks (jest/tsc do), and it saves minutes.
+          xcodebuild build \
+            -workspace "$WS" -scheme "$SCHEME" -configuration "${{ inputs.configuration }}" \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            SKIP_BUNDLING=1 \
+            | tee xcodebuild.log | grep -E 'error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)|\*\* ' || true
+          ccache -s || true
+          grep -q 'BUILD SUCCEEDED' xcodebuild.log
+
+      # Saved even when the compile fails, so the next attempt after a fix starts warm.
+      - name: Save ccache
+        if: always() && steps.compile.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: .ccache
+          key: ccache-xcode26.0-${{ inputs.configuration }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
+
+      - name: Swift errors (on failure)
+        if: failure()
+        run: grep -n -E '(error|fatal error):' xcodebuild.log | head -80 || true
