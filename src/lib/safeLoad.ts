@@ -33,6 +33,8 @@ export function validateRoutineData(d:RoutineData):void{
 
 const plain=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
+/** Keys that would change an object's prototype if assigned (Sophie, S1-08 review). Kept aside, never built into the record. */
+const UNSAFE=new Set(['__proto__','constructor','prototype']);
 const dated=(v:unknown):v is Record<string,unknown>=>plain(v)&&Object.keys(v).every(k=>DAY.test(k));
 /** A required field whose own value is set aside opens as its empty value. */
 const EMPTY:Record<string,()=>unknown>={decks:()=>[],words:()=>[],days:()=>({}),newLimit:()=>10};
@@ -45,12 +47,14 @@ type Field=
  |{key:string;kind:'whole';id:number}
  |{key:string;kind:'list';ids:number[]}
  |{key:string;kind:'dated';ids:number[];keys:string[]}
- |{key:'money';kind:'wallet';id:number;entries:number[];days:number[];dayKeys:string[]};
+ |{key:'money';kind:'wallet';id:number;entries:number[];days:number[];dayKeys:string[]}
+ |{key:string;kind:'unsafe';id:number};
 function linesOf(data:RoutineData){
  const where:string[]=[],values:unknown[]=[],fields:Field[]=[],under:number[]=[];
  const line=(w:string,v:unknown)=>{where.push(w);values.push(v);return where.length-1;};
  for(const [key,v] of Object.entries(data as Record<string,unknown>)){
   if(key==='version'||key==='setAside')continue;
+  if(UNSAFE.has(key)){fields.push({key,kind:'unsafe',id:line(key,v)});continue;}
   const wallet=key==='money'&&plain(v)&&Array.isArray(v.entries)&&dated(v.days)?{entries:v.entries as unknown[],days:v.days as Record<string,unknown>}:null;
   if(wallet){
    const id=line('money',v),entries=wallet.entries.map((e,i)=>line(`money.entries[${i}]`,e)),dayKeys=Object.keys(wallet.days),days=dayKeys.map(k=>line(`money.days.${k}`,wallet.days[k]));
@@ -76,6 +80,7 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  const build=():T=>{
   const out:Record<string,unknown>={version:data.version};
   for(const f of fields){
+   if(f.kind==='unsafe')continue;
    if(f.kind==='whole'){if(taken[f.id])out[f.key]=values[f.id];else if(EMPTY[f.key])out[f.key]=EMPTY[f.key]();}
    else if(f.kind==='list')out[f.key]=f.ids.filter(i=>taken[i]).map(i=>values[i]);
    else if(f.kind==='dated')out[f.key]=Object.fromEntries(f.ids.flatMap((i,n)=>taken[i]?[[f.keys[n],values[i]]]:[]));
@@ -104,12 +109,13 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  };
  // The wallet's own fields first; its entries and days are only tried once it has opened.
  const below=new Set(under),wallet=fields.find((f):f is Extract<Field,{kind:'wallet'}>=>f.kind==='wallet');
- settle(where.map((_,i)=>i).filter(i=>!below.has(i)));
+ const never=new Set(fields.flatMap(f=>f.kind==='unsafe'?[f.id]:[]));
+ settle(where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i)));
  if(wallet&&taken[wallet.id])settle(under);
  const at=now.toISOString(),aside:SetAsideRecord[]=[];
  for(const f of fields){
   if(f.kind==='wallet'&&!taken[f.id]){aside.push({at,where:'money',value:values[f.id]});continue;}
-  const ids=f.kind==='whole'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.ids;
+  const ids=f.kind==='whole'||f.kind==='unsafe'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.ids;
   for(const i of ids)if(!taken[i])aside.push({at,where:where[i],value:values[i]});
  }
  const before=data.setAside,kept:SetAsideRecord[]=before===undefined?[]:Array.isArray(before)?before:[{at,where:'setAside',value:before}];

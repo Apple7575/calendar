@@ -115,3 +115,13 @@ test('a large record with one broken word keeps the rest',()=>{
  expect(opened.words).toHaveLength(19999);expect(opened.setAside!.map(r=>r.where)).toEqual(['words[12345]']);
  expect(Date.now()-t).toBeLessThan(5000);
 });
+
+test('a "__proto__" key in a file never changes the opened record, and is kept aside like any other line',()=>{
+ const d=record();brokenWord(d,0);
+ const file:RoutineData=JSON.parse(JSON.stringify(d).replace(/^\{/,'{"__proto__":{"polluted":true},"constructor":{"x":1},'));
+ const opened=openSavedData(file,NOW);
+ expect(Object.getPrototypeOf(opened)).toBe(Object.prototype);expect((opened as any).polluted).toBeUndefined();
+ expect(Object.prototype.hasOwnProperty.call(opened,'constructor')).toBe(false);
+ expect(opened.setAside!.map(r=>r.where).sort()).toEqual(['__proto__','constructor','words[0]']);
+ expect(opened.setAside!.find(r=>r.where==='__proto__')!.value).toEqual({polluted:true});
+});
