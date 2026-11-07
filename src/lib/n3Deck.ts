@@ -6,6 +6,13 @@ export const n3Deck = validatePublishedDeck(rawN3);
 const targetId = `pc:${n3Deck.id}`;
 const oldId = 'pc:hk-n3-kanji-p003';
 const oldRevisions = new Set(['20261029_01', '20261030_01', '20261030_cedar01','20261030_n3_unified02','20261031_legacy97_bridge01']);
+/**
+ * Earlier bundled copies of the same 1587 notes whose text was corrected later (S2-20: Haruka's check).
+ * An installed copy at one of these takes the bundled text once; note IDs stay, so FSRS cards,
+ * plans, review history and the user's own edits (localFields) are kept. The cloud may still hold
+ * these revisions; receiving one must not bring the old text back.
+ */
+export const correctedRevisions = new Set(['20261030_n3_corpus_6433b18ab937']);
 
 /** Re-key page-three cards AND references to them without changing review/reward history. */
 export function migrateN3Deck(data: RoutineData): RoutineData {
@@ -13,6 +20,7 @@ export function migrateN3Deck(data: RoutineData): RoutineData {
   const old = data.decks.find(d => d.id === oldId);
   if (!old && (!target || target.name === n3Deck.name)) {
     if(target&&oldRevisions.has(target.revision??'')&&n3Deck.notes.length>data.words.filter(w=>w.deckId===targetId&&w.active!==false).length)return mergePublishedDeck(data,n3Deck);
+    if(target&&correctedRevisions.has(target.revision??''))return mergePublishedDeck(data,n3Deck);
     return data;
   }
   const remap = new Map<string, string>();
@@ -52,6 +60,7 @@ export function migrateN3Deck(data: RoutineData): RoutineData {
 export function mergeStudyDeck(data: RoutineData, deck: PublishedDeck): RoutineData {
   if (deck.id !== n3Deck.id && `pc:${deck.id}` !== oldId) return mergePublishedDeck(data, deck);
   const migrated = migrateN3Deck(data);
+  if (deck.id === n3Deck.id && correctedRevisions.has(deck.revision)) return migrated.decks.some(d => d.id === targetId) ? migrated : mergePublishedDeck(migrated, n3Deck);
   const legacy = `pc:${deck.id}` === oldId || oldRevisions.has(deck.revision);
   if (legacy) return migrated.decks.some(d => d.id === targetId) ? migrated : mergePublishedDeck(migrated, n3Deck);
   return mergePublishedDeck(migrated, { ...deck, name: n3Deck.name });
