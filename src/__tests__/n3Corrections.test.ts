@@ -1,6 +1,7 @@
 import { Rating } from 'ts-fsrs';
 import rawN3 from '../../assets/decks/n3-vocabulary.json';
 import s220 from '../../assets/decks/n3-text-fixes/s2-20.json';
+import s223 from '../../assets/decks/n3-text-fixes/s2-23.json';
 import remote from '../../assets/decks/remoteStudyAudio.json';
 import { applyN3TextFixes, mergeStudyDeck, migrateN3Deck, n3Deck } from '../lib/n3Deck';
 import { N3_TEXT_FIX_LISTS, TEXT_FIX_FIELDS } from '../lib/n3TextFixes';
@@ -13,6 +14,8 @@ const now = new Date(2026, 10, 7, 9), key = routineDay(now);
 const wordId = (id: string) => `pc:${n3Deck.id}:${encodeURIComponent(id)}:word`;
 const published = validatePublishedDeck(rawN3);
 const allFixes = N3_TEXT_FIX_LISTS.flatMap(l => l.fixes);
+const finalText = (fix: { id: string; field: string; to: string }) => s223.fixes.find(f => f.id === fix.id && f.field === fix.field)?.to ?? fix.to;
+const fieldKeys = (fixes: { id: string; field: string }[]) => [...new Set(fixes.map(f => `${f.id}.${f.field}`))].sort();
 /** Like the lead's phone: a cloud copy at another revision whose audio paths are all different. */
 const cloudDeck: PublishedDeck = {
   ...published, revision: '20261030_n3_corpus_c7c5d61d54cc',
@@ -29,7 +32,7 @@ test('the deck file stays as published; the app copy carries every fix', () => {
   expect(n3Deck.notes).toHaveLength(1587);
   for (const fix of s220.fixes) {
     expect(published.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(fix.from);
-    expect(n3Deck.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(fix.to);
+    expect(n3Deck.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(finalText(fix));
   }
   for (const fix of allFixes) expect(TEXT_FIX_FIELDS).toContain(fix.field);
 });
@@ -44,7 +47,7 @@ test('kanji spellings that read the same still play the reviewed recordings', ()
   }
 });
 
-test('a cloud copy at an unknown revision gets exactly the 13 text fields, no audio field, and keeps progress', () => {
+test('a cloud copy at an unknown revision gets exactly the listed text fields, no audio field, and keeps progress', () => {
   let data = planStudy(mergePublishedDeck(emptyData(), cloudDeck, now), key);
   const waru = wordId('n3_hk_p020_025'), kaisatsu = wordId('n3_hk_p002_001'), tea = wordId('n3_hk_p041_035');
   data = answerWord(data, key, waru, Rating.Good, now, 7);
@@ -54,13 +57,15 @@ test('a cloud copy at an unknown revision gets exactly the 13 text fields, no au
   const before = data.words.find(w => w.id === waru)!, day = getDay(data, key), history = data.reviewHistory;
 
   const next = migrateN3Deck(data);
-  // 13 fixes minus the one the user edited themselves.
-  expect(changedFields(data, next).sort()).toEqual(s220.fixes.filter(f => f.id !== 'n3_hk_p002_001').map(f => `${f.id}.${f.field}`).sort());
+  // Every listed field (13 + 880, one field in both lists) minus the one the user edited themselves.
+  const expected = fieldKeys(allFixes.filter(f => !(f.id === 'n3_hk_p002_001' && f.field === 'Word_Meaning')));
+  expect(expected).toHaveLength(13 + 880 - 1 - 1);
+  expect(changedFields(data, next).sort()).toEqual(expected);
   for (const w of next.words) for (const k of AUDIO) expect(w.fields![k]).toBe(data.words.find(o => o.id === w.id)!.fields![k]);
   expect(next.decks).toEqual(data.decks); // revision untouched
   const after = next.words.find(w => w.id === waru)!;
   expect(after).toMatchObject({ card: before.card, front: '割る', fields: { Sentence: 'リンゴを半分に割る。', Word_Audio: '[sound:n3_hk_p020_025-word-cloud.mp3]' } });
-  expect(next.words.find(w => w.id === tea)).toMatchObject({ back: '차를 끓이다, 차를 타다', memo: { text: '내 메모' }, suspended: true });
+  expect(next.words.find(w => w.id === tea)).toMatchObject({ back: '차를 끓이다, 차를 타다', fields: { Sentence_Meaning: '손님에게 차를 타 드렸어요.' }, memo: { text: '내 메모' }, suspended: true });
   expect(next.words.find(w => w.id === kaisatsu)!.back).toBe('내가 고친 뜻');
   expect(getDay(next, key)).toEqual(day);
   expect(next.reviewHistory).toEqual(history);
@@ -82,4 +87,17 @@ test('a newer cloud copy that brings the old text back is fixed again, and its a
 test('a fresh install starts from the fixed text', () => {
   const fresh = mergeStudyDeck(emptyData(), cloudDeck);
   expect(fresh.words.find(w => w.id === wordId('n3_hk_p041_034'))!.fields!.Hint).toBe('決まった時間より後であること');
+});
+
+// S2-23 (decision #7 A): the Korean translation follows the Japanese ending.
+const POLITE = /(です|ます|ました|ません|でした|ましょう|ください|でしょう)[かねよ]*$/;
+const politeJapanese = (s: string) => POLITE.test(s.replace(/[。！？!?」』）)\s]+$/, ''));
+test('polite Japanese reads as 해요 in Korean, plain Japanese as 다', () => {
+  for (const note of n3Deck.notes) {
+    const ko = note.Sentence_Meaning.trim().replace(/[.!?]+$/, '');
+    if (politeJapanese(note.Sentence)) expect([note.ID, /요$/.test(ko)]).toEqual([note.ID, true]);
+    else expect([note.ID, /(니다|니까|요|시오)$/.test(ko)]).toEqual([note.ID, false]);
+  }
+  expect(s223.fixes).toHaveLength(880);
+  expect(new Set(s223.fixes.map(f => f.field))).toEqual(new Set(['Sentence_Meaning']));
 });
