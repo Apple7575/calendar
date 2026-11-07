@@ -1,5 +1,6 @@
 import {emptyDay,RoutineData} from './routineModel';
 import {breakPayoutMinutes,focusBreakPayouts} from './focusBreakReward';
+import {carryOverWallet} from './moneyRewards';
 import {validateLearningSummary} from './learningSummary';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
@@ -36,6 +37,8 @@ const plain=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 /** Keys that would change an object's prototype if assigned (Sophie, S1-08 review). Kept aside, never built into the record. */
 const UNSAFE=new Set(['__proto__','constructor','prototype']);
+/** Fields no other line depends on, besides each other (a review and the undo that points at it). */
+const HEAVY=new Set(['words','reviewHistory','studyUndo','pendingStudyAdjustment']);
 const dated=(v:unknown):v is Record<string,unknown>=>plain(v)&&Object.keys(v).every(k=>DAY.test(k));
 /** A required field whose own value is set aside opens as its empty value. */
 const EMPTY:Record<string,()=>unknown>={decks:()=>[],words:()=>[],days:()=>({}),newLimit:()=>10};
@@ -146,15 +149,36 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  // The wallet's own fields first; its entries and days are only tried once it has opened.
  const below=new Set(under),wallet=fields.find((f):f is Extract<Field,{kind:'wallet'}>=>f.kind==='wallet');
  const never=new Set(fields.flatMap(f=>f.kind==='unsafe'?[f.id]:f.kind==='days'?f.ids.flat().filter(i=>i<0).map(i=>-1-i):[]));
- settle(where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i)));
- if(wallet&&taken[wallet.id])settle(under);
+ const all=where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i));
+ const search=(first:number[],then:number[])=>{settle(first);if(wallet&&taken[wallet.id])settle(under);settle(then);};
+ // Speed (Ada, real backup: 10.7 s): the cards and reviews are most of a record and checking them is most of each try,
+ // but no other line needs them. So the other lines are worked out first without them, then they are added. If that
+ // order ever leaves a record that fails, the search runs again over everything at once.
+ const heavy=new Set(fields.flatMap(f=>HEAVY.has(f.key)?(f.kind==='list'?f.ids:f.kind==='whole'?[f.id]:[]):[]));
+ search(all.filter(i=>!heavy.has(i)),all.filter(i=>heavy.has(i)));
+ if(!passes()){taken.fill(false);search(all,[]);}
+ // The wallet (Ada, PM decision): a balance must never rise because a line was set aside, and no entry is written to
+ // make up for one. An expense and its refund go together. Taking out a reward or a refund only lowers the balance; any
+ // other entry (spending, an adjustment, an unknown kind) or a broken wallet day takes the whole wallet aside as one line.
+ if(wallet&&taken[wallet.id]){
+  const rows=wallet.entries.map(i=>values[i] as Record<string,unknown>|null),id=(i:number)=>plain(rows[i])?rows[i]!.id:undefined;
+  for(const [n,i] of wallet.entries.entries()){const r=rows[n];if(!plain(r)||r.kind!=='refund')continue;
+   const pair=wallet.entries.filter((_,m)=>m!==n&&id(m)===r.reverses);if([i,...pair].some(x=>!taken[x]))take([i,...pair],false);}
+  const gain=(r:unknown)=>plain(r)&&(r.kind==='reward'||r.kind==='refund')&&typeof r.amount==='number'&&r.amount>0;
+  const sum=(ids:number[])=>ids.reduce((n,i)=>n+(plain(values[i])&&typeof (values[i] as {amount?:unknown}).amount==='number'?(values[i] as {amount:number}).amount:0),0);
+  const lost=wallet.entries.filter(i=>!taken[i]);
+  if(lost.some(i=>!gain(values[i]))||wallet.days.some(i=>!taken[i])||sum(wallet.entries.filter(i=>taken[i]))>sum(wallet.entries))take([wallet.id,...wallet.entries,...wallet.days],false);
+ }
  const at=now.toISOString(),aside:SetAsideRecord[]=[];
  for(const f of fields){
   if(f.kind==='wallet'&&!taken[f.id]){aside.push({at,where:'money',value:values[f.id]});continue;}
   const ids=f.kind==='whole'||f.kind==='unsafe'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.kind==='days'?[...f.ids.flat().map(i=>i<0?-1-i:i),...f.whole]:f.ids;
   for(const i of ids)if(!taken[i])aside.push({at,where:where[i],value:values[i]});
  }
- const opened=build(),old=data.days as Record<string,{bonus?:Record<string,unknown>}>;
+ const built=build();
+ // A wallet kept aside whole leaves a new one carrying its balance over, so a debt or a balance never changes.
+ if(wallet&&!taken[wallet.id]){const next={...built,money:carryOverWallet(values[wallet.id],now)};try{validateRoutineData(next);Object.assign(built,next);}catch{}}
+ const opened=built,old=data.days as Record<string,{bonus?:Record<string,unknown>}>;
  // A recounted ledger keeps what was saved, as its own line, unless its whole bonus is already kept aside.
  for(const [k,day] of Object.entries(opened.days))for(const name of ['handwriting','focusBreak'] as const){
   const was=old?.[k]?.bonus?.[name],now=day?.bonus?.[name];

@@ -13,7 +13,7 @@ import { useRoutine } from './RoutineProvider';
 import { Action,CardView,Copy,Link,Page } from './ui';
 export function BackupScreen({navigation}:RootScreenProps<'RoutineBackup'>){
  const {data,backupState,backupNow,restoreBackup,update,accountId}=useRoutine();
- const aside=setAsideCount(data);
+ const aside=setAsideCount(data),walletAside=data.setAside?.some(r=>r.where==='money');
  const [busy,setBusy]=useState<BackupAction|null>(null),[message,setMessage]=useState<{action:BackupAction;text:string}|null>(null);
  // 취소면 fn이 false를 돌려준다. 결과는 누른 버튼이 있는 카드 안에 보여 준다.
  const run=async(action:BackupAction,fn:()=>Promise<boolean|void>)=>{setBusy(action);setMessage(null);
@@ -35,7 +35,7 @@ export function BackupScreen({navigation}:RootScreenProps<'RoutineBackup'>){
   await AsyncStorage.setItem(`routine.v1.${accountId??'signed-out'}.before-restore`,JSON.stringify(data));await update(()=>backup.data);
  };
  return <Page title="백업·복구" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>
-  <CardView><Copy weight="800">현재 보관 중인 기록</Copy><Copy>단어 {data.words.length}장 · 실천 기록 {Object.keys(data.days).length}일 · 집중 공부 {data.bookSessions?.length??0}세트</Copy>{aside?<Copy size={13}>{`기록 ${aside}개를 열지 못해 따로 보관했어요. 지우지 않았고, 나머지는 그대로 열었어요.`}</Copy>:null}<Copy muted size={12}>복구 대상은 현재 로그인한 같은 계정의 가장 최근 백업이에요. 복구 전 로컬 원본은 별도로 보존해요.</Copy></CardView>
+  <CardView><Copy weight="800">현재 보관 중인 기록</Copy><Copy>단어 {data.words.length}장 · 실천 기록 {Object.keys(data.days).length}일 · 집중 공부 {data.bookSessions?.length??0}세트</Copy>{aside?<Copy size={13}>{`기록 ${aside}개를 열지 못해 따로 보관했어요. 지우지 않았고, 나머지는 그대로 열었어요.`}</Copy>:null}{walletAside?<Copy size={13}>돈 기록은 따로 보관했고, 잔액은 그대로 옮겨 왔어요.</Copy>:null}<Copy muted size={12}>복구 대상은 현재 로그인한 같은 계정의 가장 최근 백업이에요. 복구 전 로컬 원본은 별도로 보존해요.</Copy></CardView>
   <CardView><Copy size={22} weight="800">쌓은 진도를 안전하게</Copy><Copy muted>단어·FSRS 진도·즐겨찾기·신고·루틴·공부 기록을 보관해요. 일기와 사진은 기존 서버 저장소에 따로 유지돼요.</Copy><Copy size={13}>제한 앱 선택과 iOS 권한은 재설치 후 다시 설정해야 해요.</Copy></CardView>
   <CardView><Copy weight="700">자동 클라우드 백업</Copy><Copy>{backupState.busy?'백업 처리 중':backupState.error?'백업에 실패했어요. 다시 시도해 주세요.':accountId&&!accountId.startsWith('web-')?'계정 연결 · 변경 후 자동 보관':'실제 계정 연결 후 자동 백업 가능'}</Copy><Copy muted>{backupState.lastAt?`마지막 성공 ${new Date(backupState.lastAt).toLocaleString('ko-KR')}`:'백업 성공 기록이 아직 없어요.'}</Copy><Copy muted size={13}>변경 후 잠시 멈추면 같은 계정의 비공개 저장소에 보관해요. 새 설치에서는 첫 실행에 백업을 찾아요.</Copy>
   <Action label={backupState.busy?'백업하고 있어요…':'지금 백업'} loading={busy==='backup'||backupState.busy} disabled={!!busy||backupState.busy} onPress={()=>void run('backup',backupNow)}/>

@@ -74,7 +74,9 @@ test('build-50 money lines are still repaired, not set aside; a truly broken mon
 test('a wallet whose own fields are broken is set aside whole',()=>{
  const d=startMoneyRewards(record(),'2026-11-06','wallet',PROPOSED_MONEY_RATES,NOW);d.money={...d.money!,startedAt:'?'};
  const opened=openSavedData(d,NOW);
- expect(opened.money).toBeUndefined();expect(opened.setAside!.map(r=>r.where)).toEqual(['money']);expect(opened.setAside![0].value).toEqual(d.money);
+ expect(opened.setAside!.map(r=>r.where)).toEqual(['money']);expect(opened.setAside![0].value).toEqual(d.money);
+ // No entries yet, so nothing to carry over: a new wallet with the same rates, started now.
+ expect(opened.money).toEqual({id:'wallet',startedAt:NOW.toISOString(),rates:d.money!.rates,days:{},entries:[]});
 });
 
 test('a record that is not routine data at all is still refused',()=>{
