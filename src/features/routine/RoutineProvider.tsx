@@ -6,7 +6,7 @@ import React, { createContext, ReactNode, useCallback, useContext, useEffect, us
 import { AppState } from "react-native";
 import { mergePlayLog } from "../../lib/playLog";
 import { getScreenTimeStatus, ScreenTimeStatus, syncRoutineRewards,syncFocusWindow,adjustStudyRewards } from "../../lib/screenTime";
-import { studyLedger,undoStudyAnswer,validateStudyState } from '../../lib/studyHistory';
+import { studyLedger,undoStudyAnswer } from '../../lib/studyHistory';
 import { emptyData, getDay, reconcileStudyExclusions, RoutineData, routineDay, settleMorningWords } from "../../lib/routineModel";
 import { migrateDailyPlan } from "../../lib/dailyPlan";
 import { reconcileAdditionalRewards } from "../../lib/studyRewards";
@@ -21,7 +21,8 @@ import {advanceHabitOrder,initializeHabitOrder} from '../../lib/habitOrder';
 import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
-import {reconcileCommitments,repairSavedData} from '../../lib/commitments';
+import {reconcileCommitments} from '../../lib/commitments';
+import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
 import {breakAlarmAt,syncBreakAlarm} from '../../lib/breakAlarm';
 import {useRestAlarmSetting} from './useRestAlarmSetting';
@@ -72,10 +73,10 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       else cloudChecked.current=true;
       if(!live)return;
       const parsed = recovered?.data ?? (raw ? JSON.parse(raw) as RoutineData : initialData ?? emptyData());
-      // Repair what build 50 saved in a shape the check refuses, before checking, and save the repaired record.
-      const saved = repairSavedData(parsed);
-      if (saved.version !== 1 || !Array.isArray(saved.words) || !saved.days || !Array.isArray(saved.decks)) throw new Error("저장된 루틴 데이터 형식을 확인해 주세요.");
-      validateStudyState(saved);
+      // Repair what build 50 saved in a shape the check refuses, then set aside any line that still fails (S1-08), and save.
+      const saved = openSavedData(parsed);
+      // The record as it was before lines were set aside, once more as a whole, for going back.
+      if (raw && setAsideCount(saved) > setAsideCount(parsed)) await AsyncStorage.setItem(`${key}.before-safe-load`, raw);
       const migrated = migrateN3Deck(saved);
       if (migrated !== saved && raw && !await AsyncStorage.getItem(`${key}.backup.n3-unified.v1`)) {
         await AsyncStorage.setItem(`${key}.backup.n3-unified.v1`, raw);
