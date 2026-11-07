@@ -1,5 +1,6 @@
 import {emptyDay,RoutineData} from './routineModel';
 import {breakPayoutMinutes,focusBreakPayouts} from './focusBreakReward';
+import {carryOverWallet} from './moneyRewards';
 import {validateLearningSummary} from './learningSummary';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
@@ -174,7 +175,10 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
   const ids=f.kind==='whole'||f.kind==='unsafe'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.kind==='days'?[...f.ids.flat().map(i=>i<0?-1-i:i),...f.whole]:f.ids;
   for(const i of ids)if(!taken[i])aside.push({at,where:where[i],value:values[i]});
  }
- const opened=build(),old=data.days as Record<string,{bonus?:Record<string,unknown>}>;
+ const built=build();
+ // A wallet kept aside whole leaves a new one carrying its balance over, so a debt or a balance never changes.
+ if(wallet&&!taken[wallet.id]){const next={...built,money:carryOverWallet(values[wallet.id],now)};try{validateRoutineData(next);Object.assign(built,next);}catch{}}
+ const opened=built,old=data.days as Record<string,{bonus?:Record<string,unknown>}>;
  // A recounted ledger keeps what was saved, as its own line, unless its whole bonus is already kept aside.
  for(const [k,day] of Object.entries(opened.days))for(const name of ['handwriting','focusBreak'] as const){
   const was=old?.[k]?.bonus?.[name],now=day?.bonus?.[name];

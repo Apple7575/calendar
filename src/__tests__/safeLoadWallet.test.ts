@@ -1,5 +1,5 @@
 import type {RoutineData} from '../lib/routineModel';
-import {moneySummary} from '../lib/moneyRewards';
+import {moneySummary,recordMoneyExpense} from '../lib/moneyRewards';
 import {makeBackup,validateBackup} from '../lib/routineBackup';
 import {openSavedData} from '../lib/safeLoad';
 import {record} from './safeLoadLedger.fixture';
@@ -8,10 +8,10 @@ jest.mock('../lib/supabase',()=>({supabase:{}}));
 
 /**
  * S1-08 wallet follow-up (Ada, PM decision): setting a money line aside must never raise the balance. A spending line,
- * a line of unknown kind or a broken wallet day takes the whole wallet aside as one line; no correcting entry is written.
- * An expense and its refund go together.
+ * a line of unknown kind or a broken wallet day takes the whole wallet aside as one line. The lead's decision (11/7): a new
+ * wallet then carries the old balance over in one line, so a debt does not vanish. An expense and its refund go together.
  */
-const user='00000000-0000-4000-8000-000000000000';
+const user='00000000-0000-4000-8000-000000000000',NOW=new Date('2026-11-07T12:00:00Z');
 const firstExpense=(d:RoutineData)=>d.money!.entries.find(e=>e.kind==='expense')!;
 const refundOf=(d:RoutineData)=>d.money!.entries.find(e=>e.kind==='refund')!;
 const whereOf=(d:RoutineData)=>(d.setAside??[]).map(r=>r.where.replace(/\[\d+\]/g,'[]').replace(/\d{4}-\d{2}-\d{2}/g,'<day>'));
@@ -23,14 +23,21 @@ const WHOLE:[string,(d:RoutineData)=>void][]=[
  ['a refunded expense lowered by 1 (case 5)',d=>{firstExpense(d).amount-=1;}],
  ['a wallet day broken',d=>{const k=Object.keys(d.money!.days)[0];(d.money!.days[k] as any).rates='x';}],
 ];
+/** The three balances Ada checked: overspent like the lead's real wallet, exactly zero, and positive. */
+const BALANCES=[-12700,0,1300];
+const withBalance=(target:number)=>{const d=record(),now=moneySummary(d).balance;return now===target?d:recordMoneyExpense(d,'set-balance',now-target,'맞추기',new Date(2026,10,5,15));};
 describe.each(WHOLE)('%s',(_,breakIt)=>{
- test('takes the whole wallet aside, as it was, and never raises the balance',()=>{
-  const d=record(),before=moneySummary(d).balance;breakIt(d);const saved=JSON.parse(JSON.stringify(d.money));
-  const opened=openSavedData(d);
-  expect(opened.money).toBeUndefined();
+ test.each(BALANCES)('with a balance of %i: the old wallet is kept aside as it was and the balance comes over exactly',target=>{
+  const d:RoutineData=JSON.parse(JSON.stringify(withBalance(target)));expect(moneySummary(d).balance).toBe(target);
+  breakIt(d);const saved=JSON.parse(JSON.stringify(d.money)),sum=moneySummary(d).balance;
+  const opened=openSavedData(d,NOW);
   expect(whereOf(opened).filter(w=>w.startsWith('money'))).toEqual(['money']);
   expect(opened.setAside!.find(r=>r.where==='money')!.value).toEqual(saved);
-  expect(moneySummary(opened).balance).toBeLessThanOrEqual(Math.max(0,before));
+  // The one exception where safe loading writes money: a single carried-over line equal to what the old entries add up to.
+  expect(moneySummary(opened).balance).toBe(sum);
+  expect(opened.money!.entries).toEqual(sum===0?[]:[{id:'w:carryover:1',kind:'carryover',amount:sum,at:NOW.toISOString(),note:'넘어온 잔액'}]);
+  expect(moneySummary(opened).earned).toBe(0);expect(moneySummary(opened).spent).toBe(0);
+  expect(opened.money!.rates).toEqual(saved.rates);
   expect(()=>validateBackup(makeBackup(opened,user),user)).not.toThrow();
  });
 });

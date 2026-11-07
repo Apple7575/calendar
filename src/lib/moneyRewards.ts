@@ -11,7 +11,7 @@ export const PROPOSED_MONEY_RATES:MoneyRates={morningMin:500,morningFull:1000,ev
 export type MoneySource='morning'|'evening'|'gym'|'words'|'output';
 const sources:MoneySource[]=['morning','evening','gym','words','output'];
 const labels:Record<MoneySource,string>={morning:'아침 루틴',evening:'저녁 루틴',gym:'운동',words:'단어 학습',output:'손글씨 공부'};
-export type MoneyEntry={id:string;kind:'reward'|'adjustment'|'expense'|'refund';amount:number;at:string;note:string;day?:string;source?:MoneySource;reverses?:string};
+export type MoneyEntry={id:string;kind:'reward'|'adjustment'|'expense'|'refund'|'carryover';amount:number;at:string;note:string;day?:string;source?:MoneySource;reverses?:string};
 type MoneyCheckpoint={basis:number;amounts:number[]};
 type MoneyDay={rates:MoneyRates;sources:Record<MoneySource,MoneyCheckpoint>};
 export type MoneyWallet={id:string;startedAt:string;rates:MoneyRates;days:Record<string,MoneyDay>;entries:MoneyEntry[]};
@@ -94,7 +94,20 @@ function reconcileRateRewards(before:RoutineData,after:RoutineData,key:string,no
  return changed?{...after,money:{...wallet,days:{...wallet.days,[key]:{...day,sources:nextSources}},entries}}:after;
 }
 /** The next entry number, moved past one already taken: after safe loading sets a line aside the count no longer matches (S1-08). */
-function nextEntryId(entries:{id:string}[],prefix:string){let n=entries.length+1;while(entries.some(e=>e.id===`${prefix}:${n}`))n++;return `${prefix}:${n}`;}
+export function nextEntryId(entries:{id:string}[],prefix:string){let n=entries.length+1;while(entries.some(e=>e.id===`${prefix}:${n}`))n++;return `${prefix}:${n}`;}
+/**
+ * When safe loading keeps a whole wallet aside, the new wallet carries its balance over in one line, debt included
+ * (lead's decision 11/7). This is the only money line we write ourselves. It is not a reward, a refund or spending, so
+ * earned and spent leave it out, and no ledger counts it. Same rates when they still check, else none until set again.
+ */
+export function carryOverWallet(old:unknown,now=new Date()):MoneyWallet{
+ const w=(old&&typeof old==='object'?old:{}) as Partial<Record<keyof MoneyWallet,unknown>>,rows=Array.isArray(w.entries)?w.entries as {amount?:unknown}[]:[];
+ const sum=rows.reduce((n,e)=>n+(e&&Number.isSafeInteger(e.amount)?e.amount as number:0),0),id=typeof w.id==='string'&&w.id?w.id:'wallet';
+ let rates:MoneyRates;try{validateMoneyRates(w.rates as MoneyRates);rates={...(w.rates as MoneyRates)};}catch{rates=Object.fromEntries(Object.keys(MONEY_RATE_LABELS).map(k=>[k,0])) as MoneyRates;}
+ const startedAt=typeof w.startedAt==='string'&&Number.isFinite(Date.parse(w.startedAt))?w.startedAt:now.toISOString();
+ const entries:MoneyEntry[]=sum!==0&&Number.isSafeInteger(sum)&&Math.abs(sum)<=1e12?[{id:nextEntryId([],`${id}:carryover`),kind:'carryover',amount:sum,at:now.toISOString(),note:'넘어온 잔액'}]:[];
+ return {id,startedAt,rates,days:{},entries};
+}
 export function moneySummary(data:RoutineData){
  const entries=data.money?.entries??[],balance=entries.reduce((sum,e)=>sum+e.amount,0);
  return {balance,available:Math.max(0,balance),overspent:Math.max(0,-balance),earned:entries.filter(e=>e.kind==='reward'||e.kind==='adjustment').reduce((n,e)=>n+e.amount,0),spent:Math.max(0,-entries.filter(e=>e.kind==='expense'||e.kind==='refund').reduce((n,e)=>n+e.amount,0))};
@@ -114,7 +127,7 @@ export function validateMoneyState(data:RoutineData){
  const w=data.money;if(w===undefined)return;
  if(!w||typeof w.id!=='string'||!w.id||!Number.isFinite(Date.parse(w.startedAt))||!w.days||!Array.isArray(w.entries)||w.entries.length>100000)throw new Error('돈 보상 지갑 형식을 확인해 주세요.');
  validateMoneyRates(w.rates);
- if(new Set(w.entries.map(e=>e.id)).size!==w.entries.length||w.entries.some(e=>!e||typeof e.id!=='string'||typeof e.note!=='string'||e.note.length>220||!Number.isSafeInteger(e.amount)||e.amount===0||Math.abs(e.amount)>1e12||!Number.isFinite(Date.parse(e.at))||!['reward','adjustment','expense','refund'].includes(e.kind)||(['reward','refund'].includes(e.kind)?e.amount<0:e.amount>0)))throw new Error('돈 보상 적립·지출 내역을 확인해 주세요.');
+ if(new Set(w.entries.map(e=>e.id)).size!==w.entries.length||w.entries.some(e=>!e||typeof e.id!=='string'||typeof e.note!=='string'||e.note.length>220||!Number.isSafeInteger(e.amount)||e.amount===0||Math.abs(e.amount)>1e12||!Number.isFinite(Date.parse(e.at))||!['reward','adjustment','expense','refund','carryover'].includes(e.kind)||e.kind!=='carryover'&&(['reward','refund'].includes(e.kind)?e.amount<0:e.amount>0)))throw new Error('돈 보상 적립·지출 내역을 확인해 주세요.');
  for(const e of w.entries.filter(e=>e.kind==='refund')){const expense=w.entries.find(row=>row.id===e.reverses&&row.kind==='expense');if(!expense||expense.amount!==-e.amount||w.entries.filter(row=>row.kind==='refund'&&row.reverses===e.reverses).length!==1)throw new Error('지출 취소 내역을 확인해 주세요.');}
  for(const [key,day]of Object.entries(w.days)){if(!/^\d{4}-\d{2}-\d{2}$/.test(key))throw new Error('돈 보상 날짜를 확인해 주세요.');validateMoneyRates(day.rates);for(const source of sources){const c=day.sources?.[source];if(!c||!integer(c.basis)||!Array.isArray(c.amounts)||c.amounts.length>100000||c.basis>c.amounts.length||c.amounts.some(n=>!integer(n)))throw new Error('돈 보상 지급 기준 기록을 확인해 주세요.');}}
 }
