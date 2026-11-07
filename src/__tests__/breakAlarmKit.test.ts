@@ -93,3 +93,41 @@ describe('falling back to the notification of build 53',()=>{
   await notified(alarm);
  });
 });
+
+describe('asking for alarm permission before the first rest (S2-24)',()=>{
+ test('asks once when focus starts with the bell on, and touches nothing else',async()=>{
+  const alarm=fakeAlarm({requestAuthorization:jest.fn(async()=>'denied')}),{prepareBreakAlarm,N}=load(alarm);
+  await expect(prepareBreakAlarm(true)).resolves.toBe('denied');
+  await expect(prepareBreakAlarm(true)).resolves.toBeNull();
+  expect(alarm.requestAuthorization).toHaveBeenCalledTimes(1);
+  expect(alarm.schedule).not.toHaveBeenCalled();
+  expect(alarm.cancel).not.toHaveBeenCalled();
+  expect(N.getPermissionsAsync).not.toHaveBeenCalled();
+  expect(N.scheduleNotificationAsync).not.toHaveBeenCalled();
+ });
+ test('the bell off never asks, and asking stays available for later',async()=>{
+  const alarm=fakeAlarm(),{prepareBreakAlarm}=load(alarm);
+  await expect(prepareBreakAlarm(false)).resolves.toBeNull();
+  expect(alarm.requestAuthorization).not.toHaveBeenCalled();
+  await expect(prepareBreakAlarm(true)).resolves.toBe('authorized');
+ });
+ test('below iOS 26 or without the module nothing is asked',async()=>{
+  const old=fakeAlarm({isSupported:jest.fn(async()=>false)});
+  await expect(load(old).prepareBreakAlarm(true)).resolves.toBe('unsupported');
+  expect(old.requestAuthorization).not.toHaveBeenCalled();
+  await expect(load(null).prepareBreakAlarm(true)).resolves.toBeNull();
+ });
+ test('a native error is quiet; the rest still falls back to the notification',async()=>{
+  const alarm=fakeAlarm({requestAuthorization:jest.fn(async()=>{throw new Error('x')})}),{prepareBreakAlarm,syncBreakAlarm,N}=load(alarm);
+  await expect(prepareBreakAlarm(true)).resolves.toBeNull();
+  await expect(syncBreakAlarm(AFTERNOON)).resolves.toBe(true);
+  expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+ });
+ test('runs in the same queue as scheduling, so the two never ask at once',async()=>{
+  const order:string[]=[];
+  const alarm=fakeAlarm({requestAuthorization:jest.fn(async()=>{order.push('ask:start');await new Promise(r=>setTimeout(r,5));order.push('ask:end');return 'authorized'}),schedule:jest.fn(async()=>{order.push('schedule')})});
+  const {prepareBreakAlarm,syncBreakAlarm}=load(alarm);
+  await Promise.all([prepareBreakAlarm(true),syncBreakAlarm(AFTERNOON)]);
+  expect(order).toEqual(['ask:start','ask:end','ask:start','ask:end','schedule']);
+ });
+});

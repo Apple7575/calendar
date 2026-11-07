@@ -66,3 +66,21 @@ export function syncBreakAlarm(at:number|null,ring=true,face?:string):Promise<bo
  queue=run.catch(()=>{});
  return run;
 }
+
+let asked=false;
+/**
+ * S2-24 (Sophie review b): ask for AlarmKit permission when focus starts with the bell on, so the system question does not
+ * appear only at the first rest end, late. Once per app run; iOS itself shows the question only while it is undecided
+ * (the text is NSAlarmKitUsageDescription in app.json). It schedules, cancels and saves nothing; refused, rests keep the notification.
+ * Resolves the state, 'unsupported' below iOS 26, or null when it did not ask.
+ */
+export function prepareBreakAlarm(ring:boolean):Promise<string|null>{
+ if(asked||!native||!ring)return Promise.resolve(null);
+ asked=true;
+ const run=queue.then(async()=>{
+  try{return (await native.isSupported())?await native.requestAuthorization():'unsupported'}
+  catch{return null}
+ });
+ queue=run.catch(()=>{});
+ return run;
+}
