@@ -1,24 +1,51 @@
 import * as Notifications from 'expo-notifications';
+import {requireOptionalNativeModule} from 'expo';
 import {Platform} from 'react-native';
 import type {BookTimer} from './bookStudy';
 import {REST_ALARM_POLICY} from './restAlarm';
 import {faceAttachments} from './notificationFaceAttachment';
+import {inSleepWindow} from './emergencyUnlock';
 
 export const BREAK_ALARM_ID='routine.break-end';
+export const BREAK_ALARM_TITLE='쉬는 시간이 끝났어요';
+
+/** modules/routine-alarm (S2-09). Does nothing below iOS 26; missing on web, in jest and in builds before 54. */
+type NativeAlarm={
+ isSupported():Promise<boolean>;
+ /** 'authorized' | 'denied' | 'notDetermined' | 'unsupported'. Asks the first time. */
+ requestAuthorization():Promise<string>;
+ schedule(atMs:number,title:string):Promise<void>;
+ cancel():Promise<void>;
+};
+const native=Platform.OS==='ios'?requireOptionalNativeModule<NativeAlarm>('RoutineAlarm'):null;
 
 /** When the phone should ring: only a running rest with its end still ahead. Pausing, skipping or adjusting changes this and the alarm follows. */
 export function breakAlarmAt(t:BookTimer|undefined,now=Date.now()){
  return t?.phase==='break'&&t.running&&Number.isFinite(t.endsAt)&&t.endsAt>now?t.endsAt:null;
 }
 
+/** A real alarm only with the bell on and outside the sleep lock hours (21:00-04:30), since it breaks through silent and focus modes. */
+async function scheduleRealAlarm(at:number,ring:boolean){
+ if(!native||!ring||inSleepWindow(at))return false;
+ try{
+  if(!(await native.isSupported()))return false;
+  if((await native.requestAuthorization())!=='authorized')return false;
+  await native.schedule(at,BREAK_ALARM_TITLE);
+  return true;
+ }catch{return false}
+}
+
 async function apply(at:number|null,ring:boolean,face?:string){
+ // Clear both kinds every time, so moving from one to the other never leaves a second ring behind.
  await Notifications.cancelScheduledNotificationAsync(BREAK_ALARM_ID);
+ if(native)await native.cancel().catch(()=>{});
  if(at===null)return true;
+ if(await scheduleRealAlarm(at,ring))return true;
  const current=await Notifications.getPermissionsAsync();
  const granted=current.granted||(current.canAskAgain&&(await Notifications.requestPermissionsAsync()).granted);
  if(!granted)return false;
  const attachments=await faceAttachments(face,BREAK_ALARM_ID);
- await Notifications.scheduleNotificationAsync({identifier:BREAK_ALARM_ID,content:{title:'쉬는 시간이 끝났어요',body:'돌아와서 다음 공부를 시작해요.',sound:ring?REST_ALARM_POLICY.sound:false,...(attachments.length?{attachments}:{})},trigger:{type:Notifications.SchedulableTriggerInputTypes.DATE,date:new Date(at)}});
+ await Notifications.scheduleNotificationAsync({identifier:BREAK_ALARM_ID,content:{title:BREAK_ALARM_TITLE,body:'돌아와서 다음 공부를 시작해요.',sound:ring?REST_ALARM_POLICY.sound:false,...(attachments.length?{attachments}:{})},trigger:{type:Notifications.SchedulableTriggerInputTypes.DATE,date:new Date(at)}});
  return true;
 }
 
@@ -27,6 +54,7 @@ let queue:Promise<unknown>=Promise.resolve();
  * Calls run in order, so a skip right after a rest starts cannot leave an alarm behind. Resolves false when notifications are off.
  * ring (S1-21 종 아이콘): on plays our alarm sound (iOS caps it at 30 s); off is a silent notification.
  * face (S2-12): the animal face picked for when it goes off (notificationFace, kind 'chosen'). None, no picture.
+ * S2-09: on iOS 26 with alarm permission, bell on and outside 21:00-04:30, an AlarmKit alarm rings instead of the notification. Never both.
  */
 export function syncBreakAlarm(at:number|null,ring=true,face?:string):Promise<boolean>{
  if(Platform.OS==='web')return Promise.resolve(false);
