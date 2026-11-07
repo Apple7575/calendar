@@ -32,7 +32,11 @@ async function scheduleRealAlarm(at:number,ring:boolean){
   if((await native.requestAuthorization())!=='authorized')return false;
   await native.schedule(at,BREAK_ALARM_TITLE);
   return true;
- }catch{return false}
+ }catch{
+  // A throw after the alarm was already set would leave it ringing beside the notification we fall back to.
+  await native.cancel().catch(()=>{});
+  return false;
+ }
 }
 
 async function apply(at:number|null,ring:boolean,face?:string){
