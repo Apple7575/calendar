@@ -1,26 +1,37 @@
 import { Rating } from 'ts-fsrs';
-import corrections from '../../scripts/n3-corrections-s2-20.json';
+import rawN3 from '../../assets/decks/n3-vocabulary.json';
+import s220 from '../../assets/decks/n3-text-fixes/s2-20.json';
 import remote from '../../assets/decks/remoteStudyAudio.json';
-import { correctedRevisions, mergeStudyDeck, migrateN3Deck, n3Deck } from '../lib/n3Deck';
-import { answerWord, emptyData, getDay, mergePublishedDeck, planStudy, routineDay } from '../lib/routineModel';
+import { applyN3TextFixes, mergeStudyDeck, migrateN3Deck, n3Deck } from '../lib/n3Deck';
+import { N3_TEXT_FIX_LISTS, TEXT_FIX_FIELDS } from '../lib/n3TextFixes';
+import { answerWord, emptyData, getDay, mergePublishedDeck, planStudy, routineDay, type RoutineData } from '../lib/routineModel';
 import { resolveStudyAudio } from '../lib/studyAudio';
-import type { PublishedDeck } from '../lib/japaneseDeck';
+import { validatePublishedDeck, type PublishedDeck } from '../lib/japaneseDeck';
 
-// S2-20: Haruka's N3 check. Text fixes that keep every reviewed recording valid.
+// S2-20: Haruka's N3 check, laid over any copy of the deck field by field.
 const now = new Date(2026, 10, 7, 9), key = routineDay(now);
-const OLD_REVISION = '20261030_n3_corpus_6433b18ab937';
 const wordId = (id: string) => `pc:${n3Deck.id}:${encodeURIComponent(id)}:word`;
-/** The deck as build 53 shipped it: the same notes with the old text. */
-const oldDeck: PublishedDeck = {
-  ...n3Deck, revision: OLD_REVISION,
-  notes: n3Deck.notes.map(note => corrections.fixes.filter(f => f.id === note.ID).reduce((n, f) => ({ ...n, [f.field]: f.from }), note)),
+const published = validatePublishedDeck(rawN3);
+const allFixes = N3_TEXT_FIX_LISTS.flatMap(l => l.fixes);
+/** Like the lead's phone: a cloud copy at another revision whose audio paths are all different. */
+const cloudDeck: PublishedDeck = {
+  ...published, revision: '20261030_n3_corpus_c7c5d61d54cc',
+  notes: published.notes.map(n => ({ ...n, Word_Audio: `[sound:${n.ID}-word-cloud.mp3]`, Sentence_Audio: `[sound:${n.ID}-sentence-cloud.mp3]` })),
+};
+const AUDIO = ['Word_Reading', 'Sentence_Reading', 'Word_Audio', 'Sentence_Audio'] as const;
+const changedFields = (a: RoutineData, b: RoutineData) => {
+  const before = new Map(a.words.map(w => [w.id, w]));
+  return b.words.flatMap(w => Object.keys(w.fields ?? {}).filter(k => (w.fields as any)[k] !== (before.get(w.id)?.fields as any)?.[k]).map(k => `${w.fields!.ID}.${k}`));
 };
 
-test('the bundled deck carries every fix under a new revision, and an old copy is recognised', () => {
+test('the deck file stays as published; the app copy carries every fix', () => {
+  expect(n3Deck.revision).toBe(published.revision);
   expect(n3Deck.notes).toHaveLength(1587);
-  expect(n3Deck.revision).not.toBe(OLD_REVISION);
-  expect(correctedRevisions.has(OLD_REVISION)).toBe(true);
-  for (const fix of corrections.fixes) expect(n3Deck.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(fix.to);
+  for (const fix of s220.fixes) {
+    expect(published.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(fix.from);
+    expect(n3Deck.notes.find(n => n.ID === fix.id)![fix.field as 'Word']).toBe(fix.to);
+  }
+  for (const fix of allFixes) expect(TEXT_FIX_FIELDS).toContain(fix.field);
 });
 
 test('kanji spellings that read the same still play the reviewed recordings', () => {
@@ -31,40 +42,44 @@ test('kanji spellings that read the same still play the reviewed recordings', ()
     const entry = (remote as Record<string, { Word: string; Sentence: string }>)[id];
     if (entry) { expect(entry.Word).toBe(note.Word); expect(entry.Sentence).toBe(note.Sentence); }
   }
-  // Readings were not touched: what the recordings say is unchanged.
-  for (const fix of corrections.fixes) expect(fix.field).not.toMatch(/Reading|Audio/);
 });
 
-test('an installed old copy takes the new text once and keeps progress, plans, notes and own edits', () => {
-  let data = planStudy(mergePublishedDeck(emptyData(), oldDeck, now), key);
+test('a cloud copy at an unknown revision gets exactly the 13 text fields, no audio field, and keeps progress', () => {
+  let data = planStudy(mergePublishedDeck(emptyData(), cloudDeck, now), key);
   const waru = wordId('n3_hk_p020_025'), kaisatsu = wordId('n3_hk_p002_001'), tea = wordId('n3_hk_p041_035');
   data = answerWord(data, key, waru, Rating.Good, now, 7);
   data = { ...data, words: data.words.map(w =>
-    w.id === kaisatsu ? { ...w, localFields: { Word_Meaning: '내가 고친 뜻' } } :
+    w.id === kaisatsu ? { ...w, localFields: { Word_Meaning: '내가 고친 뜻' }, fields: { ...w.fields!, Word_Meaning: '내가 고친 뜻' }, back: '내가 고친 뜻' } :
     w.id === tea ? { ...w, memo: { text: '내 메모', updatedAt: now.toISOString() }, suspended: true } : w) };
   const before = data.words.find(w => w.id === waru)!, day = getDay(data, key), history = data.reviewHistory;
 
   const next = migrateN3Deck(data);
-  expect(next.decks.find(d => d.id === `pc:${n3Deck.id}`)!.revision).toBe(n3Deck.revision);
-  expect(next.words).toHaveLength(data.words.length);
+  // 13 fixes minus the one the user edited themselves.
+  expect(changedFields(data, next).sort()).toEqual(s220.fixes.filter(f => f.id !== 'n3_hk_p002_001').map(f => `${f.id}.${f.field}`).sort());
+  for (const w of next.words) for (const k of AUDIO) expect(w.fields![k]).toBe(data.words.find(o => o.id === w.id)!.fields![k]);
+  expect(next.decks).toEqual(data.decks); // revision untouched
   const after = next.words.find(w => w.id === waru)!;
-  expect(after.card).toEqual(before.card);
-  expect(after.front).toBe('割る');
-  expect(after.fields!.Sentence).toBe('リンゴを半分に割る。');
+  expect(after).toMatchObject({ card: before.card, front: '割る', fields: { Sentence: 'リンゴを半分に割る。', Word_Audio: '[sound:n3_hk_p020_025-word-cloud.mp3]' } });
   expect(next.words.find(w => w.id === tea)).toMatchObject({ back: '차를 끓이다, 차를 타다', memo: { text: '내 메모' }, suspended: true });
-  // The user's own edit wins over the corrected text.
   expect(next.words.find(w => w.id === kaisatsu)!.back).toBe('내가 고친 뜻');
   expect(getDay(next, key)).toEqual(day);
   expect(next.reviewHistory).toEqual(history);
-  // Once is enough.
+  // A second run changes nothing.
   expect(migrateN3Deck(next)).toBe(next);
+  expect(applyN3TextFixes(next)).toBe(next);
 });
 
-test('receiving the old copy from the cloud does not bring the old text back', () => {
-  const current = migrateN3Deck(mergePublishedDeck(emptyData(), oldDeck, now));
-  expect(mergeStudyDeck(current, oldDeck)).toBe(current);
-  // Someone without N3 yet who receives the old cloud copy gets the corrected deck.
-  const fresh = mergeStudyDeck(emptyData(), oldDeck);
-  expect(fresh.decks.find(d => d.id === `pc:${n3Deck.id}`)!.revision).toBe(n3Deck.revision);
-  expect(fresh.words.find(w => w.id === wordId('n3_hk_p020_018'))!.front).toBe('破る');
+test('a newer cloud copy that brings the old text back is fixed again, and its audio paths are kept', () => {
+  const fixed = migrateN3Deck(mergePublishedDeck(emptyData(), cloudDeck, now));
+  const newer: PublishedDeck = { ...cloudDeck, revision: '20261108_n3_corpus_newer0000', notes: cloudDeck.notes.map(n => ({ ...n, Word_Audio: `[sound:${n.ID}-word-newer.mp3]` })) };
+  const next = mergeStudyDeck(fixed, newer);
+  const yaburu = next.words.find(w => w.id === wordId('n3_hk_p020_018'))!;
+  expect(yaburu).toMatchObject({ front: '破る', fields: { Word_Audio: '[sound:n3_hk_p020_018-word-newer.mp3]' } });
+  expect(next.decks.find(d => d.id === `pc:${n3Deck.id}`)!.revision).toBe(newer.revision);
+  expect(mergeStudyDeck(next, newer)).toBe(next);
+});
+
+test('a fresh install starts from the fixed text', () => {
+  const fresh = mergeStudyDeck(emptyData(), cloudDeck);
+  expect(fresh.words.find(w => w.id === wordId('n3_hk_p041_034'))!.fields!.Hint).toBe('決まった時間より後であること');
 });

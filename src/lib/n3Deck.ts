@@ -1,26 +1,46 @@
 import rawN3 from '../../assets/decks/n3-vocabulary.json';
 import { PublishedDeck, validatePublishedDeck } from './japaneseDeck';
 import { mergePublishedDeck, RoutineData, Word } from './routineModel';
+import { fixNoteText } from './n3TextFixes';
 
-export const n3Deck = validatePublishedDeck(rawN3);
+// The bundled file stays as published (same revision); reviewed text fixes are laid over it field by field.
+const bundledN3 = validatePublishedDeck(rawN3);
+export const n3Deck: PublishedDeck = { ...bundledN3, notes: bundledN3.notes.map(note => fixNoteText(note)) };
 const targetId = `pc:${n3Deck.id}`;
 const oldId = 'pc:hk-n3-kanji-p003';
 const oldRevisions = new Set(['20261029_01', '20261030_01', '20261030_cedar01','20261030_n3_unified02','20261031_legacy97_bridge01']);
+
 /**
- * Earlier bundled copies of the same 1587 notes whose text was corrected later (S2-20: Haruka's check).
- * An installed copy at one of these takes the bundled text once; note IDs stay, so FSRS cards,
- * plans, review history and the user's own edits (localFields) are kept. The cloud may still hold
- * these revisions; receiving one must not bring the old text back.
+ * Lays the reviewed N3 text fixes over the saved cards, whatever revision they came from.
+ * Only text fields change; cards, plans, history, audio fields and the user's own edits stay.
+ * Returns the same object when nothing changes, so it is safe on every load and after every cloud merge.
  */
-export const correctedRevisions = new Set(['20261030_n3_corpus_6433b18ab937']);
+export function applyN3TextFixes(data: RoutineData): RoutineData {
+  let changed = false;
+  const words = data.words.map(word => {
+    if (word.deckId !== targetId || !word.fields) return word;
+    const fields = fixNoteText(word.fields, word.localFields);
+    if (fields === word.fields) return word;
+    changed = true;
+    const sentence = word.kind === 'sentence';
+    const was = { front: sentence ? word.fields.Sentence : word.fields.Word, back: sentence ? word.fields.Sentence_Meaning : word.fields.Word_Meaning };
+    return { ...word, fields,
+      front: word.front === was.front ? (sentence ? fields.Sentence : fields.Word) : word.front,
+      back: word.back === was.back ? (sentence ? fields.Sentence_Meaning : fields.Word_Meaning) : word.back };
+  });
+  return changed ? { ...data, words } : data;
+}
+
+export function migrateN3Deck(data: RoutineData): RoutineData {
+  return applyN3TextFixes(migrateN3Records(data));
+}
 
 /** Re-key page-three cards AND references to them without changing review/reward history. */
-export function migrateN3Deck(data: RoutineData): RoutineData {
+function migrateN3Records(data: RoutineData): RoutineData {
   const target = data.decks.find(d => d.id === targetId);
   const old = data.decks.find(d => d.id === oldId);
   if (!old && (!target || target.name === n3Deck.name)) {
     if(target&&oldRevisions.has(target.revision??'')&&n3Deck.notes.length>data.words.filter(w=>w.deckId===targetId&&w.active!==false).length)return mergePublishedDeck(data,n3Deck);
-    if(target&&correctedRevisions.has(target.revision??''))return mergePublishedDeck(data,n3Deck);
     return data;
   }
   const remap = new Map<string, string>();
@@ -60,8 +80,8 @@ export function migrateN3Deck(data: RoutineData): RoutineData {
 export function mergeStudyDeck(data: RoutineData, deck: PublishedDeck): RoutineData {
   if (deck.id !== n3Deck.id && `pc:${deck.id}` !== oldId) return mergePublishedDeck(data, deck);
   const migrated = migrateN3Deck(data);
-  if (deck.id === n3Deck.id && correctedRevisions.has(deck.revision)) return migrated.decks.some(d => d.id === targetId) ? migrated : mergePublishedDeck(migrated, n3Deck);
   const legacy = `pc:${deck.id}` === oldId || oldRevisions.has(deck.revision);
   if (legacy) return migrated.decks.some(d => d.id === targetId) ? migrated : mergePublishedDeck(migrated, n3Deck);
-  return mergePublishedDeck(migrated, { ...deck, name: n3Deck.name });
+  // A cloud copy may bring old text back; the field fixes put the reviewed text on again.
+  return applyN3TextFixes(mergePublishedDeck(migrated, { ...deck, name: n3Deck.name }));
 }
