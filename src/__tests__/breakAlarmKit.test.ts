@@ -73,6 +73,8 @@ describe('falling back to the notification of build 53',()=>{
   const {syncBreakAlarm,N}=load(alarm);
   await expect(syncBreakAlarm(AFTERNOON)).resolves.toBe(true);
   expect(N.scheduleNotificationAsync).toHaveBeenCalledTimes(1);
+  // cleared once before scheduling and once more after the failure, so a half-set alarm cannot ring beside the notification
+  expect(alarm.cancel).toHaveBeenCalledTimes(2);
  });
  test('the bell off stays a silent notification, never an alarm (S1-21)',async()=>{
   const alarm=fakeAlarm(),request=await notified(alarm,AFTERNOON,false);
