@@ -18,6 +18,7 @@ import {AnimalSharedLayer} from './AnimalSharedScene';
 import {useStudyFeedback} from './useStudyFeedback';
 import {focusTheme} from '../../theme/themes';
 import {askNextStudy} from '../../lib/studyReservation';
+import {markRewardShown} from '../../lib/rewardMoments';
 
 /** A stack destination, not an overlay. It only displays already committed rewards. */
 export function EarnedRewardScreen(props:RootScreenProps<'EarnedReward'>){
@@ -42,6 +43,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  useStudyFeedback(!pending?{kind:p.kind==='reservation'?'step':'complete',id:p.id}:null);
  // 다른 큰 축하와 같게 성공 진동을 한 번 준다(정리안 4절).
  React.useEffect(()=>{if(!pending)tapSuccess();},[p.id,pending]);
+ React.useEffect(()=>{markRewardShown();},[p.id]);
  return <View testID="earned-reward-page" style={{flex:1,backgroundColor:focusTheme.colors.background}}>
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom']}>

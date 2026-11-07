@@ -10,12 +10,13 @@ jest.mock('../lib/studyReservationAlarm',()=>({syncNextStudyAlarm:jest.fn(async(
 jest.mock('@react-navigation/native',()=>{const React=require('react');return {NavigationContainerRefContext:React.createContext(null)};});
 const {NavigationContainerRefContext}=require('@react-navigation/native');
 const {NextStudyGate}=require('../features/routine/NextStudyGate');
+const {markRewardShown,resetRewardShown}=require('../lib/rewardMoments');
 const renderer=require('react-test-renderer');
 const tree=()=>React.createElement(NavigationContainerRefContext.Provider,{value:mockNav},React.createElement(NextStudyGate));
 const row=(id:string,rewardedAt?:number)=>({id,subject:'전기기사',askedAt:now-20*60000,choice:'10m',answeredAt:now-20*60000,at:now-10*60000,...(rewardedAt===undefined?{}:{rewardedAt})});
 
 beforeAll(()=>warmRender(tree),WARM_TIMEOUT);
-beforeEach(()=>{mockNav.navigate.mockClear();mockNav.route='FocusTimer';});
+beforeEach(()=>{mockNav.navigate.mockClear();mockNav.route='FocusTimer';resetRewardShown();});
 async function mount(rows:object[]){
  mockRoutine.data={...mockRoutine.data,studyReservations:rows};
  let t:any;await renderer.act(async()=>{t=renderer.create(tree())});
@@ -38,6 +39,14 @@ test('an older payment or an unpaid reservation shows nothing',async()=>{
 test('it does not open over another flow',async()=>{
  mockNav.route='RoutineMorning';
  const t=await mount([row('r3',now-5000)]);
+ expect(mockNav.navigate).not.toHaveBeenCalled();
+ await renderer.act(async()=>t.unmount());
+});
+test('right after another reward screen (the plan one at the start) it stays quiet; the minutes are still in the wallet',async()=>{
+ markRewardShown(now-30000);
+ const t=await mount([row('r4',now-5000)]);
+ expect(mockNav.navigate).not.toHaveBeenCalled();
+ await renderer.act(async()=>t.update(tree()));
  expect(mockNav.navigate).not.toHaveBeenCalled();
  await renderer.act(async()=>t.unmount());
 });

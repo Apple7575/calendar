@@ -2,6 +2,7 @@ import {useCallback,useContext,useEffect,useRef} from 'react';
 import {NavigationContainerRefContext} from '@react-navigation/native';
 import {pendingNextStudyAsk,RESERVATION_POLICY,reservationAlarmAt,reservedStudy,studyReservations} from '../../lib/studyReservation';
 import {syncNextStudyAlarm} from '../../lib/studyReservationAlarm';
+import {rewardShownWithin} from '../../lib/rewardMoments';
 import {notificationFace} from '../../lib/notificationFace';
 import {streakWidgetPayload} from '../../lib/streakWidget';
 import {useRoutine} from './RoutineProvider';
@@ -32,6 +33,8 @@ export function NextStudyGate(){
   if(!ready||!nav?.isReady())return;
   const now=Date.now(),row=studyReservations(latest.current).find(r=>r.rewardedAt!==undefined&&now-r.rewardedAt>=0&&now-r.rewardedAt<CELEBRATE_MS&&!celebrated.current.has(r.id));
   if(!row)return;
+  // Another reward screen just now (the plan one when starting from a plan): stay quiet, the minutes are in the wallet.
+  if(rewardShownWithin(CELEBRATE_MS,now)){celebrated.current.add(row.id);return;}
   const root=nav.getRootState(),name=root?.routes[root.index??0]?.name;
   if(name!=='Main'&&name!=='FocusTimer')return;
   celebrated.current.add(row.id);
