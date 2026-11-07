@@ -22,6 +22,7 @@ import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
 import {reconcileCommitments} from '../../lib/commitments';
+import {settleReservationReward} from '../../lib/studyReservation';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
 import {breakAlarmAt,prepareBreakAlarm,syncBreakAlarm} from '../../lib/breakAlarm';
@@ -205,6 +206,8 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   },[ready,native?.policyVersion,focusUntil,refreshNative]);
   // Promises, interest and stakes settle as soon as they are due: on open, on a new day, and whenever the saved data changes.
   useEffect(()=>{if(ready&&reconcileCommitments(data)!==data)void update(s=>reconcileCommitments(s)).catch(e=>setError(e.message));},[ready,data,dayKey,Math.floor(now.getTime()/60000)]);// eslint-disable-line react-hooks/exhaustive-deps
+  // S1-10: starting focus as reserved pays 5 minutes once a day; settled here like the promises above.
+  useEffect(()=>{if(ready&&settleReservationReward(data)!==data)void update(s=>settleReservationReward(s)).catch(e=>setError(e.message));},[ready,data]);
   useEffect(()=>{if(ready&&native?.supportsEmergencyUnlock&&reconcileEmergency(data,native.emergencyLog)!==data)void update(s=>reconcileEmergency(s,native.emergencyLog)).catch(e=>setError(e.message));},[ready,native?.supportsEmergencyUnlock,native?.emergencyLog?.length,data.emergencyPending?.id,data.emergencyUnlocks?.length]);
   const breakAlarm=breakAlarmAt(t),[ringAlarm]=useRestAlarmSetting();
   // S2-12: the rest end is a time the user chose, so its face never worries.
@@ -221,7 +224,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       });
     }
     return () => { active = false; };
-    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
+    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
   return <Context.Provider value={{accountId:userId, data, ready, error, native, refreshNative, dayKey, now, update,undoStudy,retryStudyAdjustment:()=>setAdjustmentAttempt(n=>n+1), syncingDecks, deckError, syncDecks,backupState,backupNow,restoreBackup }}>{children}</Context.Provider>;
 }
 export function useRoutine() {
