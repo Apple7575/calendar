@@ -21,6 +21,7 @@ import {RewardUseToggle} from './RewardUseToggle';
 import {usePriorityVisuals} from './PriorityUI';
 import {MotionEnter} from './motion';
 import {useRefresh} from './useRefresh';
+import {firstLookConcept,HOME_METRIC_LABELS} from '../../lib/firstLookCopy';
 
 export function PriorityHomeScreen(){
  const {data,dayKey,ready,error,native,refreshNative}=useRoutine(),pull=useRefresh(refreshNative),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -40,10 +41,11 @@ export function PriorityHomeScreen(){
  // 당겨서 새로고침: 스크린타임·시간 사용 상태를 다시 읽기만 한다. 보상·잠금은 바꾸지 않는다(S1-25 ⑨).
  return <Page title="오늘" showHeader={false} scrollRef={scroll} onRefresh={pull.onRefresh} refreshing={pull.refreshing}>
   <View testID="home-metrics" style={{flexDirection:'row',alignItems:'stretch',borderRadius:radii.card,backgroundColor:p.paper,paddingVertical:space.xs}}>{[
-   {label:'연속 실천',value:streak.current.toLocaleString('ko-KR'),unit:'일',icon:'flame' as const,color:'#DF7436',go:()=>nav.navigate('RoutineHistory')},
-   {label:'지금 사용 가능',value:timeWallet(day,dayKey,native).available.toLocaleString('ko-KR'),unit:'분',icon:'timer-outline' as const,color:p.brandInk,go:()=>nav.navigate('TimeWallet')},
-   {label:'가용 금액',value:moneySummary(data).available.toLocaleString('ko-KR'),unit:'원',icon:'cash-outline' as const,color:p.success,go:()=>nav.navigate('MoneyWallet')},
-  ].map((metric,i)=><Pressable key={metric.label} accessibilityRole="button" accessibilityLabel={metric.label+' '+metric.value+metric.unit} onPress={metric.go} style={({pressed})=>({flex:1,minWidth:0,minHeight:control.compact,justifyContent:'center',alignItems:'center',gap:space.xxs,paddingHorizontal:space.xxs,borderLeftWidth:i?1:0,borderColor:p.line,backgroundColor:pressed?p.brandSoft:'transparent'})}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,flexWrap:'wrap'}}><Icon name={metric.icon} size={20} color={metric.color}/><Text style={[type.section,{color:p.ink,flexShrink:1,textAlign:'center'}]}>{metric.value}<Text style={[type.caption,{fontWeight:'600'}]}> {metric.unit}</Text></Text></View></Pressable>)}</View>
+   {label:HOME_METRIC_LABELS.streak,value:streak.current.toLocaleString('ko-KR'),unit:'일',icon:'flame' as const,color:'#DF7436',go:()=>nav.navigate('RoutineHistory')},
+   {label:HOME_METRIC_LABELS.time,value:timeWallet(day,dayKey,native).available.toLocaleString('ko-KR'),unit:'분',icon:'timer-outline' as const,color:p.brandInk,go:()=>nav.navigate('TimeWallet')},
+   {label:HOME_METRIC_LABELS.money,value:moneySummary(data).available.toLocaleString('ko-KR'),unit:'원',icon:'cash-outline' as const,color:p.success,go:()=>nav.navigate('MoneyWallet')},
+  ].map((metric,i)=><Pressable key={metric.label} accessibilityRole="button" accessibilityLabel={metric.label+' '+metric.value+metric.unit} onPress={metric.go} style={({pressed})=>({flex:1,minWidth:0,minHeight:control.compact,justifyContent:'center',alignItems:'center',gap:space.xxs,paddingHorizontal:space.xxs,borderLeftWidth:i?1:0,borderColor:p.line,backgroundColor:pressed?p.brandSoft:'transparent'})}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,flexWrap:'wrap'}}><Icon name={metric.icon} size={20} color={metric.color}/><Text style={[type.section,{color:p.ink,flexShrink:1,textAlign:'center'}]}>{metric.value}<Text style={[type.caption,{fontWeight:'600'}]}> {metric.unit}</Text></Text></View><Text numberOfLines={1} style={[type.caption,{color:p.muted,fontSize:12,lineHeight:16}]}>{metric.label}</Text></Pressable>)}</View>
+  {(()=>{const concept=firstLookConcept(data,dayKey);return concept?<Text testID="home-concept" style={[type.caption,{color:p.muted,paddingHorizontal:space.xxs}]}>{concept}</Text>:null})()}
   <RewardUseToggle toolbar/>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingTop:space.xs}}><Text accessibilityRole="header" style={[type.section,{color:p.ink}]}>{date}</Text><View style={{flexDirection:'row',alignItems:'center',gap:space.xs}}><Pressable accessibilityRole="button" accessibilityLabel={prepared?'내일 계획 확인':'내일 계획 준비'} onPress={()=>nav.navigate('PriorityPlan',{day:tomorrow})} style={{flexDirection:'row',alignItems:'center',gap:space.xxs,minHeight:control.touch,paddingHorizontal:space.xxs}}><Icon name={prepared?'checkmark-circle':'calendar-outline'} size={16} color={prepared?p.success:p.brandInk}/><Text style={[type.caption,{color:prepared?p.success:p.brandInk,fontWeight:'700'}]}>{prepared?'내일 준비 완료':'내일 준비'}</Text></Pressable><ProfileButton/></View></View>
   <PriorityMissionCard fallback={(()=>{const next=entries.find(e=>!e.done);return next?{label:next.name+' 하기',onPress:next.onPress}:undefined})()}/>

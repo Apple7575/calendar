@@ -8,6 +8,7 @@ import {useRoutine} from './RoutineProvider';
 import {Choice,Icon,Link,Page} from './ui';
 import {Segments} from './experience';
 import {PriorityButton,PriorityField,usePriorityVisuals} from './PriorityUI';
+import {PHOTO_STEP_NOTE} from '../../lib/firstLookCopy';
 import {MotionEnter} from './motion';
 const empty=():PriorityTask=>({id:Crypto.randomUUID(),subject:'',action:'',preparation:'',target:'',minimum:120});
 const examples=[{subject:'전기공사기사 실기',action:'기출 1번의 조건에 밑줄 긋고 풀이 첫 줄 쓰기',preparation:'기출 책과 노트를 펼치고 펜 꺼내기',target:'문제 3개 풀이와 오답 정리'},{subject:'수능',action:'첫 지문을 읽고 핵심 한 줄 쓰기',preparation:'문제집과 연습장',target:'지문 2개와 오답 정리'}];
@@ -36,7 +37,7 @@ export function PriorityPlanScreen({navigation,route}:RootScreenProps<'PriorityP
    {open?<MotionEnter key={t.id} style={{padding:17,paddingTop:0,gap:18}}>
     <PriorityField label="무슨 공부를 할까요?" accessibilityLabel={`${i+1}번째 과목`} value={t.subject} editable={!locked} limit={80} onChangeText={v=>field(t.id,'subject',v)} placeholder="예: 전기기사 실기"/>
     <PriorityField label={`처음 ${t.minimum/60}분에 바로 할 행동`} accessibilityLabel={`${i+1}번째 바로 할 첫 행동`} value={t.action} editable={!locked} onChangeText={v=>field(t.id,'action',v)} placeholder="32쪽 1번 조건에 밑줄 긋고 풀이 첫 줄 쓰기" multiline/>
-    <View style={{gap:8}}><Text style={{fontSize:13,color:p.muted,fontWeight:'700'}}>얼마나 가볍게 시작할까요?</Text><View style={{flexDirection:'row',gap:8}}>{([120,300] as const).map(s=><View key={s} style={{flex:1}}><Choice fill label={s/60+'분'} description={s===120?'아주 가볍게':'조금 더 집중'} accessibilityLabel={`${i+1}번째 ${s/60}분 시작`} selected={t.minimum===s} disabled={locked} onPress={()=>change(tasks.map(v=>v.id===t.id?{...v,minimum:s}:v))}/></View>)}</View></View>
+    <View style={{gap:8}}><Text style={{fontSize:13,color:p.muted,fontWeight:'700'}}>얼마나 가볍게 시작할까요?</Text><View style={{flexDirection:'row',gap:8}}>{([120,300] as const).map(s=><View key={s} style={{flex:1}}><Choice fill label={s/60+'분'} description={s===120?'아주 가볍게':'조금 더 집중'} accessibilityLabel={`${i+1}번째 ${s/60}분 시작`} selected={t.minimum===s} disabled={locked} onPress={()=>change(tasks.map(v=>v.id===t.id?{...v,minimum:s}:v))}/></View>)}</View><Text style={{fontSize:12,lineHeight:18,color:p.muted}}>{PHOTO_STEP_NOTE}</Text></View>
     <Pressable accessibilityRole="button" accessibilityLabel={`${i+1}번째 준비물과 분량 추가`} accessibilityState={{expanded:!!extras[t.id]}} onPress={()=>setExtras(v=>({...v,[t.id]:!v[t.id]}))} style={{minHeight:44,flexDirection:'row',gap:7,alignItems:'center',paddingVertical:4}}><Icon name={extras[t.id]?'remove-circle-outline':'add-circle-outline'} color={p.muted} size={17}/><Text style={{color:p.muted,fontSize:13,flex:1}}>준비물·오늘 분량 <Text style={{fontSize:11}}>선택</Text></Text><Icon name={extras[t.id]?'chevron-up':'chevron-down'} size={14} color={p.muted}/></Pressable>
     {extras[t.id]?<View style={{gap:15}}><PriorityField label="미리 준비할 것" accessibilityLabel={`${i+1}번째 미리 준비할 것 · 선택`} value={t.preparation} onChangeText={v=>field(t.id,'preparation',v)} editable={!locked} placeholder="책 32쪽 · 노트 · 펜"/><PriorityField label="이어서 할 오늘 분량" accessibilityLabel={`${i+1}번째 오늘 이어갈 분량 · 선택`} value={t.target} onChangeText={v=>field(t.id,'target',v)} editable={!locked} placeholder="기출 3문제와 오답 정리"/></View>:null}
    </MotionEnter>:null}

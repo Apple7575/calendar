@@ -8,12 +8,18 @@
       "autoIncrement": false,
       "node": "22.14.0",
       "channel": "production",
-      "credentialsSource": "local"
+      "credentialsSource": "local",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     },
     "preview": {
       "distribution": "internal",
       "node": "22.14.0",
-      "channel": "preview"
+      "channel": "preview",
+      "ios": {
+        "image": "macos-sequoia-15.6-xcode-26.0"
+      }
     }
   },
   "submit": {

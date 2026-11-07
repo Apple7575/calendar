@@ -49,6 +49,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Text, View } from "react-native";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { RoutineProvider } from "./src/features/routine/RoutineProvider";
+import { FocusLinkOpener } from "./src/features/routine/FocusLinkOpener";
 import { MainTabs } from "./src/navigation/MainTabs";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "./src/features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "./src/features/routine/StudyScreens";
@@ -128,6 +129,8 @@ function Preview() {
           <RestAlarmGate/>
           <CelebrationHost/>
           <FocusNoiseHost/>
+          {/* S2-08: the same opener as the app, so a held calendarapp://focus can be checked in the preview. Web never receives the link itself. */}
+          <FocusLinkOpener signedIn/>
         </NavigationContainer>
       </RoutineProvider>
     </View>

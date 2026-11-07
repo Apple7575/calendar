@@ -10,7 +10,7 @@ import {focusQuitPenalty,penaltyLabel} from '../../lib/focusPenalty';
 import {useRoutine} from './RoutineProvider';
 import {Link} from './ui';
 import {friendNudge} from '../../lib/friendNudge';
-import {routineStreak} from '../../lib/routineActivity';
+import {studiedToday} from '../../lib/routineActivity';
 import {FriendNudgeBubble,useNudgeClosed} from './FriendNudgeBubble';
 import {QuitAsk,useQuitQuestion} from './QuitAsk';
 import {useQuitConfirm} from './useQuitConfirm';
@@ -25,8 +25,8 @@ export function PriorityMissionCard({fallback}:{fallback?:{label:string;onPress:
  useEffect(()=>{if(focused&&ready&&plan?.tasks.some(t=>!t.completedAt&&priorityTaskProgress(data,t,clock).complete))void update(s=>reconcilePriorityPlans(s,dayKey)).catch(e=>setError(e.message))},[focused,ready,clock,plan,dayKey,update]);
  const start=async(id:string)=>{if(busy)return;setBusy(true);setError('');try{let reward:ReturnType<typeof rewardChange>|undefined;await update(s=>{const next=beginPriorityTask(s,dayKey,id);reward=rewardChange(s,next,dayKey);return next});if(reward&&reward.minutes>0)nav.navigate('EarnedReward',{id:'start-'+id+'-'+Date.now(),kind:'plan',quantity:1,...reward,continueTo:'FocusTimer'});else nav.navigate('FocusTimer')}catch(e){setError(e instanceof Error?e.message:'공부를 시작하지 못했어요.')}finally{setBusy(false)}};
  /** Any task on this card can end the run, including the rows under the main one, so each press is checked for its own task. */
- // 오늘 탭 친구가 먼저 말 걸기(18:00·20:30, 오늘 공부 전일 때만). 말풍선만 띄우고 행동은 아래 시작 버튼이다.
- const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:routineStreak(data,dayKey).todayDone,closed});
+ // 오늘 탭 친구가 먼저 말 걸기(18:00·20:30, 오늘 공부 전일 때만). 루틴 완료가 아니라 공부했는지로 본다(S2-22). 말풍선만 띄우고 행동은 아래 시작 버튼이다.
+ const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:studiedToday(data,dayKey),closed});
  const nudgeView=nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={plan&&!pending?fallback:undefined}/>:null;
  const penalty=penaltyLabel(focusQuitPenalty(data,clock)),confirm=useQuitConfirm(penalty,useQuitQuestion(dayKey));
  const open=(id:string)=>{const target=plan?.tasks.find(t=>t.id===id);if(!target||!beginWouldEndRun(data,target)){confirm.stay();void start(id);return}setStartingId(id);confirm.press(()=>void start(id))};
