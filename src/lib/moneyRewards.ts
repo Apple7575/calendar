@@ -77,7 +77,7 @@ function reconcileFixedRewards(before:RoutineData,after:RoutineData,key:string,n
  if(free>0&&!entries.some(e=>e.id===freeId))entries.push({id:freeId,kind:'reward',amount:free*FIXED.perMinute,at,day:key,note:'자유 공부 보상'});
  if((a?.order??0)!==(b?.order??0)){
   const prefix=`order:${key}`,held=entries.filter(e=>e.id.startsWith(prefix)).reduce((n,e)=>n+e.amount,0),change=((b?.order??0)>0?FIXED.order:0)-held;
-  if(change)entries.push({id:`${prefix}:${entries.length+1}`,kind:change>0?'reward':'adjustment',amount:change,at,day:key,note:change>0?'하루 순서 보너스':'하루 순서 보너스 취소·정정'});
+  if(change)entries.push({id:nextEntryId(entries,prefix),kind:change>0?'reward':'adjustment',amount:change,at,day:key,note:change>0?'하루 순서 보너스':'하루 순서 보너스 취소·정정'});
  }
  return entries.length===wallet.entries.length?after:{...after,money:{...wallet,entries}};
 }
@@ -89,10 +89,12 @@ function reconcileRateRewards(before:RoutineData,after:RoutineData,key:string,no
   if(current>previous.basis)for(let i=previous.basis;i<current;i++){if(amounts[i]===undefined)amounts[i]=unitAmount(day.rates,source,i);amount+=amounts[i];}
   else for(let i=current;i<previous.basis;i++)amount-=amounts[i]??0;
   nextSources[source]={basis:current,amounts};changed=true;
-  if(amount)entries.push({id:`${wallet.id}:event:${entries.length+1}`,kind:amount>0?'reward':'adjustment',amount,at:now.toISOString(),day:key,source,note:amount>0?`${labels[source]} 보상`:`${labels[source]} 보상 취소·정정`});
+  if(amount)entries.push({id:nextEntryId(entries,`${wallet.id}:event`),kind:amount>0?'reward':'adjustment',amount,at:now.toISOString(),day:key,source,note:amount>0?`${labels[source]} 보상`:`${labels[source]} 보상 취소·정정`});
  }
  return changed?{...after,money:{...wallet,days:{...wallet.days,[key]:{...day,sources:nextSources}},entries}}:after;
 }
+/** The next entry number, moved past one already taken: after safe loading sets a line aside the count no longer matches (S1-08). */
+function nextEntryId(entries:{id:string}[],prefix:string){let n=entries.length+1;while(entries.some(e=>e.id===`${prefix}:${n}`))n++;return `${prefix}:${n}`;}
 export function moneySummary(data:RoutineData){
  const entries=data.money?.entries??[],balance=entries.reduce((sum,e)=>sum+e.amount,0);
  return {balance,available:Math.max(0,balance),overspent:Math.max(0,-balance),earned:entries.filter(e=>e.kind==='reward'||e.kind==='adjustment').reduce((n,e)=>n+e.amount,0),spent:Math.max(0,-entries.filter(e=>e.kind==='expense'||e.kind==='refund').reduce((n,e)=>n+e.amount,0))};
