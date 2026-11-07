@@ -36,18 +36,19 @@ test('several broken lines in different places are each set aside alone',()=>{
  d.days['2026-11-05']={...emptyDay(),responses:NaN};
  d.bookTimer={phase:'focus',endsAt:1,remaining:60,duration:7} as any; // a focus length no table has
  const opened=openSavedData(d,NOW);
- expect(opened.setAside!.map(r=>r.where).sort()).toEqual(['bookSessions[1]','bookTimer','days.2026-11-05','words[0]']);
+ expect(opened.setAside!.map(r=>r.where).sort()).toEqual(['bookSessions[1]','bookTimer','days.2026-11-05.responses','words[0]']);
  expect(opened.words).toHaveLength(2);expect(opened.bookSessions!.map(s=>s.id)).toEqual(['s1']);
- expect(Object.keys(opened.days)).toEqual(['2026-11-06']);expect(opened.bookTimer).toBeUndefined();
+ // A day is never dropped whole (PM 가): only the broken field is kept aside and opens as an empty day's value.
+ expect(Object.keys(opened.days)).toEqual(['2026-11-05','2026-11-06']);expect(opened.days['2026-11-05'].responses).toBe(0);expect(opened.bookTimer).toBeUndefined();
  expect(setAsideCount(opened)).toBe(4);
 });
 
-test('when every line is broken the app still opens, empty, with all of them kept aside',()=>{
+test('when every line is broken the app still opens, empty, with all of them kept aside and its dates kept',()=>{
  const d=record();d.words.forEach((_,i)=>brokenWord(d,i));
  for(const k of Object.keys(d.days))d.days[k]={...emptyDay(),complete:'x' as any};
  d.bookSessions=d.bookSessions!.map(s=>({...s,completedAt:'never'}));
  const opened=openSavedData(d,NOW);
- expect(opened.words).toEqual([]);expect(opened.days).toEqual({});expect(opened.bookSessions).toEqual([]);
+ expect(opened.words).toEqual([]);expect(opened.days).toEqual({'2026-11-05':emptyDay(),'2026-11-06':emptyDay()});expect(opened.bookSessions).toEqual([]);
  expect(setAsideCount(opened)).toBe(7);expect(opened.decks).toEqual(d.decks);
 });
 

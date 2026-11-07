@@ -1,4 +1,5 @@
-import {RoutineData} from './routineModel';
+import {emptyDay,RoutineData} from './routineModel';
+import {breakPayoutMinutes,focusBreakPayouts} from './focusBreakReward';
 import {validateLearningSummary} from './learningSummary';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
@@ -41,14 +42,16 @@ const EMPTY:Record<string,()=>unknown>={decks:()=>[],words:()=>[],days:()=>({}),
 
 /**
  * The lines a record is made of. A list's items and a dated record's days are lines on their own; the wallet's fields
- * are one line and its entries and days are lines under it; any other field is one line.
+ * are one line and its entries and days are lines under it; any other field is one line. A day is never taken out
+ * whole (PM decision 가): each of its fields is a line, and a field set aside opens as an empty day's value.
  */
 type Field=
  |{key:string;kind:'whole';id:number}
  |{key:string;kind:'list';ids:number[]}
  |{key:string;kind:'dated';ids:number[];keys:string[]}
  |{key:'money';kind:'wallet';id:number;entries:number[];days:number[];dayKeys:string[]}
- |{key:string;kind:'unsafe';id:number};
+ |{key:string;kind:'unsafe';id:number}
+ |{key:'days';kind:'days';dayKeys:string[];ids:number[][];names:string[][];whole:number[];wholeKeys:string[]};
 function linesOf(data:RoutineData){
  const where:string[]=[],values:unknown[]=[],fields:Field[]=[],under:number[]=[];
  const line=(w:string,v:unknown)=>{where.push(w);values.push(v);return where.length-1;};
@@ -59,6 +62,13 @@ function linesOf(data:RoutineData){
   if(wallet){
    const id=line('money',v),entries=wallet.entries.map((e,i)=>line(`money.entries[${i}]`,e)),dayKeys=Object.keys(wallet.days),days=dayKeys.map(k=>line(`money.days.${k}`,wallet.days[k]));
    under.push(...entries,...days);fields.push({key:'money',kind:'wallet',id,entries,days,dayKeys});
+  }else if(key==='days'&&plain(v)){
+   const f:Extract<Field,{kind:'days'}>={key:'days',kind:'days',dayKeys:[],ids:[],names:[],whole:[],wholeKeys:[]};
+   for(const [k,day] of Object.entries(v)){
+    if(!DAY.test(k)||!plain(day)){f.wholeKeys.push(k);f.whole.push(line(`days.${k}`,day));continue;}
+    const names=Object.keys(day);f.dayKeys.push(k);f.names.push(names);f.ids.push(names.map(n=>UNSAFE.has(n)?-1-line(`days.${k}.${n}`,day[n]):line(`days.${k}.${n}`,day[n])));
+   }
+   fields.push(f);
   }else if(Array.isArray(v))fields.push({key,kind:'list',ids:v.map((x,i)=>line(`${key}[${i}]`,x))});
   else if(dated(v)){const keys=Object.keys(v);fields.push({key,kind:'dated',keys,ids:keys.map(k=>line(`${key}.${k}`,v[k]))});}
   else fields.push({key,kind:'whole',id:line(key,v)});
@@ -83,13 +93,39 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
    if(f.kind==='unsafe')continue;
    if(f.kind==='whole'){if(taken[f.id])out[f.key]=values[f.id];else if(EMPTY[f.key])out[f.key]=EMPTY[f.key]();}
    else if(f.kind==='list')out[f.key]=f.ids.filter(i=>taken[i]).map(i=>values[i]);
+   else if(f.kind==='days'){
+    const days:Record<string,unknown>={};
+    f.dayKeys.forEach((k,n)=>{const day:Record<string,unknown>={...emptyDay()};f.ids[n].forEach((i,m)=>{if(i>=0&&taken[i])day[f.names[n][m]]=values[i];});days[k]=day;});
+    f.whole.forEach((i,n)=>{if(taken[i])days[f.wholeKeys[n]]=values[i];});
+    out.days=days;
+   }
    else if(f.kind==='dated')out[f.key]=Object.fromEntries(f.ids.flatMap((i,n)=>taken[i]?[[f.keys[n],values[i]]]:[]));
    else if(taken[f.id])out.money={...(values[f.id] as object),entries:f.entries.filter(i=>taken[i]).map(i=>values[i]),days:Object.fromEntries(f.days.flatMap((i,n)=>taken[i]?[[f.dayKeys[n],values[i]]]:[]))};
   }
   for(const k of Object.keys(EMPTY))if(!(k in out))out[k]=EMPTY[k]();
+  recount(out as T);
   return out as T;
  };
- const passes=()=>{try{validateRoutineData(build());return true;}catch{return false;}};
+ // A day's ledger is the sum of its lines (photos and plans; rests). With a line set aside it is counted again from the
+ // lines left, and it may never come out above what was saved: no new or larger reward (PM decision 가).
+ let over=false;
+ const saved=(k:string,name:'handwriting'|'focusBreak')=>{const n=(data.days as Record<string,{bonus?:Record<string,unknown>}>|undefined)?.[k]?.bonus?.[name];return typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:undefined;};
+ const recount=(out:T)=>{
+  over=false;
+  const hand=new Map<string,number>(),rest=new Map<string,number>(),add=(m:Map<string,number>,k:string,n:unknown)=>m.set(k,(m.get(k)??0)+(n as number));
+  for(const p of Array.isArray(out.focusPlans)?out.focusPlans:[])if(p)add(hand,p.day,p.minutes);
+  for(const r of Array.isArray(out.handwritingReceipts)?out.handwritingReceipts:[])if(r)add(hand,r.rewardDay??r.day,r.minutes);
+  for(const p of focusBreakPayouts(out))add(rest,p.day,breakPayoutMinutes(p));
+  for(const [k,day] of Object.entries(out.days)){
+   if(!plain(day))continue;
+   for(const [name,m] of [['handwriting',hand],['focusBreak',rest]] as const){
+    const value=m.get(k)??0,bonus=plain(day.bonus)?day.bonus as Record<string,unknown>:undefined,cap=saved(k,name);
+    if(cap!==undefined&&value>cap)over=true;
+    if((bonus?.[name]??0)!==value)(day as {bonus?:unknown}).bonus={...bonus,[name]:value};
+   }
+  }
+ };
+ const passes=()=>{try{const d=build();if(over)return false;validateRoutineData(d);return true;}catch{return false;}};
  if(!passes())throw first;
  const take=(ids:number[],on:boolean)=>{for(const i of ids)taken[i]=on;};
  // Lines that pass together are taken together; a group that fails is halved until the failing lines are alone.
@@ -109,15 +145,21 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  };
  // The wallet's own fields first; its entries and days are only tried once it has opened.
  const below=new Set(under),wallet=fields.find((f):f is Extract<Field,{kind:'wallet'}>=>f.kind==='wallet');
- const never=new Set(fields.flatMap(f=>f.kind==='unsafe'?[f.id]:[]));
+ const never=new Set(fields.flatMap(f=>f.kind==='unsafe'?[f.id]:f.kind==='days'?f.ids.flat().filter(i=>i<0).map(i=>-1-i):[]));
  settle(where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i)));
  if(wallet&&taken[wallet.id])settle(under);
  const at=now.toISOString(),aside:SetAsideRecord[]=[];
  for(const f of fields){
   if(f.kind==='wallet'&&!taken[f.id]){aside.push({at,where:'money',value:values[f.id]});continue;}
-  const ids=f.kind==='whole'||f.kind==='unsafe'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.ids;
+  const ids=f.kind==='whole'||f.kind==='unsafe'?[f.id]:f.kind==='wallet'?[...f.entries,...f.days]:f.kind==='days'?[...f.ids.flat().map(i=>i<0?-1-i:i),...f.whole]:f.ids;
   for(const i of ids)if(!taken[i])aside.push({at,where:where[i],value:values[i]});
  }
+ const opened=build(),old=data.days as Record<string,{bonus?:Record<string,unknown>}>;
+ // A recounted ledger keeps what was saved, as its own line, unless its whole bonus is already kept aside.
+ for(const [k,day] of Object.entries(opened.days))for(const name of ['handwriting','focusBreak'] as const){
+  const was=old?.[k]?.bonus?.[name],now=day?.bonus?.[name];
+  if(plain(old?.[k]?.bonus)&&(was??0)!==(now??0)&&!aside.some(r=>r.where===`days.${k}.bonus`))aside.push({at,where:`days.${k}.bonus.${name}`,value:was});
+ }
  const before=data.setAside,kept:SetAsideRecord[]=before===undefined?[]:Array.isArray(before)?before:[{at,where:'setAside',value:before}];
- return {...build(),setAside:[...kept,...aside]};
+ return {...opened,setAside:[...kept,...aside]};
 }
