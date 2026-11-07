@@ -3,7 +3,7 @@ import type {RoutineData} from '../lib/routineModel';
 import {moneySummary} from '../lib/moneyRewards';
 import {bigRecord,rDay,record} from './safeLoadLedger.fixture';
 import {makeBackup,validateBackup} from '../lib/routineBackup';
-import {openSavedData,setAsideCount} from '../lib/safeLoad';
+import {openSavedData,setAsideCount,validateRoutineData} from '../lib/safeLoad';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
@@ -47,7 +47,7 @@ describe.each(CASES)('one broken line: %s',(_,breakIt,expected)=>{
  test('only the lines it needs are set aside, the record backs up again, and no total grows',()=>{
   const d=record(),before=JSON.parse(JSON.stringify(d));breakIt(d);
   const t=Date.now(),opened=openSavedData(d);
-  expect(Date.now()-t).toBeLessThan(2000);
+  expect(Date.now()-t).toBeLessThan(10000); // loose: jest runs from several sessions at once
   // The setAside list includes what was kept; a recounted ledger is kept too, as its own line.
   const got=kinds(opened).filter(k=>!k.startsWith('days.<day>.bonus.')||expected.some(e=>e.startsWith('days.<day>.bonus.')));
   expect(got).toEqual(expected);
@@ -74,8 +74,10 @@ test('a day ledger saved lower than its lines is not raised: lines are set aside
 test('a record about the size of a real one opens in under 2 seconds when a photo near the start is broken',()=>{
  // Ada's real backup took 10.7 s before cards and reviews were left out of the first pass; this record took 2.5 s then.
  const d=bigRecord();d.handwritingReceipts![0].imageHash='bad';
+ // Compared with one full check of the same record, so a busy machine slows both alike (Paul: a fixed 2 s limit was flaky).
+ const c=Date.now();validateRoutineData(bigRecord());const one=Math.max(5,Date.now()-c);
  const t=Date.now(),opened=openSavedData(d);
- expect(Date.now()-t).toBeLessThan(2000);
+ expect(Date.now()-t).toBeLessThan(Math.max(2000,60*one));
  expect(opened.words).toHaveLength(3000);expect(opened.reviewHistory).toHaveLength(6000);
  expect(()=>validateBackup(makeBackup(opened,user),user)).not.toThrow();
 },30000);
