@@ -35,3 +35,14 @@ export function record():RoutineData{
  return JSON.parse(JSON.stringify(d));
 }
 export const rDay=(d:RoutineData)=>{const n=new Map<string,number>();for(const r of d.handwritingReceipts??[])n.set(r.day,(n.get(r.day)??0)+1);return [...n].sort((a,b)=>b[1]-a[1])[0][0];};
+/** About the size of a real record: 9 study days with 21 photos, 3,000 words and 6,000 reviews. */
+export function bigRecord():RoutineData{
+ photos=0;
+ const start=new Date(2026,10,1,8),rows=(n:string,k:number)=>Array.from({length:k},(_,i)=>({front:`${n}${i}`,back:'뜻'}));
+ let d=startMoneyRewards(addDeck(addDeck(emptyData(),'가',rows('a',1500),'a'),'나',rows('b',1500),'b'),routineDay(start),'w',PROPOSED_MONEY_RATES,start);
+ [2,4,1,3,2,3,2,2,2].forEach((n,i)=>{d=studyDay(d,1+i,n);});
+ const k=routineDay(new Date(2026,10,9,12));
+ d.reviewHistory=Array.from({length:6000},(_,i)=>{const w=d.words[i%d.words.length];return {id:`r${i}`,wordId:w.id,deckId:w.deckId,day:k,at:new Date(2026,10,9,12,0,i).toISOString(),grade:3 as const,phase:'review' as const,mode:'daily' as const,seconds:5,completed:true,before:w.card,after:w.card};});
+ d=refundMoneyExpense(recordMoneyExpense(d,'e1',1000,'간식',new Date(2026,10,9,13)),'e1',new Date(2026,10,9,14));
+ return JSON.parse(JSON.stringify(d));
+}

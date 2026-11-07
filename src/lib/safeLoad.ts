@@ -36,6 +36,8 @@ const plain=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 /** Keys that would change an object's prototype if assigned (Sophie, S1-08 review). Kept aside, never built into the record. */
 const UNSAFE=new Set(['__proto__','constructor','prototype']);
+/** Fields no other line depends on, besides each other (a review and the undo that points at it). */
+const HEAVY=new Set(['words','reviewHistory','studyUndo','pendingStudyAdjustment']);
 const dated=(v:unknown):v is Record<string,unknown>=>plain(v)&&Object.keys(v).every(k=>DAY.test(k));
 /** A required field whose own value is set aside opens as its empty value. */
 const EMPTY:Record<string,()=>unknown>={decks:()=>[],words:()=>[],days:()=>({}),newLimit:()=>10};
@@ -146,8 +148,14 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  // The wallet's own fields first; its entries and days are only tried once it has opened.
  const below=new Set(under),wallet=fields.find((f):f is Extract<Field,{kind:'wallet'}>=>f.kind==='wallet');
  const never=new Set(fields.flatMap(f=>f.kind==='unsafe'?[f.id]:f.kind==='days'?f.ids.flat().filter(i=>i<0).map(i=>-1-i):[]));
- settle(where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i)));
- if(wallet&&taken[wallet.id])settle(under);
+ const all=where.map((_,i)=>i).filter(i=>!below.has(i)&&!never.has(i));
+ const search=(first:number[],then:number[])=>{settle(first);if(wallet&&taken[wallet.id])settle(under);settle(then);};
+ // Speed (Ada, real backup: 10.7 s): the cards and reviews are most of a record and checking them is most of each try,
+ // but no other line needs them. So the other lines are worked out first without them, then they are added. If that
+ // order ever leaves a record that fails, the search runs again over everything at once.
+ const heavy=new Set(fields.flatMap(f=>HEAVY.has(f.key)?(f.kind==='list'?f.ids:f.kind==='whole'?[f.id]:[]):[]));
+ search(all.filter(i=>!heavy.has(i)),all.filter(i=>heavy.has(i)));
+ if(!passes()){taken.fill(false);search(all,[]);}
  const at=now.toISOString(),aside:SetAsideRecord[]=[];
  for(const f of fields){
   if(f.kind==='wallet'&&!taken[f.id]){aside.push({at,where:'money',value:values[f.id]});continue;}
