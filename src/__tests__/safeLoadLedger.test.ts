@@ -19,8 +19,10 @@ const CASES:[string,(d:RoutineData)=>void,string[]][]=[
  ['1 a word due date',d=>{d.words[0].card.due='x';},['words[]']],
  ['2 a study session length',d=>{d.bookSessions![0].seconds=-1;},['bookSessions[]']],
  ['3 a review grade',d=>{(d.reviewHistory![0] as any).grade=9;},['reviewHistory[]']],
- ['4 the last money line',d=>{d.money!.entries[d.money!.entries.length-1].amount=0;},['money.entries[]']],
- ['5 a refunded expense',d=>{const e=d.money!.entries.find(e=>e.kind==='expense'&&d.money!.entries.some(r=>r.reverses===e.id))!;e.amount-=1;},['money.entries[]']],
+ // 4, 5 (wallet follow-up, PM decision): the last line is a refund, so it goes with its expense, and losing an expense
+ // could raise the balance, so the whole wallet is kept aside as one line.
+ ['4 the last money line',d=>{d.money!.entries[d.money!.entries.length-1].amount=0;},['money']],
+ ['5 a refunded expense',d=>{const e=d.money!.entries.find(e=>e.kind==='expense'&&d.money!.entries.some(r=>r.reverses===e.id))!;e.amount-=1;},['money']],
  // 6, 7, 11 (PM decision A): the letter credit of each later photo is checked against the letters before it, so the photos
  // whose count no longer adds up go with the broken one, and the ramp of the current cycle when its photos are among them.
  ['6 a photo hash',d=>{d.handwritingReceipts!.find(r=>r.day===rDay(d))!.imageHash='bad';},['focusRamp','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]']],

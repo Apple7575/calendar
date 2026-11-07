@@ -156,6 +156,18 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  const heavy=new Set(fields.flatMap(f=>HEAVY.has(f.key)?(f.kind==='list'?f.ids:f.kind==='whole'?[f.id]:[]):[]));
  search(all.filter(i=>!heavy.has(i)),all.filter(i=>heavy.has(i)));
  if(!passes()){taken.fill(false);search(all,[]);}
+ // The wallet (Ada, PM decision): a balance must never rise because a line was set aside, and no entry is written to
+ // make up for one. An expense and its refund go together. Taking out a reward or a refund only lowers the balance; any
+ // other entry (spending, an adjustment, an unknown kind) or a broken wallet day takes the whole wallet aside as one line.
+ if(wallet&&taken[wallet.id]){
+  const rows=wallet.entries.map(i=>values[i] as Record<string,unknown>|null),id=(i:number)=>plain(rows[i])?rows[i]!.id:undefined;
+  for(const [n,i] of wallet.entries.entries()){const r=rows[n];if(!plain(r)||r.kind!=='refund')continue;
+   const pair=wallet.entries.filter((_,m)=>m!==n&&id(m)===r.reverses);if([i,...pair].some(x=>!taken[x]))take([i,...pair],false);}
+  const gain=(r:unknown)=>plain(r)&&(r.kind==='reward'||r.kind==='refund')&&typeof r.amount==='number'&&r.amount>0;
+  const sum=(ids:number[])=>ids.reduce((n,i)=>n+(plain(values[i])&&typeof (values[i] as {amount?:unknown}).amount==='number'?(values[i] as {amount:number}).amount:0),0);
+  const lost=wallet.entries.filter(i=>!taken[i]);
+  if(lost.some(i=>!gain(values[i]))||wallet.days.some(i=>!taken[i])||sum(wallet.entries.filter(i=>taken[i]))>sum(wallet.entries))take([wallet.id,...wallet.entries,...wallet.days],false);
+ }
  const at=now.toISOString(),aside:SetAsideRecord[]=[];
  for(const f of fields){
   if(f.kind==='wallet'&&!taken[f.id]){aside.push({at,where:'money',value:values[f.id]});continue;}
