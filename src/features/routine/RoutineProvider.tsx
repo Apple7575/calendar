@@ -24,7 +24,7 @@ import {reconcileEmergency} from '../../lib/emergencyUnlock';
 import {reconcileCommitments} from '../../lib/commitments';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
-import {breakAlarmAt,syncBreakAlarm} from '../../lib/breakAlarm';
+import {breakAlarmAt,prepareBreakAlarm,syncBreakAlarm} from '../../lib/breakAlarm';
 import {useRestAlarmSetting} from './useRestAlarmSetting';
 import {streakWidgetPayload} from '../../lib/streakWidget';
 import {writeStreakWidget} from '../../lib/streakWidgetStorage';
@@ -210,6 +210,9 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   // S2-12: the rest end is a time the user chose, so its face never worries.
   const breakFace=breakAlarm===null?undefined:notificationFace({at:breakAlarm,kind:'chosen',today:dayKey,todayDone:streakWidgetPayload(data,dayKey).todayDone});
   useEffect(()=>{if(ready)void syncBreakAlarm(breakAlarm,ringAlarm,breakFace).catch(e=>setError(e.message));},[ready,breakAlarm,ringAlarm,breakFace]);
+  // S2-24: ask for the real alarm when focus starts with the bell on, before the first rest ends (once; nothing is saved).
+  const focusing=t?.phase==='focus'&&!!t.running;
+  useEffect(()=>{if(ready&&focusing&&ringAlarm)void prepareBreakAlarm(true);},[ready,focusing,ringAlarm]);
   useEffect(() => {
     let active = true;
       if (ready && !adjustment && native?.enabled && native.rewardMode) {
