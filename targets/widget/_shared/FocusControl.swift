@@ -17,7 +17,9 @@ struct OpenFocusIntent: ControlConfigurationIntent {
   // protocol ControlConfigurationIntent : AppIntent (iOS 18.0)
   //   https://developer.apple.com/documentation/appintents/controlconfigurationintent
   static let title: LocalizedStringResource = "집중 시작"
-  static let description = IntentDescription(stringLiteral: "루틴 친구들을 집중 화면으로 열어요.")
+  // AppIntent 요구는 `static var description: IntentDescription?`(옵셔널). 타입을 적지 않으면 IntentDescription으로 추론되어
+  // 요구를 채우지 못하고 기본값(nil)이 쓰인다(Sophie 문서 대조). README 예시도 같은 모양이라 따라 하지 않는다.
+  static let description: IntentDescription? = IntentDescription(stringLiteral: "루틴 친구들을 집중 화면으로 열어요.")
   static let isDiscoverable = true
   // static var openAppWhenRun: Bool { get } — iOS 16.0, 26.0에서 deprecated("Please provide 'supportedModes' instead", 경고만).
   // supportedModes는 iOS 26.0 전용이라 18~25에서 못 쓴다. 그래서 openAppWhenRun을 쓴다.
