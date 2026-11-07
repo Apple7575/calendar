@@ -95,10 +95,11 @@ describe('saved rows',()=>{
   expect(studyReservations(d).map(r=>r.id)).toEqual(['ok']);
   expect(reservationAlarmAt(d,at+min)).toBe(at+10*min);
  });
- test('only the last 60 rows are kept',()=>{
+ test('the last 300 rows are kept, four weeks of measuring (S2-10)',()=>{
+  expect(RESERVATION_POLICY.keep).toBe(300);
   let d=finished();
-  for(let i=0;i<70;i++)d=askNextStudy(d,'a'+i,at+i);
-  expect(studyReservations(d).length).toBe(RESERVATION_POLICY.keep);
+  for(let i=0;i<310;i++)d=askNextStudy(d,'a'+i,at+i);
+  expect(studyReservations(d).length).toBe(300);
   expect(studyReservations(d)[0].id).toBe('a10');
  });
 });

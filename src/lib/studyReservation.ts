@@ -23,7 +23,8 @@ export const RESERVATION_POLICY={
  eveningLastPick:{hour:19,minute:50},
  /** 예약 시각이 이만큼 지나면 그 예약은 끝난 것으로 본다. */
  expireMs:6*3600000,
- keep:60,
+ /** 저장해 두는 줄 수 (S2-10, PM 결정 B): 4주 측정에 하루 약 10번 마침까지. 한 줄 약 120바이트라 약 36KB. */
+ keep:300,
 };
 const CHOICES:NextStudyChoice[]=['10m','30m','evening','none'];
 const timed=(c:NextStudyChoice|undefined)=>c==='10m'||c==='30m'||c==='evening';

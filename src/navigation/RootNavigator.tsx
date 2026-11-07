@@ -7,6 +7,7 @@ import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
+import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {CelebrationHost} from '../features/routine/Celebration';
 import {FocusNoiseHost} from '../features/routine/FocusNoise';
 import {EarnedRewardScreen} from '../features/routine/EarnedRewardScreen';
@@ -68,6 +69,7 @@ import { useTheme } from "../theme/ThemeContext";
 import { MainTabs } from "./MainTabs";
 import { RootStackParamList } from "./types";
 import { RoutineProvider } from "../features/routine/RoutineProvider";
+import { FocusLinkOpener } from "../features/routine/FocusLinkOpener";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "../features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "../features/routine/StudyScreens";
 import { RoutineHistoryScreen } from "../features/routine/RecordScreens";
@@ -103,6 +105,7 @@ export function RootNavigator() {
 
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
+    <FocusLinkOpener signedIn={!!session} />
     <Stack.Navigator
       screenOptions={{
         headerTintColor: c.text,
@@ -300,6 +303,7 @@ export function RootNavigator() {
     </Stack.Navigator>
     <CommitmentGate/>
     <NextStudyGate/>
+    <RestAlarmGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
     </RoutineProvider>
