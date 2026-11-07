@@ -40,7 +40,9 @@ export function reconcileStudyExclusions(data:RoutineData,key:string):RoutineDat
  if(JSON.stringify(day.excludedStudyIds??[])===JSON.stringify(excluded))return data;
  return withDay(data,key,d=>({...d,excludedStudyIds:excluded}));
 }
-export type Deck = { id: string; name: string; active: boolean; source?: "computer"; revision?: string;newLimit?:number };
+export type Deck = { id: string; name: string; active: boolean; source?: "computer"; revision?: string;newLimit?:number;
+  /** S2-02: the day the lead wants every new card seen by ("YYYY-MM-DD"). Only shown, never acted on by itself. */
+  finishBy?:string };
 export type AdditionalPlan={kind:'new'|'review'|'quick';ids:string[];complete:string[];completedIds:string[];responses:number;lastWordId?:string;reward?:{granted:number;withheld:number}};
 export type Day = {
   paid: Record<Unit, number>; morning: boolean[];
@@ -317,6 +319,6 @@ export function mergePublishedDeck(data: RoutineData, deck: PublishedDeck, now =
         card: old?.card ?? encodeCard(createEmptyCard(now)) });
     }
   }
-  const record: Deck = { id, name: deck.name, active: existing?.active ?? true, source: "computer", revision: deck.revision,newLimit:existing?.newLimit };
+  const record: Deck = { id, name: deck.name, active: existing?.active ?? true, source: "computer", revision: deck.revision,newLimit:existing?.newLimit,...(existing?.finishBy?{finishBy:existing.finishBy}:{}) };
   return { ...data, words: [...words.values()], decks: existing ? data.decks.map(d => d.id === id ? record : d) : [...data.decks, record] };
 }
