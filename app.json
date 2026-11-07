@@ -87,7 +87,7 @@
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "카메라로 찍은 원본 사진을 사진 보관함에 저장합니다."
+          "savePhotosPermission": "사진과 한 달 기록 카드를 사진 보관함에 저장합니다."
         }
       ],
       [
