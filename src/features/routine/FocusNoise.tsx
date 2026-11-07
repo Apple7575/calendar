@@ -44,7 +44,8 @@ export function FocusNoiseButton({color, phase, compact: compactProp, surface}: 
       style={({pressed}) => compact
         ? {width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: surface, transform: [{scale: pressed ? 0.97 : 1}]}
         : {minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, borderRadius: 22, opacity: pressed ? 0.6 : 1}}>
-      <Icon name={ICON[choice]} size={compact ? 22 : 18} color={color}/>
+      {/* Icon only: during a break the noise is paused, so the icon dims (Diana). */}
+      <View style={{opacity: compact && resting ? 0.5 : 1}}><Icon name={ICON[choice]} size={compact ? 22 : 18} color={color}/></View>
       {compact ? null : <Text style={{color, fontSize: 13, fontWeight: '600'}}>{name}</Text>}
     </Pressable>
     <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
@@ -60,7 +61,7 @@ function FocusNoiseSheet({choice, close}: {choice: FocusNoise; close: () => void
   const pick = (value: FocusNoise) => { setError(''); void saveFocusNoise(value).then(close).catch(() => setError('설정을 저장하지 못했어요. 다시 눌러 주세요.')); };
   return <View style={{flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20,30,25,0.35)'}}>
     <Pressable accessibilityRole="button" accessibilityLabel="집중 소리 닫기" onPress={close} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}}/>
-    <View testID="focus-noise-sheet" style={{borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: c.card, paddingHorizontal: 22, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 6}}>
+    <View testID="focus-noise-sheet" style={{width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: c.card, paddingHorizontal: 22, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 6}}>
       <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}><Copy size={20} weight="800">집중 소리</Copy><Link label="닫기" onPress={close}/></View>
       <Copy muted size={13}>집중하는 동안만 나오고, 휴식이 시작되면 멈춰요. 다른 앱 음악과 같이 들을 수 있어요.</Copy>
       <View accessibilityRole="radiogroup" style={{marginTop: 6}}>{FOCUS_NOISES.map((value, index) => {
