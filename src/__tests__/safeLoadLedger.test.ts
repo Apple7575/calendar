@@ -1,7 +1,7 @@
 import {getDay} from '../lib/routineModel';
 import type {RoutineData} from '../lib/routineModel';
 import {moneySummary} from '../lib/moneyRewards';
-import {rDay,record} from './safeLoadLedger.fixture';
+import {bigRecord,rDay,record} from './safeLoadLedger.fixture';
 import {makeBackup,validateBackup} from '../lib/routineBackup';
 import {openSavedData,setAsideCount} from '../lib/safeLoad';
 
@@ -68,3 +68,12 @@ test('a day ledger saved lower than its lines is not raised: lines are set aside
  expect(getDay(opened,k).bonus?.handwriting??0).toBeLessThanOrEqual(saved-1);
  expect(()=>validateBackup(makeBackup(opened,user),user)).not.toThrow();
 });
+
+test('a record about the size of a real one opens in under 2 seconds when a photo near the start is broken',()=>{
+ // Ada's real backup took 10.7 s before cards and reviews were left out of the first pass; this record took 2.5 s then.
+ const d=bigRecord();d.handwritingReceipts![0].imageHash='bad';
+ const t=Date.now(),opened=openSavedData(d);
+ expect(Date.now()-t).toBeLessThan(2000);
+ expect(opened.words).toHaveLength(3000);expect(opened.reviewHistory).toHaveLength(6000);
+ expect(()=>validateBackup(makeBackup(opened,user),user)).not.toThrow();
+},30000);
