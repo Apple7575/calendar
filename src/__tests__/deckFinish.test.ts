@@ -1,6 +1,6 @@
 jest.mock('../lib/supabase', () => ({ supabase: {} }));
 import { Rating } from 'ts-fsrs';
-import { applyNeededPace, deckPace, heavyLine, paceLine, setDeckFinishBy } from '../lib/deckFinish';
+import { applyNeededPace, deckPace, heavyLine, paceLine, paceLines, setDeckFinishBy } from '../lib/deckFinish';
 import { addDeck, answerWord, emptyData, getDay, mergePublishedDeck, planStudy, type RoutineData } from '../lib/routineModel';
 import { openSavedData } from '../lib/safeLoad';
 
@@ -24,7 +24,8 @@ test('ahead, behind and the number that makes the date', () => {
   data = setDeckFinishBy(data, id(data), '2026-11-27', TODAY); // 20 days
   const behind = deckPace(data, id(data), TODAY)!;
   expect(behind).toMatchObject({ needed: 15, slack: -10 });
-  expect(paceLine(behind)).toBe('하루 10장이면 12월 7일에 끝나요 · 11월 27일보다 10일 늦어요');
+  expect(paceLines(behind)).toEqual({ main: '하루 10장이면 12월 7일에 끝나요', detail: '11월 27일보다 10일 늦어요', late: true });
+  expect(paceLines(onTime).late).toBe(false);
   expect(heavyLine(behind)).toBeNull();
 });
 
@@ -52,11 +53,11 @@ test('too many a day warns; hidden and flagged cards do not count; seen cards le
 test('done, past and paused', () => {
   let data = setDeckFinishBy(deckOf(1), 'n2', '2026-12-01', TODAY);
   data = { ...data, words: data.words.map(w => ({ ...w, suspended: true })) };
-  expect(paceLine(deckPace(data, id(data), TODAY)!)).toBe('새 카드를 다 봤어요. 이제 복습만 남았어요.');
+  expect(paceLine(deckPace(data, id(data), TODAY)!)).toBe('새 카드를 다 봤어요 · 이제 복습만 남았어요');
   data = setDeckFinishBy(deckOf(5), 'n2', '2026-11-10', TODAY);
-  expect(paceLine(deckPace(data, id(data), '2026-11-11')!)).toBe('끝낼 날짜(11월 10일)가 지났어요. 새 카드가 5장 남았어요.');
+  expect(paceLine(deckPace(data, id(data), '2026-11-11')!)).toBe('새 카드가 5장 남았어요 · 끝낼 날짜(11월 10일)가 지났어요');
   data = { ...data, decks: data.decks.map(d => ({ ...d, active: false })) };
-  expect(paceLine(deckPace(data, id(data), TODAY)!)).toBe('쉬는 중이라 끝나는 날을 셀 수 없어요. 새 카드 5장 남았어요.');
+  expect(paceLine(deckPace(data, id(data), TODAY)!)).toBe('새 카드가 5장 남았어요 · 쉬는 중이라 끝나는 날을 셀 수 없어요');
 });
 
 test('only a real date from today on is kept; clearing removes the field', () => {
@@ -75,4 +76,20 @@ test('the date survives a deck content update, safe load and a backup round trip
   expect(data.decks[0]).toMatchObject({ revision: 'r2', finishBy: '2026-12-01' });
   const reopened = openSavedData(JSON.parse(JSON.stringify(data)), new Date(2026, 10, 8, 9));
   expect(reopened.decks[0].finishBy).toBe('2026-12-01');
+});
+
+// Ada: a finish date that is not a date in a backup must not break the deck settings screen.
+test('broken finish dates are dropped on load and the deck stays', () => {
+  const bad: unknown[] = [20261231, { y: 2026 }, 'x'.repeat(5000), '2026-13-40', '2026-02-30', null, true];
+  for (const value of bad) {
+    const data = deckOf(3);
+    const raw = JSON.parse(JSON.stringify({ ...data, decks: data.decks.map(d => ({ ...d, finishBy: value })) }));
+    const opened = openSavedData(raw, new Date(2026, 10, 8, 9));
+    expect([String(value).slice(0, 20), 'finishBy' in opened.decks[0]]).toEqual([String(value).slice(0, 20), false]);
+    expect(opened.decks).toHaveLength(1);
+    expect(opened.words).toHaveLength(3);
+    expect(deckPace(raw, id(raw), TODAY)).toBeNull();
+  }
+  const good = setDeckFinishBy(deckOf(3), 'n2', '2026-12-31', TODAY);
+  expect(openSavedData(JSON.parse(JSON.stringify(good)), new Date(2026, 10, 8, 9)).decks[0].finishBy).toBe('2026-12-31');
 });
