@@ -59,7 +59,7 @@ test('a cloud copy at an unknown revision gets exactly the listed text fields, n
   const next = migrateN3Deck(data);
   // Every listed field (13 + 880, one field in both lists) minus the one the user edited themselves.
   const expected = fieldKeys(allFixes.filter(f => !(f.id === 'n3_hk_p002_001' && f.field === 'Word_Meaning')));
-  expect(expected).toHaveLength(13 + 880 - 1 - 1);
+  expect(expected).toHaveLength(13 + 881 - 1 - 1);
   expect(changedFields(data, next).sort()).toEqual(expected);
   for (const w of next.words) for (const k of AUDIO) expect(w.fields![k]).toBe(data.words.find(o => o.id === w.id)!.fields![k]);
   expect(next.decks).toEqual(data.decks); // revision untouched
@@ -98,6 +98,23 @@ test('polite Japanese reads as 해요 in Korean, plain Japanese as 다', () => {
     if (politeJapanese(note.Sentence)) expect([note.ID, /요$/.test(ko)]).toEqual([note.ID, true]);
     else expect([note.ID, /(니다|니까|요|시오)$/.test(ko)]).toEqual([note.ID, false]);
   }
-  expect(s223.fixes).toHaveLength(880);
+  expect(s223.fixes).toHaveLength(881);
   expect(new Set(s223.fixes.map(f => f.field))).toEqual(new Set(['Sentence_Meaning']));
+});
+
+test('ましょう reads as an invitation (같이 ~해요) or a request to everyone (~하도록 해요), not as "I do it"', () => {
+  const lets = n3Deck.notes.filter(n => /ましょう[。！!]?$/.test(n.Sentence));
+  expect(lets.length).toBeGreaterThanOrEqual(20);
+  for (const note of lets) expect([note.ID, /(같이|함께|우리|도록 해요)/.test(note.Sentence_Meaning)]).toEqual([note.ID, true]);
+  expect(n3Deck.notes.find(n => n.ID === 'n3_hk_p012_025')!.Sentence_Meaning).toBe('물고기를 포획하는 것은 어려워요.');
+});
+
+test('every line of every list applies to the bundled deck: none skipped', () => {
+  const notes = new Map(published.notes.map(n => [n.ID, { ...n } as unknown as Record<string, string>]));
+  let skipped = 0;
+  for (const fix of allFixes) { const n = notes.get(fix.id)!; if (n[fix.field] === fix.from) n[fix.field] = fix.to; else skipped++; }
+  expect(skipped).toBe(0);
+  // The 22 lines changed after Haruka's review (ましょう 21, 魚 1) end on their reviewed text.
+  const reviewed = ['n3_hk_p003_014', 'n3_hk_p012_025', 'n3_hk_p032_038', 'n3_hk_p004_006'];
+  for (const id of reviewed) expect(n3Deck.notes.find(n => n.ID === id)!.Sentence_Meaning).toBe(s223.fixes.find(f => f.id === id)!.to);
 });
