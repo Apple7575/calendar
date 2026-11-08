@@ -28,3 +28,6 @@ export function phraseParts(phrase: string, verb: string): { text: string; parti
   const parts: { text: string; particle?: true }[] = [{ text: chars.slice(0, i).join('') }, { text: chars[i], particle: true }, { text: chars.slice(i + 1).join('') }];
   return parts.filter(p => p.text);
 }
+
+/** 짝 단어 이름. 단어가 읽기와 같으면(히라가나로 쓴 말) 읽기를 붙이지 않는다(Haruka). */
+export const pairLabel = (side: VerbSide) => side.word === side.reading ? side.word : `${side.word}（${side.reading}）`;

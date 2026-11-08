@@ -1,5 +1,5 @@
 import { n3Deck } from '../lib/n3Deck';
-import { VERB_PAIRS, phraseParts, verbPairOf } from '../lib/verbPairs';
+import { VERB_PAIRS, pairLabel, phraseParts, verbPairOf } from '../lib/verbPairs';
 
 jest.mock('../lib/supabase', () => ({ supabase: {} }));
 
@@ -41,4 +41,9 @@ test('a phrase is split so only を and が can be coloured', () => {
     expect(phraseParts(p.phrase.transitive, p.transitive.word).filter(x => x.particle).map(x => x.text)).toEqual(['を']);
     expect(phraseParts(p.phrase.intransitive, p.intransitive.word).filter(x => x.particle).map(x => x.text)).toEqual(['が']);
   }
+});
+
+test('a word written in hiragana shows no reading; a kanji word shows it (Haruka)', () => {
+  expect(pairLabel({ id: 'x', word: 'たまる', reading: 'たまる' })).toBe('たまる');
+  expect(pairLabel({ id: 'x', word: '割れる', reading: 'われる' })).toBe('割れる（われる）');
 });
