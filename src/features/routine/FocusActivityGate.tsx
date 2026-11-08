@@ -10,7 +10,7 @@ import {useRoutine} from './RoutineProvider';
  */
 export function FocusActivityGate(){
  const {data,ready}=useRoutine();
- const payload=ready?focusActivityPayload(focusActivityState(data.bookTimer)):null;
+ const payload=ready?focusActivityPayload(focusActivityState(data,Date.now())):null;
  const sent=useRef<string|null|undefined>(undefined),latest=useRef(payload);
  latest.current=payload;
  useEffect(()=>{

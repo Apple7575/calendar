@@ -42,7 +42,7 @@ struct FocusActivityAttributes: ActivityAttributes {
     var running: Bool
     var endsAt: Date
     var remaining: Int
-    var targetMinutes: Int?
+    var goal: String?
   }
   var subject: String
 }
@@ -53,7 +53,7 @@ struct FocusActivityInput: Decodable {
   let running: Bool
   let endsAt: Double
   let remaining: Int
-  let targetMinutes: Int?
+  let goal: String?
 }
 
 @available(iOS 16.2, *)
@@ -69,10 +69,12 @@ enum FocusActivityController {
     }
     let state = FocusActivityAttributes.ContentState(
       phase: input.phase, running: input.running, endsAt: Date(timeIntervalSince1970: input.endsAt / 1000),
-      remaining: max(0, input.remaining), targetMinutes: input.targetMinutes)
+      remaining: input.remaining, goal: input.goal.map { String($0.prefix(30)) })
     // init(state: State, staleDate: Date?, relevanceScore: Double = 0.0)  (iOS 16.2)
     //   https://developer.apple.com/documentation/activitykit/activitycontent/init(state:staledate:relevancescore:)
-    let content = ActivityContent(state: state, staleDate: nil)
+    // A running focus is "stale" once its goal time passes: the card then says the goal is passed and shows "+"
+    // while .timer counts up (June review). Rest stops at 0:00 and a pause does not move, so neither needs it.
+    let content = ActivityContent(state: state, staleDate: input.phase == "focus" && input.running ? state.endsAt : nil)
     if let same = current.first(where: { $0.attributes.subject == input.subject }) {
       for other in current where other.id != same.id { await end(other) }
       // func update(_ content: ActivityContent<Activity<Attributes>.ContentState>) async  (iOS 16.2)

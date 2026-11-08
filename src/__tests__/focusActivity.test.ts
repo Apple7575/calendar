@@ -3,35 +3,68 @@
 // fields Swift decodes, and mirrors the module's start / update / end decision.
 import fs from 'fs';
 import path from 'path';
-import type {BookTimer} from '../lib/bookStudy';
-import {focusActivityPayload,focusActivityState,syncFocusActivity,type FocusActivity} from '../lib/focusActivity';
+import {skipBookBreak,startBookTimer,takeEarnedBreak,type BookTimer} from '../lib/bookStudy';
+import {focusActivityPayload,focusActivityState,focusGoalLabel,syncFocusActivity,type FocusActivity} from '../lib/focusActivity';
+import {emptyData,routineDay,type RoutineData} from '../lib/routineModel';
+import {claimFocusPlan,focusClockLag,focusRoundProgress,focusRunCredit} from '../lib/focusRamp';
+import {focusJourney,journeyGoal} from '../lib/focusJourney';
+import {bookDisplaySeconds} from '../lib/bookTimerTime';
+import {PROPOSED_MONEY_RATES,startMoneyRewards} from '../lib/moneyRewards';
+jest.mock('../lib/supabase',()=>({supabase:{}}));
 
-const read=(f:string)=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8');
+// Windows checkouts with core.autocrlf get CRLF; the checks below look for a plain newline (Sophie review).
+const read=(f:string)=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8').replace(/\r\n/g,'\n');
 const moduleSwift=read('modules/routine-live-activity/ios/RoutineLiveActivityModule.swift');
 const widgetSwift=read('targets/widget/FocusActivityWidget.swift');
 const at=1_700_000_000_000;
-const timer=(over:Partial<BookTimer>={}):BookTimer=>({id:'t',subject:'수능',startedAt:new Date(at).toISOString(),phase:'focus',endsAt:at+25*60000,remaining:1500,running:true,targetSeconds:1500,...over});
+const timer=(over:Partial<BookTimer>={}):BookTimer=>({id:'t',subject:'수능',startedAt:new Date(at).toISOString(),phase:'focus',endsAt:at+25*60000,remaining:1500,running:true,targetSeconds:1500,focusElapsed:0,focusResumedAt:at,...over});
+const card=(t?:BookTimer,now=at)=>focusActivityState({...emptyData(),bookTimer:t},now);
 
 describe('what the card shows',()=>{
- test('focus: subject, end time, and the goal in minutes',()=>{
-  expect(focusActivityState(timer())).toEqual({subject:'수능',phase:'focus',running:true,endsAt:at+25*60000,remaining:1500,targetMinutes:25});
+ test('a plain focus timer: subject, end time, no goal words',()=>{
+  expect(card(timer())).toEqual({subject:'수능',phase:'focus',running:true,endsAt:at+25*60000,remaining:0,goal:null});
  });
- test('rest: no goal; paused: the seconds left',()=>{
-  expect(focusActivityState(timer({phase:'break',endsAt:at+60000,remaining:60,targetSeconds:1500}))).toMatchObject({phase:'break',targetMinutes:null});
-  expect(focusActivityState(timer({running:false,remaining:754.4}))).toMatchObject({running:false,remaining:754});
+ test('rest: no goal; paused: the seconds the app clock shows',()=>{
+  expect(card(timer({phase:'break',endsAt:at+60000,remaining:60}))).toMatchObject({phase:'break',goal:null});
+  const paused=timer({running:false,remaining:754});
+  expect(card(paused)).toMatchObject({running:false,remaining:bookDisplaySeconds(paused,at)});
  });
  test('no card: no timer, idle, choosing what comes next, no subject, broken end',()=>{
-  for(const t of [undefined,timer({phase:'idle'}),timer({awaitingChoice:true}),timer({subject:'  '}),timer({endsAt:NaN})])expect(focusActivityState(t)).toBeNull();
+  for(const t of [undefined,timer({phase:'idle'}),timer({awaitingChoice:true}),timer({subject:'  '}),timer({endsAt:NaN})])expect(card(t)).toBeNull();
  });
- test('long subjects are cut; odd numbers never go below zero',()=>{
-  expect(focusActivityState(timer({subject:' '+'가'.repeat(60)+' '}))!.subject).toHaveLength(40);
-  expect(focusActivityState(timer({remaining:-5}))!.remaining).toBe(0);
-  expect(focusActivityState(timer({targetSeconds:0}))!.targetMinutes).toBeNull();
+ test('long subjects are cut',()=>{
+  expect(card(timer({subject:' '+'가'.repeat(60)+' '}))!.subject).toHaveLength(40);
  });
- test('the same card gives the same text, so the gate does not call again for nothing',()=>{
-  expect(focusActivityPayload(focusActivityState(timer()))).toBe(focusActivityPayload(focusActivityState(timer())));
+ test('the same card gives the same text, so the gate does not call again for nothing (also a second later while running)',()=>{
+  expect(focusActivityPayload(card(timer()))).toBe(focusActivityPayload(card(timer())));
+  expect(focusActivityPayload(card(timer(),at+1000))).toBe(focusActivityPayload(card(timer(),at+5000)));
   expect(focusActivityPayload(null)).toBeNull();
  });
+});
+
+describe('the same clock and the same words as the big timer (Felix review, #34 #35)',()=>{
+ // Same steps as focusClockLag.test.ts: stage 1 focus, rest at 150 s (30 s over), back at 160 s, so stage 2 runs 30 s late.
+ const key=routineDay(new Date(at)),s=(n:number)=>at+n*1000;
+ const running=()=>startBookTimer(claimFocusPlan(startMoneyRewards(emptyData(),key,'w',PROPOSED_MONEY_RATES,new Date(at)),'plan','수능','기출 1번',at),'run','수능',at,120,'output');
+ const rested=():RoutineData=>skipBookBreak(takeEarnedBreak(running(),s(150)),'run','run2',s(160));
+ test('after a rest in stages 1-4 the card ends when the app clock does: endsAt + lag',()=>{
+  const d=rested(),lag=focusClockLag(d,s(200));
+  expect(lag).toBeGreaterThan(0);
+  expect(focusActivityState(d,s(200))!.endsAt).toBe(d.bookTimer!.endsAt+lag*1000);
+ });
+ test('paused after a rest: the same seconds as the app clock (display + lag)',()=>{
+  const d=rested(),p:RoutineData={...d,bookTimer:{...d.bookTimer!,running:false}};
+  expect(focusActivityState(p,s(200))!.remaining).toBe(bookDisplaySeconds(p.bookTimer!,s(200))+focusClockLag(p,s(200)));
+ });
+ test('goal words: the same "다음 N분까지" as the app, from the same journey',()=>{
+  const d=rested(),now=s(200);
+  const round=focusRoundProgress(d,Math.max(0,focusRunCredit(d,now)-focusClockLag(d,now)),now);
+  const app=journeyGoal(focusJourney(round.studied,round.required));
+  expect(focusGoalLabel(d,now)).toBe('다음 5분까지');
+  expect(app.startsWith(focusGoalLabel(d,now)!)).toBe(true);
+  expect(focusActivityState(d,now)!.goal).toBe('다음 5분까지');
+ });
+ test('a plain timer (not staged) has no goal words',()=>expect(focusGoalLabel({...emptyData(),bookTimer:timer()},at)).toBeNull());
 });
 
 describe('sending it',()=>{
@@ -55,7 +88,7 @@ describe('the Swift side',()=>{
  test('the JSON the app sends has exactly the fields Swift decodes',()=>{
   const input=moduleSwift.slice(moduleSwift.indexOf('struct FocusActivityInput: Decodable {'),moduleSwift.indexOf('}',moduleSwift.indexOf('struct FocusActivityInput')));
   const fields=[...input.matchAll(/let (\w+):/g)].map(m=>m[1]).sort();
-  const sample:FocusActivity=focusActivityState(timer())!;
+  const sample:FocusActivity=card(timer())!;
   expect(fields).toEqual(Object.keys(sample).sort());
  });
  test('wrapped three ways, no push, ends with the card gone at once',()=>{
@@ -66,6 +99,19 @@ describe('the Swift side',()=>{
   expect(moduleSwift).toContain('pushType: nil');
   expect(moduleSwift).toContain('await activity.end(nil, dismissalPolicy: .immediate)');
   expect(moduleSwift).toContain('_ = try? Activity.request(');
+ });
+ test('June review: paused number secondary, long timers scale down, past the goal says so with "+"',()=>{
+  expect(widgetSwift).toContain('Text(pausedText(state.remaining)).foregroundStyle(.secondary)');
+  expect(widgetSwift.match(/\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)|\.lineLimit\(1\)\s+\.minimumScaleFactor\(0\.7\)/g)!.length).toBe(3);
+  expect(widgetSwift).toContain('if stale { return "목표 넘김 · 집중 중" }');
+  expect(widgetSwift).toContain('Text("+") + Text(state.endsAt, style: .timer)');
+  expect(moduleSwift).toContain('staleDate: input.phase == "focus" && input.running ? state.endsAt : nil');
+  expect(widgetSwift).not.toMatch(/8B72E8/i);
+ });
+ test('paused past the goal shows "+m:ss" like the app (mirror of pausedText)',()=>{
+  const pausedText=(n:number)=>(n<0?'+':'')+Math.floor(Math.abs(n)/60)+':'+String(Math.abs(n)%60).padStart(2,'0');
+  expect([pausedText(754),pausedText(-65),pausedText(0)]).toEqual(['12:34','+1:05','0:00']);
+  expect(widgetSwift).toContain('return (seconds < 0 ? "+" : "") + String(format: "%d:%02d", value / 60, value % 60)');
  });
  test('the widget draws it and the bundle lists it; the app allows Live Activities; no new entitlement',()=>{
   expect(widgetSwift).toContain('ActivityConfiguration(for: FocusActivityAttributes.self)');
@@ -86,7 +132,7 @@ describe('mirror of FocusActivityController.sync: what happens to the cards alre
   if(same>=0)return [...current.filter((_,i)=>i!==same).map(s=>['end',s] as Action),['update',input.subject]];
   return [...current.map(s=>['end',s] as Action),['request',input.subject]];
  }
- const focus=focusActivityState(timer())!;
+ const focus=card(timer())!;
  test('nothing up: start one; the same subject: update it; another subject: end it and start',()=>{
   expect(plan([],focus)).toEqual([['request','수능']]);
   expect(plan(['수능'],focus)).toEqual([['update','수능']]);
