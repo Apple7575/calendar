@@ -123,7 +123,7 @@ function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit
 
 export function GoalDetailScreen(){
  const {data,dayKey,ready,error}=useRoutine(),{params}=useRoute<RouteProp<RootStackParamList,'GoalDetail'>>(),nav=useNavigation<Nav>();
- const [view,setView]=useState<'detail'|'edit'|'links'|'next'>(params.open==='links'?'links':'detail');
+ const [view,setView]=useState<'detail'|'edit'|'links'|'next'>(params.open??'detail');
  const goal=readGoals(data).goals.find(item=>item.id===params.goalId),show=()=>setView('detail');
  const carried=goal?[...goal.links.subjects,...goal.links.deckIds.map(id=>data.decks.find(deck=>deck.id===id)?.name).filter((n):n is string=>!!n)]:[];
  return <Page title="목표 자세히">

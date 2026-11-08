@@ -12,6 +12,7 @@ import {colorRoles} from '../../theme/roles';
 import {koreanTitle,space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {GoalForm} from './GoalForm';
+import {GoalHalfwayCard} from './GoalHalfwayCard';
 import {MenuRow} from './experience';
 import {Action,CardView,CharacterPeek,Copy,EmptyState,Icon,LoadingState,Notice,Page,Progress,u} from './ui';
 
@@ -72,7 +73,8 @@ export function GoalHomeScreen(){
    {unreadable?<Notice tone="warning" actionLabel={canReplaceUnreadable?'목표 다시 정하기':undefined} onAction={canReplaceUnreadable?()=>setAdding(true):undefined}>{canReplaceUnreadable?'저장된 목표를 읽지 못했어요. 다른 기록은 그대로예요. 목표를 다시 정해 주세요.':`읽지 못한 목표가 ${unreadable}개 있어요. 다른 기록은 그대로예요.`}</Notice>:null}
    {active.length?<View testID="goal-summary" style={{gap:space.sm}}>
     <View><CharacterPeek mood="cheer"/><GoalCard goal={active[0]} today={dayKey}/></View>
-    {active.slice(1).map(goal=><GoalCard key={goal.id} goal={goal} today={dayKey}/>)}
+    <GoalHalfwayCard goal={active[0]} today={dayKey}/>
+    {active.slice(1).map(goal=><React.Fragment key={goal.id}><GoalCard goal={goal} today={dayKey}/><GoalHalfwayCard goal={goal} today={dayKey}/></React.Fragment>)}
    </View>:canReplaceUnreadable?null:<View testID="goal-empty" style={{gap:space.xs}}>
     <EmptyState peek title="아직 목표가 없어요" description="목표를 정하고 공부를 연결하면 이번 주에 얼마나 다가갔는지와 다음에 할 일을 볼 수 있어요." actionLabel="목표 정하기" onAction={()=>setAdding(true)}/>
    </View>}
