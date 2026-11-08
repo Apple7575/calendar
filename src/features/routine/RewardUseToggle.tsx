@@ -52,7 +52,7 @@ export function useRewardUse(onConnect?:()=>void){
   }catch(e){explain('시간 사용을 변경하지 못했어요',e instanceof Error?e.message:'기기 상태를 확인하고 다시 시도해 주세요.','상태 다시 확인',()=>void refreshNative());}
   finally{await refreshNative();inFlight.current=false;setBusy(false);}
  };
- return {busy,error,on,wallet,gate,focus,canStart,connect,change};
+ return {busy,error,on,wallet,gate,focus,canStart,connect,change,native};
 }
 /** BL-55: with the gate on and use on, a line that opens the gate, or how much of the pass is left. */
 function GateLine({native,open}:{native:Parameters<typeof gateView>[0];open:()=>void}){

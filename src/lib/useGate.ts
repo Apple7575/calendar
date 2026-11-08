@@ -45,8 +45,22 @@ export function gateWords(data:Pick<RoutineData,'words'>,seed=Date.now(),count=G
  return shuffled.slice(0,count);
 }
 
-/** What the time-use card shows about the gate. Only when the installed build knows it and the switch is on there. */
+/**
+ * What the time-use card shows about the gate. Only when the installed build knows it and the switch is on there.
+ * Note (Felix review): if iOS counted use the app never opened, capConsumedToOpenUse lowers consumed and the pass can
+ * open again for those few minutes. That gives back minutes that were not really used, so it is left as it is.
+ */
 export type GateView={active:false}|{active:true;passLeft:number};
+/**
+ * BL-55 (Felix review): the big timer's time-use button. Rests are when the apps open (decision 2026-11-05), so with the gate
+ * on, use on and no pass, the button goes to the gate instead of turning use off; with a pass left it says how much.
+ * null: the button stays as it was.
+ */
+export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:number):{kind:'gate';label:string}|{kind:'left';label:string}|null{
+ const v=gateView(native);
+ if(!v.active)return null;
+ return v.passLeft>0?{kind:'left',label:`스크린타임 끄기 · 통행권 ${v.passLeft}분 남음`}:{kind:'gate',label:`관문 지나고 ${minutes}분 열기`};
+}
 export function gateView(native:{supportsUseGate?:boolean;useGate?:boolean;usingRewards?:boolean;passMinutesLeft?:number}|null|undefined):GateView{
  if(!native?.supportsUseGate||!native.useGate||!native.usingRewards)return {active:false};
  return {active:true,passLeft:Math.max(0,Math.floor(native.passMinutesLeft??0))};

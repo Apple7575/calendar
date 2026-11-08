@@ -90,3 +90,22 @@ describe('mirror of the Swift lock rule',()=>{
   expect(mod).toContain('AsyncFunction("startPass") { (minutes: Int) throws -> Void in');
  });
 });
+
+describe('the big timer button (Felix review: rests are when the apps open)',()=>{
+ const {gateTimerButton}=require('../lib/useGate');
+ const on={supportsUseGate:true,useGate:true,usingRewards:true};
+ test('gate on, use on, no pass: the button goes to the gate',()=>{
+  expect(gateTimerButton({...on,passMinutesLeft:0},10)).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
+ });
+ test('a pass left: still the off button, saying how much is left',()=>{
+  expect(gateTimerButton({...on,passMinutesLeft:4},10)).toEqual({kind:'left',label:'스크린타임 끄기 · 통행권 4분 남음'});
+ });
+ test('gate off, use off, or an older build: the button stays as it was',()=>{
+  for(const n of [null,{...on,useGate:false},{...on,usingRewards:false},{useGate:true,usingRewards:true}])expect(gateTimerButton(n,10)).toBeNull();
+ });
+ test('the timer screen uses it and leaves through hold.leave (frees the rotation)',()=>{
+  const src=read('src/features/routine/FocusTimerScreen.tsx');
+  expect(src).toContain("const gateButton=gateTimerButton(use.native,passLen);");
+  expect(src).toContain("gateButton?.kind==='gate'?{label:gateButton.label,onPress:()=>hold.leave(()=>navigation.navigate('UseGate'))}");
+ });
+});
