@@ -70,6 +70,11 @@ describe('reservationKeepRate',()=>{
   expect(k.from).toBe('2026-11-01');expect(k.to).toBe('2026-11-28');expect(k.asked).toBe(2);
   expect(lastFourWeeks(data([row('old',t(1,10),t(1,20))],[]),t(29,22)).asked).toBe(0);
  });
+ it('지금 답을 기다리는 질문(10분 안)은 세지 않고, 지난 뒤 답 없이 남은 질문은 센다',()=>{
+  const waiting={id:'w',subject:'x',askedAt:t(9,15)};
+  expect(reservationKeepRate(data([waiting],[]),'2026-11-09','2026-11-09',t(9,15,5)).asked).toBe(0);
+  expect(reservationKeepRate(data([waiting],[]),'2026-11-09','2026-11-09',t(9,15,11)).asked).toBe(1);
+ });
  it('기록이 없으면 비율은 null',()=>{
   expect(reservationKeepRate(emptyData(),'2026-11-01','2026-11-07')).toMatchObject({asked:0,reservedRate:null,keptRate:null,best:null});
  });

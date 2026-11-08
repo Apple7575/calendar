@@ -13,7 +13,7 @@ export type KeepSlotId='morning'|'day'|'evening'|'night';
 export type KeepSlot={id:KeepSlotId;label:string;reserved:number;kept:number;rate:number|null};
 export type ReservationKeep={
  from:string;to:string;
- /** the "next study?" question was shown */
+ /** the "next study?" question was shown (a question still waiting for its answer right now is left out) */
  asked:number;
  /** a time was picked (10 min, 30 min, 8 pm) */
  reserved:number;
@@ -40,7 +40,8 @@ export function keepSlotOf(at:number):KeepSlotId{
 const timed=(c:string|undefined)=>c==='10m'||c==='30m'||c==='evening';
 
 export function reservationKeepRate(data:RoutineData,fromDay:string,toDay:string,now=Date.now()):ReservationKeep{
- const rows=studyReservations(data).filter(r=>{const d=routineDay(new Date(r.askedAt));return d>=fromDay&&d<=toDay;});
+ const waiting=(r:{choice?:unknown;closedAt?:unknown;askedAt:number})=>r.choice===undefined&&r.closedAt===undefined&&now-r.askedAt<=RESERVATION_POLICY.askWindowMs;
+ const rows=studyReservations(data).filter(r=>{const d=routineDay(new Date(r.askedAt));return d>=fromDay&&d<=toDay&&!waiting(r);});
  const starts=startTimes(data),afterMs=RESERVATION_POLICY.reward.afterMs;
  const tally=new Map<KeepSlotId,{reserved:number;kept:number}>(SLOTS.map(s=>[s.id,{reserved:0,kept:0}]));
  let reserved=0,kept=0,pending=0;

@@ -1,0 +1,66 @@
+// BL-70 화면: "다음 공부는 언제?"의 A안(잘 지키는 시간대 보기를 맨 위 큰 버튼으로) + 아래 예약 지킴 카드(최근 4주, 숫자 세 개).
+import React from 'react';
+import {Text,View} from 'react-native';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
+import {emptyData} from '../lib/routineModel';
+import type {RoutineData} from '../lib/routineModel';
+import type {StudyReservation} from '../lib/studyReservation';
+
+jest.mock('../lib/supabase',()=>({supabase:{}}));
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:jest.fn()}));
+jest.mock('../features/routine/ui',()=>{
+ const R=require('react'),{Text:T,View:V,Pressable}=require('react-native');
+ return {
+  Page:({children}:any)=>R.createElement(V,null,children),CardView:({children}:any)=>R.createElement(V,null,children),
+  Copy:({children}:any)=>R.createElement(T,null,children),Notice:({children}:any)=>R.createElement(T,null,children),
+  Link:({label}:any)=>R.createElement(T,null,label),
+  Action:({label,secondary,onPress}:any)=>R.createElement(Pressable,{testID:'action',accessibilityLabel:label,secondary:!!secondary,onPress},R.createElement(T,null,label)),
+ };
+});
+const {useRoutine}=jest.requireMock('../features/routine/RoutineProvider');
+const renderer=require('react-test-renderer');
+const {NextStudyScreen}=require('../features/routine/NextStudyScreen');
+
+const MIN=60000,NOW=new Date(2026,10,9,15,0).getTime();
+const t=(d:number,h:number,m=0)=>new Date(2026,10,d,h,m).getTime();
+const evening=(id:string,day:number):StudyReservation=>({id,subject:'전기기사',askedAt:t(day,10),choice:'evening',answeredAt:t(day,10),at:t(day,20)});
+function dataWith(rows:StudyReservation[],starts:number[]):RoutineData{
+ const ask:StudyReservation={id:'now',subject:'전기기사',askedAt:NOW-MIN};
+ return {...emptyData(),studyReservations:[...rows,ask],bookSessions:starts.map((s,i)=>({id:'s'+i,startedAt:new Date(s).toISOString()})) as never} as RoutineData;
+}
+async function render(data:RoutineData){
+ useRoutine.mockReturnValue({data,update:jest.fn()});
+ let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(NextStudyScreen,{navigation:{goBack:jest.fn()},route:{params:{id:'now'}}} as any));});
+ const actions=tree.root.findAll((n:any)=>n.props.testID==='action'&&typeof n.props.onPress==='function').map((n:any)=>({label:n.props.accessibilityLabel,secondary:n.props.secondary}));
+ const text=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().filter((c:unknown)=>typeof c==='string').join('')).join(' | ');
+ await renderer.act(async()=>tree.unmount());
+ return {actions,text};
+}
+
+beforeAll(()=>{jest.useFakeTimers({now:NOW,doNotFake:['setTimeout','setInterval','setImmediate','clearTimeout','clearInterval','queueMicrotask','nextTick']});});
+beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+afterAll(()=>jest.useRealTimers());
+
+it('저녁을 잘 지켰으면 "저녁 8시"가 맨 위 큰 버튼이고 "잘 지키는 시간" 표시, 나머지는 보조 버튼',async()=>{
+ const {actions,text}=await render(dataWith([evening('e1',3),evening('e2',4),evening('e3',5)],[t(3,20),t(4,20,5),t(5,19,55)]));
+ expect(actions[0]).toMatchObject({label:'저녁 8시 · 20:00 · 잘 지키는 시간',secondary:false});
+ expect(actions.slice(1).every((a:any)=>a.secondary)).toBe(true);
+ expect(actions.map((a:any)=>a.label)).toContain('오늘은 끝');
+ expect(text).toContain('예약 지킴 · 최근 4주');
+ expect(text).toContain('지킨 비율 100%');
+ expect(text).toContain('잘 지키는 시간대 저녁(18~21시)');
+});
+it('기록이 적으면 표시도 순서 바꿈도 없고(예전 그대로), 카드는 "아직 기록이 적어요"',async()=>{
+ const {actions,text}=await render(dataWith([evening('e1',3)],[t(3,20)]));
+ expect(actions.map((a:any)=>a.label)).toEqual(['10분 뒤 · 15:10','30분 뒤 · 15:30','저녁 8시 · 20:00','오늘은 끝']);
+ expect(actions.filter((a:any)=>!a.secondary)).toHaveLength(3);
+ expect(text).not.toContain('잘 지키는 시간 ');
+ expect(text).toContain('잘 지키는 시간대는 아직 기록이 적어요');
+});
+it('처음 묻는 사람(지난 기록 0)에게는 카드가 없다(지금 답하는 질문은 세지 않음)',async()=>{
+ const {text,actions}=await render(dataWith([],[]));
+ expect(text).not.toContain('예약 지킴');
+ expect(actions).toHaveLength(4);
+});
