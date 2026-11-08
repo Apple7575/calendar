@@ -36,6 +36,7 @@ import { DeckCardsScreen } from "./src/features/routine/DeckCardsScreen";
 import {CommuteRadioScreen} from './src/features/routine/CommuteRadioScreen';
 import { StudyPreferencesScreen } from "./src/features/routine/StudySettingsScreens";
 import {JapaneseSampleScreen} from './src/features/conceptLab/JapaneseSampleScreen';
+import {JapaneseQuizScreen} from './src/features/routine/JapaneseQuizScreen';
 import {ConceptLabScreen} from './src/features/conceptLab/ConceptLabScreen';
 import { useSession } from "./src/hooks/useSession";
 import { GuidedRoutineScreen } from "./src/features/routine/GuidedRoutineScreen";
@@ -138,6 +139,7 @@ function Preview() {
             <Stack.Screen name="RoutineBackup" component={BackupScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} />
             <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseSample" component={JapaneseSampleScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>

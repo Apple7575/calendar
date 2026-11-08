@@ -2,6 +2,7 @@ import {useSyncExternalStore} from 'react';
 import {addDays} from './dateUtils';
 import type {CalendarEvent} from './eventMerge';
 import {BookSession} from './bookStudy';
+import type {StudyReservation} from './studyReservation';
 import {PublishedDeck} from './japaneseDeck';
 import {PROPOSED_MONEY_RATES,recordMoneyExpense,reconcileMoneyRewards,startMoneyRewards} from './moneyRewards';
 import {saveGoal,setGoalLinks} from './routineGoals';
@@ -76,6 +77,21 @@ export function showcaseData(now:Date=new Date()):RoutineData{
   }
  }
  data={...data,bookSessions:sessions};
+ // BL-70(Felix·Mason): 예약 지킴 카드와 "잘 지키는 시간" 버튼이 예시에서도 보이게 하는 예약 줄. 공부는 매일 19:30에 시작하므로
+ // 저녁(18~21시)에 고른 예약은 지키고, 낮·아침 예약은 못 지킨 것, "오늘은 끝"과 답 없이 닫은 질문도 섞는다.
+ // 지킨 줄에는 rewardedAt을 미리 적어 둬서 예시 데이터가 보상 정산으로 바뀌지 않게 한다(예시 화면 숫자 그대로).
+ const ask=(i:number,h:number,m:number)=>at(addDays(first,i),h,m).getTime();
+ const rows:StudyReservation[]=[
+  {id:'showcase-r1',subject:SUBJECT_OF(3),askedAt:ask(3,19,0),choice:'30m',answeredAt:ask(3,19,0),at:ask(3,19,30),rewardedAt:ask(3,19,30)},
+  {id:'showcase-r2',subject:SUBJECT_OF(5),askedAt:ask(5,19,15),choice:'10m',answeredAt:ask(5,19,15),at:ask(5,19,25),rewardedAt:ask(5,19,30)},
+  {id:'showcase-r3',subject:SUBJECT_OF(10),askedAt:ask(10,13,0),choice:'30m',answeredAt:ask(10,13,0),at:ask(10,13,30)},
+  {id:'showcase-r4',subject:SUBJECT_OF(13),askedAt:ask(13,19,0),choice:'30m',answeredAt:ask(13,19,0),at:ask(13,19,30),rewardedAt:ask(13,19,30)},
+  {id:'showcase-r5',subject:SUBJECT_OF(17),askedAt:ask(17,9,0),choice:'10m',answeredAt:ask(17,9,0),at:ask(17,9,10)},
+  {id:'showcase-r6',subject:SUBJECT_OF(20),askedAt:ask(20,20,30),choice:'none',answeredAt:ask(20,20,30)},
+  {id:'showcase-r7',subject:SUBJECT_OF(24),askedAt:ask(24,19,15),choice:'10m',answeredAt:ask(24,19,15),at:ask(24,19,25),rewardedAt:ask(24,19,30)},
+  {id:'showcase-r8',subject:SUBJECT_OF(26),askedAt:ask(26,20,40),closedAt:ask(26,20,41)},
+ ];
+ data={...data,studyReservations:rows};
  data=recordMoneyExpense(data,'showcase-expense-1',4500,'카페에서 공부',at(addDays(today,-3),15));
  const goalTime=at(first,9);
  data=saveGoal(data,{title:'JLPT N3 합격',why:'일본 회사 면접에서 일본어로 자기소개하려고',dueDate:addDays(today,60),weeklyTargetDays:5},undefined,goalTime);

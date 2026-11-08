@@ -1,0 +1,14 @@
+{
+  "about": "BL-73 (아이디어 #15) 영어 면접 꼬리 질문. 이력서 한 줄에 대한 면접관 질문과 영어 답. 연습용 예시이고 실제 이력서 문장이 아닙니다. 피드백 good·missed는 한국어, followUp은 영어 한 문장(서버 150자 검사, 프롬프트 120자).",
+  "items": [
+    {"id": "en-01", "lang": "en-US", "tag": "영어 보통", "question": "You wrote that you cut CI time by 40%. How did you measure that?",
+     "answer": "I timed the full pipeline on the same runner for ten builds before the change and ten after. The median went from about twenty minutes to twelve. I wrote the plan to split the tests, and the coding agents wrote most of the code, which I reviewed.",
+     "expect": {"relevant": true, "repetitive": false}},
+    {"id": "en-02", "lang": "en-US", "tag": "영어 딴 얘기", "question": "Which part of the backup restore did you design yourself?",
+     "answer": "I really like living in Seoul because the food is great and the subway is fast. On weekends I usually go hiking with friends.",
+     "expect": {"relevant": false, "repetitive": false}},
+    {"id": "en-03", "lang": "en-US", "tag": "영어 짧은 답", "question": "Why did you choose Supabase over building your own server?",
+     "answer": "It was faster to start. Auth and storage were already there, so I could focus on the app.",
+     "expect": {"relevant": true, "repetitive": false}}
+  ]
+}
