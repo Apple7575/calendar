@@ -9,7 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import React, { useEffect } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { holdFocusLink } from "./src/lib/focusLink";
+import { holdAppLink } from "./src/lib/appLink";
 import { setupNotificationHandler, topUpMomentReminders } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { RootStackParamList } from "./src/navigation/types";
@@ -43,11 +43,11 @@ function ThemedApp() {
     }
   }, [lastNotification]);
 
-  // S2-08 제어 센터 "집중 시작" 버튼(calendarapp://focus). 여기서는 받아 두기만 하고,
-  // 로그인·데이터·내비게이션이 준비되면 FocusLinkOpener가 화면을 연다.
+  // S2-08 제어 센터 "집중 시작" 버튼(calendarapp://focus)과 BL-27 화면 링크(diary·today·routine).
+  // 여기서는 받아 두기만 하고, 로그인·데이터·내비게이션이 준비되면 FocusLinkOpener·ScreenLinkOpener가 화면을 연다.
   useEffect(() => {
-    void Linking.getInitialURL().then(holdFocusLink).catch(() => {});
-    const sub = Linking.addEventListener("url", ({ url }) => holdFocusLink(url));
+    void Linking.getInitialURL().then(holdAppLink).catch(() => {});
+    const sub = Linking.addEventListener("url", ({ url }) => holdAppLink(url));
     return () => sub.remove();
   }, []);
 

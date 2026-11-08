@@ -9,6 +9,8 @@
 //   supabase functions deploy ai-helper
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { meterFor } from "../_shared/aiUsageClient.ts";
+import type { Meter } from "../_shared/aiUsage.ts";
 
 const MODEL = "gpt-5-mini";
 
@@ -19,12 +21,14 @@ function json(body: Record<string, unknown>, status: number): Response {
   });
 }
 
-async function callOpenAI(options: {
+type CallOptions = {
   system: string;
   user: string;
   maxTokens: number;
   jsonSchema?: { name: string; schema: Record<string, unknown> };
-}): Promise<string> {
+};
+
+async function requestOpenAI(options: CallOptions, meter: Meter): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -45,6 +49,7 @@ async function callOpenAI(options: {
     }),
   });
   const body = await res.json();
+  await meter.record(MODEL, body);
   if (!res.ok) throw new Error(body?.error?.message ?? `openai_http_${res.status}`);
   return body?.choices?.[0]?.message?.content ?? "";
 }
@@ -141,6 +146,8 @@ const TRANSLATE_DIARY_SCHEMA = {
   },
 };
 
+const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary"];
+
 Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   const jwt = authHeader.replace(/^Bearer\s+/i, "");
@@ -163,6 +170,12 @@ Deno.serve(async (req) => {
   }
   const { task, input } = body;
   if (!task || !input) return json({ error: "bad_request" }, 400);
+  if (!TASKS.includes(task)) return json({ error: "unknown_task" }, 400);
+
+  // BL-22: 오늘 횟수를 서버에서 센다(집계가 실패해도 AI 호출은 막지 않는다).
+  const meter = await meterFor(userData.user.id, "ai-helper");
+  if (meter.blocked) return json(meter.blocked.body, meter.blocked.status);
+  const callOpenAI = (options: CallOptions) => requestOpenAI(options, meter);
 
   try {
     if (task === "parse_event") {

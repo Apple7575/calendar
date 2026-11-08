@@ -19,12 +19,21 @@ import {ContentHome} from './ContentHome';
 import {MascotVisible} from './mascotVisibility';
 import {lapseWords} from '../../lib/lapseWords';
 import {DeckPaceLines} from './DeckFinish';
+import {recallHomeLine} from '../../lib/recall';
+import {useFeatureSwitches} from '../../lib/featureSwitches';
+import {FeatureBoundary} from './FeatureBoundary';
 type Section='word'|'focus'|'speak'|'content';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
  return opened.includes(id)?<View style={{display:id===section?'flex':'none',gap:space.md}}><MascotVisible.Provider value={id===section}>{children()}</MascotVisible.Provider></View>:null;
 }
+/** 결정 #25: 학습 홈의 한 줄로만 알린다. 그리다 실패하면 이 줄만 사라진다(FeatureBoundary). */
+function RecallHomeLine({onOpen}:{onOpen:()=>void}){
+ const {data}=useRoutine(),line=recallHomeLine(data);
+ return line?<MenuRow title={line} subtitle="공부를 마칠 때 쓴 3줄을 안 보고 떠올려요" icon="bulb-outline" onPress={onOpen}/>:null;
+}
 export function StudyHomeScreen(){
+ const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
  const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
@@ -49,6 +58,7 @@ export function StudyHomeScreen(){
     <DeckPaceLines deckIds={deckId?[deckId]:decks.map(d=>d.id)}/>
     {!progress.total?<Copy muted size={12}>완료한 카드 수만큼 보상 분량에 쌓여요. 원하면 추가 학습을 시작할 수 있어요.</Copy>:null}</View>
    </>}
+   {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
    <NavCard title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
    <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음</Copy>{error?<Copy muted>{error}</Copy>:null}
    <MenuRow title="복습 예정" subtitle="오늘·내일·날짜별 복습할 카드" icon="calendar-outline" onPress={()=>nav.navigate('StudyForecast',{deckId})}/>

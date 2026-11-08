@@ -1,7 +1,8 @@
 import rawN3 from '../../assets/decks/n3-vocabulary.json';
 import { PublishedDeck, validatePublishedDeck } from './japaneseDeck';
-import { mergePublishedDeck, RoutineData, Word } from './routineModel';
+import { mergePublishedDeck, reconcileStudyExclusions, routineDay, RoutineData, Word } from './routineModel';
 import { fixNoteText } from './n3TextFixes';
+import { noteFixed } from './issueFixed';
 
 // The bundled file stays as published (same revision); reviewed text fixes are laid over it field by field.
 const bundledN3 = validatePublishedDeck(rawN3);
@@ -15,7 +16,7 @@ const oldRevisions = new Set(['20261029_01', '20261030_01', '20261030_cedar01','
  * Only text fields change; cards, plans, history, audio fields and the user's own edits stay.
  * Returns the same object when nothing changes, so it is safe on every load and after every cloud merge.
  */
-export function applyN3TextFixes(data: RoutineData): RoutineData {
+export function applyN3TextFixes(data: RoutineData, now = new Date()): RoutineData {
   let changed = false;
   const words = data.words.map(word => {
     if (word.deckId !== targetId || !word.fields) return word;
@@ -24,11 +25,15 @@ export function applyN3TextFixes(data: RoutineData): RoutineData {
     changed = true;
     const sentence = word.kind === 'sentence';
     const was = { front: sentence ? word.fields.Sentence : word.fields.Word, back: sentence ? word.fields.Sentence_Meaning : word.fields.Word_Meaning };
-    return { ...word, fields,
+    // BL-30: a card marked "확인 필요" keeps what changed and its text report is closed.
+    return noteFixed(word, { ...word, fields,
       front: word.front === was.front ? (sentence ? fields.Sentence : fields.Word) : word.front,
-      back: word.back === was.back ? (sentence ? fields.Sentence_Meaning : fields.Word_Meaning) : word.back };
+      back: word.back === was.back ? (sentence ? fields.Sentence_Meaning : fields.Word_Meaning) : word.back }, now);
   });
-  return changed ? { ...data, words } : data;
+  if (!changed) return data;
+  const next = { ...data, words };
+  // A closed report lets the card back into today's study (an issue card is left out of study).
+  return words.some((w, i) => w.issue !== data.words[i].issue) ? reconcileStudyExclusions(next, routineDay(now)) : next;
 }
 
 export function migrateN3Deck(data: RoutineData): RoutineData {

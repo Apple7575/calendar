@@ -4,6 +4,7 @@ import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from '../features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from '../features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
+import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
@@ -18,6 +19,7 @@ import { DeckCardsScreen } from "../features/routine/DeckCardsScreen";
 import {SettingsHubScreen,ExperienceSettingsScreen} from '../features/routine/SettingsHubScreen';
 import {TimeWalletScreen} from '../features/routine/TimeWalletScreen';
 import {MoneyWalletScreen} from '../features/routine/MoneyWalletScreen';
+import {StreakDetailScreen} from '../features/routine/StreakDetailScreen';
 import {DiaryDetailScreen} from '../features/routine/DiaryDetailScreen';
 import { StudyHistoryScreen } from '../features/routine/StudyHistoryScreen';
 import { DailyTimelineScreen } from '../features/routine/DailyTimeline';
@@ -32,6 +34,7 @@ import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
+import { RecallScreen } from "../features/routine/RecallScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -70,6 +73,7 @@ import { MainTabs } from "./MainTabs";
 import { RootStackParamList } from "./types";
 import { RoutineProvider } from "../features/routine/RoutineProvider";
 import { FocusLinkOpener } from "../features/routine/FocusLinkOpener";
+import { ScreenLinkOpener } from "../features/routine/ScreenLinkOpener";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "../features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "../features/routine/StudyScreens";
 import { RoutineHistoryScreen } from "../features/routine/RecordScreens";
@@ -109,6 +113,7 @@ export function RootNavigator() {
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
     <Stack.Navigator
       screenOptions={{
         headerTintColor: c.text,
@@ -132,6 +137,7 @@ export function RootNavigator() {
           <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>
           <Stack.Screen name="TimeWallet" component={Guarded.TimeWallet} options={{headerShown:false}}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen} options={{headerShown:false}}/>
@@ -147,6 +153,7 @@ export function RootNavigator() {
           <Stack.Screen name="StudyLog" component={StudyLogScreen} options={{headerShown:false}}/>
           <Stack.Screen name="StudyForecast" component={StudyForecastScreen} options={{headerShown:false}}/>
           <Stack.Screen name="MoneyWallet" component={Guarded.MoneyWallet} options={{headerShown:false}}/>
+          <Stack.Screen name="StreakDetail" component={StreakDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="RoutineScreenTime" component={RoutineScreenTimeScreen} options={{ title: "앱 제한 설정" }} />
           <Stack.Screen name="RoutineSetup" component={RoutineSetupScreen} options={{ headerShown: false }} />
           <Stack.Screen name="GuidedRoutine" component={Guarded.GuidedRoutine} options={{headerShown:false}}/>
@@ -157,6 +164,7 @@ export function RootNavigator() {
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} options={{ headerShown: false }} />
@@ -307,6 +315,7 @@ export function RootNavigator() {
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
+    <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
     </RoutineProvider>
