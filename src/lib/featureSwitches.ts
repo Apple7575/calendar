@@ -8,7 +8,7 @@ import {useEffect,useSyncExternalStore} from 'react';
 export type FeatureSwitches={nowCard:boolean;threeMore:boolean};
 const key='routine.features.v1';
 /** 설정 화면(소리와 화면)에 보이는 줄. 기능이 develop에 들어올 때 한 줄씩 더한다. */
-export const FEATURE_SWITCH_ROWS=[['threeMore','3분만 더 하고 마치기','벌점이 붙는 마치기 앞에 하루 한 번 보여요.']] as const satisfies readonly (readonly [keyof FeatureSwitches,string,string])[];
+export const FEATURE_SWITCH_ROWS=[['nowCard','홈 지금 할 일 카드','내 순서대로 지금 할 일을 맨 위에 보여 줘요. 끄면 예전 카드예요.'],['threeMore','3분만 더 하고 마치기','벌점이 붙는 마치기 앞에 하루 한 번 보여요.']] as const satisfies readonly (readonly [keyof FeatureSwitches,string,string])[];
 const defaults:FeatureSwitches={nowCard:true,threeMore:true};
 let value:FeatureSwitches=defaults;
 let loading:Promise<void>|null=null;
