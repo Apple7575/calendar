@@ -12,6 +12,9 @@ import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
+import {UseGateScreen} from '../features/routine/UseGateScreen';
+import {UseGateSync} from '../features/routine/UseGateSync';
+import {FeatureBoundary} from '../features/routine/FeatureBoundary';
 import {CelebrationHost} from '../features/routine/Celebration';
 import {FocusNoiseHost} from '../features/routine/FocusNoise';
 import {EarnedRewardScreen} from '../features/routine/EarnedRewardScreen';
@@ -93,7 +96,7 @@ import {useShowcase} from "../lib/showcase";
 import {ShowcaseRoutineProvider} from "../features/routine/ShowcaseRoutineProvider";
 import {ShowcaseBadge,showcaseLayout} from "../features/routine/ShowcaseViews";
 // BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
-const Guarded={FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
+const Guarded={UseGate:guardScreen('screen.UseGate',UseGateScreen),FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -147,6 +150,7 @@ export function RootNavigator() {
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
           <Stack.Screen name="RecallWrite" component={RecallWriteScreen} options={{headerShown:false,presentation:"modal",gestureEnabled:false}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="UseGate" component={Guarded.UseGate} options={{headerShown:false,gestureEnabled:false}}/>
           <Stack.Screen name="StrangeList" component={StrangeListScreen} options={{headerShown:false}}/>
           <Stack.Screen name="StrangeDetail" component={StrangeDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SpeechBench" component={SpeechBenchScreen} options={{headerShown:false}}/>
@@ -336,6 +340,7 @@ export function RootNavigator() {
     <NextStudyGate/>
     <RestAlarmGate/>
     <FocusActivityGate/>
+    <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>
     <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
