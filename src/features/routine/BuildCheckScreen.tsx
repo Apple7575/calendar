@@ -5,6 +5,7 @@ import {BUILD_CHECKS,buildCheckReport,latestBuild,loadBuildCheck,saveBuildCheck,
 import {evaluateSelfCheck,selfCheckLines,type SelfCheckState} from '../../lib/selfCheck';
 import {collectSelfCheckProbe} from '../../lib/selfCheckProbe';
 import {loadSpeechLog,speechLogLines} from '../../lib/speechLog';
+import {benchLines,loadBench} from '../../lib/speechBench';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
@@ -28,7 +29,7 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
  });
  const copy=async()=>{
   if(!state)return;
-  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),[...selfCheckLines(auto),...speechLogLines(await loadSpeechLog())]));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
+  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),[...selfCheckLines(auto),...speechLogLines(await loadSpeechLog()),...benchLines(await loadBench())]));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
   catch{setMessage({tone:'error',text:'복사하지 못했어요. 다시 눌러 주세요.'});}
  };
  return <Page title="이번 빌드 확인" footer={state?<Action label="PM에게 보낼 글 복사" icon="copy-outline" onPress={()=>void copy()}/>:undefined}>

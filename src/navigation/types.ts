@@ -28,6 +28,7 @@ export type RootStackParamList = {
   NightReflection:undefined;
   NextStudy:{id:string};
   BuildCheck:undefined;
+  SpeechBench:undefined;
   AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
