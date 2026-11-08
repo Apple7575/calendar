@@ -43,14 +43,15 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
     <Copy weight="700">{`${MARK[r.state]} · ${r.title}`}</Copy><Copy muted>{r.detail}</Copy>
    </View>)}
   </CardView>
-  {!state?<LoadingState label="확인표를 여는 중…"/>:list.items.map(item=>{const mark=state[item.id];return <CardView key={item.id}>
+  {list.notes?.length?<CardView>{list.notes.map(n=><Copy key={n} muted>{n}</Copy>)}</CardView>:null}
+  {!state?<LoadingState label="확인표를 여는 중…"/>:[...list.items.filter(i=>!i.later),...list.items.filter(i=>i.later)].map((item,i,arr)=>{const mark=state[item.id];const head=item.later&&!arr[i-1]?.later?<Copy variant="section">나중에 할 것 (5분 밖)</Copy>:null;return <React.Fragment key={item.id}>{head}<CardView>
    <View style={{gap:space.xxs}}><Copy variant="label">{item.title}</Copy>{item.how?<Copy muted>{item.how}</Copy>:null}</View>
    <View style={{flexDirection:'row',gap:space.xs}}>
     <View style={{flex:1}}><Choice fill label="됨" accessibilityLabel={`${item.title} 됨`} selected={mark?.ok===true} onPress={()=>change(item.id,{ok:mark?.ok===true?undefined:true})}/></View>
     <View style={{flex:1}}><Choice fill label="안 됨" accessibilityLabel={`${item.title} 안 됨`} selected={mark?.ok===false} onPress={()=>change(item.id,{ok:mark?.ok===false?undefined:false})}/></View>
    </View>
    <Field accessibilityLabel={`${item.title} 메모`} label="메모 (선택)" value={mark?.note??''} onChangeText={note=>change(item.id,{note})} maxLength={120}/>
-  </CardView>;})}
+  </CardView></React.Fragment>;})}
   <SpeechCompareCard/>
  </Page>;
 }
