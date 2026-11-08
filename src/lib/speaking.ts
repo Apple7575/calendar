@@ -50,14 +50,22 @@ export function answerForAi(text:string){
 /** Saved values are never trusted: a broken row is skipped, a broken number is 0, and neither blocks loading. */
 const validRecord=(r:SpeakingRecord|null|undefined):r is SpeakingRecord=>!!r&&typeof r==='object'&&typeof r.id==='string'&&typeof r.day==='string'&&typeof r.question==='string'&&typeof r.answer==='string';
 export const speakingRecords=(data:RoutineData):SpeakingRecord[]=>Array.isArray(data.speakingRecords)?data.speakingRecords.filter(validRecord):[];
-const dayRewards=(day:Day|undefined):SpeakingDayRewards=>({chars:whole(day?.speakingRewards?.chars),steps:whole(day?.speakingRewards?.steps)});
+export const dayRewards=(day:Day|undefined):SpeakingDayRewards=>({chars:whole(day?.speakingRewards?.chars),steps:whole(day?.speakingRewards?.steps)});
 export const speakingStepChars=(steps:number)=>SPEAKING_POLICY.firstStepChars+steps*SPEAKING_POLICY.stepGrowthChars;
+/** Characters to steps to minutes, for every path that fills the board. */
+export function addSpeakingChars(rewards:SpeakingDayRewards,credited:number){
+ let {chars,steps}=rewards,paid=0;chars+=credited;
+ while(chars>=speakingStepChars(steps)){chars-=speakingStepChars(steps);steps+=1;paid+=1}
+ return {chars,steps,paid,minutes:paid*SPEAKING_POLICY.stepMinutes};
+}
+/** BL-101: steps earned today by a pasted conversation, which give time and, for now, no money. */
+const externalSteps=(data:RoutineData,key:string)=>Array.isArray(data.speakingImports)?data.speakingImports.reduce((n,r)=>n+(r?.rewardDay===key?whole(r.stepsPaid):0),0):0;
 /** Today's state, and how much more earns the next 5 minutes. `saying` is what is being said now, not yet counted. */
 export function speakingToday(data:RoutineData,key:string,saying=0){
  const {chars,steps}=dayRewards(data.days[key]);
  let left=chars+saying,step=steps;
  while(left>=speakingStepChars(step)){left-=speakingStepChars(step);step+=1}
- return {steps,minutes:steps*SPEAKING_POLICY.stepMinutes,won:steps*SPEAKING_POLICY.stepMinutes*SPEAKING_POLICY.wonPerMinute,required:speakingStepChars(step),moreChars:speakingStepChars(step)-left,upcomingSteps:step-steps};
+ return {steps,minutes:steps*SPEAKING_POLICY.stepMinutes,won:Math.max(0,steps-externalSteps(data,key))*SPEAKING_POLICY.stepMinutes*SPEAKING_POLICY.wonPerMinute,required:speakingStepChars(step),moreChars:speakingStepChars(step)-left,upcomingSteps:step-steps};
 }
 /** A finished answer still waiting for its follow-up or its reward, so closing the app loses nothing. */
 export const unsettledSpeaking=(data:RoutineData)=>speakingRecords(data).find(r=>r.status==='answered');
@@ -106,9 +114,7 @@ export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:Speak
  const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=(whole(r.answerChars)||spokenChars(r.answer))*weight;
  const followUp=!uncounted&&followUpVerdict&&r.followUpAnswer&&followUpVerdict.relevant&&!followUpVerdict.repetitive&&!isRepetitiveSpeech(r.followUpAnswer)&&!isSimilarSpeech(r.followUpAnswer,r.answer)?(whole(r.followUpChars)||spokenChars(r.followUpAnswer))*SPEAKING_POLICY.followUpWeight*weight:0;
  const credited=uncounted?0:said+followUp;
- let {chars,steps}=dayRewards(getDay(data,key)),paid=0;chars+=credited;
- while(chars>=speakingStepChars(steps)){chars-=speakingStepChars(steps);steps+=1;paid+=1}
- const minutes=paid*SPEAKING_POLICY.stepMinutes;
+ const {chars,steps,paid,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),credited);
  const settled:SpeakingRecord={...r,status:'settled',rewardDay:key,creditedChars:credited,stepsPaid:paid,minutes,...(followUpVerdict?{followUpVerdict}:{}),...(uncounted?{uncounted}:{})};
  const next:RoutineData={...data,speakingRecords:rows.map(x=>x.id===id?settled:x)};
  return credited?withDay(next,key,d=>({...d,speakingRewards:{chars,steps},...(minutes?{bonus:{...d.bonus,speaking:whole(d.bonus?.speaking)+minutes}}:{})})):next;

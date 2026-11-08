@@ -3,16 +3,19 @@ import {Pressable,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import {canStartSpeaking} from '../../lib/speaking';
-import {prepareSpeakingImport,registerSpeakingImport,selectedImportLines,speakingImportIdSource,speakingImports,speakingImportTooLong,SPEAKING_IMPORT_LIMITS,type ImportLanguage,type ImportMode,type ImportRow} from '../../lib/speakingImport';
+import {prepareSpeakingImport,registerSpeakingImport,selectedImportLines,SPEAKING_IMPORT_DAILY_MINUTES,SPEAKING_IMPORT_LANGUAGE_NAME,speakingImportCredit,speakingImportIdSource,speakingImports,speakingImportTooLong,SPEAKING_IMPORT_LIMITS,type ImportLanguage,type ImportMode,type ImportRow} from '../../lib/speakingImport';
 import {RootScreenProps} from '../../navigation/types';
 import {control,space} from '../../theme/tokens';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Field,Icon,Link,Notice,Page} from './ui';
+import {SpeakingProgress} from './SpeakingHome';
 
-const LANGUAGES:readonly {key:ImportLanguage;label:string}[]=[{key:'ja',label:'일본어'},{key:'en',label:'영어'},{key:'es',label:'스페인어'}];
+const LANGUAGES:readonly ImportLanguage[]=['ja','en','es'];
 const MAX=SPEAKING_IMPORT_LIMITS.maxChars.toLocaleString('ko-KR');
 const count=(n:number)=>n.toLocaleString('ko-KR')+'자';
+const SIMILAR_TEXT='오늘 앱에서 말한 답변과 거의 같아서 이번 글자는 인정되지 않아요.';
+const capText='외부 대화로 받는 시간은 하루 '+SPEAKING_IMPORT_DAILY_MINUTES+'분까지예요. 넘는 글자는 인정되지 않고, 같은 내용은 다시 등록할 수 없어요.';
 function tagOf(r:ImportRow){
  if(r.state==='already')return '이전에 등록했어요';
  if(r.state==='repeat')return '이 대화에서 같은 말';
@@ -36,7 +39,7 @@ function Row({row,onToggle}:{row:ImportRow;onToggle:()=>void}){
 
 /** Paste a conversation held in the ChatGPT app and confirm which words were yours. Nothing is sent to a server here. */
 export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImport'>){
- const {data,ready,update}=useRoutine();
+ const {data,dayKey,ready,update}=useRoutine();
  const [language,setLanguage]=useState<ImportLanguage|null>(null),[mode,setMode]=useState<ImportMode>('own'),[text,setText]=useState('');
  const [rows,setRows]=useState<ImportRow[]|null>(null),[labelled,setLabelled]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  // Made from the chosen words when saving, so a double tap, a retry or the same words pasted again are one registration.
@@ -44,7 +47,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
  // Read from what was really saved, so a save the rules turned down never looks finished.
  const saved=rows?speakingImports(data).find(r=>r.id===id.current):undefined;
- const languageLabel=LANGUAGES.find(l=>l.key===language)?.label??'';
+ const languageLabel=language?SPEAKING_IMPORT_LANGUAGE_NAME[language]:'';
 
  const paste=async()=>{
   setError('');
@@ -70,18 +73,25 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
  if(saved)return <Page title="외부 대화 등록" right={close} footer={<Action label="확인" onPress={()=>navigation.goBack()}/>}>
   <CardView>
    <Copy variant="heading">{languageLabel+' 대화를 남겼어요'}</Copy>
-   <Copy>{'내가 말한 내용 '+count(saved.confirmedChars)+'를 확인했어요.'}</Copy>
-   <Copy variant="caption" muted>아직 보상은 쌓이지 않아요. 글자 수는 붙여 넣은 글로 센 것이고, 실제로 말한 시간이나 발음을 확인한 것은 아니에요.</Copy>
+   <Copy>{'내 말 '+count(saved.confirmedChars)+' · '+count(saved.creditedChars??0)+' 인정'+(saved.minutes?' · +'+saved.minutes+'분':'')}</Copy>
+   {saved.uncounted==='similar'?<Copy variant="caption" muted>{SIMILAR_TEXT}</Copy>:saved.capped?<Copy variant="caption" muted>{capText}</Copy>:null}
+   <SpeakingProgress data={data} dayKey={dayKey}/>
+   <Copy variant="caption" muted>외부 대화는 기존 말하기의 절반으로 쌓이고 돈 보상은 아직 없어요. 글자 수는 붙여 넣은 글로 센 것이고, 실제로 말한 시간이나 발음을 확인한 것은 아니에요.</Copy>
   </CardView>
  </Page>;
 
  if(rows){
-  const lines=selectedImportLines(rows),chars=lines.reduce((n,l)=>n+l.chars,0),canStart=canStartSpeaking(data),allKnown=rows.some(r=>r.speaker!=='gpt')&&rows.every(r=>r.speaker==='gpt'||r.state!=='new');
+  const lines=selectedImportLines(rows),chars=lines.reduce((n,l)=>n+l.chars,0),credit=language&&chars?speakingImportCredit(data,lines,language):null,canStart=canStartSpeaking(data),allKnown=rows.some(r=>r.speaker!=='gpt')&&rows.every(r=>r.speaker==='gpt'||r.state!=='new');
   return <Page title="내 말 확인" right={close} footer={<Action label={chars?count(chars)+' 등록하기':'등록하기'} disabled={!ready||busy||!chars||!canStart} loading={busy} onPress={()=>void register()}/>}>
    {!canStart?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 등록할 수 있어요.</Notice>:null}
    {error?<Notice tone="warning">{error}</Notice>:null}
    {allKnown?<Notice>이미 등록한 대화예요. 같은 내용은 다시 쌓이지 않아요.</Notice>:null}
    {!labelled&&mode==='full'?<Notice>누가 말했는지 표시를 찾지 못했어요. 내가 말한 줄만 골라 주세요.</Notice>:null}
+   {credit?.similar?<Notice tone="warning">{SIMILAR_TEXT}</Notice>:credit?.capped?<Notice tone="warning">{capText}</Notice>:null}
+   {credit?<CardView>
+    <Copy variant="label">{count(credit.credited)+' 인정'+(credit.minutes?' · 이번에 +'+credit.minutes+'분':credit.credited?' · 다음 +5분까지 쌓여요':'')}</Copy>
+    <Copy variant="caption" muted>외부 대화는 기존 말하기의 절반으로 쌓여요. 돈 보상은 아직 없어요.</Copy>
+   </CardView>:null}
    <CardView>
     <Copy variant="caption" muted>내가 직접 말한 부분만 골라 주세요. GPT의 답변과 교정문은 세지 않아요.</Copy>
     <View>{rows.map((r,i)=><Row key={i} row={r} onToggle={()=>setRows(rows.map((x,j)=>j===i?{...x,selected:!x.selected}:x))}/>)}</View>
@@ -95,7 +105,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
   {error?<Notice tone="warning">{error}</Notice>:null}
   <CardView>
    <Copy variant="section">어떤 말로 대화했나요?</Copy>
-   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><Choice key={l.key} fill label={l.label} selected={language===l.key} onPress={()=>setLanguage(l.key)}/>)}</View>
+   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><Choice key={l} fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/>)}</View>
   </CardView>
   <CardView>
    <Copy variant="section">무엇을 가져왔나요?</Copy>

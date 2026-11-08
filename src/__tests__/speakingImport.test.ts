@@ -3,8 +3,10 @@ jest.mock('../lib/supabase',()=>({supabase:{}}));
 import {emptyData,getDay,routineDay} from '../lib/routineModel';
 import {makeBackup,validateBackup} from '../lib/routineBackup';
 import {validateRoutineData} from '../lib/safeLoad';
-import {saveSpeakingAnswer,speakingRecords} from '../lib/speaking';
-import {parseSpeakingImport,prepareSpeakingImport,registerSpeakingImport,selectedImportLines,speakingImportIdSource,speakingImports,speakingImportTooLong,SPEAKING_IMPORT_LIMITS,type ImportRow} from '../lib/speakingImport';
+import {attachSpeakingFeedback,saveSpeakingAnswer,settleSpeaking,speakingRecords,speakingToday} from '../lib/speaking';
+import {rewardChange} from '../lib/rewardChange';
+import {PROPOSED_MONEY_RATES,startMoneyRewards} from '../lib/moneyRewards';
+import {parseSpeakingImport,prepareSpeakingImport,registerSpeakingImport,selectedImportLines,speakingImportCredit,speakingImportIdSource,speakingImports,speakingImportTooLong,SPEAKING_IMPORT_LIMITS,type ImportRow} from '../lib/speakingImport';
 
 const at=Date.parse('2026-11-09T03:00:00Z');
 const long1='Quiero un café con leche y un pastel de manzana, por favor.',long2='¿Cuánto cuesta este pastel de manzana con un café grande hoy?';
@@ -93,12 +95,8 @@ describe('registering once',()=>{
   const once=register(undefined,long1);
   expect(registerSpeakingImport(once,{id:'a',language:'es',mode:'own',lines:[{fingerprint:'other',chars:50}]},at)).toBe(once);
  });
- test('it pays nothing and writes no speaking record before the reward rule is decided',()=>{
-  const data=emptyData(),saved=register(data,long1),day=getDay(saved,routineDay(new Date(at)));
-  expect(day.speakingRewards).toBeUndefined();
-  expect(day.bonus).toEqual(getDay(data,routineDay(new Date(at))).bonus);
-  expect(speakingRecords(saved)).toEqual([]);
-  expect(saved.money).toEqual(data.money);
+ test('it writes no speaking record, so the AI-checked path stays as it was',()=>{
+  expect(speakingRecords(register(undefined,long1))).toEqual([]);
  });
  test('the record cannot pass as an AI-checked answer',()=>{
   const [r]=speakingImports(register(undefined,long1));
@@ -235,5 +233,93 @@ describe('opening saved data (Sophie review)',()=>{
  });
  test.each([['x'],[[{id:5,fingerprints:[]}]],[[{id:'a'}]],[[{id:'a',fingerprints:[5]}]]])('a broken list is caught: %j',bad=>{
   expect(()=>validateRoutineData({...emptyData(),speakingImports:bad as never})).toThrow();
+ });
+});
+
+describe('settling under decision #61',()=>{
+ const key=routineDay(new Date(at)),day2=at+86400000;
+ const pay=(data:ReturnType<typeof emptyData>,chars:number,language:'ja'|'en'|'es'='es',id='p'+chars,now=at)=>registerSpeakingImport(data,{id,language,mode:'own',lines:[{fingerprint:id,chars}]},now);
+ const row=(data:ReturnType<typeof emptyData>,id:string)=>speakingImports(data).find(r=>r.id===id)!;
+ test('Spanish and English count half',()=>{
+  for(const language of ['es','en'] as const){
+   const saved=pay(emptyData(),1000,language,'a');
+   expect(row(saved,'a')).toMatchObject({rewardDay:key,creditedChars:500,stepsPaid:1,minutes:5});
+   expect(getDay(saved,key).speakingRewards).toEqual({chars:0,steps:1});
+   expect(getDay(saved,key).bonus?.speaking).toBe(5);
+  }
+ });
+ test('Japanese counts double before the half',()=>{
+  expect(row(pay(emptyData(),500,'ja','a'),'a')).toMatchObject({creditedChars:500,stepsPaid:1,minutes:5});
+ });
+ test('short answers are added up before rounding once',()=>{
+  const lines=[1,2,3,4].map(n=>({fingerprint:'f'+n,chars:1}));
+  expect(row(registerSpeakingImport(emptyData(),{id:'a',language:'es',mode:'own',lines},at),'a').creditedChars).toBe(2);
+ });
+ test('the day total stays a whole number',()=>{
+  const c=getDay(pay(emptyData(),3),key).speakingRewards!.chars;
+  expect(c).toBe(1);
+ });
+ test('it joins the same board as app speaking',()=>{
+  const data={...emptyData(),days:{...emptyData().days,[key]:{...getDay(emptyData(),key),speakingRewards:{chars:400,steps:0}}}};
+  expect(row(pay(data,200,'es','a'),'a')).toMatchObject({creditedChars:100,stepsPaid:1,minutes:5});
+ });
+ test('registering pays once, however often it is tapped',()=>{
+  const once=pay(emptyData(),1000,'es','a');
+  expect(pay(once,1000,'es','a')).toBe(once);
+  expect(getDay(once,key).bonus?.speaking).toBe(5);
+ });
+ test('6,000 letters reach the daily 15 minutes',()=>{
+  expect(row(pay(emptyData(),6000,'es','a'),'a')).toMatchObject({creditedChars:3000,stepsPaid:3,minutes:15});
+ });
+ test('past the limit the rest is not credited or stored up for app speaking',()=>{
+  const saved=pay(emptyData(),7000,'es','a');
+  expect(row(saved,'a')).toMatchObject({confirmedChars:7000,creditedChars:3000,stepsPaid:3,capped:true});
+  expect(getDay(saved,key).speakingRewards).toEqual({chars:0,steps:3});
+ });
+ test('the limit is shared by the registrations of a day',()=>{
+  const one=pay(emptyData(),4000,'es','a'),two=pay(one,4000,'es','b'),three=pay(two,4000,'es','c');
+  expect(row(one,'a')).toMatchObject({creditedChars:2000,stepsPaid:2});
+  expect(row(two,'b')).toMatchObject({creditedChars:1000,stepsPaid:1,capped:true});
+  expect(row(three,'c')).toMatchObject({creditedChars:0,stepsPaid:0,minutes:0,capped:true});
+  expect(getDay(three,key).bonus?.speaking).toBe(15);
+ });
+ test('the limit starts over on the next day',()=>{
+  const full=pay(emptyData(),6000,'es','a');
+  expect(row(pay(full,1000,'es','b',day2),'b')).toMatchObject({stepsPaid:1,rewardDay:routineDay(new Date(day2))});
+ });
+ test('steps earned by app speaking do not use the limit',()=>{
+  const data={...emptyData(),days:{...emptyData().days,[key]:{...getDay(emptyData(),key),speakingRewards:{chars:0,steps:3}}}};
+  expect(row(pay(data,40000,'es','a'),'a').stepsPaid).toBe(3);
+ });
+ test('a row with no pay mark is never counted as paid',()=>{
+  const old={id:'old',source:'chatgpt' as const,language:'es' as const,mode:'own' as const,at:'',day:key,confirmedChars:9,fingerprints:['x'],stepsPaid:3};
+  expect(row(pay({...emptyData(),speakingImports:[old]},1000,'es','a'),'a').stepsPaid).toBe(1);
+ });
+ test('it gives time and no money in the first version',()=>{
+  const before=startMoneyRewards(emptyData(),key,'w',PROPOSED_MONEY_RATES,new Date(at)),after=pay(before,1000,'es','a'),change=rewardChange(before,after,key);
+  expect(change.minutes).toBe(5);
+  expect(change.cash).toBe(0);
+  expect(after.money).toEqual(before.money);
+ });
+ test('today shows the minutes without counting them as won',()=>{
+  const today=speakingToday(pay(emptyData(),1000,'es','a'),key);
+  expect(today).toMatchObject({minutes:5,won:0});
+ });
+ test('words nearly the same as an answer credited today in the app earn nothing',()=>{
+  const answer='I built the test runner myself and it cut our waiting time in half every single day of the week.';
+  let d=saveSpeakingAnswer(emptyData(),{id:'r',topicId:'other',topicTitle:'t',question:'q',answer,seconds:60},at);
+  d=attachSpeakingFeedback(d,'r',{good:'g',missed:'m',followUp:'f'},{relevant:true,repetitive:false});
+  d=settleSpeaking(d,'r',undefined,at);
+  const words=answer.toUpperCase(),saved=register(d,words);
+  expect(speakingImports(saved)[0]).toMatchObject({creditedChars:0,minutes:0,uncounted:'similar'});
+  expect(getDay(saved,key).speakingRewards).toEqual(getDay(d,key).speakingRewards);
+ });
+ test('the preview is what gets saved',()=>{
+  const lines=[{fingerprint:'a',chars:7000}],preview=speakingImportCredit(emptyData(),lines,'es',at),saved=registerSpeakingImport(emptyData(),{id:'a',language:'es',mode:'own',lines},at);
+  expect(row(saved,'a')).toMatchObject({creditedChars:preview.credited,stepsPaid:preview.paid,minutes:preview.minutes});
+  expect(preview.capped).toBe(true);
+ });
+ test.each([[{confirmedChars:1.5}],[{confirmedChars:'9'}],[{creditedChars:-1}],[{stepsPaid:.5}],[{minutes:'5'}]])('a broken number is caught when opening saved data: %j',bad=>{
+  expect(()=>validateRoutineData({...emptyData(),speakingImports:[{id:'a',fingerprints:[],confirmedChars:9,...bad} as never]})).toThrow();
  });
 });

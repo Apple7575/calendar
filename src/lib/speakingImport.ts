@@ -1,21 +1,26 @@
 import type {RoutineData} from './routineModel';
-import {routineDay} from './routineModel';
-import {canStartSpeaking,spokenChars} from './speaking';
+import {getDay,routineDay,withDay} from './routineModel';
+import {addSpeakingChars,canStartSpeaking,dayRewards,isSimilarSpeech,SPEAKING_POLICY,speakingRecords,speakingStepChars,spokenChars,type SpeakingUncounted} from './speaking';
 
 /**
  * BL-101: a conversation held in the ChatGPT app, pasted here. The speaker says which words were theirs, and nothing is sent anywhere.
  * This is a path of its own, apart from the AI-checked speaking session: no verdict and no seconds exist, so none are stored.
- * Only counts and marks are kept, never the words. What it pays waits for decision #61, so registering pays nothing yet.
+ * Only counts and marks are kept, never the words.
+ * Decision #61: half of what app speaking counts, on the same board, 3 steps a day at most, and time without money for the first version.
+ * unitsPerChar is in quarters so the fractions add up before one rounding: Japanese 2 x 1/2, English and Spanish 1 x 1/2.
  */
+export const SPEAKING_IMPORT_POLICY={unitsPerChar:{ja:4,en:2,es:2},unitsPerCredit:4,dailySteps:3} as const;
+export const SPEAKING_IMPORT_DAILY_MINUTES=SPEAKING_IMPORT_POLICY.dailySteps*SPEAKING_POLICY.stepMinutes;
 export const SPEAKING_IMPORT_LIMITS={maxChars:20000} as const;
 export type ImportLanguage='ja'|'en'|'es';
+export const SPEAKING_IMPORT_LANGUAGE_NAME:Record<ImportLanguage,string>={ja:'일본어',en:'영어',es:'스페인어'};
 export type ImportMode='own'|'full';
 export type ImportSpeaker='me'|'gpt'|'unknown';
 /** key is only for the registration id and is never saved. */
 export type ImportLine={fingerprint:string;chars:number;key:string};
 export type ImportTurn={speaker:ImportSpeaker;text:string;lines:string[];chars:number;koreanMostly:boolean};
 export type ImportRow=ImportTurn&{state:'new'|'already'|'repeat';fresh:ImportLine[];selectable:boolean;selected:boolean};
-export type SpeakingImport={id:string;source:'chatgpt';language:ImportLanguage;mode:ImportMode;at:string;day:string;confirmedChars:number;fingerprints:string[]};
+export type SpeakingImport={id:string;source:'chatgpt';language:ImportLanguage;mode:ImportMode;at:string;day:string;confirmedChars:number;fingerprints:string[];rewardDay?:string;creditedChars?:number;stepsPaid?:number;minutes?:number;capped?:boolean;uncounted?:SpeakingUncounted};
 
 export const speakingImportTooLong=(text:string)=>text.length>SPEAKING_IMPORT_LIMITS.maxChars;
 
@@ -92,14 +97,38 @@ export const selectedImportLines=(rows:readonly ImportRow[]):ImportLine[]=>rows.
 /** What the registration id hashes: the chosen words alone, so no label, spacing or language choice changes it, and nothing is cut first. */
 export const speakingImportIdSource=(rows:readonly ImportRow[])=>selectedImportLines(rows).map(l=>l.key).join('\n');
 
-/** Once per id, whatever was tapped or retried. Marks are checked again here, because the selection on screen may be stale. */
-export function registerSpeakingImport(data:RoutineData,input:{id:string;language:ImportLanguage;mode:ImportMode;lines:readonly Pick<ImportLine,'fingerprint'|'chars'>[]},now=Date.now()):RoutineData{
- const rows=speakingImports(data);if(rows.some(r=>r.id===input.id)||!canStartSpeaking(data))return data;
- const known=knownMarks(data),taken=new Set<string>(),lines=input.lines.filter(l=>{
+type CreditLine=Pick<ImportLine,'fingerprint'|'chars'>&{key?:string};
+const paidSteps=(rows:readonly SpeakingImport[],key:string)=>rows.reduce((n,r)=>n+(r.rewardDay===key&&Number.isSafeInteger(r.stepsPaid)&&r.stepsPaid!>0?r.stepsPaid!:0),0);
+/** Words a screen chose earlier may have been registered since, so marks are checked again wherever lines are counted. */
+function usableLines(data:RoutineData,input:readonly CreditLine[]){
+ const known=knownMarks(data),taken=new Set<string>();
+ return input.filter(l=>{
   if(typeof l.fingerprint!=='string'||!Number.isSafeInteger(l.chars)||l.chars<=0||known.has(l.fingerprint)||taken.has(l.fingerprint))return false;
   taken.add(l.fingerprint);return true;
  });
- if(!lines.length)return data;
- const date=new Date(now);
- return {...data,speakingImports:[...rows,{id:input.id,source:'chatgpt',language:input.language,mode:input.mode,at:date.toISOString(),day:routineDay(date),confirmedChars:lines.reduce((n,l)=>n+l.chars,0),fingerprints:lines.map(l=>l.fingerprint)}]};
+}
+/** What registering these lines would credit. Saved and shown from this one sum, so the screen cannot promise something else. */
+export function speakingImportCredit(data:RoutineData,input:readonly CreditLine[],language:ImportLanguage,now=Date.now()){
+ const P=SPEAKING_IMPORT_POLICY,lines=usableLines(data,input),key=routineDay(new Date(now)),rewards=dayRewards(getDay(data,key));
+ const said=lines.map(l=>l.key??'').join('');
+ const similar=speakingRecords(data).some(r=>r.status==='settled'&&r.rewardDay===key&&(r.creditedChars??0)>0&&isSimilarSpeech(said,r.answer.normalize('NFC').toLowerCase()));
+ // Every line first, one rounding after, so short answers do not each lose their fraction.
+ let left=similar?0:Math.floor(lines.reduce((n,l)=>n+l.chars,0)*P.unitsPerChar[language]/P.unitsPerCredit),credited=0,room=Math.max(0,P.dailySteps-paidSteps(speakingImports(data),key)),{chars,steps}=rewards;
+ while(left>0&&room>0){
+  const need=Math.max(0,speakingStepChars(steps)-chars);
+  if(left<need){credited+=left;left=0;break}
+  credited+=need;left-=need;chars=0;steps+=1;room-=1;
+ }
+ // Past the limit the rest is dropped, not carried: carried characters would let app speaking pay them out.
+ return {key,lines,credited,similar,capped:left>0,...addSpeakingChars(rewards,credited)};
+}
+
+/** Once per id, whatever was tapped or retried. The record, the board and the time are written together. */
+export function registerSpeakingImport(data:RoutineData,input:{id:string;language:ImportLanguage;mode:ImportMode;lines:readonly CreditLine[]},now=Date.now()):RoutineData{
+ const rows=speakingImports(data);if(rows.some(r=>r.id===input.id)||!canStartSpeaking(data))return data;
+ const c=speakingImportCredit(data,input.lines,input.language,now);
+ if(!c.lines.length)return data;
+ const record:SpeakingImport={id:input.id,source:'chatgpt',language:input.language,mode:input.mode,at:new Date(now).toISOString(),day:c.key,confirmedChars:c.lines.reduce((n,l)=>n+l.chars,0),fingerprints:c.lines.map(l=>l.fingerprint),rewardDay:c.key,creditedChars:c.credited,stepsPaid:c.paid,minutes:c.minutes,...(c.capped?{capped:true}:{}),...(c.similar?{uncounted:'similar' as const}:{})};
+ const next:RoutineData={...data,speakingImports:[...rows,record]};
+ return c.credited?withDay(next,c.key,d=>({...d,speakingRewards:{chars:c.chars,steps:c.steps},...(c.minutes?{bonus:{...d.bonus,speaking:(Number.isSafeInteger(d.bonus?.speaking)?d.bonus!.speaking!:0)+c.minutes}}:{})})):next;
 }
