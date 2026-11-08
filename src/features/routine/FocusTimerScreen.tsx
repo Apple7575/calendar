@@ -45,7 +45,7 @@ export function FocusTimerScreen({navigation}:RootScreenProps<'FocusTimer'>){
  // BL-55 (Felix review): with the gate on, use on and no pass, the time-use button opens the gate (hold.leave frees the rotation).
  const [passLen,setPassLen]=useState(passMinutes());
  useEffect(()=>{const off=onPassMinutes(setPassLen);void loadPassMinutes().then(setPassLen);return off;},[]);
- const gateButton=gateTimerButton(use.native,passLen);
+ const gateButton=gateTimerButton(use.native,passLen,timer?.phase);
  // #35: 휴식 뒤(1~4단계)에는 시계도 휴식 버튼이 열리는 순간에 맞춘다. 표시만 늦추고 계산은 그대로다.
  const lag=focusClockLag(data,clock),remaining=timer?bookDisplaySeconds(timer,Math.max(clock,Date.now()))+(timer.phase==='focus'?lag:0):0,restOvertime=timer?bookRestOvertime(timer,Math.max(clock,Date.now())):null;
  const access=handwritingAccess(data,timer?.subject??'',clock),ramp=focusRampStatus(data,clock);

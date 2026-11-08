@@ -50,6 +50,8 @@ struct ScreenTimeState: Codable {
   var useGate: Bool? = nil
   /// BL-55: the pass lasts until consumed reaches this many minutes. Cleared whenever reward use is off and at 04:00.
   var passUntil: Int? = nil
+  /// BL-59 (decision #51): a rest earned by study ends at this time (epoch seconds). Until then the gate does not shield.
+  var restUntil: Double? = nil
   var lastEvent = "아직 테스트하지 않았어요."
   var lastEventAt: Double = Date().timeIntervalSince1970
 }
@@ -321,6 +323,8 @@ enum ScreenTimeStorage {
   /// The usage events that already count consumed shield the apps again when the pass is used up.
   static func gateClosed(_ state: ScreenTimeState) -> Bool {
     guard state.rewardMode == true, state.useGate == true else { return false }
+    // BL-59 (decision #51): a rest earned by study opens without the gate. After it ends the gate is back.
+    if let rest = state.restUntil, rest > Date().timeIntervalSince1970 { return false }
     guard let until = state.passUntil else { return true }
     return state.consumed >= until
   }
@@ -384,6 +388,7 @@ enum ScreenTimeStorage {
       "sleepLocked": sleepLocked(state),
       "usingRewards": state.usingRewards == true,
       "supportsUseGate": true,
+      "supportsRestWindow": true,
       "useGate": state.useGate == true,
       "passMinutesLeft": state.useGate == true && !gateClosed(state) ? max(0, (state.passUntil ?? 0) - state.consumed) : 0,
       "focusUntil": (state.focusUntil ?? 0) * 1000,

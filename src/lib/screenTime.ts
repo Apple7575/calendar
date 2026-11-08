@@ -6,6 +6,8 @@ export type ScreenTimeStatus = {
   policyVersion?:number;supportsStudyUndo?:boolean;supportsOrderBonus?:boolean;supportsFreeStudyRewards?:boolean;supportsHandwritingRewards?:boolean;supportsMinuteHandwriting?:boolean;supportsSpeakingRewards?:boolean;supportsContentRewards?:boolean;supportsPromiseRewards?:boolean;supportsEmergencyUnlock?:boolean;emergencyUntil?:number;emergencyLog?:import('./emergencyUnlock').EmergencyNativeEntry[];penaltyMinutes?:number;debtMinutes?:number;supportsProgressiveWordRewards?:boolean;sleepLocked?:boolean;usingRewards?:boolean;focusUntil?:number;
   /** BL-55: the gate (setUseGate / startPass). */
   supportsUseGate?:boolean;useGate?:boolean;passMinutesLeft?:number;
+  /** BL-59: the phone knows when a rest earned by study ends (setRestWindow). */
+  supportsRestWindow?:boolean;
   supported: boolean;
   authorized: boolean;
   day: string;
@@ -34,7 +36,7 @@ type NativeScreenTime = {
   enableRoutineMode(): Promise<void>;
   startEmergencyUnlock(id:string,minutes:number,penalty:number):Promise<{until:number}>;
   startRewardUse():Promise<void>;pauseRewardUse():Promise<void>;setFocusWindow(until:number):Promise<void>;
-  setUseGate(on:boolean):Promise<void>;startPass(minutes:number):Promise<void>;
+  setUseGate(on:boolean):Promise<void>;startPass(minutes:number):Promise<void>;setRestWindow(until:number):Promise<void>;
   syncRewards(day: string, paid: Record<string, number>): Promise<void>;
   adjustStudyRewards(day:string,previous:Record<string,number>,target:Record<string,number>):Promise<void>;
 };
@@ -42,7 +44,7 @@ type NativeScreenTime = {
 const native = Platform.OS === "ios"
   ? requireOptionalNativeModule<NativeScreenTime>("RoutineScreenTime") : null;
 
-export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass">;
+export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow">;
 
 /** BL-55: the device switch for the gate. Older builds without it: nothing to do. */
 export async function setScreenTimeUseGate(on:boolean):Promise<void>{
@@ -93,6 +95,11 @@ export async function startEmergencyUnlock(id:string,minutes:number,penalty:numb
 export async function syncFocusWindow(until:number):Promise<void>{
  if(!native?.setFocusWindow)throw new Error('공부 잠금을 지원하는 새 빌드가 필요해요.');
  await native.setFocusWindow(until);
+}
+/** BL-59: when a rest earned by study ends, 0 for none. Older builds without it: nothing to do. */
+export async function syncRestWindow(until:number):Promise<void>{
+ if(!native||typeof native.setRestWindow!=="function")return;
+ await native.setRestWindow(until);
 }
 export async function syncPriorityGate(day:string,from:string,complete:boolean):Promise<void>{
  if(!native?.setPriorityGate)throw new Error('중요한 공부 먼저 잠금은 새 아이폰 빌드가 필요해요.');

@@ -52,6 +52,17 @@ public class RoutineScreenTimeModule: Module {
         ScreenTimeStorage.apply(state)
       }
     }
+    // BL-59 (decision #51): the app sends when a rest earned by study ends (0 when there is none). Only the gate reads it.
+    AsyncFunction("setRestWindow") { (until: Double) throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeStorage.update { state in
+        guard until.isFinite, until >= 0, until <= Date().timeIntervalSince1970 * 1000 + 3_600_000 else {
+          throw ScreenTimeStorage.failure("휴식 종료 시각을 확인해 주세요.")
+        }
+        state.restUntil = until > 0 ? until / 1000 : nil
+        ScreenTimeStorage.apply(state)
+      }
+    }
     AsyncFunction("startPass") { (minutes: Int) throws -> Void in
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       try ScreenTimeService.startPass(minutes: minutes)
