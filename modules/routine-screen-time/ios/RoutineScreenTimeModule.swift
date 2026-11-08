@@ -42,6 +42,20 @@ public class RoutineScreenTimeModule: Module {
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       return try ScreenTimeService.startEmergencyUnlock(id: id, minutes: minutes, penalty: penalty)
     }
+    // BL-55 (decision #49): the in-app gate. setUseGate follows the device switch; startPass opens the apps for N minutes
+    // of use while reward use is on. The balance, penalty and money rules are untouched: use during a pass counts as before.
+    AsyncFunction("setUseGate") { (on: Bool) throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeStorage.update { state in
+        state.useGate = on
+        if !on { state.passUntil = nil }
+        ScreenTimeStorage.apply(state)
+      }
+    }
+    AsyncFunction("startPass") { (minutes: Int) throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeService.startPass(minutes: minutes)
+    }
     AsyncFunction("pauseRewardUse") { () throws -> Void in
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       try ScreenTimeStorage.update { state in state.usingRewards = false; ScreenTimeStorage.apply(state) }
@@ -169,6 +183,20 @@ private enum ScreenTimeService {
       if !wasMorningComplete && state.morningComplete {
         ScreenTimeStorage.mark(&state, "아침 루틴 완료 · 모은 시간 사용 가능")
       }
+      ScreenTimeStorage.apply(state)
+    }
+  }
+
+  static func startPass(minutes: Int) throws {
+    try requireAuthorization()
+    try ScreenTimeStorage.update { state in
+      guard (1...60).contains(minutes) else { throw ScreenTimeStorage.failure("통행권 시간을 확인해 주세요.") }
+      guard state.enabled, state.rewardMode == true, state.useGate == true, state.usingRewards == true,
+            state.granted > state.consumed else {
+        throw ScreenTimeStorage.failure("시간 사용을 켜고 남은 시간이 있을 때 통행권을 받을 수 있어요.")
+      }
+      state.passUntil = state.consumed + minutes
+      ScreenTimeStorage.mark(&state, "통행권 \(minutes)분")
       ScreenTimeStorage.apply(state)
     }
   }

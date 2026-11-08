@@ -4,6 +4,8 @@ import { Platform } from "react-native";
 export type ScreenTimeStatus = {
   supportsPriorityGate?:boolean;priorityRequired?:boolean;priorityComplete?:boolean;
   policyVersion?:number;supportsStudyUndo?:boolean;supportsOrderBonus?:boolean;supportsFreeStudyRewards?:boolean;supportsHandwritingRewards?:boolean;supportsMinuteHandwriting?:boolean;supportsSpeakingRewards?:boolean;supportsContentRewards?:boolean;supportsPromiseRewards?:boolean;supportsEmergencyUnlock?:boolean;emergencyUntil?:number;emergencyLog?:import('./emergencyUnlock').EmergencyNativeEntry[];penaltyMinutes?:number;debtMinutes?:number;supportsProgressiveWordRewards?:boolean;sleepLocked?:boolean;usingRewards?:boolean;focusUntil?:number;
+  /** BL-55: the gate (setUseGate / startPass). */
+  supportsUseGate?:boolean;useGate?:boolean;passMinutesLeft?:number;
   supported: boolean;
   authorized: boolean;
   day: string;
@@ -32,6 +34,7 @@ type NativeScreenTime = {
   enableRoutineMode(): Promise<void>;
   startEmergencyUnlock(id:string,minutes:number,penalty:number):Promise<{until:number}>;
   startRewardUse():Promise<void>;pauseRewardUse():Promise<void>;setFocusWindow(until:number):Promise<void>;
+  setUseGate(on:boolean):Promise<void>;startPass(minutes:number):Promise<void>;
   syncRewards(day: string, paid: Record<string, number>): Promise<void>;
   adjustStudyRewards(day:string,previous:Record<string,number>,target:Record<string,number>):Promise<void>;
 };
@@ -39,7 +42,18 @@ type NativeScreenTime = {
 const native = Platform.OS === "ios"
   ? requireOptionalNativeModule<NativeScreenTime>("RoutineScreenTime") : null;
 
-export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate">;
+export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass">;
+
+/** BL-55: the device switch for the gate. Older builds without it: nothing to do. */
+export async function setScreenTimeUseGate(on:boolean):Promise<void>{
+  if(!native||typeof native.setUseGate!=="function")return;
+  await native.setUseGate(on);
+}
+/** BL-55: a pass of N minutes of use after the in-app gate. */
+export async function startScreenTimePass(minutes:number):Promise<void>{
+  if(!native||typeof native.startPass!=="function")throw new Error("이 기능이 포함된 새 아이폰 빌드를 설치해 주세요.");
+  await native.startPass(minutes);
+}
 
 export function isScreenTimeInstalled(): boolean {
   return native !== null;
