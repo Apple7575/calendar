@@ -1,0 +1,34 @@
+import {Platform} from 'react-native';
+import type {ScreenTimeStatus} from './screenTime';
+import {buildStrangeReport,recentStrangeErrors} from './strangeReport';
+import {currentTrailScreen,recentTrail} from './trail';
+
+/**
+ * "이상해요" 복사 (BL-31). 누를 때만 무거운 부품(자동 확인·클립보드)을 불러서, 타이머 메뉴처럼 가벼워야 하는 화면도 이 파일만 가져다 쓴다.
+ * routine: 기록 상태(RoutineProvider 값). 모르는 곳(타이머 메뉴, Provider 바깥)에서는 null이고, 그때는 "기록 불러오기" 줄을 빼고 복사한다.
+ * 보내지 않는다. 클립보드에 넣기만 한다.
+ */
+export type StrangeRoutine={native:ScreenTimeStatus|null;ready:boolean;error:string|null};
+
+export function strangeReportText(where:string,routine:StrangeRoutine|null,now=new Date()):string{
+ const {latestBuild}=require('./buildChecklist') as typeof import('./buildChecklist');
+ const {evaluateSelfCheck}=require('./selfCheck') as typeof import('./selfCheck');
+ const {collectSelfCheckProbe}=require('./selfCheckProbe') as typeof import('./selfCheckProbe');
+ const checklistBuild=latestBuild();
+ const probe=collectSelfCheckProbe({checklistBuild,native:routine?.native??null,ready:routine?.ready??false,error:routine?.error??null});
+ const selfCheck=evaluateSelfCheck(probe).filter(r=>routine||r.id!=='records');
+ return buildStrangeReport({now,where,installedBuild:probe.installedBuild,checklistBuild,platform:Platform.OS,osVersion:Platform.Version??null,
+  screen:currentTrailScreen(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors()});
+}
+
+export const STRANGE_COPIED='지금 상황을 복사했어요. 개인 기록(일기·사진·금액·입력 글)은 담지 않았어요. PM에게 붙여 넣고, 무엇이 이상했는지 한 줄 적어 주세요.';
+export const STRANGE_FAILED='복사하지 못했어요. 다시 눌러 주세요.';
+
+/** 복사에 성공하면 true. 글 만들기나 클립보드가 실패해도 던지지 않는다. */
+export async function copyStrangeReport(where:string,routine:StrangeRoutine|null):Promise<boolean>{
+ try{
+  const Clipboard=require('expo-clipboard') as typeof import('expo-clipboard');
+  await Clipboard.setStringAsync(strangeReportText(where,routine));
+  return true;
+ }catch{return false;}
+}

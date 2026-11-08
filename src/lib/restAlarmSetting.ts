@@ -7,7 +7,8 @@ const listeners=new Set<(on:boolean)=>void>();
 export function restAlarmOn(){return value}
 export async function loadRestAlarmSetting():Promise<boolean>{
  if(loaded)return value;
- try{const raw=await AsyncStorage.getItem(REST_ALARM_SETTING_KEY);value=raw!=='off';}catch{value=true;}
+ // 읽는 사이에 사용자가 종을 눌렀으면 누른 값이 이긴다(늦게 끝난 읽기가 되돌리지 않게).
+ try{const raw=await AsyncStorage.getItem(REST_ALARM_SETTING_KEY);if(loaded)return value;value=raw!=='off';}catch{if(loaded)return value;value=true;}
  loaded=true;listeners.forEach(f=>f(value));
  return value;
 }

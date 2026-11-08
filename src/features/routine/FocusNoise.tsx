@@ -48,7 +48,7 @@ export function FocusNoiseButton({color, phase, compact: compactProp, surface}: 
       <View style={{opacity: compact && resting ? 0.5 : 1}}><Icon name={ICON[choice]} size={compact ? 22 : 18} color={color}/></View>
       {compact ? null : <Text style={{color, fontSize: 13, fontWeight: '600'}}>{name}</Text>}
     </Pressable>
-    <Modal visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
+    <Modal supportedOrientations={['portrait', 'landscape']} visible={open} transparent animationType={reduced ? 'none' : 'fade'} onRequestClose={() => setOpen(false)}>
       {/* The timer always uses the dark focus colours, whatever theme the app is in; the sheet follows it (Diana). */}
       {open ? <ThemeOverride theme={focusTheme}><FocusNoiseSheet choice={choice} close={() => setOpen(false)}/></ThemeOverride> : null}
     </Modal>

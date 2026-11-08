@@ -28,6 +28,7 @@ export type RootStackParamList = {
   NightReflection:undefined;
   NextStudy:{id:string};
   BuildCheck:undefined;
+  AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
   MoneyWallet:undefined;
@@ -58,7 +59,8 @@ export type RootStackParamList = {
   JapaneseSample: undefined;
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
-  SavedStudy: {filter?:'favorite'|'issue'|'lapse'}|undefined;
+  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
+  Recall: undefined;
   RoutineBackup: undefined;
   AnimalPreview: undefined;
   FocusTimer: undefined;

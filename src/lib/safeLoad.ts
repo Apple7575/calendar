@@ -3,6 +3,7 @@ import {breakPayoutMinutes,focusBreakPayouts} from './focusBreakReward';
 import {carryOverWallet} from './moneyRewards';
 import {validateLearningSummary} from './learningSummary';
 import {validateGradeBonus} from './wordGrade';
+import {validateRecallNotes} from './recall';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
 
@@ -30,6 +31,7 @@ export function validateRoutineData(d:RoutineData):void{
  for(const day of Object.values(d.days))validateGradeBonus(day.gradeBonus);
  for(const day of Object.values(d.days))if(day.guidedLevels&&Object.entries(day.guidedLevels).some(([slot,level])=>!['morning','evening'].includes(slot)||!['full','min'].includes(level)))throw new Error('루틴 목표 설정을 확인해 주세요.');
  if(d.learningSummaries){if(!Array.isArray(d.learningSummaries))throw new Error('요약 형식을 확인해 주세요.');d.learningSummaries.forEach(validateLearningSummary);}
+ validateRecallNotes(d.recallNotes);
  validateStudyState(d);
  const kept=d.setAside;
  if(kept!==undefined&&(!Array.isArray(kept)||kept.length>SET_ASIDE_LIMIT||kept.some(r=>!r||typeof r.where!=='string'||typeof r.at!=='string')))throw new Error('따로 보관한 기록 형식을 확인해 주세요.');

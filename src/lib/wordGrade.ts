@@ -19,7 +19,8 @@ let gradeOn:()=>boolean=()=>true;
 export function connectGradeSwitch(fn:()=>boolean){gradeOn=fn;}
 
 export const gradeBonusSeconds=(day:Day|undefined)=>day?.gradeBonus?.seconds??0;
-export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor(gradeBonusSeconds(day)/60);
+/** 지갑에 들어가는 분. day.gradeBonus를 직접 읽는다(timeWalletRows 테스트가 earned()가 읽는 칸을 소스에서 찾는다). */
+export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor((day?.gradeBonus?.seconds??0)/60);
 
 /** 답 하나에 붙는 초. 0초 버튼이거나 오늘 이미 센 카드면 그대로 둔다. */
 export function applyGradeBonus(day:Day,id:string,grade:Grade):Day{

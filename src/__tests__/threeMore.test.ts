@@ -58,9 +58,9 @@ test('a broken saved record reads as nothing and never blocks the penalty',()=>{
  }
 });
 test('feature switches default on and read broken values as on',()=>{
- expect(parseFeatureSwitches(null)).toEqual({nowCard:true,threeMore:true,wordGrade:true});
- expect(parseFeatureSwitches('{')).toEqual({nowCard:true,threeMore:true,wordGrade:true});
- expect(parseFeatureSwitches('{"threeMore":false}')).toEqual({nowCard:true,threeMore:false,wordGrade:true});
+ expect(parseFeatureSwitches(null)).toEqual({nowCard:true,threeMore:true,recall:true,issueFixed:true,wordGrade:true});
+ expect(parseFeatureSwitches('{')).toEqual({nowCard:true,threeMore:true,recall:true,issueFixed:true,wordGrade:true});
+ expect(parseFeatureSwitches('{"threeMore":false}')).toEqual({nowCard:true,threeMore:false,recall:true,issueFixed:true,wordGrade:true});
 });
 test('backup keeps the record and accepts a broken one',()=>{
  const user='00000000-0000-4000-8000-000000000000',d=startThreeMore(running(),{minutes:10},when(100));
