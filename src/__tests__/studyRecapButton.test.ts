@@ -100,6 +100,29 @@ test('the second page can scroll the box above the keyboard (Diana): checked on 
  expect(source).toContain('automaticallyAdjustKeyboardInsets');
  expect(source).toContain('<PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider>');
 });
+test('the page hears when it opens, closes and saves, so it can scroll (Diana)',async()=>{
+ const onOpenChange=jest.fn();
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(StudyRecapButton,{onOpenChange}))});
+ await tap(tree,OPEN);
+ expect(onOpenChange.mock.calls).toEqual([[true]]);
+ await tap(tree,'닫기');
+ expect(onOpenChange.mock.calls).toEqual([[true],[false]]);
+ await tap(tree,OPEN);
+ await said('정리');
+ await tap(tree,'저장');
+ expect(onOpenChange.mock.calls).toEqual([[true],[false],[true],[false]]);
+ await tap(tree,'고치기');
+ expect(onOpenChange.mock.calls.at(-1)).toEqual([true]);
+});
+test('opening scrolls to the end after the card grows, closing to the top, and reduced motion does not animate (Diana)',()=>{
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/EarnedRewardScreen.tsx'),'utf8');
+ expect(source).toContain('scrollToEnd({animated:!reduced})');
+ expect(source).toContain('scrollTo({y:0,animated:!reduced})');
+});
+test('in landscape the two choices sit side by side, keep studying on the left (Diana)',()=>{
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/EarnedRewardScreen.tsx'),'utf8');
+ expect(source).toContain('{land?<View testID="reward-choices-row" style={{flexDirection:\'row\',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}');
+});
 test('no study to attach it to means no button',async()=>{
  mockState.data=emptyData();
  const tree=await mount();

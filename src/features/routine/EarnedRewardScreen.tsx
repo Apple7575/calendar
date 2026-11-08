@@ -75,6 +75,9 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  // BL-84: 둘째 장은 Page 밖이라, 글 칸이 키보드 위로 오도록 Field에 스크롤 방법을 직접 준다(Diana).
  const secondScroll=React.useRef<ScrollView>(null),secondOffset=React.useRef(0);
  const secondPageScroll=React.useMemo(()=>({scrollBy:(dy:number)=>secondScroll.current?.scrollTo({y:secondOffset.current+dy,animated:true})}),[]);
+ // 정리를 펼치면 카드가 길어진 뒤에 끝까지 내려 질문·마이크·글 칸·저장이 한 화면에 보이게, 닫으면 처음 위치로(Diana).
+ const scrollAfterGrow=React.useRef(false);
+ const recapOpenChange=(open:boolean)=>{scrollAfterGrow.current=open;if(!open)secondScroll.current?.scrollTo({y:0,animated:!reduced});};
  // 친구는 같은 자리에서 자세만 바뀐다(둘째 장 A24).
  const action=page===1?'A24':pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
@@ -100,11 +103,13 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
    <View style={{flexDirection:'row',alignItems:'center'}}>{streakCount}<Text style={{...muted,marginLeft:'auto'}}>연속 실천</Text></View>
    <WeekDots bare days={summary.week}/>
   </>}
-  {p.kind==='handwriting'?<StudyRecapButton/>:null}
+  {p.kind==='handwriting'?<StudyRecapButton onOpenChange={recapOpenChange}/>:null}
   {second==='choose'?<Text accessibilityRole="header" style={{color:'#FFFFFF',fontSize:20,fontWeight:'900',textAlign:'center',marginTop:4}}>계속 공부할까요?</Text>:null}
  </View>;
 
- return <View testID="earned-reward-page" style={{flex:1,backgroundColor:c.background}}>
+ const keepAction=<Action label="계속 공부" disabled={busy} onPress={keepGoing}/>,finishAction=<Action secondary label="마치기" disabled={busy} onPress={finish}/>;
+
+ return <View testID="earned-reward-page"style={{flex:1,backgroundColor:c.background}}>
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
    {/* 친구는 카드·버튼 뒤에 크게, 잘려도 된다(결정 #54 A). 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
@@ -121,8 +126,8 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
     </View>
     <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
-     <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
-     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text><Action label="계속 공부" disabled={busy} onPress={keepGoing}/><Action secondary label="마치기" disabled={busy} onPress={finish}/></>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
+     <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
+     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>
    </ScrollView></Animated.View>
   </SafeAreaView>

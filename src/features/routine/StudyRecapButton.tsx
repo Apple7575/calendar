@@ -13,7 +13,7 @@ const joined=(before:string,words:string)=>[before.trim(),words.trim()].filter(B
  * BL-84 (#60, Diana): after study, say what was learned and what was unclear. Optional, and rewards never read it.
  * The words go on this study's record, which is part of the app's backup, so nothing here says they stay on the phone.
  */
-export function StudyRecapButton(){
+export function StudyRecapButton({onOpenChange}:{onOpenChange?:(open:boolean)=>void}){
  const {data,update}=useRoutine();
  // Fixed when the screen opens, so a study that appears later can never take this recap.
  const target=React.useRef(recapTargetId(data)).current;
@@ -23,13 +23,14 @@ export function StudyRecapButton(){
  const settled=React.useRef(kept);
  if(!target)return null;
  const write=(value:string)=>{settled.current=value;setText(value);setError('')};
- const close=()=>{write(kept);setOpen(false)};
+ const show=(value:boolean)=>{setOpen(value);onOpenChange?.(value)};
+ const close=()=>{write(kept);show(false)};
  const save=()=>{
   if(busy)return;
   setBusy(true);setError('');
-  void update(s=>saveStudyRecap(s,target,text)).then(()=>{settled.current=text.trim();setText(text.trim());setOpen(false)}).catch(e=>setError(e instanceof Error?e.message:'다시 시도해 주세요.')).finally(()=>setBusy(false));
+  void update(s=>saveStudyRecap(s,target,text)).then(()=>{settled.current=text.trim();setText(text.trim());show(false)}).catch(e=>setError(e instanceof Error?e.message:'다시 시도해 주세요.')).finally(()=>setBusy(false));
  };
- if(!open)return kept?<View testID="study-recap-kept" style={{gap:2,alignItems:'center',marginTop:4}}><Text style={white}>정리를 남겼어요</Text><Link muted label="고치기" onPress={()=>setOpen(true)}/></View>:<View style={{marginTop:4}}><Action secondary icon="mic-outline" label="30초 말로 정리하기" onPress={()=>setOpen(true)}/></View>;
+ if(!open)return kept?<View testID="study-recap-kept" style={{gap:2,alignItems:'center',marginTop:4}}><Text style={white}>정리를 남겼어요</Text><Link muted label="고치기" onPress={()=>show(true)}/></View>:<Action secondary compact icon="mic-outline" label="30초 말로 정리하기" onPress={()=>show(true)}/>;
  return <View testID="study-recap-open" style={{gap:8,marginTop:4}}>
   <Text style={white}>무엇을 배웠고, 무엇이 헷갈렸나요?</Text>
   <View style={{alignItems:'center'}}><MicButton size={48} onPartial={words=>setText(joined(settled.current,words))} onText={words=>write(joined(settled.current,words))}/></View>
