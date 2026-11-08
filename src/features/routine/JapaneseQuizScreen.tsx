@@ -46,7 +46,7 @@ function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
   <CardView>
    <Sentence q={q} answered={!!picked}/>
    {q.type==='blank'?<Copy muted size={14}>{q.meaning}</Copy>:null}
-   <View style={{gap:8}}>{q.choices.map(choice=>{const s=quizChoiceState(choice,q.answer,picked);return <Choice key={choice} fill labelVariant="lead" label={choice} description={s.wrongPick?'내가 고른 답':undefined} accessibilityLabel={s.isAnswer?`${choice}, 정답`:s.wrongPick?`${choice}, 내가 고른 답`:undefined} selected={s.isAnswer} disabled={!!picked} onPress={()=>choose(choice)}/>;})}</View>
+   <View style={{gap:8}}>{q.choices.map(choice=>{const s=quizChoiceState(choice,q.answer,picked);return <Choice key={choice} fill labelVariant="lead" label={choice} description={s.wrongPick?'내가 고른 답':undefined} accessibilityLabel={s.isAnswer?`${choice}, 정답`:s.wrongPick?`${choice}, 내가 고른 답`:undefined} selected={s.isAnswer} disabled={!!picked} keepBright={s.isAnswer||s.wrongPick} onPress={()=>choose(choice)}/>;})}</View>
   </CardView>
   {picked?<CardView>
    <Copy weight="800">{right?'맞았어요':`정답: ${q.answer}`}</Copy>
