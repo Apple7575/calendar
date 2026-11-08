@@ -201,7 +201,7 @@ export function QuickEventSheet({ selection, onChangeTimes, onClose, onSaved }: 
   const chipText = (selected: boolean) => [styles.chipText, selected && styles.chipTextSelected];
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
+    <Modal supportedOrientations={['portrait','landscape']} visible transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.backdropWrap}>
         <Pressable style={styles.backdrop} onPress={onClose} />
         <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined}>
