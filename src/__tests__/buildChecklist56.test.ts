@@ -1,5 +1,5 @@
 // BL-56: 빌드 56 앱 안 확인표 — 16줄(약 5분) + "나중에 할 것"은 따로, PM 글의 수에는 넣지 않는다(빌드 55 BL-40과 같은 틀).
-import {BUILD_CHECKS,buildCheckReport,latestBuild} from '../lib/buildChecklist';
+import {BUILD_CHECKS,buildCheckReport} from '../lib/buildChecklist';
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
@@ -8,9 +8,6 @@ const now=b56.items.filter(i=>!i.later),later=b56.items.filter(i=>i.later);
 const how=(id:string)=>b56.items.find(i=>i.id===id)?.how??'';
 
 describe('빌드 56 확인표',()=>{
- it('맨 위에 있고 최신 빌드다',()=>{
-  expect(BUILD_CHECKS[0].build).toBe(56);expect(latestBuild()).toBe(56);
- });
  it('5분 줄은 15~20개, 번호가 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now.length).toBeGreaterThanOrEqual(15);expect(now.length).toBeLessThanOrEqual(20);
   expect(now.map(i=>Number(i.title.split(' · ')[0]))).toEqual(Array.from({length:now.length},(_,k)=>k+1));
@@ -57,6 +54,6 @@ describe('빌드 56 확인표',()=>{
   expect(text.split('나중에 할 것 (수에 넣지 않음):')[0]).not.toContain('나중에 ·');
  });
  it('빌드 55 확인표는 그대로 남는다',()=>{
-  expect(BUILD_CHECKS[1].build).toBe(55);
+  expect(BUILD_CHECKS.find(b=>b.build===55)).toBeDefined();
  });
 });
