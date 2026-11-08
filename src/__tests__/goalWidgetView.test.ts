@@ -56,6 +56,14 @@ describe('what is drawn',()=>{
   expect(goalWidgetView(payload({dueDate:null}),'2026-11-07')).toMatchObject({detail:'이번 주 1/5일',inline:'전기기사 합격 · 이번 주 1/5일'});
   expect(goalWidgetView(payload({dueDate:null,week:null}),'2026-11-07')).toMatchObject({detail:null,inline:'전기기사 합격'});
  });
+ test('a long name is cut to 10 only on the inline line, only when a label follows, and an emoji is one letter',()=>{
+  const long='가'.repeat(11),ten='가'.repeat(10);
+  expect(goalWidgetView(payload({title:long}),'2026-11-09')).toMatchObject({title:long,inline:'가'.repeat(9)+'… · D-18'});
+  expect(goalWidgetView(payload({title:ten}),'2026-11-09').inline).toBe(ten+' · D-18');
+  expect(goalWidgetView(payload({title:long,dueDate:null}),'2026-11-07').inline).toBe('가'.repeat(9)+'… · 이번 주 1/5일');
+  expect(goalWidgetView(payload({title:long,dueDate:null,week:null}),'2026-11-07').inline).toBe(long);
+  expect(goalWidgetView(payload({title:'😀'.repeat(11)}),'2026-11-09').inline).toBe('😀'.repeat(9)+'… · D-18');
+ });
  test('no goal asks to set one; nothing saved or an unknown shape asks to open the app',()=>{
   expect(goalWidgetView({v:1,day:'2026-11-07',weekStart:'2026-11-02',goal:null},'2026-11-07')).toMatchObject({state:'empty',title:'목표를 정해 볼까요?'});
   expect(goalWidgetView(null,'2026-11-07')).toMatchObject({state:'openApp',title:'앱을 열어 주세요'});
@@ -86,7 +94,7 @@ describe('the writer and the Swift source agree',()=>{
   expect(read('targets/widget/index.swift')).toMatch(/^\s+GoalWidget\(\)$/m);
  });
  test('the same words and date rules',()=>{
-  for(const text of ['앱을 열어 주세요','목표를 정해 볼까요?','"오늘까지"','"날짜 지남"','"D-\\(left)"','"이번 주 \\(goalMondayNumber(now) == start ? week.count : 0)/\\(week.target)일"','calendar.component(.hour, from: date) < 4','matching: DateComponents(hour: 4, minute: 0, second: 0)','day - (((day + 3) % 7) + 7) % 7'])expect(swift).toContain(text);
+  for(const text of ['앱을 열어 주세요','목표를 정해 볼까요?','"오늘까지"','"날짜 지남"','"D-\\(left)"','"이번 주 \\(goalMondayNumber(now) == start ? week.count : 0)/\\(week.target)일"','calendar.component(.hour, from: date) < 4','matching: DateComponents(hour: 4, minute: 0, second: 0)','day - (((day + 3) % 7) + 7) % 7','title.count > 10 ? String(title.prefix(9)) + "…" : title','"\\(goalInlineName(goal.title)) · \\($0)"'])expect(swift).toContain(text);
  });
  test('the reason is hidden while locked and tapping only opens the goal tab',()=>{
   expect(swift).toMatch(/Text\(why\)[\s\S]{0,160}\.privacySensitive\(\)/);

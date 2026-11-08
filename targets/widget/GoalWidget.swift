@@ -88,6 +88,11 @@ private func goalWeekLabel(_ week: GoalWidgetWeek?, weekStart: String?, today: S
   return "이번 주 \(goalMondayNumber(now) == start ? week.count : 0)/\(week.target)일"
 }
 
+/// 시계 위 한 줄은 이름이 길면 D-n이 잘려서 10자로 줄인다(Diana 11/9). TS 거울: inlineName.
+private func goalInlineName(_ title: String) -> String {
+  title.count > 10 ? String(title.prefix(9)) + "…" : title
+}
+
 func goalWidgetLines(_ data: GoalWidgetData?, today: String) -> GoalWidgetLines {
   guard let data = data, data.v == 1 else {
     return GoalWidgetLines(title: "앱을 열어 주세요", detail: nil, why: nil, inline: "앱을 열어 주세요")
@@ -103,7 +108,7 @@ func goalWidgetLines(_ data: GoalWidgetData?, today: String) -> GoalWidgetLines 
     title: goal.title,
     detail: parts.isEmpty ? nil : parts.joined(separator: " · "),
     why: goal.why,
-    inline: short.map { "\(goal.title) · \($0)" } ?? goal.title
+    inline: short.map { "\(goalInlineName(goal.title)) · \($0)" } ?? goal.title
   )
 }
 

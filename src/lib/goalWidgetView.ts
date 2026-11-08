@@ -33,6 +33,13 @@ export function goalWeekLabel(week:{count:number;target:number}|null,weekStart:s
  return `이번 주 ${mondayNumber(now)===start?week.count:0}/${week.target}일`;
 }
 
+/** The line above the clock holds about 14 Korean letters, so a long name is cut to keep D-n visible (Diana 11/9). */
+export const GOAL_INLINE_NAME_MAX=10;
+function inlineName(title:string){
+ const chars=[...title];
+ return chars.length>GOAL_INLINE_NAME_MAX?chars.slice(0,GOAL_INLINE_NAME_MAX-1).join('')+'…':title;
+}
+
 /** Anything but shape 1 (or nothing saved yet) only asks to open the app. */
 export function goalWidgetView(payload:GoalWidgetPayload|{v:number}|null,today:string):GoalWidgetView{
  if(!payload||payload.v!==1){return {state:'openApp',title:GOAL_WIDGET_OPEN_APP,detail:null,why:null,inline:GOAL_WIDGET_OPEN_APP};}
@@ -40,7 +47,7 @@ export function goalWidgetView(payload:GoalWidgetPayload|{v:number}|null,today:s
  if(!goal)return {state:'empty',title:GOAL_WIDGET_EMPTY,detail:null,why:null,inline:GOAL_WIDGET_EMPTY};
  const due=goalDueLabel(goal.dueDate,today),week=goalWeekLabel(goal.week,weekStart,today);
  const detail=[due,week].filter(Boolean).join(' · ')||null,short=due??week;
- return {state:'goal',title:goal.title,detail,why:goal.why,inline:short?`${goal.title} · ${short}`:goal.title};
+ return {state:'goal',title:goal.title,detail,why:goal.why,inline:short?`${inlineName(goal.title)} · ${short}`:goal.title};
 }
 
 /** BL-45 switch on: the reason never leaves the app (Sophie 11/8). The goal name and days stay. */
