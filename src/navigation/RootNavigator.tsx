@@ -4,6 +4,7 @@ import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from '../features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from '../features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
+import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
@@ -130,6 +131,7 @@ export function RootNavigator() {
           <Stack.Screen name="NightReflection" component={NightReflectionScreen} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={NextStudyScreen} options={{headerShown:false,presentation:"modal"}}/>
           <Stack.Screen name="BuildCheck" component={BuildCheckScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={SettingsHubScreen} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>
           <Stack.Screen name="TimeWallet" component={TimeWalletScreen} options={{headerShown:false}}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen} options={{headerShown:false}}/>
@@ -306,6 +308,7 @@ export function RootNavigator() {
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
+    <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
     </RoutineProvider>

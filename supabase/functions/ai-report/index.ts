@@ -7,6 +7,8 @@
 //   supabase functions deploy ai-report
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { meterFor } from "../_shared/aiUsageClient.ts";
+import type { Meter } from "../_shared/aiUsage.ts";
 
 type ReportType = "daily" | "weekly" | "monthly" | "quarterly" | "yearly" | "mood" | "coach";
 
@@ -69,7 +71,8 @@ type ContentPart =
 async function callOpenAI(
   model: string,
   maxTokens: number,
-  userContent: ContentPart[]
+  userContent: ContentPart[],
+  meter: Meter
 ): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -88,6 +91,7 @@ async function callOpenAI(
     }),
   });
   const body = await res.json();
+  await meter.record(model, body);
   if (!res.ok) {
     throw new Error(body?.error?.message ?? `openai_http_${res.status}`);
   }
@@ -139,6 +143,10 @@ Deno.serve(async (req) => {
 
   if (!Deno.env.get("OPENAI_API_KEY")) return json({ error: "server_not_configured" }, 500);
 
+  // BL-22: 캐시에 없어서 실제로 AI를 부를 때만 센다.
+  const meter = await meterFor(userId, "ai-report");
+  if (meter.blocked) return json(meter.blocked.body, meter.blocked.status);
+
   const content: ContentPart[] = [
     {
       type: "text",
@@ -156,7 +164,7 @@ Deno.serve(async (req) => {
 
   let text: string;
   try {
-    text = await callOpenAI(MODELS[type], MAX_TOKENS[type], content);
+    text = await callOpenAI(MODELS[type], MAX_TOKENS[type], content, meter);
     if (!text) return json({ error: "empty_response" }, 502);
   } catch (e) {
     console.error("openai error:", e);
