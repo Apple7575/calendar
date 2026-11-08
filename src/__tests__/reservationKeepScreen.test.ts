@@ -18,6 +18,9 @@ jest.mock('../features/routine/ui',()=>{
   Action:({label,secondary,onPress}:any)=>R.createElement(Pressable,{testID:'action',accessibilityLabel:label,secondary:!!secondary,onPress},R.createElement(T,null,label)),
  };
 });
+jest.mock('../features/routine/experience',()=>({Segments:()=>null}));
+jest.mock('../features/routine/PriorityHistoryCard',()=>({PriorityHistoryCard:()=>null}));
+jest.mock('../features/routine/HandwritingLog',()=>({HandwritingLog:()=>null}));
 const {useRoutine}=jest.requireMock('../features/routine/RoutineProvider');
 const renderer=require('react-test-renderer');
 const {NextStudyScreen}=require('../features/routine/NextStudyScreen');
@@ -63,4 +66,27 @@ it('처음 묻는 사람(지난 기록 0)에게는 카드가 없다(지금 답�
  const {text,actions}=await render(dataWith([],[]));
  expect(text).not.toContain('예약 지킴');
  expect(actions).toHaveLength(4);
+});
+
+describe('공부 기록 화면에도 같은 카드(Felix A안, 예시 모드에서 보이는 곳)',()=>{
+ const {StudyLogScreen}=require('../features/routine/StudyLogScreen');
+ it('집중 탭에 예약 지킴 카드가 있고, 추천 버튼은 없다(그건 다음 공부 화면에서만)',async()=>{
+  useRoutine.mockReturnValue({data:dataWith([evening('e1',3),evening('e2',4),evening('e3',5)],[t(3,20),t(4,20,5),t(5,19,55)])});
+  let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(React.createElement(StudyLogScreen,{route:{params:{}}} as any));});
+  const text=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().filter((c:unknown)=>typeof c==='string').join('')).join(' | ');
+  expect(text).toContain('예약 지킴 · 최근 4주');
+  expect(text).toContain('잘 지키는 시간대 저녁(18~21시)');
+  expect(tree.root.findAll((n:any)=>n.props.testID==='action')).toHaveLength(0);
+  await renderer.act(async()=>tree.unmount());
+ });
+ it('예시 기록 모드 데이터로도 카드가 보인다',async()=>{
+  const {showcaseData}=require('../lib/showcase');
+  useRoutine.mockReturnValue({data:showcaseData(new Date(NOW))});
+  let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(React.createElement(StudyLogScreen,{route:{params:{}}} as any));});
+  const text=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().filter((c:unknown)=>typeof c==='string').join('')).join(' | ');
+  expect(text).toContain('잘 지키는 시간대 저녁(18~21시)');
+  await renderer.act(async()=>tree.unmount());
+ });
 });
