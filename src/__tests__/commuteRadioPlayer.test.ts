@@ -13,7 +13,7 @@ jest.mock('../lib/studyAudio', () => ({resolveStudyAudio: (note: any, kind: stri
 jest.mock('../lib/remoteStudyAudio', () => ({cachedRemoteAudio: async () => null}));
 import {Audio} from 'expo-av';
 import {playbackAudioMode, setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {pauseRadio, radioState, resumeRadio, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
+import {pauseRadio, radioCardPlace, radioState, resumeRadio, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
 
 /** BL-77: one app-wide radio player. Recordings one after another with a 0.2 s gap; the screen can be off. */
 const note = (id: string, missing?: string) => ({ID: id, Word: id, missing} as any);
@@ -26,9 +26,16 @@ const clips = () => mockSounds.filter(s => s.source !== 'keepalive');
 beforeEach(() => { mockSounds.length = 0; jest.clearAllMocks(); });
 afterEach(async () => { await stopRadio(); setNoiseKeepsAudioAlive(false); });
 
+test('counts cards, not recordings, also when a card has no example recording', () => {
+  const mixed = [...steps, {wordId: 'c', noteId: 'c', kind: 'word', front: 'c'}, {wordId: 'c', noteId: 'c', kind: 'sentence', front: 'c'}] as any[];
+  expect(mixed.map((_, i) => radioCardPlace(mixed, i).card)).toEqual([1, 1, 2, 3, 3]);
+  expect(radioCardPlace(mixed, 0).cards).toBe(3);
+  expect(radioCardPlace([], 0)).toEqual({card: 0, cards: 0});
+});
+
 test('plays the recordings in order, one after another, then stops by itself', async () => {
   await startRadio([...steps], notes, 'keepalive');
-  expect(radioState()).toMatchObject({status: 'playing', index: 0, total: 3});
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, total: 3, card: 1, cards: 2});
   expect(clips().map(s => s.source)).toEqual(['a-word']);
   await finish(clips()[0]);
   expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence']);

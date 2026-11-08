@@ -62,9 +62,9 @@ test('screen: during a focus run it explains why, and start is off',async()=>{
 });
 
 test('screen: while playing it shows the word and pause / stop',async()=>{
- mockPlayer.state={status:'playing',index:1,total:4,step:{wordId:'w',noteId:'n',kind:'sentence',front:'会社'}};
+ mockPlayer.state={status:'playing',index:1,total:4,card:1,cards:2,step:{wordId:'w',noteId:'n',kind:'sentence',front:'会社'}};
  const t=(await texts(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))).map(x=>x.text);
- expect(t).toEqual(expect.arrayContaining(['듣는 중 · 2 / 4','会社','예문','일시정지','그만 듣기']));
+ expect(t).toEqual(expect.arrayContaining(['듣는 중 · 1 / 2장','会社','예문','일시정지','그만 듣기']));
 });
 
 test('switch off: the screen rests and the player is never started',async()=>{

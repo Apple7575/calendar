@@ -47,13 +47,13 @@ function CommuteRadioBody({close}:{close:React.ReactNode}){
   <CardView>
    {radio.status==='idle'
     ?<><Copy muted>오늘 들을 복습 카드</Copy><Copy size={38} weight="800">{cards}장</Copy></>
-    :<><Copy muted>{radio.status==='playing'?'듣는 중':'멈춤'} · {radio.index+1} / {radio.total}</Copy><Copy size={30} weight="800">{radio.step?.front??''}</Copy><Copy muted size={13}>{kind}</Copy></>}
+    :<><Copy muted>{radio.status==='playing'?'듣는 중':'멈춤'} · {radio.card} / {radio.cards}장</Copy><Copy size={30} weight="800">{radio.step?.front??''}</Copy><Copy muted size={13}>{kind}</Copy></>}
   </CardView>
   <View style={{gap:8}}>
    {radio.status==='idle'?<Action label={cards?`듣기 시작 · ${cards}장`:'오늘 들을 복습 카드가 없어요'} icon="play" disabled={!cards||!canStart} onPress={start}/>
     :radio.status==='playing'?<Action label="일시정지" icon="pause" onPress={()=>void pauseRadio()}/>
     :<Action label="이어 듣기" icon="play" disabled={!canStart} onPress={()=>void resumeRadio()}/>}
-   {radio.status!=='idle'?<Link label="그만 듣기" onPress={()=>void stopRadio()}/>:null}
+   {radio.status!=='idle'?<Link muted label="그만 듣기" onPress={()=>void stopRadio()}/>:null}
   </View>
   <Copy muted size={12}>이미 배운 복습 카드의 일본어 녹음만 단어 → 예문 순서로 이어 틀어요. 화면을 꺼도 계속 나고, 멈추려면 앱을 열어 주세요. 듣기는 기록·보상에 들어가지 않아요.</Copy>
  </Page>;

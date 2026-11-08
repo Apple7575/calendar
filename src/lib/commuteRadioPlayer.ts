@@ -20,11 +20,19 @@ let status: RadioStatus = 'idle', index = 0, queue: RadioStep[] = [], notes: Rea
 let clip: AudioType.Sound | null = null, keep: AudioType.Sound | null = null, between = false;
 let run = 0; // bumps on stop/pause so old timers and loads do nothing
 const listeners = new Set<() => void>();
-export type RadioSnapshot = {status: RadioStatus; index: number; total: number; step: RadioStep | null};
-let snapshot: RadioSnapshot = {status, index, total: 0, step: null};
+export type RadioSnapshot = {status: RadioStatus; index: number; total: number; card: number; cards: number; step: RadioStep | null};
+let snapshot: RadioSnapshot = {status, index, total: 0, card: 0, cards: 0, step: null};
+
+/** Which card the recording at `index` belongs to, counted by card: some cards have no example recording. */
+export function radioCardPlace(steps: readonly RadioStep[], index: number) {
+  const seen = new Set<string>();
+  let card = 0;
+  steps.forEach((s, i) => { seen.add(s.noteId); if (i <= index) card = seen.size; });
+  return {card, cards: seen.size};
+}
 
 function changed() {
-  snapshot = {status, index, total: queue.length, step: queue[index] ?? null};
+  snapshot = {status, index, total: queue.length, ...radioCardPlace(queue, index), step: queue[index] ?? null};
   for (const fn of listeners) fn();
 }
 export const radioState = () => snapshot;
