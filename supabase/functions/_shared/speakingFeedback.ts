@@ -32,3 +32,10 @@ export function validFeedback(out:any,language?:unknown){
  if(!text(out.good,FEEDBACK_MAX.good)||!text(out.missed,FEEDBACK_MAX.missed)||!text(out.followUp,FEEDBACK_MAX.followUp))return false;
  return !isJa(language)||KO_FIELDS.every(k=>text(out[k],FEEDBACK_MAX[k]));
 }
+
+/**
+ * Output token cap (reasoning included). Japanese writes six lines instead of three, so it gets more room: a cut reply
+ * ends with finish_reason 'length' and the lead gets no feedback (Sophie·Leo review). Only the tokens used are billed.
+ * The 12 runs on 11/8 all finished inside 1500; this is headroom, not a measured need.
+ */
+export const maxCompletionTokens=(language?:unknown)=>isJa(language)?2500:1500;

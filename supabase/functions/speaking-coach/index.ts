@@ -1,7 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.110.1';
 import {meterFor} from '../_shared/aiUsageClient.ts';
 import {effortFor,modelFor} from '../_shared/models.ts';
-import {feedbackSchema,languageStyle,validFeedback} from '../_shared/speakingFeedback.ts';
+import {feedbackSchema,languageStyle,maxCompletionTokens,validFeedback} from '../_shared/speakingFeedback.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 const MAX_BODY=6000,MAX={topic:80,brief:600,question:300,answer:3010,followUp:150,followUpAnswer:1000,good:400,missed:400};
@@ -49,7 +49,7 @@ Deno.serve(async(req:Request)=>{
   const prompt=build(mode,input);if(!prompt)return reply({message:'요청 길이를 확인해 주세요.'},400);
   const meter=await meterFor(user.id,'speaking-coach');if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
   const model=modelFor('speaking',k=>Deno.env.get(k));
-  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(60000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,max_completion_tokens:1500,reasoning_effort:effortFor(model,'lightest'),response_format:{type:'json_schema',json_schema:{name:'speaking_'+mode,strict:true,schema:schemaFor(mode,input)}},messages:[{role:'system',content:prompt.system},{role:'user',content:prompt.user}]})});
+  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(60000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,max_completion_tokens:maxCompletionTokens(input.language),reasoning_effort:effortFor(model,'lightest'),response_format:{type:'json_schema',json_schema:{name:'speaking_'+mode,strict:true,schema:schemaFor(mode,input)}},messages:[{role:'system',content:prompt.system},{role:'user',content:prompt.user}]})});
   const body=await response.json();await meter.record(model,body);
   if(!response.ok)return reply({message:response.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':'AI에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'},502);
   const choice=body.choices?.[0];if(choice?.finish_reason!=='stop'||!choice.message?.content)return reply({message:'AI 답변을 받지 못했어요. 다시 시도해 주세요.'},422);

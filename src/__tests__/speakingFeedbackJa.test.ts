@@ -62,3 +62,13 @@ describe('the server function uses it',()=>{
   expect(source).not.toMatch(/Write your reply in Korean/);
  });
 });
+
+describe('room for the longer Japanese reply (Sophie·Leo review)',()=>{
+ const {maxCompletionTokens}=require('../../supabase/functions/_shared/speakingFeedback');
+ test('Japanese gets 2500 output tokens, Korean keeps 1500, and the server uses it',()=>{
+  expect(maxCompletionTokens('ja-JP')).toBe(2500);
+  expect(maxCompletionTokens('ko-KR')).toBe(1500);
+  expect(maxCompletionTokens(undefined)).toBe(1500);
+  expect(source).toContain('max_completion_tokens:maxCompletionTokens(input.language)');
+ });
+});
