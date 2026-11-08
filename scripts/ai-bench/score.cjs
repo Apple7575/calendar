@@ -57,6 +57,48 @@ function scoreSpeaking(item, out) {
   return r;
 }
 
+// ai-helper(BL-42): 작업마다 정답 필드를 본다. 통과 = 적힌 조건이 모두 맞음. 결과 원문은 남기지 않는다.
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function scoreHelper(item, out) {
+  const r = {id: item.id, ok: false, misses: [], pass: false};
+  const v = out && out.result;
+  if (!v || typeof v !== 'object') return r;
+  r.ok = true;
+  const e = item.expect, miss = m => r.misses.push(m);
+  for (const [k, want] of Object.entries(e.fields || {})) if (!same(v[k] ?? null, want)) miss(k);
+  for (const [k, sub] of Object.entries(e.includes || {})) if (typeof v[k] !== 'string' || !v[k].includes(sub)) miss(k);
+  for (const k of e.nonNull || []) if (v[k] === null || v[k] === undefined || v[k] === '') miss(k);
+  for (const [k, subs] of Object.entries(e.arrayIncludes || {})) if (!Array.isArray(v[k]) || !subs.every(s => v[k].some(x => String(x).includes(s)))) miss(k);
+  for (const k of e.arrayEmpty || []) if (!Array.isArray(v[k]) || v[k].length) miss(k);
+  if (e.kindsRequired || e.kindsForbidden || e.textStarts) {
+    const logs = Array.isArray(v.logs) ? v.logs : [];
+    const kinds = new Set(logs.map(l => l.kind));
+    for (const k of e.kindsRequired || []) if (!kinds.has(k)) miss('kind:' + k);
+    for (const k of e.kindsForbidden || []) if (kinds.has(k)) miss('no-kind:' + k);
+    for (const [k, start] of Object.entries(e.textStarts || {})) if (!logs.some(l => l.kind === k && String(l.text).replace(/,/g, '').trim().startsWith(start))) miss('text:' + k);
+  }
+  if (e.linkIds) {
+    const ids = Array.isArray(v.links) ? v.links.map(l => l.goalId).sort() : null;
+    if (!ids || !same(ids, [...e.linkIds].sort())) miss('links');
+  }
+  r.pass = r.misses.length === 0;
+  return r;
+}
+
+// ai-report(BL-42): 글이라 자동 점수는 형식만. 통과 = 소제목 '## ' 3개 + 한국어 + 비어 있지 않음.
+// 데이터에 없는 숫자(unknownNumbers)는 통과를 막지 않고 따로 센다(비율 계산처럼 맞는 숫자도 있어서 사람이 본다).
+function scoreReport(item, out) {
+  const r = {id: item.id, ok: false, headings: 0, unknownNumbers: 0, pass: false};
+  const text = out && typeof out.content === 'string' ? out.content : null;
+  if (!text) return r;
+  r.ok = true;
+  r.headings = text.split('\n').filter(l => /^##\s/.test(l)).length;
+  const known = digitsOf(JSON.stringify(item.payload) + ' ' + item.label + ' ' + item.periodKey);
+  r.unknownNumbers = [...digitsOf(text)].filter(d => !known.has(d)).length;
+  r.pass = r.headings === 3 && HANGUL.test(text) && text.trim().length > 0;
+  return r;
+}
+
 // 한 장 표: "조건 × 모델" 칸마다 평균(n회). Ian 표("시험 조용·멀리 · 한국어: v2 8%(2회)")와 같은 모양을 표로 편 것.
 const pct = n => `${Math.round(n * 100)}%`;
 const median = xs => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -87,4 +129,4 @@ function summarize(rows, models) {
   return {table: lines.join('\n'), total};
 }
 
-module.exports = {benchNormalize, editDistance, cer, HANDWRITING_CER_PASS, scoreHandwriting, scoreSpeaking, summarize, median};
+module.exports = {benchNormalize, editDistance, cer, HANDWRITING_CER_PASS, scoreHandwriting, scoreSpeaking, scoreHelper, scoreReport, summarize, median};

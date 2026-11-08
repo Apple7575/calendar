@@ -2,6 +2,46 @@
 const score=require('../../scripts/ai-bench/score.cjs');
 const hwSet=require('../../scripts/ai-bench/handwriting-set.json');
 const spSet=require('../../scripts/ai-bench/speaking-set.json');
+const heSet=require('../../scripts/ai-bench/helper-set.json');
+const reSet=require('../../scripts/ai-bench/report-set.json');
+
+describe('ai-helper scoring (BL-42)',()=>{
+ const find=(id:string)=>heSet.items.find((i:any)=>i.id===id);
+ test('an event with the right date, time and title passes; a day off fails on date',()=>{
+  const it=find('he-01');
+  const ok={title:'치과 진료',date:'2026-11-10',startTime:'15:00',endTime:null,allDay:false,repeat:null,reminderMinutes:null};
+  expect(score.scoreHelper(it,{result:ok}).pass).toBe(true);
+  expect(score.scoreHelper(it,{result:{...ok,date:'2026-11-11'}}).misses).toEqual(['date']);
+ });
+ test('dictation needs the person named and nothing invented on an empty day',()=>{
+  expect(score.scoreHelper(find('he-05'),{result:{mood:'😊',energy:4,sleepHours:7,gratitude:'커피',people:['민수'],content:'도서관에서 공부했어'}}).pass).toBe(true);
+  expect(score.scoreHelper(find('he-06'),{result:{mood:'😐',energy:3,sleepHours:null,gratitude:null,people:[],content:''}}).misses).toEqual(['energy']);
+ });
+ test('logs need the right kinds and the number first',()=>{
+  const it=find('he-08');
+  expect(score.scoreHelper(it,{result:{logs:[{kind:'money',text:'12,000 점심 국밥'},{kind:'steps',text:'8500'},{kind:'meal',text:'국밥'}]}}).pass).toBe(true);
+  expect(score.scoreHelper(it,{result:{logs:[{kind:'money',text:'점심 12000'},{kind:'steps',text:'8500'}]}}).misses).toEqual(['text:money']);
+ });
+ test('goal links must be exactly the goals that moved, and none on a rest day',()=>{
+  expect(score.scoreHelper(find('he-09'),{result:{links:[{goalId:'g3',note:'듣기'},{goalId:'g1',note:'단어'}]}}).pass).toBe(true);
+  expect(score.scoreHelper(find('he-10'),{result:{links:[{goalId:'g2',note:'휴식'}]}}).pass).toBe(false);
+ });
+ test('an error reply does not pass',()=>{
+  expect(score.scoreHelper(find('he-01'),{error:'ai_error'})).toMatchObject({ok:false,pass:false});
+ });
+});
+
+describe('ai-report scoring (BL-42): format only, numbers counted for a person to check',()=>{
+ const it=reSet.items[0];
+ test('three ## headings in Korean pass',()=>{
+  expect(score.scoreReport(it,{content:'## 돌아보기\n9개를 끝냈어요.\n## 숫자\n12개 중 9개\n## 다음\n작게'}).pass).toBe(true);
+ });
+ test('two headings fail; a number not in the data is counted, not failed',()=>{
+  expect(score.scoreReport(it,{content:'## 하나\n가\n## 둘\n나'}).pass).toBe(false);
+  const r=score.scoreReport(it,{content:'## 가\n37개를 했어요\n## 나\n다\n## 라\n마'});
+  expect(r).toMatchObject({pass:true,unknownNumbers:1});
+ });
+});
 
 describe('CER is the same definition as the speech bench (Ian, BL-33)',()=>{
  test('spaces and punctuation do not count, English is lower-cased',()=>{
