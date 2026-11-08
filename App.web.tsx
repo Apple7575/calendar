@@ -5,6 +5,7 @@ import {GoalDetailScreen} from './src/features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from './src/features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from './src/features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from './src/features/routine/BuildCheckScreen';
+import {AiUsageScreen} from './src/features/routine/AiUsageScreen';
 import {CommitmentGate} from './src/features/routine/CommitmentGate';
 import {NextStudyGate} from './src/features/routine/NextStudyGate';
 import {NextStudyScreen} from './src/features/routine/NextStudyScreen';
@@ -25,6 +26,7 @@ import {DailyTimelineScreen} from './src/features/routine/DailyTimeline';
 import {StudyLogScreen} from './src/features/routine/StudyLogScreen';
 import {StudyForecastScreen} from './src/features/routine/StudyForecastScreen';
 import {MoneyWalletScreen} from './src/features/routine/MoneyWalletScreen';
+import {StreakDetailScreen} from './src/features/routine/StreakDetailScreen';
 import { PhotoViewerScreen } from "./src/screens/PhotoViewerScreen";
 import { DiaryListenScreen } from "./src/screens/DiaryListenScreen";
 import { DiaryEditScreen } from "./src/screens/DiaryEditScreen";
@@ -49,6 +51,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { Text, View } from "react-native";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { RoutineProvider } from "./src/features/routine/RoutineProvider";
+import { FocusLinkOpener } from "./src/features/routine/FocusLinkOpener";
 import { MainTabs } from "./src/navigation/MainTabs";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "./src/features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "./src/features/routine/StudyScreens";
@@ -90,6 +93,7 @@ function Preview() {
           <Stack.Screen name="NightReflection" component={NightReflectionScreen}/>
           <Stack.Screen name="NextStudy" component={NextStudyScreen}/>
           <Stack.Screen name="BuildCheck" component={BuildCheckScreen}/>
+          <Stack.Screen name="AiUsage" component={AiUsageScreen}/>
           <Stack.Screen name="SettingsHub" component={SettingsHubScreen}/>
             <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen}/>
             <Stack.Screen name="TimeWallet" component={TimeWalletScreen}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen}/>
@@ -103,6 +107,7 @@ function Preview() {
             <Stack.Screen name="StudyHistory" component={StudyHistoryScreen} /><Stack.Screen name="DailyTimeline" component={DailyTimelineScreen} /><Stack.Screen name="StudyLog" component={StudyLogScreen} />
             <Stack.Screen name="StudyForecast" component={StudyForecastScreen} />
             <Stack.Screen name="MoneyWallet" component={MoneyWalletScreen} />
+            <Stack.Screen name="StreakDetail" component={StreakDetailScreen} />
             <Stack.Screen name="RoutineSetup" component={RoutineSetupScreen} />
             <Stack.Screen name="GuidedRoutine" component={GuidedRoutineScreen} options={{headerShown:false}}/>
             <Stack.Screen name="AnimalPreview" component={AnimalPreviewScreen} options={{headerShown:false}}/>
@@ -128,6 +133,8 @@ function Preview() {
           <RestAlarmGate/>
           <CelebrationHost/>
           <FocusNoiseHost/>
+          {/* S2-08: the same opener as the app, so a held calendarapp://focus can be checked in the preview. Web never receives the link itself. */}
+          <FocusLinkOpener signedIn/>
         </NavigationContainer>
       </RoutineProvider>
     </View>

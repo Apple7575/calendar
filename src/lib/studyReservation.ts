@@ -1,16 +1,17 @@
 import {startBookTimer} from './bookStudy';
 import {focusRampStatus} from './focusRamp';
 import {startOutputStudy} from './handwriting';
-import {routineDay} from './routineModel';
+import {getDay,reservationBonus,routineDay,withDay} from './routineModel';
 import type {RoutineData} from './routineModel';
 
 /**
  * 마칠 때 다음 공부 예약 (S1-10, 2차 회의 팀장 결정: 처음엔 알림만, 보상·벌점 없음).
  * 공부를 마치면 한 번 묻고, 고른 시각에 알림을 한 번 보낸다. 알림을 누르면 같은 과목 타이머가 열린다.
  * 예약을 어겨도 아무것도 깎지 않는다. 저장한 줄은 나중에 "예약한 비율·예약대로 다시 시작한 비율"을 재는 데 쓴다.
+ * 보상(S1-10, 팀장 결정 #4 B, 11/8): 예약 시각 10분 전~30분 뒤에 집중을 시작하면 +5분. 하루 1번, 예약 하나에 1번(PM 안전장치).
  */
 export type NextStudyChoice='10m'|'30m'|'evening'|'none';
-export type StudyReservation={id:string;subject:string;askedAt:number;choice?:NextStudyChoice;answeredAt?:number;at?:number;closedAt?:number};
+export type StudyReservation={id:string;subject:string;askedAt:number;choice?:NextStudyChoice;answeredAt?:number;at?:number;closedAt?:number;rewardedAt?:number};
 export type NextStudyOption={choice:NextStudyChoice;label:string;at?:number};
 
 export const RESERVATION_POLICY={
@@ -23,7 +24,10 @@ export const RESERVATION_POLICY={
  eveningLastPick:{hour:19,minute:50},
  /** 예약 시각이 이만큼 지나면 그 예약은 끝난 것으로 본다. */
  expireMs:6*3600000,
- keep:60,
+ /** 저장해 두는 줄 수 (S2-10, PM 결정 B): 4주 측정에 하루 약 10번 마침까지. 한 줄 약 120바이트라 약 36KB. */
+ keep:300,
+ /** S1-10: 예약대로 시작한 보상. 하루 1번까지(PM 안전장치, 팀장이 바꾸면 따른다). */
+ reward:{minutes:5,beforeMs:10*60000,afterMs:30*60000},
 };
 const CHOICES:NextStudyChoice[]=['10m','30m','evening','none'];
 const timed=(c:NextStudyChoice|undefined)=>c==='10m'||c==='30m'||c==='evening';
@@ -38,6 +42,7 @@ export function studyReservations(data:RoutineData):StudyReservation[]{
   const o=r as Record<string,unknown>;
   if(typeof o.id!=='string'||!o.id||typeof o.subject!=='string'||!o.subject.trim()||!num(o.askedAt))return false;
   if(o.closedAt!==undefined&&!num(o.closedAt))return false;
+  if(o.rewardedAt!==undefined&&!num(o.rewardedAt))return false;
   if(o.choice===undefined)return true;
   if(!CHOICES.includes(o.choice as NextStudyChoice)||!num(o.answeredAt))return false;
   return o.choice==='none'||num(o.at);
@@ -127,4 +132,29 @@ export function startReservedStudy(data:RoutineData,id:string,now=Date.now()):Ro
  if(!r)return data;
  const drafted=startOutputStudy(data,'draft-'+id,r.subject,new Date(now));
  return startBookTimer(drafted,id,r.subject,now,focusRampStatus(drafted,now).required||120,'output');
+}
+
+/** 공부를 시작한 시각들(끝낸 기록과 지금 타이머). */
+function startTimes(data:RoutineData){
+ const t=data.bookTimer;
+ return [...(Array.isArray(data.bookSessions)?data.bookSessions:[]).map(s=>Date.parse(s?.startedAt)),t?Date.parse(t.startedAt):NaN].filter(Number.isFinite).sort((a,b)=>a-b);
+}
+/**
+ * S1-10: 예약대로 시작했으면 +5분을 그 시작한 날에 넣고, 예약 줄에 rewardedAt을 남긴다. 몇 번 불러도 같다.
+ * 예약마다 답한 뒤 처음 시작한 시각을 본다. 그게 예약 시각 10분 전~30분 뒤면 받는다. 그보다 이르면 예약을 써 버린 것이고,
+ * 늦으면 지난 것이다. 그날 이미 받았으면 더 주지 않는다. 돈은 바꾸지 않는다.
+ */
+export function settleReservationReward(data:RoutineData,now=Date.now()):RoutineData{
+ const {minutes,beforeMs,afterMs}=RESERVATION_POLICY.reward,rows=studyReservations(data),starts=startTimes(data);
+ let next=data,changed=false;
+ const out=rows.map(r=>{
+  if(!timed(r.choice)||r.rewardedAt!==undefined)return r;
+  const first=starts.find(s=>s>=r.answeredAt!);
+  if(first===undefined||first>now||first<r.at!-beforeMs||first>r.at!+afterMs)return r;
+  const day=routineDay(new Date(first));
+  if(reservationBonus(getDay(next,day))===minutes)return r;
+  next=withDay(next,day,d=>({...d,bonus:{...d.bonus,reservation:minutes}}));changed=true;
+  return {...r,rewardedAt:first};
+ });
+ return changed?save(next,out):data;
 }

@@ -4,6 +4,7 @@ import {moneySummary} from './moneyRewards';
 import {penaltyMinutesOnDay,QUIT_PENALTY} from './focusPenalty';
 import {emergencyUnlocksOn} from './emergencyUnlock';
 import {isActivityComplete,routineActivities} from './routineActivity';
+import {repairDeckFinishBy} from './deckFinish';
 
 /**
  * Promises made ahead of time (planning meeting 2026-11-06, user: "추천대로"; docs/plan-2026-11-06-ideas.md): a weekly stake,
@@ -76,7 +77,7 @@ function addMoney(data:RoutineData,id:string,amount:number,at:number,note:string
  */
 const GAIN_PREFIXES=['promise:','interest:','stake-payout:'];
 export function repairSavedData<T extends RoutineData>(data:T):T{
- return repairBreakSeconds(repairMoneyKinds(data));
+ return repairDeckFinishBy(repairBreakSeconds(repairMoneyKinds(data)));
 }
 function repairMoneyKinds<T extends RoutineData>(data:T):T{
  const entries=data?.money?.entries;if(!Array.isArray(entries))return data;

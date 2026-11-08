@@ -7,7 +7,9 @@ import {
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect } from "react";
+import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { holdFocusLink } from "./src/lib/focusLink";
 import { setupNotificationHandler, topUpMomentReminders } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { RootStackParamList } from "./src/navigation/types";
@@ -36,6 +38,14 @@ function ThemedApp() {
       }
     }
   }, [lastNotification]);
+
+  // S2-08 제어 센터 "집중 시작" 버튼(calendarapp://focus). 여기서는 받아 두기만 하고,
+  // 로그인·데이터·내비게이션이 준비되면 FocusLinkOpener가 화면을 연다.
+  useEffect(() => {
+    void Linking.getInitialURL().then(holdFocusLink).catch(() => {});
+    const sub = Linking.addEventListener("url", ({ url }) => holdFocusLink(url));
+    return () => sub.remove();
+  }, []);
 
   // 순간 찍기 알림 7일치 예약 유지 (꺼져 있으면 no-op)
   useEffect(() => {
