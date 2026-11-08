@@ -145,7 +145,8 @@ enum ScreenTimeStorage {
     guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }
     let end = min(now, start + 86_400)
     let seconds = (state.playLog ?? []).reduce(0.0) { sum, row in
-      row.emergency == true ? sum : sum + max(0, min(row.e ?? end, end) - max(row.s, start))
+      if row.emergency == true { return sum }
+      return sum + max(0.0, min(row.e ?? end, end) - max(row.s, start))
     }
     return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0
   }

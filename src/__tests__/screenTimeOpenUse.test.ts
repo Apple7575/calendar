@@ -93,7 +93,7 @@ describe('the Swift source keeps the same order',()=>{
   expect(swift).toMatch(/guard state\.openUseRepair == nil else \{ return \}\s+state\.openUseRepair = 1/);
   expect(swift).toMatch(/state\.debtIn = max\(0, debt - excess\)[\s\S]{0,160}state\.granted = netGranted\(state\)/);
   expect(swift).toContain('return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0');
-  expect(swift).toContain('row.emergency == true ? sum : sum + max(0, min(row.e ?? end, end) - max(row.s, start))');
+  expect(swift).toMatch(/if row\.emergency == true \{ return sum \}\s+return sum \+ max\(0\.0, min\(row\.e \?\? end, end\) - max\(row\.s, start\)\)/);
   expect(swift).toContain('guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }');
  });
  test('the extension gets the same file',()=>expect(read('targets/screentime/ScreenTimeState.swift')).toBe(swift));
