@@ -1,23 +1,27 @@
 // Diana·June weekly check #2 (team-reports/design/weekly-check-2026-11-15): W2-4 (BL-49), W2-5 (BL-50), W2-6 (BL-51).
 import {emptyData,withDay} from '../lib/routineModel';
 import type {RoutineData} from '../lib/routineModel';
-import {availableLine} from '../lib/timeWallet';
+import {availableLine,availableReason} from '../lib/timeWallet';
 import {SUGGESTED_MORNING,shownStepDetail} from '../lib/dailyPlan';
 import {homeNowCard} from '../lib/homeNowCard';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
 describe('W2-4: the minutes just earned next to "0 minutes usable" say why',()=>{
- test('before Screen Time is connected the line gives the reason; the figures are unchanged',()=>{
-  expect(availableLine({connected:false,available:0})).toBe('지금 사용 가능 0분 · 스크린타임을 연결하면 쓸 수 있어요');
+ test('before Screen Time is connected a small line under it gives the reason; the figures are unchanged',()=>{
+  expect(availableLine({available:0})).toBe('지금 사용 가능 0분');
+  expect(availableReason({connected:false})).toBe('스크린타임을 연결하면 쓸 수 있어요');
  });
- test('once connected it stays as it was',()=>{
-  expect(availableLine({connected:true,available:12})).toBe('지금 사용 가능 12분');
-  expect(availableLine({connected:true,available:0})).toBe('지금 사용 가능 0분');
+ test('once connected there is no extra line',()=>{
+  expect(availableLine({available:12})).toBe('지금 사용 가능 12분');
+  expect(availableReason({connected:true})).toBeNull();
  });
  test('the morning done screen uses it',()=>{
   const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/CompletionScreen.tsx'),'utf8');
   expect(src).toContain('availableLine(wallet)');
+  expect(src).toContain("{availableReason(wallet)?<Copy muted size={12} style={{textAlign:'center'}}>{availableReason(wallet)}</Copy>:null}");
+  // the same reason is not said twice: the old reason line steps aside while the new one shows
+  expect(src).toContain('receipt.granted!==0&&day.paid.morning&&availableReason(wallet)?null:');
  });
 });
 
@@ -56,5 +60,14 @@ describe('W2-6: the night card only says everything is done when it is',()=>{
   expect(c.kind).toBe('done');
   expect(c.steps).toEqual([]);
   expect(c.title).toBe('오늘 할 일 끝');
+ });
+});
+
+describe('W2-6: only the night branch can say "오늘 루틴 끝" (Grace review)',()=>{
+ test('the day branch, where the skipped step may be the morning routine itself, keeps "오늘 할 일 끝"',()=>{
+  const src=require('fs').readFileSync(require('path').join(__dirname,'../lib/homeNowCard.ts'),'utf8') as string;
+  expect(src).toMatch(/isEvening\(now\)&&evening\.length>0\)\{\s*card=doneCard\(true\);/);
+  expect(src).toMatch(/else card=doneCard\(\);/);
+  expect(src.match(/doneCard\(true\)/g)).toHaveLength(1);
  });
 });
