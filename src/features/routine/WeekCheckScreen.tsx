@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {View} from 'react-native';
+import {View,useWindowDimensions} from 'react-native';
 import {addDays,parseDateKey} from '../../lib/dateUtils';
 import {durationLabel} from '../../lib/dailyTimeline';
 import {COMMITMENT_POLICY,WEEKLY_NOTE_CHARS,activeWeeklyRules,placeWeeklyStake,saveWeeklyNote,saveWeeklyReview,weekKeyOf,weeklyNote,weeklyStake,type StakeAmount,type WeeklyRule} from '../../lib/weeklyCommitments';
@@ -7,6 +7,7 @@ import {RULE_OPTIONS,ruleLabel,weeklyReviews,weeklySummary,wonLabel} from '../..
 import {clockLabel,weekTrends} from '../../lib/weeklyTrends';
 import {weeklyNumbers,type WeeklyNumber} from '../../lib/weeklyNumbers';
 import {reservationKeepRate} from '../../lib/reservationKeepRate';
+import {promiseLaterChoice,setPromiseLater,weeklyMissedReasons,type PromiseLaterChoice} from '../../lib/missedPromiseReason';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {celebrate} from './Celebration';
@@ -56,7 +57,7 @@ export function WeekNumbersView({numbers}:{numbers:WeeklyNumber[]}){
 }
 
 function LastWeek({weekKey}:{weekKey:string}){
- const {data}=useRoutine(),s=weeklySummary(data,weekKey),t=weekTrends(data,weekKey);
+ const {data}=useRoutine(),s=weeklySummary(data,weekKey),t=weekTrends(data,weekKey),missedValue=weeklyMissedReasons(data,weekKey).value;
  const stake=!s.stake?'걸지 않음':s.stake.status==='won'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.payoutWon??0)} 돌려받음${s.stake.refunded?' (규칙 꺼짐)':''}`:s.stake.status==='lost'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.amount)} 잃음`:'정산 전';
  return <CardView>
   <Copy variant="section">{`지난주 · ${shortDate(weekKey)}~${shortDate(addDays(weekKey,6))}`}</Copy>
@@ -65,6 +66,7 @@ function LastWeek({weekKey}:{weekKey:string}){
    <Row label="공부한 날" value={`${s.studyDays}일 / 7일`}/>
    <View style={[u.between,{gap:space.sm,minHeight:28}]}><Copy muted>최근 4주</Copy><Trend values={t.studyDays4w}/></View>
    <Row testID="week-first-start" label="첫 공부 시작" value={t.firstStartMedian===null?'—':`보통 ${clockLabel(t.firstStartMedian)}에 시작했어요 (${t.firstStartDays}일)`}/>
+   {missedValue?<Row testID="week-missed-promises" label="놓친 약속" value={missedValue}/>:null}
    <Row testID="week-saved-ten" label="10분 이상 남긴 날" value={t.savedKnownDays?`남긴 날 ${t.savedTenDays} / ${t.savedKnownDays}일`:'—'}/>
    <Row label="받은 시간" value={`${s.earnedMinutes}분`}/>
    <Row label="받은 돈" value={wonLabel(s.earnedWon)}/>
@@ -74,6 +76,30 @@ function LastWeek({weekKey}:{weekKey:string}){
    <Row label="안 쓴 시간 이자" value={wonLabel(s.interestWon)}/>
    <Row label="예치금" value={stake}/>
   </View>}
+ </CardView>;
+}
+
+/** BL-82: two oversleeps last week offer a later prefilled time. Asked once for that week. */
+function PromiseLaterCard({weekKey}:{weekKey:string}){
+ const {data,update}=useRoutine(),{fontScale}=useWindowDimensions(),big=fontScale>=1.3,missed=weeklyMissedReasons(data,weekKey),choice=promiseLaterChoice(data,weekKey),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ if(choice==='later')return <Notice tone="success">다음 주 밤 돌아보기에 미리 골라 둘 시각을 30분 늦췄어요.</Notice>;
+ if(choice==='keep'||!missed.suggestLater)return null;
+ const answer=async(value:PromiseLaterChoice)=>{
+  setBusy(true);setError('');
+  try{await update(current=>setPromiseLater(current,weekKey,value));}
+  catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');}
+  finally{setBusy(false);}
+ };
+ const cell=big?undefined:{flex:1};
+ return <CardView>
+  <Copy variant="section">{`늦잠으로 ${missed.counts.oversleep}번 놓쳤어요`}</Copy>
+  <Copy>다음 주 약속 시각을 30분 늦춰 볼까요?</Copy>
+  <Copy variant="caption" muted>밤 돌아보기에 미리 골라 둘 시각만 바뀌어요. 이미 정한 내일 약속은 그대로예요.</Copy>
+  <View testID="week-later-buttons" style={{flexDirection:big?'column':'row',gap:space.xs}}>
+   <View style={cell}><Action secondary compact label="30분 늦추기" disabled={busy} onPress={()=>void answer('later')}/></View>
+   <View style={cell}><Action secondary compact label="그대로 두기" disabled={busy} onPress={()=>void answer('keep')}/></View>
+  </View>
+  {error?<Notice tone="error">{error}</Notice>:null}
  </CardView>;
 }
 
@@ -91,6 +117,7 @@ export function WeekCheckScreen({navigation}:RootScreenProps<'WeekCheck'>){
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못했어요. ${error}`}</Notice>:<LoadingState label="지난주 기록을 모으는 중…"/>:<>
    <WeekNumbers weekKey={lastWeek}/>
    <LastWeek weekKey={lastWeek}/>
+   <PromiseLaterCard weekKey={lastWeek}/>
    {done?<CardView>
     <Copy variant="section">이번 주 점검을 마쳤어요</Copy>
     <Copy>{stake.stake?`예치금 ${wonLabel(stake.stake.amount)}을 걸었어요. ${stake.stake.targetDays}일 중 ${stake.stake.studyDays}일 공부했어요.`:'이번 주에는 예치금을 걸지 않았어요.'}</Copy>

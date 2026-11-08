@@ -3,7 +3,7 @@ jest.mock('../../assets/decks/studyAudioAssets', () => ({ studyAudioAssets: {
 } }));
 jest.mock('../../assets/decks/n2StudyAudioAssets', () => ({ n2StudyAudioAssets: {
   n2_hk_test: { Word:'価格',Word_Reading:'かかく',Sentence:'価格を調べます。',word:{name:'n2-word.mp3',source:3},sentence:{name:'n2-sentence.mp3',source:4} }
-} }), { virtual: true });
+} }));
 import { normalizeNote } from '../lib/japaneseDeck';
 import { resolveStudyAudio } from '../lib/studyAudio';
 const original = () => normalizeNote({ID:'test',Word:'価格',Word_Reading:'かかく',Sentence:'価格を調べます。',Word_Audio:'[sound:word.mp3]',Sentence_Audio:'[sound:sentence.mp3]'},0);
