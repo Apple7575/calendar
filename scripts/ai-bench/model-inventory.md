@@ -39,4 +39,8 @@
 - 실제로 바꾸는 법(승인 뒤): 시험 결과를 보고 `DEFAULT_MODELS`를 한 줄 고치거나 Supabase 환경값을 넣은 뒤 함수 4개를 배포합니다. 배포 전에 배포된 환경값이 옛 모델로 덮어쓰고 있지 않은지 봅니다.
 
 ## 리뷰 때 볼 것 (Sophie)
-- ai-helper · ai-report는 OpenAI에 **`store:false`를 보내지 않습니다**(**확인**, 필기·말하기는 보냄). 일기·생활 기록이 가는 함수라 넣는 편이 맞다고 봅니다(**추정**). 다만 이번 BL-42는 모델만 다루므로 고치지 않았고, 따로 결정이 필요합니다.
+- **store:false (Paul 결정 11/8, 반영함)**: ai-helper와 ai-report가 OpenAI에 `store:false`를 보내지 않고 있었습니다. 두 함수에 넣었습니다.
+  - 필기·말하기·concept-lab은 원래 보내고 있었습니다.
+  - jest(aiModels.test.ts)가 실제 함수 코드를 돌려, 나가는 요청에 `store:false`·모델·effort가 들어 있는지 봅니다. concept-lab은 예산 표가 있어야 돌아서 소스로 확인합니다.
+  - transcribe(음성 받아쓰기)는 다른 주소(audio/transcriptions)로 파일을 보내는 방식이라 넣지 않았습니다. 그 주소가 store 값을 받는지는 **확인 못 함**입니다.
+  - Sophie 리뷰를 요청할 곳입니다.

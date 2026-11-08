@@ -53,6 +53,43 @@ describe('prices and retirement',()=>{
  });
 });
 
+// Paul 결정(11/8): 모든 AI 함수가 OpenAI에 store:false를 보낸다(일기·기록이 가는 함수, 비용 없음).
+// 실제 함수 코드를 가짜 로그인·집계·DB로 돌려, OpenAI로 나가는 요청 몸통을 직접 본다(네트워크 없음).
+describe('every AI request asks OpenAI not to store it (store:false)',()=>{
+ const edge=require('../../scripts/ai-bench/edge.cjs');
+ const env=()=>({OPENAI_API_KEY:'test-only',SUPABASE_URL:'https://test.invalid',SUPABASE_ANON_KEY:'x',SUPABASE_SERVICE_ROLE_KEY:'x'});
+ const sent=async(name:string,body:object,content:string)=>{
+  const bodies:any[]=[];
+  const handler=edge.loadFunction(name,{env,call:async(_url:string,options:any)=>{bodies.push(JSON.parse(options.body));return new Response(JSON.stringify({choices:[{finish_reason:'stop',message:{content}}],usage:{prompt_tokens:1,completion_tokens:1}}),{status:200,headers:{'Content-Type':'application/json'}});}});
+  const res=await handler(edge.post(body));
+  expect(res.status).toBe(200);
+  expect(bodies).toHaveLength(1);
+  return bodies[0];
+ };
+ test('handwriting-study',async()=>{
+  const b=await sent('handwriting-study',{image:'A'.repeat(200)},JSON.stringify({lines:[],languages:[],quality:'readable',message:''}));
+  expect(b).toMatchObject({store:false,model:'gpt-5-mini',reasoning_effort:'minimal'});
+ });
+ test('speaking-coach',async()=>{
+  const b=await sent('speaking-coach',{mode:'feedback',question:'질문',answer:'답'},JSON.stringify({good:'가',missed:'나',followUp:'다',relevant:true,repetitive:false}));
+  expect(b).toMatchObject({store:false,model:'gpt-5-mini',reasoning_effort:'minimal'});
+ });
+ test('ai-helper',async()=>{
+  const b=await sent('ai-helper',{task:'parse_logs',input:{text:'몸무게 62.5'}},JSON.stringify({logs:[]}));
+  expect(b).toMatchObject({store:false,model:'gpt-5-mini',reasoning_effort:'minimal'});
+ });
+ test('ai-report (light and deep)',async()=>{
+  const light=await sent('ai-report',{type:'weekly',periodKey:'2026-W45',payload:{a:1},force:true},'## 가\n## 나\n## 다');
+  expect(light).toMatchObject({store:false,model:'gpt-5-mini',reasoning_effort:'low'});
+  const deep=await sent('ai-report',{type:'monthly',periodKey:'2026-10',payload:{a:1},force:true},'## 가\n## 나\n## 다');
+  expect(deep).toMatchObject({store:false,model:'gpt-5',reasoning_effort:'low'});
+ });
+ test('concept-lab already sends it (source check: its handler needs a budget table to run)',()=>{
+  const src=fs.readFileSync(path.join(__dirname,'../../supabase/functions/concept-lab/handler.ts'),'utf8');
+  expect(src).toMatch(/body:JSON\.stringify\(\{model:MODEL,store:false/);
+ });
+});
+
 describe('the four affected functions read the model from models.ts, not their own constant',()=>{
  test.each([['handwriting-study',"modelFor('handwriting'"],['speaking-coach',"modelFor('speaking'"],['ai-helper','modelFor("helper"'],['ai-report','modelFor(MODELS[type]']])('%s',(name,call)=>{
   const src=fn(name);

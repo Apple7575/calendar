@@ -38,6 +38,7 @@ async function requestOpenAI(options: CallOptions, meter: Meter): Promise<string
     },
     body: JSON.stringify({
       model,
+      store: false, // 일기·생활 기록이 가는 함수: OpenAI에 저장하지 않게(Paul 결정 11/8, BL-42)
       max_completion_tokens: options.maxTokens,
       reasoning_effort: effortFor(model, "lightest"),
       response_format: options.jsonSchema

@@ -83,6 +83,7 @@ async function callOpenAI(
     },
     body: JSON.stringify({
       model,
+      store: false, // 기간 기록·일기 사진이 가는 함수: OpenAI에 저장하지 않게(Paul 결정 11/8, BL-42)
       max_completion_tokens: maxTokens,
       reasoning_effort: effortFor(model, "low"),
       messages: [

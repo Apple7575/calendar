@@ -14,10 +14,10 @@
 // 남기는 것: 숫자만(통과·CER·시간·비용). 모델이 읽은 글·피드백 원문은 파일에 쓰지 않는다. 키는 출력하지 않는다.
 // 예외: ai-report 글은 사람이 블라인드로 비교해야 해서 private/report-review/(gitignore)에만 쓴다. 데이터는 지어낸 연습용이다.
 'use strict';
-const fs = require('fs'), path = require('path'), vm = require('vm'), ts = require('typescript');
+const fs = require('fs'), path = require('path');
 const {scoreHandwriting, scoreSpeaking, scoreHelper, scoreReport, summarize} = require('./score.cjs');
+const {usage, models, loadFunction, post} = require('./edge.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..');
 const HERE = __dirname;
 const PRIVATE = path.join(HERE, 'private');          // 사진·리포트 비교본. .gitignore. 시험 뒤 지운다
 const RESULTS = path.join(HERE, 'results');          // 숫자 표만
@@ -38,38 +38,6 @@ const PROBE = process.argv.includes('--probe');          // 모델마다 짧은 
 const BUDGET = Math.min(Number(arg('--budget') || BUDGET_USD), BUDGET_USD); // 낮추기만 된다
 const FAKE_REJECT = RUN ? null : arg('--fake-reject');   // dry-run 전용: 이 모델은 400으로 거절된 척(멈춤 확인용)
 const IMAGE_TOKENS = 2940; // 사진 1장 입력 토큰 추정. gpt-5.4-mini high, 2,200px ≈ 2,500패치 × 1.2(Kai, vision 문서). 다른 모델은 확인 못 함 → 같은 값
-
-function loadTs(file, context) {
-  const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  const js = ts.transpileModule(source, {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022}}).outputText;
-  const ctx = {exports: {}, console, Request, Response, AbortSignal, JSON, Math, Number, Promise, setTimeout, clearTimeout, ...context};
-  vm.runInNewContext(js, ctx, {filename: file});
-  return ctx;
-}
-const usage = loadTs('supabase/functions/_shared/aiUsage.ts', {}).exports;   // PRICES, readUsage, costMicros
-const models = loadTs('supabase/functions/_shared/models.ts', {}).exports;   // MODEL_ENV, effortFor, RETIRES
-
-// 가짜 Supabase: 로그인은 늘 'bench', DB는 비어 있음(ai-report 캐시 없음), 저장은 아무것도 안 함.
-const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: async () => ({data: null, error: null}), upsert: async () => ({error: null})}; return q; };
-const fakeSupabase = {createClient: () => ({auth: {getUser: async () => ({data: {user: {id: 'bench'}}, error: null})}, from: fakeDb})};
-
-// 실제 함수 하나를 불러온다. env: 함수가 읽는 환경값. call: OpenAI로 가는 fetch를 대신하는 함수. onRecord: meter.record 자리.
-function loadFunction(name, {env, call, onRecord}) {
-  let handler;
-  loadTs(`supabase/functions/${name}/index.ts`, {
-    Deno: {env: {get: k => env()[k]}, serve: h => { handler = h; }},
-    fetch: (url, options) => call(url, options),
-    require: id => {
-      if (id.startsWith('npm:@supabase/supabase-js')) return fakeSupabase;
-      if (id === '../_shared/aiUsageClient.ts') return {meterFor: async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async () => {}})};
-      if (id === '../_shared/models.ts') return models;
-      throw Error('모르는 import: ' + id);
-    },
-  });
-  if (!handler) throw Error(name + ': Deno.serve를 찾지 못함');
-  return handler;
-}
-const post = body => new Request('https://bench.invalid', {method: 'POST', headers: {Authorization: 'Bearer bench', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
 
 async function photoBase64(id) {
   const file = path.join(PRIVATE, id + '.jpg');
@@ -100,7 +68,7 @@ const SETS = {
     validate: it => [(typeof it.expect.relevant !== 'boolean' || typeof it.expect.repetitive !== 'boolean') && '라벨', (!it.question || it.question.length > 300 || !it.answer || it.answer.length > 3010) && '길이(서버 MAX와 같게)', !['ko-KR', 'ja-JP'].includes(it.lang) && 'lang'],
   },
   helper: {
-    file: 'helper-set.json', fn: 'ai-helper', label: '도우미', expectShape: {store: false, strict: true},
+    file: 'helper-set.json', fn: 'ai-helper', label: '도우미', expectShape: {store: true, strict: true},
     condition: it => it.tag,
     body: it => ({task: it.task, input: it.input}),
     score: scoreHelper,
@@ -119,7 +87,7 @@ const SETS = {
     validate: it => [!it.task && 'task', !it.input && 'input', !it.expect && 'expect'],
   },
   report: {
-    file: 'report-set.json', fn: 'ai-report', label: '리포트', expectShape: {store: false, strict: false},
+    file: 'report-set.json', fn: 'ai-report', label: '리포트', expectShape: {store: true, strict: false},
     condition: it => it.tag,
     body: it => ({type: it.type, periodKey: it.periodKey, label: it.label, payload: it.payload, force: true}),
     score: scoreReport,
