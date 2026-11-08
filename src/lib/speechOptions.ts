@@ -3,7 +3,7 @@ import type {ExpoSpeechRecognitionOptions} from 'expo-speech-recognition';
 /**
  * BL-33: 말하기·받아쓰기 음성 인식 설정 한 곳. team-reports/design/speech-recognition/README.md ①.
  * - v1: 빌드 54까지 그대로(언어만, 다시 시작 300ms). 비교용으로만 남긴다.
- * - v2: 받아쓰기 힌트, 문장 부호, 질문 낱말 힌트, 오디오 mode 'default'(iOS 자동 음량 조절이 켜짐), 다시 시작 0ms.
+ * - v2: 받아쓰기 힌트, 문장 부호, 질문 낱말 힌트, 오디오 mode 'default'(iOS 자동 음량 조절이 켜짐), 다시 시작 50ms.
  *   라이브러리 기본 mode 'measurement'는 iOS의 신호 처리를 거의 끈다(멀리·잡음에 약함).
  *   iosVoiceProcessingEnabled는 넣지 않는다: 56.0.1은 입력 형식을 읽은 뒤에 voice processing을 켜서(ExpoSpeechRecognizer.swift:348~363)
  *   형식이 어긋나 멈출 수 있다(추정). 실기기 시험 전에는 쓰지 않는다.
@@ -13,7 +13,9 @@ export type SpeechProfile='v1'|'v2';
 export const SPEECH_PROFILES:readonly SpeechProfile[]=['v2','v1'];
 export const DEFAULT_SPEECH_PROFILE:SpeechProfile='v2';
 /** 작업이 끝나고 다음 작업을 켜기까지 기다리는 시간. 이 사이에 한 말은 들리지 않는다. */
-export const RESTART_MS:Record<SpeechProfile,number>={v1:300,v2:0};
+/** v2 50 ms, not 0: starting again in the same tick as 'end' may find the audio engine not ready, fail at once and look
+ * like silence (Felix review). The gap log shows whether 50 ms is enough on the phone. */
+export const RESTART_MS:Record<SpeechProfile,number>={v1:300,v2:50};
 export const MAX_HINTS=20;
 
 export function speechStartOptions(profile:SpeechProfile,lang:string,hints:readonly string[]=[]):ExpoSpeechRecognitionOptions{

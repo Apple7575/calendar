@@ -13,14 +13,14 @@ describe('the settings',()=>{
   expect(speechStartOptions('v1','ko-KR',['힌트'])).toEqual({lang:'ko-KR',interimResults:true,continuous:true});
   expect(RESTART_MS.v1).toBe(300);
  });
- test('v2 is the default: dictation hint, punctuation, word hints, mode default, restart at once',()=>{
+ test('v2 is the default: dictation hint, punctuation, word hints, mode default, restart after 50 ms',()=>{
   expect(DEFAULT_SPEECH_PROFILE).toBe('v2');
   expect(speechStartOptions('v2','ja-JP',['週末','公園'])).toEqual({
    lang:'ja-JP',interimResults:true,continuous:true,iosTaskHint:'dictation',addsPunctuation:true,
    iosCategory:{category:'playAndRecord',categoryOptions:['defaultToSpeaker','allowBluetooth'],mode:'default'},
    contextualStrings:['週末','公園'],
   });
-  expect(RESTART_MS.v2).toBe(0);
+  expect(RESTART_MS.v2).toBe(50);
  });
  test('no hints, no contextualStrings key; never more than MAX_HINTS',()=>{
   expect(speechStartOptions('v2','ko-KR')).not.toHaveProperty('contextualStrings');

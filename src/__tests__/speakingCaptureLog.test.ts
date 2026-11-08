@@ -20,7 +20,7 @@ test('stopping by hand: hints from the question and topic, one line with the set
  await stop();
  const log=await loadSpeechLog();
  expect(log).toHaveLength(1);
- expect(log[0]).toMatchObject({...mockStats,profile:'v2',lang:'ko-KR',chars:'들은 말 전부'.length});
+ expect(log[0]).toMatchObject({...mockStats,profile:'v2',lang:'ko-KR',chars:5}); // 들은말전부: spaces not counted
  expect(JSON.stringify(log)).not.toContain('들은');
 });
 
@@ -34,5 +34,13 @@ test('stopping by itself (silent) logs once too, with the chosen v1 setting',asy
  await new Promise(r=>setTimeout(r,0));
  const log=await loadSpeechLog();
  expect(log).toHaveLength(1);
- expect(log[0]).toMatchObject({profile:'v1',lang:'ja-JP',chars:'들은 말'.length});
+ expect(log[0]).toMatchObject({profile:'v1',lang:'ja-JP',chars:3});
+});
+
+test('punctuation from v2 does not make the letter count longer (Felix review)',async()=>{
+ mockStart.mockImplementationOnce(async(_o:unknown,onStopped:any)=>{mockStopped=onStopped;return {stats:()=>mockStats,text:()=>'들은 말' as const,stop:jest.fn(async()=>'네, 좋아요! 그렇게 할게요.')}});
+ const stop=await startSpeakingCapture('answer','ko-KR',()=>{},()=>{});
+ await stop();
+ await new Promise(r=>setTimeout(r,0));
+ expect((await loadSpeechLog()).at(-1)!.chars).toBe(10); // 네좋아요그렇게할게요
 });

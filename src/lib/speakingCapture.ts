@@ -1,5 +1,6 @@
 import {isLiveSttAvailable,startContinuousLive} from './stt';
 import {speechHints} from './speechOptions';
+import {spokenChars} from './speaking';
 import {loadSpeechProfile,saveSpeechLog} from './speechLog';
 import type {SpeakingLanguage} from './speakingTopics';
 
@@ -14,7 +15,7 @@ export async function startSpeakingCapture(_kind:'answer'|'followUp',language:Sp
  const profile=await loadSpeechProfile();
  let logged=false;
  let listening:Awaited<ReturnType<typeof startContinuousLive>>|undefined;
- const log=(text:string)=>{if(logged||!listening)return;logged=true;try{void saveSpeechLog({...listening.stats(),at:new Date().toISOString(),profile,lang:language,chars:text.length})}catch{}};
+ const log=(text:string)=>{if(logged||!listening)return;logged=true;try{void saveSpeechLog({...listening.stats(),at:new Date().toISOString(),profile,lang:language,chars:spokenChars(text)})}catch{}};
  listening=await startContinuousLive(onText,reason=>{log(listening?.text()??'');onStopped(reason)},language,{profile,hints:speechHints(hint.question,hint.topic)});
  const started=listening;
  return async()=>{const text=await started.stop();log(text);return text};
