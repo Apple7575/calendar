@@ -11,9 +11,15 @@ export const SUGGESTED_MORNING:MorningStep[]=[
  {id:'meditation',title:'명상',detail:'잠깐 호흡에 집중해요.',minimum:false,minutes:5},
  {id:'read',title:'책 읽기',detail:'정한 책을 조금씩 읽어요.',minimum:false,minutes:10},
  {id:'write',title:'아침 글쓰기',detail:'오늘 먼저 할 일과 생각을 적어요.',minimum:false,minutes:5},
- {id:'study',title:'아침 공부',detail:'전기공사기사 우선 · 25분 집중 / 5분 휴식.',minimum:false,minutes:60},
+ {id:'study',title:'아침 공부',detail:'전기공사기사 우선 · 60분 동안 공부해요.',minimum:false,minutes:60},
  {id:'clean',title:'가벼운 정리',detail:'나가기 전 주변을 정리해요.',minimum:false,minutes:5},
 ];
+/**
+ * W2-5 (BL-50): the step timer is one block of its minutes, so the old suggested words (25/5) were wrong. A routine saved
+ * with exactly those words shows the timer it really has; anything the lead wrote is shown as written.
+ */
+const OLD_STUDY_DETAIL='전기공사기사 우선 · 25분 집중 / 5분 휴식.';
+export const shownStepDetail=(step:MorningStep)=>step.detail===OLD_STUDY_DETAIL?`전기공사기사 우선 · ${step.minutes??60}분 동안 공부해요.`:step.detail;
 export const SUGGESTED_EVENING:MorningStep[]=[
  {id:'tomorrow',title:'내일 준비',detail:'옷·가방과 첫 공부할 위치를 준비해요.',minimum:true,minutes:5},
  {id:'review',title:'하루 정리',detail:'사진과 음성·글로 오늘을 남겨요.',minimum:true,minutes:10},

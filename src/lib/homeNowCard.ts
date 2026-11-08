@@ -62,7 +62,8 @@ export function homeNowCard(data:RoutineData,dayKey:string,now=Date.now()):NowCa
  const planFocus=(subject?:string):typeof card=>({kind:'planFocus',title:subject?`${subject} · 첫 공부 준비하기`:'첫 공부 준비하기',detail:'무엇을 할지 한 줄만 정하면 시작 버튼만 누르면 돼요.',button:'준비하기',target:{screen:'PriorityPlan',day:dayKey},subject,character:'C04',intro:'A32',loop:'A32'});
  const morning=():typeof card=>({kind:'morning',title:'아침 루틴',detail:morningCount?`${morningCount}/${morningTotal} · 이어서 해요`:'작게 시작해도 좋아요',button:morningCount?'이어하기':'아침 루틴 시작',target:{screen:'GuidedRoutine',slot:'morning'},character:'C01',intro:morningCount?(['A11','A12','A13'][Math.min(2,morningCount-1)]):'A04',loop:morningCount?(['A11','A12','A13'][Math.min(2,morningCount-1)]):'A01'});
  // 저녁 루틴까지 마친 밤은 남은 칸을 더 내밀지 않는다.
- const doneCard=():typeof card=>({kind:'done',title:'오늘 할 일 끝',detail:'내일 첫 공부도 준비해 둘까요?',button:'내일 준비',target:{screen:'PriorityPlan',day:addDays(dayKey,1)},character:rotate,intro:'A27',loop:'A01'});
+ // W2-6 (BL-51): steps of my order still left → only the routine is done; '오늘 할 일 끝' only when nothing is left.
+ const doneCard=():typeof card=>({kind:'done',title:ordered&&sequence.some(g=>!done(g))?'오늘 루틴 끝':'오늘 할 일 끝',detail:'내일 첫 공부도 준비해 둘까요?',button:'내일 준비',target:{screen:'PriorityPlan',day:addDays(dayKey,1)},character:rotate,intro:'A27',loop:'A01'});
  const goalCard=(g:HabitGoal):typeof card=>{
   if(g==='morning')return morning();
   if(g==='words')return {kind:'words',title:'단어 학습',detail:'오늘 단어부터 넘겨요',button:'단어 학습',target:{screen:'Study'},character:'C02',intro:'A17',loop:'A17'};
