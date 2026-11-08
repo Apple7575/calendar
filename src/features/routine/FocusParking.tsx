@@ -6,6 +6,7 @@ import * as Crypto from 'expo-crypto';
 import {PARKING_TEXT_MAX,addParking,openParking,parkingCardLines,PARKING_CARD_LINES,removeParking,startFreshParking,toggleParking,type ParkingNote} from '../../lib/focusParking';
 import {loadParking,parkingNotes,subscribeParking,updateParking} from '../../lib/focusParkingStore';
 import {tapLight} from '../../lib/haptics';
+import {useShowcase} from '../../lib/showcase';
 import {control,radii,space,type} from '../../theme/tokens';
 import {focusTheme,overtimeTheme} from '../../theme/themes';
 import {useTheme} from '../../theme/ThemeContext';
@@ -18,7 +19,7 @@ import {CardView,Copy,Link} from './ui';
  */
 export function useParkingNotes():ParkingNote[]{
  const [list,setList]=useState<ParkingNote[]>(parkingNotes());
- useEffect(()=>{const off=subscribeParking(setList);void loadParking().then(setList);return off;},[]);
+ useEffect(()=>{const off=subscribeParking(setList);void loadParking().then(setList,()=>{});return off;},[]);
  return list;
 }
 
@@ -90,10 +91,10 @@ export function ParkingRestSheet({open,close,colors:p,inverted,landscape}:{open:
  </FocusMenuCard>;
 }
 
-/** Study tab, under the focus card. No card on a first day or once every line is ticked. */
+/** Study tab, under the focus card. No card on a first day, once every line is ticked, or in sample mode (these are real notes, BL-39). */
 export function ParkingStudyCard(){
- const list=useParkingNotes(),{colors:c}=useTheme(),[all,setAll]=useState(false),lines=parkingCardLines(list);
- if(!lines.length)return null;
+ const list=useParkingNotes(),{colors:c}=useTheme(),[all,setAll]=useState(false),showcase=useShowcase(),lines=parkingCardLines(list);
+ if(showcase||!lines.length)return null;
  const colors={text:c.text,muted:c.textMuted,check:c.primary};
  return <CardView>
   <Copy variant="label">공부 중 적어 둔 것</Copy>

@@ -12,6 +12,7 @@ jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-crypto',()=>{let n=0;return {randomUUID:()=>'id'+(++n)};});
 jest.mock('../lib/haptics',()=>({tapLight:()=>{}}));
+jest.mock('../lib/showcase',()=>({...jest.requireActual('../lib/showcase'),useShowcase:()=>(globalThis as any).__showcaseOn===true}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#111',textMuted:'#666',primary:'#262'}})}));
 jest.mock('../features/routine/ui',()=>{
@@ -73,9 +74,8 @@ describe('writing from the focus menu',()=>{
   const c=await mount(clockEl({}));await openMenu(c);await c.press('떠오른 것 적어 두기');
   const input=()=>c.tree.root.findByType(TextInput);
   await renderer.act(async()=>input().props.onChangeText('남길 말'));
-  const spy=jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
+  jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
   await c.press('적어 두기');
-  spy.mockRestore();
   expect(input().props.value).toBe('남길 말');
   expect(c.texts()).toContain('저장하지 못했어요. 다시 눌러 주세요.');
   expect(parkingNotes()).toEqual([]);
@@ -129,6 +129,14 @@ describe('on the study tab',()=>{
   const first=await card();expect(first.texts()).toEqual([]);await first.done();
   await saveParking(toggleParking(toggleParking(two(),'a'),'b'));
   const allDone=await card();expect(allDone.texts()).toEqual([]);await allDone.done();
+ });
+ test('sample mode never shows the real lines (BL-39, Grace review)',async()=>{
+  await saveParking(two());
+  (globalThis as any).__showcaseOn=true;
+  const c=await card();
+  (globalThis as any).__showcaseOn=false;
+  expect(c.texts()).toEqual([]);
+  await c.done();
  });
  test('up to three lines, and see all only past three',async()=>{
   await saveParking(two());

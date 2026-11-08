@@ -79,10 +79,28 @@ describe('kept on this phone only',()=>{
  });
  test('a save that fails puts the list back and tells the caller',async()=>{
   await saveParking([]);
-  const spy=jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
+  jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
   await expect(updateParking(list=>addParking(list,'못 쓴 줄','x',1))).rejects.toThrow('disk');
-  spy.mockRestore();
   expect(parkingNotes()).toEqual([]);
+ });
+ test('a read that fails is not taken for an empty list, so the next save cannot wipe the saved lines',async()=>{
+  jest.resetModules();
+  const mod=require('@react-native-async-storage/async-storage'),storage=mod.default??mod;
+  await storage.setItem(PARKING_KEY,JSON.stringify([{id:'old',text:'어제 줄',at:1}]));
+  const store=require('../lib/focusParkingStore');
+  jest.spyOn(storage,'getItem').mockRejectedValueOnce(new Error('busy'));
+  const add=(id:string)=>store.updateParking((list:ParkingNote[])=>addParking(list,'줄 '+id,id,2));
+  await expect(add('first')).rejects.toThrow('busy');
+  await add('second');
+  expect(JSON.parse(await storage.getItem(PARKING_KEY)).map((n:ParkingNote)=>n.id)).toEqual(['old','second']);
+ });
+ test('when two saves overlap and the first fails, the second line stays',async()=>{
+  await saveParking([]);
+  jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
+  const first=updateParking(list=>addParking(list,'앞 줄','a',1)),second=updateParking(list=>addParking(list,'뒤 줄','b',2));
+  await expect(first).rejects.toThrow('disk');
+  await second;
+  expect(parkingNotes().map(n=>n.id)).toEqual(['b']);
  });
  test('is not part of the routine record or the backup',()=>{
   const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
