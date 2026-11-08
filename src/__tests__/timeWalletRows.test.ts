@@ -39,3 +39,32 @@ test('the list adds up to the total: every bonus in earned() has a row (rest sta
  expect(rows.filter(([,n])=>n>0).reduce((a,[,n])=>a+n,0)).toBe(earned(day));
  expect(rows).toEqual(expect.arrayContaining([['집중 단계(휴식 때 받은 분)',7],['지킨 약속',10],['오늘 벌점',-10],['어제에서 넘어온 벌점',-60]]));
 });
+/**
+ * earned()가 읽는 칸을 소스에서 찾아 하나씩 채운다. 새 보상 칸이 earned에 더해지면(예: gradeBonus, bonus.recall)
+ * 이 테스트가 그 칸을 찾아 넣고, walletRows에 줄이 없으면 합계가 어긋나서 깨진다.
+ */
+test('every field earned() reads has a row in the list (found from the source, so a new reward cannot be missed)',()=>{
+ const fs=require('fs'),path=require('path'),lib=path.join(__dirname,'../lib');
+ const files=fs.readdirSync(lib).filter((f:string)=>f.endsWith('.ts')).map((f:string)=>fs.readFileSync(path.join(lib,f),'utf8')).join('\n');
+ const model=fs.readFileSync(path.join(lib,'routineModel.ts'),'utf8');
+ const body=/export function earned\(day: Day\): number \{([\s\S]*?)\n?\}/.exec(model)![1];
+ const bodies=[body];
+ for(const name of new Set([...body.matchAll(/(\w+)\(day\)/g)].map(m=>m[1]))){
+  const def=new RegExp('(?:export )?(?:const '+name+' *=|function '+name+' *[(])(.*)').exec(files);
+  if(!def)throw new Error('earned() uses '+name+' but its source was not found');
+  bodies.push(def[1]);
+ }
+ const paths=new Set<string>();
+ for(const b of bodies)for(const m of b.matchAll(/day\??\.(\w+)\??\.(\w+)/g))paths.add(m[1]+'.'+m[2]);
+ expect(paths.size).toBeGreaterThan(10);
+ const blank=()=>JSON.parse(JSON.stringify(withDay(emptyData(),key,d=>({...d,paid:{morning:0,words:0,gym:0}})).days[key]));
+ const put=(day:any,p:string,v:number)=>{const [a,b]=p.split('.');day[a]={...(day[a]??{}),[b]:v};};
+ const full=blank();
+ for(const p of paths){
+  const v=[5,10,60,1,2,3].find(v=>{const d=blank();put(d,p,v);return earned(d)>0;});
+  if(v===undefined)throw new Error('could not give '+p+' a value earned() counts');
+  put(full,p,v);
+ }
+ const rows=walletRows(full,null);
+ expect(rows.filter(([,n])=>n>0).reduce((a,[,n])=>a+n,0)).toBe(earned(full));
+});

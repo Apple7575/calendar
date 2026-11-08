@@ -19,7 +19,7 @@ export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  // 공통 틀(BL-20, 결정 #14): ← 하나 · 큰 숫자 → 이번 주 → 내역 → 관련 설정. 줄 이름·계산은 그대로다.
  return <Page title="시간 보관함">
   <MetricHero kind="time" label="지금 사용 가능" value={wallet.available}>
-   <Copy muted size={13}>{`남은 사용 시간 ${wallet.balance}분 · ${wallet.available?`지금 ${wallet.available}분 사용할 수 있어요`:wallet.balance?`${wallet.reason} · 잔액은 보관 중이에요`:wallet.reason}`}</Copy>
+   <Copy muted size={13}>{`남은 사용 시간 ${wallet.balance}분 · ${wallet.available?`지금 ${wallet.available}분 사용할 수 있어요`:wallet.balance?`모은 ${wallet.balance}분은 보관 중 · 잠금이 풀리면 써요 · ${wallet.reason}`:wallet.reason}`}</Copy>
    <View style={u.between}><Copy muted>사용 조건 대기</Copy><Copy>{wallet.held}분</Copy></View><View style={u.between}><Copy muted>{wallet.connected?'기기 반영 대기':'연결 전 실천 적립'}</Copy><Copy>{wallet.pending}분</Copy></View>
    {!day.paid.morning?<Action label="아침 루틴 하러 가기" onPress={()=>navigation.navigate('GuidedRoutine',{slot:'morning'})}/>:null}
   </MetricHero>
