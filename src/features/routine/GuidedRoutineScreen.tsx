@@ -1,7 +1,7 @@
 import {routineAnimalAction} from './animalScene';
 ﻿import React,{useEffect,useRef,useState} from 'react';
 import {Modal,Pressable,ScrollView,Text,useWindowDimensions,View} from 'react-native';
-import {completeGuidedStep,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
+import {completeGuidedStep,guidedNextLabel,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
 import {checkMorning,getDay,Level,morningSteps,morningWords,withDay} from '../../lib/routineModel';
 import {tapSuccess} from '../../lib/haptics';
 import {dailyPick} from '../../lib/celebrationTriggers';
@@ -118,7 +118,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   </CardView></View>}
   {step?<View style={{gap:space.xxs,paddingHorizontal:space.xxs}}>
    {skipped.length?<Copy variant="caption" muted>건너뛴 행동은 끝에 다시 나와요. 건너뛰면 완료로 치지 않아요.</Copy>:null}
-   <Copy variant="caption" muted>{current!==undefined&&others.length?'다음 행동: '+steps[currentGuidedIndex(required,done.map((v,i)=>v||i===current),skipped,stepIds)??others[0]].title:slot==='morning'&&!day.paid.morning&&words&&!words.met?`다음 행동: 단어 ${words.required}장`:'마치면 오늘의 실천에 기록돼요.'}</Copy>
+   <Copy variant="caption" muted>{guidedNextLabel({steps,required,done,skipped,current,started})??(slot==='morning'&&!day.paid.morning&&words&&!words.met?`다음 행동: 단어 ${words.required}장`:'마치면 오늘의 실천에 기록돼요.')}</Copy>
    {step.preparation?<Copy variant="caption">미리 준비: {step.preparation}</Copy>:null}
   </View>:null}
   {started&&step?.id==='study'?<Link label="집중 공부 공간 열기" onPress={()=>navigation.navigate('BookStudy')}/>:started&&step?.id==='review'?<Link label="사진·목소리로 오늘 남기기" onPress={()=>navigation.navigate('DiaryEdit',{date:importCivilDate()})}/>:null}
