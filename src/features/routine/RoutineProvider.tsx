@@ -22,6 +22,7 @@ import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
 import {reconcileCommitments} from '../../lib/commitments';
+import {loadFeatureSwitches} from '../../lib/featureSwitches';
 import {settleReservationReward} from '../../lib/studyReservation';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
@@ -67,7 +68,8 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   }, []);
   useEffect(() => {
     alive.current = true;let live=true;cloudChecked.current=false;loadedIdentity.current=undefined;lastBackedUp.current=null;setReady(false);setError(null);setBackupState({busy:false,lastAt:null,error:null});
-    AsyncStorage.getItem(key).then(async raw => {
+    // BL-25: 끄기 스위치를 먼저 읽어서, 열자마자 도는 정산도 꺼진 규칙을 안다.
+    loadFeatureSwitches().then(()=>AsyncStorage.getItem(key)).then(async raw => {
       if (!alive.current) return;
       let recovered=null;
       if(!raw&&isCloudAccount(userId)){try{recovered=await latestRoutineBackup(userId!);if(live)cloudChecked.current=true;}catch(e){if(live)setBackupState({busy:false,lastAt:null,error:e instanceof Error?e.message:"백업을 확인하지 못했어요."});}}

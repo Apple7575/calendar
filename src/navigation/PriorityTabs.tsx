@@ -10,6 +10,7 @@ import {RecordsHomeScreen} from '../features/routine/RecordsHomeScreen';
 import {useTheme} from '../theme/ThemeContext';
 import {MainTabParamList} from './types';
 import {maybeAutoBackup} from '../lib/backup';
+import {refreshRemoteSwitches} from '../lib/featureFlagsRemote';
 import {useReducedMotion} from '../features/routine/motion';
 import {AchievementWatcher} from '../features/routine/Celebration';
 import {guardScreen} from '../features/routine/FeatureRest';
@@ -21,4 +22,4 @@ function TabBar({state,navigation}:BottomTabBarProps){
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
  return <View style={{backgroundColor:c.surface,borderTopWidth:1,borderTopColor:c.border,paddingHorizontal:12,paddingTop:6,paddingBottom:Math.max(insets.bottom,9),flexDirection:'row'}}>{state.routes.map((route,i)=>{const selected=i===state.index,item=items[route.name];return <Pressable accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{selected}} aria-selected={selected} key={route.key} onPress={()=>{const event=navigation.emit({type:'tabPress',target:route.key,canPreventDefault:true});if(!selected&&!event.defaultPrevented)navigation.navigate(route.name,route.params)}} onLongPress={()=>navigation.emit({type:'tabLongPress',target:route.key})} style={({pressed})=>({minHeight:57,flex:1,alignItems:'center',justifyContent:'center',gap:4,opacity:pressed?0.7:1,transform:[{scale:pressed&&!reduced?0.96:1}]})}><Ionicons name={selected?item.active:item.icon} color={selected?c.primary:c.textMuted} size={23}/><Text style={{fontSize:12,fontWeight:selected?'800':'500',color:selected?c.primary:c.textMuted}}>{item.label}</Text></Pressable>})}</View>;
 }
-export function MainTabs(){const reduced=useReducedMotion();useEffect(()=>{void maybeAutoBackup()},[]);return <><Tab.Navigator initialRouteName="Today" tabBar={props=><TabBar {...props}/>} screenOptions={{headerShown:false,animation:reduced?'none':'fade'}}><Tab.Screen name="Today" component={TodayTab}/><Tab.Screen name="Study" component={StudyTab}/><Tab.Screen name="GoalTab" component={GoalTab}/><Tab.Screen name="Records" component={RecordsTab}/></Tab.Navigator><AchievementWatcher/></>}
+export function MainTabs(){const reduced=useReducedMotion();useEffect(()=>{void maybeAutoBackup();void refreshRemoteSwitches()},[]);return <><Tab.Navigator initialRouteName="Today" tabBar={props=><TabBar {...props}/>} screenOptions={{headerShown:false,animation:reduced?'none':'fade'}}><Tab.Screen name="Today" component={TodayTab}/><Tab.Screen name="Study" component={StudyTab}/><Tab.Screen name="GoalTab" component={GoalTab}/><Tab.Screen name="Records" component={RecordsTab}/></Tab.Navigator><AchievementWatcher/></>}
