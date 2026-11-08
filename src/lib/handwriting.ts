@@ -59,6 +59,16 @@ export function setAsideReceiptUnits(data:Pick<RoutineData,'setAside'>):{order:n
  }
  return out;
 }
+/** BL-07: ids of receipts the safe loader set aside. A payout batch whose first receipt is among them keeps its other
+ * receipts: their own letter minutes stay checked by the carry; the stage time was on the first one, which stays aside. */
+export function setAsideReceiptIds(data:Pick<RoutineData,'setAside'>):Set<string>{
+ const ids=new Set<string>();
+ for(const row of Array.isArray(data.setAside)?data.setAside:[]){
+  const v=row?.value as {id?:unknown}|null|undefined;
+  if(typeof row?.where==='string'&&/^handwritingReceipts\[\d+\]$/.test(row.where)&&v&&typeof v==='object'&&typeof v.id==='string')ids.add(v.id);
+ }
+ return ids;
+}
 export function outputCarry(data:RoutineData){return ((data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending').reduce((n,r)=>n+r.units,0)+setAsideReceiptUnits(data).reduce((n,g)=>n+g.units,0))%OUTPUT_POLICY.units;}
 export function outputUnitsOnDay(data:RoutineData,key:string,subject?:string){return (data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending'&&(r.rewardDay??r.day)===key&&(!subject||r.subject===subject)).reduce((n,r)=>n+r.units,0);}
 /** A completed 25-minute block releases all photos awaiting that subject, once. */
@@ -243,7 +253,8 @@ export function validateHandwritingState(data:RoutineData){
  if(rows?.some(r=>!data.days[r.day]))throw new Error('손글씨 공부 날짜를 확인해 주세요.');
  const batches=new Map<string,HandwritingReceipt[]>();
  for(const r of rows??[])if(isRamp(r)&&r.rewardStatus==='earned'){const group=batches.get(r.focusBatch!)??[];group.push(r);batches.set(r.focusBatch!,group);}
- for(const [id,group]of batches){const first=group.find(r=>r.id===id);if(!first?.focusSeconds||group.filter(r=>r.focusSeconds!==undefined).length!==1||group.some(r=>r.focusCycle!==first.focusCycle||r.focusStage!==first.focusStage||r.subject!==first.subject||r.rewardDay!==first.rewardDay))throw new Error('집중 단계 보상 묶음을 확인해 주세요.');}
+ const asideIds=setAsideReceiptIds(data);
+ for(const [id,group]of batches){const first=group.find(r=>r.id===id);if(!first&&asideIds.has(id)&&group.every(r=>r.focusSeconds===undefined))continue;if(!first?.focusSeconds||group.filter(r=>r.focusSeconds!==undefined).length!==1||group.some(r=>r.focusCycle!==first.focusCycle||r.focusStage!==first.focusStage||r.subject!==first.subject||r.rewardDay!==first.rewardDay))throw new Error('집중 단계 보상 묶음을 확인해 주세요.');}
  // Stages paid by a rest count like photo payouts: each one raised the level and spent its time. Stages only go up, so
  // in a cycle with rests the level is one past the highest stage paid.
  const breaks=data.focusBreakPayouts;
