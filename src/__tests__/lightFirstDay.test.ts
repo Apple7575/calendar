@@ -98,6 +98,28 @@ describe('the done screen fits the friend, the card and two buttons (Diana·June
  });
  test('the content still scrolls with room under the card',()=>{
   const src=read('features/routine/CelebrationSurface.tsx');
-  expect(src).toContain("<ScrollView style={{flex:1}} contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',paddingHorizontal:20,paddingBottom:20}}");
+  expect(src).toContain('<ScrollView style={{flex:1}} onLayout={e=>setViewport(e.nativeEvent.layout.height)}');
+  expect(src).toContain("contentContainerStyle={{flexGrow:1,justifyContent:'center',alignItems:'center',paddingHorizontal:20,paddingBottom:20}}");
+ });
+});
+
+describe('BL-54: the friend fills the height that is left (Diana)',()=>{
+ const {fitCelebrationMascot}=require('../lib/celebrationSize');
+ test('normal text: the friend grows into the gap, up to the size it had before',()=>{
+  expect(fitCelebrationMascot({viewport:640,used:420,max:287})).toBe(220);
+  expect(fitCelebrationMascot({viewport:900,used:300,max:287})).toBe(287);
+ });
+ test('large text: never below 120, the rest scrolls',()=>{
+  expect(fitCelebrationMascot({viewport:640,used:600,max:287})).toBe(120);
+ });
+ test('before anything is measured it stays at the minimum, so the card is never pushed down',()=>{
+  expect(fitCelebrationMascot({viewport:0,used:0,max:287})).toBe(120);
+ });
+ test('the done screen measures the scroll area, the title block and the card',()=>{
+  const src=read('features/routine/CelebrationSurface.tsx');
+  expect(src).toContain('fitCelebrationMascot(');
+  expect(src).toMatch(/onLayout=\{e=>setViewport\(/);
+  expect(src).toMatch(/onLayout=\{e=>setTitleH\(/);
+  expect(src).toMatch(/onLayout=\{e=>setCardH\(/);
  });
 });
