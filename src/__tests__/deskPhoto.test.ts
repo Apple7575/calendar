@@ -18,6 +18,7 @@ jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('../lib/haptics',()=>({tapLight:()=>{}}));
 jest.mock('../lib/showcase',()=>({...jest.requireActual('../lib/showcase'),useShowcase:()=>(globalThis as any).__showcaseOn===true}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true}));
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#111',textMuted:'#666',primary:'#262',inputBg:'#eee'}})}));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Pressable,Text:T,View}=require('react-native');
@@ -102,7 +103,8 @@ function cameraGives(){
 describe('at night',()=>{
  test('no photo: the invitation says plainly where it stays, and no big empty box',async()=>{
   const c=await night();
-  expect(c.texts().join(' ')).toContain(SERVER_LINE);
+  expect(c.texts()).toContain('내일 앉자마자 보일 책상을 찍어 두세요.');
+  expect(c.texts()).toContain(SERVER_LINE);
   expect(c.texts()).toContain('책상 사진 찍기');
   expect(c.images()).toHaveLength(0);
   await c.done();
