@@ -77,7 +77,7 @@ describe('matches the promise rule',()=>{
 describe('startTimeSuggestion (BL-29)',()=>{
  it('fills the picker with the weekday middle on 15-minute steps, with one line in plain words',()=>{
   const data=withSessions(at('2026-10-17',8,0),at('2026-10-24',9,10),at('2026-10-31',9,20)); // Sat middle 09:10
-  expect(startTimeSuggestion(data,SAT)).toEqual({hour:9,minute:'15',clock:'9:15',line:'평소 토요일은 9:15쯤 시작해요. 그 시각으로 골라 뒀어요. 바꿔도 돼요.'});
+  expect(startTimeSuggestion(data,SAT)).toEqual({hour:9,minute:'15',clock:'9:15',line:'평소 시각에 맞춰 9:15로 골라 뒀어요. 바꿔도 돼요.'});
   expect(PICK_MINUTES).toContain(startTimeSuggestion(data,SAT)!.minute);
  });
  it('rounds 7 and 8 minutes past to the nearest step, and 53 to the next hour',()=>{

@@ -32,7 +32,7 @@ async function open(data:RoutineData){
 
 test('prefilled with the usual time, one plain line, and the button says so',async()=>{
  const s=await open({...emptyData(),bookSessions:sessions});
- expect(s.texts()).toContain('평소 토요일은 9:15쯤 시작해요. 그 시각으로 골라 뒀어요. 바꿔도 돼요.');
+ expect(s.texts()).toContain('평소 시각에 맞춰 9:15로 골라 뒀어요. 바꿔도 돼요.');
  expect(s.texts()).toContain('이 시각으로 약속 · 내일 9:15');
  await s.press('action');
  expect(mockRoutine.update).toHaveBeenCalledTimes(1);
@@ -54,6 +54,6 @@ test('the lead can change it; the button then reads as a normal promise',async()
 test('too few starts: nothing is picked, as before',async()=>{
  const s=await open({...emptyData(),bookSessions:sessions.slice(0,1)});
  expect(s.texts()).toContain('내일 시작 시각을 골라 주세요');
- expect(s.texts().some((t:string)=>t.startsWith('평소 '))).toBe(false);
+ expect(s.texts().some((t:string)=>t.startsWith('평소 시각에'))).toBe(false);
  await renderer.act(async()=>s.tree.unmount());
 });

@@ -8,12 +8,12 @@ import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
 import {StartTimeMap} from './StartTimeMap';
-import {PICK_MINUTES,startTimeSuggestion} from '../../lib/startTimeMap';
+import {PICK_HOURS,PICK_MINUTES,startTimeSuggestion} from '../../lib/startTimeMap';
 import {celebrate} from './Celebration';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
-const HOURS=Array.from({length:18},(_,i)=>i+5);
+const HOURS=Array.from({length:PICK_HOURS.last-PICK_HOURS.first+1},(_,i)=>i+PICK_HOURS.first);
 const MINUTES=PICK_MINUTES;
 const hourLabel=(h:number)=>`${h<12?'오전':'오후'} ${h%12||12}시`;
 

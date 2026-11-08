@@ -65,5 +65,5 @@ export function startTimeSuggestion(data:RoutineData,day:string):StartSuggestion
  const [h,m]=row.median.split(':').map(Number),total=Math.round((h*60+m)/15)*15,hour=Math.floor(total/60),minute=String(total%60).padStart(2,'0') as StartSuggestion['minute'];
  if(hour<PICK_HOURS.first||hour>PICK_HOURS.last)return null;
  const clock=`${hour}:${minute}`;
- return {hour,minute,clock,line:`평소 ${WEEKDAYS[weekday]}요일은 ${clock}쯤 시작해요. 그 시각으로 골라 뒀어요. 바꿔도 돼요.`};
+ return {hour,minute,clock,line:`평소 시각에 맞춰 ${clock}로 골라 뒀어요. 바꿔도 돼요.`};
 }
