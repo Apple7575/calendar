@@ -5,7 +5,7 @@ import {saveRemoteSwitches,switchKeys,type FeatureSwitches,type SwitchKey} from 
 /**
  * 원격 끄기 스위치 받기 (BL-25). Supabase feature_flags 표(읽기 전용, 대시보드에서만 바꿈)를 한 번 읽어 기기에 저장한다.
  * 적용은 다음 실행 때(featureSwitches). 3초 안에 답이 없거나 실패하면 아무것도 바꾸지 않는다(마지막에 받은 값이 그대로 남는다).
- * 표 모양: supabase/migrations/20261108000100_feature_flags.sql
+ * 표 모양: supabase/migrations/20261108000300_feature_flags.sql
  */
 export type FlagRow={key:string;enabled:boolean;min_build:number|null;max_build:number|null};
 const TIMEOUT_MS=3000;

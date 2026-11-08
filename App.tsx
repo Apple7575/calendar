@@ -16,8 +16,11 @@ import { RootStackParamList } from "./src/navigation/types";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { MotionProvider } from "./src/features/routine/motion";
 import { FeatureBoundary } from "./src/features/routine/FeatureBoundary";
+import { installErrorReport } from "./src/lib/errorReport";
 
 setupNotificationHandler();
+// BL-25 ④: 칸막이·전역 오류·지난번 비정상 종료를 기기에 한 줄씩 모은다(서버로 보내기는 아직 꺼져 있음).
+installErrorReport();
 
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
