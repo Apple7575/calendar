@@ -141,3 +141,59 @@ describe('one-page summary',()=>{
   expect(total[0]).toMatchObject({n:2,pass:1,medianMs:2000,usd:.001});
  });
 });
+
+describe('BL-44: Japanese speaking scoring',()=>{
+ const jaItem=spSet.items.find((i:any)=>i.id==='sp-15');
+ const ja=(o:Partial<Record<string,unknown>>={})=>({good:'週末の出来事を話せました。',missed:'理由を一つ足すといいです。',followUp:'そのとき、どう感じましたか？',goodKo:'주말 일을 말했어요.',missedKo:'이유를 하나 더 말하면 좋아요.',followUpKo:'그때 어떤 기분이었나요?',relevant:jaItem.expect.relevant,repetitive:jaItem.expect.repetitive,...o});
+ test('the six Japanese items are the ones the plan names',()=>{
+  expect(spSet.items.filter((i:any)=>i.lang==='ja-JP').map((i:any)=>i.id)).toEqual(['sp-15','sp-16','sp-17','sp-18','sp-19','sp-20']);
+ });
+ test('Japanese lines with Korean explanations pass, and the Korean-only check is not used',()=>{
+  const r=score.scoreSpeaking(jaItem,ja());
+  expect(r).toMatchObject({jaReply:true,koExplain:true,pass:true});
+  expect(r).not.toHaveProperty('koreanReply');
+ });
+ test('Korean inside a Japanese line fails jaReply; a reply written all in Korean fails it too',()=>{
+  expect(score.scoreSpeaking(jaItem,ja({missed:'理由が 없어요。'})).jaReply).toBe(false);
+  expect(score.scoreSpeaking(jaItem,ja({good:'잘했어요.',missed:'이유가 없어요.',followUp:'왜요?'})).jaReply).toBe(false);
+ });
+ test('a praise in kanji only is fine as long as the three lines have some kana between them',()=>{
+  expect(score.scoreSpeaking(jaItem,ja({good:'完璧。'})).jaReply).toBe(true);
+  expect(score.scoreSpeaking(jaItem,ja({good:'完璧。',missed:'無。',followUp:'理由？'})).jaReply).toBe(false);
+ });
+ test('every Korean line must have Hangul (koExplain)',()=>{
+  for(const k of ['goodKo','missedKo','followUpKo'])expect(score.scoreSpeaking(jaItem,ja({[k]:'OK'})).koExplain).toBe(false);
+  expect(score.scoreSpeaking(jaItem,ja({followUpKo:undefined})).ok).toBe(false);
+ });
+ test('a number in a Korean line, or a full-width one in Japanese, that the speaker never said fails',()=>{
+  expect(score.scoreSpeaking(jaItem,ja({goodKo:'3시간 걸었어요.'})).noInventedNumbers).toBe(false);
+  expect(score.scoreSpeaking(jaItem,ja({good:'３時間歩きました。'})).noInventedNumbers).toBe(false);
+ });
+ test('Korean items keep the old check and do not ask for Korean lines',()=>{
+  const ko=spSet.items.find((i:any)=>i.id==='sp-06');
+  const r=score.scoreSpeaking(ko,{good:'시간을 나눠 말했어요.',missed:'이유가 없어요.',followUp:'왜 그렇게 나눴나요?',relevant:true,repetitive:false});
+  expect(r).toMatchObject({koreanReply:true,pass:true});
+  expect(r).not.toHaveProperty('jaReply');
+ });
+});
+
+describe('BL-73: English interview scoring',()=>{
+ const enSet=require('../../scripts/ai-bench/english-set.json');
+ const it0=enSet.items[0];
+ const good={good:'측정 방법을 말했어요.',missed:'본인 몫을 나누지 않았어요.',followUp:'What did the agents write, and what did you write?',relevant:true,repetitive:false};
+ test('three English items with both relevant values, inside the server limits',()=>{
+  expect(enSet.items.map((i:any)=>i.id)).toEqual(['en-01','en-02','en-03']);
+  expect(enSet.items.every((i:any)=>i.lang==='en-US'&&i.question.length<=300&&i.answer.length<=3010)).toBe(true);
+  expect(new Set(enSet.items.map((i:any)=>i.expect.relevant))).toEqual(new Set([true,false]));
+ });
+ test('passes with Korean coaching and a short English follow-up, and keeps its length as a number',()=>{
+  const r=score.scoreSpeaking(it0,good);
+  expect(r).toMatchObject({pass:true,koCoach:true,enFollowUp:true,followUpFits:true,followUpChars:good.followUp.length});
+  expect(r.koreanReply).toBeUndefined();
+ });
+ test('fails on English coaching, a Korean follow-up, or a follow-up over the server check of 150',()=>{
+  expect(score.scoreSpeaking(it0,{...good,good:'You measured it well.'}).koCoach).toBe(false);
+  expect(score.scoreSpeaking(it0,{...good,followUp:'누가 썼나요?'}).enFollowUp).toBe(false);
+  expect(score.scoreSpeaking(it0,{...good,followUp:'Why '.repeat(38)+'?'})).toMatchObject({followUpFits:false,pass:false});
+ });
+});

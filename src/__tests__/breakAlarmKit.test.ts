@@ -1,4 +1,6 @@
 // S2-09: on iOS 26 the rest end rings a real AlarmKit alarm; everywhere else the notification stays. Never both.
+import {WARM_TIMEOUT} from './warmRender';
+
 const AFTERNOON=new Date(2026,10,7,14,0).getTime();
 const NIGHT=new Date(2026,10,7,22,0).getTime();
 const EARLY=new Date(2026,10,8,4,0).getTime();
@@ -30,6 +32,8 @@ function load(alarm:Fake|null){
  return {...lib,N};
 }
 
+// The file's first load of breakAlarm takes 2–3 s (S2-15). Pay it here so the first test keeps its 5 s limit.
+beforeAll(()=>{load(fakeAlarm())},WARM_TIMEOUT);
 afterEach(()=>{jest.dontMock('expo');jest.dontMock('expo-notifications')});
 
 describe('iOS 26 with alarm permission',()=>{

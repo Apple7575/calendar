@@ -2,9 +2,10 @@ import {routineDay} from './routineModel';
 import {routineSlotAt,type RoutineSlot} from './routineTimes';
 
 /**
- * BL-27: 화면만 여는 링크 3개. NFC 태그·단축어·위젯이 연다(BL-28, docs/nfc-shortcut-setup.md).
+ * BL-27: 화면만 여는 링크 4개. NFC 태그·단축어·위젯이 연다(BL-28, docs/nfc-shortcut-setup.md).
  *   calendarapp://diary                 → 오늘(04시 기준) 일기 쓰기
  *   calendarapp://today                 → 오늘 탭
+ *   calendarapp://goal                  → 목표 탭 (BL-65 잠금 화면 목표 위젯)
  *   calendarapp://routine?slot=morning  → 아침 루틴 (slot=evening → 저녁 루틴)
  *   calendarapp://routine               → 04~12시 아침, 21~04시 저녁, 그 사이는 오늘 탭(지금 할 일 카드가 고른다)
  * calendarapp://는 어느 앱·웹페이지나 열 수 있다. 그래서 focusLink.ts와 같은 규칙을 지킨다(screenLinkSafety.test.ts):
@@ -12,13 +13,13 @@ import {routineSlotAt,type RoutineSlot} from './routineTimes';
  */
 export const SCREEN_LINK_MAX_AGE_MS=60000;
 
-export type ScreenLink={kind:'diary'}|{kind:'today'}|{kind:'routine';slot?:RoutineSlot};
+export type ScreenLink={kind:'diary'}|{kind:'today'}|{kind:'goal'}|{kind:'routine';slot?:RoutineSlot};
 export type ScreenLinkTarget=
  |{name:'DiaryEdit';params:{date:string}}
- |{name:'Main';params:{screen:'Today'}}
+ |{name:'Main';params:{screen:'Today'|'GoalTab'}}
  |{name:'GuidedRoutine';params:{slot:RoutineSlot}};
 
-const LINK=/^calendarapp:\/\/(diary|today|routine)\/?(?:\?([^#]*))?(?:#.*)?$/i;
+const LINK=/^calendarapp:\/\/(diary|today|goal|routine)\/?(?:\?([^#]*))?(?:#.*)?$/i;
 
 /** 우리 링크면 종류를, 아니면 null. routine의 slot은 morning·evening만 받고, 다른 값이면 링크 전체를 버린다. */
 export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
@@ -28,6 +29,7 @@ export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
  const kind=m[1].toLowerCase();
  if(kind==='diary')return {kind:'diary'};
  if(kind==='today')return {kind:'today'};
+ if(kind==='goal')return {kind:'goal'};
  const slots=(m[2]??'').split('&').filter(p=>/^slot=/i.test(p)).map(p=>p.slice(5).toLowerCase());
  if(!slots.length)return {kind:'routine'};
  if(slots.length===1&&(slots[0]==='morning'||slots[0]==='evening'))return {kind:'routine',slot:slots[0]};
@@ -37,6 +39,7 @@ export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
 /** 여는 순간의 시각으로 화면을 정한다(링크가 온 때가 아니라). */
 export function screenLinkTarget(link:ScreenLink,now=Date.now()):ScreenLinkTarget{
  if(link.kind==='diary')return {name:'DiaryEdit',params:{date:routineDay(new Date(now))}};
+ if(link.kind==='goal')return {name:'Main',params:{screen:'GoalTab'}};
  const slot=link.kind==='routine'?link.slot??routineSlotAt(now):null;
  return slot?{name:'GuidedRoutine',params:{slot}}:{name:'Main',params:{screen:'Today'}};
 }

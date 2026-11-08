@@ -9,6 +9,7 @@ import {SpeechBenchScreen} from '../features/routine/SpeechBenchScreen';
 import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
+import {CommuteRadioGuard,CommuteRadioScreen} from '../features/routine/CommuteRadioScreen';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
@@ -41,6 +42,7 @@ import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
 import { RecallScreen } from "../features/routine/RecallScreen";
+import { JapaneseQuizScreen } from "../features/routine/JapaneseQuizScreen";
 import { RecallWriteScreen } from "../features/routine/RecallWriteScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
@@ -183,6 +185,8 @@ export function RootNavigator() {
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} options={{ headerShown: false }} />
@@ -339,6 +343,7 @@ export function RootNavigator() {
     {stack}
     <CommitmentGate/>
     <NextStudyGate/>
+    <FeatureBoundary name="commute-radio-guard" fallback={null}><CommuteRadioGuard/></FeatureBoundary>
     <RestAlarmGate/>
     <FocusActivityGate/>
     <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>

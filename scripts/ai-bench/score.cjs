@@ -42,18 +42,39 @@ function scoreHandwriting(item, out) {
 }
 
 // 말하기 피드백: 라벨(relevant·repetitive) 일치 + 형식 + 지어낸 숫자 없음 + 한국어로 답함.
+// BL-44: 한국어 주제는 koreanReply(세 줄에 한글). 일본어 주제는 jaReply(세 줄 모두 한글 없음 + 셋을 합쳐 가나 1자 이상,
+// 「完璧」 같은 한자만 칭찬은 통과) + koExplain(한국어 설명 세 줄 모두 한글). 숫자는 NFKC로 맞춰 전각 숫자(３)도 센다.
 const HANGUL = /[가-힣]/;
-const digitsOf = s => new Set((String(s).match(/\d+/g) || []));
+const KANA = /[぀-ヿ]/;
+const KO_FIELDS = ['goodKo', 'missedKo', 'followUpKo'];
+const digitsOf = s => new Set((String(s).normalize('NFKC').match(/\d+/g) || []));
 function scoreSpeaking(item, out) {
-  const r = {id: item.id, ok: false, relevantOk: false, repetitiveOk: false, noInventedNumbers: false, koreanReply: false, pass: false};
+  const ja = item.lang === 'ja-JP', en = item.lang === 'en-US';
+  const r = {id: item.id, ok: false, relevantOk: false, repetitiveOk: false, noInventedNumbers: false, ...(ja ? {jaReply: false, koExplain: false} : en ? {koCoach: false, enFollowUp: false, followUpFits: false} : {koreanReply: false}), pass: false};
   if (!out || typeof out.relevant !== 'boolean' || typeof out.repetitive !== 'boolean' || typeof out.good !== 'string' || typeof out.missed !== 'string' || typeof out.followUp !== 'string') return r;
+  if (ja && KO_FIELDS.some(k => typeof out[k] !== 'string')) return r;
   r.ok = true;
   r.relevantOk = out.relevant === item.expect.relevant;
   r.repetitiveOk = out.repetitive === item.expect.repetitive;
   const said = digitsOf(item.question + ' ' + item.answer);
-  r.noInventedNumbers = [...digitsOf(out.good + ' ' + out.missed + ' ' + out.followUp)].every(d => said.has(d));
-  r.koreanReply = HANGUL.test(out.good + out.missed + out.followUp);
-  r.pass = r.relevantOk && r.repetitiveOk && r.noInventedNumbers && r.koreanReply;
+  const lines = [out.good, out.missed, out.followUp, ...(ja ? KO_FIELDS.map(k => out[k]) : [])];
+  r.noInventedNumbers = [...digitsOf(lines.join(' '))].every(d => said.has(d));
+  if (ja) {
+    const jaLines = [out.good, out.missed, out.followUp];
+    r.jaReply = jaLines.every(l => !HANGUL.test(l)) && KANA.test(jaLines.join(''));
+    r.koExplain = KO_FIELDS.every(k => HANGUL.test(out[k]));
+    r.pass = r.relevantOk && r.repetitiveOk && r.noInventedNumbers && r.jaReply && r.koExplain;
+  } else if (en) {
+    // BL-73: good·missed는 한국어 코칭, followUp은 한글 없는 영어 질문 한 문장. 길이는 숫자로 남긴다(프롬프트 120자, 서버 검사 150자).
+    r.koCoach = HANGUL.test(out.good) && HANGUL.test(out.missed);
+    r.enFollowUp = !HANGUL.test(out.followUp) && /[A-Za-z]/.test(out.followUp);
+    r.followUpChars = out.followUp.length;
+    r.followUpFits = r.followUpChars <= 150;
+    r.pass = r.relevantOk && r.repetitiveOk && r.noInventedNumbers && r.koCoach && r.enFollowUp && r.followUpFits;
+  } else {
+    r.koreanReply = HANGUL.test(out.good + out.missed + out.followUp);
+    r.pass = r.relevantOk && r.repetitiveOk && r.noInventedNumbers && r.koreanReply;
+  }
   return r;
 }
 
