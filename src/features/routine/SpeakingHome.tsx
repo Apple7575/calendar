@@ -66,6 +66,7 @@ export function SpeakingHome(){
    <Copy variant="section">무엇을 말해 볼까요?</Copy>
    <View>{SPEAKING_TOPICS.map(t=><TopicRow key={t.id} topic={t} disabled={!ready} onPress={()=>nav.navigate('SpeakingSession',{topicId:t.id})}/>)}</View>
   </CardView>:null}
+  {canStart?<Action secondary label="GPT에서 대화했어요" icon="chatbubbles-outline" disabled={!ready} onPress={()=>nav.navigate('SpeakingImport')}/>:null}
   </>}
  </View>;
 }
