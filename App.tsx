@@ -5,6 +5,7 @@ import {
   NavigationContainer,
 } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
+import { notificationScreen } from "./src/lib/notificationRoute";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
@@ -37,14 +38,12 @@ function ThemedApp() {
     setScreen(name);
   };
 
-  // "순간 찍기" 알림 탭 → 카메라 열기 (로그인 전이면 조용히 무시)
+  // 알림 탭 → 허용 목록 4개 화면만 연다(BL-04: Camera·WeeklyReview·NightReflection·FocusTimer).
+  // 목록 밖·빈 값·이상한 값은 앱만 열고 아무 데도 가지 않는다. 화면만 열고 아무것도 시작하지 않는다.
   useEffect(() => {
-    const screen = lastNotification?.notification.request.content.data?.screen as
-      | string
-      | undefined;
+    const screen = notificationScreen(lastNotification?.notification.request.content.data);
     if (screen && navigationRef.isReady()) {
       try {
-        // 알림 data.screen으로 지정된 화면 열기 (Camera, WeeklyReview 등)
         (navigationRef as unknown as { navigate: (s: string) => void }).navigate(screen);
       } catch {
         // 로그인 게이트 등으로 라우트가 없으면 무시
