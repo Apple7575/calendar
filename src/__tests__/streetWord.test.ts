@@ -1,0 +1,105 @@
+import { Rating } from 'ts-fsrs';
+import { validatePublishedDeck } from '../lib/japaneseDeck';
+import { answerWord, emptyData, flagWord, getDay, mergePublishedDeck, planStudy, RoutineData, routineDay } from '../lib/routineModel';
+import { searchStreetWords, setLearnFirst } from '../lib/streetWord';
+
+const now = new Date('2026-11-09T09:00:00+09:00');
+const today = routineDay(now);
+const tomorrow = '2026-11-10';
+const deck = (id: string, rows: [string, string, string][]) => validatePublishedDeck({
+  schema: 'routine.japanese-deck.v1', id, name: id, revision: 'r1',
+  notes: rows.map(([Word, Word_Reading, Word_Meaning], i) => ({ ID: `${id}_${i}`, Word, Word_Reading, Word_Meaning })),
+});
+const rows: [string, string, string][] = [
+  ['改札', 'かいさつ', '개찰'], ['価格', 'かかく', '가격'], ['各駅', 'かくえき', '각 역'],
+  ['観客', 'かんきゃく', '관객'], ['切符', 'きっぷ', '표, 승차권'], ['き　つ', 'き　つ', '빈칸 읽기'],
+];
+const seed = (limit = 2): RoutineData => ({ ...mergePublishedDeck(emptyData(), deck('n3', rows), now), newLimit: limit });
+const idOf = (data: RoutineData, front: string) => data.words.find(w => w.front === front)!.id;
+const search = (data: RoutineData, q: string) => searchStreetWords(data, q);
+
+describe('길에서 만난 단어 검색', () => {
+  it('finds a word by its kanji, reading or meaning', () => {
+    const data = seed();
+    expect(search(data, '切符')[0].word.front).toBe('切符');
+    expect(search(data, 'きっぷ')[0].word.front).toBe('切符');
+    expect(search(data, '승차권')[0].word.front).toBe('切符');
+  });
+  it('finds a hiragana reading from katakana, half-width katakana or stray spaces', () => {
+    const data = seed();
+    expect(search(data, 'キップ')[0].word.front).toBe('切符');
+    expect(search(data, 'ｷｯﾌﾟ')[0].word.front).toBe('切符');
+    expect(search(data, ' き っ ぷ ')[0].word.front).toBe('切符');
+  });
+  it('reads a stored reading that has full-width spaces in it', () => {
+    expect(search(seed(), 'きつ')[0].word.front).toBe('き　つ');
+  });
+  it('puts an exact match before a partial match', () => {
+    const data = mergePublishedDeck(emptyData(), deck('n3', [['各駅停車', 'かくえきていしゃ', '완행'], ['各駅', 'かくえき', '각 역']]), now);
+    expect(search(data, '各駅').map(r => r.word.front)).toEqual(['各駅', '各駅停車']);
+  });
+  it('returns nothing for an empty search or a word the decks do not have', () => {
+    const data = seed();
+    expect(search(data, '   ')).toEqual([]);
+    expect(search(data, '新幹線')).toEqual([]);
+  });
+  it('leaves sentence cards out, so one word is one row', () => {
+    const sentenceDeck = validatePublishedDeck({ schema: 'routine.japanese-deck.v1', id: 'n3', name: 'n3', revision: 'r1', notes: [{ ID: 'a', Word: '切符', Word_Reading: 'きっぷ', Word_Meaning: '표', Sentence: '切符を買う', Sentence_Meaning: '표를 사다', Make_Sentence_Card: true }] });
+    expect(search(mergePublishedDeck(emptyData(), sentenceDeck, now), '切符')).toHaveLength(1);
+  });
+  it('says whether a word can still be moved up', () => {
+    let data = planStudy(seed(), today);
+    const learned = idOf(data, '改札');
+    data = answerWord(data, today, learned, Rating.Easy, now, 5);
+    data = flagWord(data, idOf(data, '観客'), ['meaning'], '', now, today);
+    data = setLearnFirst(data, idOf(data, '切符'), true, now);
+    expect(search(data, '改札')[0].status).toBe('learned');
+    expect(search(data, '価格')[0].status).toBe('new');
+    expect(search(data, '切符')[0].status).toBe('first');
+    expect(search(data, '観客')[0].status).toBe('paused');
+  });
+  it('marks a word in a switched-off deck as paused, because tomorrow would not bring it', () => {
+    const base = seed();
+    const off = { ...base, decks: base.decks.map(d => ({ ...d, active: false })) };
+    expect(search(off, '切符')[0].status).toBe('paused');
+  });
+});
+
+describe('내일 먼저 배우기', () => {
+  it('brings the marked word into tomorrow without raising the new-card count', () => {
+    const data = planStudy(setLearnFirst(seed(2), idOf(seed(2), '切符'), true, now), tomorrow);
+    const ids = getDay(data, tomorrow).plan!.ids;
+    expect(ids).toHaveLength(2);
+    expect(ids[0]).toBe(idOf(data, '切符'));
+  });
+  it('keeps the order they were marked in', () => {
+    let data = seed(2);
+    data = setLearnFirst(data, idOf(data, '切符'), true, now);
+    data = setLearnFirst(data, idOf(data, '観客'), true, new Date(now.getTime() + 1000));
+    expect(getDay(planStudy(data, tomorrow), tomorrow).plan!.ids).toEqual([idOf(data, '切符'), idOf(data, '観客')]);
+  });
+  it('does not touch a plan that was already made today', () => {
+    const planned = planStudy(seed(2), today);
+    const before = getDay(planned, today).plan!.ids;
+    const data = planStudy(setLearnFirst(planned, idOf(planned, '切符'), true, now), today);
+    expect(getDay(data, today).plan!.ids).toEqual(before);
+  });
+  it('takes the mark back', () => {
+    const base = seed(2);
+    const id = idOf(base, '切符');
+    const data = setLearnFirst(setLearnFirst(base, id, true, now), id, false, now);
+    expect(data.words.find(w => w.id === id)!.learnFirstAt).toBeUndefined();
+    expect(getDay(planStudy(data, tomorrow), tomorrow).plan!.ids).not.toContain(id);
+  });
+  it('refuses a word already learned, leaving the data as it was', () => {
+    let data = planStudy(seed(2), today);
+    data = answerWord(data, today, idOf(data, '改札'), Rating.Easy, now, 5);
+    expect(setLearnFirst(data, idOf(data, '改札'), true, now)).toBe(data);
+  });
+  it('keeps the mark when a new revision of the deck arrives', () => {
+    const base = seed(2);
+    const id = idOf(base, '切符');
+    const merged = mergePublishedDeck(setLearnFirst(base, id, true, now), { ...deck('n3', rows), revision: 'r2' }, now);
+    expect(merged.words.find(w => w.id === id)!.learnFirstAt).toBe(now.toISOString());
+  });
+});

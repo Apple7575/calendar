@@ -18,7 +18,7 @@ export const DEFAULT_MORNING: MorningStep[] = [
 ];
 export type StoredCard = Omit<Card, "due" | "last_review"> & { due: string; last_review?: string };
 export type StudyIssue = 'audio' | 'wordAudio' | 'sentenceAudio' | 'example' | 'meaning' | 'other';
-export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string}; fixed?: import('./issueFixed').WordFixed };
+export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;learnFirstAt?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string}; fixed?: import('./issueFixed').WordFixed };
 export const STUDY_ISSUES: Record<StudyIssue,string> = {audio:'음성',wordAudio:'단어 음성',sentenceAudio:'예문 음성',example:'예문 내용·번역',meaning:'단어 뜻·읽기',other:'기타·직접 입력'};
 export const REPORT_TYPES:StudyIssue[]=['wordAudio','sentenceAudio','example','meaning','other'];
 export function favoriteWord(data:RoutineData,id:string):RoutineData {
@@ -189,7 +189,9 @@ export function planStudy(data: RoutineData, key: string): RoutineData {
   const pool = data.words.filter(w => active.has(w.deckId) && canStudyWord(w,key));
   const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
-  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).slice(0,deck.newLimit??data.newLimit));
+  // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
+  const firstMarked = (a:Word,b:Word) => a.learnFirstAt&&b.learnFirstAt?a.learnFirstAt.localeCompare(b.learnFirstAt):Number(!a.learnFirstAt)-Number(!b.learnFirstAt);
+  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarked).slice(0,deck.newLimit??data.newLimit));
   return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
 }
 export function studyProgress(day: Day) {
