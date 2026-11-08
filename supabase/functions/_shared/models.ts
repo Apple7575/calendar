@@ -1,7 +1,7 @@
 // BL-42: AI 서버 함수가 쓰는 모델과 reasoning_effort를 한 곳에 둔다.
 // 배경: gpt-5·gpt-5-mini는 2026-12-11에 API가 종료된다(Kai, OpenAI deprecations 표 11/8 확인).
-// 이 파일은 지금 운영 값을 그대로 기본값으로 둔다(동작이 바뀌지 않음). 모델을 바꾸는 일은
-//   ① BL-38 시험대로 비교 → ② 대표님 승인 → ③ 아래 DEFAULTS 한 줄 또는 Supabase 환경값 → ④ 배포 순서로 한다.
+// 모델을 바꾸는 일은 ① BL-38 시험대로 비교 → ② 대표님 승인 → ③ 아래 DEFAULT_MODELS 한 줄 또는 Supabase 환경값 → ④ 배포 순서로 한다.
+// 지금: 리포트 두 자리는 gpt-5.6-sol(결정 #42, 배포 전). 필기·말하기·도우미는 아직 운영 값(gpt-5-mini) — 필기 사진 시험 뒤 정한다.
 // Deno 기능을 쓰지 않아 jest(src/__tests__/aiModels.test.ts)와 시험대(scripts/ai-bench)가 그대로 읽는다.
 
 export type Feature='handwriting'|'speaking'|'helper'|'reportLight'|'reportDeep';
@@ -11,8 +11,8 @@ export const DEFAULT_MODELS:Record<Feature,string>={
  handwriting:'gpt-5-mini',   // 필기 사진 인식(공부 보상 인증)
  speaking:'gpt-5-mini',      // 말하기 질문·피드백
  helper:'gpt-5-mini',        // ai-helper 11가지 작업
- reportLight:'gpt-5-mini',   // ai-report 일·주
- reportDeep:'gpt-5',         // ai-report 월·분기·연·기분·코치
+ reportLight:'gpt-5.6-sol',  // ai-report 일·주 — 대표님 결정 #42(11/8): 블라인드 비교 1등(BL-42 results-2026-11-08.md)
+ reportDeep:'gpt-5.6-sol',   // ai-report 월·분기·연·기분·코치 — 같은 결정
 };
 
 /** 함수마다 모델을 바꾸는 환경값 이름. 앞의 두 개는 원래 있던 이름이다(배포된 값은 확인 못 함). */

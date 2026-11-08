@@ -6,9 +6,13 @@ const fs=require('fs'),path=require('path');
 const fn=(name:string)=>fs.readFileSync(path.join(__dirname,'../../supabase/functions',name,'index.ts'),'utf8') as string;
 const noEnv=()=>undefined;
 
-describe('defaults are exactly what production uses today (no behaviour change)',()=>{
- test('mini for photos, speaking, helper and light reports; gpt-5 for deep reports',()=>{
-  expect(DEFAULT_MODELS).toEqual({handwriting:'gpt-5-mini',speaking:'gpt-5-mini',helper:'gpt-5-mini',reportLight:'gpt-5-mini',reportDeep:'gpt-5'});
+describe('defaults: production models, except reports moved to gpt-5.6-sol (decision #42)',()=>{
+ test('mini for photos, speaking and helper (decided after the photo test); sol for both report kinds',()=>{
+  expect(DEFAULT_MODELS).toEqual({handwriting:'gpt-5-mini',speaking:'gpt-5-mini',helper:'gpt-5-mini',reportLight:'gpt-5.6-sol',reportDeep:'gpt-5.6-sol'});
+ });
+ test('no default is a model that retires on 2026-12-11, except the mini jobs still waiting for the photo test',()=>{
+  const retiring=Object.entries(DEFAULT_MODELS).filter(([,m])=>RETIRES[m]).map(([f])=>f).sort();
+  expect(retiring).toEqual(['handwriting','helper','speaking']);
  });
  test('the efforts each function sent before are kept: minimal for the light jobs, low for reports',()=>{
   expect(effortFor('gpt-5-mini','lightest')).toBe('minimal');
@@ -80,9 +84,9 @@ describe('every AI request asks OpenAI not to store it (store:false)',()=>{
  });
  test('ai-report (light and deep)',async()=>{
   const light=await sent('ai-report',{type:'weekly',periodKey:'2026-W45',payload:{a:1},force:true},'## 가\n## 나\n## 다');
-  expect(light).toMatchObject({store:false,model:'gpt-5-mini',reasoning_effort:'low'});
+  expect(light).toMatchObject({store:false,model:'gpt-5.6-sol',reasoning_effort:'low'});
   const deep=await sent('ai-report',{type:'monthly',periodKey:'2026-10',payload:{a:1},force:true},'## 가\n## 나\n## 다');
-  expect(deep).toMatchObject({store:false,model:'gpt-5',reasoning_effort:'low'});
+  expect(deep).toMatchObject({store:false,model:'gpt-5.6-sol',reasoning_effort:'low'});
  });
  test('concept-lab already sends it (source check: its handler needs a budget table to run)',()=>{
   const src=fs.readFileSync(path.join(__dirname,'../../supabase/functions/concept-lab/handler.ts'),'utf8');

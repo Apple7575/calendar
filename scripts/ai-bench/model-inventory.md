@@ -8,7 +8,7 @@
 | 1 | handwriting-study | 필기 사진 읽기 → **공부 보상 인증** | `HANDWRITING_MODEL` 환경값, 없으면 **gpt-5-mini** | 환경값(배포 값은 확인 못 함) | minimal | **멈춤 위험 · 보상 경로라 1순위** |
 | 2 | speaking-coach | 말하기 질문·피드백(보상 판단 relevant·repetitive) | `SPEAKING_MODEL` 환경값, 없으면 **gpt-5-mini** | 환경값(배포 값은 확인 못 함) | minimal | **멈춤 위험** |
 | 3 | ai-helper | 일정 파싱·브리핑·일기 질문 등 11가지 작업 | **gpt-5-mini** (상수) | 코드 수정 + 배포 | minimal | **멈춤 위험** |
-| 4 | ai-report | 일·주 리포트는 **gpt-5-mini**, 월·분기·연·기분·코치 리포트는 **gpt-5** | 상수 표 | 코드 수정 + 배포 | low | **멈춤 위험** |
+| 4 | ai-report | 일·주 리포트는 **gpt-5-mini**, 월·분기·연·기분·코치 리포트는 **gpt-5** (→ 결정 #42로 둘 다 sol, 배포 전) | 상수 표 | 코드 수정 + 배포 | low | **멈춤 위험** |
 | 5 | concept-lab | 개념 학습 생성 | gpt-5.4-mini-2026-03-17 | 상수 | low | 없음(종료 목록에 없음, Kai) |
 | 6 | transcribe | 음성 받아쓰기 | gpt-4o-mini-transcribe | 상수 | — | 없음(종료 목록에 없음, Kai) |
 | 7 | google-token-refresh | 구글 토큰 갱신 | AI 안 씀 | — | — | 없음 |
@@ -44,3 +44,29 @@
   - jest(aiModels.test.ts)가 실제 함수 코드를 돌려, 나가는 요청에 `store:false`·모델·effort가 들어 있는지 봅니다. concept-lab은 예산 표가 있어야 돌아서 소스로 확인합니다.
   - transcribe(음성 받아쓰기)는 다른 주소(audio/transcriptions)로 파일을 보내는 방식이라 넣지 않았습니다. 그 주소가 store 값을 받는지는 **확인 못 함**입니다.
   - Sophie 리뷰를 요청할 곳입니다.
+
+## 결정과 배포 계획
+### 결정 #42 (대표님, 11/8): 리포트 두 자리 모두 gpt-5.6-sol
+- `DEFAULT_MODELS.reportLight`·`reportDeep` = `gpt-5.6-sol`로 바꿨습니다. 근거는 블라인드 비교 3개 모두 1등입니다(`results-2026-11-08.md`).
+- effort는 `low` 그대로입니다(sol은 low를 받음). 가격표에 sol이 이미 있습니다(4 · 20).
+- 필기·말하기·도우미(mini 자리)는 아직 gpt-5-mini입니다. 필기 사진 시험 뒤 정합니다. 그 전에는 테스트가 "종료 예정 모델을 쓰는 기본값은 이 셋뿐"인지 지킵니다.
+
+### 배포 (목표 11/22, BL-32·BL-44와 묶음)
+1. 배포 직전에 대표님께 다시 여쭙니다(Paul).
+2. 배포 전 확인
+   - Supabase에 `REPORT_LIGHT_MODEL`·`REPORT_DEEP_MODEL`·`HANDWRITING_MODEL`·`SPEAKING_MODEL`·`HELPER_MODEL` 환경값이 남아 있으면 기본값을 덮어씁니다. 원하는 값인지 봅니다(대표님/Paul, 값은 출력하지 않음).
+   - 전체 jest와 `node scripts/check-handwriting-edge.cjs`를 돌립니다.
+3. 배포 대상: `ai-report`·`ai-helper`·`handwriting-study`·`speaking-coach`. 공통 파일 `_shared/models.ts`·`_shared/aiUsage.ts`가 바뀌어서 이 넷을 함께 배포합니다.
+4. 되돌리기
+   - 12/11 전에는 `REPORT_*_MODEL` 환경값을 옛 모델로 넣어 되돌립니다. 함수를 다시 배포해야 하는지는 **확인 못 함**이라, 되돌릴 때 확인합니다.
+   - 12/11 뒤에는 2등 `gpt-5.6-terra`로 되돌립니다.
+
+### 배포 뒤 1주 확인 (11/22 ~ 11/29)
+- **실제 비용**: 설정 탭 "AI 사용·비용"(BL-22, `ai_usage` 표)에서 `ai-report`의 하루 호출 수와 비용을 봅니다.
+  - 예상(**추정**): 시험 3건 평균이 1건에 약 $0.006입니다. 하루 1건이면 한 달 약 $0.2입니다. 실제 하루 몇 건인지는 확인 못 함입니다.
+  - 기준(제안): 하루 $0.05를 넘으면(예상의 약 8배) Paul에게 알리고 원인을 봅니다.
+  - 표의 비용은 정가 환산이고, 실제 청구액은 OpenAI 사용량 화면에서 대표님이 봅니다.
+- **사람 확인**: 배포 뒤 처음 나온 리포트 3개(일간 1 · 주간 1 · 월간이나 기분 1)를 읽습니다.
+  - 볼 것: 데이터에 없는 내용·숫자, 비율(0.68 같은 값)을 그대로 쓰지 않았는지, 해요체, 길이.
+  - 누가: 대표님 본인 리포트라 대표님이 보시거나, 대표님이 허락하면 Theo가 봅니다(개인 기록이라 허락이 먼저입니다).
+  - 문제가 있으면 BL 카드로 올립니다. 1주 뒤 Leo가 비용과 확인 결과를 3줄로 Paul에게 보고합니다.
