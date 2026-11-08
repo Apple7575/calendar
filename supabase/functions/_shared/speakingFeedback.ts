@@ -23,7 +23,15 @@ export const JA_STYLE=' The speaker is a Korean learner of Japanese and answers 
  +' Write good, missed and followUp in natural, polite Japanese that a learner can read, with no Korean in them.'
  +' Then goodKo, missedKo and followUpKo: the same meaning as good, missed and followUp, each in one short polite Korean sentence, for a learner who may not follow the Japanese.'
  +' The Korean lines only explain the Japanese: add nothing that the Japanese line does not say.';
-export const languageStyle=(language?:unknown)=>isJa(language)?JA_STYLE:KO_STYLE;
+/**
+ * Idea #15 (English interview follow-ups): the lead answers an interviewer's question about a résumé line in English.
+ * The coaching stays in Korean so it is easy to act on; the follow-up is the interviewer's next question, so it is English
+ * and is answered in English. Same fields as Korean, so the app and the schema do not change.
+ */
+export const EN_STYLE=' The speaker is preparing for job interviews in the US or Australia and answers in English, about a line from their own résumé.'
+ +' Judge it as a hiring interviewer would: a direct answer, what they did personally, and concrete evidence for any claim. Grammar slips matter only when they blur the meaning.'
+ +' Write good and missed in polite Korean. Write followUp in English, as the interviewer\'s next question, with no Korean in it.';
+export const languageStyle=(language?:unknown)=>isJa(language)?JA_STYLE:language==='en-US'?EN_STYLE:KO_STYLE;
 
 const text=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 /** The reply to mode 'feedback' has every field the schema asked for, within its length. */
