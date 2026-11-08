@@ -61,7 +61,7 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
    </Pressable>
   </View>:null}
   <StrangeSheet visible={!!open} where={open?.where??''} screen={open?.screen??null} shot={open?.shot??null} onClose={close} onDone={done} onList={toList}/>
-  <Modal visible={hint} transparent animationType="fade" onRequestClose={seen}>
+  <Modal supportedOrientations={['portrait','landscape']} visible={hint} transparent animationType="fade" onRequestClose={seen}>
    <View style={{flex:1,justifyContent:'center',padding:space.lg,backgroundColor:'rgba(20,30,25,0.35)'}}>
     <View testID="strange-hint" style={{padding:space.lg,borderRadius:24,backgroundColor:c.background,gap:space.sm}}>
      {/* Rey 그림(June 확인): 꾸밈이라 읽지 않는다. 움직임 줄이기면 두 손가락이 닿은 순간(30f)에 멈춘다. */}

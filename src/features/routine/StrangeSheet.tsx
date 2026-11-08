@@ -41,7 +41,7 @@ export function StrangeSheet({visible,where,screen,shot,onClose,onDone,onList}:{
   try{await Clipboard.setStringAsync(entryText({id:'',at:Date.now(),where,screen,note:cleanNote(note),report:report(),state:'local'}));onDone({kind:'copied',text:'복사했어요. 목록에는 남기지 않았어요.'});}
   catch{onDone({kind:'failed',text:'복사하지 못했어요. 다시 해 주세요.'});}
  };
- return <Modal visible={visible} transparent animationType={reduced?'none':'slide'} onRequestClose={onClose}>
+ return <Modal supportedOrientations={['portrait','landscape']} visible={visible} transparent animationType={reduced?'none':'slide'} onRequestClose={onClose}>
   <View style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="이상해요 닫기" onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
    <View testID="strange-sheet" style={{width:'100%',maxWidth:480,borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingHorizontal:16,paddingTop:12,paddingBottom:Math.max(insets.bottom,16),gap:space.sm}}>
