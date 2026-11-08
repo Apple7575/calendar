@@ -29,6 +29,8 @@ export type RootStackParamList = {
   NextStudy:{id:string};
   RecallWrite:{askId:string;subject:string};
   BuildCheck:undefined;
+  StrangeList:undefined;
+  StrangeDetail:{id:string};
   AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
