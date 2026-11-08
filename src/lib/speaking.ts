@@ -8,8 +8,9 @@ import {speakingCharWeight,type SpeakingTopic} from './speakingTopics';
  * characters a minute, so the first step is about two and a half minutes. The day resets at 04:00.
  * Every character said counts, while only part of a long answer is stored or sent to the AI.
  */
-export const SPEAKING_POLICY={firstStepChars:500,stepGrowthChars:500,stepMinutes:5,wonPerMinute:100,followUpWeight:2,storeAnswerChars:4000,storeFollowUpChars:1000,sendAnswerHead:2000,sendAnswerTail:1000,sendFollowUpChars:1000,maxFeedbackChars:400,maxFollowUpQuestionChars:150,keepRecords:100,minChars:20,dailyAiCalls:100} as const;
-export type SpeakingFeedback={good:string;missed:string;followUp:string};
+export const SPEAKING_POLICY={firstStepChars:500,stepGrowthChars:500,stepMinutes:5,wonPerMinute:100,followUpWeight:2,storeAnswerChars:4000,storeFollowUpChars:1000,sendAnswerHead:2000,sendAnswerTail:1000,sendFollowUpChars:1000,maxFeedbackChars:400,maxFollowUpQuestionChars:150,maxFeedbackKoChars:200,keepRecords:100,minChars:20,dailyAiCalls:100} as const;
+/** BL-44: a Japanese topic also has a short Korean line under each (goodKo·missedKo·followUpKo). Korean topics and older records do not. */
+export type SpeakingFeedback={good:string;missed:string;followUp:string;goodKo?:string;missedKo?:string;followUpKo?:string};
 export type SpeakingVerdict={relevant:boolean;repetitive:boolean};
 export type SpeakingUncounted='off-topic'|'repeat'|'similar'|'unchecked';
 export type SpeakingRecord={id:string;at:string;day:string;topicId:string;topicTitle:string;question:string;answer:string;answerChars?:number;repeated?:boolean;seconds:number;feedback?:SpeakingFeedback;verdict?:SpeakingVerdict;followUpAnswer?:string;followUpChars?:number;followUpVerdict?:SpeakingVerdict;status:'answered'|'settled';rewardDay?:string;creditedChars?:number;stepsPaid?:number;minutes?:number;uncounted?:SpeakingUncounted};
@@ -82,9 +83,15 @@ export function saveSpeakingAnswer(data:RoutineData,input:{id:string;topicId:str
  const date=new Date(now),repeated=isRepetitiveSpeech(input.answer);
  return {...data,speakingRecords:keepRecent([...rows,{...input,answer:input.answer.slice(0,SPEAKING_POLICY.storeAnswerChars),answerChars:spokenChars(input.answer),...(repeated?{repeated}:{}),seconds:Math.max(0,Math.round(input.seconds)),at:date.toISOString(),day:routineDay(date),status:'answered'}])};
 }
+const cut=(v:string|undefined,max:number)=>typeof v==='string'?{v:v.slice(0,max)}:null;
+/** Cut every line to its length. The Korean lines (BL-44) are kept only when they came. */
+const keepFeedback=(f:SpeakingFeedback):SpeakingFeedback=>{
+ const P=SPEAKING_POLICY,goodKo=cut(f.goodKo,P.maxFeedbackKoChars),missedKo=cut(f.missedKo,P.maxFeedbackKoChars),followUpKo=cut(f.followUpKo,P.maxFollowUpQuestionChars);
+ return {good:f.good.slice(0,P.maxFeedbackChars),missed:f.missed.slice(0,P.maxFeedbackChars),followUp:f.followUp.slice(0,P.maxFollowUpQuestionChars),...(goodKo?{goodKo:goodKo.v}:{}),...(missedKo?{missedKo:missedKo.v}:{}),...(followUpKo?{followUpKo:followUpKo.v}:{})};
+};
 export function attachSpeakingFeedback(data:RoutineData,id:string,feedback:SpeakingFeedback,verdict:SpeakingVerdict):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
- return {...data,speakingRecords:rows.map(x=>x===r?{...x,feedback:{good:feedback.good.slice(0,SPEAKING_POLICY.maxFeedbackChars),missed:feedback.missed.slice(0,SPEAKING_POLICY.maxFeedbackChars),followUp:feedback.followUp.slice(0,SPEAKING_POLICY.maxFollowUpQuestionChars)},verdict}:x)};
+ return {...data,speakingRecords:rows.map(x=>x===r?{...x,feedback:keepFeedback(feedback),verdict}:x)};
 }
 export function saveSpeakingFollowUp(data:RoutineData,id:string,answer:string):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;

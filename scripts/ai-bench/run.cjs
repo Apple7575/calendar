@@ -65,7 +65,10 @@ const SETS = {
     condition: it => it.tag,
     body: it => ({mode: 'feedback', question: it.question, answer: it.answer, language: it.lang, ...(it.coach ? {coach: it.coach} : {})}),
     score: scoreSpeaking,
-    fake: it => ({good: '질문에 맞게 말했어요.', missed: '이유를 하나 더 말하면 좋아요.', followUp: '그때 어떻게 했나요?', relevant: it.expect.relevant, repetitive: it.expect.repetitive}),
+    // BL-44: 일본어 주제는 일본어 세 줄 + 한국어 설명 세 줄(서버 스키마와 같게).
+    fake: it => it.lang === 'ja-JP'
+      ? {good: '質問に合わせて話せました。', missed: '理由を一つ足すといいです。', followUp: 'そのとき、どうしましたか？', goodKo: '질문에 맞게 말했어요.', missedKo: '이유를 하나 더 말하면 좋아요.', followUpKo: '그때 어떻게 했나요?', relevant: it.expect.relevant, repetitive: it.expect.repetitive}
+      : {good: '질문에 맞게 말했어요.', missed: '이유를 하나 더 말하면 좋아요.', followUp: '그때 어떻게 했나요?', relevant: it.expect.relevant, repetitive: it.expect.repetitive},
     validate: it => [(typeof it.expect.relevant !== 'boolean' || typeof it.expect.repetitive !== 'boolean') && '라벨', (!it.question || it.question.length > 300 || !it.answer || it.answer.length > 3010) && '길이(서버 MAX와 같게)', !['ko-KR', 'ja-JP'].includes(it.lang) && 'lang'],
   },
   helper: {
