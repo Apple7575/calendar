@@ -22,12 +22,14 @@ export type StrangeReportInput={
 
 const WHERE:Record<string,string>={settings:'설정','focus.menu':'큰 타이머 ⋯ 메뉴'};
 const two=(n:number)=>String(n).padStart(2,'0');
-const hms=(t:number)=>{const d=new Date(t);return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;};
+/** 누른 순간 기준 상대 시간(−3분 12초). 절대 시각은 맨 윗줄 하나만 둔다: "시각+화면" 묶음은 생활 패턴이 된다(Sophie 사전 의견 ①). */
+export function ago(t:number,now:number){const s=Math.max(0,Math.round((now-t)/1000)),m=Math.floor(s/60);return m?`−${m}분 ${s%60}초`:`−${s}초`;}
 const day=(d:Date)=>`${d.getFullYear()}-${two(d.getMonth()+1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}`;
 export function whereLabel(where:string){return WHERE[where]??(where.startsWith('rest.')?`잠시 쉬어요 칸(${where.slice(5)})`:where);}
 
-/** 자동 확인 줄의 detail에는 오류 메시지가 들어갈 수 있어(기록 불러오기 실패) 80자로 자른다. */
+/** 자동 확인 줄. 기록 불러오기 실패 문구에는 금액·날짜가 섞일 수 있어 오류 종류만 남긴다(Sophie ③). 나머지 detail은 코드에 박힌 문구다. 한 줄 80자. */
 const clip=(line:string)=>[...line].length>80?[...line].slice(0,79).join('')+'…':line;
+export function safeSelfCheck(results:SelfCheckResult[]):SelfCheckResult[]{return results.map(r=>r.id==='records'&&r.state==='fail'?{...r,detail:'불러오지 못했어요. (오류 문구는 담지 않아요)'}:r);}
 
 export function buildStrangeReport(p:StrangeReportInput):string{
  const lines:string[]=[];
@@ -35,12 +37,13 @@ export function buildStrangeReport(p:StrangeReportInput):string{
  lines.push(`빌드: ${p.installedBuild??'알 수 없음'} (앱 안 확인표 ${p.checklistBuild}) · ${p.platform}${p.osVersion!=null?' '+p.osVersion:''}`);
  lines.push(`누른 곳: ${whereLabel(p.where)}`);
  lines.push(`지금 화면: ${p.screen??'알 수 없음'}`);
- lines.push(`최근 이동·버튼 ${p.trail.length}개 (오래된 것 → 최근):`);
+ lines.push(`최근 이동·버튼 ${p.trail.length}개 (오래된 것 → 최근, 누른 순간 기준):`);
  if(!p.trail.length)lines.push('  (없음)');
- for(const e of p.trail)lines.push(`  ${hms(e.at)} ${e.kind==='screen'?'화면':'버튼'} ${e.name}${e.kind==='tap'&&e.screen?` @${e.screen}`:''}`);
- lines.push(...selfCheckLines(p.selfCheck).map(clip));
+ const now=p.now.getTime();
+ for(const e of p.trail)lines.push(`  ${ago(e.at,now)} ${e.kind==='screen'?'화면':'버튼'} ${e.name}${e.kind==='tap'&&e.screen?` @${e.screen}`:''}`);
+ lines.push(...selfCheckLines(safeSelfCheck(p.selfCheck)).map(clip));
  lines.push(p.errors.length?`최근 칸막이 오류 ${p.errors.length}개:`:'최근 칸막이 오류: 없음');
- for(const e of p.errors)lines.push(`  ${hms(e.at)} ${e.area} (${e.kind})`);
+ for(const e of p.errors)lines.push(`  ${ago(e.at,now)} ${e.area} (${e.kind})`);
  lines.push('무엇이 이상했나요? (여기에 한두 줄 적어 주세요)');
  return lines.join('\n');
 }

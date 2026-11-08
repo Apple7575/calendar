@@ -11,6 +11,7 @@ jest.mock('expo-clipboard',()=>({setStringAsync:(t:string)=>mockSetString(t)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 // 부품 점검과 기록 상태는 각자 테스트가 있다. 여기서는 Provider 바깥(칸막이 밖)처럼 useRoutine이 던지는 경우를 쓴다.
 jest.mock('../lib/selfCheckProbe',()=>({collectSelfCheckProbe:(i:any)=>({platform:'ios',expoGo:false,installedBuild:'55',checklistBuild:i.checklistBuild,
  speech:{present:true,missing:[]},screenTime:{present:true,authorized:true},lottie:true,records:{ready:i.ready,error:i.error}})}));
@@ -52,17 +53,19 @@ describe('trail: 최근 이동·버튼 발자국',()=>{
 
 describe('buildStrangeReport: 복사 글',()=>{
  it('빌드·누른 곳·지금 화면·발자국·자동 확인·최근 오류를 담는다',()=>{
-  const text=buildStrangeReport(base({where:'focus.menu',screen:'FocusTimer',
+  const text=buildStrangeReport(base({now:new Date(T0+120000),where:'focus.menu',screen:'FocusTimer',
    trail:[{at:T0,kind:'screen',name:'FocusTimer'},{at:T0+61000,kind:'tap',name:'IconAction·ellipsis-horizontal',screen:'FocusTimer'}],
    errors:[{area:'tab.today',kind:'render',at:T0+5000}]}));
-  expect(text).toContain('[이상해요] 2026-11-08 14:00');
+  expect(text).toContain('[이상해요] 2026-11-08 14:02');
   expect(text).toContain('빌드: 55 (앱 안 확인표 55) · ios 26.1');
   expect(text).toContain('누른 곳: 큰 타이머 ⋯ 메뉴');
   expect(text).toContain('지금 화면: FocusTimer');
-  expect(text).toContain('14:00:00 화면 FocusTimer');
-  expect(text).toContain('14:01:01 버튼 IconAction·ellipsis-horizontal @FocusTimer');
+  expect(text).toContain('−2분 0초 화면 FocusTimer');
+  expect(text).toContain('−59초 버튼 IconAction·ellipsis-horizontal @FocusTimer');
   expect(text).toContain('자동 확인: 됨 1 · 안 됨 0');
-  expect(text).toContain('14:00:05 tab.today (render)');
+  expect(text).toContain('−1분 55초 tab.today (render)');
+  // 절대 시각은 맨 윗줄 하나만(Sophie ①): 시각+화면 묶음이 생활 패턴으로 남지 않게
+  expect(text.match(/[0-9]{1,2}:[0-9]{2}/g)).toEqual(['14:02']);
  });
  it('비어 있어도 줄이 빠지지 않는다',()=>{
   const text=buildStrangeReport(base({installedBuild:null,screen:null,osVersion:null}));
@@ -75,10 +78,15 @@ describe('buildStrangeReport: 복사 글',()=>{
   expect(whereLabel('rest.tab.today')).toBe('잠시 쉬어요 칸(tab.today)');
   expect(whereLabel('settings')).toBe('설정');
  });
- it('자동 확인의 긴 오류 문구는 80자로 자른다',()=>{
+ it('자동 확인 줄은 80자로 자른다',()=>{
   const long='x'.repeat(300);
-  const text=buildStrangeReport(base({selfCheck:[{id:'records',title:'저장된 기록 불러오기',state:'fail',detail:`불러오지 못했어요: ${long}`}]}));
+  const text=buildStrangeReport(base({selfCheck:[{id:'speech',title:'음성 인식 모듈',state:'fail',detail:`모듈은 있지만 앱이 부르는 함수가 없어요: ${long}`}]}));
   expect(text.split('\n').every(l=>[...l].length<=80||l.startsWith('[이상해요]'))).toBe(true);
+ });
+ it('기록 불러오기 오류 문구(금액·날짜가 섞일 수 있음)는 담지 않고 종류만 남긴다 (Sophie ③)',()=>{
+  const text=buildStrangeReport(base({selfCheck:[{id:'records',title:'저장된 기록 불러오기',state:'fail',detail:'불러오지 못했어요: 2026-11-07 지출 32,000 줄이 깨졌어요'}]}));
+  expect(text).toContain('✗ 저장된 기록 불러오기 — 불러오지 못했어요. (오류 문구는 담지 않아요)');
+  expect(text).not.toMatch(/32,000|지출|2026-11-07/);
  });
 });
 
@@ -130,6 +138,28 @@ describe('공통 버튼과 "이상해요" 줄 (담지 않는 것)',()=>{
   await press(tree,'이상해요 · 지금 상황 복사');
   const t=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
   expect(t).toContain('복사하지 못했어요');
+  await renderer.act(async()=>tree.unmount());
+ });
+});
+
+describe('큰 타이머 ⋯ 메뉴의 "이상해요" 줄 (Felix #33 B 메뉴)',()=>{
+ const {FocusMenu}=require('../features/routine/FocusMenu');
+ const colors={text:'#000',muted:'#666',accent:'#0a0',onAccent:'#fff',panel:'#fff',cell:'#eee',line:'#ccc'};
+ it('메뉴를 닫지 않고 복사하고, 과목 글자·기록 줄은 담지 않는다',async()=>{
+  noteScreen('FocusTimer');
+  const close=jest.fn();
+  let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(React.createElement(FocusMenu,{open:true,close,colors,inverted:false,landscape:false,subject:'전기 실기 12회차',onAdjust:()=>{},onLeaveNote:()=>{}}));});
+  const row=tree.root.findAll((n:any)=>n.props.testID==='focus-menu-strange'&&n.props.accessibilityRole==='button'&&typeof n.props.onPress==='function')[0];
+  await renderer.act(async()=>{row.props.onPress();});
+  expect(close).not.toHaveBeenCalled();
+  const text=mockSetString.mock.calls[0][0] as string;
+  expect(text).toContain('누른 곳: 큰 타이머 ⋯ 메뉴');
+  expect(text).toContain('버튼 FocusMenu·bug-outline @FocusTimer');
+  expect(text).not.toMatch(/전기|실기|12회차/);
+  expect(text).not.toContain('저장된 기록 불러오기');
+  const t=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
+  expect(t).toContain('지금 상황을 복사했어요');
   await renderer.act(async()=>tree.unmount());
  });
 });
