@@ -19,6 +19,7 @@ import {ContentHome} from './ContentHome';
 import {MascotVisible} from './mascotVisibility';
 import {lapseWords} from '../../lib/lapseWords';
 import {DeckPaceLines} from './DeckFinish';
+import {gradeBonusSeconds} from '../../lib/wordGrade';
 type Section='word'|'focus'|'speak'|'content';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
@@ -50,7 +51,7 @@ export function StudyHomeScreen(){
     {!progress.total?<Copy muted size={12}>완료한 카드 수만큼 보상 분량에 쌓여요. 원하면 추가 학습을 시작할 수 있어요.</Copy>:null}</View>
    </>}
    <NavCard title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
-   <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음</Copy>{error?<Copy muted>{error}</Copy>:null}
+   <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음{gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:''}</Copy>{error?<Copy muted>{error}</Copy>:null}
    <MenuRow title="복습 예정" subtitle="오늘·내일·날짜별 복습할 카드" icon="calendar-outline" onPress={()=>nav.navigate('StudyForecast',{deckId})}/>
    <View style={{paddingHorizontal:4}}><MenuRow title="모아둔 단어" subtitle={`즐겨찾기 ${data.words.filter(w=>w.favorite).length} · 확인 필요 ${data.words.filter(w=>w.issue).length} · 자꾸 잊는 ${lapseWords(data).length}`} icon="star-outline" onPress={()=>nav.navigate('SavedStudy')}/><MenuRow title="내 단어장" subtitle={`${data.decks.length}개 단어장 · 카드 관리·컴퓨터에서 받기`} icon="albums-outline" onPress={()=>nav.navigate('StudySettings')}/><MenuRow title="학습 통계" subtitle="완료와 응답, 복습의 발자국" icon="stats-chart-outline" onPress={()=>nav.navigate('StudyHistory')}/></View>
   </>}</SectionPane>
