@@ -376,6 +376,7 @@ struct ExportedWidgets: WidgetBundle {
     TodayWidget()
     MonthWidget()
     StreakWidget()
+    GoalWidget()
     // BL-34. Live Activity card (FocusActivityWidget.swift). Widget minimum iOS is 17.0, so no availability check.
     FocusActivityWidget()
     // S2-08. _shared 파일은 번들에 자동으로 들어오지 않아 여기 손으로 적는다(apple-targets README).
