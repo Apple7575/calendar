@@ -137,3 +137,14 @@ describe('album headings', () => {
     expect(isAlbumSunday('2026-11-09')).toBe(false);
   });
 });
+
+describe('names inherited from Object are not actions', () => {
+  it.each([['constructor'], ['toString'], ['hasOwnProperty'], ['__proto__']])('skips a saved row with action %s', action => {
+    const album = { [MON]: { scenes: [{ friend: 'C01', action, place: 'morning', days: [MON] }] } };
+    expect(albumView(withRaw(album), MON).scenes).toEqual([]);
+  });
+  it('does not record one either', () => {
+    const data = emptyData();
+    expect(record(data, { friend: 'C01', action: 'constructor', place: 'morning' }, MON)).toBe(data);
+  });
+});

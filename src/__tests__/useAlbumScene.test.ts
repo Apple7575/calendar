@@ -44,3 +44,10 @@ test('does not write again when the screen redraws', async () => {
   await renderer.act(async () => tree.update(React.createElement(Probe, { scene: { ...bear } })));
   expect(mockContext.update).toHaveBeenCalledTimes(1);
 });
+
+test('the reward screen records its first page, so moving to the second page adds no scene', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../features/routine/EarnedRewardScreen.tsx'), 'utf8');
+  expect(src).toContain("useAlbumScene({friend:'C03',action:firstPageAction,place:'study'})");
+  expect(src).toContain("const action=page===1?'A24':firstPageAction");
+  expect(src.split('\n').find((l: string) => l.includes('const firstPageAction='))).not.toContain('page');
+});

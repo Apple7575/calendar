@@ -14,7 +14,11 @@ export type AlbumSceneView = AlbumScene & { name: string; first: boolean };
 const KEEP_WEEKS = 8;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const clips = manifest as unknown as { id: string; actions: Record<string, { name: string } | undefined> }[];
-const clipName = (friend: unknown, action: unknown) => typeof action === 'string' ? clips.find(c => c.id === friend)?.actions[action]?.name : undefined;
+const clipName = (friend: unknown, action: unknown) => {
+  const actions = clips.find(c => c.id === friend)?.actions;
+  // Own names only: 'constructor' in a broken backup must not pass as an action.
+  return actions && typeof action === 'string' && Object.prototype.hasOwnProperty.call(actions, action) ? actions[action]?.name : undefined;
+};
 const sceneKey = (s: { friend: string; action: string }) => `${s.friend}:${s.action}`;
 
 export const weekStart = (dayKey: string) => weekDays(dayKey)[0].key;
