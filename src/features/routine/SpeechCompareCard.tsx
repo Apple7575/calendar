@@ -1,0 +1,21 @@
+import React,{useEffect,useState} from 'react';
+import {loadSpeechLog,loadSpeechProfile,saveSpeechProfile,speechLogLines} from '../../lib/speechLog';
+import type {SpeechProfile} from '../../lib/speechOptions';
+import {Segments} from './experience';
+import {CardView,Copy} from './ui';
+
+/**
+ * BL-33: "이번 빌드 확인"에서 말하기 인식 설정을 바꿔 가며 비교한다. 새 설정(v2)이 기본이고, 예전 설정(v1)은 비교용이다.
+ * 기록은 시각·횟수·글자 수만 있고 말한 글은 없다(speechLog.ts). 고른 값은 다음 말하기부터 쓰인다.
+ */
+export function SpeechCompareCard(){
+ const [profile,setProfile]=useState<SpeechProfile|null>(null),[lines,setLines]=useState<string[]>([]);
+ useEffect(()=>{let live=true;void Promise.all([loadSpeechProfile(),loadSpeechLog()]).then(([p,log])=>{if(live){setProfile(p);setLines(speechLogLines(log))}});return()=>{live=false}},[]);
+ const choose=(next:SpeechProfile)=>{setProfile(next);void saveSpeechProfile(next)};
+ return <CardView>
+  <Copy variant="label">말하기 인식 비교</Copy>
+  <Copy muted>같은 곳·같은 거리에서 두 설정으로 한 번씩 말해 보세요. 다음 말하기부터 고른 설정을 써요. 말한 글은 남기지 않아요.</Copy>
+  {profile?<Segments value={profile} onChange={choose} items={[{id:'v2',label:'새 설정'},{id:'v1',label:'예전 설정(비교용)'}]}/>:null}
+  {lines.length?lines.map(line=><Copy key={line} muted>{line}</Copy>):<Copy muted>아직 기록이 없어요.</Copy>}
+ </CardView>;
+}

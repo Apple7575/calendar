@@ -1,11 +1,21 @@
 import {isLiveSttAvailable,startContinuousLive} from './stt';
+import {speechHints} from './speechOptions';
+import {loadSpeechProfile,saveSpeechLog} from './speechLog';
 import type {SpeakingLanguage} from './speakingTopics';
 
 export type SpeakingStop='denied'|'silent'|'failed';
 export const speakingCaptureAvailable=isLiveSttAvailable;
 export const SPEAKING_SAMPLE=false;
-/** Listens until stopped, past Apple's one minute limit. Resolves to a function that stops and returns all that was heard. */
-export async function startSpeakingCapture(_kind:'answer'|'followUp',language:SpeakingLanguage,onText:(text:string)=>void,onStopped:(reason:SpeakingStop)=>void):Promise<()=>Promise<string>>{
- const listening=await startContinuousLive(onText,onStopped,language);
- return listening.stop;
+/**
+ * Listens until stopped, past Apple's one minute limit. Resolves to a function that stops and returns all that was heard.
+ * BL-33: the question (and topic) give the recogniser word hints, and each answer leaves a timing line (speechLog.ts, no words kept).
+ */
+export async function startSpeakingCapture(_kind:'answer'|'followUp',language:SpeakingLanguage,onText:(text:string)=>void,onStopped:(reason:SpeakingStop)=>void,hint:{question?:string;topic?:string}={}):Promise<()=>Promise<string>>{
+ const profile=await loadSpeechProfile();
+ let logged=false;
+ let listening:Awaited<ReturnType<typeof startContinuousLive>>|undefined;
+ const log=(text:string)=>{if(logged||!listening)return;logged=true;try{void saveSpeechLog({...listening.stats(),at:new Date().toISOString(),profile,lang:language,chars:text.length})}catch{}};
+ listening=await startContinuousLive(onText,reason=>{log(listening?.text()??'');onStopped(reason)},language,{profile,hints:speechHints(hint.question,hint.topic)});
+ const started=listening;
+ return async()=>{const text=await started.stop();log(text);return text};
 }

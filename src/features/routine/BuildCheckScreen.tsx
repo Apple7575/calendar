@@ -4,10 +4,12 @@ import * as Clipboard from 'expo-clipboard';
 import {BUILD_CHECKS,buildCheckReport,latestBuild,loadBuildCheck,saveBuildCheck,type BuildCheckState} from '../../lib/buildChecklist';
 import {evaluateSelfCheck,selfCheckLines,type SelfCheckState} from '../../lib/selfCheck';
 import {collectSelfCheckProbe} from '../../lib/selfCheckProbe';
+import {loadSpeechLog,speechLogLines} from '../../lib/speechLog';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
 import {useRoutine} from './RoutineProvider';
+import {SpeechCompareCard} from './SpeechCompareCard';
 import {Action,CardView,Choice,Copy,Field,LoadingState,Notice,Page} from './ui';
 
 const MARK:Record<SelfCheckState,string>={ok:'✓ 됨',fail:'✗ 안 됨',wait:'… 확인 중',skip:'– 건너뜀'};
@@ -26,7 +28,7 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
  });
  const copy=async()=>{
   if(!state)return;
-  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),selfCheckLines(auto)));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
+  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),[...selfCheckLines(auto),...speechLogLines(await loadSpeechLog())]));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
   catch{setMessage({tone:'error',text:'복사하지 못했어요. 다시 눌러 주세요.'});}
  };
  return <Page title="이번 빌드 확인" footer={state?<Action label="PM에게 보낼 글 복사" icon="copy-outline" onPress={()=>void copy()}/>:undefined}>
@@ -49,5 +51,6 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
    </View>
    <Field accessibilityLabel={`${item.title} 메모`} label="메모 (선택)" value={mark?.note??''} onChangeText={note=>change(item.id,{note})} maxLength={120}/>
   </CardView>;})}
+  <SpeechCompareCard/>
  </Page>;
 }
