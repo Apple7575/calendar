@@ -34,6 +34,7 @@ import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
+import { RecallScreen } from "../features/routine/RecallScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -72,6 +73,7 @@ import { MainTabs } from "./MainTabs";
 import { RootStackParamList } from "./types";
 import { RoutineProvider } from "../features/routine/RoutineProvider";
 import { FocusLinkOpener } from "../features/routine/FocusLinkOpener";
+import { ScreenLinkOpener } from "../features/routine/ScreenLinkOpener";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "../features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "../features/routine/StudyScreens";
 import { RoutineHistoryScreen } from "../features/routine/RecordScreens";
@@ -108,6 +110,7 @@ export function RootNavigator() {
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
     <Stack.Navigator
       screenOptions={{
         headerTintColor: c.text,
@@ -158,6 +161,7 @@ export function RootNavigator() {
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={BackupScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} options={{ headerShown: false }} />
