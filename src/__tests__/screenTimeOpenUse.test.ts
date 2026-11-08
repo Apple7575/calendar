@@ -91,9 +91,20 @@ describe('the Swift source keeps the same order',()=>{
  test('the cap moves the base down with it, the repair runs once and never adds debt',()=>{
   expect(swift).toContain('state.monitoringBaseConsumed = (state.monitoringBaseConsumed ?? 0) - excess');
   expect(swift).toMatch(/guard state\.openUseRepair == nil else \{ return \}\s+state\.openUseRepair = 1/);
-  expect(swift).toContain('state.debtIn = max(0, debt - excess)');
+  expect(swift).toMatch(/state\.debtIn = max\(0, debt - excess\)[\s\S]{0,160}state\.granted = netGranted\(state\)/);
   expect(swift).toContain('return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0');
   expect(swift).toContain('guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }');
  });
  test('the extension gets the same file',()=>expect(read('targets/screentime/ScreenTimeState.swift')).toBe(swift));
+});
+
+describe('the balance shows the smaller debt at once (Felix review)',()=>{
+ // Mirrors netGranted: paid − penalty − debtIn, never below 0. The repair recomputes granted right after the debt.
+ const netGranted=(paid:number,penalty:number,debt:number)=>Math.max(0,paid-penalty-debt);
+ test('11/8: 86 earned, debt 60 → granted 26; after the repair (debt 0) granted is 86 before any sync',()=>{
+  const s=fresh({debtIn:60,consumedByDay:{yesterday:70}});
+  expect(netGranted(86,0,s.debtIn!)).toBe(26);
+  repair(s,DAY0,DAY0+8*H);
+  expect(netGranted(86,0,s.debtIn!)).toBe(86);
+ });
 });

@@ -174,6 +174,8 @@ enum ScreenTimeStorage {
           used > open else { return }
     let excess = used - open
     state.debtIn = max(0, debt - excess)
+    // The balance shows the smaller debt at once, not only after the next syncRewards (Felix review).
+    state.granted = netGranted(state)
     state.consumedByDay?[yesterday] = open
     mark(&state, "어제 앱이 열어 주지 않은 사용 \(excess)분 · 넘어온 빚 \(debt)→\(state.debtIn ?? 0)분")
   }
