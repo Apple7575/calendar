@@ -72,6 +72,7 @@ import { MainTabs } from "./MainTabs";
 import { RootStackParamList } from "./types";
 import { RoutineProvider } from "../features/routine/RoutineProvider";
 import { FocusLinkOpener } from "../features/routine/FocusLinkOpener";
+import { ScreenLinkOpener } from "../features/routine/ScreenLinkOpener";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "../features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "../features/routine/StudyScreens";
 import { RoutineHistoryScreen } from "../features/routine/RecordScreens";
@@ -108,6 +109,7 @@ export function RootNavigator() {
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
     <Stack.Navigator
       screenOptions={{
         headerTintColor: c.text,
