@@ -2,15 +2,16 @@ import React,{useEffect,useState} from 'react';
 import {AppState,Platform,View} from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from '../../lib/supabase';
-import {alertToSend,KRW_PER_USD,kstDayKey,loadAiUsage,MONTHLY_ALERT_KRW,type AiUsageSummary} from '../../lib/aiUsage';
+import {alertToSend,KRW_PER_USD,kstDayKey,loadAiUsage,loadAiUsageState,MONTHLY_ALERT_KRW,type AiUsageSummary} from '../../lib/aiUsage';
 import {CardView,Copy,LoadingState,Notice,Page} from './ui';
 
 /**
  * BL-22 (결정 #19): 설정 탭 "AI 사용·비용". 숫자는 서버가 센 것(ai_usage)을 읽기만 한다.
  * 집계가 없거나 실패해도 AI 기능은 그대로 쓰고, 이 화면만 "아직 집계 없음"으로 보인다.
  */
-export function AiUsagePanel({summary,loading}:{summary:AiUsageSummary|null;loading:boolean}){
+export function AiUsagePanel({summary,loading,failed=false}:{summary:AiUsageSummary|null;loading:boolean;failed?:boolean}){
  if(loading)return <LoadingState label="AI 사용량을 불러오는 중"/>;
+ if(!summary&&failed)return <CardView><Copy variant="section">불러오지 못했어요</Copy><Copy muted>AI 사용량을 지금 읽을 수 없어요. 잠시 뒤 다시 열어 주세요. AI 기능은 그대로 쓸 수 있어요.</Copy></CardView>;
  if(!summary)return <CardView><Copy variant="section">아직 집계 없음</Copy><Copy muted>서버가 AI 사용을 세기 시작하면 여기에 오늘 횟수와 이번 달 비용이 보여요. AI 기능은 그대로 쓸 수 있어요.</Copy></CardView>;
  return <View style={{gap:12}}>
   {summary.warnings.length?<Notice tone="warning">{summary.warnings.join(' · ')} — 상한의 80%를 넘었어요.</Notice>:null}
@@ -23,9 +24,9 @@ export function AiUsagePanel({summary,loading}:{summary:AiUsageSummary|null;load
 }
 
 export function AiUsageScreen(){
- const [summary,setSummary]=useState<AiUsageSummary|null>(null),[loading,setLoading]=useState(true);
- useEffect(()=>{let alive=true;void loadAiUsage(supabase).then(s=>{if(!alive)return;setSummary(s);setLoading(false);void notifyAiUsageOnce(s);});return()=>{alive=false};},[]);
- return <Page title="AI 사용·비용"><AiUsagePanel summary={summary} loading={loading}/></Page>;
+ const [summary,setSummary]=useState<AiUsageSummary|null>(null),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false);
+ useEffect(()=>{let alive=true;void loadAiUsageState(supabase).then(r=>{if(!alive)return;setSummary(r.summary);setFailed(r.failed);setLoading(false);void notifyAiUsageOnce(r.summary);});return()=>{alive=false};},[]);
+ return <Page title="AI 사용·비용"><AiUsagePanel summary={summary} loading={loading} failed={failed}/></Page>;
 }
 
 const ALERT_KEY='aiUsage.alertDay';
