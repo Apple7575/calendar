@@ -64,6 +64,7 @@ export function rewardSyncExtras(data:RoutineData,key:string,native:{supportsHan
  // Stage minutes a rest paid, and the 5 minutes for starting as reserved (S1-10), go with the photo minutes: the phone
  // counts them the same way, so no build needs a new key.
  // BL-26: button seconds, as whole minutes, go the same way.
- const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key]);
+ // BL-24 A: three-line minutes go with the photo minutes too (no new native key).
+ const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+(data.days[key]?.bonus?.recall??0);
  return native.supportsMinuteHandwriting?{handwriting:value,penalty:penaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
 }
