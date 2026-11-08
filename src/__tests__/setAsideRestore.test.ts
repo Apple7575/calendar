@@ -103,6 +103,11 @@ test('a timer or draft set aside is not started again',()=>{
  expect(plan.next.bookTimer).toBeUndefined();
 });
 
+test('a line kept under a name like constructor or __proto__ is listed, not a crash',()=>{
+ const d={...record(),setAside:[{at:now.toISOString(),where:'constructor',value:1},{at:now.toISOString(),where:'__proto__',value:{}}]};
+ expect(asideSummary(d)).toEqual(['기록 2개']);
+});
+
 test('until Paul answers, the notice lives in settings only',()=>{
  expect(SET_ASIDE_NOTICE).toBe('settings');
 });

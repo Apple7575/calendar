@@ -23,11 +23,12 @@ const isNote=(r:SetAsideRecord)=>NOTE.test(r.where);
 const visible=(rows:SetAsideRecord[])=>rows.filter(r=>!isNote(r)).length;
 const rowsOf=(data:RoutineData)=>Array.isArray(data.setAside)?data.setAside:[];
 
-const LABEL:Record<string,[string,string]>={
+/** No inherited keys: a set-aside line can be named constructor or __proto__. */
+const LABEL:Record<string,[string,string]>=Object.assign(Object.create(null),{
  handwritingReceipts:['사진 영수증','장'],words:['단어','장'],bookSessions:['공부 기록','개'],focusPlans:['집중 계획','개'],
  speakingRecords:['말하기 기록','개'],recallNotes:['떠올리기 메모','개'],learningSummaries:['요약','개'],reviewHistory:['채점 기록','개'],
  contentUploads:['콘텐츠 기록','개'],focusBreakPayouts:['쉬는 시간 기록','개'],focusRamp:['집중 단계 기록','개'],
-};
+});
 const dayLabel=(k:string)=>{const [,m,d]=k.split('-').map(Number);return `${m}월 ${d}일`;};
 /** One plain line per kind of record and day, such as "11월 5일 사진 영수증 1장". Never shows what the line held. */
 export function asideSummary(data:RoutineData):string[]{
