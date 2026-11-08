@@ -6,6 +6,7 @@ import {COMMITMENT_POLICY,WEEKLY_NOTE_CHARS,activeWeeklyRules,placeWeeklyStake,s
 import {RULE_OPTIONS,ruleLabel,weeklyReviews,weeklySummary,wonLabel} from '../../lib/weeklyReview';
 import {clockLabel,weekTrends} from '../../lib/weeklyTrends';
 import {weeklyNumbers,type WeeklyNumber} from '../../lib/weeklyNumbers';
+import {reservationKeepRate} from '../../lib/reservationKeepRate';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {celebrate} from './Celebration';
@@ -38,10 +39,10 @@ function NumberTile({n}:{n:WeeklyNumber}){
 }
 
 /** BL-72 (아이디어 #11): 지난주 숫자 4개를 그 전 주와 비교한다. 기기 안 합계만. 지난주 기록이 없으면 보이지 않는다. */
-function WeekNumbers({weekKey}:{weekKey:string}){
+export function WeekNumbers({weekKey}:{weekKey:string}){
  const {data}=useRoutine();
  if(weeklySummary(data,weekKey).empty)return null;
- return <WeekNumbersView numbers={weeklyNumbers(data,weekKey)}/>;
+ return <WeekNumbersView numbers={weeklyNumbers(data,weekKey,Date.now(),reservationKeepRate)}/>;
 }
 export function WeekNumbersView({numbers}:{numbers:WeeklyNumber[]}){
  const hints=numbers.flatMap(n=>n.hint?[`${n.label}: ${n.hint}`]:[]);

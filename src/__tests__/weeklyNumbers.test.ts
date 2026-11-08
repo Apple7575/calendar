@@ -8,6 +8,7 @@ import {bigRecord,record} from './safeLoadLedger.fixture';
 import {emptyData} from '../lib/routineModel';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
+jest.mock('../lib/reservationKeepRate',()=>({reservationKeepRate:jest.fn(()=>({keptRate:0.5,pending:0}))}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View}=require('react-native');
@@ -15,7 +16,8 @@ jest.mock('../features/routine/ui',()=>{
  return {CardView:box,Page:box,Copy:({children}:any)=>R.createElement(Text,null,children),Notice:box,LoadingState:box,Action:box,Choice:box,Field:box,Link:box,u:{between:{}}};
 });
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({})}));
+let mockData:any;
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockData})}));
 const renderer=require('react-test-renderer');
 
 const NOW=new Date(2026,10,12,12).getTime(),WEEK='2026-11-02',BEFORE='2026-10-26';
@@ -58,6 +60,13 @@ test('reading the card changes nothing in the record',()=>{
 
 describe('the card',()=>{
  beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+ test('the week check passes the real keep rate to the card',async()=>{
+  mockData=record();
+  const {WeekNumbers}=require('../features/routine/WeekCheckScreen');
+  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(WeekNumbers,{weekKey:WEEK}))});
+  expect(tree.root.findAllByType(Text).map((x:any)=>[x.props.children].flat().join(''))).toContain('예약 지킨 비율');
+  await renderer.act(async()=>tree.unmount());
+ });
  test('four tiles with label, value and arrow; hints under them; screen reader hears the change in words',async()=>{
   const {WeekNumbersView}=require('../features/routine/WeekCheckScreen');
   const numbers=weeklyNumbers(record(),WEEK,NOW,()=>({keptRate:0.5,pending:0}));
