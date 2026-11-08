@@ -110,8 +110,9 @@ function whyUncounted(data:RoutineData,r:SpeakingRecord,key:string):SpeakingUnco
  */
 export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:SpeakingVerdict,now=Date.now()):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
- const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=(whole(r.answerChars)||spokenChars(r.answer))*weight;
- const followUp=!uncounted&&followUpVerdict&&r.followUpAnswer&&followUpVerdict.relevant&&!followUpVerdict.repetitive&&!isRepetitiveSpeech(r.followUpAnswer)&&!isSimilarSpeech(r.followUpAnswer,r.answer)?(whole(r.followUpChars)||spokenChars(r.followUpAnswer))*SPEAKING_POLICY.followUpWeight*weight:0;
+ const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=Math.floor((whole(r.answerChars)||spokenChars(r.answer))*weight);
+ // Rounded down: English counts half, and a saved fraction would read back as 0 (whole()).
+ const followUp=!uncounted&&followUpVerdict&&r.followUpAnswer&&followUpVerdict.relevant&&!followUpVerdict.repetitive&&!isRepetitiveSpeech(r.followUpAnswer)&&!isSimilarSpeech(r.followUpAnswer,r.answer)?Math.floor((whole(r.followUpChars)||spokenChars(r.followUpAnswer))*SPEAKING_POLICY.followUpWeight*weight):0;
  const credited=uncounted?0:said+followUp;
  let {chars,steps}=dayRewards(getDay(data,key)),paid=0;chars+=credited;
  while(chars>=speakingStepChars(steps)){chars-=speakingStepChars(steps);steps+=1;paid+=1}

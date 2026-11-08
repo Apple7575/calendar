@@ -176,3 +176,24 @@ describe('BL-44: Japanese speaking scoring',()=>{
   expect(r).not.toHaveProperty('jaReply');
  });
 });
+
+describe('BL-73: English interview scoring',()=>{
+ const enSet=require('../../scripts/ai-bench/english-set.json');
+ const it0=enSet.items[0];
+ const good={good:'측정 방법을 말했어요.',missed:'본인 몫을 나누지 않았어요.',followUp:'What did the agents write, and what did you write?',relevant:true,repetitive:false};
+ test('three English items with both relevant values, inside the server limits',()=>{
+  expect(enSet.items.map((i:any)=>i.id)).toEqual(['en-01','en-02','en-03']);
+  expect(enSet.items.every((i:any)=>i.lang==='en-US'&&i.question.length<=300&&i.answer.length<=3010)).toBe(true);
+  expect(new Set(enSet.items.map((i:any)=>i.expect.relevant))).toEqual(new Set([true,false]));
+ });
+ test('passes with Korean coaching and a short English follow-up, and keeps its length as a number',()=>{
+  const r=score.scoreSpeaking(it0,good);
+  expect(r).toMatchObject({pass:true,koCoach:true,enFollowUp:true,followUpFits:true,followUpChars:good.followUp.length});
+  expect(r.koreanReply).toBeUndefined();
+ });
+ test('fails on English coaching, a Korean follow-up, or a follow-up over the server check of 150',()=>{
+  expect(score.scoreSpeaking(it0,{...good,good:'You measured it well.'}).koCoach).toBe(false);
+  expect(score.scoreSpeaking(it0,{...good,followUp:'누가 썼나요?'}).enFollowUp).toBe(false);
+  expect(score.scoreSpeaking(it0,{...good,followUp:'Why '.repeat(38)+'?'})).toMatchObject({followUpFits:false,pass:false});
+ });
+});

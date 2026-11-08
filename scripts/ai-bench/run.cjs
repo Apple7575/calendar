@@ -99,6 +99,12 @@ const SETS = {
     validate: it => [!it.type && 'type', !it.payload && 'payload'],
   },
 };
+// BL-73: 영어 면접 꼬리 질문. 말하기와 같은 함수·채점이고 세트만 따로(--sets english, 3개). 기본 말하기 20개는 그대로.
+SETS.english = {
+  ...SETS.speaking, file: 'english-set.json', label: '영어 면접',
+  fake: it => ({good: '측정 방법을 먼저 말했어요.', missed: '본인이 한 일과 팀이 한 일을 나누어 말하지 않았어요.', followUp: 'What would you do differently next time?', relevant: it.expect.relevant, repetitive: it.expect.repetitive}),
+  validate: it => [...SETS.speaking.validate({...it, lang: 'ko-KR'}), it.lang !== 'en-US' && 'lang'],
+};
 
 async function main() {
   const unknownSets = SET_NAMES.filter(n => !SETS[n]);
@@ -204,7 +210,7 @@ async function main() {
       const fails = s.pass ? [] : !s.ok ? [`응답 없음/형식(http${res.status})`]
         : [...Object.entries(s).filter(([k, v]) => v === false && k !== 'pass').map(([k]) => k), ...(s.misses || []).map(x => 'miss:' + x), ...(typeof s.cer === 'number' ? [`cer ${Math.round(s.cer * 100)}%`] : [])];
       if (lastFinish === 'length') fails.push('출력 한도에서 잘림');
-      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros, fails, tokensOut: lastOut, maxTokens: lastMax, finish: lastFinish});
+      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros, fails, tokensOut: lastOut, maxTokens: lastMax, finish: lastFinish, followUpChars: s.followUpChars ?? null});
       if (it.set === 'report' && s.unknownNumbers) unknownNumbers.push(`${it.id}·${m} ${s.unknownNumbers}개`);
       if (it.set === 'report' && RUN && out?.content) reviews.push({id: it.id, model: m, content: out.content});
       out = null; // 모델 출력 원문은 표에 남기지 않는다
@@ -241,6 +247,7 @@ async function main() {
     ...(reviews.length ? ['- 리포트 블라인드 비교본: private/report-review/ (A·B·C, 짝은 key.json)'] : []),
     `- 비용 합계(정가 환산${RUN ? '' : ', 추정'}): $${(spentMicros / 1e6).toFixed(4)} · 예산 상한 $${BUDGET}`,
     `- 출력 토큰 최대(생각 토큰 포함${RUN ? '' : ', dry-run은 가정값'}): ${MODELS.map(mm => { const rs = rows.filter(r => r.model === mm && r.tokensOut); if (!rs.length) return `${mm} —`; const top = rs.reduce((a, b) => b.tokensOut > a.tokensOut ? b : a); return `${mm} ${top.tokensOut}/${top.maxTokens ?? '?'}(${top.maxTokens ? Math.round(top.tokensOut / top.maxTokens * 100) + '%' : '?'}, ${top.id})`; }).join(' · ')} · 한도에서 잘림 ${rows.filter(r => r.finish === 'length').length}건`,
+    ...(rows.some(r => r.followUpChars !== null) ? [`- 영어 되묻는 질문 길이 최대(프롬프트 120자, 서버 검사 150자): ${MODELS.map(mm => { const ns = rows.filter(r => r.model === mm && r.followUpChars !== null).map(r => r.followUpChars); return `${mm} ${ns.length ? Math.max(...ns) + '자' : '—'}`; }).join(' · ')}`] : []),
     '', '',
   ];
   const failed = rows.filter(r => !r.pass);
