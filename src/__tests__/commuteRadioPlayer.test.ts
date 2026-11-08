@@ -76,3 +76,12 @@ test('nothing to play: the radio does not start', async () => {
   expect(radioState().status).toBe('idle');
   expect(Audio.Sound.createAsync).not.toHaveBeenCalled();
 });
+
+test('a recording that breaks while playing is treated as finished, so the radio goes on (no silent loop stuck on "playing")', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  clips()[0].listener?.({isLoaded: false, error: 'decode failed'});
+  await new Promise(r => setTimeout(r, 260)); await flush();
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence']);
+  expect(clips()[0].unloadAsync).toHaveBeenCalled();
+  expect(radioState()).toMatchObject({status: 'playing', index: 1});
+});

@@ -47,10 +47,15 @@ async function sourceFor(step: RadioStep): Promise<Source | null> {
   return resolveStudyAudio(note, step.kind) ?? await cachedRemoteAudio(note, step.kind).catch(() => null);
 }
 
-/** When the clip ends: unload it, wait the gap, play the next step. */
+/**
+ * When the clip ends: unload it, wait the gap, play the next step.
+ * A clip that breaks while playing (bad file, failed cache) counts as ended too, or the radio would sit on
+ * "playing" with the silent loop running (Felix review).
+ */
 function nextAfter(sound: AudioType.Sound, at: number, token: number) {
   sound.setOnPlaybackStatusUpdate(s => {
-    if (token !== run || !s.isLoaded || !s.didJustFinish) return;
+    const ended = s.isLoaded ? s.didJustFinish : !!s.error;
+    if (token !== run || !ended) return;
     between = true;
     void unloadClip();
     setTimeout(() => { if (token === run) void playFrom(at + 1, token); }, RADIO_GAP_MS);
