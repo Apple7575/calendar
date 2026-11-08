@@ -1,20 +1,19 @@
 // Lead's decision #46 (Diana weekly check 2 W2-1): when a routine step's time is up, the night (21:00–04:30) keeps the night
 // colours and only the ring and digits stand out; the day keeps the whole-screen flip as it is.
-import {ROUTINE_NIGHT,isRoutineNight,routineTimeUpLook} from '../lib/routineTimes';
+import {isNightScreen,routineTimeUpLook} from '../lib/nightScreen';
 
 const at=(h:number,m=0)=>new Date(2026,10,8,h,m).getTime();
 const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
 
-describe('the night window',()=>{
- test('is 21:00 to 04:30, next to the routine times',()=>{
-  expect(ROUTINE_NIGHT).toEqual({fromHour:21,untilMinute:4*60+30});
-  expect(isRoutineNight(at(20,59))).toBe(false);
-  expect(isRoutineNight(at(21))).toBe(true);
-  expect(isRoutineNight(at(23,30))).toBe(true);
-  expect(isRoutineNight(at(2))).toBe(true);
-  expect(isRoutineNight(at(4,29))).toBe(true);
-  expect(isRoutineNight(at(4,30))).toBe(false);
-  expect(isRoutineNight(at(12))).toBe(false);
+describe('the night window is the night screen one (one clock, Grace review)',()=>{
+ test('is 21:00 to 04:30',()=>{
+  expect(isNightScreen(at(20,59))).toBe(false);
+  expect(isNightScreen(at(21))).toBe(true);
+  expect(isNightScreen(at(23,30))).toBe(true);
+  expect(isNightScreen(at(2))).toBe(true);
+  expect(isNightScreen(at(4,29))).toBe(true);
+  expect(isNightScreen(at(4,30))).toBe(false);
+  expect(isNightScreen(at(12))).toBe(false);
  });
 });
 

@@ -10,7 +10,7 @@ import {RootScreenProps} from '../../navigation/types';
 import {runScreenTimeAction,syncRoutineRewards} from '../../lib/screenTime';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {overtimeTheme} from '../../theme/themes';
-import {routineTimeUpLook} from '../../lib/routineTimes';
+import {routineTimeUpLook} from '../../lib/nightScreen';
 import {TimerFace} from './TimerFace';
 import {useTimerScreenHold} from './useTimerScreenHold';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
