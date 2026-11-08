@@ -8,7 +8,7 @@ const now=b55.items.filter(i=>!i.later),later=b55.items.filter(i=>i.later);
 
 describe('빌드 55 확인표',()=>{
  it('빌드 56 바로 아래에 남아 있다(맨 위·최신은 buildChecklist56.test)',()=>{
-  expect(BUILD_CHECKS.findIndex(b=>b.build===55)).toBe(BUILD_CHECKS.findIndex(b=>b.build===56)+1);expect(latestBuild()).toBeGreaterThan(55);
+  expect(BUILD_CHECKS[1].build).toBe(55);expect(latestBuild()).toBeGreaterThan(55);
  });
  it('5분 줄은 24개, 번호가 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now).toHaveLength(24);
