@@ -137,6 +137,7 @@ async function main() {
   }
 
   let model = MODELS[0], current = null, calls = 0, sent = 0, spentMicros = 0, lastMicros = 0, lastMs = null, stop = null, upstream = null;
+  let lastOut = null, lastFinish = null, lastMax = null; // 출력 토큰 수·끝난 이유·요청한 max_completion_tokens(숫자만, Sophie 리뷰: 한도 여유 재기)
   const rejected = {};       // 모델 → OpenAI가 요청을 거절한 이유. 그 모델의 나머지 건은 보내지 않는다(Kai 리뷰 1)
   const shapeIssues = new Set();
   const effortSeen = {};     // 모델 → 실제로 보낸 reasoning_effort
@@ -157,6 +158,7 @@ async function main() {
     // 다음 1건의 최악 비용(입력 추정 + 최대 출력 토큰 전부)을 더해도 예산 안일 때만 보낸다(Kai 리뷰 4: 마지막 1건 넘침 막기)
     const estIn = Math.ceil(JSON.stringify(body.messages).length / 2) + (SETS[current.set].image ? IMAGE_TOKENS : 0);
     const worst = usage.costMicros(model, estIn, body.max_completion_tokens || 0);
+    lastMax = body.max_completion_tokens || null;
     // 함수가 예외를 502로 바꿔 버리므로, 멈춤은 stop 표시로 바깥 반복에 알린다
     if (sent >= MAX_CALLS) { stop = `호출 상한 ${MAX_CALLS}회`; throw Error(stop); }
     if ((spentMicros + worst) / 1e6 > BUDGET) { stop = `예산 $${BUDGET}(다음 1건 최악 $${(worst / 1e6).toFixed(3)}를 더하면 넘음)`; throw Error(stop); }
@@ -180,7 +182,10 @@ async function main() {
     }
     return res;
   };
-  const onRecord = (m, body) => { const u = usage.readUsage(body); lastMicros = usage.costMicros(m, u.tokensIn, u.tokensOut); spentMicros += lastMicros; };
+  const onRecord = (m, body) => {
+    const u = usage.readUsage(body); lastMicros = usage.costMicros(m, u.tokensIn, u.tokensOut); spentMicros += lastMicros;
+    lastOut = u.tokensOut || null; lastFinish = body?.choices?.[0]?.finish_reason ?? null; // 출력 토큰엔 생각(reasoning) 토큰도 들어간다
+  };
   const handlers = Object.fromEntries(SET_NAMES.map(n => [n, loadFunction(SETS[n].fn, {env, call, onRecord})]));
 
   const rows = [], reviews = [], unknownNumbers = [];
@@ -188,7 +193,7 @@ async function main() {
     model = m;
     for (const it of group) {
       if (rejected[m]) break;
-      current = it; lastMicros = 0; lastMs = null;
+      current = it; lastMicros = 0; lastMs = null; lastOut = null; lastFinish = null; lastMax = null;
       const def = SETS[it.set];
       const res = await handlers[it.set](post(def.body(it, photos)));
       let out = res.ok ? await res.json() : null;
@@ -198,7 +203,8 @@ async function main() {
       // 떨어진 검사 이름만 남긴다(값·원문은 남기지 않음). 예: relevantOk, koreanReply, misses:date
       const fails = s.pass ? [] : !s.ok ? [`응답 없음/형식(http${res.status})`]
         : [...Object.entries(s).filter(([k, v]) => v === false && k !== 'pass').map(([k]) => k), ...(s.misses || []).map(x => 'miss:' + x), ...(typeof s.cer === 'number' ? [`cer ${Math.round(s.cer * 100)}%`] : [])];
-      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros, fails});
+      if (lastFinish === 'length') fails.push('출력 한도에서 잘림');
+      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros, fails, tokensOut: lastOut, maxTokens: lastMax, finish: lastFinish});
       if (it.set === 'report' && s.unknownNumbers) unknownNumbers.push(`${it.id}·${m} ${s.unknownNumbers}개`);
       if (it.set === 'report' && RUN && out?.content) reviews.push({id: it.id, model: m, content: out.content});
       out = null; // 모델 출력 원문은 표에 남기지 않는다
@@ -234,6 +240,7 @@ async function main() {
     ...(unknownNumbers.length ? [`- 리포트에 데이터에 없는 숫자(사람이 확인): ${unknownNumbers.join(' · ')}`] : []),
     ...(reviews.length ? ['- 리포트 블라인드 비교본: private/report-review/ (A·B·C, 짝은 key.json)'] : []),
     `- 비용 합계(정가 환산${RUN ? '' : ', 추정'}): $${(spentMicros / 1e6).toFixed(4)} · 예산 상한 $${BUDGET}`,
+    `- 출력 토큰 최대(생각 토큰 포함${RUN ? '' : ', dry-run은 가정값'}): ${MODELS.map(mm => { const rs = rows.filter(r => r.model === mm && r.tokensOut); if (!rs.length) return `${mm} —`; const top = rs.reduce((a, b) => b.tokensOut > a.tokensOut ? b : a); return `${mm} ${top.tokensOut}/${top.maxTokens ?? '?'}(${top.maxTokens ? Math.round(top.tokensOut / top.maxTokens * 100) + '%' : '?'}, ${top.id})`; }).join(' · ')} · 한도에서 잘림 ${rows.filter(r => r.finish === 'length').length}건`,
     '', '',
   ];
   const failed = rows.filter(r => !r.pass);
