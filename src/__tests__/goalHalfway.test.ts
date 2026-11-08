@@ -134,7 +134,7 @@ describe('the card',()=>{
  });
  test('no study yet: the left cell says so',async()=>{
   const s=await open(data([]));
-  expect(s.texts()).toContain('아직 기록이 없어요');
+  expect(s.texts()).toEqual(expect.arrayContaining(['아직 없어요','공부 기록이 쌓이면 보여요']));
   await s.close();
  });
  test('그대로 가기 saves and stays on the goal tab',async()=>{

@@ -14,12 +14,12 @@ import {Action,CardView,Copy,Notice,u} from './ui';
 
 const BAR_UNIT=8,BAR_AREA=56;
 
-function Cell({title,value,note,big}:{title:string;value:string;note?:string;big:boolean}){
+function Cell({title,value,note,big}:{title:string;value:string;note:string;big:boolean}){
  const {colors:c}=useTheme();
  return <View style={{...(big?{}:{flex:1}),backgroundColor:c.inputBg,borderRadius:radii.chip,padding:12,gap:space.xxs}}>
   <Copy variant="caption" muted>{title}</Copy>
   <Copy size={20} weight="800">{value}</Copy>
-  {note?<Copy variant="caption" muted>{note}</Copy>:null}
+  <Copy variant="caption" muted>{note}</Copy>
  </View>;
 }
 
@@ -57,7 +57,7 @@ function Card({goal,today}:{goal:Goal;today:string}){
   <Copy muted>{`${readableGoalDate(half.startedOn)} ~ ${readableGoalDate(half.dueOn)} · ${half.days}일`}</Copy>
   <Copy variant="caption" muted>{`${half.remainingLabel} 동안 공부하게 될 날`}</Copy>
   <View testID="goal-halfway-compare" style={{flexDirection:big?'column':'row',gap:space.xs}}>
-   {half.projected===null?<Cell big={big} title="지금 속도면" value="아직 기록이 없어요"/>:<Cell big={big} title="지금 속도면" value={`약 ${half.projected}일`} note={`주 ${half.pace}일 꼴`}/>}
+   {half.projected===null?<Cell big={big} title="지금 속도면" value="아직 없어요" note="공부 기록이 쌓이면 보여요"/>:<Cell big={big} title="지금 속도면" value={`약 ${half.projected}일`} note={`주 ${half.pace}일 꼴`}/>}
    <Cell big={big} title={`주 ${half.targetDays}일이면`} value={`${half.targetProjected}일`} note="처음 정한 주 목표"/>
   </View>
   <Bars weeks={half.weeks} target={half.targetDays}/>
