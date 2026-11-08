@@ -42,7 +42,7 @@ describe('the line',()=>{
  });
  test('hides with no best',()=>{expect(personalBestLine(study({best:null,week:null,remaining:null}))).toBeNull();});
  test('level with the best never says zero minutes left',()=>{
-  expect(personalBestLine(study({thisWeek:120,remaining:0}))!.right).toBe('거의 다 왔어요');
+  expect(personalBestLine(study({thisWeek:120,remaining:0}))!.right).toBe('1분 남았어요');
  });
 });
 

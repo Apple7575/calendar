@@ -55,6 +55,7 @@ export type PersonalBestLine={left:string;right:string;spoken:string;beaten:bool
 export function personalBestLine(s:PersonalBests['study']):PersonalBestLine|null{
  if(s.best===null||s.weeks<3||s.thisWeek<s.best/2)return null;
  if(s.broken){const right=`${durationLabel((s.thisWeek-s.best)*60)} 더 했어요`;return {left:'내 최고를 넘었어요',right,spoken:`최근 8주 내 최고를 넘었어요. ${right}`,beaten:true};}
- const right=s.remaining?`${durationLabel(s.remaining*60)} 남았어요`:'거의 다 왔어요';
+ // 같으면 아직 안 넘은 것이고, 넘으려면 1분이 더 필요하다(Diana).
+ const right=`${durationLabel((s.remaining||1)*60)} 남았어요`;
  return {left:'내 최고까지',right,spoken:`최근 8주 내 최고까지 ${right}`,beaten:false};
 }
