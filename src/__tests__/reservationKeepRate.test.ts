@@ -79,3 +79,20 @@ describe('reservationKeepRate',()=>{
   expect(reservationKeepRate(emptyData(),'2026-11-01','2026-11-07')).toMatchObject({asked:0,reservedRate:null,keptRate:null,best:null});
  });
 });
+
+describe('예시 기록 모드(BL-39)에도 예약 줄이 있다 (Felix·Mason)',()=>{
+ it('최근 4주 안에서 저녁이 잘 지키는 시간대, 못 지킨 것과 "오늘은 끝"도 섞여 있다',()=>{
+  const {showcaseData}=require('../lib/showcase');
+  const NOW=new Date(2026,10,9,15,0);
+  const d=showcaseData(NOW),k=lastFourWeeks(d,NOW.getTime());
+  expect(k.asked).toBeGreaterThanOrEqual(6);
+  expect(k.reserved).toBeGreaterThan(k.keptOnTime);
+  expect(k.keptOnTime).toBeGreaterThanOrEqual(2);
+  expect(k.best?.id).toBe('evening');
+  expect(studyRows(d).some(r=>r.choice==='none')).toBe(true);
+  // 보상 정산이 예시 데이터를 바꾸지 않는다(지킨 줄은 rewardedAt이 미리 있다)
+  const {settleReservationReward}=require('../lib/studyReservation');
+  expect(settleReservationReward(d,NOW.getTime())).toBe(d);
+ });
+});
+const studyRows=(d:RoutineData)=>(d as {studyReservations?:StudyReservation[]}).studyReservations??[];
