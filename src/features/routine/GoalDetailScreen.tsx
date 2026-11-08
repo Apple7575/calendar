@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useMemo,useState} from 'react';
 import {Text,View} from 'react-native';
 import {useNavigation,useRoute} from '@react-navigation/native';
 import type {RouteProp} from '@react-navigation/native';
@@ -16,6 +16,9 @@ import {GoalLinksForm} from './GoalLinksForm';
 import {useRoutine} from './RoutineProvider';
 import {durationLabel} from '../../lib/dailyTimeline';
 import {goalWeekTime} from '../../lib/goalTime';
+import {goalWrapUp,startNextGoal} from '../../lib/goalWrap';
+import {useFeatureSwitches} from '../../lib/featureSwitches';
+import {GoalWrapStep} from './GoalWrap';
 import {Action,CardView,Copy,Icon,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
@@ -75,21 +78,30 @@ function LinksCard({goal,onLink}:{goal:Goal;onLink:()=>void}){
  </CardView>;
 }
 
-function Detail({goal,today,onEdit,onLink}:{goal:Goal;today:string;onEdit:()=>void;onLink:()=>void}){
+function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit:()=>void;onLink:()=>void;onNext:()=>void}){
  const {data,update}=useRoutine(),nav=useNavigation<Nav>(),theme=useTheme(),due=goalDueInfo(goal,today),{startedOn,studiedDays}=goalTotals(data,goal,today),finished=!!goal.completedAt,linked=hasGoalLinks(goal);
- const [confirming,setConfirming]=useState(false),[error,setError]=useState('');
+ const [confirming,setConfirming]=useState(false),[error,setError]=useState(''),[wrapping,setWrapping]=useState(false),[busy,setBusy]=useState(false);
+ // BL-36: 끝맺음 한 장. 스위치(goalWrap)를 끄면 예전처럼 바로 끝낸다. 한 장은 볼 때만 계산한다.
+ const wrapOn=useFeatureSwitches().goalWrap,showWrap=wrapOn&&(wrapping||finished);
+ const wrap=useMemo(()=>showWrap?goalWrapUp(data,goal,today):null,[showWrap,data,goal,today]);
  const run=async(change:(current:RoutineData)=>RoutineData,leave=false)=>{
   setError('');
-  try{await update(change);if(leave)nav.goBack();}
-  catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');}
+  try{await update(change);if(leave)nav.goBack();return true;}
+  catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');return false;}
  };
+ const finish=async()=>{if(busy)return;setBusy(true);if(await run(current=>completeGoal(current,goal.id)))setWrapping(false);setBusy(false);};
+ if(wrap&&!finished)return <>
+  <GoalWrapStep title={goal.title} wrap={wrap} busy={busy} onFinish={()=>void finish()} onRedate={()=>{setWrapping(false);onEdit();}} onClose={()=>setWrapping(false)}/>
+  {error?<Notice tone="error">{error}</Notice>:null}
+ </>;
  return <>
+  {wrap&&finished?<GoalWrapStep title={goal.title} wrap={wrap} onNext={onNext}/>:null}
   <CardView>
    {finished?<Copy variant="label" muted>끝낸 목표</Copy>:due?<Copy variant="label" style={{color:colorRoles(theme).primary.ink}}>{due.label}</Copy>:null}
    <Text {...koreanTitle.props} accessibilityRole="header" style={[koreanTitle.style,{color:theme.colors.text,fontSize:24,lineHeight:32,fontWeight:'800'}]}>{goal.title}</Text>
    {goal.why?<Copy muted>{goal.why}</Copy>:null}
   </CardView>
-  {!finished&&due?.passed?<Notice tone="warning" actionLabel="날짜 고치기" onAction={onEdit}>정한 날짜가 지났어요. 날짜를 고치거나 목표를 끝내 보세요.</Notice>:null}
+  {!finished&&due?.passed?(wrapOn?<Notice tone="warning" actionLabel="돌아보고 정하기" onAction={()=>setWrapping(true)}>정한 날짜가 지났어요. 한 장으로 돌아보고 끝맺거나 날짜를 다시 정해요.</Notice>:<Notice tone="warning" actionLabel="날짜 고치기" onAction={onEdit}>정한 날짜가 지났어요. 날짜를 고치거나 목표를 끝내 보세요.</Notice>):null}
   {!finished&&linked?<WeekCard goal={goal} today={today}/>:null}
   {finished?null:<NextStepCard goal={goal} today={today} onLink={onLink}/>}
   {finished?null:<LinksCard goal={goal} onLink={onLink}/>}
@@ -102,21 +114,23 @@ function Detail({goal,today,onEdit,onLink}:{goal:Goal;today:string;onEdit:()=>vo
   {error?<Notice tone="error">{error}</Notice>:null}
   {finished?<Action secondary label="다시 진행하기" onPress={()=>void run(current=>reopenGoal(current,goal.id))}/>:<>
    <Action secondary label="목표 고치기" onPress={onEdit}/>
-   <Action secondary label="목표 끝내기" onPress={()=>void run(current=>completeGoal(current,goal.id),true)}/>
+   <Action secondary label="목표 끝내기" onPress={()=>wrapOn?setWrapping(true):void run(current=>completeGoal(current,goal.id),true)}/>
   </>}
   {confirming?<Notice tone="warning" actionLabel="삭제하기" onAction={()=>void run(current=>deleteGoal(current,goal.id),true)}>이 목표를 지울까요? 공부 기록은 그대로 남아요.</Notice>:<Link muted label="목표 삭제" onPress={()=>setConfirming(true)}/>}
  </>;
 }
 
 export function GoalDetailScreen(){
- const {data,dayKey,ready,error}=useRoutine(),{params}=useRoute<RouteProp<RootStackParamList,'GoalDetail'>>();
- const [view,setView]=useState<'detail'|'edit'|'links'>(params.open==='links'?'links':'detail');
+ const {data,dayKey,ready,error}=useRoutine(),{params}=useRoute<RouteProp<RootStackParamList,'GoalDetail'>>(),nav=useNavigation<Nav>();
+ const [view,setView]=useState<'detail'|'edit'|'links'|'next'>(params.open==='links'?'links':'detail');
  const goal=readGoals(data).goals.find(item=>item.id===params.goalId),show=()=>setView('detail');
+ const carried=goal?[...goal.links.subjects,...goal.links.deckIds.map(id=>data.decks.find(deck=>deck.id===id)?.name).filter((n):n is string=>!!n)]:[];
  return <Page title="목표 자세히">
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못해 목표를 표시할 수 없어요. ${error}`}</Notice>:<LoadingState label="목표를 불러오는 중…"/>
   :!goal?<Notice tone="warning">목표를 찾지 못했어요. 목표 탭으로 돌아가 주세요.</Notice>
   :view==='edit'?<GoalForm key={goal.updatedAt} goal={goal} today={dayKey} canCancel onDone={show}/>
   :view==='links'?<GoalLinksForm key={goal.updatedAt} goal={goal} onDone={show}/>
-  :<Detail goal={goal} today={dayKey} onEdit={()=>setView('edit')} onLink={()=>setView('links')}/>}
+  :view==='next'?<GoalForm today={dayKey} canCancel onCancel={show} onDone={()=>nav.goBack()} saveAs={(current,input)=>startNextGoal(current,input,goal.id)} note={carried.length?`'${goal.title}'에 연결한 공부(${carried.join(', ')})를 이어 가요. 다른 진행 중 목표에 있는 공부는 빼요.`:undefined}/>
+  :<Detail goal={goal} today={dayKey} onEdit={()=>setView('edit')} onLink={()=>setView('links')} onNext={()=>setView('next')}/>}
  </Page>;
 }
