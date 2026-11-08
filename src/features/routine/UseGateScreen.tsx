@@ -63,7 +63,7 @@ export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
   {mode==='words'&&word?<CardView>
    <Copy muted size={12}>{`${shown+1}/${total} · 보기만 해요. 채점·보상은 없어요.`}</Copy>
    <Copy size={28} weight="800">{word.front}</Copy>
-   {flipped?<Copy>{word.back}</Copy>:<Link label="뜻 보기" onPress={()=>setFlipped(true)}/>}
+   {flipped?<Copy>{word.back}</Copy>:<View style={{alignSelf:'flex-start'}}><Link label="뜻 보기" onPress={()=>setFlipped(true)}/></View>}
    <Action label={shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음'} disabled={busy} onPress={nextWord}/>
   </CardView>:null}
  </Page>;

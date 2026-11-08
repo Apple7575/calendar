@@ -73,3 +73,4 @@ test('the screen never grades, saves or pays: no update, no reward calls',()=>{
  for(const word of ['update(','gradeWord','paid','reward(','syncRewards','setItem'])expect(src).not.toContain(word);
  expect(src).toContain('startScreenTimePass(minutes)');
 });
+

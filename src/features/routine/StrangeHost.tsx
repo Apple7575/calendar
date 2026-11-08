@@ -23,6 +23,8 @@ import {Action,Copy} from './ui';
  * screen: 지금 route 이름(App의 onStateChange). 처음 안내는 오늘 탭에서 한 번만 띄운다.
  */
 const HINT_ART=require('../../../assets/strange/two-finger-hint.json');
+/** Screens where holding two fingers is the screen's own content (BL-55 use gate): the hold is not watched there. */
+export const NO_TWO_FINGER=new Set(['UseGate']);
 
 export function StrangeHost({children,navigate,screen}:{children:React.ReactNode;navigate:(route:'StrangeList')=>void;screen:string|null}){
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
@@ -43,13 +45,17 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
  useEffect(()=>{if(screen!=='Today')return;let live=true;void hintSeen().then(seen=>{if(live&&!seen)setHint(true);});return()=>{live=false;};},[screen]);
  useEffect(()=>{if(!toast)return;const id=setTimeout(()=>setToast(null),3500);return()=>clearTimeout(id);},[toast]);
  const hold=useMemo(()=>createTwoFingerHold(()=>openStrange('twofinger')),[]);
+ // BL-55 (Diana·June review, by felix): on a screen that uses two fingers itself, touches are ignored and a hold in progress
+ // is cancelled. Title long-press and the corner button still work there.
+ const quiet=!!screen&&NO_TWO_FINGER.has(screen);
+ useEffect(()=>{if(quiet)hold.cancel();},[quiet,hold]);
  const close=()=>setOpen(null);
  const done=(d:StrangeDone)=>{setOpen(null);setToast(d);};
  const toList=()=>{setOpen(null);setToast(null);try{navigate('StrangeList');}catch{/* 로그인 전이면 길이 없다 */}};
  const seen=()=>{setHint(false);void markHintSeen();};
  return <View style={{flex:1}} testID="strange-host"
-  onTouchStart={e=>hold.touches(pointsOf(e))} onTouchMove={e=>hold.move(pointsOf(e))}
-  onTouchEnd={e=>hold.touches(pointsOf(e))} onTouchCancel={()=>hold.cancel()}>
+  onTouchStart={e=>{if(!quiet)hold.touches(pointsOf(e));}} onTouchMove={e=>{if(!quiet)hold.move(pointsOf(e));}}
+  onTouchEnd={e=>{if(!quiet)hold.touches(pointsOf(e));}} onTouchCancel={()=>hold.cancel()}>
   {children}
   {corner&&!hiding&&!open?<Pressable testID="strange-corner" accessibilityRole="button" accessibilityLabel="이상해요 남기기" onPress={()=>openStrange('corner')}
    style={({pressed})=>({position:'absolute',right:space.sm,bottom:insets.bottom+72,width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:c.card,borderWidth:1,borderColor:c.border,opacity:pressed?0.9:0.55})}>

@@ -199,6 +199,24 @@ describe('StrangeHost: 여는 길',()=>{
   expect(f.log).toEqual([]);
   await renderer.act(async()=>tree.unmount());
  });
+ it('BL-55: on the use gate (two fingers are its content) a two-finger hold does not open the sheet; on other screens it does',async()=>{
+  jest.useFakeTimers();
+  const f=fakeFs();setCaptureDeps(f.deps);
+  await AsyncStorage.setItem('strange.hint.v1','seen');
+  const host=(screen:string)=>React.createElement(ThemeProvider,null,React.createElement(StrangeHost,{screen,navigate:mockNavigate},React.createElement(Text,null,'앱')));
+  const two={nativeEvent:{touches:[{pageX:10,pageY:10},{pageX:60,pageY:10}]}};
+  let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(host('UseGate'));});
+  const root=()=>tree.root.findByProps({testID:'strange-host'});
+  await renderer.act(async()=>{root().props.onTouchStart(two);jest.advanceTimersByTime(2000);});
+  expect(f.deps.grab).not.toHaveBeenCalled();
+  await renderer.act(async()=>{root().props.onTouchEnd({nativeEvent:{touches:[]}});tree.update(host('Today'));});
+  await renderer.act(async()=>{root().props.onTouchStart(two);jest.advanceTimersByTime(900);});
+  jest.useRealTimers();
+  await renderer.act(async()=>{await new Promise(r=>setTimeout(r,5));});
+  expect(f.deps.grab).toHaveBeenCalledTimes(1);
+  await renderer.act(async()=>tree.unmount());
+ });
  it('처음 한 번 안내는 오늘 탭에서만, "알겠어요" 뒤에는 다시 안 뜬다',async()=>{
   let tree:any;
   await renderer.act(async()=>{tree=renderer.create(React.createElement(ThemeProvider,null,React.createElement(StrangeHost,{screen:'SettingsHub',navigate:mockNavigate},React.createElement(Text,null,'앱'))));});
