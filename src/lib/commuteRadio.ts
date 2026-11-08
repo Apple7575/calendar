@@ -1,0 +1,33 @@
+import {State} from 'ts-fsrs';
+import {canStudyWord,dayEnd,getDay,type RoutineData,type Word} from './routineModel';
+import type {StudyAudioKind} from './studyAudio';
+
+/**
+ * 일본어 통근 라디오 1단계 (BL-77, 대표님 결정 #53 A, Vera 검토 그대로).
+ * 오늘 복습 카드의 일본어 녹음을 단어 → 예문 순서로 이어 튼다. 새 카드는 넣지 않는다(모르는 단어는 들어도 소용없을 수 있음).
+ * 한국어 음성·잠금 화면 버튼은 없다(2단계에서 정함). 새 녹음 없음, 0원. 기록·보상과 섞지 않는다(아무것도 저장하지 않음).
+ * 공부 타이머가 도는 동안에는 켜지 않는다: 집중 소리와 겹치지 않게(Felix 리뷰 지점). 라디오 중에 타이머를 켜면 라디오가 멈춘다.
+ */
+export type RadioStep={wordId:string;noteId:string;kind:StudyAudioKind;front:string};
+/** 녹음 사이 쉼(대표님 결정: 단어 뒤 예문 간격 0.2초). */
+export const RADIO_GAP_MS=200;
+
+/** 오늘 들을 순서. 하루가 계획됐으면 그날 복습 목록(이미 푼 카드도 남음), 아니면 지금 기한이 된 복습 카드. */
+export function radioQueue(data:RoutineData,key:string):RadioStep[]{
+ const active=new Set(data.decks.filter(d=>d.active).map(d=>d.id)),byId=new Map(data.words.map(w=>[w.id,w]));
+ const planned=getDay(data,key).plan?.reviewIds;
+ const cards:Word[]=planned
+  ?planned.map(id=>byId.get(id)).filter((w):w is Word=>!!w)
+  :data.words.filter(w=>w.card.state!==State.New&&new Date(w.card.due)<dayEnd(key)).sort((a,b)=>a.card.due.localeCompare(b.card.due));
+ const seen=new Set<string>(),steps:RadioStep[]=[];
+ for(const w of cards){
+  if(!active.has(w.deckId)||!canStudyWord(w,key)||!w.fields)continue;
+  const noteId=w.fields.ID;if(seen.has(noteId))continue;seen.add(noteId);
+  if(w.fields.Word_Audio)steps.push({wordId:w.id,noteId,kind:'word',front:w.fields.Word});
+  if(w.fields.Sentence_Audio)steps.push({wordId:w.id,noteId,kind:'sentence',front:w.fields.Word});
+ }
+ return steps;
+}
+
+/** 공부 타이머가 집중 중이면 켜지 않는다(집중 소리와 겹침). 휴식·멈춤·없음이면 켤 수 있다. */
+export const radioCanStart=(data:RoutineData)=>!(data.bookTimer&&data.bookTimer.phase==='focus');
