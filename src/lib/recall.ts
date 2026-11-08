@@ -84,3 +84,13 @@ export function gradeRecall(data:RoutineData,id:string,recalled:0|1|2|3,now:Date
   return {...n,reviews,step,due:addDays(day,waitOf(step))};
  }));
 }
+
+/** B 질문 문구. 과목과 날짜만 보여 주고 3줄은 가린다. */
+export function recallPrompt(note:RecallNote):string{
+ const [,m,d]=note.day.split('-').map(Number),subject=note.subject.trim();
+ return `${m}/${d} ${subject?subject+' ':''}공부, 배운 것 ${note.lines.length}가지를 안 보고 떠올려 보세요.`;
+}
+/** 학습 홈 한 줄(결정 #25: 홈 맨 위 카드에는 띄우지 않는다). 물어볼 것이 없으면 null. */
+export function recallHomeLine(data:RoutineData,now:Date=new Date()):string|null{
+ const n=recallDue(data,now).length;return n?`다시 꺼내기 ${n}개`:null;
+}

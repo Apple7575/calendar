@@ -1,6 +1,6 @@
 import {addDeck,emptyData,emptyDay,RoutineData} from '../lib/routineModel';
 import {openSavedData,validateRoutineData} from '../lib/safeLoad';
-import {addRecallNote,gradeRecall,RECALL_DAILY_MAX,recallDue,recallStats,validateRecallNote} from '../lib/recall';
+import {addRecallNote,gradeRecall,RECALL_DAILY_MAX,recallDue,recallHomeLine,recallPrompt,recallStats,validateRecallNote} from '../lib/recall';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
@@ -123,4 +123,16 @@ test('a record from before BL-24 opens without recall notes',()=>{
  const d=base();
  expect(openSavedData(d,at('2026-11-09'))).toBe(d);
  expect(recallDue(d,at('2026-11-09'))).toEqual([]);
+});
+
+test('the question shows the day and subject only, never the lines',()=>{
+ const n=only(note(base(),'a'));
+ expect(recallPrompt(n)).toBe('11/8 수학 공부, 배운 것 3가지를 안 보고 떠올려 보세요.');
+ expect(recallPrompt({...n,subject:'',lines:['한 줄']})).toBe('11/8 공부, 배운 것 1가지를 안 보고 떠올려 보세요.');
+});
+
+test('the study home line says how many questions wait, or nothing',()=>{
+ const d=note(base(),'a');
+ expect(recallHomeLine(d,at('2026-11-08'))).toBeNull();
+ expect(recallHomeLine(d,at('2026-11-09'))).toBe('다시 꺼내기 1개');
 });
