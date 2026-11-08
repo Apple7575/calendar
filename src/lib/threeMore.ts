@@ -1,6 +1,7 @@
 import type {RoutineData} from './routineModel';
 import {routineDay} from './routineModel';
 import {focusRunSeconds} from './focusRamp';
+import {resumeBookTimer} from './bookStudy';
 
 /**
  * "3분만 더 하고 마치기" (BL-21, 대표님 결정 2026-11-08): 벌점이 붙는 마치기 직전에 하루 한 번 고를 수 있다.
@@ -32,4 +33,9 @@ export function canOfferThreeMore(data:RoutineData,penalty:unknown,now=Date.now(
 export function startThreeMore(data:RoutineData,penalty:unknown,now=Date.now(),enabled=true):RoutineData{
  if(!canOfferThreeMore(data,penalty,now,enabled))return data;
  return {...data,threeMore:{day:routineDay(new Date(now)),timerId:data.bookTimer!.id,mark:focusRunSeconds(data,now),at:now}};
+}
+/** 공부 화면에서 고를 때: 기록하고, 멈춰 있던 타이머는 이어서 돌린다. 고르지 못했으면 같은 객체를 돌려준다(화면을 넘기지 않는다). */
+export function chooseThreeMore(data:RoutineData,penalty:unknown,now=Date.now(),enabled=true):RoutineData{
+ const next=startThreeMore(data,penalty,now,enabled);
+ return next!==data&&next.bookTimer?.phase==='focus'&&!next.bookTimer.running?resumeBookTimer(next,now):next;
 }

@@ -3,7 +3,7 @@ import {finishFocusRun,pauseBookTimer,startBookTimer} from '../lib/bookStudy';
 import {claimFocusPlan} from '../lib/focusRamp';
 import {focusQuitPenalty} from '../lib/focusPenalty';
 import {startOutputStudy} from '../lib/handwriting';
-import {canOfferThreeMore,readThreeMore,startThreeMore,threeMoreLeft} from '../lib/threeMore';
+import {canOfferThreeMore,chooseThreeMore,readThreeMore,startThreeMore,threeMoreLeft} from '../lib/threeMore';
 import {parseFeatureSwitches} from '../lib/featureSwitches';
 import {makeBackup,validateBackup} from '../lib/routineBackup';
 import type {RoutineData} from '../lib/routineModel';
@@ -67,4 +67,10 @@ test('backup keeps the record and accepts a broken one',()=>{
  const back=validateBackup(makeBackup(d,user),user) as {data?:RoutineData}|RoutineData;
  expect(JSON.stringify(back)).toContain('"timerId":"run"');
  expect(()=>validateBackup(makeBackup({...d,threeMore:'x'} as unknown as RoutineData,user),user)).not.toThrow();
+});
+test('choosing from the study screen resumes a paused run, and a refused choice returns the same data',()=>{
+ const paused=pauseBookTimer(running(),when(100)),chosen=chooseThreeMore(paused,{minutes:10},when(200));
+ expect(chosen.bookTimer?.running).toBe(true);expect(readThreeMore(chosen)?.timerId).toBe('run');
+ expect(chooseThreeMore(chosen,{minutes:10},when(250))).toBe(chosen);
+ expect(chooseThreeMore(paused,{minutes:10},when(200),false)).toBe(paused);
 });

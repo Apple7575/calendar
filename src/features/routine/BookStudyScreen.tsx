@@ -4,8 +4,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {TextInput,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {MicButton} from '../../components/MicButton';
-import {BookSession,bookNoteRewardPreview,finishFocusRun,resumeBookTimer,saveBookNote,settleBookTimer} from '../../lib/bookStudy';
-import {canOfferThreeMore,startThreeMore,threeMoreLeft} from '../../lib/threeMore';
+import {BookSession,bookNoteRewardPreview,finishFocusRun,saveBookNote,settleBookTimer} from '../../lib/bookStudy';
+import {canOfferThreeMore,chooseThreeMore,threeMoreLeft} from '../../lib/threeMore';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {clockLabel} from '../../lib/focusJourney';
 import {FeatureBoundary} from './FeatureBoundary';
@@ -48,7 +48,7 @@ function BookStudyPage({navigation,route}:RootScreenProps<'BookStudy'>){
  const canFinish=!!draft&&!data.handwritingPending&&!working,penalty=penaltyLabel(focusQuitPenalty(data,clock)),askQuit=useQuitQuestion(dayKey),finishConfirm=useQuitConfirm(penalty,askQuit),switchConfirm=useQuitConfirm(penalty,askQuit);
  // BL-21: 타이머 화면과 같은 "3분만 더". 고르면 이어서 공부하도록 큰 타이머로 돌아간다.
  const switches=useFeatureSwitches(),moreLeft=threeMoreLeft(data,clock),moreOffer=canOfferThreeMore(data,focusQuitPenalty(data,clock),clock,switches.threeMore);
- const chooseMore=()=>{finishConfirm.stay();void update(s=>{const n=startThreeMore(s,focusQuitPenalty(s,Date.now()),Date.now(),switches.threeMore);return n!==s&&n.bookTimer?.phase==='focus'&&!n.bookTimer.running?resumeBookTimer(n):n}).then(()=>navigation.popTo('FocusTimer')).catch(e=>setError(e.message))};
+ const chooseMore=()=>{finishConfirm.stay();let chosen=false;void update(s=>{const n=chooseThreeMore(s,focusQuitPenalty(s,Date.now()),Date.now(),switches.threeMore);chosen=n!==s;return n}).then(()=>{if(chosen)navigation.popTo('FocusTimer')}).catch(e=>setError(e.message))};
  const moreRow=moreLeft!==null&&timer?.phase==='focus'?<FocusListRow label={moreLeft>0?`3분만 더 · ${clockLabel(moreLeft)} 남았어요 · 채우면 벌점 없이 마쳐요`:'3분 채웠어요 · 이제 벌점 없이 마칠 수 있어요'} onPress={()=>navigation.popTo('FocusTimer')}/>:finishConfirm.open&&moreOffer?<FocusListRow label="3분만 더 하고 마치기 · 벌점 없음" onPress={chooseMore}/>:null;
  const rows=<>
   {timer&&timer.phase!=='idle'?<FocusListRow label="큰 타이머로 돌아가기" onPress={()=>navigation.popTo('FocusTimer')}/>:null}<FocusListRow label="타이머 공부 메모·이전 기록" open={notes} last={!canFinish} onPress={()=>setNotes(!notes)}/>
