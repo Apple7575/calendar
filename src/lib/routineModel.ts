@@ -183,7 +183,9 @@ export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
 export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
-const firstMarked = (a:Word,b:Word) => a.learnFirstAt&&b.learnFirstAt?a.learnFirstAt.localeCompare(b.learnFirstAt):Number(!a.learnFirstAt)-Number(!b.learnFirstAt);
+/** BL-93: only a text value counts. A broken value from an old backup must not stop planning or set the card aside. */
+export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.learnFirstAt:'';
+const firstMarked = (a:Word,b:Word) => { const x=learnFirstMark(a),y=learnFirstMark(b); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
   const active = new Set(data.decks.filter(d => d.active).map(d => d.id));

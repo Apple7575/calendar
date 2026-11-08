@@ -77,6 +77,18 @@ describe('길에서 만난 단어 검색', () => {
 });
 
 describe('내일 먼저 배우기', () => {
+  describe.each([[7], [{}], [true]])('a broken learnFirstAt value %j from an old backup', bad => {
+    const withBad = (positions: number[]) => { const base = seed(2); return { ...base, words: base.words.map((w, i) => positions.includes(i) ? { ...w, learnFirstAt: bad as unknown as string } : w) }; };
+    const plain = getDay(planStudy(seed(2), tomorrow), tomorrow).plan!.ids;
+    it.each([[[0, 1]], [[0]], [[1]], [[4, 5]]])('counts as no mark at positions %j', positions => {
+      const planned = planStudy(withBad(positions), tomorrow);
+      expect(getDay(planned, tomorrow).plan!.ids).toEqual(plain);
+      expect(pendingWords(planned, tomorrow, 'full').map(w => w.id).sort()).toEqual([...plain].sort());
+    });
+    it('is not shown as already moved up', () => {
+      expect(search(withBad([4]), '切符')[0].status).toBe('new');
+    });
+  });
   it('brings the marked word into tomorrow without raising the new-card count', () => {
     const data = planStudy(setLearnFirst(seed(2), idOf(seed(2), '切符'), true, now), tomorrow);
     const ids = getDay(data, tomorrow).plan!.ids;

@@ -1,5 +1,5 @@
 import { State } from 'ts-fsrs';
-import { getDay, planStudy, RoutineData, routineDay, Word } from './routineModel';
+import { getDay, learnFirstMark, planStudy, RoutineData, routineDay, Word } from './routineModel';
 
 /** BL-93: a word seen on the street, looked up in the decks the app already has. No AI call. */
 export type StreetWordStatus = 'new' | 'first' | 'today' | 'learned' | 'paused';
@@ -25,7 +25,7 @@ function statusOf(word: Word, { openDecks, todayIds }: StatusContext): StreetWor
   if (word.card.state !== State.New) return 'learned';
   if (word.suspended || word.issue || !openDecks.has(word.deckId)) return 'paused';
   if (todayIds.has(word.id)) return 'today';
-  return word.learnFirstAt ? 'first' : 'new';
+  return learnFirstMark(word) ? 'first' : 'new';
 }
 
 /** 0 exact, 1 starts with, 2 contains, null no match. */
