@@ -2,6 +2,7 @@
 import React from 'react';
 import {Text,Pressable} from 'react-native';
 import {emptyData,type RoutineData} from '../lib/routineModel';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 const mockRoutine:{data:RoutineData;update:jest.Mock;ready:boolean}={data:emptyData(),update:jest.fn(async()=>{}),ready:true};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-06',ready:mockRoutine.ready,error:null,update:mockRoutine.update,native:null,now:new Date(2026,10,6,21)})}));
@@ -16,7 +17,7 @@ jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Te
   Action:({label,onPress,disabled}:{label:string;onPress:()=>void;disabled?:boolean})=>R.createElement(P,{onPress,disabled,accessibilityLabel:'action'},R.createElement(T,null,label)),
   Choice:({label,onPress,selected}:{label:string;onPress:()=>void;selected?:boolean})=>R.createElement(P,{onPress,accessibilityLabel:label,accessibilityState:{selected}},R.createElement(T,null,label))};});
 const renderer=require('react-test-renderer');
-beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
+beforeAll(()=>{const {NightReflectionScreen}=require('../features/routine/NightReflectionScreen');return warmRender(()=>React.createElement(NightReflectionScreen,{navigation:{canGoBack:()=>true,goBack:()=>{},navigate:()=>{}},route:{}}));},WARM_TIMEOUT);
 
 const at=(day:string,h:number,m=0)=>{const [y,mo,d]=day.split('-').map(Number);return new Date(y,mo-1,d,h,m).toISOString();};
 // 내일 = 2026-11-07(토). 지난 토요일 3번: 8:00, 9:10, 9:20 → 가운데 9:10 → 9:15
@@ -50,6 +51,38 @@ test('the lead can change it; the button then reads as a normal promise',async()
  await s.press('30분');
  expect(s.texts()).toContain('내일 7:30에 시작하기');
  await renderer.act(async()=>s.tree.unmount());
+});
+
+test("last week's 'later' answer moves the prefilled time; the lead can still pick another",async()=>{
+ const s=await open({...emptyData(),bookSessions:sessions,promiseLater:{'2026-10-26':{choice:'later',at:'x'}}});
+ expect(s.texts()).toContain('지난주에 고른 대로 30분 늦춰 9:45로 골라 뒀어요. 바꿔도 돼요.');
+ expect(s.texts()).toContain('이 시각으로 약속 · 내일 9:45');
+ await s.press('오전 7시');
+ expect(s.texts()).toContain('내일 7:45에 시작하기');
+ await renderer.act(async()=>s.tree.unmount());
+});
+
+describe('BL-82 reason chips',()=>{
+ const missedToday=(extra:object={})=>({...emptyData(),dayPromises:{'2026-11-06':{startAt:'08:30',setAt:'x',outcome:{status:'missed',at:'x',day:'2026-11-06',minutes:10,won:1000}}},...extra}) as unknown as RoutineData;
+ test('shown only on a missed day, in the order from the design',async()=>{
+  const s=await open(missedToday());
+  const labels=['늦잠','피곤','잊음','다른 일정','그냥'],all=s.texts();
+  expect(all).toContain('어떤 이유였나요? (선택)');
+  expect(labels.map(l=>all.indexOf(l))).toEqual([...labels.map(l=>all.indexOf(l))].sort((a,b)=>a-b));
+  await renderer.act(async()=>s.tree.unmount());
+  const none=await open(emptyData());
+  expect(none.texts()).not.toContain('어떤 이유였나요? (선택)');
+  await renderer.act(async()=>none.tree.unmount());
+ });
+ test('tapping saves the reason; tapping the chosen one clears it; no thank-you line',async()=>{
+  const s=await open(missedToday());
+  await s.press('늦잠');
+  const saved=mockRoutine.update.mock.calls[0][0](missedToday());
+  expect(saved.promiseReasons['2026-11-06'].reason).toBe('oversleep');
+  expect(mockRoutine.update.mock.calls[0][0](saved).promiseReasons).toBeUndefined();
+  expect(s.texts().some((t:string)=>t.includes('고마워요'))).toBe(false);
+  await renderer.act(async()=>s.tree.unmount());
+ });
 });
 
 test('too few starts: nothing is picked, as before',async()=>{
