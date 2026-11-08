@@ -12,6 +12,7 @@ import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
+import {RoutineStepActivityGate} from '../features/routine/RoutineStepActivityGate';
 import {UseGateScreen} from '../features/routine/UseGateScreen';
 import {UseGateSync} from '../features/routine/UseGateSync';
 import {FeatureBoundary} from '../features/routine/FeatureBoundary';
@@ -340,6 +341,7 @@ export function RootNavigator() {
     <NextStudyGate/>
     <RestAlarmGate/>
     <FocusActivityGate/>
+    <RoutineStepActivityGate/>
     <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>
     <AiUsageAlertGate/>
     <CelebrationHost/>

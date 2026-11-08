@@ -30,6 +30,12 @@ public class RoutineLiveActivityModule: Module {
       if #available(iOS 16.2, *) { await FocusActivityController.sync(payload) }
       #endif
     }
+    // BL-97. payload: JSON of RoutineStepActivityInput, or nil to end the card. Never throws.
+    AsyncFunction("syncRoutineStep") { (payload: String?) async -> Void in
+      #if canImport(ActivityKit)
+      if #available(iOS 16.2, *) { await RoutineStepActivityController.sync(payload) }
+      #endif
+    }
   }
 }
 
@@ -94,6 +100,59 @@ enum FocusActivityController {
   // func end(_ content: ActivityContent<Activity<Attributes>.ContentState>?, dismissalPolicy: ActivityUIDismissalPolicy) async  (iOS 16.2)
   //   https://developer.apple.com/documentation/activitykit/activity/end(_:dismissalpolicy:)
   private static func end(_ activity: Activity<FocusActivityAttributes>) async {
+    await activity.end(nil, dismissalPolicy: .immediate)
+  }
+}
+
+// BL-97. A separate type from FocusActivityAttributes, so neither sync ends the other's card.
+// Must stay identical to targets/widget/RoutineStepActivityWidget.swift (routineStepActivity.test.ts checks).
+struct RoutineStepActivityAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    var step: String
+    var next: String?
+    var running: Bool
+    var endsAt: Date
+    var remaining: Int
+  }
+  var slot: String
+}
+
+struct RoutineStepActivityInput: Decodable {
+  let slot: String
+  let step: String
+  let next: String?
+  let running: Bool
+  let endsAt: Double
+  let remaining: Int
+}
+
+@available(iOS 16.2, *)
+enum RoutineStepActivityController {
+  static func sync(_ payload: String?) async {
+    let current = Activity<RoutineStepActivityAttributes>.activities
+    guard let payload, let data = payload.data(using: .utf8),
+          let input = try? JSONDecoder().decode(RoutineStepActivityInput.self, from: data),
+          input.slot == "morning" || input.slot == "evening" else {
+      for activity in current { await end(activity) }
+      return
+    }
+    // prefix(30) only limits the data size. The card's lineLimit(1) draws the "…".
+    let state = RoutineStepActivityAttributes.ContentState(
+      step: String(input.step.prefix(30)), next: input.next.map { String($0.prefix(30)) }, running: input.running,
+      endsAt: Date(timeIntervalSince1970: input.endsAt / 1000), remaining: input.remaining)
+    // Past the step's time the card is stale: it shows "+" and says to finish in the app. A pause does not move.
+    let content = ActivityContent(state: state, staleDate: input.running ? state.endsAt : nil)
+    if let same = current.first(where: { $0.attributes.slot == input.slot }) {
+      for other in current where other.id != same.id { await end(other) }
+      await same.update(content)
+      return
+    }
+    for activity in current { await end(activity) }
+    // Only works with the app in the foreground; from the background it throws and the card simply does not appear.
+    _ = try? Activity.request(attributes: RoutineStepActivityAttributes(slot: input.slot), content: content, pushType: nil)
+  }
+
+  private static func end(_ activity: Activity<RoutineStepActivityAttributes>) async {
     await activity.end(nil, dismissalPolicy: .immediate)
   }
 }
