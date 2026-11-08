@@ -106,7 +106,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
   {error?<Notice tone="warning">{error}</Notice>:null}
   <CardView>
    <Copy variant="section">어떤 말로 대화했나요?</Copy>
-   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><View key={l} style={{flex:1}}><Choice fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/></View>)}</View>
+   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><View key={l} style={{flexGrow:1}}><Choice fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/></View>)}</View>
   </CardView>
   <CardView>
    <Copy variant="section">무엇을 가져왔나요?</Copy>
