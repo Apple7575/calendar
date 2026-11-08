@@ -216,7 +216,7 @@ enum ScreenTimeStorage {
         // If the write at the end of the unlock came late or not at all and this write is the one that turned reward use
         // on, the minutes between the unlock's end and now were not opened for reward use. More than 2 minutes late, the
         // new stretch starts now, so that gap is never charged to the lead (Paul, Felix review).
-        let start = last.emergency == true && !emergency && time - cut > 120 ? time : cut
+        let start: Double = (last.emergency == true && !emergency && time - cut > 120) ? time : cut
         log.append(PlayInterval(s: start, emergency: emergency ? true : nil))
       }
     } else if open {

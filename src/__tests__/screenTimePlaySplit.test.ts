@@ -49,7 +49,7 @@ test('the Swift source has the same branch, after the closing branch and before 
  expect(play).toContain('} else if (last.emergency == true) != emergency {');
  expect(play).toContain('if last.emergency == true, let until = state.emergencyUntil { cut = min(cut, max(last.s, until)) }');
  expect(play).toContain('if cut > last.s { log[log.count - 1].e = cut } else { log.removeLast() }');
- expect(play).toContain('let start = last.emergency == true && !emergency && time - cut > 120 ? time : cut');
+ expect(play).toContain('let start: Double = (last.emergency == true && !emergency && time - cut > 120) ? time : cut');
  expect(play).toContain('log.append(PlayInterval(s: start, emergency: emergency ? true : nil))');
  expect(play.indexOf('if !open {')).toBeLessThan(play.indexOf('else if (last.emergency == true) != emergency'));
  expect(read('targets/screentime/ScreenTimeState.swift')).toBe(swift);
