@@ -1,6 +1,6 @@
 // BL-69 (lead's decision #54 A, Diana v2): the reward after study is two pages, like Duolingo. Page one is what was earned,
 // page two is the streak and, only while the timer waits for a choice, "keep studying?". The friend is big and may be cut.
-import {rewardQuantityLine,rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
+import {rewardCardFit,rewardQuantityLine,rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
 
 const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
 
@@ -31,6 +31,25 @@ describe('the friend stage (Diana v2 numbers)',()=>{
   expect(s.characterWidth).toBe(380);
   expect(s.mascotLeft).toBeLessThan(0);
   expect(s.mascotTop+0.835*s.mascotSize).toBeGreaterThan(390);
+ });
+});
+
+describe('landscape fits without scrolling (June review: page one 38 over, page two 45 over at 369 high)',()=>{
+ const roomy={padding:16,gap:8,amountLine:60};
+ test('portrait keeps the sizes it had',()=>{
+  expect(rewardCardFit(false)).toEqual({padding:16,gap:8,amountSize:52,amountLine:60,streakBesideWeek:false});
+ });
+ test('page one in landscape saves at least the 38 it was over (card padding, four gaps, the +N line)',()=>{
+  const f=rewardCardFit(true);
+  expect((roomy.padding-f.padding)*2+(roomy.gap-f.gap)*4+(roomy.amountLine-f.amountLine)).toBeGreaterThanOrEqual(38);
+ });
+ test('page two in landscape puts the streak beside the week and saves at least the 45 it was over',()=>{
+  const f=rewardCardFit(true),streakRow=34;
+  expect(f.streakBesideWeek).toBe(true);
+  expect((roomy.padding-f.padding)*2+(roomy.gap-f.gap)*2+streakRow+f.gap).toBeGreaterThanOrEqual(45);
+ });
+ test('the screen uses these sizes',()=>{
+  expect(read('features/routine/EarnedRewardScreen.tsx')).toContain('rewardCardFit(land)');
  });
 });
 

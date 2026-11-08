@@ -23,6 +23,11 @@ export function rewardSecondPage({asking}:{asking:boolean}):'choose'|'next'{
  return asking?'choose':'next';
 }
 
+/** Landscape has 369 pt on a 13 Pro, so the card tightens and page two puts the streak beside the week (Diana v2, June review). */
+export function rewardCardFit(landscape:boolean){
+ return landscape?{padding:10,gap:4,amountSize:34,amountLine:40,streakBesideWeek:true}:{padding:16,gap:8,amountSize:52,amountLine:60,streakBesideWeek:false};
+}
+
 export type RewardKind='plan'|'handwriting'|'speaking'|'content'|'reservation';
 /** Why +N came: one small line under it (Diana v2 supplement). Labels and units are the old tiles' ones.
  * Pending handwriting has no earned time yet, so it shows the count alone. */

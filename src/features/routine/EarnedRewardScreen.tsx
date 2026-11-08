@@ -21,7 +21,7 @@ import {markRewardShown} from '../../lib/rewardMoments';
 import {CountUp,useReducedMotion} from './motion';
 import {WeekDots} from './MetricParts';
 import {streakSummary} from './StreakDetailScreen';
-import {rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
+import {rewardCardFit,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 
 const c=focusTheme.colors,HEADER=56;
 const card={width:'100%' as const,maxWidth:500,alignSelf:'center' as const,borderRadius:24,borderWidth:1,borderColor:c.border,backgroundColor:c.card,padding:16,gap:8,alignItems:'center' as const};
@@ -73,13 +73,13 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  // 친구는 같은 자리에서 자세만 바뀐다(둘째 장 A24).
  const action=page===1?'A24':pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
- const land=stage.landscape,side=land?{paddingLeft:stage.columnWidth,paddingRight:16}:{paddingHorizontal:16};
+ const land=stage.landscape,fit=rewardCardFit(land),cardFit={padding:fit.padding,gap:fit.gap},side=land?{paddingLeft:stage.columnWidth,paddingRight:16}:{paddingHorizontal:16};
  const middle={flexGrow:1,...side,paddingTop:land?HEADER/2:stage.stageHeight-stage.overlap,paddingBottom:8,justifyContent:(land?'center':'flex-start') as 'center'|'flex-start'};
  const bottom={...side,paddingTop:8,paddingBottom:land?8:16,gap:10};
 
- const first=<View style={card}>
+ const first=<View style={[card,cardFit]}>
   <Text accessibilityRole="header" style={{fontSize:22,fontWeight:'900',color:c.primary,textAlign:'center'}}>{title}</Text>
-  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>시간 충족 후 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:52,lineHeight:60,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
+  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>시간 충족 후 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:fit.amountSize,lineHeight:fit.amountLine,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
   <Text testID="reward-quantity-line" style={{...muted,fontSize:12}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>
   {p.cashEnabled&&!pending?<View style={{borderRadius:999,backgroundColor:c.primarySoft,paddingHorizontal:12,paddingVertical:4}}><Text style={{color:c.primary,fontSize:14,fontWeight:'900'}}>+{cash.toLocaleString('ko-KR')}원</Text></View>:null}
   {pending?<Text style={muted}>사진과 인식 결과는 저장했어요. 공부를 이어가 주세요.</Text>:<View style={{width:'100%',borderRadius:16,backgroundColor:c.background,padding:12,gap:2,alignItems:'center'}}>
@@ -89,9 +89,12 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   {p.kind==='plan'?<Text style={{...muted,fontSize:12}}>계획은 시간 보상만 받아요.</Text>:null}
   {p.kind==='reservation'?<Text style={{...muted,fontSize:12}}>예약 보상은 하루 한 번, 시간으로만 받아요.</Text>:null}
  </View>;
- const secondCard=<View style={[card,{alignItems:'stretch'}]}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name="flame" size={22} color="#DF7436"/><Text style={{color:'#FFFFFF',fontSize:26,fontWeight:'900'}}>{summary.streak.current}일</Text><Text style={{...muted,marginLeft:'auto'}}>연속 실천</Text></View>
-  <WeekDots bare days={summary.week}/>
+ const streakCount=<View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name="flame" size={22} color="#DF7436"/><Text style={{color:'#FFFFFF',fontSize:26,fontWeight:'900'}}>{summary.streak.current}일</Text></View>;
+ const secondCard=<View style={[card,cardFit,{alignItems:'stretch'}]}>
+  {fit.streakBesideWeek?<View testID="reward-streak-beside-week" style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{alignItems:'center'}}>{streakCount}<Text style={muted}>연속 실천</Text></View><View style={{flex:1}}><WeekDots bare days={summary.week}/></View></View>:<>
+   <View style={{flexDirection:'row',alignItems:'center'}}>{streakCount}<Text style={{...muted,marginLeft:'auto'}}>연속 실천</Text></View>
+   <WeekDots bare days={summary.week}/>
+  </>}
   {second==='choose'?<Text accessibilityRole="header" style={{color:'#FFFFFF',fontSize:20,fontWeight:'900',textAlign:'center',marginTop:4}}>계속 공부할까요?</Text>:null}
  </View>;
 
