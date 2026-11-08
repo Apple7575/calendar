@@ -38,6 +38,10 @@ test('judging against a base commit: more set aside, more minutes or money, a ch
  expect(judge({...base,reopenSame:false,backupSame:false},base).stop).toEqual(['다시 열면 달라짐','백업 왕복 다름']);
  expect(judge({...base,opens:false},base).stop).toEqual(['못 엶']);
  expect(judge({...base,minutes:base.minutes!-5,setAsideNew:0},{...base,setAsideNew:3})).toEqual({stop:[],note:[`분 ${base.minutes}→${base.minutes!-5}`,'덜 빠짐 3→0']});
+ // 덜 빠졌어도 되살아난 줄이 백업 검사(validate)에서 깨지면 ⚠가 아니라 ✋
+ const lessButBroken={...base,setAsideNew:0,backupSame:false},less=table('x',[lessButBroken],[{...base,setAsideNew:3}]);
+ expect(judge(lessButBroken,{...base,setAsideNew:3}).stop).toEqual(['백업 왕복 다름']);
+ expect(less.stops).toBe(1);expect(less.text).toContain('✋ 백업 왕복 다름');expect(less.text).not.toContain('⚠');
 });
 test('the table has one line per record, a count of stops and no record text',()=>{
  const t=table('지금 폴더',rows,null);

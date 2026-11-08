@@ -33,11 +33,12 @@ const jest=(cwd,file,env)=>run(`npx jest --ci --silent --runInBand --testMatch "
 let keepTmp=false;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'record-check-'));
 
-try{
+try{check:{
  // 1) 가짜 기록 묶음(지금 폴더 코드로 한 번)
  const input=path.join(tmp,'in.json');
  const made=jest(root,'make.test.ts',{RECORD_CHECK_MAKE:input});
- if(!fs.existsSync(input)){console.error('가짜 기록을 만들지 못했어요.\n'+(made.stdout+made.stderr).split('\n').slice(-20).join('\n'));process.exit(2);}
+ // exit()은 finally를 건너뛰어 임시 폴더가 남는다 → 종료 코드만 정하고 빠져나가 정리를 거친다(Kai 낮음).
+ if(!fs.existsSync(input)){console.error('가짜 기록을 만들지 못했어요.\n'+(made.stdout+made.stderr).split('\n').slice(-20).join('\n'));process.exitCode=2;break check;}
  const set=JSON.parse(fs.readFileSync(input,'utf8'));
  for(const f of files){
   const at=f.indexOf('=');if(at<1)throw new Error(`--file 이름=경로 형식이에요: ${f}`);
@@ -84,7 +85,7 @@ try{
  console.log(text);
  if(out)fs.writeFileSync(out,text);
  process.exitCode=stops?1:0;
-}finally{
+}}finally{
  if(keepTmp)console.error(`임시 폴더를 지우지 않고 남겨 뒀어요(node_modules 연결을 먼저 끊어 주세요): ${tmp}`);
  else fs.rmSync(tmp,{recursive:true,force:true});
 }
