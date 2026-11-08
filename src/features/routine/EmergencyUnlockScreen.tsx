@@ -12,6 +12,7 @@ import {useRoutine} from './RoutineProvider';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {Action,CardView,Copy,Field,Link,Notice,Page,Progress} from './ui';
+import {GoalVoicePlay} from './GoalVoice';
 
 const P=EMERGENCY_POLICY;
 const BLOCKED={studying:'공부 중에는 쓸 수 없어요. 공부 잠금은 여기서 풀리지 않아요.','not-sleep':'긴급 해제는 취침 잠금 시간(21시~04시 30분)에만 쓸 수 있어요.'} as const;
@@ -22,6 +23,7 @@ function GoalReminderCard({reminder:{goal,dueLabel,duePassed,week}}:{reminder:Go
   <Copy variant="label" style={{color:colorRoles(theme).primary.ink}}>{'내 목표'+(dueLabel&&!duePassed?' · '+dueLabel:'')}</Copy>
   <Copy variant="heading">{goal.title}</Copy>
   {goal.why?<View style={{gap:2}}><Copy variant="caption" muted>내가 적은 이유</Copy><Copy numberOfLines={3}>{goal.why}</Copy></View>:null}
+  <GoalVoicePlay goalId={goal.id}/>
   {week?<View style={{gap:space.xxs}}>
    <Copy variant="caption" muted>{`이번 주 ${week.count}일 / 주 ${week.target}일`}</Copy>
    <Progress value={week.count/Math.max(1,week.target)} label={`${goal.title} 이번 주 공부한 날 ${week.count}일, 목표 ${week.target}일`}/>
