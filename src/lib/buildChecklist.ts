@@ -12,6 +12,9 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ {build:57,items:[
+  {id:'gpt-voice-import',title:'GPT 대화 붙여넣기',how:'ChatGPT 음성 대화를 복사한 뒤 학습 > 말하기 > "GPT에서 대화했어요"에서 "붙여넣기"를 누르면 내 말과 GPT 답변이 나뉘어 보이나요(안 나뉘면 "안 됨"에 복사된 표시 모양만 적어 주세요. 대화 내용은 적지 않아요)? 등록해서 +5분이 생기면 오늘 탭 시간 카드에도 그만큼 늘고, 돈은 늘지 않나요? 같은 대화를 다시 붙여 넣으면 "이미 등록한 대화예요"가 나오나요?'},
+ ]},
  {build:56,notes:[
   '위에서부터 차례로 해요(약 5분). 공부가 들어가는 9~11번을 먼저 하고, 12~16번 관문은 맨 끝에 해요. 공부를 시작하면 시간 사용이 저절로 꺼져요.',
   '"나중에" 줄은 밤(21시~4시 30분)이나 알림이 올 때 따로 해요. 수에 넣지 않아요.',
