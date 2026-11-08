@@ -23,6 +23,14 @@ describe('빌드 57 확인표',()=>{
   expect(now[1].id).toBe('goal-widget');expect(now[2].id).toBe('routine-card');
   for(const id of ['rest-relock','alarm-open','reward-pages','reward-choose','desk-photo','desk-retake'])expect(now.some(i=>i.id===id)).toBe(true);
  });
+ it('Ian 리뷰: 복약 단계 안내, 집중 카드 과목 숨김, 8번을 본 뒤 9번',()=>{
+  expect(how('routine-card')).toContain('복약 확인 단계');
+  expect(how('routine-one-card')).toContain('집중 공부');expect(how('routine-one-card')).toContain('스위치는 원하는 대로');
+  expect(how('hide-subject')).not.toContain('원하는 대로');
+  expect(how('rest-relock')).toContain('앱 열기 전 관문');
+  expect(how('alarm-open')).toContain('8번을 먼저 본 뒤');expect(how('alarm-open')).toContain('휴식 종');
+  expect(how('goal-widget')).toContain('날짜를 정한 목표');
+ });
  it('공부 한 번으로 잇는 줄은 안내한 6~11번에 있다',()=>{
   expect(b57.notes![0]).toContain('6~11번');
   expect(now.slice(5,11).map(i=>i.id)).toEqual(['parking-write','parking-rest','rest-relock','alarm-open','reward-pages','reward-choose']);
