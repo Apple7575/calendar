@@ -1,6 +1,6 @@
 module.exports = {
   preset: "jest-expo",
-  testMatch: ["**/__tests__/**/*.test.ts"],
+  testMatch: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"], // .tsx도 돈다(숨은 테스트가 없게, Paul 11/8)
   testPathIgnorePatterns:["/node_modules/","[/\\\\]\\.expo[/\\\\]"],
   modulePathIgnorePatterns:["[/\\\\]\\.expo[/\\\\]"],
   transformIgnorePatterns: [

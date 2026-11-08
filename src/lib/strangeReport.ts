@@ -1,5 +1,6 @@
 import type {SelfCheckResult} from './selfCheck';
 import {selfCheckLines} from './selfCheck';
+import {recentFeatureErrors} from './featureErrors';
 import type {TrailEntry} from './trail';
 
 /**
@@ -48,9 +49,11 @@ export function buildStrangeReport(p:StrangeReportInput):string{
  return lines.join('\n');
 }
 
-let errorSource:()=>StrangeError[]=()=>[];
-/** 최근 칸막이 오류를 어디서 읽을지. BL-25(featureErrors.recentFeatureErrors)가 들어오면 앱 시작 때 한 번 끼운다. */
-export function setStrangeErrorSource(next:(()=>StrangeError[])|null){errorSource=next??(()=>[]);}
+/** 최근 칸막이 오류(BL-25 featureErrors): 칸 이름·종류·시각 최근 3개. 메시지 원문은 거기서부터 없다. */
+const defaultErrors=():StrangeError[]=>recentFeatureErrors();
+let errorSource:()=>StrangeError[]=defaultErrors;
+/** 테스트용으로 바꿔 끼운다. null이면 BL-25 기본으로 돌아간다. */
+export function setStrangeErrorSource(next:(()=>StrangeError[])|null){errorSource=next??defaultErrors;}
 /** 공급자가 실패하거나 이상한 값을 줘도 복사는 된다. 칸 이름·종류·시각만 남긴다. */
 export function recentStrangeErrors():StrangeError[]{
  try{return errorSource().slice(-3).map(e=>({area:String(e.area).slice(0,40),kind:String(e.kind).slice(0,20),at:Number(e.at)||0}));}catch{return [];}

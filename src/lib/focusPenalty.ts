@@ -1,3 +1,4 @@
+import {gradeBonusMinutes} from './wordGrade';
 import type {RoutineData} from './routineModel';
 import {contentBonus,focusBreakBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
 import {focusRampStatus,focusRunCredit,focusRunSeconds} from './focusRamp';
@@ -62,6 +63,7 @@ export function rewardSyncExtras(data:RoutineData,key:string,native:{supportsHan
  const spoken=speakingBonus(data.days[key]),speaking=native.supportsSpeakingRewards?{speaking:spoken-spoken%5}:{},promise=native.supportsPromiseRewards?{promise:promiseBonus(data.days[key])}:{},content=native.supportsContentRewards?{content:contentBonus(data.days[key])}:{};
  // Stage minutes a rest paid, and the 5 minutes for starting as reserved (S1-10), go with the photo minutes: the phone
  // counts them the same way, so no build needs a new key.
- const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key]);
+ // BL-26: button seconds, as whole minutes, go the same way.
+ const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key]);
  return native.supportsMinuteHandwriting?{handwriting:value,penalty:penaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
 }
