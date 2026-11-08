@@ -205,6 +205,14 @@ enum ScreenTimeStorage {
         // An emergency unlock ends at its own time, whenever this write happens.
         if last.emergency == true, let until = state.emergencyUntil { end = min(end, until) }
         if end > last.s { log[log.count - 1].e = end } else { log.removeLast() }
+      } else if (last.emergency == true) != emergency {
+        // BL-43: still open, but the reason changed (an emergency unlock ran out while reward use was on, or the other way).
+        // Close the stretch where the reason changed and start a new one, so reward use is never filed as an emergency
+        // unlock (it would be left out of the balance, decision #39 A) and an emergency unlock never as reward use.
+        var cut = time
+        if last.emergency == true, let until = state.emergencyUntil { cut = min(cut, max(last.s, until)) }
+        if cut > last.s { log[log.count - 1].e = cut } else { log.removeLast() }
+        log.append(PlayInterval(s: cut, emergency: emergency ? true : nil))
       }
     } else if open {
       log.append(PlayInterval(s: time, emergency: emergency ? true : nil))
