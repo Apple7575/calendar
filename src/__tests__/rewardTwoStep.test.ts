@@ -1,0 +1,75 @@
+// BL-69 (lead's decision #54 A, Diana v2): the reward after study is two pages, like Duolingo. Page one is what was earned,
+// page two is the streak and, only while the timer waits for a choice, "keep studying?". The friend is big and may be cut.
+import {rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
+
+const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
+
+describe('the friend stage (Diana v2 numbers)',()=>{
+ test('portrait 390x844: character 290 wide, picture 610, stage 300, card overlaps 28, head just under the dots',()=>{
+  const s=rewardStage(390,844,1);
+  expect(s.landscape).toBe(false);
+  expect(s.characterWidth).toBe(290);
+  expect(s.mascotSize).toBe(611);
+  expect(s.stageHeight).toBe(300);
+  expect(s.overlap).toBe(28);
+  expect(s.mascotTop).toBe(Math.round(-0.355*611+4));
+  // the character's centre (x 0.455 of the picture) sits in the middle of the screen
+  expect(Math.abs(s.mascotLeft+0.455*s.mascotSize-195)).toBeLessThanOrEqual(1);
+ });
+ test('large text (1.6): character 220 and stage 120',()=>{
+  const s=rewardStage(390,844,1.6);
+  expect(s.characterWidth).toBe(220);
+  expect(s.stageHeight).toBe(120);
+ });
+ test('a narrower phone keeps about 74% of the width',()=>{
+  expect(rewardStage(320,640,1).characterWidth).toBe(238);
+ });
+ test('landscape 844x390: the friend fills the left 330 column, about 380 wide, cut at the left and the bottom',()=>{
+  const s=rewardStage(844,390,1);
+  expect(s.landscape).toBe(true);
+  expect(s.columnWidth).toBe(330);
+  expect(s.characterWidth).toBe(380);
+  expect(s.mascotLeft).toBeLessThan(0);
+  expect(s.mascotTop+0.835*s.mascotSize).toBeGreaterThan(390);
+ });
+});
+
+describe('page two',()=>{
+ test('asks "keep studying?" with both buttons only while the timer waits for a choice',()=>{
+  expect(rewardSecondPage({asking:true})).toBe('choose');
+  expect(rewardSecondPage({asking:false})).toBe('next');
+ });
+});
+
+describe('the screen',()=>{
+ const src=read('features/routine/EarnedRewardScreen.tsx');
+ test('is two horizontal pages with dots, a next button on page one, and swipe back',()=>{
+  expect(src).toContain('pagingEnabled');
+  expect(src).toContain('label="다음"');
+  expect(src).toContain('testID="reward-page-dots"');
+ });
+ test('the question, the lock line and the two choices appear together and only on the choosing page',()=>{
+  expect(src).toContain("second==='choose'");
+  expect(src).toContain('계속 공부할까요?');
+  expect(src).toContain('고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요');
+  expect(src).toContain('label="계속 공부"');
+  expect(src).toContain('label="마치기"');
+ });
+ test('the friend sits behind the pages and never takes a tap, so cards and buttons stay on top',()=>{
+  const friend=src.indexOf('testID="reward-friend-stage"'),pages=src.indexOf('pagingEnabled');
+  expect(friend).toBeGreaterThan(0);
+  expect(friend).toBeLessThan(pages);
+  expect(src).toMatch(/testID="reward-friend-stage" pointerEvents="none"/);
+ });
+ test('money shows only when it is on; pending handwriting has no wallet lines',()=>{
+  expect(src).toContain('p.cashEnabled&&!pending');
+  expect(src).toContain('시간 충족 후 적립');
+ });
+ test('the choices still save the same way (only the look changed)',()=>{
+  expect(src).toContain("startBookTimer(s,Crypto.randomUUID(),s.bookTimer.subject,Date.now(),focusRampStatus(s).required,'output')");
+  expect(src).toContain("askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now())");
+ });
+ test('reduced motion jumps between pages instead of sliding',()=>{
+  expect(src).toContain('animated:!reduced');
+ });
+});
