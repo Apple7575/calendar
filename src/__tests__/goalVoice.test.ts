@@ -60,4 +60,8 @@ test('the goal form records, the emergency card plays, deleting a goal deletes i
  expect(emergency).toContain('누르는 순간 벌점이 기록되고 되돌릴 수 없어요.');
  expect(read('features/routine/GoalDetailScreen.tsx')).toMatch(/deleteGoal\(current,goal\.id\)[\s\S]{0,120}deleteGoalVoice\(goal\.id\)/);
  expect(read('lib/featureSwitches.ts')).toMatch(/goalVoice:\{kind:'feature',title:'내 목소리로 듣는 목표 이유'/);
+ // Paul 11/8: the microphone reason names the goal voice too (both Info.plist and the speech plugin).
+ const app=read('../app.json');
+ expect(app.split('말하기 연습과 목표 이유 녹음을 위해 마이크를 사용합니다.').length-1).toBe(2);
+ expect(app).not.toContain('이 폰에만');
 });

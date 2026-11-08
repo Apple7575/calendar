@@ -5,7 +5,7 @@ import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text}=require('react-native');
- const press=({label,onPress}:any)=>R.createElement(Text,{onPress,testID:'press'},label);
+ const press=({label,onPress,dot}:any)=>R.createElement(Text,{onPress,testID:'press',dot},label);
  return {Action:press,Link:press,Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children)};
 });
 jest.mock('../features/routine/FeatureBoundary',()=>({FeatureBoundary:({children}:any)=>children}));
@@ -37,9 +37,12 @@ test('record, stop, and the take goes to the form; nothing is saved to a file ye
  const onChange=jest.fn();
  const tree=await mount(React.createElement(GoalVoiceField,{value:{kind:'keep'},onChange}));
  expect(labels(tree)).toContain('이유를 내 목소리로 (선택 · 15초)');
+ // Sophie: the phone's own iCloud backup can hold it, so not '이 폰에만 저장돼요'.
+ expect(labels(tree)).toContain('우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요. 긴급 해제 화면에서 누르면 들려요.');
  await tap(tree,'녹음 시작');
  expect(mockAudio.Recording.createAsync).toHaveBeenCalledTimes(1);
  expect(labels(tree).some((l:string)=>l.startsWith('녹음 중 0초 / 15초'))).toBe(true);
+ expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.testID==='press'&&n.props.dot===true)).toHaveLength(1); // Diana: a red dot while recording
  await tap(tree,'녹음 중 0초 / 15초 · 멈추기');
  expect(mockRecording.stopAndUnloadAsync).toHaveBeenCalled();
  expect(onChange).toHaveBeenCalledWith({kind:'take',uri:'file:///cache/take.m4a'});
@@ -89,6 +92,6 @@ test('emergency card: nothing without a voice; with one, it plays only when tapp
  expect(mockAudio.Sound.createAsync).not.toHaveBeenCalled();
  await tap(tree,'내 목소리로 이유 듣기');
  expect(mockAudio.Sound.createAsync).toHaveBeenCalledWith({uri:'file:///doc/goal-voice/goal-1.m4a'},{shouldPlay:true});
- expect(labels(tree)).toContain('멈추기');
+ expect(labels(tree)).toContain('그만 듣기'); // Diana: says what stops
  await renderer.act(async()=>tree.unmount());
 });

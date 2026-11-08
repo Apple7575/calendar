@@ -68,10 +68,10 @@ function VoiceField({goalId,value,onChange}:{goalId?:string;value:GoalVoiceChoic
  const seconds=startedAt===null?0:Math.min(GOAL_VOICE_SECONDS,Math.floor((now-startedAt)/1000));
  return <View testID="goal-voice-field" style={{gap:space.xs}}>
   <Copy variant="caption" weight="700" muted>{`이유를 내 목소리로 (선택 · ${GOAL_VOICE_SECONDS}초)`}</Copy>
-  <Copy variant="caption" muted>이 폰에만 저장돼요. 긴급 해제 화면에서 누르면 들려요.</Copy>
-  {startedAt!==null?<Action label={`녹음 중 ${seconds}초 / ${GOAL_VOICE_SECONDS}초 · 멈추기`} onPress={()=>void stop(true)}/>
+  <Copy variant="caption" muted>우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요. 긴급 해제 화면에서 누르면 들려요.</Copy>
+  {startedAt!==null?<Action dot label={`녹음 중 ${seconds}초 / ${GOAL_VOICE_SECONDS}초 · 멈추기`} onPress={()=>void stop(true)}/>
   :current?<View style={{flexDirection:'row',flexWrap:'wrap',gap:space.md}}>
-   <Link label={player.playing?'멈추기':'들어 보기'} onPress={()=>void(player.playing?player.stop():player.play(current))}/>
+   <Link label={player.playing?'그만 듣기':'들어 보기'} onPress={()=>void(player.playing?player.stop():player.play(current))}/>
    <Link label="다시 녹음" onPress={()=>void start()}/>
    <Link muted label="지우기" onPress={()=>{void player.stop();if(value.kind==='take')discardGoalVoiceTake(value.uri);onChange(saved?{kind:'remove'}:{kind:'keep'});}}/>
   </View>
@@ -88,5 +88,5 @@ export function GoalVoicePlay({goalId}:{goalId:string}){
 function VoicePlay({goalId}:{goalId:string}){
  const uri=goalVoiceUri(goalId),player=usePlayer();
  if(!uri)return null;
- return <Link label={player.playing?'멈추기':'내 목소리로 이유 듣기'} onPress={()=>void(player.playing?player.stop():player.play(uri))}/>;
+ return <Link label={player.playing?'그만 듣기':'내 목소리로 이유 듣기'} onPress={()=>void(player.playing?player.stop():player.play(uri))}/>;
 }
