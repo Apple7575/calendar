@@ -58,3 +58,15 @@ test('BL-45: switching the subject off sends a card with "집중 공부" (the mo
  expect(JSON.parse(mockSync.mock.calls.at(-1)![0]!).subject).toBe('수능');
  await renderer.act(async()=>tree.unmount());
 });
+
+test('BL-45 (Sophie): opening the app with the switch saved on, the first card already says "집중 공부" (nothing goes out before the switch is read)',async()=>{
+ const AsyncStorage=require('@react-native-async-storage/async-storage');
+ const {resetHideLockSubjectForTest,HIDE_LOCK_SUBJECT_KEY}=require('../lib/lockScreenSubject');
+ resetHideLockSubjectForTest();await AsyncStorage.setItem(HIDE_LOCK_SUBJECT_KEY,'on');
+ mockSync.mockClear();mockRoutine.ready=true;mockRoutine.data={...emptyData(),bookTimer:timer()};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(FocusActivityGate))});
+ expect(mockSync).toHaveBeenCalled();
+ for(const [p] of mockSync.mock.calls)expect(JSON.parse(p!).subject).toBe('집중 공부');
+ await renderer.act(async()=>tree.unmount());
+ await AsyncStorage.removeItem(HIDE_LOCK_SUBJECT_KEY);resetHideLockSubjectForTest();
+});

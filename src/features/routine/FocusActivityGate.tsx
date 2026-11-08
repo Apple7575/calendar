@@ -10,20 +10,21 @@ import {useHideLockSubject} from './useHideLockSubject';
  * Rendered in RootNavigator beside the other gates.
  */
 export function FocusActivityGate(){
- const {data,ready}=useRoutine(),[hideSubject]=useHideLockSubject();
+ const {data,ready}=useRoutine(),[hideSubject,,hideLoaded]=useHideLockSubject();
  // BL-45: switching the subject off changes the card's subject, so the module ends the card and starts a new one
  // (a subject is an attribute and cannot be updated). The app is in front then, so iOS allows the new card.
- const payload=ready?focusActivityPayload(focusActivityState(data,Date.now(),{hideSubject})):null;
+ // Nothing goes out until the switch is read, so a card never shows the real subject for a moment (Sophie review).
+ const live=ready&&hideLoaded,payload=live?focusActivityPayload(focusActivityState(data,Date.now(),{hideSubject})):null;
  const sent=useRef<string|null|undefined>(undefined),latest=useRef(payload);
  latest.current=payload;
  useEffect(()=>{
-  if(!ready||sent.current===payload)return;
+  if(!live||sent.current===payload)return;
   sent.current=payload;
   void syncFocusActivity(payload);
- },[ready,payload]);
+ },[live,payload]);
  useEffect(()=>{
-  const sub=AppState.addEventListener('change',s=>{if(s==='active'&&ready){sent.current=latest.current;void syncFocusActivity(latest.current)}});
+  const sub=AppState.addEventListener('change',s=>{if(s==='active'&&live){sent.current=latest.current;void syncFocusActivity(latest.current)}});
   return()=>sub?.remove?.();
- },[ready]);
+ },[live]);
  return null;
 }

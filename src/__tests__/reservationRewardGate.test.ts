@@ -7,6 +7,7 @@ const mockRoutine:{data:any;ready:boolean;dayKey:string}={data:{version:1,words:
 const mockNav={route:'FocusTimer',isReady:()=>true,getRootState:()=>({index:0,routes:[{name:mockNav.route}]}),navigate:jest.fn(),addListener:jest.fn(()=>()=>{})};
 jest.mock('./../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 jest.mock('../lib/studyReservationAlarm',()=>({syncNextStudyAlarm:jest.fn(async()=>true)}));
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock')); // BL-45: NextStudyGate reads the lock-screen subject switch
 jest.mock('@react-navigation/native',()=>{const React=require('react');return {NavigationContainerRefContext:React.createContext(null)};});
 const {NavigationContainerRefContext}=require('@react-navigation/native');
 const {NextStudyGate}=require('../features/routine/NextStudyGate');
