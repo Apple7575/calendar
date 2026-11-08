@@ -25,6 +25,7 @@ import {DailyTimelineScreen} from './src/features/routine/DailyTimeline';
 import {StudyLogScreen} from './src/features/routine/StudyLogScreen';
 import {StudyForecastScreen} from './src/features/routine/StudyForecastScreen';
 import {MoneyWalletScreen} from './src/features/routine/MoneyWalletScreen';
+import {StreakDetailScreen} from './src/features/routine/StreakDetailScreen';
 import { PhotoViewerScreen } from "./src/screens/PhotoViewerScreen";
 import { DiaryListenScreen } from "./src/screens/DiaryListenScreen";
 import { DiaryEditScreen } from "./src/screens/DiaryEditScreen";
@@ -104,6 +105,7 @@ function Preview() {
             <Stack.Screen name="StudyHistory" component={StudyHistoryScreen} /><Stack.Screen name="DailyTimeline" component={DailyTimelineScreen} /><Stack.Screen name="StudyLog" component={StudyLogScreen} />
             <Stack.Screen name="StudyForecast" component={StudyForecastScreen} />
             <Stack.Screen name="MoneyWallet" component={MoneyWalletScreen} />
+            <Stack.Screen name="StreakDetail" component={StreakDetailScreen} />
             <Stack.Screen name="RoutineSetup" component={RoutineSetupScreen} />
             <Stack.Screen name="GuidedRoutine" component={GuidedRoutineScreen} options={{headerShown:false}}/>
             <Stack.Screen name="AnimalPreview" component={AnimalPreviewScreen} options={{headerShown:false}}/>
