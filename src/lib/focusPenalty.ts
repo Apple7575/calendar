@@ -1,8 +1,12 @@
+import {recallBonus} from './recallReward';
+import {gradeBonusMinutes} from './wordGrade';
 import type {RoutineData} from './routineModel';
 import {contentBonus,focusBreakBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
 import {focusRampStatus,focusRunCredit,focusRunSeconds} from './focusRamp';
 import {moneySummary} from './moneyRewards';
 import type {BookTimer} from './bookStudy';
+import {threeMoreKept} from './threeMore';
+import {ruleOffAt} from './ruleSwitches';
 
 export type FocusPenalty={id:string;timerId:string;at:string;day:string;minutes:number;won:number};
 export const QUIT_PENALTY={minutes:10,won:1000,freeSeconds:60,debtMinutes:60,debtWon:6000} as const;
@@ -19,6 +23,10 @@ export const penaltyMinutesOnDay=(data:RoutineData,key:string)=>quitMinutesOnDay
  * last payout, once the stage is met, after the two-hour reset, and for a timer already charged.
  */
 export function focusQuitPenalty(data:RoutineData,now=Date.now()){
+ // BL-21: '3분만 더'를 채운 타이머만 면제. 이 기록이 없으면 아래 계산은 예전과 똑같다.
+ if(threeMoreKept(data,now))return null;
+ // BL-25: 규칙이 꺼져 있으면 새 벌점이 없다. 켜져 있고 끈 기간이 없으면 아래 계산은 예전과 똑같다.
+ if(ruleOffAt(data,'quitPenalty',now))return null;
  const t=data.bookTimer;if(!t||t.rewardMode!=='output'||t.awaitingChoice===true)return null;
  const required=focusRampStatus(data,now).required;
  if(!required||focusRunCredit(data,now)>=required)return null;
@@ -56,6 +64,8 @@ export function rewardSyncExtras(data:RoutineData,key:string,native:{supportsHan
  const spoken=speakingBonus(data.days[key]),speaking=native.supportsSpeakingRewards?{speaking:spoken-spoken%5}:{},promise=native.supportsPromiseRewards?{promise:promiseBonus(data.days[key])}:{},content=native.supportsContentRewards?{content:contentBonus(data.days[key])}:{};
  // Stage minutes a rest paid, and the 5 minutes for starting as reserved (S1-10), go with the photo minutes: the phone
  // counts them the same way, so no build needs a new key.
- const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key]);
+ // BL-26: button seconds, as whole minutes, go the same way.
+ // BL-24 A: three-line minutes go with the photo minutes too (no new native key).
+ const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+recallBonus(data.days[key]);
  return native.supportsMinuteHandwriting?{handwriting:value,penalty:penaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
 }

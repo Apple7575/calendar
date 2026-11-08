@@ -6,6 +6,7 @@ import Constants from "expo-constants";
 import { Audio } from "expo-av";
 import * as FileSystem from "expo-file-system/legacy";
 import { continuousListen } from "./liveTranscript";
+import { DEFAULT_SPEECH_PROFILE, RESTART_MS, speechStartOptions, type SpeechProfile } from "./speechOptions";
 import { supabase } from "./supabase";
 
 // 네이티브 음성인식 모듈 — Expo Go에는 없으므로 로드 자체를 건너뛴다.
@@ -35,7 +36,7 @@ function speechCall<T>(name: string, run: (module: SpeechModule) => T): T {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SpeechEvent = any;
 /** Events come through the module itself (56.x); returns the subscription to remove. */
-const onSpeech = (name: "result" | "error" | "end", fn: (event: SpeechEvent) => void) =>
+const onSpeech = (name: "result" | "error" | "end" | "audiostart", fn: (event: SpeechEvent) => void) =>
   speechCall("addListener", (m) => m.addListener(name, fn));
 async function askSpeechPermission() {
   const perm = await speechCall("requestPermissionsAsync", (m) => m.requestPermissionsAsync());
@@ -79,7 +80,7 @@ export async function startLive(onPartial: (text: string) => void, language = "k
       onPartial(liveShown);
     })
   );
-  speechCall("start", (m) => m.start({ lang: language, interimResults: true, continuous: true }));
+  speechCall("start", (m) => m.start(speechStartOptions(DEFAULT_SPEECH_PROFILE, language)));
 }
 
 /** 실시간 인식 종료 → 최종 텍스트 */
@@ -101,15 +102,20 @@ export async function stopLive(): Promise<string> {
 export async function startContinuousLive(
   onText: (text: string) => void,
   onStopped: (reason: "denied" | "silent" | "failed") => void,
-  language = "ko-KR"
+  language = "ko-KR",
+  /** BL-33: which settings (speechOptions.ts) and the words of the question as hints. */
+  setup: { profile?: SpeechProfile; hints?: string[] } = {}
 ) {
   await askSpeechPermission();
+  const profile = setup.profile ?? DEFAULT_SPEECH_PROFILE;
+  const options = speechStartOptions(profile, language, setup.hints);
   return continuousListen({
-    start: () => speechCall("start", (m) => m.start({ lang: language, interimResults: true, continuous: true })),
+    start: () => speechCall("start", (m) => m.start(options)),
     stop: () => speechCall("stop", (m) => m.stop()),
-    on: (name, fn) => onSpeech(name as "result" | "error" | "end", fn),
+    on: (name, fn) => onSpeech(name as "result" | "error" | "end" | "audiostart", fn),
     onText,
     onStopped,
+    restartMs: RESTART_MS[profile],
   });
 }
 

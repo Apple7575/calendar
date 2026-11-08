@@ -1,6 +1,8 @@
 import { Card, createEmptyCard, fsrs, Grade, Rating, State } from "ts-fsrs";
 import { DeckRow, JapaneseNote, parseNoteText, PublishedDeck } from "./japaneseDeck";
 import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './studyRewards';
+import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
+import { recallBonus } from './recallReward';
 import { recordStudyAnswer } from './studyHistory';
 
 export type Unit = "morning" | "words" | "gym";
@@ -16,7 +18,7 @@ export const DEFAULT_MORNING: MorningStep[] = [
 ];
 export type StoredCard = Omit<Card, "due" | "last_review"> & { due: string; last_review?: string };
 export type StudyIssue = 'audio' | 'wordAudio' | 'sentenceAudio' | 'example' | 'meaning' | 'other';
-export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string} };
+export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string}; fixed?: import('./issueFixed').WordFixed };
 export const STUDY_ISSUES: Record<StudyIssue,string> = {audio:'음성',wordAudio:'단어 음성',sentenceAudio:'예문 음성',example:'예문 내용·번역',meaning:'단어 뜻·읽기',other:'기타·직접 입력'};
 export const REPORT_TYPES:StudyIssue[]=['wordAudio','sentenceAudio','example','meaning','other'];
 export function favoriteWord(data:RoutineData,id:string):RoutineData {
@@ -51,7 +53,8 @@ export type Day = {
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
-  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number};
+  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number};
+  recallPaid?:import('./recallReward').RecallPaid;
   rewardedFreeSessionIds?:string[];
   orderProgress?:import('./habitOrder').HabitOrderProgress;
   evening?:boolean[];eveningPlan?:MorningStep[];guidedTimer?:import('./dailyPlan').GuidedTimer;
@@ -60,12 +63,13 @@ export type Day = {
   excludedStudyIds?:string[];
   wordRewardCap?:number;
   wordRewards?:import('./studyRewards').WordRewards;
+  gradeBonus?:import('./wordGrade').GradeBonus;
   speakingRewards?:import('./speaking').SpeakingDayRewards;
 };
 export type RoutineData = {
   primaryGoal?:import('./primaryGoal').PrimaryGoal;goals?:import('./routineGoals').Goal[];
   priorityPolicy?:import('./priorityPlan').PriorityPolicy;priorityDays?:Record<string,import('./priorityPlan').PriorityDay>;
-  focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];
+  focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
   speakingRecords?:import('./speaking').SpeakingRecord[];speakingConsentAt?:string;
   emergencyUnlocks?:import('./emergencyUnlock').EmergencyUnlock[];emergencyPending?:import('./emergencyUnlock').EmergencyPending;
   weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;
@@ -77,6 +81,7 @@ export type RoutineData = {
   boriStage?: import("./boriGrowth").BoriGrowthStage;
   eveningSteps?:MorningStep[];bookSessions?:import('./bookStudy').BookSession[];bookTimer?:import('./bookStudy').BookTimer;
   learningSummaries?:import('./learningSummary').LearningSummary[];
+  recallNotes?:import('./recall').RecallNote[];recallSkips?:string[];
   studyRewardPolicy?:import('./studyRewards').StudyRewardPolicy;
   habitOrderPolicy?:import('./habitOrder').HabitOrderPolicy;
   freeStudyPolicy?:{unlockAfter:import('./freeStudy').FreeStudyUnlock};
@@ -176,7 +181,7 @@ export const promiseBonus=(day:Day|undefined)=>day?.bonus?.promise===10?10:0;
 export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5:0;
 /** Stage minutes paid by a rest (focusBreakReward.ts). Checked against its rows on load; a broken value counts as nothing here. */
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
-export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0); }
+export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
@@ -266,7 +271,7 @@ export function answerAdditionalWord(data: RoutineData,key: string,id: string,gr
   data=initializeWordRewards(data,key);
   const result=scheduler.next(decodeCard(word.card),now,grade),done=grade!==Rating.Again&&result.card.due>=dayEnd(key);
   const next={...data,words:data.words.map(w=>w.id===id?{...w,card:encodeCard(result.card)}:w)};
-  const saved=withDay(next,key,d=>extraDay({...d,responses:d.responses+1,studySeconds:d.studySeconds+Math.max(0,Math.min(seconds,120))},
+  const saved=withDay(next,key,d=>extraDay({...applyGradeBonus(d,id,grade),responses:d.responses+1,studySeconds:d.studySeconds+Math.max(0,Math.min(seconds,120))},
     {...plan,responses:plan.responses+1,lastWordId:id,complete:done?[...plan.complete,id]:plan.complete,
       completedIds:done?[...new Set([...plan.completedIds,id])]:plan.completedIds},deckId));
   return recordStudyAnswer(data,done?applyAdditionalReward(saved,key,id,additionalPlan(saved,key,deckId)):saved,key,id,grade,now,seconds,'additional');
@@ -288,7 +293,7 @@ export function answerWord(data: RoutineData, key: string, id: string, grade: Gr
   const result = scheduler.next(decodeCard(word.card), now, grade);
   const complete = grade !== Rating.Again && result.card.due >= dayEnd(key);
   let next = { ...data, words: data.words.map(w => w.id === id ? { ...w, card: encodeCard(result.card) } : w) };
-  next = withDay(next, key, d => ({ ...d, complete: complete ? [...d.complete, id] : d.complete,
+  next = withDay(next, key, d => ({ ...applyGradeBonus(d,id,grade), complete: complete ? [...d.complete, id] : d.complete,
     responses: d.responses + 1, studySeconds: d.studySeconds + Math.max(0, Math.min(seconds, 120)), lastStudyWordId: id }));
   if(complete)next=applyWordReward(next,key,id);
   return recordStudyAnswer(data,next,key,id,grade,now,seconds,'daily',level);
