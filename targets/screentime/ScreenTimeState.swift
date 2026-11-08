@@ -44,6 +44,8 @@ struct ScreenTimeState: Codable {
   var playLog: [PlayInterval]? = nil
   var playLogSince: Double? = nil
   var consumedByDay: [String: Int]? = nil
+  /// 1 once the one-time repair of the debt carried in from the day before has run (11/8, build 55).
+  var openUseRepair: Int? = nil
   var lastEvent = "아직 테스트하지 않았어요."
   var lastEventAt: Double = Date().timeIntervalSince1970
 }
@@ -88,6 +90,9 @@ enum ScreenTimeStorage {
     } else {
       state = ScreenTimeState()
     }
+    // Lead's rule (11/8): only use while the app had the apps open counts. Capped before the day closes, so the debt below
+    // is worked out from the capped figure.
+    capConsumedToOpenUse(&state)
     if state.day != dayKey() {
       // What the day could not cover moves to the next day, up to 60 minutes. Skipped days roll over once.
       if state.rewardMode == true {
@@ -114,12 +119,67 @@ enum ScreenTimeStorage {
     if state.rewardMode == true && !(state.session?.hasPrefix("\(productionActivity).\(state.day)") ?? false) {
       state.session = "\(productionActivity).\(state.day).\(UUID().uuidString)"
     }
+    repairDebtFromClosedApps(&state)
     dropExhaustedUse(&state)
     let result = try body(&state)
     dropExhaustedUse(&state)
     recordPlay(&state)
+    capConsumedToOpenUse(&state)
     try JSONEncoder().encode(state).write(to: url, options: .atomic)
     return result
+  }
+
+  /// 04:00 of a routine day, epoch seconds. nil for a malformed key.
+  static func dayStart(_ day: String) -> Double? {
+    let parts = day.split(separator: "-").compactMap { Int($0) }
+    guard parts.count == 3, let date = Calendar.current.date(from: DateComponents(
+      year: parts[0], month: parts[1], day: parts[2], hour: 4)) else { return nil }
+    return date.timeIntervalSince1970
+  }
+
+  /// Minutes the app itself had the restricted apps open for reward use on that day, from the play log, rounded up with
+  /// one minute to spare for usage iOS reports a little late. An emergency unlock is not counted: it costs its own penalty
+  /// and does not take from the balance (lead's decision #39 A). nil when the log does not cover the whole day, so an
+  /// unknown day is never charged less or more by guessing.
+  static func openMinutes(_ state: ScreenTimeState, day: String, now: Double = Date().timeIntervalSince1970) -> Int? {
+    guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }
+    let end = min(now, start + 86_400)
+    let seconds = (state.playLog ?? []).reduce(0.0) { sum, row in
+      if row.emergency == true { return sum }
+      return sum + max(0.0, min(row.e ?? end, end) - max(row.s, start))
+    }
+    return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0
+  }
+
+  /// Lead's rule (11/8, after the Screen Time permission was switched off and on): use of the restricted apps while the
+  /// app had not opened them (the shield was not in force, e.g. permission off) is not taken from the balance.
+  /// The base moves down by the same amount, so the next usage event (a running total for the session) carries on from
+  /// the capped figure instead of jumping back.
+  static func capConsumedToOpenUse(_ state: inout ScreenTimeState, now: Double = Date().timeIntervalSince1970) {
+    guard state.enabled, state.rewardMode == true, state.consumed > 0,
+          let open = openMinutes(state, day: state.day, now: now), state.consumed > open else { return }
+    let excess = state.consumed - open
+    state.consumed = open
+    state.monitoringBaseConsumed = (state.monitoringBaseConsumed ?? 0) - excess
+    mark(&state, "앱이 열어 주지 않은 동안의 사용 \(excess)분 제외")
+  }
+
+  /// One time (build 55): the debt carried in this morning was worked out from yesterday's uncapped figure. Takes off the
+  /// part that came from use the app had not opened, only when the play log covers yesterday. Never adds debt.
+  static func repairDebtFromClosedApps(_ state: inout ScreenTimeState, now: Double = Date().timeIntervalSince1970) {
+    guard state.openUseRepair == nil else { return }
+    state.openUseRepair = 1
+    guard state.enabled, state.rewardMode == true, let debt = state.debtIn, debt > 0,
+          let start = dayStart(state.day) else { return }
+    let yesterday = dayKey(Date(timeIntervalSince1970: start - 3_600))
+    guard let used = state.consumedByDay?[yesterday], let open = openMinutes(state, day: yesterday, now: now),
+          used > open else { return }
+    let excess = used - open
+    state.debtIn = max(0, debt - excess)
+    // The balance shows the smaller debt at once, not only after the next syncRewards (Felix review).
+    state.granted = netGranted(state)
+    state.consumedByDay?[yesterday] = open
+    mark(&state, "어제 앱이 열어 주지 않은 사용 \(excess)분 · 넘어온 빚 \(debt)→\(state.debtIn ?? 0)분")
   }
 
   /// Use ends with the balance, so a later refill waits for the user instead of reopening apps. Runs before a write
