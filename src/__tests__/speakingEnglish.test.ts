@@ -20,7 +20,7 @@ const letters=(n:number)=>{let x=12345;return Array.from({length:n},()=>{x=(x*11
 describe('the topic',()=>{
  test('is listed before 기타, spoken and recognised in English, and asks for one résumé line',()=>{
   expect(SPEAKING_TOPICS.map(t=>t.id).slice(-2)).toEqual(['english-interview','other']);
-  expect(en).toMatchObject({title:'영어 면접 꼬리 질문',language:'en-US',askTopic:true,ask:{label:'이력서 문장 한 줄',maxLength:200}});
+  expect(en).toMatchObject({title:'영어 면접 꼬리 질문',language:'en-US',askTopic:true,ask:{label:'이력서 문장 한 줄',maxLength:80}});
  });
  test('the brief makes the AI probe the line in English as a hiring interviewer, within the server brief limit',()=>{
   expect(en.aiBrief).toMatch(/in English/);
