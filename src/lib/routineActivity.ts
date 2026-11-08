@@ -20,6 +20,15 @@ export function routineActivities(data:RoutineData,key:string):RoutineActivity[]
   {id:'book',title:'집중 공부',status:outputUnitsOnDay(data,key)>=OUTPUT_POLICY.goalUnits||sessions.some(s=>s.rewardMode!=='output'&&!!s.note.trim())?'full':sessions.length||outputUnitsOnDay(data,key)>0?'progress':'none'},
  ];
 }
+/**
+ * Whether any study happened on the day: a finished focus set, a focus or rest still running that started that day, or
+ * handwriting. Looser than a complete routine (S2-22): the Today friend uses it so it never says "not yet" after a session.
+ */
+export function studiedToday(data:RoutineData,key:string):boolean{
+ if((data.bookSessions??[]).some(s=>s&&s.seconds>0&&routineDay(new Date(s.completedAt))===key))return true;
+ const t=data.bookTimer;if(t&&t.phase!=='idle'&&Number.isFinite(Date.parse(t.startedAt))&&routineDay(new Date(t.startedAt))===key)return true;
+ return outputUnitsOnDay(data,key)>0;
+}
 export const isActivityComplete=(activity:RoutineActivity)=>activity.status==='min'||activity.status==='full';
 export function activityDays(data:RoutineData):string[]{return [...new Set([...Object.keys(data.days),...(data.bookSessions??[]).map(s=>routineDay(new Date(s.completedAt)))])].sort();}
 export function routineStreak(data:RoutineData,today:string){

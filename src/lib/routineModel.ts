@@ -40,7 +40,9 @@ export function reconcileStudyExclusions(data:RoutineData,key:string):RoutineDat
  if(JSON.stringify(day.excludedStudyIds??[])===JSON.stringify(excluded))return data;
  return withDay(data,key,d=>({...d,excludedStudyIds:excluded}));
 }
-export type Deck = { id: string; name: string; active: boolean; source?: "computer"; revision?: string;newLimit?:number };
+export type Deck = { id: string; name: string; active: boolean; source?: "computer"; revision?: string;newLimit?:number;
+  /** S2-02: the day the lead wants every new card seen by ("YYYY-MM-DD"). Only shown, never acted on by itself. */
+  finishBy?:string };
 export type AdditionalPlan={kind:'new'|'review'|'quick';ids:string[];complete:string[];completedIds:string[];responses:number;lastWordId?:string;reward?:{granted:number;withheld:number}};
 export type Day = {
   paid: Record<Unit, number>; morning: boolean[];
@@ -49,7 +51,7 @@ export type Day = {
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
-  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number};
+  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number};
   rewardedFreeSessionIds?:string[];
   orderProgress?:import('./habitOrder').HabitOrderProgress;
   evening?:boolean[];eveningPlan?:MorningStep[];guidedTimer?:import('./dailyPlan').GuidedTimer;
@@ -81,6 +83,7 @@ export type RoutineData = {
   handwritingReceipts?:import('./handwriting').HandwritingReceipt[];
   outputDraft?:import('./handwriting').OutputDraft;
   handwritingPending?:{id:string;imageHash:string;subject:string;analysis:import('./handwriting').HandwritingAnalysis;declared?:boolean;pages?:import('./handwriting').PendingPage[]};
+  setAside?:import('./safeLoad').SetAsideRecord[];
   reviewHistory?:import('./studyHistory').ReviewEvent[];studyUndo?:import('./studyHistory').StudyUndo;pendingStudyAdjustment?:import('./studyHistory').StudyAdjustment;
 };
 export const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: false });
@@ -169,9 +172,11 @@ export const speakingBonus=(day:Day|undefined)=>{const v=day?.bonus?.speaking;re
 export const contentBonus=(day:Day|undefined)=>{const v=day?.bonus?.content;return v===60||v===120||v===180?v:0};
 /** A kept promise is worth exactly 10 minutes; any other saved value counts as nothing. */
 export const promiseBonus=(day:Day|undefined)=>day?.bonus?.promise===10?10:0;
+/** Starting focus as reserved (S1-10) is worth exactly 5 minutes; any other saved value counts as nothing. */
+export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5:0;
 /** Stage minutes paid by a rest (focusBreakReward.ts). Checked against its rows on load; a broken value counts as nothing here. */
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
-export function earned(day: Day): number { return focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0); }
+export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
@@ -316,6 +321,6 @@ export function mergePublishedDeck(data: RoutineData, deck: PublishedDeck, now =
         card: old?.card ?? encodeCard(createEmptyCard(now)) });
     }
   }
-  const record: Deck = { id, name: deck.name, active: existing?.active ?? true, source: "computer", revision: deck.revision,newLimit:existing?.newLimit };
+  const record: Deck = { id, name: deck.name, active: existing?.active ?? true, source: "computer", revision: deck.revision,newLimit:existing?.newLimit,...(existing?.finishBy?{finishBy:existing.finishBy}:{}) };
   return { ...data, words: [...words.values()], decks: existing ? data.decks.map(d => d.id === id ? record : d) : [...data.decks, record] };
 }

@@ -1,0 +1,5293 @@
+{
+ "card": "S2-23",
+ "source": "결정함 #7 A (2026-11-07): 일본어 문장 끝을 따른다. です·ます 문장은 해요, 반말 문장은 다.",
+ "rule": "Sentence_Meaning only. No Japanese text, reading or recording changes.",
+ "fixes": [
+  {
+   "id": "n3_hk_p003_014",
+   "field": "Sentence_Meaning",
+   "from": "상대의 이야기를 끝까지 들어요.",
+   "to": "상대의 이야기를 끝까지 듣도록 해요."
+  },
+  {
+   "id": "n3_hk_p004_001",
+   "field": "Sentence_Meaning",
+   "from": "다음 주에 오사카로 출장을 갑니다.",
+   "to": "다음 주에 오사카로 출장을 가요."
+  },
+  {
+   "id": "n3_hk_p004_002",
+   "field": "Sentence_Meaning",
+   "from": "새 식기를 샀습니다.",
+   "to": "새 식기를 샀어요."
+  },
+  {
+   "id": "n3_hk_p004_003",
+   "field": "Sentence_Meaning",
+   "from": "태풍이 접근하고 있습니다.",
+   "to": "태풍이 접근하고 있어요."
+  },
+  {
+   "id": "n3_hk_p004_004",
+   "field": "Sentence_Meaning",
+   "from": "특급 열차로 도쿄에 갑니다.",
+   "to": "특급 열차로 도쿄에 가요."
+  },
+  {
+   "id": "n3_hk_p004_005",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 조깅은 나의 일과입니다.",
+   "to": "매일 아침 조깅은 나의 일과예요."
+  },
+  {
+   "id": "n3_hk_p004_006",
+   "field": "Sentence_Meaning",
+   "from": "여행 일정을 확인합시다.",
+   "to": "여행 일정을 같이 확인해요."
+  },
+  {
+   "id": "n3_hk_p004_007",
+   "field": "Sentence_Meaning",
+   "from": "그는 공부에 열심입니다.",
+   "to": "그는 공부에 열심이에요."
+  },
+  {
+   "id": "n3_hk_p004_008",
+   "field": "Sentence_Meaning",
+   "from": "새 잡지가 발간되었습니다.",
+   "to": "새 잡지가 발간되었어요."
+  },
+  {
+   "id": "n3_hk_p004_009",
+   "field": "Sentence_Meaning",
+   "from": "새 별을 발견했습니다.",
+   "to": "새 별을 발견했어요."
+  },
+  {
+   "id": "n3_hk_p004_010",
+   "field": "Sentence_Meaning",
+   "from": "그의 발상은 매우 재미있습니다.",
+   "to": "그의 발상은 매우 재미있어요."
+  },
+  {
+   "id": "n3_hk_p004_011",
+   "field": "Sentence_Meaning",
+   "from": "아이의 뇌는 빨리 발달합니다.",
+   "to": "아이의 뇌는 빨리 발달해요."
+  },
+  {
+   "id": "n3_hk_p004_012",
+   "field": "Sentence_Meaning",
+   "from": "그는 훌륭한 의사입니다.",
+   "to": "그는 훌륭한 의사예요."
+  },
+  {
+   "id": "n3_hk_p004_013",
+   "field": "Sentence_Meaning",
+   "from": "강이 여기서 합류합니다.",
+   "to": "강이 여기서 합류해요."
+  },
+  {
+   "id": "n3_hk_p004_014",
+   "field": "Sentence_Meaning",
+   "from": "공장에서 작업을 하고 있습니다.",
+   "to": "공장에서 작업을 하고 있어요."
+  },
+  {
+   "id": "n3_hk_p004_015",
+   "field": "Sentence_Meaning",
+   "from": "역에서 시간표를 봤습니다.",
+   "to": "역에서 시간표를 봤어요."
+  },
+  {
+   "id": "n3_hk_p004_016",
+   "field": "Sentence_Meaning",
+   "from": "사정이 있어서 늦었습니다.",
+   "to": "사정이 있어서 늦었어요."
+  },
+  {
+   "id": "n3_hk_p004_017",
+   "field": "Sentence_Meaning",
+   "from": "그는 실업 중입니다.",
+   "to": "그는 실업 중이에요."
+  },
+  {
+   "id": "n3_hk_p004_018",
+   "field": "Sentence_Meaning",
+   "from": "수업료를 냈습니다.",
+   "to": "수업료를 냈어요."
+  },
+  {
+   "id": "n3_hk_p004_019",
+   "field": "Sentence_Meaning",
+   "from": "이것은 주요한 문제입니다.",
+   "to": "이것은 주요한 문제예요."
+  },
+  {
+   "id": "n3_hk_p004_021",
+   "field": "Sentence_Meaning",
+   "from": "상업이 활발합니다.",
+   "to": "상업이 활발해요."
+  },
+  {
+   "id": "n3_hk_p004_023",
+   "field": "Sentence_Meaning",
+   "from": "이것은 상식입니다.",
+   "to": "이것은 상식이에요."
+  },
+  {
+   "id": "n3_hk_p004_024",
+   "field": "Sentence_Meaning",
+   "from": "일본어가 향상되었습니다.",
+   "to": "일본어가 향상되었어요."
+  },
+  {
+   "id": "n3_hk_p004_025",
+   "field": "Sentence_Meaning",
+   "from": "새 상품이 발매되었습니다.",
+   "to": "새 상품이 발매되었어요."
+  },
+  {
+   "id": "n3_hk_p004_026",
+   "field": "Sentence_Meaning",
+   "from": "인터넷에서 정보를 모읍니다.",
+   "to": "인터넷에서 정보를 모아요."
+  },
+  {
+   "id": "n3_hk_p004_027",
+   "field": "Sentence_Meaning",
+   "from": "메일을 송신했습니다.",
+   "to": "메일을 송신했어요."
+  },
+  {
+   "id": "n3_hk_p004_028",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 조퇴합니다.",
+   "to": "오늘은 조퇴해요."
+  },
+  {
+   "id": "n3_hk_p004_029",
+   "field": "Sentence_Meaning",
+   "from": "대량의 물이 필요합니다.",
+   "to": "대량의 물이 필요해요."
+  },
+  {
+   "id": "n3_hk_p004_030",
+   "field": "Sentence_Meaning",
+   "from": "조간 신문을 읽었습니다.",
+   "to": "조간 신문을 읽었어요."
+  },
+  {
+   "id": "n3_hk_p004_031",
+   "field": "Sentence_Meaning",
+   "from": "설문 조사를 실시했습니다.",
+   "to": "설문 조사를 실시했어요."
+  },
+  {
+   "id": "n3_hk_p004_032",
+   "field": "Sentence_Meaning",
+   "from": "전철이 역에 도착했습니다.",
+   "to": "전철이 역에 도착했어요."
+  },
+  {
+   "id": "n3_hk_p004_033",
+   "field": "Sentence_Meaning",
+   "from": "새 도로가 생겼습니다.",
+   "to": "새 도로가 생겼어요."
+  },
+  {
+   "id": "n3_hk_p004_034",
+   "field": "Sentence_Meaning",
+   "from": "책상 표면을 닦았습니다.",
+   "to": "책상 표면을 닦았어요."
+  },
+  {
+   "id": "n3_hk_p004_035",
+   "field": "Sentence_Meaning",
+   "from": "북쪽 방향으로 나아갑니다.",
+   "to": "북쪽 방향으로 나아가요."
+  },
+  {
+   "id": "n3_hk_p004_036",
+   "field": "Sentence_Meaning",
+   "from": "이 옷은 지금 유행하고 있습니다.",
+   "to": "이 옷은 지금 유행하고 있어요."
+  },
+  {
+   "id": "n3_hk_p004_037",
+   "field": "Sentence_Meaning",
+   "from": "그는 어부로 일하고 있습니다.",
+   "to": "그는 어부로 일하고 있어요."
+  },
+  {
+   "id": "n3_hk_p004_038",
+   "field": "Sentence_Meaning",
+   "from": "오후 5시 이후는 회의입니다.",
+   "to": "오후 5시 이후는 회의예요."
+  },
+  {
+   "id": "n3_hk_p004_039",
+   "field": "Sentence_Meaning",
+   "from": "이론을 응용하여 문제를 풉니다.",
+   "to": "이론을 응용하여 문제를 풀어요."
+  },
+  {
+   "id": "n3_hk_p004_040",
+   "field": "Sentence_Meaning",
+   "from": "우리에게는 공통의 취미가 있습니다.",
+   "to": "우리에게는 공통의 취미가 있어요."
+  },
+  {
+   "id": "n3_hk_p004_041",
+   "field": "Sentence_Meaning",
+   "from": "음악에 흥미가 있습니다.",
+   "to": "음악에 흥미가 있어요."
+  },
+  {
+   "id": "n3_hk_p004_042",
+   "field": "Sentence_Meaning",
+   "from": "그는 고생해서 성공했습니다.",
+   "to": "그는 고생해서 성공했어요."
+  },
+  {
+   "id": "n3_hk_p004_043",
+   "field": "Sentence_Meaning",
+   "from": "이 약은 효과가 있습니다.",
+   "to": "이 약은 효과가 있어요."
+  },
+  {
+   "id": "n3_hk_p004_045",
+   "field": "Sentence_Meaning",
+   "from": "텔레비전에서 광고를 봤습니다.",
+   "to": "텔레비전에서 광고를 봤어요."
+  },
+  {
+   "id": "n3_hk_p004_046",
+   "field": "Sentence_Meaning",
+   "from": "교대로 휴식합시다.",
+   "to": "우리 교대로 쉬어요."
+  },
+  {
+   "id": "n3_hk_p004_047",
+   "field": "Sentence_Meaning",
+   "from": "아침에는 홍차를 마십니다.",
+   "to": "아침에는 홍차를 마셔요."
+  },
+  {
+   "id": "n3_hk_p004_048",
+   "field": "Sentence_Meaning",
+   "from": "교통이 혼잡합니다.",
+   "to": "교통이 혼잡해요."
+  },
+  {
+   "id": "n3_hk_p005_003",
+   "field": "Sentence_Meaning",
+   "from": "대학에서 경영학을 공부하고 있습니다.",
+   "to": "대학에서 경영학을 공부하고 있어요."
+  },
+  {
+   "id": "n3_hk_p005_005",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 매일 성장하고 있습니다.",
+   "to": "아이들은 매일 성장하고 있어요."
+  },
+  {
+   "id": "n3_hk_p005_006",
+   "field": "Sentence_Meaning",
+   "from": "회사는 새로운 서비스를 제공합니다.",
+   "to": "회사는 새로운 서비스를 제공해요."
+  },
+  {
+   "id": "n3_hk_p005_007",
+   "field": "Sentence_Meaning",
+   "from": "기계가 갑자기 정지했습니다.",
+   "to": "기계가 갑자기 정지했어요."
+  },
+  {
+   "id": "n3_hk_p005_008",
+   "field": "Sentence_Meaning",
+   "from": "실패를 반성하고 있습니다.",
+   "to": "실패를 반성하고 있어요."
+  },
+  {
+   "id": "n3_hk_p005_009",
+   "field": "Sentence_Meaning",
+   "from": "반의 평균 점수는 80점입니다.",
+   "to": "반의 평균 점수는 80점이에요."
+  },
+  {
+   "id": "n3_hk_p005_010",
+   "field": "Sentence_Meaning",
+   "from": "상사의 명령에 따릅니다.",
+   "to": "상사의 명령에 따라요."
+  },
+  {
+   "id": "n3_hk_p005_011",
+   "field": "Sentence_Meaning",
+   "from": "시험 일정을 통지했습니다.",
+   "to": "시험 일정을 통지했어요."
+  },
+  {
+   "id": "n3_hk_p005_012",
+   "field": "Sentence_Meaning",
+   "from": "새 상품이 입하되었습니다.",
+   "to": "새 상품이 입하되었어요."
+  },
+  {
+   "id": "n3_hk_p005_013",
+   "field": "Sentence_Meaning",
+   "from": "그들은 사이 좋은 부부입니다.",
+   "to": "그들은 사이 좋은 부부예요."
+  },
+  {
+   "id": "n3_hk_p005_014",
+   "field": "Sentence_Meaning",
+   "from": "보통의 생활이 가장 중요합니다.",
+   "to": "보통의 생활이 가장 중요해요."
+  },
+  {
+   "id": "n3_hk_p005_015",
+   "field": "Sentence_Meaning",
+   "from": "서류를 우송했습니다.",
+   "to": "서류를 우송했어요."
+  },
+  {
+   "id": "n3_hk_p005_016",
+   "field": "Sentence_Meaning",
+   "from": "이 가게는 유명합니다.",
+   "to": "이 가게는 유명해요."
+  },
+  {
+   "id": "n3_hk_p005_017",
+   "field": "Sentence_Meaning",
+   "from": "휴일에는 천천히 쉽니다.",
+   "to": "휴일에는 천천히 쉬어요."
+  },
+  {
+   "id": "n3_hk_p005_018",
+   "field": "Sentence_Meaning",
+   "from": "평일에는 일이 있습니다.",
+   "to": "평일에는 일이 있어요."
+  },
+  {
+   "id": "n3_hk_p005_022",
+   "field": "Sentence_Meaning",
+   "from": "중요한 부분에 밑줄을 그었습니다.",
+   "to": "중요한 부분에 밑줄을 그었어요."
+  },
+  {
+   "id": "n3_hk_p005_023",
+   "field": "Sentence_Meaning",
+   "from": "지하에 주차장이 있습니다.",
+   "to": "지하에 주차장이 있어요."
+  },
+  {
+   "id": "n3_hk_p005_024",
+   "field": "Sentence_Meaning",
+   "from": "다음 역에서 하차합니다.",
+   "to": "다음 역에서 하차해요."
+  },
+  {
+   "id": "n3_hk_p005_025",
+   "field": "Sentence_Meaning",
+   "from": "대학생은 하숙하고 있습니다.",
+   "to": "대학생은 하숙하고 있어요."
+  },
+  {
+   "id": "n3_hk_p005_027",
+   "field": "Sentence_Meaning",
+   "from": "간접적인 표현을 사용했습니다.",
+   "to": "간접적인 표현을 사용했어요."
+  },
+  {
+   "id": "n3_hk_p005_028",
+   "field": "Sentence_Meaning",
+   "from": "여행 기간은 일주일입니다.",
+   "to": "여행 기간은 일주일이에요."
+  },
+  {
+   "id": "n3_hk_p005_029",
+   "field": "Sentence_Meaning",
+   "from": "거실에서 가족과 이야기합니다.",
+   "to": "거실에서 가족과 이야기해요."
+  },
+  {
+   "id": "n3_hk_p005_030",
+   "field": "Sentence_Meaning",
+   "from": "동료와 함께 공부합니다.",
+   "to": "동료와 함께 공부해요."
+  },
+  {
+   "id": "n3_hk_p005_032",
+   "field": "Sentence_Meaning",
+   "from": "잡지를 매달 발행하고 있습니다.",
+   "to": "잡지를 매달 발행하고 있어요."
+  },
+  {
+   "id": "n3_hk_p005_035",
+   "field": "Sentence_Meaning",
+   "from": "옛날에 왕이 있었습니다.",
+   "to": "옛날에 왕이 있었어요."
+  },
+  {
+   "id": "n3_hk_p005_037",
+   "field": "Sentence_Meaning",
+   "from": "이 옷은 꽃 무늬가 있습니다.",
+   "to": "이 옷은 꽃 무늬가 있어요."
+  },
+  {
+   "id": "n3_hk_p005_038",
+   "field": "Sentence_Meaning",
+   "from": "그의 상태가 이상합니다.",
+   "to": "그의 상태가 이상해요."
+  },
+  {
+   "id": "n3_hk_p005_040",
+   "field": "Sentence_Meaning",
+   "from": "지인을 만났습니다.",
+   "to": "지인을 만났어요."
+  },
+  {
+   "id": "n3_hk_p005_042",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 인형으로 놉니다.",
+   "to": "아이들은 인형으로 놀아요."
+  },
+  {
+   "id": "n3_hk_p005_043",
+   "field": "Sentence_Meaning",
+   "from": "그는 의외로 상냥합니다.",
+   "to": "그는 의외로 상냥해요."
+  },
+  {
+   "id": "n3_hk_p005_044",
+   "field": "Sentence_Meaning",
+   "from": "외화를 환전했습니다.",
+   "to": "외화를 환전했어요."
+  },
+  {
+   "id": "n3_hk_p005_045",
+   "field": "Sentence_Meaning",
+   "from": "주말에는 외식합니다.",
+   "to": "주말에는 외식해요."
+  },
+  {
+   "id": "n3_hk_p005_048",
+   "field": "Sentence_Meaning",
+   "from": "신선한 공기를 마십시다.",
+   "to": "신선한 공기를 같이 마셔요."
+  },
+  {
+   "id": "n3_hk_p006_001",
+   "field": "Sentence_Meaning",
+   "from": "올해 경기가 조금 좋아졌습니다.",
+   "to": "올해 경기가 조금 좋아졌어요."
+  },
+  {
+   "id": "n3_hk_p006_002",
+   "field": "Sentence_Meaning",
+   "from": "이 카페는 매우 차분한 분위기입니다.",
+   "to": "이 카페는 매우 차분한 분위기예요."
+  },
+  {
+   "id": "n3_hk_p006_003",
+   "field": "Sentence_Meaning",
+   "from": "밖에 누군가 있는 낌새가 납니다.",
+   "to": "밖에 누군가 있는 낌새가 나요."
+  },
+  {
+   "id": "n3_hk_p006_004",
+   "field": "Sentence_Meaning",
+   "from": "장마철에는 습기가 많습니다.",
+   "to": "장마철에는 습기가 많아요."
+  },
+  {
+   "id": "n3_hk_p006_005",
+   "field": "Sentence_Meaning",
+   "from": "다음 주에 마라톤 대회가 있습니다.",
+   "to": "다음 주에 마라톤 대회가 있어요."
+  },
+  {
+   "id": "n3_hk_p006_008",
+   "field": "Sentence_Meaning",
+   "from": "대부분의 학생이 시험에 합격했습니다.",
+   "to": "대부분의 학생이 시험에 합격했어요."
+  },
+  {
+   "id": "n3_hk_p006_009",
+   "field": "Sentence_Meaning",
+   "from": "이 옷은 고급 옷감으로 만들어졌습니다.",
+   "to": "이 옷은 고급 옷감으로 만들어졌어요."
+  },
+  {
+   "id": "n3_hk_p006_010",
+   "field": "Sentence_Meaning",
+   "from": "어제 큰 지진이 있었습니다.",
+   "to": "어제 큰 지진이 있었어요."
+  },
+  {
+   "id": "n3_hk_p006_012",
+   "field": "Sentence_Meaning",
+   "from": "지구는 푸르고 아름다운 별입니다.",
+   "to": "지구는 푸르고 아름다운 별이에요."
+  },
+  {
+   "id": "n3_hk_p006_014",
+   "field": "Sentence_Meaning",
+   "from": "지방 축제에 참가했습니다.",
+   "to": "지방 축제에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p006_015",
+   "field": "Sentence_Meaning",
+   "from": "더 좋은 방법을 궁리합시다.",
+   "to": "더 좋은 방법을 같이 궁리해요."
+  },
+  {
+   "id": "n3_hk_p006_016",
+   "field": "Sentence_Meaning",
+   "from": "목수가 새 집을 짓고 있습니다.",
+   "to": "목수가 새 집을 짓고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_017",
+   "field": "Sentence_Meaning",
+   "from": "이 지역은 공업이 활발합니다.",
+   "to": "이 지역은 공업이 활발해요."
+  },
+  {
+   "id": "n3_hk_p006_019",
+   "field": "Sentence_Meaning",
+   "from": "후일 자세한 설명을 하겠습니다.",
+   "to": "후일 자세한 설명을 할게요."
+  },
+  {
+   "id": "n3_hk_p006_020",
+   "field": "Sentence_Meaning",
+   "from": "지진 직후에 정전이 되었습니다.",
+   "to": "지진 직후에 정전이 되었어요."
+  },
+  {
+   "id": "n3_hk_p006_021",
+   "field": "Sentence_Meaning",
+   "from": "대학의 후기는 다음 달부터 시작됩니다.",
+   "to": "대학의 후기는 다음 달부터 시작돼요."
+  },
+  {
+   "id": "n3_hk_p006_022",
+   "field": "Sentence_Meaning",
+   "from": "후배에게 일을 가르치고 있습니다.",
+   "to": "후배에게 일을 가르치고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_023",
+   "field": "Sentence_Meaning",
+   "from": "친구와 대회에 참가했습니다.",
+   "to": "친구와 대회에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p006_025",
+   "field": "Sentence_Meaning",
+   "from": "주문에 디저트를 추가했습니다.",
+   "to": "주문에 디저트를 추가했어요."
+  },
+  {
+   "id": "n3_hk_p006_026",
+   "field": "Sentence_Meaning",
+   "from": "짐이 중량 제한을 초과했습니다.",
+   "to": "짐이 중량 제한을 초과했어요."
+  },
+  {
+   "id": "n3_hk_p006_027",
+   "field": "Sentence_Meaning",
+   "from": "역을 통과하는 전철을 탔습니다.",
+   "to": "역을 통과하는 전철을 탔어요."
+  },
+  {
+   "id": "n3_hk_p006_028",
+   "field": "Sentence_Meaning",
+   "from": "급여가 매달 지급됩니다.",
+   "to": "급여가 매달 지급돼요."
+  },
+  {
+   "id": "n3_hk_p006_029",
+   "field": "Sentence_Meaning",
+   "from": "이 일의 시급은 천 엔입니다.",
+   "to": "이 일의 시급은 천 엔이에요."
+  },
+  {
+   "id": "n3_hk_p006_030",
+   "field": "Sentence_Meaning",
+   "from": "농업은 중요한 산업입니다.",
+   "to": "농업은 중요한 산업이에요."
+  },
+  {
+   "id": "n3_hk_p006_033",
+   "field": "Sentence_Meaning",
+   "from": "내년에 대학을 졸업합니다.",
+   "to": "내년에 대학을 졸업해요."
+  },
+  {
+   "id": "n3_hk_p006_034",
+   "field": "Sentence_Meaning",
+   "from": "현금으로 지불했습니다.",
+   "to": "현금으로 지불했어요."
+  },
+  {
+   "id": "n3_hk_p006_036",
+   "field": "Sentence_Meaning",
+   "from": "매달 조금씩 저금하고 있습니다.",
+   "to": "매달 조금씩 저금하고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_037",
+   "field": "Sentence_Meaning",
+   "from": "인터넷 요금을 지불했습니다.",
+   "to": "인터넷 요금을 지불했어요."
+  },
+  {
+   "id": "n3_hk_p006_038",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 혈압을 재고 있습니다.",
+   "to": "매일 아침 혈압을 재고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_039",
+   "field": "Sentence_Meaning",
+   "from": "혈액 검사 결과가 나왔습니다.",
+   "to": "혈액 검사 결과가 나왔어요."
+  },
+  {
+   "id": "n3_hk_p006_041",
+   "field": "Sentence_Meaning",
+   "from": "일본어는 어려운 언어입니다.",
+   "to": "일본어는 어려운 언어예요."
+  },
+  {
+   "id": "n3_hk_p006_042",
+   "field": "Sentence_Meaning",
+   "from": "어학 학교에서 영어를 공부하고 있습니다.",
+   "to": "어학 학교에서 영어를 공부하고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_044",
+   "field": "Sentence_Meaning",
+   "from": "건강을 위해 소식하고 있습니다.",
+   "to": "건강을 위해 소식하고 있어요."
+  },
+  {
+   "id": "n3_hk_p006_045",
+   "field": "Sentence_Meaning",
+   "from": "점심식사는 친구와 먹었습니다.",
+   "to": "점심식사는 친구와 먹었어요."
+  },
+  {
+   "id": "n3_hk_p006_046",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 식사를 제대로 먹습니다.",
+   "to": "매일 아침 식사를 제대로 먹어요."
+  },
+  {
+   "id": "n3_hk_p006_047",
+   "field": "Sentence_Meaning",
+   "from": "가족과 함께 저녁식사를 먹었습니다.",
+   "to": "가족과 함께 저녁식사를 먹었어요."
+  },
+  {
+   "id": "n3_hk_p007_001",
+   "field": "Sentence_Meaning",
+   "from": "그는 축구 선수입니다.",
+   "to": "그는 축구 선수예요."
+  },
+  {
+   "id": "n3_hk_p007_007",
+   "field": "Sentence_Meaning",
+   "from": "각지에서 이벤트가 있습니다.",
+   "to": "각지에서 이벤트가 있어요."
+  },
+  {
+   "id": "n3_hk_p007_008",
+   "field": "Sentence_Meaning",
+   "from": "군 기지를 견학했습니다.",
+   "to": "군 기지를 견학했어요."
+  },
+  {
+   "id": "n3_hk_p007_009",
+   "field": "Sentence_Meaning",
+   "from": "이 지역은 조용합니다.",
+   "to": "이 지역은 조용해요."
+  },
+  {
+   "id": "n3_hk_p007_010",
+   "field": "Sentence_Meaning",
+   "from": "새로운 주택 지구가 생겼습니다.",
+   "to": "새로운 주택 지구가 생겼어요."
+  },
+  {
+   "id": "n3_hk_p007_013",
+   "field": "Sentence_Meaning",
+   "from": "신상품 선전을 하고 있습니다.",
+   "to": "신상품 선전을 하고 있어요."
+  },
+  {
+   "id": "n3_hk_p007_015",
+   "field": "Sentence_Meaning",
+   "from": "감기가 전염되었습니다.",
+   "to": "감기가 전염되었어요."
+  },
+  {
+   "id": "n3_hk_p007_016",
+   "field": "Sentence_Meaning",
+   "from": "전통을 지킵시다.",
+   "to": "전통을 지키도록 해요."
+  },
+  {
+   "id": "n3_hk_p007_017",
+   "field": "Sentence_Meaning",
+   "from": "장사가 잘 되었습니다.",
+   "to": "장사가 잘 되었어요."
+  },
+  {
+   "id": "n3_hk_p007_018",
+   "field": "Sentence_Meaning",
+   "from": "역 매점에서 과자를 샀습니다.",
+   "to": "역 매점에서 과자를 샀어요."
+  },
+  {
+   "id": "n3_hk_p007_020",
+   "field": "Sentence_Meaning",
+   "from": "가게에서 상품을 판매하고 있습니다.",
+   "to": "가게에서 상품을 판매하고 있어요."
+  },
+  {
+   "id": "n3_hk_p007_023",
+   "field": "Sentence_Meaning",
+   "from": "건물 정면에 입구가 있습니다.",
+   "to": "건물 정면에 입구가 있어요."
+  },
+  {
+   "id": "n3_hk_p007_025",
+   "field": "Sentence_Meaning",
+   "from": "내일 회사 면접이 있습니다.",
+   "to": "내일 회사 면접이 있어요."
+  },
+  {
+   "id": "n3_hk_p007_027",
+   "field": "Sentence_Meaning",
+   "from": "일본은 차를 수출하고 있습니다.",
+   "to": "일본은 차를 수출하고 있어요."
+  },
+  {
+   "id": "n3_hk_p007_028",
+   "field": "Sentence_Meaning",
+   "from": "이 나라는 식량을 수입하고 있습니다.",
+   "to": "이 나라는 식량을 수입하고 있어요."
+  },
+  {
+   "id": "n3_hk_p007_029",
+   "field": "Sentence_Meaning",
+   "from": "모두 협력합시다.",
+   "to": "모두 같이 협력해요."
+  },
+  {
+   "id": "n3_hk_p007_030",
+   "field": "Sentence_Meaning",
+   "from": "그는 실력이 있는 선수입니다.",
+   "to": "그는 실력이 있는 선수예요."
+  },
+  {
+   "id": "n3_hk_p007_031",
+   "field": "Sentence_Meaning",
+   "from": "체력을 기르기 위해 운동합니다.",
+   "to": "체력을 기르기 위해 운동해요."
+  },
+  {
+   "id": "n3_hk_p007_033",
+   "field": "Sentence_Meaning",
+   "from": "그의 이야기를 의심하고 있습니다.",
+   "to": "그의 이야기를 의심하고 있어요."
+  },
+  {
+   "id": "n3_hk_p007_034",
+   "field": "Sentence_Meaning",
+   "from": "그는 낫토를 싫어합니다.",
+   "to": "그는 낫토를 싫어해요."
+  },
+  {
+   "id": "n3_hk_p007_035",
+   "field": "Sentence_Meaning",
+   "from": "그는 담배를 핍니다.",
+   "to": "그는 담배를 피워요."
+  },
+  {
+   "id": "n3_hk_p007_036",
+   "field": "Sentence_Meaning",
+   "from": "식당에서 돈을 지불했습니다.",
+   "to": "식당에서 돈을 지불했어요."
+  },
+  {
+   "id": "n3_hk_p007_037",
+   "field": "Sentence_Meaning",
+   "from": "길에서 지갑을 주웠습니다.",
+   "to": "길에서 지갑을 주웠어요."
+  },
+  {
+   "id": "n3_hk_p007_038",
+   "field": "Sentence_Meaning",
+   "from": "친구와 함께 웃었습니다.",
+   "to": "친구와 함께 웃었어요."
+  },
+  {
+   "id": "n3_hk_p007_039",
+   "field": "Sentence_Meaning",
+   "from": "짐을 보관합니다.",
+   "to": "짐을 보관해요."
+  },
+  {
+   "id": "n3_hk_p007_040",
+   "field": "Sentence_Meaning",
+   "from": "시험에 합격했습니다.",
+   "to": "시험에 합격했어요."
+  },
+  {
+   "id": "n3_hk_p007_041",
+   "field": "Sentence_Meaning",
+   "from": "집까지 30분 걸립니다.",
+   "to": "집까지 30분 걸려요."
+  },
+  {
+   "id": "n3_hk_p007_044",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 개를 무서워합니다.",
+   "to": "아이들은 개를 무서워해요."
+  },
+  {
+   "id": "n3_hk_p007_045",
+   "field": "Sentence_Meaning",
+   "from": "감사의 마음을 표현했습니다.",
+   "to": "감사의 마음을 표현했어요."
+  },
+  {
+   "id": "n3_hk_p007_046",
+   "field": "Sentence_Meaning",
+   "from": "책을 친구에게 돌려주었습니다.",
+   "to": "책을 친구에게 돌려주었어요."
+  },
+  {
+   "id": "n3_hk_p007_047",
+   "field": "Sentence_Meaning",
+   "from": "과자를 숨겼습니다.",
+   "to": "과자를 숨겼어요."
+  },
+  {
+   "id": "n3_hk_p008_010",
+   "field": "Sentence_Meaning",
+   "from": "호텔에 묵을 예정입니다.",
+   "to": "호텔에 묵을 예정이에요."
+  },
+  {
+   "id": "n3_hk_p009_004",
+   "field": "Sentence_Meaning",
+   "from": "고향이 그립습니다.",
+   "to": "고향이 그리워요."
+  },
+  {
+   "id": "n3_hk_p009_007",
+   "field": "Sentence_Meaning",
+   "from": "그와는 친한 친구입니다.",
+   "to": "그와는 친한 친구예요."
+  },
+  {
+   "id": "n3_hk_p009_018",
+   "field": "Sentence_Meaning",
+   "from": "어두운 길은 무섭다.",
+   "to": "어두운 길은 무서워요."
+  },
+  {
+   "id": "n3_hk_p009_019",
+   "field": "Sentence_Meaning",
+   "from": "그는 강한 선수이다.",
+   "to": "그는 강한 선수예요."
+  },
+  {
+   "id": "n3_hk_p009_020",
+   "field": "Sentence_Meaning",
+   "from": "집에서 역까지 멀다.",
+   "to": "집에서 역까지 멀어요."
+  },
+  {
+   "id": "n3_hk_p009_024",
+   "field": "Sentence_Meaning",
+   "from": "이 영화는 짧다.",
+   "to": "이 영화는 짧아요."
+  },
+  {
+   "id": "n3_hk_p010_001",
+   "field": "Sentence_Meaning",
+   "from": "식칼로 야채를 자릅니다.",
+   "to": "식칼로 야채를 잘라요."
+  },
+  {
+   "id": "n3_hk_p010_002",
+   "field": "Sentence_Meaning",
+   "from": "이벤트에 신청했습니다.",
+   "to": "이벤트에 신청했어요."
+  },
+  {
+   "id": "n3_hk_p010_003",
+   "field": "Sentence_Meaning",
+   "from": "책상 옆에 의자가 있습니다.",
+   "to": "책상 옆에 의자가 있어요."
+  },
+  {
+   "id": "n3_hk_p010_004",
+   "field": "Sentence_Meaning",
+   "from": "공항에서 환전을 했습니다.",
+   "to": "공항에서 환전을 했어요."
+  },
+  {
+   "id": "n3_hk_p010_005",
+   "field": "Sentence_Meaning",
+   "from": "목욕물에 거품이 많이 있습니다.",
+   "to": "목욕물에 거품이 많이 있어요."
+  },
+  {
+   "id": "n3_hk_p010_006",
+   "field": "Sentence_Meaning",
+   "from": "공원에 연못이 있습니다.",
+   "to": "공원에 연못이 있어요."
+  },
+  {
+   "id": "n3_hk_p010_007",
+   "field": "Sentence_Meaning",
+   "from": "정원에서 꽃을 키우고 있습니다.",
+   "to": "정원에서 꽃을 키우고 있어요."
+  },
+  {
+   "id": "n3_hk_p010_008",
+   "field": "Sentence_Meaning",
+   "from": "나무 뿌리가 깊습니다.",
+   "to": "나무 뿌리가 깊어요."
+  },
+  {
+   "id": "n3_hk_p010_009",
+   "field": "Sentence_Meaning",
+   "from": "밤하늘에 별이 보입니다.",
+   "to": "밤하늘에 별이 보여요."
+  },
+  {
+   "id": "n3_hk_p010_010",
+   "field": "Sentence_Meaning",
+   "from": "이 마을에는 큰 호수가 있습니다.",
+   "to": "이 마을에는 큰 호수가 있어요."
+  },
+  {
+   "id": "n3_hk_p010_011",
+   "field": "Sentence_Meaning",
+   "from": "항구에서 배를 보았습니다.",
+   "to": "항구에서 배를 보았어요."
+  },
+  {
+   "id": "n3_hk_p010_012",
+   "field": "Sentence_Meaning",
+   "from": "가을에 단풍을 보러 갑니다.",
+   "to": "가을에 단풍을 보러 가요."
+  },
+  {
+   "id": "n3_hk_p010_013",
+   "field": "Sentence_Meaning",
+   "from": "숲에서 산책을 했습니다.",
+   "to": "숲에서 산책을 했어요."
+  },
+  {
+   "id": "n3_hk_p010_014",
+   "field": "Sentence_Meaning",
+   "from": "석양이 매우 아름답습니다.",
+   "to": "석양이 매우 아름다워요."
+  },
+  {
+   "id": "n3_hk_p010_015",
+   "field": "Sentence_Meaning",
+   "from": "여동생은 학생입니다.",
+   "to": "여동생은 학생이에요."
+  },
+  {
+   "id": "n3_hk_p010_016",
+   "field": "Sentence_Meaning",
+   "from": "남편은 회사원입니다.",
+   "to": "남편은 회사원이에요."
+  },
+  {
+   "id": "n3_hk_p010_017",
+   "field": "Sentence_Meaning",
+   "from": "남동생은 축구를 좋아합니다.",
+   "to": "남동생은 축구를 좋아해요."
+  },
+  {
+   "id": "n3_hk_p010_018",
+   "field": "Sentence_Meaning",
+   "from": "아내는 요리를 잘합니다.",
+   "to": "아내는 요리를 잘해요."
+  },
+  {
+   "id": "n3_hk_p010_019",
+   "field": "Sentence_Meaning",
+   "from": "부모님께 감사하고 있습니다.",
+   "to": "부모님께 감사하고 있어요."
+  },
+  {
+   "id": "n3_hk_p010_020",
+   "field": "Sentence_Meaning",
+   "from": "손자가 놀러 왔습니다.",
+   "to": "손자가 놀러 왔어요."
+  },
+  {
+   "id": "n3_hk_p010_021",
+   "field": "Sentence_Meaning",
+   "from": "아들은 대학생입니다.",
+   "to": "아들은 대학생이에요."
+  },
+  {
+   "id": "n3_hk_p010_022",
+   "field": "Sentence_Meaning",
+   "from": "딸은 피아노를 배우고 있습니다.",
+   "to": "딸은 피아노를 배우고 있어요."
+  },
+  {
+   "id": "n3_hk_p010_023",
+   "field": "Sentence_Meaning",
+   "from": "파란 하늘이 펼쳐져 있습니다.",
+   "to": "파란 하늘이 펼쳐져 있어요."
+  },
+  {
+   "id": "n3_hk_p010_024",
+   "field": "Sentence_Meaning",
+   "from": "빨간 꽃이 피어 있습니다.",
+   "to": "빨간 꽃이 피어 있어요."
+  },
+  {
+   "id": "n3_hk_p010_025",
+   "field": "Sentence_Meaning",
+   "from": "노란 차가 지나갔습니다.",
+   "to": "노란 차가 지나갔어요."
+  },
+  {
+   "id": "n3_hk_p010_026",
+   "field": "Sentence_Meaning",
+   "from": "검은 고양이가 있습니다.",
+   "to": "검은 고양이가 있어요."
+  },
+  {
+   "id": "n3_hk_p010_027",
+   "field": "Sentence_Meaning",
+   "from": "하얀 셔츠를 입고 있습니다.",
+   "to": "하얀 셔츠를 입고 있어요."
+  },
+  {
+   "id": "n3_hk_p010_028",
+   "field": "Sentence_Meaning",
+   "from": "초록 잎이 아름답습니다.",
+   "to": "초록 잎이 아름다워요."
+  },
+  {
+   "id": "n3_hk_p010_029",
+   "field": "Sentence_Meaning",
+   "from": "기름으로 야채를 볶습니다.",
+   "to": "기름으로 야채를 볶아요."
+  },
+  {
+   "id": "n3_hk_p010_030",
+   "field": "Sentence_Meaning",
+   "from": "감자를 많이 샀습니다.",
+   "to": "감자를 많이 샀어요."
+  },
+  {
+   "id": "n3_hk_p010_031",
+   "field": "Sentence_Meaning",
+   "from": "바다에서 조개를 주웠습니다.",
+   "to": "바다에서 조개를 주웠어요."
+  },
+  {
+   "id": "n3_hk_p010_032",
+   "field": "Sentence_Meaning",
+   "from": "밀가루로 빵을 만듭니다.",
+   "to": "밀가루로 빵을 만들어요."
+  },
+  {
+   "id": "n3_hk_p010_033",
+   "field": "Sentence_Meaning",
+   "from": "매일 쌀을 먹습니다.",
+   "to": "매일 쌀을 먹어요."
+  },
+  {
+   "id": "n3_hk_p010_034",
+   "field": "Sentence_Meaning",
+   "from": "요리에 소금을 넣습니다.",
+   "to": "요리에 소금을 넣어요."
+  },
+  {
+   "id": "n3_hk_p010_035",
+   "field": "Sentence_Meaning",
+   "from": "아침 식사에 달걀을 먹었습니다.",
+   "to": "아침 식사에 달걀을 먹었어요."
+  },
+  {
+   "id": "n3_hk_p010_036",
+   "field": "Sentence_Meaning",
+   "from": "콩을 삶았습니다.",
+   "to": "콩을 삶았어요."
+  },
+  {
+   "id": "n3_hk_p010_037",
+   "field": "Sentence_Meaning",
+   "from": "발이 아픕니다.",
+   "to": "발이 아파요."
+  },
+  {
+   "id": "n3_hk_p010_038",
+   "field": "Sentence_Meaning",
+   "from": "운동하면 땀이 납니다.",
+   "to": "운동하면 땀이 나요."
+  },
+  {
+   "id": "n3_hk_p010_040",
+   "field": "Sentence_Meaning",
+   "from": "그녀는 웃는 얼굴이 멋집니다.",
+   "to": "그녀는 웃는 얼굴이 멋져요."
+  },
+  {
+   "id": "n3_hk_p010_041",
+   "field": "Sentence_Meaning",
+   "from": "얼굴을 씻었습니다.",
+   "to": "얼굴을 씻었어요."
+  },
+  {
+   "id": "n3_hk_p010_042",
+   "field": "Sentence_Meaning",
+   "from": "어깨가 뭉쳤습니다.",
+   "to": "어깨가 뭉쳤어요."
+  },
+  {
+   "id": "n3_hk_p010_043",
+   "field": "Sentence_Meaning",
+   "from": "사과 껍질을 벗깁니다.",
+   "to": "사과 껍질을 벗겨요."
+  },
+  {
+   "id": "n3_hk_p010_044",
+   "field": "Sentence_Meaning",
+   "from": "목이 아픕니다.",
+   "to": "목이 아파요."
+  },
+  {
+   "id": "n3_hk_p010_046",
+   "field": "Sentence_Meaning",
+   "from": "등이 가렵습니다.",
+   "to": "등이 가려워요."
+  },
+  {
+   "id": "n3_hk_p010_047",
+   "field": "Sentence_Meaning",
+   "from": "눈물이 흘렀습니다.",
+   "to": "눈물이 흘렀어요."
+  },
+  {
+   "id": "n3_hk_p010_048",
+   "field": "Sentence_Meaning",
+   "from": "매일 이를 닦습니다.",
+   "to": "매일 이를 닦아요."
+  },
+  {
+   "id": "n3_hk_p010_049",
+   "field": "Sentence_Meaning",
+   "from": "가슴이 아픕니다.",
+   "to": "가슴이 아파요."
+  },
+  {
+   "id": "n3_hk_p010_050",
+   "field": "Sentence_Meaning",
+   "from": "손가락을 베었습니다.",
+   "to": "손가락을 베었어요."
+  },
+  {
+   "id": "n3_hk_p011_001",
+   "field": "Sentence_Meaning",
+   "from": "그는 어제 퇴원했습니다.",
+   "to": "그는 어제 퇴원했어요."
+  },
+  {
+   "id": "n3_hk_p011_002",
+   "field": "Sentence_Meaning",
+   "from": "어머니는 입원해 계십니다.",
+   "to": "어머니는 입원해 계신다."
+  },
+  {
+   "id": "n3_hk_p011_004",
+   "field": "Sentence_Meaning",
+   "from": "이 버스의 정원은 30명입니다.",
+   "to": "이 버스의 정원은 30명이에요."
+  },
+  {
+   "id": "n3_hk_p011_009",
+   "field": "Sentence_Meaning",
+   "from": "가정의 이야기를 합시다.",
+   "to": "같이 가정해서 이야기해요."
+  },
+  {
+   "id": "n3_hk_p011_020",
+   "field": "Sentence_Meaning",
+   "from": "대학을 지망하고 있습니다.",
+   "to": "대학을 지망하고 있어요."
+  },
+  {
+   "id": "n3_hk_p011_032",
+   "field": "Sentence_Meaning",
+   "from": "근처에 상점이 있습니다.",
+   "to": "근처에 상점이 있어요."
+  },
+  {
+   "id": "n3_hk_p012_001",
+   "field": "Sentence_Meaning",
+   "from": "이 길은 직선이라 걷기 쉽습니다.",
+   "to": "이 길은 직선이라 걷기 쉬워요."
+  },
+  {
+   "id": "n3_hk_p012_003",
+   "field": "Sentence_Meaning",
+   "from": "수상이 새로운 정책을 발표했습니다.",
+   "to": "수상이 새로운 정책을 발표했어요."
+  },
+  {
+   "id": "n3_hk_p012_004",
+   "field": "Sentence_Meaning",
+   "from": "영화에 대한 감상을 친구에게 말했습니다.",
+   "to": "영화에 대한 감상을 친구에게 말했어요."
+  },
+  {
+   "id": "n3_hk_p012_005",
+   "field": "Sentence_Meaning",
+   "from": "내일 날씨를 예상하고 있습니다.",
+   "to": "내일 날씨를 예상하고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_006",
+   "field": "Sentence_Meaning",
+   "from": "학생들은 시험에서 경쟁하고 있습니다.",
+   "to": "학생들은 시험에서 경쟁하고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_007",
+   "field": "Sentence_Meaning",
+   "from": "역사 수업에서 전쟁에 대해 배웠습니다.",
+   "to": "역사 수업에서 전쟁에 대해 배웠어요."
+  },
+  {
+   "id": "n3_hk_p012_008",
+   "field": "Sentence_Meaning",
+   "from": "인터넷에 접속할 수 없습니다.",
+   "to": "인터넷에 접속할 수 없어요."
+  },
+  {
+   "id": "n3_hk_p012_010",
+   "field": "Sentence_Meaning",
+   "from": "수면 부족으로 피곤합니다.",
+   "to": "수면 부족으로 피곤해요."
+  },
+  {
+   "id": "n3_hk_p012_011",
+   "field": "Sentence_Meaning",
+   "from": "결과에 만족하고 있습니다.",
+   "to": "결과에 만족하고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_012",
+   "field": "Sentence_Meaning",
+   "from": "그의 결점을 고칩시다.",
+   "to": "그의 결점을 같이 고쳐요."
+  },
+  {
+   "id": "n3_hk_p012_013",
+   "field": "Sentence_Meaning",
+   "from": "시험 점수가 올랐습니다.",
+   "to": "시험 점수가 올랐어요."
+  },
+  {
+   "id": "n3_hk_p012_014",
+   "field": "Sentence_Meaning",
+   "from": "이 산에는 전설이 있습니다.",
+   "to": "이 산에는 전설이 있어요."
+  },
+  {
+   "id": "n3_hk_p012_016",
+   "field": "Sentence_Meaning",
+   "from": "도쿄는 큰 도시입니다.",
+   "to": "도쿄는 큰 도시예요."
+  },
+  {
+   "id": "n3_hk_p012_017",
+   "field": "Sentence_Meaning",
+   "from": "도심은 항상 번화합니다.",
+   "to": "도심은 항상 번화해요."
+  },
+  {
+   "id": "n3_hk_p012_018",
+   "field": "Sentence_Meaning",
+   "from": "철도로 여행하는 것을 좋아합니다.",
+   "to": "철도로 여행하는 것을 좋아해요."
+  },
+  {
+   "id": "n3_hk_p012_020",
+   "field": "Sentence_Meaning",
+   "from": "교통 위반으로 벌금을 냈습니다.",
+   "to": "교통 위반으로 벌금을 냈어요."
+  },
+  {
+   "id": "n3_hk_p012_021",
+   "field": "Sentence_Meaning",
+   "from": "그의 의견에 반대합니다.",
+   "to": "그의 의견에 반대해요."
+  },
+  {
+   "id": "n3_hk_p012_022",
+   "field": "Sentence_Meaning",
+   "from": "범죄를 막기 위해 노력하고 있습니다.",
+   "to": "범죄를 막기 위해 노력하고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_023",
+   "field": "Sentence_Meaning",
+   "from": "방범 카메라가 설치되어 있습니다.",
+   "to": "방범 카메라가 설치되어 있어요."
+  },
+  {
+   "id": "n3_hk_p012_024",
+   "field": "Sentence_Meaning",
+   "from": "경찰이 범인을 체포했습니다.",
+   "to": "경찰이 범인을 체포했어요."
+  },
+  {
+   "id": "n3_hk_p012_025",
+   "field": "Sentence_Meaning",
+   "from": "물을 포획하는 것은 어렵습니다.",
+   "to": "물고기를 포획하는 것은 어려워요."
+  },
+  {
+   "id": "n3_hk_p012_027",
+   "field": "Sentence_Meaning",
+   "from": "일기 예보를 매일 봅니다.",
+   "to": "일기 예보를 매일 봐요."
+  },
+  {
+   "id": "n3_hk_p012_028",
+   "field": "Sentence_Meaning",
+   "from": "이 문제는 용이하다고 생각합니다.",
+   "to": "이 문제는 용이하다고 생각해요."
+  },
+  {
+   "id": "n3_hk_p012_031",
+   "field": "Sentence_Meaning",
+   "from": "스마트폰을 일에 활용하고 있습니다.",
+   "to": "스마트폰을 일에 활용하고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_032",
+   "field": "Sentence_Meaning",
+   "from": "학교의 규율을 지킵시다.",
+   "to": "학교의 규율을 지키도록 해요."
+  },
+  {
+   "id": "n3_hk_p012_033",
+   "field": "Sentence_Meaning",
+   "from": "법률을 지키는 것은 중요합니다.",
+   "to": "법률을 지키는 것은 중요해요."
+  },
+  {
+   "id": "n3_hk_p012_034",
+   "field": "Sentence_Meaning",
+   "from": "공립학교에 다니고 있습니다.",
+   "to": "공립학교에 다니고 있어요."
+  },
+  {
+   "id": "n3_hk_p012_035",
+   "field": "Sentence_Meaning",
+   "from": "국립대학에 합격했습니다.",
+   "to": "국립대학에 합격했어요."
+  },
+  {
+   "id": "n3_hk_p012_036",
+   "field": "Sentence_Meaning",
+   "from": "급료가 올라서 기쁩니다.",
+   "to": "급료가 올라서 기뻐요."
+  },
+  {
+   "id": "n3_hk_p012_037",
+   "field": "Sentence_Meaning",
+   "from": "요리 재료를 샀습니다.",
+   "to": "요리 재료를 샀어요."
+  },
+  {
+   "id": "n3_hk_p012_040",
+   "field": "Sentence_Meaning",
+   "from": "고령자를 위한 시설이 있습니다.",
+   "to": "고령자를 위한 시설이 있어요."
+  },
+  {
+   "id": "n3_hk_p012_042",
+   "field": "Sentence_Meaning",
+   "from": "냉장고에 우유가 있습니다.",
+   "to": "냉장고에 우유가 있어요."
+  },
+  {
+   "id": "n3_hk_p012_044",
+   "field": "Sentence_Meaning",
+   "from": "머리가 아파서 쉽니다.",
+   "to": "머리가 아파서 쉬어요."
+  },
+  {
+   "id": "n3_hk_p012_045",
+   "field": "Sentence_Meaning",
+   "from": "고통을 느끼는 경우가 있습니다.",
+   "to": "고통을 느끼는 경우가 있어요."
+  },
+  {
+   "id": "n3_hk_p012_046",
+   "field": "Sentence_Meaning",
+   "from": "일의 피로가 풀리지 않습니다.",
+   "to": "일의 피로가 풀리지 않아요."
+  },
+  {
+   "id": "n3_hk_p012_047",
+   "field": "Sentence_Meaning",
+   "from": "오래 걸어서 지쳤습니다.",
+   "to": "오래 걸어서 지쳤어요."
+  },
+  {
+   "id": "n3_hk_p013_001",
+   "field": "Sentence_Meaning",
+   "from": "새로운 제안을 모두에게 설명했습니다.",
+   "to": "새로운 제안을 모두에게 설명했어요."
+  },
+  {
+   "id": "n3_hk_p013_003",
+   "field": "Sentence_Meaning",
+   "from": "아내는 요리를 잘합니다.",
+   "to": "아내는 요리를 잘해요."
+  },
+  {
+   "id": "n3_hk_p013_004",
+   "field": "Sentence_Meaning",
+   "from": "매일 운동해서 건강을 유지하고 있습니다.",
+   "to": "매일 운동해서 건강을 유지하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_005",
+   "field": "Sentence_Meaning",
+   "from": "학교에서 보건 수업이 있습니다.",
+   "to": "학교에서 보건 수업이 있어요."
+  },
+  {
+   "id": "n3_hk_p013_006",
+   "field": "Sentence_Meaning",
+   "from": "새 다리 건설이 시작되었습니다.",
+   "to": "새 다리 건설이 시작되었어요."
+  },
+  {
+   "id": "n3_hk_p013_007",
+   "field": "Sentence_Meaning",
+   "from": "집을 세우는 것은 힘듭니다.",
+   "to": "집을 세우는 것은 힘들어요."
+  },
+  {
+   "id": "n3_hk_p013_008",
+   "field": "Sentence_Meaning",
+   "from": "수프를 데운 후에 마십니다.",
+   "to": "수프를 데운 후에 마셔요."
+  },
+  {
+   "id": "n3_hk_p013_010",
+   "field": "Sentence_Meaning",
+   "from": "역 앞 길이 붐비고 있습니다.",
+   "to": "역 앞 길이 붐비고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_011",
+   "field": "Sentence_Meaning",
+   "from": "축제 날에는 마을이 혼잡해집니다.",
+   "to": "축제 날에는 마을이 혼잡해져요."
+  },
+  {
+   "id": "n3_hk_p013_012",
+   "field": "Sentence_Meaning",
+   "from": "노동 조합이 파업을 계획하고 있습니다.",
+   "to": "노동 조합이 파업을 계획하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_014",
+   "field": "Sentence_Meaning",
+   "from": "결론은 아직 나오지 않았습니다.",
+   "to": "결론은 아직 나오지 않았어요."
+  },
+  {
+   "id": "n3_hk_p013_016",
+   "field": "Sentence_Meaning",
+   "from": "도쿄 경유로 오사카에 갑니다.",
+   "to": "도쿄 경유로 오사카에 가요."
+  },
+  {
+   "id": "n3_hk_p013_018",
+   "field": "Sentence_Meaning",
+   "from": "책의 다음 부분을 읽고 싶습니다.",
+   "to": "책의 다음 부분을 읽고 싶어요."
+  },
+  {
+   "id": "n3_hk_p013_019",
+   "field": "Sentence_Meaning",
+   "from": "입학 수속을 했습니다.",
+   "to": "입학 수속을 했어요."
+  },
+  {
+   "id": "n3_hk_p013_020",
+   "field": "Sentence_Meaning",
+   "from": "병원에서 건강 검사를 받았습니다.",
+   "to": "병원에서 건강 검사를 받았어요."
+  },
+  {
+   "id": "n3_hk_p013_021",
+   "field": "Sentence_Meaning",
+   "from": "새 계획을 검토하고 있습니다.",
+   "to": "새 계획을 검토하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_024",
+   "field": "Sentence_Meaning",
+   "from": "좌우의 균형이 중요합니다.",
+   "to": "좌우의 균형이 중요해요."
+  },
+  {
+   "id": "n3_hk_p013_029",
+   "field": "Sentence_Meaning",
+   "from": "도쿄에 일주일 체재합니다.",
+   "to": "도쿄에 일주일 체재해요."
+  },
+  {
+   "id": "n3_hk_p013_030",
+   "field": "Sentence_Meaning",
+   "from": "이 문제는 복잡하고 어렵습니다.",
+   "to": "이 문제는 복잡하고 어려워요."
+  },
+  {
+   "id": "n3_hk_p013_031",
+   "field": "Sentence_Meaning",
+   "from": "복수의 의견을 들었습니다.",
+   "to": "복수의 의견을 들었어요."
+  },
+  {
+   "id": "n3_hk_p013_032",
+   "field": "Sentence_Meaning",
+   "from": "왕복 표를 샀습니다.",
+   "to": "왕복 표를 샀어요."
+  },
+  {
+   "id": "n3_hk_p013_033",
+   "field": "Sentence_Meaning",
+   "from": "병에서 회복했습니다.",
+   "to": "병에서 회복했어요."
+  },
+  {
+   "id": "n3_hk_p013_034",
+   "field": "Sentence_Meaning",
+   "from": "학교 제복은 매우 깔끔합니다.",
+   "to": "학교 제복은 매우 깔끔해요."
+  },
+  {
+   "id": "n3_hk_p013_035",
+   "field": "Sentence_Meaning",
+   "from": "파티 복장을 생각하고 있습니다.",
+   "to": "파티 복장을 생각하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_037",
+   "field": "Sentence_Meaning",
+   "from": "회의에서 보고를 했습니다.",
+   "to": "회의에서 보고를 했어요."
+  },
+  {
+   "id": "n3_hk_p013_038",
+   "field": "Sentence_Meaning",
+   "from": "그의 업적은 훌륭합니다.",
+   "to": "그의 업적은 훌륭해요."
+  },
+  {
+   "id": "n3_hk_p013_040",
+   "field": "Sentence_Meaning",
+   "from": "그는 적극적으로 의견을 말합니다.",
+   "to": "그는 적극적으로 의견을 말해요."
+  },
+  {
+   "id": "n3_hk_p013_041",
+   "field": "Sentence_Meaning",
+   "from": "눈이 많이 쌓였습니다.",
+   "to": "눈이 많이 쌓였어요."
+  },
+  {
+   "id": "n3_hk_p013_042",
+   "field": "Sentence_Meaning",
+   "from": "사고의 원인을 조사하고 있습니다.",
+   "to": "사고의 원인을 조사하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_043",
+   "field": "Sentence_Meaning",
+   "from": "이 제품은 좋은 원료를 사용하고 있습니다.",
+   "to": "이 제품은 좋은 원료를 사용하고 있어요."
+  },
+  {
+   "id": "n3_hk_p013_044",
+   "field": "Sentence_Meaning",
+   "from": "자원을 소중히 사용합시다.",
+   "to": "자원을 소중히 사용하도록 해요."
+  },
+  {
+   "id": "n3_hk_p013_046",
+   "field": "Sentence_Meaning",
+   "from": "가격을 비교한 후에 삽니다.",
+   "to": "가격을 비교한 후에 사요."
+  },
+  {
+   "id": "n3_hk_p013_047",
+   "field": "Sentence_Meaning",
+   "from": "상품 비교를 했습니다.",
+   "to": "상품 비교를 했어요."
+  },
+  {
+   "id": "n3_hk_p013_048",
+   "field": "Sentence_Meaning",
+   "from": "그의 의견을 비판했습니다.",
+   "to": "그의 의견을 비판했어요."
+  },
+  {
+   "id": "n3_hk_p013_049",
+   "field": "Sentence_Meaning",
+   "from": "영화 비평을 읽었습니다.",
+   "to": "영화 비평을 읽었어요."
+  },
+  {
+   "id": "n3_hk_p013_050",
+   "field": "Sentence_Meaning",
+   "from": "컵에 물을 붓습니다.",
+   "to": "컵에 물을 부어요."
+  },
+  {
+   "id": "n3_hk_p014_001",
+   "field": "Sentence_Meaning",
+   "from": "의사가 환자에게 주사를 놓았습니다.",
+   "to": "의사가 환자에게 주사를 놓았어요."
+  },
+  {
+   "id": "n3_hk_p014_002",
+   "field": "Sentence_Meaning",
+   "from": "아기의 울음소리가 들립니다.",
+   "to": "아기의 울음소리가 들려요."
+  },
+  {
+   "id": "n3_hk_p014_003",
+   "field": "Sentence_Meaning",
+   "from": "슬픈 영화를 보고 울었습니다.",
+   "to": "슬픈 영화를 보고 울었어요."
+  },
+  {
+   "id": "n3_hk_p014_004",
+   "field": "Sentence_Meaning",
+   "from": "그의 신장은 180센티입니다.",
+   "to": "그의 신장은 180센티예요."
+  },
+  {
+   "id": "n3_hk_p014_005",
+   "field": "Sentence_Meaning",
+   "from": "히어로가 변신해서 싸웁니다.",
+   "to": "히어로가 변신해서 싸워요."
+  },
+  {
+   "id": "n3_hk_p014_006",
+   "field": "Sentence_Meaning",
+   "from": "로켓이 우주를 향해 발사되었습니다.",
+   "to": "로켓이 우주를 향해 발사되었어요."
+  },
+  {
+   "id": "n3_hk_p014_007",
+   "field": "Sentence_Meaning",
+   "from": "거울은 빛을 반사합니다.",
+   "to": "거울은 빛을 반사해요."
+  },
+  {
+   "id": "n3_hk_p014_008",
+   "field": "Sentence_Meaning",
+   "from": "작년보다 매출이 2배가 되었습니다.",
+   "to": "작년보다 매출이 2배가 되었어요."
+  },
+  {
+   "id": "n3_hk_p014_009",
+   "field": "Sentence_Meaning",
+   "from": "이 카메라는 배율이 높습니다.",
+   "to": "이 카메라는 배율이 높아요."
+  },
+  {
+   "id": "n3_hk_p014_010",
+   "field": "Sentence_Meaning",
+   "from": "건물의 내부를 견학했습니다.",
+   "to": "건물의 내부를 견학했어요."
+  },
+  {
+   "id": "n3_hk_p014_011",
+   "field": "Sentence_Meaning",
+   "from": "그는 테니스부에 들어가 있습니다.",
+   "to": "그는 테니스부에 들어가 있어요."
+  },
+  {
+   "id": "n3_hk_p014_012",
+   "field": "Sentence_Meaning",
+   "from": "개가 고양이를 쫓고 있습니다.",
+   "to": "개가 고양이를 쫓고 있어요."
+  },
+  {
+   "id": "n3_hk_p014_014",
+   "field": "Sentence_Meaning",
+   "from": "매일 전철로 통근하고 있습니다.",
+   "to": "매일 전철로 통근하고 있어요."
+  },
+  {
+   "id": "n3_hk_p014_016",
+   "field": "Sentence_Meaning",
+   "from": "상처에서 피가 나왔습니다.",
+   "to": "상처에서 피가 나왔어요."
+  },
+  {
+   "id": "n3_hk_p014_017",
+   "field": "Sentence_Meaning",
+   "from": "접시에 케이크를 올렸습니다.",
+   "to": "접시에 케이크를 올렸어요."
+  },
+  {
+   "id": "n3_hk_p014_018",
+   "field": "Sentence_Meaning",
+   "from": "재떨이에 담배 재를 버렸습니다.",
+   "to": "재떨이에 담배 재를 버렸어요."
+  },
+  {
+   "id": "n3_hk_p014_019",
+   "field": "Sentence_Meaning",
+   "from": "주식에 투자를 시작했습니다.",
+   "to": "주식에 투자를 시작했어요."
+  },
+  {
+   "id": "n3_hk_p014_020",
+   "field": "Sentence_Meaning",
+   "from": "공을 멀리 던졌습니다.",
+   "to": "공을 멀리 던졌어요."
+  },
+  {
+   "id": "n3_hk_p014_021",
+   "field": "Sentence_Meaning",
+   "from": "이 책은 공부에 도움이 됩니다.",
+   "to": "이 책은 공부에 도움이 돼요."
+  },
+  {
+   "id": "n3_hk_p014_022",
+   "field": "Sentence_Meaning",
+   "from": "그는 팀에서 중요한 역할을 맡고 있습니다.",
+   "to": "그는 팀에서 중요한 역할을 맡고 있어요."
+  },
+  {
+   "id": "n3_hk_p014_023",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 일을 의뢰했습니다.",
+   "to": "친구에게 일을 의뢰했어요."
+  },
+  {
+   "id": "n3_hk_p014_024",
+   "field": "Sentence_Meaning",
+   "from": "선생님께 질문을 부탁했습니다.",
+   "to": "선생님께 질문을 부탁했어요."
+  },
+  {
+   "id": "n3_hk_p014_025",
+   "field": "Sentence_Meaning",
+   "from": "짐을 역의 로커에 맡겼습니다.",
+   "to": "짐을 역의 로커에 맡겼어요."
+  },
+  {
+   "id": "n3_hk_p014_026",
+   "field": "Sentence_Meaning",
+   "from": "은행에 예금을 했습니다.",
+   "to": "은행에 예금을 했어요."
+  },
+  {
+   "id": "n3_hk_p014_027",
+   "field": "Sentence_Meaning",
+   "from": "대회에서 그는 3위 순위였습니다.",
+   "to": "대회에서 그는 3위 순위였어요."
+  },
+  {
+   "id": "n3_hk_p014_032",
+   "field": "Sentence_Meaning",
+   "from": "곤란을 극복했습니다.",
+   "to": "곤란을 극복했어요."
+  },
+  {
+   "id": "n3_hk_p014_033",
+   "field": "Sentence_Meaning",
+   "from": "빈곤 문제를 생각하고 있습니다.",
+   "to": "빈곤 문제를 생각하고 있어요."
+  },
+  {
+   "id": "n3_hk_p014_035",
+   "field": "Sentence_Meaning",
+   "from": "그의 성질은 상냥합니다.",
+   "to": "그의 성질은 상냥해요."
+  },
+  {
+   "id": "n3_hk_p014_036",
+   "field": "Sentence_Meaning",
+   "from": "물은 중요한 물질입니다.",
+   "to": "물은 중요한 물질이에요."
+  },
+  {
+   "id": "n3_hk_p014_038",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 곧 잠들었습니다.",
+   "to": "아이들은 곧 잠들었어요."
+  },
+  {
+   "id": "n3_hk_p014_039",
+   "field": "Sentence_Meaning",
+   "from": "안과에서 눈 검사를 했습니다.",
+   "to": "안과에서 눈 검사를 했어요."
+  },
+  {
+   "id": "n3_hk_p014_040",
+   "field": "Sentence_Meaning",
+   "from": "새 안경을 샀습니다.",
+   "to": "새 안경을 샀어요."
+  },
+  {
+   "id": "n3_hk_p014_041",
+   "field": "Sentence_Meaning",
+   "from": "사원에서 기도를 했습니다.",
+   "to": "사원에서 기도를 했어요."
+  },
+  {
+   "id": "n3_hk_p014_042",
+   "field": "Sentence_Meaning",
+   "from": "교토의 유명한 절을 방문했습니다.",
+   "to": "교토의 유명한 절을 방문했어요."
+  },
+  {
+   "id": "n3_hk_p014_043",
+   "field": "Sentence_Meaning",
+   "from": "그의 성공을 기대하고 있습니다.",
+   "to": "그의 성공을 기대하고 있어요."
+  },
+  {
+   "id": "n3_hk_p014_044",
+   "field": "Sentence_Meaning",
+   "from": "역에서 친구와 만나기로 했습니다.",
+   "to": "역에서 친구와 만나기로 했어요."
+  },
+  {
+   "id": "n3_hk_p014_047",
+   "field": "Sentence_Meaning",
+   "from": "이 지역은 문화가 다양합니다.",
+   "to": "이 지역은 문화가 다양해요."
+  },
+  {
+   "id": "n3_hk_p014_048",
+   "field": "Sentence_Meaning",
+   "from": "다량의 물을 사용했습니다.",
+   "to": "다량의 물을 사용했어요."
+  },
+  {
+   "id": "n3_hk_p015_001",
+   "field": "Sentence_Meaning",
+   "from": "고속버스로 오사카에 갔습니다.",
+   "to": "고속버스로 오사카에 갔어요."
+  },
+  {
+   "id": "n3_hk_p015_002",
+   "field": "Sentence_Meaning",
+   "from": "그의 반응은 매우 빠릅니다.",
+   "to": "그의 반응은 매우 빨라요."
+  },
+  {
+   "id": "n3_hk_p015_003",
+   "field": "Sentence_Meaning",
+   "from": "즉시 회의를 시작합시다.",
+   "to": "바로 회의를 같이 시작해요."
+  },
+  {
+   "id": "n3_hk_p015_004",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 일찍 잡니다.",
+   "to": "오늘은 일찍 자요."
+  },
+  {
+   "id": "n3_hk_p015_005",
+   "field": "Sentence_Meaning",
+   "from": "버스에 맞추기 위해 서둘렀습니다.",
+   "to": "버스에 맞추기 위해 서둘렀어요."
+  },
+  {
+   "id": "n3_hk_p015_006",
+   "field": "Sentence_Meaning",
+   "from": "매출이 급격히 늘었습니다.",
+   "to": "매출이 급격히 늘었어요."
+  },
+  {
+   "id": "n3_hk_p015_008",
+   "field": "Sentence_Meaning",
+   "from": "프로젝트가 순조롭게 진행되고 있습니다.",
+   "to": "프로젝트가 순조롭게 진행되고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_009",
+   "field": "Sentence_Meaning",
+   "from": "버스로 시내를 이동했습니다.",
+   "to": "버스로 시내를 이동했어요."
+  },
+  {
+   "id": "n3_hk_p015_010",
+   "field": "Sentence_Meaning",
+   "from": "새 회사로 옮겼습니다.",
+   "to": "새 회사로 옮겼어요."
+  },
+  {
+   "id": "n3_hk_p015_011",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 9시에 출근합니다.",
+   "to": "매일 아침 9시에 출근해요."
+  },
+  {
+   "id": "n3_hk_p015_012",
+   "field": "Sentence_Meaning",
+   "from": "회사에 근무하고 있습니다.",
+   "to": "회사에 근무하고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_013",
+   "field": "Sentence_Meaning",
+   "from": "사무실에서 일을 했습니다.",
+   "to": "사무실에서 일을 했어요."
+  },
+  {
+   "id": "n3_hk_p015_014",
+   "field": "Sentence_Meaning",
+   "from": "부장을 맡고 있습니다.",
+   "to": "부장을 맡고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_015",
+   "field": "Sentence_Meaning",
+   "from": "맞벌이 가정이 늘고 있습니다.",
+   "to": "맞벌이 가정이 늘고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_016",
+   "field": "Sentence_Meaning",
+   "from": "매일 8시간 일합니다.",
+   "to": "매일 8시간 일해요."
+  },
+  {
+   "id": "n3_hk_p015_017",
+   "field": "Sentence_Meaning",
+   "from": "전철 회수권을 샀습니다.",
+   "to": "전철 회수권을 샀어요."
+  },
+  {
+   "id": "n3_hk_p015_019",
+   "field": "Sentence_Meaning",
+   "from": "선거에서 투표했습니다.",
+   "to": "선거에서 투표했어요."
+  },
+  {
+   "id": "n3_hk_p015_020",
+   "field": "Sentence_Meaning",
+   "from": "그는 많은 득표를 얻었습니다.",
+   "to": "그는 많은 득표를 얻었어요."
+  },
+  {
+   "id": "n3_hk_p015_023",
+   "field": "Sentence_Meaning",
+   "from": "이 강은 얕습니다.",
+   "to": "이 강은 얕아요."
+  },
+  {
+   "id": "n3_hk_p015_024",
+   "field": "Sentence_Meaning",
+   "from": "얕은 바다에서 물고기를 잡았습니다.",
+   "to": "얕은 바다에서 물고기를 잡았어요."
+  },
+  {
+   "id": "n3_hk_p015_025",
+   "field": "Sentence_Meaning",
+   "from": "창문에 경치가 비치고 있습니다.",
+   "to": "창문에 경치가 비치고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_027",
+   "field": "Sentence_Meaning",
+   "from": "사진에 친구가 찍혀 있습니다.",
+   "to": "사진에 친구가 찍혀 있어요."
+  },
+  {
+   "id": "n3_hk_p015_030",
+   "field": "Sentence_Meaning",
+   "from": "그의 말투는 독특합니다.",
+   "to": "그의 말투는 독특해요."
+  },
+  {
+   "id": "n3_hk_p015_032",
+   "field": "Sentence_Meaning",
+   "from": "단신으로 이사했습니다.",
+   "to": "단신으로 이사했어요."
+  },
+  {
+   "id": "n3_hk_p015_033",
+   "field": "Sentence_Meaning",
+   "from": "친구에게서 책을 빌렸습니다.",
+   "to": "친구에게서 책을 빌렸어요."
+  },
+  {
+   "id": "n3_hk_p015_035",
+   "field": "Sentence_Meaning",
+   "from": "도서관 대출은 무료입니다.",
+   "to": "도서관 대출은 무료예요."
+  },
+  {
+   "id": "n3_hk_p015_036",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 우산을 빌려 주었습니다.",
+   "to": "친구에게 우산을 빌려 주었어요."
+  },
+  {
+   "id": "n3_hk_p015_038",
+   "field": "Sentence_Meaning",
+   "from": "종이를 세 번 접었습니다.",
+   "to": "종이를 세 번 접었어요."
+  },
+  {
+   "id": "n3_hk_p015_039",
+   "field": "Sentence_Meaning",
+   "from": "이 길은 곡선이 많습니다.",
+   "to": "이 길은 곡선이 많아요."
+  },
+  {
+   "id": "n3_hk_p015_040",
+   "field": "Sentence_Meaning",
+   "from": "철사를 구부려 모양을 만들었습니다.",
+   "to": "철사를 구부려 모양을 만들었어요."
+  },
+  {
+   "id": "n3_hk_p015_041",
+   "field": "Sentence_Meaning",
+   "from": "매일 일본어를 학습하고 있습니다.",
+   "to": "매일 일본어를 학습하고 있어요."
+  },
+  {
+   "id": "n3_hk_p015_042",
+   "field": "Sentence_Meaning",
+   "from": "수업 내용을 복습했습니다.",
+   "to": "수업 내용을 복습했어요."
+  },
+  {
+   "id": "n3_hk_p015_043",
+   "field": "Sentence_Meaning",
+   "from": "박물관을 견학했습니다.",
+   "to": "박물관을 견학했어요."
+  },
+  {
+   "id": "n3_hk_p015_044",
+   "field": "Sentence_Meaning",
+   "from": "다음 달에 대학에 복학합니다.",
+   "to": "다음 달에 대학에 복학해요."
+  },
+  {
+   "id": "n3_hk_p015_045",
+   "field": "Sentence_Meaning",
+   "from": "석간 신문을 매일 읽습니다.",
+   "to": "석간 신문을 매일 읽어요."
+  },
+  {
+   "id": "n3_hk_p015_046",
+   "field": "Sentence_Meaning",
+   "from": "가족과 저녁밥을 먹었습니다.",
+   "to": "가족과 저녁밥을 먹었어요."
+  },
+  {
+   "id": "n3_hk_p015_047",
+   "field": "Sentence_Meaning",
+   "from": "심야에 전화가 울렸습니다.",
+   "to": "심야에 전화가 울렸어요."
+  },
+  {
+   "id": "n3_hk_p015_048",
+   "field": "Sentence_Meaning",
+   "from": "시험 때문에 밤새웠습니다.",
+   "to": "시험 때문에 밤새웠어요."
+  },
+  {
+   "id": "n3_hk_p015_049",
+   "field": "Sentence_Meaning",
+   "from": "회의는 다음 주로 연기되었습니다.",
+   "to": "회의는 다음 주로 연기되었어요."
+  },
+  {
+   "id": "n3_hk_p015_050",
+   "field": "Sentence_Meaning",
+   "from": "이듬해에 결혼했습니다.",
+   "to": "이듬해에 결혼했어요."
+  },
+  {
+   "id": "n3_hk_p016_005",
+   "field": "Sentence_Meaning",
+   "from": "가정에서의 시간을 소중히 하고 있다.",
+   "to": "가정에서의 시간을 소중히 하고 있어요."
+  },
+  {
+   "id": "n3_hk_p016_007",
+   "field": "Sentence_Meaning",
+   "from": "주말에 유원지에 갔다.",
+   "to": "주말에 유원지에 갔어요."
+  },
+  {
+   "id": "n3_hk_p016_008",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 유치원에 다니고 있다.",
+   "to": "아이들은 유치원에 다니고 있어요."
+  },
+  {
+   "id": "n3_hk_p016_009",
+   "field": "Sentence_Meaning",
+   "from": "옥상에서 별을 보았다.",
+   "to": "옥상에서 별을 보았어요."
+  },
+  {
+   "id": "n3_hk_p016_010",
+   "field": "Sentence_Meaning",
+   "from": "새 방으로 이사했다.",
+   "to": "새 방으로 이사했어요."
+  },
+  {
+   "id": "n3_hk_p016_011",
+   "field": "Sentence_Meaning",
+   "from": "교실에서 공부하고 있다.",
+   "to": "교실에서 공부하고 있어요."
+  },
+  {
+   "id": "n3_hk_p016_013",
+   "field": "Sentence_Meaning",
+   "from": "여름에 햇볕에 탔다.",
+   "to": "여름에 햇볕에 탔어요."
+  },
+  {
+   "id": "n3_hk_p016_014",
+   "field": "Sentence_Meaning",
+   "from": "생선을 구워서 먹는다.",
+   "to": "생선을 구워서 먹어요."
+  },
+  {
+   "id": "n3_hk_p016_022",
+   "field": "Sentence_Meaning",
+   "from": "그는 지금 부재중이다.",
+   "to": "그는 지금 부재중이에요."
+  },
+  {
+   "id": "n3_hk_p016_023",
+   "field": "Sentence_Meaning",
+   "from": "서비스를 확충할 예정이다.",
+   "to": "서비스를 확충할 예정이에요."
+  },
+  {
+   "id": "n3_hk_p016_024",
+   "field": "Sentence_Meaning",
+   "from": "가게를 확장했다.",
+   "to": "가게를 확장했어요."
+  },
+  {
+   "id": "n3_hk_p016_028",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 비가 내리고 있다.",
+   "to": "오늘은 비가 내리고 있어요."
+  },
+  {
+   "id": "n3_hk_p016_033",
+   "field": "Sentence_Meaning",
+   "from": "내일 협의는 몇 시입니까?",
+   "to": "내일 협의는 몇 시예요?"
+  },
+  {
+   "id": "n3_hk_p016_037",
+   "field": "Sentence_Meaning",
+   "from": "그의 차는 은색이다.",
+   "to": "그의 차는 은색이에요."
+  },
+  {
+   "id": "n3_hk_p016_038",
+   "field": "Sentence_Meaning",
+   "from": "은행에서 계좌를 열었다.",
+   "to": "은행에서 계좌를 열었어요."
+  },
+  {
+   "id": "n3_hk_p016_040",
+   "field": "Sentence_Meaning",
+   "from": "여권이 필요합니다.",
+   "to": "여권이 필요해요."
+  },
+  {
+   "id": "n3_hk_p016_043",
+   "field": "Sentence_Meaning",
+   "from": "그의 말을 믿습니다.",
+   "to": "그의 말을 믿어요."
+  },
+  {
+   "id": "n3_hk_p016_044",
+   "field": "Sentence_Meaning",
+   "from": "신용은 중요한 것이다.",
+   "to": "신용은 중요한 거예요."
+  },
+  {
+   "id": "n3_hk_p016_048",
+   "field": "Sentence_Meaning",
+   "from": "학교에서 체육 수업이 있다.",
+   "to": "학교에서 체육 수업이 있어요."
+  },
+  {
+   "id": "n3_hk_p017_013",
+   "field": "Sentence_Meaning",
+   "from": "내일 가는 것은 가능합니다.",
+   "to": "내일 가는 것은 가능해요."
+  },
+  {
+   "id": "n3_hk_p017_020",
+   "field": "Sentence_Meaning",
+   "from": "여기서의 흡연은 금지입니다.",
+   "to": "여기서의 흡연은 금지예요."
+  },
+  {
+   "id": "n3_hk_p018_002",
+   "field": "Sentence_Meaning",
+   "from": "로봇의 동작이 부드럽습니다.",
+   "to": "로봇의 동작이 부드러워요."
+  },
+  {
+   "id": "n3_hk_p018_003",
+   "field": "Sentence_Meaning",
+   "from": "당일에 이벤트가 개최됩니다.",
+   "to": "당일에 이벤트가 개최돼요."
+  },
+  {
+   "id": "n3_hk_p018_004",
+   "field": "Sentence_Meaning",
+   "from": "새로운 캐릭터가 등장했습니다.",
+   "to": "새로운 캐릭터가 등장했어요."
+  },
+  {
+   "id": "n3_hk_p018_005",
+   "field": "Sentence_Meaning",
+   "from": "이 상품의 특별한 장점은 가벼움입니다.",
+   "to": "이 상품의 특별한 장점은 가벼움이에요."
+  },
+  {
+   "id": "n3_hk_p018_007",
+   "field": "Sentence_Meaning",
+   "from": "그와는 사이가 좋습니다.",
+   "to": "그와는 사이가 좋아요."
+  },
+  {
+   "id": "n3_hk_p018_009",
+   "field": "Sentence_Meaning",
+   "from": "농업은 중요한 산업입니다.",
+   "to": "농업은 중요한 산업이에요."
+  },
+  {
+   "id": "n3_hk_p018_010",
+   "field": "Sentence_Meaning",
+   "from": "도시가 급속히 발전하고 있습니다.",
+   "to": "도시가 급속히 발전하고 있어요."
+  },
+  {
+   "id": "n3_hk_p018_011",
+   "field": "Sentence_Meaning",
+   "from": "다음은 내 차례입니다.",
+   "to": "다음은 내 차례예요."
+  },
+  {
+   "id": "n3_hk_p018_012",
+   "field": "Sentence_Meaning",
+   "from": "반나절만 휴가를 냈습니다.",
+   "to": "반나절만 휴가를 냈어요."
+  },
+  {
+   "id": "n3_hk_p018_013",
+   "field": "Sentence_Meaning",
+   "from": "물가가 올라서 곤란합니다.",
+   "to": "물가가 올라서 곤란해요."
+  },
+  {
+   "id": "n3_hk_p018_014",
+   "field": "Sentence_Meaning",
+   "from": "그는 실패해도 태연합니다.",
+   "to": "그는 실패해도 태연해요."
+  },
+  {
+   "id": "n3_hk_p018_015",
+   "field": "Sentence_Meaning",
+   "from": "일본은 많은 나라와 무역하고 있습니다.",
+   "to": "일본은 많은 나라와 무역하고 있어요."
+  },
+  {
+   "id": "n3_hk_p018_017",
+   "field": "Sentence_Meaning",
+   "from": "올해의 목표를 정했습니다.",
+   "to": "올해의 목표를 정했어요."
+  },
+  {
+   "id": "n3_hk_p018_018",
+   "field": "Sentence_Meaning",
+   "from": "가게에 불평을 말했습니다.",
+   "to": "가게에 불평을 말했어요."
+  },
+  {
+   "id": "n3_hk_p018_019",
+   "field": "Sentence_Meaning",
+   "from": "매달 집세를 냅니다.",
+   "to": "매달 집세를 내요."
+  },
+  {
+   "id": "n3_hk_p018_020",
+   "field": "Sentence_Meaning",
+   "from": "주문의 다음날 도착했습니다.",
+   "to": "주문의 다음날 도착했어요."
+  },
+  {
+   "id": "n3_hk_p018_022",
+   "field": "Sentence_Meaning",
+   "from": "그는 제멋대로여서 곤란합니다.",
+   "to": "그는 제멋대로여서 곤란해요."
+  },
+  {
+   "id": "n3_hk_p018_023",
+   "field": "Sentence_Meaning",
+   "from": "여성의 비율이 늘고 있습니다.",
+   "to": "여성의 비율이 늘고 있어요."
+  },
+  {
+   "id": "n3_hk_p018_024",
+   "field": "Sentence_Meaning",
+   "from": "역에서의 접근성이 편리합니다.",
+   "to": "역에서의 접근성이 편리해요."
+  },
+  {
+   "id": "n3_hk_p018_025",
+   "field": "Sentence_Meaning",
+   "from": "선생님에게 충고를 받았습니다.",
+   "to": "선생님에게 충고를 받았어요."
+  },
+  {
+   "id": "n3_hk_p018_026",
+   "field": "Sentence_Meaning",
+   "from": "이 상품은 고급스러운 이미지가 있습니다.",
+   "to": "이 상품은 고급스러운 이미지가 있어요."
+  },
+  {
+   "id": "n3_hk_p018_027",
+   "field": "Sentence_Meaning",
+   "from": "유명인에게 인터뷰했습니다.",
+   "to": "유명인에게 인터뷰했어요."
+  },
+  {
+   "id": "n3_hk_p018_029",
+   "field": "Sentence_Meaning",
+   "from": "태양 에너지를 이용하고 있습니다.",
+   "to": "태양 에너지를 이용하고 있어요."
+  },
+  {
+   "id": "n3_hk_p018_030",
+   "field": "Sentence_Meaning",
+   "from": "요리할 때 앞치마를 합니다.",
+   "to": "요리할 때 앞치마를 해요."
+  },
+  {
+   "id": "n3_hk_p018_031",
+   "field": "Sentence_Meaning",
+   "from": "자동차 엔진이 고장났습니다.",
+   "to": "자동차 엔진이 고장났어요."
+  },
+  {
+   "id": "n3_hk_p018_032",
+   "field": "Sentence_Meaning",
+   "from": "이 길은 커브가 많습니다.",
+   "to": "이 길은 커브가 많아요."
+  },
+  {
+   "id": "n3_hk_p018_033",
+   "field": "Sentence_Meaning",
+   "from": "새 카탈로그를 받았습니다.",
+   "to": "새 카탈로그를 받았어요."
+  },
+  {
+   "id": "n3_hk_p018_034",
+   "field": "Sentence_Meaning",
+   "from": "머리를 커트 받았습니다.",
+   "to": "머리를 커트 받았어요."
+  },
+  {
+   "id": "n3_hk_p018_035",
+   "field": "Sentence_Meaning",
+   "from": "책에 커버를 씌웠습니다.",
+   "to": "책에 커버를 씌웠어요."
+  },
+  {
+   "id": "n3_hk_p018_036",
+   "field": "Sentence_Meaning",
+   "from": "예약을 취소했습니다.",
+   "to": "예약을 취소했어요."
+  },
+  {
+   "id": "n3_hk_p018_037",
+   "field": "Sentence_Meaning",
+   "from": "대학 캠퍼스는 넓습니다.",
+   "to": "대학 캠퍼스는 넓어요."
+  },
+  {
+   "id": "n3_hk_p018_038",
+   "field": "Sentence_Meaning",
+   "from": "커뮤니케이션이 중요합니다.",
+   "to": "커뮤니케이션이 중요해요."
+  },
+  {
+   "id": "n3_hk_p018_039",
+   "field": "Sentence_Meaning",
+   "from": "이 가게는 서비스가 좋습니다.",
+   "to": "이 가게는 서비스가 좋아요."
+  },
+  {
+   "id": "n3_hk_p018_041",
+   "field": "Sentence_Meaning",
+   "from": "경주가 시작했습니다.",
+   "to": "경주가 시작했어요."
+  },
+  {
+   "id": "n3_hk_p018_043",
+   "field": "Sentence_Meaning",
+   "from": "그는 스피치가 능숙합니다.",
+   "to": "그는 스피치가 능숙해요."
+  },
+  {
+   "id": "n3_hk_p018_044",
+   "field": "Sentence_Meaning",
+   "from": "테이블에 세트를 놓았습니다.",
+   "to": "테이블에 세트를 놓았어요."
+  },
+  {
+   "id": "n3_hk_p018_046",
+   "field": "Sentence_Meaning",
+   "from": "새로운 일에 도전합니다.",
+   "to": "새로운 일에 도전해요."
+  },
+  {
+   "id": "n3_hk_p018_047",
+   "field": "Sentence_Meaning",
+   "from": "회의 주제를 정합시다.",
+   "to": "회의 주제를 같이 정해요."
+  },
+  {
+   "id": "n3_hk_p019_001",
+   "field": "Sentence_Meaning",
+   "from": "새 옷의 디자인을 생각하고 있습니다.",
+   "to": "새 옷의 디자인을 생각하고 있어요."
+  },
+  {
+   "id": "n3_hk_p019_002",
+   "field": "Sentence_Meaning",
+   "from": "머리를 말리기 위해 드라이어를 사용합니다.",
+   "to": "머리를 말리기 위해 드라이어를 사용해요."
+  },
+  {
+   "id": "n3_hk_p019_004",
+   "field": "Sentence_Meaning",
+   "from": "백화점에서 바겐세일이 시작되었습니다.",
+   "to": "백화점에서 바겐세일이 시작되었어요."
+  },
+  {
+   "id": "n3_hk_p019_006",
+   "field": "Sentence_Meaning",
+   "from": "관광지의 팸플릿을 받았습니다.",
+   "to": "관광지의 팸플릿을 받았어요."
+  },
+  {
+   "id": "n3_hk_p019_007",
+   "field": "Sentence_Meaning",
+   "from": "선생님이 힌트를 주셨습니다.",
+   "to": "선생님이 힌트를 주셨어요."
+  },
+  {
+   "id": "n3_hk_p019_009",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 메시지를 보냈습니다.",
+   "to": "친구에게 메시지를 보냈어요."
+  },
+  {
+   "id": "n3_hk_p019_010",
+   "field": "Sentence_Meaning",
+   "from": "페트병을 재활용에 냅니다.",
+   "to": "페트병을 재활용에 내요."
+  },
+  {
+   "id": "n3_hk_p019_011",
+   "field": "Sentence_Meaning",
+   "from": "새 레시피를 시도해 봅니다.",
+   "to": "새 레시피를 시도해 봐요."
+  },
+  {
+   "id": "n3_hk_p019_012",
+   "field": "Sentence_Meaning",
+   "from": "학교 로커에 책을 넣었습니다.",
+   "to": "학교 로커에 책을 넣었어요."
+  },
+  {
+   "id": "n3_hk_p019_014",
+   "field": "Sentence_Meaning",
+   "from": "매일 같은 요리에 질렸습니다.",
+   "to": "매일 같은 요리에 질렸어요."
+  },
+  {
+   "id": "n3_hk_p019_015",
+   "field": "Sentence_Meaning",
+   "from": "이 가게는 고급품을 취급하고 있습니다.",
+   "to": "이 가게는 고급품을 취급하고 있어요."
+  },
+  {
+   "id": "n3_hk_p019_016",
+   "field": "Sentence_Meaning",
+   "from": "강물이 넘칠 것 같습니다.",
+   "to": "강물이 넘칠 것 같아요."
+  },
+  {
+   "id": "n3_hk_p019_019",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 6시에 일어납니다.",
+   "to": "매일 아침 6시에 일어나요."
+  },
+  {
+   "id": "n3_hk_p019_020",
+   "field": "Sentence_Meaning",
+   "from": "강에서 빠질 뻔했습니다.",
+   "to": "강에서 빠질 뻔했어요."
+  },
+  {
+   "id": "n3_hk_p019_022",
+   "field": "Sentence_Meaning",
+   "from": "모두가 테이블을 둘러쌌습니다.",
+   "to": "모두가 테이블을 둘러쌌어요."
+  },
+  {
+   "id": "n3_hk_p019_023",
+   "field": "Sentence_Meaning",
+   "from": "책을 책상 위에 포갰습니다.",
+   "to": "책을 책상 위에 포갰어요."
+  },
+  {
+   "id": "n3_hk_p019_024",
+   "field": "Sentence_Meaning",
+   "from": "꽃이 시들어 버렸습니다.",
+   "to": "꽃이 시들어 버렸어요."
+  },
+  {
+   "id": "n3_hk_p019_027",
+   "field": "Sentence_Meaning",
+   "from": "빨래를 깨끗이 개었습니다.",
+   "to": "빨래를 깨끗이 개었어요."
+  },
+  {
+   "id": "n3_hk_p019_029",
+   "field": "Sentence_Meaning",
+   "from": "매달 조금씩 돈을 모으고 있습니다.",
+   "to": "매달 조금씩 돈을 모으고 있어요."
+  },
+  {
+   "id": "n3_hk_p019_031",
+   "field": "Sentence_Meaning",
+   "from": "그와 사귀기 시작했습니다.",
+   "to": "그와 사귀기 시작했어요."
+  },
+  {
+   "id": "n3_hk_p019_032",
+   "field": "Sentence_Meaning",
+   "from": "상자에 책을 채웠습니다.",
+   "to": "상자에 책을 채웠어요."
+  },
+  {
+   "id": "n3_hk_p019_034",
+   "field": "Sentence_Meaning",
+   "from": "아이를 공원에 데리고 갑니다.",
+   "to": "아이를 공원에 데리고 가요."
+  },
+  {
+   "id": "n3_hk_p019_035",
+   "field": "Sentence_Meaning",
+   "from": "얼음이 태양에 녹았습니다.",
+   "to": "얼음이 태양에 녹았어요."
+  },
+  {
+   "id": "n3_hk_p019_036",
+   "field": "Sentence_Meaning",
+   "from": "바람에 종이를 날렸습니다.",
+   "to": "바람에 종이를 날렸어요."
+  },
+  {
+   "id": "n3_hk_p019_037",
+   "field": "Sentence_Meaning",
+   "from": "예약을 취소했습니다.",
+   "to": "예약을 취소했어요."
+  },
+  {
+   "id": "n3_hk_p019_038",
+   "field": "Sentence_Meaning",
+   "from": "지갑에서 돈을 꺼냈습니다.",
+   "to": "지갑에서 돈을 꺼냈어요."
+  },
+  {
+   "id": "n3_hk_p019_039",
+   "field": "Sentence_Meaning",
+   "from": "강물이 천천히 흐르고 있습니다.",
+   "to": "강물이 천천히 흐르고 있어요."
+  },
+  {
+   "id": "n3_hk_p019_040",
+   "field": "Sentence_Meaning",
+   "from": "실패를 가볍게 여겨서는 안 됩니다.",
+   "to": "실패를 가볍게 여겨서는 안 돼요."
+  },
+  {
+   "id": "n3_hk_p019_042",
+   "field": "Sentence_Meaning",
+   "from": "회의 시간을 연장했습니다.",
+   "to": "회의 시간을 연장했어요."
+  },
+  {
+   "id": "n3_hk_p019_043",
+   "field": "Sentence_Meaning",
+   "from": "머리가 길게 자랐습니다.",
+   "to": "머리가 길게 자랐어요."
+  },
+  {
+   "id": "n3_hk_p019_044",
+   "field": "Sentence_Meaning",
+   "from": "문제에 대해 서로 이야기합시다.",
+   "to": "문제에 대해 같이 이야기해요."
+  },
+  {
+   "id": "n3_hk_p019_045",
+   "field": "Sentence_Meaning",
+   "from": "차에 치여서 다쳤습니다.",
+   "to": "차에 치여서 다쳤어요."
+  },
+  {
+   "id": "n3_hk_p019_046",
+   "field": "Sentence_Meaning",
+   "from": "새 일을 맡았습니다.",
+   "to": "새 일을 맡았어요."
+  },
+  {
+   "id": "n3_hk_p019_047",
+   "field": "Sentence_Meaning",
+   "from": "집세를 계좌에서 자동이체합니다.",
+   "to": "집세를 계좌에서 자동이체해요."
+  },
+  {
+   "id": "n3_hk_p019_048",
+   "field": "Sentence_Meaning",
+   "from": "새로운 정보가 널리 퍼졌습니다.",
+   "to": "새로운 정보가 널리 퍼졌어요."
+  },
+  {
+   "id": "n3_hk_p021_039",
+   "field": "Sentence_Meaning",
+   "from": "일찍 출발합시다.",
+   "to": "같이 일찍 출발해요."
+  },
+  {
+   "id": "n3_hk_p022_002",
+   "field": "Sentence_Meaning",
+   "from": "선생님에게 조언을 받았습니다.",
+   "to": "선생님에게 조언을 받았어요."
+  },
+  {
+   "id": "n3_hk_p022_003",
+   "field": "Sentence_Meaning",
+   "from": "새로운 안을 생각하고 있습니다.",
+   "to": "새로운 안을 생각하고 있어요."
+  },
+  {
+   "id": "n3_hk_p022_004",
+   "field": "Sentence_Meaning",
+   "from": "좋은 아이디어가 떠올랐습니다.",
+   "to": "좋은 아이디어가 떠올랐어요."
+  },
+  {
+   "id": "n3_hk_p022_006",
+   "field": "Sentence_Meaning",
+   "from": "여기는 사진을 찍는 장소입니다.",
+   "to": "여기는 사진을 찍는 장소예요."
+  },
+  {
+   "id": "n3_hk_p022_007",
+   "field": "Sentence_Meaning",
+   "from": "그 상품은 품절입니다.",
+   "to": "그 상품은 품절이에요."
+  },
+  {
+   "id": "n3_hk_p022_008",
+   "field": "Sentence_Meaning",
+   "from": "가게 물건을 전부 팔았습니다.",
+   "to": "가게 물건을 전부 팔았어요."
+  },
+  {
+   "id": "n3_hk_p022_009",
+   "field": "Sentence_Meaning",
+   "from": "조카가 놀러 왔습니다.",
+   "to": "조카가 놀러 왔어요."
+  },
+  {
+   "id": "n3_hk_p022_010",
+   "field": "Sentence_Meaning",
+   "from": "누나의 아들은 대학생입니다.",
+   "to": "누나의 아들은 대학생이에요."
+  },
+  {
+   "id": "n3_hk_p022_011",
+   "field": "Sentence_Meaning",
+   "from": "여기는 횡단 금지입니다.",
+   "to": "여기는 횡단 금지예요."
+  },
+  {
+   "id": "n3_hk_p022_013",
+   "field": "Sentence_Meaning",
+   "from": "매달 용돈을 받습니다.",
+   "to": "매달 용돈을 받아요."
+  },
+  {
+   "id": "n3_hk_p022_014",
+   "field": "Sentence_Meaning",
+   "from": "돈을 모으고 있습니다.",
+   "to": "돈을 모으고 있어요."
+  },
+  {
+   "id": "n3_hk_p022_015",
+   "field": "Sentence_Meaning",
+   "from": "오늘 일은 끝입니다.",
+   "to": "오늘 일은 끝이에요."
+  },
+  {
+   "id": "n3_hk_p022_017",
+   "field": "Sentence_Meaning",
+   "from": "꽃의 향기가 납니다.",
+   "to": "꽃의 향기가 나요."
+  },
+  {
+   "id": "n3_hk_p022_018",
+   "field": "Sentence_Meaning",
+   "from": "방에 냄새가 있습니다.",
+   "to": "방에 냄새가 있어요."
+  },
+  {
+   "id": "n3_hk_p022_019",
+   "field": "Sentence_Meaning",
+   "from": "여행할 기회를 기다리고 있습니다.",
+   "to": "여행할 기회를 기다리고 있어요."
+  },
+  {
+   "id": "n3_hk_p022_020",
+   "field": "Sentence_Meaning",
+   "from": "시험에 합격할 찬스입니다.",
+   "to": "시험에 합격할 찬스예요."
+  },
+  {
+   "id": "n3_hk_p022_021",
+   "field": "Sentence_Meaning",
+   "from": "큰 기업에서 일하고 있습니다.",
+   "to": "큰 기업에서 일하고 있어요."
+  },
+  {
+   "id": "n3_hk_p022_022",
+   "field": "Sentence_Meaning",
+   "from": "회사에 지각했습니다.",
+   "to": "회사에 지각했어요."
+  },
+  {
+   "id": "n3_hk_p022_024",
+   "field": "Sentence_Meaning",
+   "from": "새로운 규칙이 생겼습니다.",
+   "to": "새로운 규칙이 생겼어요."
+  },
+  {
+   "id": "n3_hk_p022_025",
+   "field": "Sentence_Meaning",
+   "from": "주방을 청소했습니다.",
+   "to": "주방을 청소했어요."
+  },
+  {
+   "id": "n3_hk_p022_026",
+   "field": "Sentence_Meaning",
+   "from": "부엌에서 요리를 만듭니다.",
+   "to": "부엌에서 요리를 만들어요."
+  },
+  {
+   "id": "n3_hk_p022_027",
+   "field": "Sentence_Meaning",
+   "from": "반대 방향으로 갔습니다.",
+   "to": "반대 방향으로 갔어요."
+  },
+  {
+   "id": "n3_hk_p022_029",
+   "field": "Sentence_Meaning",
+   "from": "우리의 공통점은 음악입니다.",
+   "to": "우리의 공통점은 음악이에요."
+  },
+  {
+   "id": "n3_hk_p022_031",
+   "field": "Sentence_Meaning",
+   "from": "가게에 불평을 말했습니다.",
+   "to": "가게에 불평을 말했어요."
+  },
+  {
+   "id": "n3_hk_p022_032",
+   "field": "Sentence_Meaning",
+   "from": "서비스에 불만이 있습니다.",
+   "to": "서비스에 불만이 있어요."
+  },
+  {
+   "id": "n3_hk_p022_033",
+   "field": "Sentence_Meaning",
+   "from": "학교 운동장에서 놉니다.",
+   "to": "학교 운동장에서 놀아요."
+  },
+  {
+   "id": "n3_hk_p022_034",
+   "field": "Sentence_Meaning",
+   "from": "운동장에서 축구를 했습니다.",
+   "to": "운동장에서 축구를 했어요."
+  },
+  {
+   "id": "n3_hk_p022_035",
+   "field": "Sentence_Meaning",
+   "from": "그룹으로 여행을 갑니다.",
+   "to": "그룹으로 여행을 가요."
+  },
+  {
+   "id": "n3_hk_p022_036",
+   "field": "Sentence_Meaning",
+   "from": "단체로 이벤트에 참가했습니다.",
+   "to": "단체로 이벤트에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p022_038",
+   "field": "Sentence_Meaning",
+   "from": "상품의 좋지 않은 점을 이야기했습니다.",
+   "to": "상품의 좋지 않은 점을 이야기했어요."
+  },
+  {
+   "id": "n3_hk_p022_039",
+   "field": "Sentence_Meaning",
+   "from": "요즘 바쁩니다.",
+   "to": "요즘 바빠요."
+  },
+  {
+   "id": "n3_hk_p022_040",
+   "field": "Sentence_Meaning",
+   "from": "최근에 영화를 봤습니다.",
+   "to": "최근에 영화를 봤어요."
+  },
+  {
+   "id": "n3_hk_p022_041",
+   "field": "Sentence_Meaning",
+   "from": "이 셔츠의 사이즈는 큽니다.",
+   "to": "이 셔츠의 사이즈는 크다."
+  },
+  {
+   "id": "n3_hk_p022_042",
+   "field": "Sentence_Meaning",
+   "from": "상자의 크기를 잰다.",
+   "to": "상자의 크기를 쟀어요."
+  },
+  {
+   "id": "n3_hk_p022_043",
+   "field": "Sentence_Meaning",
+   "from": "조금 전에 전화가 왔습니다.",
+   "to": "조금 전에 전화가 왔어요."
+  },
+  {
+   "id": "n3_hk_p022_044",
+   "field": "Sentence_Meaning",
+   "from": "조금 전에 비가 내렸습니다.",
+   "to": "조금 전에 비가 내렸어요."
+  },
+  {
+   "id": "n3_hk_p022_046",
+   "field": "Sentence_Meaning",
+   "from": "여행 날짜를 정했습니다.",
+   "to": "여행 날짜를 정했어요."
+  },
+  {
+   "id": "n3_hk_p022_048",
+   "field": "Sentence_Meaning",
+   "from": "새로운 방식을 시도합니다.",
+   "to": "새로운 방식을 시도해요."
+  },
+  {
+   "id": "n3_hk_p023_002",
+   "field": "Sentence_Meaning",
+   "from": "여행 일정을 세웠습니다.",
+   "to": "여행 일정을 세웠어요."
+  },
+  {
+   "id": "n3_hk_p023_004",
+   "field": "Sentence_Meaning",
+   "from": "이 책의 내용은 어렵습니다.",
+   "to": "이 책의 내용은 어려워요."
+  },
+  {
+   "id": "n3_hk_p023_008",
+   "field": "Sentence_Meaning",
+   "from": "딸의 아들은 건강합니다.",
+   "to": "딸의 아들은 건강해요."
+  },
+  {
+   "id": "n3_hk_p023_009",
+   "field": "Sentence_Meaning",
+   "from": "조카딸이 놀러 왔습니다.",
+   "to": "조카딸이 놀러 왔어요."
+  },
+  {
+   "id": "n3_hk_p023_010",
+   "field": "Sentence_Meaning",
+   "from": "형제의 딸은 대학생입니다.",
+   "to": "형제의 딸은 대학생이에요."
+  },
+  {
+   "id": "n3_hk_p023_012",
+   "field": "Sentence_Meaning",
+   "from": "다음 해도 열심히 하겠습니다.",
+   "to": "다음 해도 열심히 할게요."
+  },
+  {
+   "id": "n3_hk_p023_019",
+   "field": "Sentence_Meaning",
+   "from": "음식이 남았습니다.",
+   "to": "음식이 남았어요."
+  },
+  {
+   "id": "n3_hk_p023_028",
+   "field": "Sentence_Meaning",
+   "from": "한자를 암기했습니다.",
+   "to": "한자를 암기했어요."
+  },
+  {
+   "id": "n3_hk_p023_031",
+   "field": "Sentence_Meaning",
+   "from": "쓰레기 회수하는 날입니다.",
+   "to": "쓰레기 회수하는 날이에요."
+  },
+  {
+   "id": "n3_hk_p023_032",
+   "field": "Sentence_Meaning",
+   "from": "우표를 모으고 있습니다.",
+   "to": "우표를 모으고 있어요."
+  },
+  {
+   "id": "n3_hk_p023_039",
+   "field": "Sentence_Meaning",
+   "from": "계획을 검토하고 있습니다.",
+   "to": "계획을 검토하고 있어요."
+  },
+  {
+   "id": "n3_hk_p024_001",
+   "field": "Sentence_Meaning",
+   "from": "숙제를 끝내고 나서 놀러 갑니다.",
+   "to": "숙제를 끝내고 나서 놀러 가요."
+  },
+  {
+   "id": "n3_hk_p024_002",
+   "field": "Sentence_Meaning",
+   "from": "회의를 끝내고 돌아왔습니다.",
+   "to": "회의를 끝내고 돌아왔어요."
+  },
+  {
+   "id": "n3_hk_p024_003",
+   "field": "Sentence_Meaning",
+   "from": "책상 위를 정리했습니다.",
+   "to": "책상 위를 정리했어요."
+  },
+  {
+   "id": "n3_hk_p024_004",
+   "field": "Sentence_Meaning",
+   "from": "방을 정리하고 나서 잡니다.",
+   "to": "방을 정리하고 나서 자요."
+  },
+  {
+   "id": "n3_hk_p024_006",
+   "field": "Sentence_Meaning",
+   "from": "서류를 확인했습니다.",
+   "to": "서류를 확인했어요."
+  },
+  {
+   "id": "n3_hk_p024_008",
+   "field": "Sentence_Meaning",
+   "from": "약속 시간을 지났습니다.",
+   "to": "약속 시간을 지났어요."
+  },
+  {
+   "id": "n3_hk_p024_011",
+   "field": "Sentence_Meaning",
+   "from": "레스토랑에서 피자를 주문했습니다.",
+   "to": "레스토랑에서 피자를 주문했어요."
+  },
+  {
+   "id": "n3_hk_p024_013",
+   "field": "Sentence_Meaning",
+   "from": "매일 전철로 통근하고 있습니다.",
+   "to": "매일 전철로 통근하고 있어요."
+  },
+  {
+   "id": "n3_hk_p024_014",
+   "field": "Sentence_Meaning",
+   "from": "아침 일찍 일하러 갑니다.",
+   "to": "아침 일찍 일하러 가요."
+  },
+  {
+   "id": "n3_hk_p024_015",
+   "field": "Sentence_Meaning",
+   "from": "선생님이 큰소리쳤습니다.",
+   "to": "선생님이 큰소리쳤어요."
+  },
+  {
+   "id": "n3_hk_p024_016",
+   "field": "Sentence_Meaning",
+   "from": "그는 큰소리로 화냈습니다.",
+   "to": "그는 큰소리로 화냈어요."
+  },
+  {
+   "id": "n3_hk_p024_017",
+   "field": "Sentence_Meaning",
+   "from": "짐을 배달했습니다.",
+   "to": "짐을 배달했어요."
+  },
+  {
+   "id": "n3_hk_p024_018",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 편지를 배달했습니다.",
+   "to": "친구에게 편지를 배달했어요."
+  },
+  {
+   "id": "n3_hk_p024_019",
+   "field": "Sentence_Meaning",
+   "from": "차를 후진했습니다.",
+   "to": "차를 후진했어요."
+  },
+  {
+   "id": "n3_hk_p024_022",
+   "field": "Sentence_Meaning",
+   "from": "이 노래가 지금 유행하고 있습니다.",
+   "to": "이 노래가 지금 유행하고 있어요."
+  },
+  {
+   "id": "n3_hk_p024_024",
+   "field": "Sentence_Meaning",
+   "from": "화재에서 도망쳤습니다.",
+   "to": "화재에서 도망쳤어요."
+  },
+  {
+   "id": "n3_hk_p024_025",
+   "field": "Sentence_Meaning",
+   "from": "음식의 양이 줄었습니다.",
+   "to": "음식의 양이 줄었어요."
+  },
+  {
+   "id": "n3_hk_p024_026",
+   "field": "Sentence_Meaning",
+   "from": "참가자가 적어졌습니다.",
+   "to": "참가자가 적어졌어요."
+  },
+  {
+   "id": "n3_hk_p024_027",
+   "field": "Sentence_Meaning",
+   "from": "고양이를 만져 보았습니다.",
+   "to": "고양이를 만져 보았어요."
+  },
+  {
+   "id": "n3_hk_p024_029",
+   "field": "Sentence_Meaning",
+   "from": "상사에게 보고했습니다.",
+   "to": "상사에게 보고했어요."
+  },
+  {
+   "id": "n3_hk_p024_030",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 알렸습니다.",
+   "to": "친구에게 알렸어요."
+  },
+  {
+   "id": "n3_hk_p024_032",
+   "field": "Sentence_Meaning",
+   "from": "친구와 만날 약속을 했습니다.",
+   "to": "친구와 만날 약속을 했어요."
+  },
+  {
+   "id": "n3_hk_p024_035",
+   "field": "Sentence_Meaning",
+   "from": "숙제를 다시 했습니다.",
+   "to": "숙제를 다시 했어요."
+  },
+  {
+   "id": "n3_hk_p024_036",
+   "field": "Sentence_Meaning",
+   "from": "시험을 다시 한 번 봅니다.",
+   "to": "시험을 다시 한 번 봐요."
+  },
+  {
+   "id": "n3_hk_p024_042",
+   "field": "Sentence_Meaning",
+   "from": "그는 일류 셰프입니다.",
+   "to": "그는 일류 셰프예요."
+  },
+  {
+   "id": "n3_hk_p024_043",
+   "field": "Sentence_Meaning",
+   "from": "일이 괴롭습니다.",
+   "to": "일이 괴로워요."
+  },
+  {
+   "id": "n3_hk_p025_001",
+   "field": "Sentence_Meaning",
+   "from": "그의 집은 매우 가난합니다.",
+   "to": "그의 집은 매우 가난해요."
+  },
+  {
+   "id": "n3_hk_p025_002",
+   "field": "Sentence_Meaning",
+   "from": "지금 돈이 없어서 살 수 없습니다.",
+   "to": "지금 돈이 없어서 살 수 없어요."
+  },
+  {
+   "id": "n3_hk_p025_004",
+   "field": "Sentence_Meaning",
+   "from": "방이 너무 밝으면 잠을 잘 수 없습니다.",
+   "to": "방이 너무 밝으면 잠을 잘 수 없어요."
+  },
+  {
+   "id": "n3_hk_p025_010",
+   "field": "Sentence_Meaning",
+   "from": "저 건물은 크다.",
+   "to": "저 건물은 커요."
+  },
+  {
+   "id": "n3_hk_p026_016",
+   "field": "Sentence_Meaning",
+   "from": "조금 피곤해서 쉬겠습니다.",
+   "to": "조금 피곤해서 쉴게요."
+  },
+  {
+   "id": "n3_hk_p026_034",
+   "field": "Sentence_Meaning",
+   "from": "물론 도와드리겠습니다.",
+   "to": "물론 도와드릴게요."
+  },
+  {
+   "id": "n3_hk_p026_036",
+   "field": "Sentence_Meaning",
+   "from": "가능한 한 열심히 하겠습니다.",
+   "to": "가능한 한 열심히 할게요."
+  },
+  {
+   "id": "n3_hk_p026_046",
+   "field": "Sentence_Meaning",
+   "from": "사전에 예약이 필요합니다.",
+   "to": "사전에 예약이 필요해요."
+  },
+  {
+   "id": "n3_hk_p028_001",
+   "field": "Sentence_Meaning",
+   "from": "다음 목적지는 어디입니까?",
+   "to": "다음 목적지는 어디예요?"
+  },
+  {
+   "id": "n3_hk_p028_002",
+   "field": "Sentence_Meaning",
+   "from": "기계에서 이상이 발견되었습니다.",
+   "to": "기계에서 이상이 발견되었어요."
+  },
+  {
+   "id": "n3_hk_p028_003",
+   "field": "Sentence_Meaning",
+   "from": "시합에서 친구를 응원했습니다.",
+   "to": "시합에서 친구를 응원했어요."
+  },
+  {
+   "id": "n3_hk_p028_005",
+   "field": "Sentence_Meaning",
+   "from": "봉사 활동에 참가합니다.",
+   "to": "봉사 활동에 참가해요."
+  },
+  {
+   "id": "n3_hk_p028_006",
+   "field": "Sentence_Meaning",
+   "from": "리포트의 기한은 내일입니다.",
+   "to": "리포트의 기한은 내일이에요."
+  },
+  {
+   "id": "n3_hk_p028_007",
+   "field": "Sentence_Meaning",
+   "from": "해외에서 일하는 것을 희망하고 있습니다.",
+   "to": "해외에서 일하는 것을 희망하고 있어요."
+  },
+  {
+   "id": "n3_hk_p028_008",
+   "field": "Sentence_Meaning",
+   "from": "역까지의 거리는 멉니다.",
+   "to": "역까지의 거리는 멀어요."
+  },
+  {
+   "id": "n3_hk_p028_009",
+   "field": "Sentence_Meaning",
+   "from": "시험 전에는 항상 긴장합니다.",
+   "to": "시험 전에는 항상 긴장해요."
+  },
+  {
+   "id": "n3_hk_p028_011",
+   "field": "Sentence_Meaning",
+   "from": "국제 교류 이벤트에 참가했습니다.",
+   "to": "국제 교류 이벤트에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p028_013",
+   "field": "Sentence_Meaning",
+   "from": "사진이 아니라 실물을 보고 싶습니다.",
+   "to": "사진이 아니라 실물을 보고 싶어요."
+  },
+  {
+   "id": "n3_hk_p028_015",
+   "field": "Sentence_Meaning",
+   "from": "시계를 수리에 맡겼습니다.",
+   "to": "시계를 수리에 맡겼어요."
+  },
+  {
+   "id": "n3_hk_p028_017",
+   "field": "Sentence_Meaning",
+   "from": "병원에서 진찰을 받았습니다.",
+   "to": "병원에서 진찰을 받았어요."
+  },
+  {
+   "id": "n3_hk_p028_018",
+   "field": "Sentence_Meaning",
+   "from": "그는 밝은 성격입니다.",
+   "to": "그는 밝은 성격이에요."
+  },
+  {
+   "id": "n3_hk_p028_020",
+   "field": "Sentence_Meaning",
+   "from": "새로운 지식을 배웠습니다.",
+   "to": "새로운 지식을 배웠어요."
+  },
+  {
+   "id": "n3_hk_p028_021",
+   "field": "Sentence_Meaning",
+   "from": "중순에 여행을 갑니다.",
+   "to": "중순에 여행을 가요."
+  },
+  {
+   "id": "n3_hk_p028_022",
+   "field": "Sentence_Meaning",
+   "from": "사정이 나빠서 갈 수 없습니다.",
+   "to": "사정이 나빠서 갈 수 없어요."
+  },
+  {
+   "id": "n3_hk_p028_023",
+   "field": "Sentence_Meaning",
+   "from": "친구 집을 방문했습니다.",
+   "to": "친구 집을 방문했어요."
+  },
+  {
+   "id": "n3_hk_p028_024",
+   "field": "Sentence_Meaning",
+   "from": "책을 번역하고 있습니다.",
+   "to": "책을 번역하고 있어요."
+  },
+  {
+   "id": "n3_hk_p028_025",
+   "field": "Sentence_Meaning",
+   "from": "전철이 만원이었습니다.",
+   "to": "전철이 만원이었어요."
+  },
+  {
+   "id": "n3_hk_p028_027",
+   "field": "Sentence_Meaning",
+   "from": "미래의 꿈을 이야기합시다.",
+   "to": "미래의 꿈을 같이 이야기해요."
+  },
+  {
+   "id": "n3_hk_p028_029",
+   "field": "Sentence_Meaning",
+   "from": "그의 이야기에는 유머가 있습니다.",
+   "to": "그의 이야기에는 유머가 있어요."
+  },
+  {
+   "id": "n3_hk_p028_030",
+   "field": "Sentence_Meaning",
+   "from": "마당에 꽃을 심었습니다.",
+   "to": "마당에 꽃을 심었어요."
+  },
+  {
+   "id": "n3_hk_p028_031",
+   "field": "Sentence_Meaning",
+   "from": "새로운 의견을 받아들입니다.",
+   "to": "새로운 의견을 받아들여요."
+  },
+  {
+   "id": "n3_hk_p028_032",
+   "field": "Sentence_Meaning",
+   "from": "구멍을 흙으로 메웠습니다.",
+   "to": "구멍을 흙으로 메웠어요."
+  },
+  {
+   "id": "n3_hk_p028_033",
+   "field": "Sentence_Meaning",
+   "from": "그를 겨우 따라잡았습니다.",
+   "to": "그를 겨우 따라잡았어요."
+  },
+  {
+   "id": "n3_hk_p028_034",
+   "field": "Sentence_Meaning",
+   "from": "차를 앞질렀습니다.",
+   "to": "차를 앞질렀어요."
+  },
+  {
+   "id": "n3_hk_p028_037",
+   "field": "Sentence_Meaning",
+   "from": "일정이 겹쳐서 곤란합니다.",
+   "to": "일정이 겹쳐서 곤란해요."
+  },
+  {
+   "id": "n3_hk_p028_038",
+   "field": "Sentence_Meaning",
+   "from": "문장을 단락으로 구분합니다.",
+   "to": "문장을 단락으로 구분해요."
+  },
+  {
+   "id": "n3_hk_p028_039",
+   "field": "Sentence_Meaning",
+   "from": "잊은 것을 깨달았습니다.",
+   "to": "잊은 것을 깨달았어요."
+  },
+  {
+   "id": "n3_hk_p028_040",
+   "field": "Sentence_Meaning",
+   "from": "초대를 거절했습니다.",
+   "to": "초대를 거절했어요."
+  },
+  {
+   "id": "n3_hk_p028_042",
+   "field": "Sentence_Meaning",
+   "from": "이미지를 축소해서 보냅니다.",
+   "to": "이미지를 축소해서 보내요."
+  },
+  {
+   "id": "n3_hk_p028_043",
+   "field": "Sentence_Meaning",
+   "from": "친구와 알게 되었습니다.",
+   "to": "친구와 알게 되었어요."
+  },
+  {
+   "id": "n3_hk_p028_044",
+   "field": "Sentence_Meaning",
+   "from": "아기를 부드럽게 안았습니다.",
+   "to": "아기를 부드럽게 안았어요."
+  },
+  {
+   "id": "n3_hk_p028_045",
+   "field": "Sentence_Meaning",
+   "from": "일의 스트레스가 쌓이고 있습니다.",
+   "to": "일의 스트레스가 쌓이고 있어요."
+  },
+  {
+   "id": "n3_hk_p028_046",
+   "field": "Sentence_Meaning",
+   "from": "마음이 상대에게 전해졌습니다.",
+   "to": "마음이 상대에게 전해졌어요."
+  },
+  {
+   "id": "n3_hk_p028_047",
+   "field": "Sentence_Meaning",
+   "from": "상자에 짐을 채웠습니다.",
+   "to": "상자에 짐을 채웠어요."
+  },
+  {
+   "id": "n3_hk_p029_001",
+   "field": "Sentence_Meaning",
+   "from": "역을 지나쳐서 다음 버스 정류장에서 내렸습니다.",
+   "to": "역을 지나쳐서 다음 버스 정류장에서 내렸어요."
+  },
+  {
+   "id": "n3_hk_p030_001",
+   "field": "Sentence_Meaning",
+   "from": "새 신발을 샀습니다.",
+   "to": "새 신발을 샀어요."
+  },
+  {
+   "id": "n3_hk_p030_003",
+   "field": "Sentence_Meaning",
+   "from": "그는 반 담당입니다.",
+   "to": "그는 반 담당이에요."
+  },
+  {
+   "id": "n3_hk_p030_015",
+   "field": "Sentence_Meaning",
+   "from": "사무소에서 일하고 있습니다.",
+   "to": "사무소에서 일하고 있어요."
+  },
+  {
+   "id": "n3_hk_p030_018",
+   "field": "Sentence_Meaning",
+   "from": "숙제를 제출했습니다.",
+   "to": "숙제를 제출했어요."
+  },
+  {
+   "id": "n3_hk_p030_023",
+   "field": "Sentence_Meaning",
+   "from": "정기적으로 청소를 합니다.",
+   "to": "정기적으로 청소를 해요."
+  },
+  {
+   "id": "n3_hk_p030_024",
+   "field": "Sentence_Meaning",
+   "from": "일본어는 초급 정도입니다.",
+   "to": "일본어는 초급 정도예요."
+  },
+  {
+   "id": "n3_hk_p030_026",
+   "field": "Sentence_Meaning",
+   "from": "은행에 입금했습니다.",
+   "to": "은행에 입금했어요."
+  },
+  {
+   "id": "n3_hk_p030_027",
+   "field": "Sentence_Meaning",
+   "from": "이 가수는 인기가 있습니다.",
+   "to": "이 가수는 인기가 있어요."
+  },
+  {
+   "id": "n3_hk_p030_028",
+   "field": "Sentence_Meaning",
+   "from": "버스를 탑니다.",
+   "to": "버스를 타요."
+  },
+  {
+   "id": "n3_hk_p030_033",
+   "field": "Sentence_Meaning",
+   "from": "아침 저녁 산책이 일과입니다.",
+   "to": "아침 저녁 산책이 일과예요."
+  },
+  {
+   "id": "n3_hk_p030_035",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 비가 내리고 있습니다.",
+   "to": "오늘은 비가 내리고 있어요."
+  },
+  {
+   "id": "n3_hk_p030_040",
+   "field": "Sentence_Meaning",
+   "from": "수업이 끝났습니다.",
+   "to": "수업이 끝났어요."
+  },
+  {
+   "id": "n3_hk_p030_045",
+   "field": "Sentence_Meaning",
+   "from": "오전 중에 회의가 있습니다.",
+   "to": "오전 중에 회의가 있어요."
+  },
+  {
+   "id": "n3_hk_p031_001",
+   "field": "Sentence_Meaning",
+   "from": "일전에 새로운 레스토랑에 갔습니다.",
+   "to": "일전에 새로운 레스토랑에 갔어요."
+  },
+  {
+   "id": "n3_hk_p031_002",
+   "field": "Sentence_Meaning",
+   "from": "행사의 전날에 준비를 했습니다.",
+   "to": "행사의 전날에 준비를 했어요."
+  },
+  {
+   "id": "n3_hk_p031_006",
+   "field": "Sentence_Meaning",
+   "from": "학교 근처에 공원이 있습니다.",
+   "to": "학교 근처에 공원이 있어요."
+  },
+  {
+   "id": "n3_hk_p031_007",
+   "field": "Sentence_Meaning",
+   "from": "장시간 공부해서 피곤했습니다.",
+   "to": "장시간 공부해서 피곤했어요."
+  },
+  {
+   "id": "n3_hk_p031_009",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 편지를 썼습니다.",
+   "to": "친구에게 편지를 썼어요."
+  },
+  {
+   "id": "n3_hk_p031_010",
+   "field": "Sentence_Meaning",
+   "from": "어머니에게 전화를 걸었습니다.",
+   "to": "어머니에게 전화를 걸었어요."
+  },
+  {
+   "id": "n3_hk_p031_012",
+   "field": "Sentence_Meaning",
+   "from": "다음 달에 동창회에 참가합니다.",
+   "to": "다음 달에 동창회에 참가해요."
+  },
+  {
+   "id": "n3_hk_p031_013",
+   "field": "Sentence_Meaning",
+   "from": "짐이 무사히 도착했습니다.",
+   "to": "짐이 무사히 도착했어요."
+  },
+  {
+   "id": "n3_hk_p031_016",
+   "field": "Sentence_Meaning",
+   "from": "주말에 피크닉을 갑니다.",
+   "to": "주말에 피크닉을 가요."
+  },
+  {
+   "id": "n3_hk_p031_017",
+   "field": "Sentence_Meaning",
+   "from": "여행 계획을 세웠습니다.",
+   "to": "여행 계획을 세웠어요."
+  },
+  {
+   "id": "n3_hk_p031_021",
+   "field": "Sentence_Meaning",
+   "from": "건강에 대한 의식이 높아지고 있습니다.",
+   "to": "건강에 대한 의식이 높아지고 있어요."
+  },
+  {
+   "id": "n3_hk_p031_023",
+   "field": "Sentence_Meaning",
+   "from": "경험을 얻는 것은 중요합니다.",
+   "to": "경험을 얻는 것은 중요해요."
+  },
+  {
+   "id": "n3_hk_p031_024",
+   "field": "Sentence_Meaning",
+   "from": "그의 생각을 이해했습니다.",
+   "to": "그의 생각을 이해했어요."
+  },
+  {
+   "id": "n3_hk_p031_025",
+   "field": "Sentence_Meaning",
+   "from": "좋은 아이디어가 떠올랐습니다.",
+   "to": "좋은 아이디어가 떠올랐어요."
+  },
+  {
+   "id": "n3_hk_p031_026",
+   "field": "Sentence_Meaning",
+   "from": "스트레스를 해소하는 방법을 찾고 있습니다.",
+   "to": "스트레스를 해소하는 방법을 찾고 있어요."
+  },
+  {
+   "id": "n3_hk_p031_027",
+   "field": "Sentence_Meaning",
+   "from": "장래에 대해 생각하고 있습니다.",
+   "to": "장래에 대해 생각하고 있어요."
+  },
+  {
+   "id": "n3_hk_p031_028",
+   "field": "Sentence_Meaning",
+   "from": "환경 문제에 관심이 있습니다.",
+   "to": "환경 문제에 관심이 있어요."
+  },
+  {
+   "id": "n3_hk_p031_029",
+   "field": "Sentence_Meaning",
+   "from": "남의 의견을 너무 신경 쓰지 마세요.",
+   "to": "남의 의견을 너무 신경 쓰지 마."
+  },
+  {
+   "id": "n3_hk_p031_031",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 기분 좋은 날씨입니다.",
+   "to": "오늘은 기분 좋은 날씨예요."
+  },
+  {
+   "id": "n3_hk_p031_033",
+   "field": "Sentence_Meaning",
+   "from": "극적인 변화가 있었습니다.",
+   "to": "극적인 변화가 있었어요."
+  },
+  {
+   "id": "n3_hk_p031_034",
+   "field": "Sentence_Meaning",
+   "from": "그는 잘 지낸다고 말했습니다.",
+   "to": "그는 잘 지낸다고 말했어요."
+  },
+  {
+   "id": "n3_hk_p031_035",
+   "field": "Sentence_Meaning",
+   "from": "새로운 말을 배웠습니다.",
+   "to": "새로운 말을 배웠어요."
+  },
+  {
+   "id": "n3_hk_p031_040",
+   "field": "Sentence_Meaning",
+   "from": "그는 사회인이 되었습니다.",
+   "to": "그는 사회인이 되었어요."
+  },
+  {
+   "id": "n3_hk_p031_041",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 조깅하는 습관이 있습니다.",
+   "to": "매일 아침 조깅하는 습관이 있어요."
+  },
+  {
+   "id": "n3_hk_p031_043",
+   "field": "Sentence_Meaning",
+   "from": "시합에서 승리를 목표로 합니다.",
+   "to": "시합에서 승리를 목표로 해요."
+  },
+  {
+   "id": "n3_hk_p031_044",
+   "field": "Sentence_Meaning",
+   "from": "가족은 소중하다고 생각합니다.",
+   "to": "가족은 소중하다고 생각해요."
+  },
+  {
+   "id": "n3_hk_p031_046",
+   "field": "Sentence_Meaning",
+   "from": "일의 순서를 확실히 정합시다.",
+   "to": "일의 순서를 같이 확실히 정해요."
+  },
+  {
+   "id": "n3_hk_p031_048",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 특별한 날입니다.",
+   "to": "오늘은 특별한 날이에요."
+  },
+  {
+   "id": "n3_hk_p032_002",
+   "field": "Sentence_Meaning",
+   "from": "비가 오는 경우에는 경기가 중지됩니다.",
+   "to": "비가 오는 경우에는 경기가 중지돼요."
+  },
+  {
+   "id": "n3_hk_p032_003",
+   "field": "Sentence_Meaning",
+   "from": "스스로 판단하는 능력이 중요합니다.",
+   "to": "스스로 판단하는 능력이 중요해요."
+  },
+  {
+   "id": "n3_hk_p032_004",
+   "field": "Sentence_Meaning",
+   "from": "그의 의견은 보통이라고 생각합니다.",
+   "to": "그의 의견은 보통이라고 생각해요."
+  },
+  {
+   "id": "n3_hk_p032_005",
+   "field": "Sentence_Meaning",
+   "from": "옛날에는 자주 이 강에서 놀았습니다.",
+   "to": "옛날에는 자주 이 강에서 놀았어요."
+  },
+  {
+   "id": "n3_hk_p032_006",
+   "field": "Sentence_Meaning",
+   "from": "여행의 목적은 휴식하는 것입니다.",
+   "to": "여행의 목적은 휴식하는 거예요."
+  },
+  {
+   "id": "n3_hk_p032_007",
+   "field": "Sentence_Meaning",
+   "from": "메일 주고받는 것이 늘었습니다.",
+   "to": "메일 주고받는 것이 늘었어요."
+  },
+  {
+   "id": "n3_hk_p032_008",
+   "field": "Sentence_Meaning",
+   "from": "노래 콘테스트에 참가했습니다.",
+   "to": "노래 콘테스트에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p032_009",
+   "field": "Sentence_Meaning",
+   "from": "지각하는 것은 실례라고 생각합니다.",
+   "to": "지각하는 것은 실례라고 생각해요."
+  },
+  {
+   "id": "n3_hk_p032_012",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 책을 추천했습니다.",
+   "to": "친구에게 책을 추천했어요."
+  },
+  {
+   "id": "n3_hk_p032_013",
+   "field": "Sentence_Meaning",
+   "from": "일의 스트레스가 많습니다.",
+   "to": "일의 스트레스가 많아요."
+  },
+  {
+   "id": "n3_hk_p032_016",
+   "field": "Sentence_Meaning",
+   "from": "시험은 힘들다고 생각합니다.",
+   "to": "시험은 힘들다고 생각해요."
+  },
+  {
+   "id": "n3_hk_p032_018",
+   "field": "Sentence_Meaning",
+   "from": "장래의 고민을 이야기했습니다.",
+   "to": "장래의 고민을 이야기했어요."
+  },
+  {
+   "id": "n3_hk_p032_019",
+   "field": "Sentence_Meaning",
+   "from": "새로운 일에 익숙해졌습니다.",
+   "to": "새로운 일에 익숙해졌어요."
+  },
+  {
+   "id": "n3_hk_p032_023",
+   "field": "Sentence_Meaning",
+   "from": "좋은 아이디어가 떠올랐습니다.",
+   "to": "좋은 아이디어가 떠올랐어요."
+  },
+  {
+   "id": "n3_hk_p032_024",
+   "field": "Sentence_Meaning",
+   "from": "집에 있으면 안도감이 있습니다.",
+   "to": "집에 있으면 안도감이 있어요."
+  },
+  {
+   "id": "n3_hk_p032_028",
+   "field": "Sentence_Meaning",
+   "from": "여러분께 감사하고 있습니다.",
+   "to": "여러분께 감사하고 있어요."
+  },
+  {
+   "id": "n3_hk_p032_029",
+   "field": "Sentence_Meaning",
+   "from": "새로운 상품이 관심을 모으고 있습니다.",
+   "to": "새로운 상품이 관심을 모으고 있어요."
+  },
+  {
+   "id": "n3_hk_p032_030",
+   "field": "Sentence_Meaning",
+   "from": "시험을 향해 열심히 하겠습니다.",
+   "to": "시험을 향해 열심히 할게요."
+  },
+  {
+   "id": "n3_hk_p032_032",
+   "field": "Sentence_Meaning",
+   "from": "물건을 잊은 것을 깨달았습니다.",
+   "to": "물건을 잊은 것을 깨달았어요."
+  },
+  {
+   "id": "n3_hk_p032_034",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 기분이 좋습니다.",
+   "to": "오늘은 기분이 좋아요."
+  },
+  {
+   "id": "n3_hk_p032_035",
+   "field": "Sentence_Meaning",
+   "from": "낫토를 싫어합니다.",
+   "to": "낫토를 싫어해요."
+  },
+  {
+   "id": "n3_hk_p032_038",
+   "field": "Sentence_Meaning",
+   "from": "적신호에서 멈춥시다.",
+   "to": "빨간불에서는 멈추도록 해요."
+  },
+  {
+   "id": "n3_hk_p032_040",
+   "field": "Sentence_Meaning",
+   "from": "낡은 옷을 업사이클했습니다.",
+   "to": "낡은 옷을 업사이클했어요."
+  },
+  {
+   "id": "n3_hk_p032_041",
+   "field": "Sentence_Meaning",
+   "from": "운전 면허를 막 땄습니다.",
+   "to": "운전 면허를 막 땄어요."
+  },
+  {
+   "id": "n3_hk_p032_043",
+   "field": "Sentence_Meaning",
+   "from": "새로운 기술을 개발했습니다.",
+   "to": "새로운 기술을 개발했어요."
+  },
+  {
+   "id": "n3_hk_p032_044",
+   "field": "Sentence_Meaning",
+   "from": "이 상품의 활용도는 높습니다.",
+   "to": "이 상품의 활용도는 높아요."
+  },
+  {
+   "id": "n3_hk_p032_045",
+   "field": "Sentence_Meaning",
+   "from": "보험에 가입했습니다.",
+   "to": "보험에 가입했어요."
+  },
+  {
+   "id": "n3_hk_p032_046",
+   "field": "Sentence_Meaning",
+   "from": "환경을 지키는 것이 중요합니다.",
+   "to": "환경을 지키는 것이 중요해요."
+  },
+  {
+   "id": "n3_hk_p033_001",
+   "field": "Sentence_Meaning",
+   "from": "대중교통 기관을 이용해서 학교에 갑니다.",
+   "to": "대중교통 기관을 이용해서 학교에 가요."
+  },
+  {
+   "id": "n3_hk_p033_002",
+   "field": "Sentence_Meaning",
+   "from": "새로운 공장이 마을에 생겼습니다.",
+   "to": "새로운 공장이 마을에 생겼어요."
+  },
+  {
+   "id": "n3_hk_p033_003",
+   "field": "Sentence_Meaning",
+   "from": "어제 교통사고가 있었습니다.",
+   "to": "어제 교통사고가 있었어요."
+  },
+  {
+   "id": "n3_hk_p033_007",
+   "field": "Sentence_Meaning",
+   "from": "국제 회의가 도쿄에서 열립니다.",
+   "to": "국제 회의가 도쿄에서 열려요."
+  },
+  {
+   "id": "n3_hk_p033_010",
+   "field": "Sentence_Meaning",
+   "from": "그는 사고를 당해 부상을 입었습니다.",
+   "to": "그는 사고를 당해 부상을 입었어요."
+  },
+  {
+   "id": "n3_hk_p033_011",
+   "field": "Sentence_Meaning",
+   "from": "역에서 회사까지 셔틀버스가 있습니다.",
+   "to": "역에서 회사까지 셔틀버스가 있어요."
+  },
+  {
+   "id": "n3_hk_p033_012",
+   "field": "Sentence_Meaning",
+   "from": "몸 상태가 좋지 않습니다.",
+   "to": "몸 상태가 좋지 않아요."
+  },
+  {
+   "id": "n3_hk_p033_014",
+   "field": "Sentence_Meaning",
+   "from": "수면 부족으로 피곤합니다.",
+   "to": "수면 부족으로 피곤해요."
+  },
+  {
+   "id": "n3_hk_p033_015",
+   "field": "Sentence_Meaning",
+   "from": "새로운 제도가 도입되었습니다.",
+   "to": "새로운 제도가 도입되었어요."
+  },
+  {
+   "id": "n3_hk_p033_016",
+   "field": "Sentence_Meaning",
+   "from": "이 제품은 품질이 좋습니다.",
+   "to": "이 제품은 품질이 좋아요."
+  },
+  {
+   "id": "n3_hk_p033_017",
+   "field": "Sentence_Meaning",
+   "from": "여기에 주차하면 안 됩니다.",
+   "to": "여기에 주차하면 안 돼요."
+  },
+  {
+   "id": "n3_hk_p033_018",
+   "field": "Sentence_Meaning",
+   "from": "새로운 기술에 주목하고 있습니다.",
+   "to": "새로운 기술에 주목하고 있어요."
+  },
+  {
+   "id": "n3_hk_p033_022",
+   "field": "Sentence_Meaning",
+   "from": "감기를 치료하기 위해 약을 먹습니다.",
+   "to": "감기를 치료하기 위해 약을 먹어요."
+  },
+  {
+   "id": "n3_hk_p033_023",
+   "field": "Sentence_Meaning",
+   "from": "판단력을 단련하는 것이 중요합니다.",
+   "to": "판단력을 단련하는 것이 중요해요."
+  },
+  {
+   "id": "n3_hk_p033_024",
+   "field": "Sentence_Meaning",
+   "from": "다음 달에 새 집으로 이사합니다.",
+   "to": "다음 달에 새 집으로 이사해요."
+  },
+  {
+   "id": "n3_hk_p033_025",
+   "field": "Sentence_Meaning",
+   "from": "이 장소는 안전하다고 생각합니다.",
+   "to": "이 장소는 안전하다고 생각해요."
+  },
+  {
+   "id": "n3_hk_p033_026",
+   "field": "Sentence_Meaning",
+   "from": "인터넷으로 정보를 조사합니다.",
+   "to": "인터넷으로 정보를 조사해요."
+  },
+  {
+   "id": "n3_hk_p033_027",
+   "field": "Sentence_Meaning",
+   "from": "매일 차를 운전하고 있습니다.",
+   "to": "매일 차를 운전하고 있어요."
+  },
+  {
+   "id": "n3_hk_p033_032",
+   "field": "Sentence_Meaning",
+   "from": "이 약에는 위험성이 있습니다.",
+   "to": "이 약에는 위험성이 있어요."
+  },
+  {
+   "id": "n3_hk_p033_034",
+   "field": "Sentence_Meaning",
+   "from": "공중에 새가 날고 있습니다.",
+   "to": "공중에 새가 날고 있어요."
+  },
+  {
+   "id": "n3_hk_p033_035",
+   "field": "Sentence_Meaning",
+   "from": "경험자가 일을 가르칩니다.",
+   "to": "경험자가 일을 가르쳐요."
+  },
+  {
+   "id": "n3_hk_p033_038",
+   "field": "Sentence_Meaning",
+   "from": "국가의 법률을 지킵시다.",
+   "to": "국가의 법률을 지키도록 해요."
+  },
+  {
+   "id": "n3_hk_p033_039",
+   "field": "Sentence_Meaning",
+   "from": "최소한의 비용으로 여행합니다.",
+   "to": "최소한의 비용으로 여행해요."
+  },
+  {
+   "id": "n3_hk_p033_041",
+   "field": "Sentence_Meaning",
+   "from": "새로운 시설이 생겼습니다.",
+   "to": "새로운 시설이 생겼어요."
+  },
+  {
+   "id": "n3_hk_p033_042",
+   "field": "Sentence_Meaning",
+   "from": "공장의 작업을 자동화했습니다.",
+   "to": "공장의 작업을 자동화했어요."
+  },
+  {
+   "id": "n3_hk_p033_043",
+   "field": "Sentence_Meaning",
+   "from": "자동차 회사에서 일하고 있습니다.",
+   "to": "자동차 회사에서 일하고 있어요."
+  },
+  {
+   "id": "n3_hk_p033_044",
+   "field": "Sentence_Meaning",
+   "from": "과일 종류가 많습니다.",
+   "to": "과일 종류가 많아요."
+  },
+  {
+   "id": "n3_hk_p033_046",
+   "field": "Sentence_Meaning",
+   "from": "물 사용량을 줄입시다.",
+   "to": "물 사용량을 줄이도록 해요."
+  },
+  {
+   "id": "n3_hk_p033_047",
+   "field": "Sentence_Meaning",
+   "from": "이 마을의 인구가 늘고 있습니다.",
+   "to": "이 마을의 인구가 늘고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_001",
+   "field": "Sentence_Meaning",
+   "from": "그는 프로젝트의 책임을 맡고 있습니다.",
+   "to": "그는 프로젝트의 책임을 맡고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_002",
+   "field": "Sentence_Meaning",
+   "from": "이 방은 회의 전용입니다.",
+   "to": "이 방은 회의 전용이에요."
+  },
+  {
+   "id": "n3_hk_p034_005",
+   "field": "Sentence_Meaning",
+   "from": "태양광 발전은 환경에 좋습니다.",
+   "to": "태양광 발전은 환경에 좋아요."
+  },
+  {
+   "id": "n3_hk_p034_008",
+   "field": "Sentence_Meaning",
+   "from": "인터넷으로 통신이 빠릅니다.",
+   "to": "인터넷으로 통신이 빨라요."
+  },
+  {
+   "id": "n3_hk_p034_009",
+   "field": "Sentence_Meaning",
+   "from": "일회용품은 환경에 나쁩니다.",
+   "to": "일회용품은 환경에 나빠요."
+  },
+  {
+   "id": "n3_hk_p034_011",
+   "field": "Sentence_Meaning",
+   "from": "한자의 글자를 기억하고 있습니다.",
+   "to": "한자의 글자를 기억하고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_012",
+   "field": "Sentence_Meaning",
+   "from": "이 마을 주민은 친절합니다.",
+   "to": "이 마을 주민은 친절해요."
+  },
+  {
+   "id": "n3_hk_p034_014",
+   "field": "Sentence_Meaning",
+   "from": "매일 수업에 출석합니다.",
+   "to": "매일 수업에 출석해요."
+  },
+  {
+   "id": "n3_hk_p034_016",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 초등학교에 다니고 있습니다.",
+   "to": "아이들은 초등학교에 다니고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_017",
+   "field": "Sentence_Meaning",
+   "from": "초보자라도 쉽게 할 수 있습니다.",
+   "to": "초보자라도 쉽게 할 수 있어요."
+  },
+  {
+   "id": "n3_hk_p034_019",
+   "field": "Sentence_Meaning",
+   "from": "선생님께 질문을 했습니다.",
+   "to": "선생님께 질문을 했어요."
+  },
+  {
+   "id": "n3_hk_p034_020",
+   "field": "Sentence_Meaning",
+   "from": "조기 발견이 중요합니다.",
+   "to": "조기 발견이 중요해요."
+  },
+  {
+   "id": "n3_hk_p034_021",
+   "field": "Sentence_Meaning",
+   "from": "그는 대학생입니다.",
+   "to": "그는 대학생이에요."
+  },
+  {
+   "id": "n3_hk_p034_022",
+   "field": "Sentence_Meaning",
+   "from": "일에 힘을 쏟고 있습니다.",
+   "to": "일에 힘을 쏟고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_023",
+   "field": "Sentence_Meaning",
+   "from": "이 도시는 상업의 중심입니다.",
+   "to": "이 도시는 상업의 중심이에요."
+  },
+  {
+   "id": "n3_hk_p034_024",
+   "field": "Sentence_Meaning",
+   "from": "그는 수학 천재입니다.",
+   "to": "그는 수학 천재예요."
+  },
+  {
+   "id": "n3_hk_p034_025",
+   "field": "Sentence_Meaning",
+   "from": "피아노를 배우고 있습니다.",
+   "to": "피아노를 배우고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_026",
+   "field": "Sentence_Meaning",
+   "from": "아이들은 학원 때문에 바쁩니다.",
+   "to": "아이들은 학원 때문에 바쁘다."
+  },
+  {
+   "id": "n3_hk_p034_027",
+   "field": "Sentence_Meaning",
+   "from": "내년에 대학에 입학합니다.",
+   "to": "내년에 대학에 입학해요."
+  },
+  {
+   "id": "n3_hk_p034_030",
+   "field": "Sentence_Meaning",
+   "from": "회의에서 의견을 말했습니다.",
+   "to": "회의에서 의견을 말했어요."
+  },
+  {
+   "id": "n3_hk_p034_032",
+   "field": "Sentence_Meaning",
+   "from": "영어를 공부하고 있습니다.",
+   "to": "영어를 공부하고 있어요."
+  },
+  {
+   "id": "n3_hk_p034_034",
+   "field": "Sentence_Meaning",
+   "from": "선생님께 글 쓰는 법을 배웠습니다.",
+   "to": "선생님께 글 쓰는 법을 배웠어요."
+  },
+  {
+   "id": "n3_hk_p034_036",
+   "field": "Sentence_Meaning",
+   "from": "음악 듣는 것을 좋아합니다.",
+   "to": "음악 듣는 것을 좋아해요."
+  },
+  {
+   "id": "n3_hk_p034_037",
+   "field": "Sentence_Meaning",
+   "from": "외국어를 말할 수 있습니까?",
+   "to": "외국어를 말할 수 있어요?"
+  },
+  {
+   "id": "n3_hk_p034_039",
+   "field": "Sentence_Meaning",
+   "from": "한자를 쓰는 것은 어렵습니다.",
+   "to": "한자를 쓰는 것은 어려워요."
+  },
+  {
+   "id": "n3_hk_p034_041",
+   "field": "Sentence_Meaning",
+   "from": "유학의 계기는 친구입니다.",
+   "to": "유학의 계기는 친구예요."
+  },
+  {
+   "id": "n3_hk_p035_001",
+   "field": "Sentence_Meaning",
+   "from": "그는 매일 노래를 부르고 있습니다.",
+   "to": "그는 매일 노래를 부르고 있어요."
+  },
+  {
+   "id": "n3_hk_p035_002",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 공원에서 운동합니다.",
+   "to": "매일 아침 공원에서 운동해요."
+  },
+  {
+   "id": "n3_hk_p035_003",
+   "field": "Sentence_Meaning",
+   "from": "축제에서 춤을 췄습니다.",
+   "to": "축제에서 춤을 췄어요."
+  },
+  {
+   "id": "n3_hk_p035_004",
+   "field": "Sentence_Meaning",
+   "from": "주말에 꽃놀이를 갑니다.",
+   "to": "주말에 꽃놀이를 가요."
+  },
+  {
+   "id": "n3_hk_p035_005",
+   "field": "Sentence_Meaning",
+   "from": "그는 큰 회사의 회사원입니다.",
+   "to": "그는 큰 회사의 회사원이에요."
+  },
+  {
+   "id": "n3_hk_p035_006",
+   "field": "Sentence_Meaning",
+   "from": "다음 주에 교류회가 있습니다.",
+   "to": "다음 주에 교류회가 있어요."
+  },
+  {
+   "id": "n3_hk_p035_007",
+   "field": "Sentence_Meaning",
+   "from": "가을 단풍이 매우 아름답습니다.",
+   "to": "가을 단풍이 매우 아름다워요."
+  },
+  {
+   "id": "n3_hk_p035_010",
+   "field": "Sentence_Meaning",
+   "from": "회의에서 자기소개를 했습니다.",
+   "to": "회의에서 자기소개를 했어요."
+  },
+  {
+   "id": "n3_hk_p035_012",
+   "field": "Sentence_Meaning",
+   "from": "시험은 다음 주에 실시됩니다.",
+   "to": "시험은 다음 주에 실시돼요."
+  },
+  {
+   "id": "n3_hk_p035_013",
+   "field": "Sentence_Meaning",
+   "from": "영어 스쿨에 다니고 있습니다.",
+   "to": "영어 스쿨에 다니고 있어요."
+  },
+  {
+   "id": "n3_hk_p035_014",
+   "field": "Sentence_Meaning",
+   "from": "이 방은 공간이 넓습니다.",
+   "to": "이 방은 공간이 넓어요."
+  },
+  {
+   "id": "n3_hk_p035_015",
+   "field": "Sentence_Meaning",
+   "from": "선생님이 자세히 설명했습니다.",
+   "to": "선생님이 자세히 설명했어요."
+  },
+  {
+   "id": "n3_hk_p035_018",
+   "field": "Sentence_Meaning",
+   "from": "역 근처에 센터가 있습니다.",
+   "to": "역 근처에 센터가 있어요."
+  },
+  {
+   "id": "n3_hk_p035_019",
+   "field": "Sentence_Meaning",
+   "from": "그는 일본어가 전문입니다.",
+   "to": "그는 일본어가 전문이에요."
+  },
+  {
+   "id": "n3_hk_p035_020",
+   "field": "Sentence_Meaning",
+   "from": "공장 견학에서 체험했습니다.",
+   "to": "공장 견학에서 체험했어요."
+  },
+  {
+   "id": "n3_hk_p035_021",
+   "field": "Sentence_Meaning",
+   "from": "주말에 친구와 탁구를 합니다.",
+   "to": "주말에 친구와 탁구를 해요."
+  },
+  {
+   "id": "n3_hk_p035_023",
+   "field": "Sentence_Meaning",
+   "from": "매주 춤 레슨이 있습니다.",
+   "to": "매주 춤 레슨이 있어요."
+  },
+  {
+   "id": "n3_hk_p035_024",
+   "field": "Sentence_Meaning",
+   "from": "이 축제는 전통적입니다.",
+   "to": "이 축제는 전통적이에요."
+  },
+  {
+   "id": "n3_hk_p035_026",
+   "field": "Sentence_Meaning",
+   "from": "18세 이하는 무료입니다.",
+   "to": "18세 이하는 무료예요."
+  },
+  {
+   "id": "n3_hk_p035_028",
+   "field": "Sentence_Meaning",
+   "from": "수업은 9시에 시작합니다.",
+   "to": "수업은 9시에 시작해요."
+  },
+  {
+   "id": "n3_hk_p035_030",
+   "field": "Sentence_Meaning",
+   "from": "각 날짜에 이벤트가 있습니다.",
+   "to": "각 날짜에 이벤트가 있어요."
+  },
+  {
+   "id": "n3_hk_p035_034",
+   "field": "Sentence_Meaning",
+   "from": "새로운 반에 들어갔습니다.",
+   "to": "새로운 반에 들어갔어요."
+  },
+  {
+   "id": "n3_hk_p035_035",
+   "field": "Sentence_Meaning",
+   "from": "해외에서의 경험이 있습니다.",
+   "to": "해외에서의 경험이 있어요."
+  },
+  {
+   "id": "n3_hk_p035_037",
+   "field": "Sentence_Meaning",
+   "from": "은행 계좌를 개설했습니다.",
+   "to": "은행 계좌를 개설했어요."
+  },
+  {
+   "id": "n3_hk_p035_038",
+   "field": "Sentence_Meaning",
+   "from": "요리 코스를 주문했습니다.",
+   "to": "요리 코스를 주문했어요."
+  },
+  {
+   "id": "n3_hk_p035_039",
+   "field": "Sentence_Meaning",
+   "from": "아이가 공원에서 놀고 있습니다.",
+   "to": "아이가 공원에서 놀고 있어요."
+  },
+  {
+   "id": "n3_hk_p035_040",
+   "field": "Sentence_Meaning",
+   "from": "여행 마지막 날에 기념품을 샀습니다.",
+   "to": "여행 마지막 날에 기념품을 샀어요."
+  },
+  {
+   "id": "n3_hk_p035_041",
+   "field": "Sentence_Meaning",
+   "from": "재료비는 따로 지불합니다.",
+   "to": "재료비는 따로 지불해요."
+  },
+  {
+   "id": "n3_hk_p035_043",
+   "field": "Sentence_Meaning",
+   "from": "사전에 예약이 필요합니다.",
+   "to": "사전에 예약이 필요해요."
+  },
+  {
+   "id": "n3_hk_p035_044",
+   "field": "Sentence_Meaning",
+   "from": "계산대에서 현금을 지불했습니다.",
+   "to": "계산대에서 현금을 지불했어요."
+  },
+  {
+   "id": "n3_hk_p035_045",
+   "field": "Sentence_Meaning",
+   "from": "여름에 일본어 강좌를 수강합니다.",
+   "to": "여름에 일본어 강좌를 수강해요."
+  },
+  {
+   "id": "n3_hk_p035_046",
+   "field": "Sentence_Meaning",
+   "from": "출발일은 내일입니다.",
+   "to": "출발일은 내일이에요."
+  },
+  {
+   "id": "n3_hk_p035_047",
+   "field": "Sentence_Meaning",
+   "from": "남동생은 초등학생입니다.",
+   "to": "남동생은 초등학생이에요."
+  },
+  {
+   "id": "n3_hk_p035_048",
+   "field": "Sentence_Meaning",
+   "from": "상급 반으로 진급했습니다.",
+   "to": "상급 반으로 진급했어요."
+  },
+  {
+   "id": "n3_hk_p035_049",
+   "field": "Sentence_Meaning",
+   "from": "초중학생은 할인이 있습니다.",
+   "to": "초중학생은 할인이 있어요."
+  },
+  {
+   "id": "n3_hk_p036_002",
+   "field": "Sentence_Meaning",
+   "from": "역 앞에 새로운 카페가 생겼습니다.",
+   "to": "역 앞에 새로운 카페가 생겼어요."
+  },
+  {
+   "id": "n3_hk_p036_004",
+   "field": "Sentence_Meaning",
+   "from": "아이들이 공원에서 놀고 있습니다.",
+   "to": "아이들이 공원에서 놀고 있어요."
+  },
+  {
+   "id": "n3_hk_p036_005",
+   "field": "Sentence_Meaning",
+   "from": "편의점에서 도시락을 샀습니다.",
+   "to": "편의점에서 도시락을 샀어요."
+  },
+  {
+   "id": "n3_hk_p036_008",
+   "field": "Sentence_Meaning",
+   "from": "지하철로 회사에 갑니다.",
+   "to": "지하철로 회사에 가요."
+  },
+  {
+   "id": "n3_hk_p036_010",
+   "field": "Sentence_Meaning",
+   "from": "백화점에서 쇼핑을 했습니다.",
+   "to": "백화점에서 쇼핑을 했어요."
+  },
+  {
+   "id": "n3_hk_p036_011",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 전철로 학교에 갑니다.",
+   "to": "매일 아침 전철로 학교에 가요."
+  },
+  {
+   "id": "n3_hk_p036_012",
+   "field": "Sentence_Meaning",
+   "from": "다음 역에서 전철을 갈아탑니다.",
+   "to": "다음 역에서 전철을 갈아타요."
+  },
+  {
+   "id": "n3_hk_p036_013",
+   "field": "Sentence_Meaning",
+   "from": "박물관에서 오래된 그림을 봤습니다.",
+   "to": "박물관에서 오래된 그림을 봤어요."
+  },
+  {
+   "id": "n3_hk_p036_015",
+   "field": "Sentence_Meaning",
+   "from": "버스정류장에서 친구를 기다립니다.",
+   "to": "버스정류장에서 친구를 기다려요."
+  },
+  {
+   "id": "n3_hk_p036_016",
+   "field": "Sentence_Meaning",
+   "from": "병원에서 진찰을 받았습니다.",
+   "to": "병원에서 진찰을 받았어요."
+  },
+  {
+   "id": "n3_hk_p036_017",
+   "field": "Sentence_Meaning",
+   "from": "이 방은 매우 넓습니다.",
+   "to": "이 방은 매우 넓어요."
+  },
+  {
+   "id": "n3_hk_p036_018",
+   "field": "Sentence_Meaning",
+   "from": "새 맨션으로 이사했습니다.",
+   "to": "새 맨션으로 이사했어요."
+  },
+  {
+   "id": "n3_hk_p036_019",
+   "field": "Sentence_Meaning",
+   "from": "가장 가까운 역은 어디입니까?",
+   "to": "가장 가까운 역은 어디예요?"
+  },
+  {
+   "id": "n3_hk_p036_020",
+   "field": "Sentence_Meaning",
+   "from": "귀갓길에 슈퍼에 들렀습니다.",
+   "to": "귀갓길에 슈퍼에 들렀어요."
+  },
+  {
+   "id": "n3_hk_p036_023",
+   "field": "Sentence_Meaning",
+   "from": "배터리가 다 돼서 스마트폰을 사용할 수 없습니다.",
+   "to": "배터리가 다 돼서 스마트폰을 사용할 수 없어요."
+  },
+  {
+   "id": "n3_hk_p036_025",
+   "field": "Sentence_Meaning",
+   "from": "빨랫감을 널었습니다.",
+   "to": "빨랫감을 널었어요."
+  },
+  {
+   "id": "n3_hk_p036_026",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 방을 청소합니다.",
+   "to": "매일 아침 방을 청소해요."
+  },
+  {
+   "id": "n3_hk_p036_027",
+   "field": "Sentence_Meaning",
+   "from": "주말에 청소기를 돌립니다.",
+   "to": "주말에 청소기를 돌려요."
+  },
+  {
+   "id": "n3_hk_p036_032",
+   "field": "Sentence_Meaning",
+   "from": "서랍에 서류를 넣었습니다.",
+   "to": "서랍에 서류를 넣었어요."
+  },
+  {
+   "id": "n3_hk_p036_033",
+   "field": "Sentence_Meaning",
+   "from": "먼지가 많이 있습니다.",
+   "to": "먼지가 많이 있어요."
+  },
+  {
+   "id": "n3_hk_p036_034",
+   "field": "Sentence_Meaning",
+   "from": "책장에 새 책을 놓았습니다.",
+   "to": "책장에 새 책을 놓았어요."
+  },
+  {
+   "id": "n3_hk_p036_035",
+   "field": "Sentence_Meaning",
+   "from": "창문을 열어 환기합시다.",
+   "to": "창문을 열고 같이 환기해요."
+  },
+  {
+   "id": "n3_hk_p036_037",
+   "field": "Sentence_Meaning",
+   "from": "바닥에 앉아 이야기합시다.",
+   "to": "바닥에 앉아서 같이 이야기해요."
+  },
+  {
+   "id": "n3_hk_p036_038",
+   "field": "Sentence_Meaning",
+   "from": "회의실에서 미팅이 있습니다.",
+   "to": "회의실에서 미팅이 있어요."
+  },
+  {
+   "id": "n3_hk_p036_039",
+   "field": "Sentence_Meaning",
+   "from": "학교에 매일 다니고 있습니다.",
+   "to": "학교에 매일 다니고 있어요."
+  },
+  {
+   "id": "n3_hk_p036_041",
+   "field": "Sentence_Meaning",
+   "from": "자료를 복사했습니다.",
+   "to": "자료를 복사했어요."
+  },
+  {
+   "id": "n3_hk_p036_042",
+   "field": "Sentence_Meaning",
+   "from": "매일 일이 바쁩니다.",
+   "to": "매일 일이 바빠요."
+  },
+  {
+   "id": "n3_hk_p036_043",
+   "field": "Sentence_Meaning",
+   "from": "회의 자료를 준비했습니다.",
+   "to": "회의 자료를 준비했어요."
+  },
+  {
+   "id": "n3_hk_p036_045",
+   "field": "Sentence_Meaning",
+   "from": "내일 세미나에 참가합니다.",
+   "to": "내일 세미나에 참가해요."
+  },
+  {
+   "id": "n3_hk_p037_002",
+   "field": "Sentence_Meaning",
+   "from": "새 책상을 샀습니다.",
+   "to": "새 책상을 샀어요."
+  },
+  {
+   "id": "n3_hk_p037_003",
+   "field": "Sentence_Meaning",
+   "from": "연구 결과를 발표했습니다.",
+   "to": "연구 결과를 발표했어요."
+  },
+  {
+   "id": "n3_hk_p037_005",
+   "field": "Sentence_Meaning",
+   "from": "프린터가 고장났습니다.",
+   "to": "프린터가 고장났어요."
+  },
+  {
+   "id": "n3_hk_p037_007",
+   "field": "Sentence_Meaning",
+   "from": "이 문제는 어렵습니다.",
+   "to": "이 문제는 어려워요."
+  },
+  {
+   "id": "n3_hk_p037_008",
+   "field": "Sentence_Meaning",
+   "from": "부재중 전화에 메시지가 들어 있었습니다.",
+   "to": "부재중 전화에 메시지가 들어 있었어요."
+  },
+  {
+   "id": "n3_hk_p037_009",
+   "field": "Sentence_Meaning",
+   "from": "일본 역사를 공부하고 있습니다.",
+   "to": "일본 역사를 공부하고 있어요."
+  },
+  {
+   "id": "n3_hk_p037_010",
+   "field": "Sentence_Meaning",
+   "from": "나중에 연락하겠습니다.",
+   "to": "나중에 연락할게요."
+  },
+  {
+   "id": "n3_hk_p037_012",
+   "field": "Sentence_Meaning",
+   "from": "이 케이크는 매우 맛있습니다.",
+   "to": "이 케이크는 매우 맛있어요."
+  },
+  {
+   "id": "n3_hk_p037_013",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 차를 마십니다.",
+   "to": "매일 아침 차를 마셔요."
+  },
+  {
+   "id": "n3_hk_p037_014",
+   "field": "Sentence_Meaning",
+   "from": "관광 가이드를 부탁했습니다.",
+   "to": "관광 가이드를 부탁했어요."
+  },
+  {
+   "id": "n3_hk_p037_015",
+   "field": "Sentence_Meaning",
+   "from": "새로운 카페가 생겼습니다.",
+   "to": "새로운 카페가 생겼어요."
+  },
+  {
+   "id": "n3_hk_p037_016",
+   "field": "Sentence_Meaning",
+   "from": "아침에는 커피를 마십니다.",
+   "to": "아침에는 커피를 마셔요."
+  },
+  {
+   "id": "n3_hk_p037_017",
+   "field": "Sentence_Meaning",
+   "from": "대학 동아리에 들어가 있습니다.",
+   "to": "대학 동아리에 들어가 있어요."
+  },
+  {
+   "id": "n3_hk_p037_018",
+   "field": "Sentence_Meaning",
+   "from": "친구를 영화에 초대했습니다.",
+   "to": "친구를 영화에 초대했어요."
+  },
+  {
+   "id": "n3_hk_p037_020",
+   "field": "Sentence_Meaning",
+   "from": "신입 부원이 세 명 있습니다.",
+   "to": "신입 부원이 세 명 있어요."
+  },
+  {
+   "id": "n3_hk_p037_021",
+   "field": "Sentence_Meaning",
+   "from": "여름방학에 여행을 갑니다.",
+   "to": "여름방학에 여행을 가요."
+  },
+  {
+   "id": "n3_hk_p037_022",
+   "field": "Sentence_Meaning",
+   "from": "회사 회식이 있습니다.",
+   "to": "회사 회식이 있어요."
+  },
+  {
+   "id": "n3_hk_p037_023",
+   "field": "Sentence_Meaning",
+   "from": "뉴스를 방송하고 있습니다.",
+   "to": "뉴스를 방송하고 있어요."
+  },
+  {
+   "id": "n3_hk_p037_024",
+   "field": "Sentence_Meaning",
+   "from": "주말에 봉사활동을 합니다.",
+   "to": "주말에 봉사활동을 해요."
+  },
+  {
+   "id": "n3_hk_p037_025",
+   "field": "Sentence_Meaning",
+   "from": "새 책을 읽었습니다.",
+   "to": "새 책을 읽었어요."
+  },
+  {
+   "id": "n3_hk_p037_026",
+   "field": "Sentence_Meaning",
+   "from": "마라톤 대회에 참가했습니다.",
+   "to": "마라톤 대회에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p037_027",
+   "field": "Sentence_Meaning",
+   "from": "매일 아침 요가를 하고 있습니다.",
+   "to": "매일 아침 요가를 하고 있어요."
+  },
+  {
+   "id": "n3_hk_p037_028",
+   "field": "Sentence_Meaning",
+   "from": "신문을 매일 읽습니다.",
+   "to": "신문을 매일 읽어요."
+  },
+  {
+   "id": "n3_hk_p037_029",
+   "field": "Sentence_Meaning",
+   "from": "여름에 여행을 갑니다.",
+   "to": "여름에 여행을 가요."
+  },
+  {
+   "id": "n3_hk_p037_030",
+   "field": "Sentence_Meaning",
+   "from": "공항에서 친구를 기다립니다.",
+   "to": "공항에서 친구를 기다려요."
+  },
+  {
+   "id": "n3_hk_p037_031",
+   "field": "Sentence_Meaning",
+   "from": "축구 시합을 봤습니다.",
+   "to": "축구 시합을 봤어요."
+  },
+  {
+   "id": "n3_hk_p037_032",
+   "field": "Sentence_Meaning",
+   "from": "유명한 셰프의 요리를 먹었습니다.",
+   "to": "유명한 셰프의 요리를 먹었어요."
+  },
+  {
+   "id": "n3_hk_p037_034",
+   "field": "Sentence_Meaning",
+   "from": "스시를 매우 좋아합니다.",
+   "to": "스시를 매우 좋아해요."
+  },
+  {
+   "id": "n3_hk_p037_036",
+   "field": "Sentence_Meaning",
+   "from": "중화 요리를 좋아합니다.",
+   "to": "중화 요리를 좋아해요."
+  },
+  {
+   "id": "n3_hk_p037_037",
+   "field": "Sentence_Meaning",
+   "from": "관광 투어에 참가했습니다.",
+   "to": "관광 투어에 참가했어요."
+  },
+  {
+   "id": "n3_hk_p037_038",
+   "field": "Sentence_Meaning",
+   "from": "그의 이야기는 잘 통합니다.",
+   "to": "그의 이야기는 잘 통해요."
+  },
+  {
+   "id": "n3_hk_p037_039",
+   "field": "Sentence_Meaning",
+   "from": "매일 밤 독서를 합니다.",
+   "to": "매일 밤 독서를 해요."
+  },
+  {
+   "id": "n3_hk_p037_040",
+   "field": "Sentence_Meaning",
+   "from": "여행에서 사진을 찍었습니다.",
+   "to": "여행에서 사진을 찍었어요."
+  },
+  {
+   "id": "n3_hk_p037_041",
+   "field": "Sentence_Meaning",
+   "from": "겨울에는 전골 요리가 맛있습니다.",
+   "to": "겨울에는 전골 요리가 맛있어요."
+  },
+  {
+   "id": "n3_hk_p037_042",
+   "field": "Sentence_Meaning",
+   "from": "미술관에 갔습니다.",
+   "to": "미술관에 갔어요."
+  },
+  {
+   "id": "n3_hk_p037_043",
+   "field": "Sentence_Meaning",
+   "from": "짬 날 때 영화를 봅니다.",
+   "to": "짬 날 때 영화를 봐요."
+  },
+  {
+   "id": "n3_hk_p037_044",
+   "field": "Sentence_Meaning",
+   "from": "그는 아이돌 팬입니다.",
+   "to": "그는 아이돌 팬이에요."
+  },
+  {
+   "id": "n3_hk_p037_045",
+   "field": "Sentence_Meaning",
+   "from": "호텔을 예약했습니다.",
+   "to": "호텔을 예약했어요."
+  },
+  {
+   "id": "n3_hk_p037_046",
+   "field": "Sentence_Meaning",
+   "from": "주말에 야구를 합니다.",
+   "to": "주말에 야구를 해요."
+  },
+  {
+   "id": "n3_hk_p038_001",
+   "field": "Sentence_Meaning",
+   "from": "우편으로 편지를 보냈습니다.",
+   "to": "우편으로 편지를 보냈어요."
+  },
+  {
+   "id": "n3_hk_p038_002",
+   "field": "Sentence_Meaning",
+   "from": "유럽에 여행하고 싶습니다.",
+   "to": "유럽에 여행하고 싶어요."
+  },
+  {
+   "id": "n3_hk_p038_010",
+   "field": "Sentence_Meaning",
+   "from": "실은 그는 선생님이다.",
+   "to": "실은 그는 선생님이에요."
+  },
+  {
+   "id": "n3_hk_p038_011",
+   "field": "Sentence_Meaning",
+   "from": "친구를 신뢰하고 있습니다.",
+   "to": "친구를 신뢰하고 있어요."
+  },
+  {
+   "id": "n3_hk_p038_040",
+   "field": "Sentence_Meaning",
+   "from": "수험번호를 잊지 마세요.",
+   "to": "수험번호를 잊지 마."
+  },
+  {
+   "id": "n3_hk_p038_043",
+   "field": "Sentence_Meaning",
+   "from": "개를 키우고 있습니다.",
+   "to": "개를 키우고 있어요."
+  },
+  {
+   "id": "n3_hk_p039_001",
+   "field": "Sentence_Meaning",
+   "from": "나의 취미는 요리하는 것입니다.",
+   "to": "나의 취미는 요리하는 거예요."
+  },
+  {
+   "id": "n3_hk_p039_002",
+   "field": "Sentence_Meaning",
+   "from": "휴일에는 공원에서 산책을 즐깁니다.",
+   "to": "휴일에는 공원에서 산책을 즐겨요."
+  },
+  {
+   "id": "n3_hk_p039_003",
+   "field": "Sentence_Meaning",
+   "from": "밤에는 텔레비전을 보면서 공부합니다.",
+   "to": "밤에는 텔레비전을 보면서 공부해요."
+  },
+  {
+   "id": "n3_hk_p039_004",
+   "field": "Sentence_Meaning",
+   "from": "내일 날씨는 비가 올 것 같습니다.",
+   "to": "내일 날씨는 비가 올 것 같아요."
+  },
+  {
+   "id": "n3_hk_p039_007",
+   "field": "Sentence_Meaning",
+   "from": "친구와 산에 올랐습니다.",
+   "to": "친구와 산에 올랐어요."
+  },
+  {
+   "id": "n3_hk_p039_008",
+   "field": "Sentence_Meaning",
+   "from": "여행 비용을 절약했습니다.",
+   "to": "여행 비용을 절약했어요."
+  },
+  {
+   "id": "n3_hk_p039_009",
+   "field": "Sentence_Meaning",
+   "from": "반려 동물인 고양이가 매우 귀엽습니다.",
+   "to": "반려 동물인 고양이가 매우 귀여워요."
+  },
+  {
+   "id": "n3_hk_p039_010",
+   "field": "Sentence_Meaning",
+   "from": "이 영화는 매우 매력적이라고 생각합니다.",
+   "to": "이 영화는 매우 매력적이라고 생각해요."
+  },
+  {
+   "id": "n3_hk_p039_011",
+   "field": "Sentence_Meaning",
+   "from": "저 산은 높고 아름답습니다.",
+   "to": "저 산은 높고 아름다워요."
+  },
+  {
+   "id": "n3_hk_p039_012",
+   "field": "Sentence_Meaning",
+   "from": "주말에 등산을 즐깁니다.",
+   "to": "주말에 등산을 즐겨요."
+  },
+  {
+   "id": "n3_hk_p039_013",
+   "field": "Sentence_Meaning",
+   "from": "아침에는 라디오를 자주 듣습니다.",
+   "to": "아침에는 라디오를 자주 들어요."
+  },
+  {
+   "id": "n3_hk_p039_014",
+   "field": "Sentence_Meaning",
+   "from": "온천에 가서 기분 전환했습니다.",
+   "to": "온천에 가서 기분 전환했어요."
+  },
+  {
+   "id": "n3_hk_p039_015",
+   "field": "Sentence_Meaning",
+   "from": "수업을 받고 있습니다.",
+   "to": "수업을 받고 있어요."
+  },
+  {
+   "id": "n3_hk_p039_017",
+   "field": "Sentence_Meaning",
+   "from": "가족과 함께 식사합니다.",
+   "to": "가족과 함께 식사해요."
+  },
+  {
+   "id": "n3_hk_p039_018",
+   "field": "Sentence_Meaning",
+   "from": "밤에는 카페인을 자제하고 있습니다.",
+   "to": "밤에는 카페인을 자제하고 있어요."
+  },
+  {
+   "id": "n3_hk_p039_020",
+   "field": "Sentence_Meaning",
+   "from": "육아는 힘들지만 즐겁습니다.",
+   "to": "육아는 힘들지만 즐거워요."
+  },
+  {
+   "id": "n3_hk_p039_022",
+   "field": "Sentence_Meaning",
+   "from": "심호흡을 하여 기분을 가라앉힙니다.",
+   "to": "심호흡을 하여 기분을 가라앉혀요."
+  },
+  {
+   "id": "n3_hk_p039_025",
+   "field": "Sentence_Meaning",
+   "from": "컨디션은 괜찮다고 들었습니다.",
+   "to": "컨디션은 괜찮다고 들었어요."
+  },
+  {
+   "id": "n3_hk_p039_026",
+   "field": "Sentence_Meaning",
+   "from": "병원에서 치료를 받았습니다.",
+   "to": "병원에서 치료를 받았어요."
+  },
+  {
+   "id": "n3_hk_p039_027",
+   "field": "Sentence_Meaning",
+   "from": "잘 자면 피로가 풀립니다.",
+   "to": "잘 자면 피로가 풀려요."
+  },
+  {
+   "id": "n3_hk_p039_029",
+   "field": "Sentence_Meaning",
+   "from": "코가 가려워서 곤란합니다.",
+   "to": "코가 가려워서 곤란해요."
+  },
+  {
+   "id": "n3_hk_p039_030",
+   "field": "Sentence_Meaning",
+   "from": "지갑을 찾아서 안심했습니다.",
+   "to": "지갑을 찾아서 안심했어요."
+  },
+  {
+   "id": "n3_hk_p039_031",
+   "field": "Sentence_Meaning",
+   "from": "늦어서 폐를 끼쳐 죄송합니다.",
+   "to": "늦어서 폐를 끼쳐 죄송해요."
+  },
+  {
+   "id": "n3_hk_p039_032",
+   "field": "Sentence_Meaning",
+   "from": "친구와 약속을 지킵니다.",
+   "to": "친구와 약속을 지켜요."
+  },
+  {
+   "id": "n3_hk_p039_033",
+   "field": "Sentence_Meaning",
+   "from": "음악을 듣고 릴랙스합니다.",
+   "to": "음악을 듣고 릴랙스해요."
+  },
+  {
+   "id": "n3_hk_p039_034",
+   "field": "Sentence_Meaning",
+   "from": "친구와 함께 영화를 봤습니다.",
+   "to": "친구와 함께 영화를 봤어요."
+  },
+  {
+   "id": "n3_hk_p039_036",
+   "field": "Sentence_Meaning",
+   "from": "부디 앉으십시오.",
+   "to": "어서 앉으세요."
+  },
+  {
+   "id": "n3_hk_p039_042",
+   "field": "Sentence_Meaning",
+   "from": "음악 듣는 것을 좋아합니다.",
+   "to": "음악 듣는 것을 좋아해요."
+  },
+  {
+   "id": "n3_hk_p039_045",
+   "field": "Sentence_Meaning",
+   "from": "새로운 것을 알게 되었습니다.",
+   "to": "새로운 것을 알게 되었어요."
+  },
+  {
+   "id": "n3_hk_p039_046",
+   "field": "Sentence_Meaning",
+   "from": "아무도 오지 않았습니다.",
+   "to": "아무도 오지 않았어요."
+  },
+  {
+   "id": "n3_hk_p040_002",
+   "field": "Sentence_Meaning",
+   "from": "늦어서 미안합니다.",
+   "to": "늦어서 미안해요."
+  },
+  {
+   "id": "n3_hk_p040_003",
+   "field": "Sentence_Meaning",
+   "from": "메일을 주고받고 있습니다.",
+   "to": "메일을 주고받고 있어요."
+  },
+  {
+   "id": "n3_hk_p040_006",
+   "field": "Sentence_Meaning",
+   "from": "회장은 역 근처입니다.",
+   "to": "회장은 역 근처예요."
+  },
+  {
+   "id": "n3_hk_p040_007",
+   "field": "Sentence_Meaning",
+   "from": "친구와 게임을 합니다.",
+   "to": "친구와 게임을 해요."
+  },
+  {
+   "id": "n3_hk_p040_008",
+   "field": "Sentence_Meaning",
+   "from": "새 자동차를 샀습니다.",
+   "to": "새 자동차를 샀어요."
+  },
+  {
+   "id": "n3_hk_p040_009",
+   "field": "Sentence_Meaning",
+   "from": "콘서트에 갑니다.",
+   "to": "콘서트에 가요."
+  },
+  {
+   "id": "n3_hk_p040_011",
+   "field": "Sentence_Meaning",
+   "from": "콘서트 티켓을 샀습니다.",
+   "to": "콘서트 티켓을 샀어요."
+  },
+  {
+   "id": "n3_hk_p040_012",
+   "field": "Sentence_Meaning",
+   "from": "컴퓨터를 사용해서 공부합니다.",
+   "to": "컴퓨터를 사용해서 공부해요."
+  },
+  {
+   "id": "n3_hk_p040_014",
+   "field": "Sentence_Meaning",
+   "from": "도서관에서 책을 빌렸습니다.",
+   "to": "도서관에서 책을 빌렸어요."
+  },
+  {
+   "id": "n3_hk_p040_015",
+   "field": "Sentence_Meaning",
+   "from": "컴퓨터로 메일을 보냅니다.",
+   "to": "컴퓨터로 메일을 보내요."
+  },
+  {
+   "id": "n3_hk_p040_016",
+   "field": "Sentence_Meaning",
+   "from": "역에서 친구를 기다립니다.",
+   "to": "역에서 친구를 기다려요."
+  },
+  {
+   "id": "n3_hk_p040_021",
+   "field": "Sentence_Meaning",
+   "from": "자리가 비어 있습니다.",
+   "to": "자리가 비어 있어요."
+  },
+  {
+   "id": "n3_hk_p040_023",
+   "field": "Sentence_Meaning",
+   "from": "시계가 움직이고 있습니다.",
+   "to": "시계가 움직이고 있어요."
+  },
+  {
+   "id": "n3_hk_p040_024",
+   "field": "Sentence_Meaning",
+   "from": "숙제는 어려운 과제입니다.",
+   "to": "숙제는 어려운 과제예요."
+  },
+  {
+   "id": "n3_hk_p040_025",
+   "field": "Sentence_Meaning",
+   "from": "가게에 손님이 많습니다.",
+   "to": "가게에 손님이 많아요."
+  },
+  {
+   "id": "n3_hk_p040_026",
+   "field": "Sentence_Meaning",
+   "from": "복사기를 사용합니다.",
+   "to": "복사기를 사용해요."
+  },
+  {
+   "id": "n3_hk_p040_028",
+   "field": "Sentence_Meaning",
+   "from": "작문을 씁니다.",
+   "to": "작문을 써요."
+  },
+  {
+   "id": "n3_hk_p040_032",
+   "field": "Sentence_Meaning",
+   "from": "선배에게 배웠습니다.",
+   "to": "선배에게 배웠어요."
+  },
+  {
+   "id": "n3_hk_p040_033",
+   "field": "Sentence_Meaning",
+   "from": "주차장은 여기입니다.",
+   "to": "주차장은 여기예요."
+  },
+  {
+   "id": "n3_hk_p040_035",
+   "field": "Sentence_Meaning",
+   "from": "친구와 영화를 봤습니다.",
+   "to": "친구와 영화를 봤어요."
+  },
+  {
+   "id": "n3_hk_p040_038",
+   "field": "Sentence_Meaning",
+   "from": "피아노 레슨을 받습니다.",
+   "to": "피아노 레슨을 받아요."
+  },
+  {
+   "id": "n3_hk_p040_039",
+   "field": "Sentence_Meaning",
+   "from": "선생님이 오셨습니다.",
+   "to": "선생님이 오셨어요."
+  },
+  {
+   "id": "n3_hk_p040_041",
+   "field": "Sentence_Meaning",
+   "from": "점심 먹기 전에 배가 고팠습니다.",
+   "to": "점심 먹기 전에 배가 고팠어요."
+  },
+  {
+   "id": "n3_hk_p040_042",
+   "field": "Sentence_Meaning",
+   "from": "점원에게 물어봤습니다.",
+   "to": "점원에게 물어봤어요."
+  },
+  {
+   "id": "n3_hk_p040_043",
+   "field": "Sentence_Meaning",
+   "from": "외국인과 이야기했습니다.",
+   "to": "외국인과 이야기했어요."
+  },
+  {
+   "id": "n3_hk_p041_001",
+   "field": "Sentence_Meaning",
+   "from": "회사에서 환영회가 열렸습니다.",
+   "to": "회사에서 환영회가 열렸어요."
+  },
+  {
+   "id": "n3_hk_p041_002",
+   "field": "Sentence_Meaning",
+   "from": "교토는 유명한 관광지입니다.",
+   "to": "교토는 유명한 관광지예요."
+  },
+  {
+   "id": "n3_hk_p041_004",
+   "field": "Sentence_Meaning",
+   "from": "식사 후에 접시를 치웠습니다.",
+   "to": "식사 후에 접시를 치웠어요."
+  },
+  {
+   "id": "n3_hk_p041_006",
+   "field": "Sentence_Meaning",
+   "from": "케이크는 인기 있는 디저트입니다.",
+   "to": "케이크는 인기 있는 디저트예요."
+  },
+  {
+   "id": "n3_hk_p041_008",
+   "field": "Sentence_Meaning",
+   "from": "테이블 위에 책이 있습니다.",
+   "to": "테이블 위에 책이 있어요."
+  },
+  {
+   "id": "n3_hk_p041_010",
+   "field": "Sentence_Meaning",
+   "from": "쇼핑 봉지를 들고 집에 갑니다.",
+   "to": "쇼핑 봉지를 들고 집에 가요."
+  },
+  {
+   "id": "n3_hk_p041_012",
+   "field": "Sentence_Meaning",
+   "from": "손님의 방문을 기다리고 있습니다.",
+   "to": "손님의 방문을 기다리고 있어요."
+  },
+  {
+   "id": "n3_hk_p041_013",
+   "field": "Sentence_Meaning",
+   "from": "어머니의 요리는 매우 맛있습니다.",
+   "to": "어머니의 요리는 매우 맛있어요."
+  },
+  {
+   "id": "n3_hk_p041_014",
+   "field": "Sentence_Meaning",
+   "from": "오늘은 매우 바쁩니다.",
+   "to": "오늘은 매우 바빠요."
+  },
+  {
+   "id": "n3_hk_p041_015",
+   "field": "Sentence_Meaning",
+   "from": "덕분에 건강합니다.",
+   "to": "덕분에 건강해요."
+  },
+  {
+   "id": "n3_hk_p041_016",
+   "field": "Sentence_Meaning",
+   "from": "내일 회의가 있습니다.",
+   "to": "내일 회의가 있어요."
+  },
+  {
+   "id": "n3_hk_p041_017",
+   "field": "Sentence_Meaning",
+   "from": "과장님께 보고했습니다.",
+   "to": "과장님께 보고했어요."
+  },
+  {
+   "id": "n3_hk_p041_021",
+   "field": "Sentence_Meaning",
+   "from": "여행 준비를 하고 있습니다.",
+   "to": "여행 준비를 하고 있어요."
+  },
+  {
+   "id": "n3_hk_p041_024",
+   "field": "Sentence_Meaning",
+   "from": "일이 이미 끝났습니다.",
+   "to": "일이 이미 끝났어요."
+  },
+  {
+   "id": "n3_hk_p041_026",
+   "field": "Sentence_Meaning",
+   "from": "공부를 시작합니다.",
+   "to": "공부를 시작해요."
+  },
+  {
+   "id": "n3_hk_p041_029",
+   "field": "Sentence_Meaning",
+   "from": "친구에게 선물을 받았습니다.",
+   "to": "친구에게 선물을 받았어요."
+  },
+  {
+   "id": "n3_hk_p041_035",
+   "field": "Sentence_Meaning",
+   "from": "손님에게 차를 타 드렸습니다.",
+   "to": "손님에게 차를 타 드렸어요."
+  },
+  {
+   "id": "n3_hk_p041_036",
+   "field": "Sentence_Meaning",
+   "from": "잊은 것을 깨달았습니다.",
+   "to": "잊은 것을 깨달았어요."
+  },
+  {
+   "id": "n3_hk_p041_038",
+   "field": "Sentence_Meaning",
+   "from": "오늘 아침은 일찍 일어났습니다.",
+   "to": "오늘 아침은 일찍 일어났어요."
+  },
+  {
+   "id": "n3_hk_p041_041",
+   "field": "Sentence_Meaning",
+   "from": "내일 출발합니다.",
+   "to": "내일 출발해요."
+  },
+  {
+   "id": "n3_hk_p041_046",
+   "field": "Sentence_Meaning",
+   "from": "어제 눈이 내렸습니다.",
+   "to": "어제 눈이 내렸어요."
+  }
+ ]
+}

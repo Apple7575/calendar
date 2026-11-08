@@ -1,0 +1,20 @@
+{
+  "card": "S2-20",
+  "source": "team-reports/09-haruka-n3-check.md (Haruka, 2026-11-07)",
+  "rule": "Only fields that keep the reviewed recordings valid: meanings, hints, Korean translations, and kanji spellings that read exactly the same. Sentence wording changes need new audio and wait for the lead's approval.",
+  "fixes": [
+    {"id": "n3_hk_p041_035", "field": "Word_Meaning", "from": "차를 내오다", "to": "차를 끓이다, 차를 타다"},
+    {"id": "n3_hk_p041_035", "field": "Sentence_Meaning", "from": "손님에게 차를 내왔습니다.", "to": "손님에게 차를 타 드렸습니다."},
+    {"id": "n3_hk_p020_021", "field": "Word_Meaning", "from": "호소하다", "to": "호소하다, (참여·협력을) 당부하다"},
+    {"id": "n3_hk_p020_025", "field": "Word", "from": "わる", "to": "割る"},
+    {"id": "n3_hk_p020_025", "field": "Sentence", "from": "リンゴを半分にわる。", "to": "リンゴを半分に割る。"},
+    {"id": "n3_hk_p041_034", "field": "Sentence_Meaning", "from": "오늘은 돌아가는 것이 늦습니다.", "to": "오늘은 늦게 들어가요."},
+    {"id": "n3_hk_p041_034", "field": "Hint", "from": "時間が遅いこと", "to": "決まった時間より後であること"},
+    {"id": "n3_hk_p020_018", "field": "Word", "from": "やぶる", "to": "破る"},
+    {"id": "n3_hk_p020_018", "field": "Sentence", "from": "約束をやぶってはいけない。", "to": "約束を破ってはいけない。"},
+    {"id": "n3_hk_p020_019", "field": "Word_Meaning", "from": "찢어지다, 깨지다", "to": "찢어지다, 터지다"},
+    {"id": "n3_hk_p002_001", "field": "Word_Meaning", "from": "개찰", "to": "개찰구"},
+    {"id": "n3_hk_p002_007", "field": "Word_Meaning", "from": "방향", "to": "방위, 방향"},
+    {"id": "n3_hk_p041_044", "field": "Hint", "from": "電子メールの住所", "to": "メールを送る先"}
+  ]
+}
