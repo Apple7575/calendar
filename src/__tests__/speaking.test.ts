@@ -333,7 +333,7 @@ describe('every path that adds up time includes it',()=>{
   expect(read('src/features/routine/DailyTimeline.tsx')).toContain('SpeakingDayRecords');
  });
  test('the wallet screen and the rules list name it',()=>{
-  expect(read('src/features/routine/TimeWalletScreen.tsx')).toContain('bonus?.speaking');
+  expect(read('src/lib/timeWallet.ts')).toContain('speakingBonus(day)'); // 목록 줄은 walletRows로 옮겼다
   expect(read('src/features/routine/RewardSourcesCard.tsx')).toContain("'말하기'");
  });
  test('speaking time is not study time',()=>{

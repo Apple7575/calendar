@@ -10,6 +10,7 @@ import React, { useEffect } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { holdAppLink } from "./src/lib/appLink";
+import { noteScreen } from "./src/lib/trail";
 import { setupNotificationHandler, topUpMomentReminders } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { RootStackParamList } from "./src/navigation/types";
@@ -69,7 +70,13 @@ function ThemedApp() {
     },
   };
   return (
-    <NavigationContainer ref={navigationRef} theme={navTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navTheme}
+      // BL-31 "이상해요": 화면 이름만 메모리에 남긴다(params·글 없음, 저장·전송 없음).
+      onReady={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
+      onStateChange={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
+    >
       <StatusBar style={t.statusBar} />
       <RootNavigator />
     </NavigationContainer>

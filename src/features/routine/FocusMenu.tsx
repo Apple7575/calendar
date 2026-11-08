@@ -5,6 +5,8 @@ import {Ionicons} from '@expo/vector-icons';
 import {FOCUS_NOISES,FOCUS_NOISE_LABEL,type FocusNoise} from '../../lib/focusNoise';
 import {focusNoiseChoice,loadFocusNoise,saveFocusNoise,subscribeFocusNoise} from '../../lib/focusNoisePrefs';
 import {tapLight} from '../../lib/haptics';
+import {copyStrangeReport,STRANGE_COPIED,STRANGE_FAILED} from '../../lib/strangeCopy';
+import {noteTap,tapName} from '../../lib/trail';
 import {control,radii,space,type} from '../../theme/tokens';
 import {focusTheme,overtimeTheme} from '../../theme/themes';
 
@@ -24,7 +26,7 @@ const KINDS=FOCUS_NOISES.filter(k=>k!=='off');
 
 /** ⋯ 버튼. 메뉴를 열지 않아도 소리·알람 켜짐을 작은 아이콘 둘로 보여 준다. */
 export function FocusMenuButton({colors:p,noise,alarmOn,onPress}:{colors:FocusMenuColors;noise:FocusNoise;alarmOn?:boolean;onPress:()=>void}){
- return <Pressable testID="focus-menu-button" accessibilityRole="button" accessibilityLabel={`메뉴 · 집중 소리 ${noise==='off'?'꺼짐':FOCUS_NOISE_LABEL[noise]}${alarmOn===undefined?'':' · 휴식 알람 '+(alarmOn?'켜짐':'꺼짐')}`} onPress={()=>{tapLight();onPress()}} style={({pressed})=>({width:control.touch,height:control.touch,borderRadius:control.touch/2,alignItems:'center',justifyContent:'center',backgroundColor:p.cell,transform:[{scale:pressed?.97:1}]})}>
+ return <Pressable testID="focus-menu-button" accessibilityRole="button" accessibilityLabel={`메뉴 · 집중 소리 ${noise==='off'?'꺼짐':FOCUS_NOISE_LABEL[noise]}${alarmOn===undefined?'':' · 휴식 알람 '+(alarmOn?'켜짐':'꺼짐')}`} onPress={()=>{tapLight();noteTap('FocusMenu·open');onPress()}} style={({pressed})=>({width:control.touch,height:control.touch,borderRadius:control.touch/2,alignItems:'center',justifyContent:'center',backgroundColor:p.cell,transform:[{scale:pressed?.97:1}]})}>
   <Ionicons name="ellipsis-horizontal" size={22} color={p.text}/>
   <View pointerEvents="none" style={{position:'absolute',right:-2,bottom:-2,flexDirection:'row',gap:1}}>
    <Ionicons name={NOISE_ICON[noise]} size={11} color={noise==='off'?p.muted:p.accent}/>
@@ -37,14 +39,16 @@ export function FocusMenuButton({colors:p,noise,alarmOn,onPress}:{colors:FocusMe
 export function FocusMenuRow({icon,label,colors:p,right,onPress,testID}:{icon:keyof typeof Ionicons.glyphMap;label:string;colors:FocusMenuColors;right?:React.ReactNode;onPress?:()=>void;testID?:string}){
  const body=<><Ionicons name={icon} size={20} color={p.text}/><Text style={{...type.label,color:p.text,flex:1}}>{label}</Text>{right}</>;
  const style={minHeight:48,flexDirection:'row' as const,alignItems:'center' as const,gap:space.sm,paddingHorizontal:space.sm};
- return onPress?<Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({pressed})=>({...style,borderRadius:radii.control,backgroundColor:pressed?p.cell:'transparent'})}>{body}</Pressable>:<View testID={testID} style={style}>{body}</View>;
+ return onPress?<Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={()=>{noteTap(tapName('FocusMenu',icon));onPress();}} style={({pressed})=>({...style,borderRadius:radii.control,backgroundColor:pressed?p.cell:'transparent'})}>{body}</Pressable>:<View testID={testID} style={style}>{body}</View>;
 }
 
 export function FocusMenu({open,close,colors:p,inverted,alarm,onRotate,landscape,subject,onLeaveNote,onAdjust,onFinish}:Props&{open:boolean;close:()=>void}){
- const insets=useSafeAreaInsets(),{width,height}=useWindowDimensions(),noise=useFocusNoiseChoice(),lastKind=useRef<FocusNoise>('rain'),[ending,setEnding]=useState(false),[error,setError]=useState('');
+ const insets=useSafeAreaInsets(),{width,height}=useWindowDimensions(),noise=useFocusNoiseChoice(),lastKind=useRef<FocusNoise>('rain'),[ending,setEnding]=useState(false),[error,setError]=useState(''),[strange,setStrange]=useState('');
  if(noise!=='off')lastKind.current=noise;
  const pickNoise=(value:FocusNoise)=>{setError('');void saveFocusNoise(value).catch(()=>setError('소리 설정을 저장하지 못했어요. 다시 눌러 주세요.'))};
- const done=(fn?:()=>void)=>()=>{setEnding(false);close();fn?.()};
+ const done=(fn?:()=>void)=>()=>{setEnding(false);setStrange('');close();fn?.()};
+ // BL-31: 메뉴를 닫지 않고 복사해서, 결과 한 줄을 바로 아래에 보여 준다. 기록 상태는 이 메뉴가 모르므로 넘기지 않는다(그 줄은 빠진다).
+ const copyStrange=()=>{void copyStrangeReport('focus.menu',null).then(ok=>setStrange(ok?STRANGE_COPIED:STRANGE_FAILED));};
  const switchColors={trackColor:{true:inverted?p.text:p.accent,false:p.line},thumbColor:inverted?p.panel:'#FFFFFF'};
  const cardWidth=Math.min(340,width-space.md*2);
  return <Modal supportedOrientations={['portrait','landscape']} visible={open} transparent animationType="fade" onRequestClose={done()}>
@@ -59,6 +63,8 @@ export function FocusMenu({open,close,colors:p,inverted,alarm,onRotate,landscape
      <FocusMenuRow testID="focus-menu-subject" icon="book-outline" label="과목" colors={p} right={<Text numberOfLines={2} style={{...type.caption,color:p.muted,maxWidth:cardWidth*.5,textAlign:'right'}}>{subject}</Text>}/>
      {onLeaveNote?<FocusMenuRow icon="create-outline" label="멈추고 메모" colors={p} onPress={done(onLeaveNote)}/>:null}
      {onAdjust?<FocusMenuRow icon="time-outline" label="시간 조정" colors={p} onPress={done(onAdjust)}/>:null}
+     <FocusMenuRow testID="focus-menu-strange" icon="bug-outline" label="이상해요 · 상황 복사" colors={p} onPress={copyStrange}/>
+     {strange?<Text accessibilityLiveRegion="polite" style={{...type.caption,color:p.muted,paddingHorizontal:space.sm}}>{strange}</Text>:null}
      {error?<Text style={{...type.caption,color:p.text,paddingHorizontal:space.sm}}>{error}</Text>:null}
      {onFinish?<View style={{borderTopWidth:1,borderColor:p.line,marginTop:space.xs,paddingTop:space.xxs}}>
       <Pressable testID="focus-menu-ending" accessibilityRole="button" accessibilityState={{expanded:ending}} accessibilityLabel="공부를 끝내야 하나요?" onPress={()=>setEnding(v=>!v)} style={{minHeight:44,flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:space.sm}}><Text style={{...type.caption,color:p.muted}}>공부를 끝내야 하나요?</Text><Ionicons name={ending?'chevron-up':'chevron-down'} size={16} color={p.muted}/></Pressable>
