@@ -59,3 +59,16 @@ test('if the new card fails to draw, the boundary shows the old card',async()=>{
  expect(tree.root.findAllByType(Text).map((t:any)=>t.props.children)).toContain('OLD MISSION CARD');
  await renderer.act(async()=>tree.unmount());spy.mockRestore();warn.mockRestore();
 });
+test('#37: each friend sits on its own tile; during a focus run there is no friend on the card',async()=>{
+ const {friendTile}=require('../theme/themes');
+ const m=await show(new Date(2026,10,8,8),yesterday(emptyData()));
+ const tile=m.tree.root.findAll((n:any)=>n.props.testID==='now-friend'&&typeof n.type==='string')[0];
+ expect([tile.props.style].flat().find((s:any)=>s?.backgroundColor)?.backgroundColor).toBe(friendTile.dark.C01); // 테스트의 기본 테마는 다크
+ await m.done();
+ const {startBookTimer}=require('../lib/bookStudy');
+ const f=await show(new Date(2026,10,8,14),startBookTimer(yesterday(emptyData()),'run','수능',new Date(2026,10,8,13,50).getTime(),1500));
+ expect(f.texts()).toContain('집중 이어 가기');
+ expect(f.tree.root.findAll((n:any)=>n.props.testID==='now-friend').length).toBe(0);
+ expect(f.tree.root.findAll((n:any)=>n.props.testID==='friend').length).toBe(0);
+ await f.done();
+});
