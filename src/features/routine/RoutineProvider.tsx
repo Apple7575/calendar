@@ -22,7 +22,7 @@ import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
 import {reconcileCommitments} from '../../lib/commitments';
-import {loadFeatureSwitches,useFeatureSwitches} from '../../lib/featureSwitches';
+import {featureSwitches,loadFeatureSwitches,useFeatureSwitches} from '../../lib/featureSwitches';
 import {syncRuleOff} from '../../lib/ruleSwitches';
 import {settleReservationReward} from '../../lib/studyReservation';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
@@ -34,6 +34,11 @@ import {writeStreakWidget} from '../../lib/streakWidgetStorage';
 import {appIconSlot} from '../../lib/appIcon';
 import {syncAppIcon} from '../../lib/appIconSync';
 import {notificationFace} from '../../lib/notificationFace';
+import {connectGradeSwitch} from '../../lib/wordGrade';
+
+// BL-26: the button-seconds reward follows the device switch (settings > new features). Off stops new seconds only.
+connectGradeSwitch(()=>featureSwitches().wordGrade);
+void loadFeatureSwitches();
 
 export type RoutineValue = {
   accountId?:string;data: RoutineData; ready: boolean; error: string | null; dayKey: string; now: Date;

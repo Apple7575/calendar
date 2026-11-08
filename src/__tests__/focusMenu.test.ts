@@ -83,3 +83,9 @@ test('in overtime (inverted) the menu works the same',async()=>{
  expect(c.texts()).toContain('공부를 끝내야 하나요?');
  await c.done();
 });
+test('#34: the wait after a rest says the cumulative mark too, not the stage length',async()=>{
+ const c=await clock({phase:'idle',running:false,restOvertime:30,requiredMinutes:3,untilMinutes:5});
+ const t=c.texts().join('|');
+ expect(t).toContain('5분까지 집중 시작');expect(t).not.toContain('3분까지');
+ await c.done();
+});

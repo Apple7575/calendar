@@ -6,8 +6,9 @@ import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../navigation/types';
 import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
+import {copyStrangeReport,STRANGE_COPIED,STRANGE_FAILED} from '../../lib/strangeCopy';
 import {FeatureBoundary} from './FeatureBoundary';
-import {Action,Copy} from './ui';
+import {Action,Copy,Link} from './ui';
 
 /**
  * BL-25 칸막이가 멈춘 화면 대신 보여 주는 "잠시 쉬어요" 화면. 기록·보상·저장은 바깥에서 그대로 돈다.
@@ -16,12 +17,17 @@ import {Action,Copy} from './ui';
 export function FeatureRest({retry,home=true,area='screen'}:{retry:()=>void;home?:boolean;area?:string}){
  const {colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const go=(to:()=>void)=>()=>{try{to();}catch{/* 길이 없으면 그대로 둔다 */}};
+ // BL-31: 멈춘 칸 이름과 최근 발자국을 복사한다(보내지 않음). 기록 상태는 이 화면이 모르니 넘기지 않는다.
+ const [strange,setStrange]=React.useState('');
+ const copyStrange=()=>{void copyStrangeReport('rest.'+area,null).then(ok=>setStrange(ok?STRANGE_COPIED:STRANGE_FAILED));};
  return <SafeAreaView style={{flex:1,backgroundColor:c.background}}><View testID={'feature-rest:'+area} style={{flex:1,justifyContent:'center',padding:space.lg,gap:space.md}}>
   <Copy variant="section">이 화면은 잠시 쉬어요</Copy>
   <Copy variant="body" muted>그리다가 문제가 생겼어요. 기록과 보상은 그대로 저장돼요.</Copy>
   <Action label="다시 해 보기" onPress={retry}/>
   {home?<Action secondary label="오늘로 돌아가기" onPress={go(()=>{navigation.navigate('Main',{screen:'Today'});retry();})}/>:null}
   <Action secondary label="긴급 해제" onPress={go(()=>navigation.navigate('EmergencyUnlock'))}/>
+  <Link label="이상해요 · 상황 복사" trail="이상해요" onPress={copyStrange}/>
+  {strange?<Copy variant="caption" muted>{strange}</Copy>:null}
  </View></SafeAreaView>;
 }
 

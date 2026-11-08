@@ -11,7 +11,7 @@ jest.mock('expo-clipboard',()=>({setStringAsync:(t:string)=>mockSetString(t)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
-jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0}),SafeAreaView:require('react-native').View}));
 // 부품 점검과 기록 상태는 각자 테스트가 있다. 여기서는 Provider 바깥(칸막이 밖)처럼 useRoutine이 던지는 경우를 쓴다.
 jest.mock('../lib/selfCheckProbe',()=>({collectSelfCheckProbe:(i:any)=>({platform:'ios',expoGo:false,installedBuild:'55',checklistBuild:i.checklistBuild,
  speech:{present:true,missing:[]},screenTime:{present:true,authorized:true},lottie:true,records:{ready:i.ready,error:i.error}})}));
@@ -174,5 +174,28 @@ describe('trail prop에는 문자열 상수만 (Sophie 권장)',()=>{
   }}};
   walk(path.join(__dirname,'..'));
   expect(bad).toEqual([]);
+ });
+});
+
+describe('"잠시 쉬어요" 화면의 이상해요 (BL-25 뒤)',()=>{
+ it('멈춘 칸 이름을 누른 곳으로, 최근 칸막이 오류는 칸 이름·종류만 담는다',async()=>{
+  jest.doMock('@react-navigation/native',()=>({useNavigation:()=>({navigate:()=>{}})}));
+  const {noteFeatureError,resetFeatureErrorsForTest}=require('../lib/featureErrors');
+  resetFeatureErrorsForTest();
+  const warn=jest.spyOn(console,'warn').mockImplementation(()=>{});
+  noteFeatureError('tab.today',new Error('일기 원문 50,000원'),'render');
+  warn.mockRestore();
+  const {ThemeProvider}=require('../theme/ThemeContext');
+  const {FeatureRest}=require('../features/routine/FeatureRest');
+  let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(React.createElement(ThemeProvider,null,React.createElement(FeatureRest,{retry:()=>{},area:'tab.today'})));});
+  const link=tree.root.findAll((n:any)=>n.props.accessibilityRole==='button'&&typeof n.props.onPress==='function'&&n.findAllByType(Text).some((t:any)=>[t.props.children].flat().join('')==='이상해요 · 상황 복사'))[0];
+  await renderer.act(async()=>{link.props.onPress();});
+  const text=mockSetString.mock.calls[0][0] as string;
+  expect(text).toContain('누른 곳: 잠시 쉬어요 칸(tab.today)');
+  expect(text).toMatch(/최근 칸막이 오류 1개:\n  −\d+초 tab\.today \(render\)/);
+  expect(text).not.toMatch(/일기|50,000/);
+  expect(text).not.toContain('저장된 기록 불러오기');
+  await renderer.act(async()=>tree.unmount());
  });
 });
