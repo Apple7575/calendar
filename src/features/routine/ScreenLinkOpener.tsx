@@ -17,6 +17,7 @@ export function ScreenLinkOpener({signedIn}:{signedIn:boolean}){
   getRootState:()=>root.getRootState?.()??root.getState?.(),
   navigate:(name,params)=>root.navigate(name,params),
   popTo:(name,params)=>root.dispatch(StackActions.popTo(name,params)),
+  push:(name,params)=>root.dispatch(StackActions.push(name,params)),
  }),[root]);
  const [tick,setTick]=useState(0);
  useEffect(()=>onScreenLink(()=>setTick(n=>n+1)),[]);

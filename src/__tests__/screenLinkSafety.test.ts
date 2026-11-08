@@ -29,12 +29,12 @@ test('whatever rides along on the link, only the date of today and the slot are 
  for(const url of ['calendarapp://diary?date=2020-01-01&text=hi&reward=50','calendarapp://diary#date=2020-01-01'])
  {
   holdScreenLink(url,new Date(2026,10,14,22).getTime());
-  const nav={isReady:()=>true,getRootState:()=>({index:0,routes:[{name:'Main'}]}),navigate:jest.fn(),popTo:jest.fn()};
+  const nav={isReady:()=>true,getRootState:()=>({index:0,routes:[{name:'Main'}]}),navigate:jest.fn(),popTo:jest.fn(),push:jest.fn()};
   expect(openPendingScreenLink({signedIn:true,ready:true},nav,new Date(2026,10,14,22).getTime())).toBe('opened');
   expect(nav.navigate.mock.calls).toEqual([['DiaryEdit',{date:'2026-11-14'}]]);
  }
  holdScreenLink('calendarapp://routine?slot=morning&done=1&minutes=999',new Date(2026,10,14,7).getTime());
- const nav={isReady:()=>true,getRootState:()=>({index:0,routes:[{name:'Main'}]}),navigate:jest.fn(),popTo:jest.fn()};
+ const nav={isReady:()=>true,getRootState:()=>({index:0,routes:[{name:'Main'}]}),navigate:jest.fn(),popTo:jest.fn(),push:jest.fn()};
  openPendingScreenLink({signedIn:true,ready:true},nav,new Date(2026,10,14,7).getTime());
  expect(nav.navigate.mock.calls).toEqual([['GuidedRoutine',{slot:'morning'}]]);
 });
