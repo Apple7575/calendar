@@ -4,6 +4,7 @@ import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from '../features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from '../features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
+import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
@@ -18,6 +19,7 @@ import { DeckCardsScreen } from "../features/routine/DeckCardsScreen";
 import {SettingsHubScreen,ExperienceSettingsScreen} from '../features/routine/SettingsHubScreen';
 import {TimeWalletScreen} from '../features/routine/TimeWalletScreen';
 import {MoneyWalletScreen} from '../features/routine/MoneyWalletScreen';
+import {StreakDetailScreen} from '../features/routine/StreakDetailScreen';
 import {DiaryDetailScreen} from '../features/routine/DiaryDetailScreen';
 import { StudyHistoryScreen } from '../features/routine/StudyHistoryScreen';
 import { DailyTimelineScreen } from '../features/routine/DailyTimeline';
@@ -32,6 +34,7 @@ import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
+import { RecallScreen } from "../features/routine/RecallScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -70,6 +73,7 @@ import { MainTabs } from "./MainTabs";
 import { RootStackParamList } from "./types";
 import { RoutineProvider } from "../features/routine/RoutineProvider";
 import { FocusLinkOpener } from "../features/routine/FocusLinkOpener";
+import { ScreenLinkOpener } from "../features/routine/ScreenLinkOpener";
 import { RoutineMorningScreen, RoutineRewardScreen, RoutineWorkoutScreen } from "../features/routine/RoutineFlowScreens";
 import { RoutineStudySessionScreen, StudySettingsScreen } from "../features/routine/StudyScreens";
 import { RoutineHistoryScreen } from "../features/routine/RecordScreens";
@@ -80,6 +84,9 @@ import { CalendarScreen } from "../screens/CalendarScreen";
 import { TodayScreen } from "../screens/TodayScreen";
 import { ReportScreen } from "../screens/ReportScreen";
 import { InterestsScreen } from "../screens/InterestsScreen";
+import {guardScreen} from "../features/routine/FeatureRest";
+// BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
+const Guarded={FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -106,6 +113,7 @@ export function RootNavigator() {
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
     <Stack.Navigator
       screenOptions={{
         headerTintColor: c.text,
@@ -125,13 +133,14 @@ export function RootNavigator() {
           <Stack.Screen name="PriorityPause" component={PriorityPauseScreen} options={{headerShown:false}}/>
           <Stack.Screen name="PriorityPlan" component={PriorityPlanScreen} options={{headerShown:false}}/>
           <Stack.Screen name="GoalDetail" component={GoalDetailScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="WeekCheck" component={WeekCheckScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="NightReflection" component={NightReflectionScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="NextStudy" component={NextStudyScreen} options={{headerShown:false,presentation:"modal"}}/>
-          <Stack.Screen name="BuildCheck" component={BuildCheckScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="SettingsHub" component={SettingsHubScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="WeekCheck" component={Guarded.WeekCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
+          <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
+          <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="TimeWallet" component={TimeWalletScreen} options={{headerShown:false}}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="TimeWallet" component={Guarded.TimeWallet} options={{headerShown:false}}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DiaryDetail" component={DiaryDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="RoutineMorning" component={RoutineMorningScreen} options={{ headerShown: false }} />
           <Stack.Screen name="RoutineWorkout" component={RoutineWorkoutScreen} options={{ headerShown: false }} />
@@ -140,20 +149,22 @@ export function RootNavigator() {
             <Stack.Screen name="EarnedReward" component={EarnedRewardScreen} options={{headerShown:false,animation:"fade"}}/>
           <Stack.Screen name="RoutineHistory" component={RoutineHistoryScreen} options={{ title: "학습 · 실천 기록" }} />
           <Stack.Screen name="StudyHistory" component={StudyHistoryScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="DailyTimeline" component={DailyTimelineScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="DailyTimeline" component={Guarded.DailyTimeline} options={{headerShown:false}}/>
           <Stack.Screen name="StudyLog" component={StudyLogScreen} options={{headerShown:false}}/>
           <Stack.Screen name="StudyForecast" component={StudyForecastScreen} options={{headerShown:false}}/>
-          <Stack.Screen name="MoneyWallet" component={MoneyWalletScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="MoneyWallet" component={Guarded.MoneyWallet} options={{headerShown:false}}/>
+          <Stack.Screen name="StreakDetail" component={StreakDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="RoutineScreenTime" component={RoutineScreenTimeScreen} options={{ title: "앱 제한 설정" }} />
           <Stack.Screen name="RoutineSetup" component={RoutineSetupScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="GuidedRoutine" component={GuidedRoutineScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="GuidedRoutine" component={Guarded.GuidedRoutine} options={{headerShown:false}}/>
             <Stack.Screen name="AnimalPreview" component={AnimalPreviewScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="FocusTimer" component={FocusTimerScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="BookStudy" component={BookStudyScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="FocusTimer" component={Guarded.FocusTimer} options={{headerShown:false}}/>
+            <Stack.Screen name="BookStudy" component={Guarded.BookStudy} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
-            <Stack.Screen name="RoutineBackup" component={BackupScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} options={{ headerShown: false }} />
@@ -304,6 +315,7 @@ export function RootNavigator() {
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
+    <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
     </RoutineProvider>

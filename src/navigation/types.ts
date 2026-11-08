@@ -28,9 +28,11 @@ export type RootStackParamList = {
   NightReflection:undefined;
   NextStudy:{id:string};
   BuildCheck:undefined;
+  AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
   MoneyWallet:undefined;
+  StreakDetail:undefined;
   EmergencyUnlock:undefined;
   SpeakingSession:{topicId?:string;recordId?:string}|undefined;
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
@@ -57,7 +59,8 @@ export type RootStackParamList = {
   JapaneseSample: undefined;
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
-  SavedStudy: {filter?:'favorite'|'issue'|'lapse'}|undefined;
+  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
+  Recall: undefined;
   RoutineBackup: undefined;
   AnimalPreview: undefined;
   FocusTimer: undefined;

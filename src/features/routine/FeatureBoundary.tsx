@@ -1,13 +1,23 @@
 import React from 'react';
+import {noteFeatureError} from '../../lib/featureErrors';
 
 /**
- * 오류 칸막이 (BL-19·BL-21): 새 기능 화면이 그리다 실패하면 그 칸만 fallback(예전 화면)으로 바꾼다.
- * 앱 전체가 멈추지 않게 하고, 저장된 기록은 건드리지 않는다.
+ * 오류 칸막이 (BL-19·BL-21·BL-25): 감싼 칸이 그리다 실패하면 그 칸만 fallback으로 바꾼다.
+ * 저장(RoutineProvider)은 칸막이 바깥에 있으므로 기록·보상·저장은 그대로 돈다. 그리기 오류만 잡는다(버튼·타이머 콜백 오류는 못 잡는다).
+ * fallback: 노드(예: null, 예전 화면) 또는 "다시 해 보기" 함수를 받는 함수. 주지 않으면 아무것도 그리지 않는다.
+ * resetKey가 바뀌면(예: 다른 화면에 갔다 오면) 다시 그려 본다.
  */
-type Props={name:string;fallback:React.ReactNode;children:React.ReactNode};
+type Fallback=React.ReactNode|((retry:()=>void)=>React.ReactNode);
+type Props={name:string;fallback?:Fallback;resetKey?:unknown;children?:React.ReactNode};
 export class FeatureBoundary extends React.Component<Props,{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- componentDidCatch(error:unknown){console.warn('[feature:'+this.props.name+'] 예전 화면으로 돌아갔어요',error);}
- render(){return this.state.failed?this.props.fallback:this.props.children;}
+ componentDidCatch(error:unknown){noteFeatureError(this.props.name,error);}
+ componentDidUpdate(prev:Props){if(this.state.failed&&prev.resetKey!==this.props.resetKey)this.setState({failed:false});}
+ retry=()=>this.setState({failed:false});
+ render(){
+  if(!this.state.failed)return this.props.children??null;
+  const f=this.props.fallback;
+  return typeof f==='function'?f(this.retry):f??null;
+ }
 }
