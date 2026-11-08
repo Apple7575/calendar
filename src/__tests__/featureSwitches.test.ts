@@ -82,5 +82,6 @@ test('build limits, unknown keys and odd rows',()=>{
 test('the settings rows list only shown switches, with their words',()=>{
  const {s}=launch();
  expect(s.FEATURE_SWITCH_ROWS.map(r=>r[0])).toContain('threeMore');
- expect(s.FEATURE_SWITCH_ROWS.map(r=>r[0])).not.toContain('nowCard');
+ // BL-19가 들어오면서 '지금 할 일' 카드 스위치도 설정에 보인다.
+ expect(s.FEATURE_SWITCH_ROWS.map(r=>r[0])).toContain('nowCard');
 });

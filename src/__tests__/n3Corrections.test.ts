@@ -59,7 +59,8 @@ test('a cloud copy at an unknown revision gets exactly the listed text fields, n
   const next = migrateN3Deck(data);
   // Every listed field (13 + 880, one field in both lists) minus the one the user edited themselves.
   const expected = fieldKeys(allFixes.filter(f => !(f.id === 'n3_hk_p002_001' && f.field === 'Word_Meaning')));
-  expect(expected).toHaveLength(13 + 881 - 1 - 1);
+  // S2-20 13 + S2-23 881 + BL-37 9, minus a field in two lists twice (one S2-20/S2-23, one S2-23/BL-37) and the user-edited one.
+  expect(expected).toHaveLength(13 + 881 + 9 - 1 - 1 - 1);
   expect(changedFields(data, next).sort()).toEqual(expected);
   for (const w of next.words) for (const k of AUDIO) expect(w.fields![k]).toBe(data.words.find(o => o.id === w.id)!.fields![k]);
   expect(next.decks).toEqual(data.decks); // revision untouched

@@ -1,5 +1,6 @@
 import s220 from '../../assets/decks/n3-text-fixes/s2-20.json';
 import s223 from '../../assets/decks/n3-text-fixes/s2-23.json';
+import bl37 from '../../assets/decks/n3-text-fixes/bl-37.json';
 import type { JapaneseNote } from './japaneseDeck';
 
 /**
@@ -16,7 +17,8 @@ export type TextFixField = typeof TEXT_FIX_FIELDS[number];
 export type TextFix = { id: string; field: TextFixField; from: string; to: string };
 export type TextFixList = { card: string; fixes: TextFix[] };
 
-export const N3_TEXT_FIX_LISTS: TextFixList[] = [s220 as TextFixList, s223 as TextFixList];
+// BL-37 (Haruka): meanings and translations of the verb-pair cards, after S2-20 and S2-23.
+export const N3_TEXT_FIX_LISTS: TextFixList[] = [s220 as TextFixList, s223 as TextFixList, bl37 as TextFixList];
 
 const byNote = new Map<string, TextFix[]>();
 for (const list of N3_TEXT_FIX_LISTS) for (const fix of list.fixes) {

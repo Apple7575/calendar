@@ -6,6 +6,8 @@ import {rewardShownWithin} from '../../lib/rewardMoments';
 import {notificationFace} from '../../lib/notificationFace';
 import {streakWidgetPayload} from '../../lib/streakWidget';
 import {useRoutine} from './RoutineProvider';
+import {recallWriteAsk} from '../../lib/recallReward';
+import {featureSwitches} from '../../lib/featureSwitches';
 
 /**
  * 화면 없이 도는 부분 (S1-10): 공부를 마치고 메인으로 돌아오면 "다음 공부는 언제?"를 한 번 열고, 예약 알림을 맞춘다.
@@ -23,6 +25,10 @@ export function NextStudyGate(){
   const root=nav.getRootState();
   if(root?.routes[root.index??0]?.name!=='Main')return; // 다른 흐름 중에는 끼어들지 않는다
   shown.current=ask.id;
+  // BL-24 A: three lines first (2+ minutes of focus, within 10 minutes, 3 a day); that screen goes on to the reservation question.
+  let write:ReturnType<typeof recallWriteAsk>=null;
+  try{write=featureSwitches().recall?recallWriteAsk(latest.current,Date.now()):null;}catch{write=null;}
+  if(write&&write.askId===ask.id){(nav as unknown as {navigate:(name:'RecallWrite',params:{askId:string;subject:string})=>void}).navigate('RecallWrite',{askId:ask.id,subject:write.subject});return;}
   (nav as unknown as {navigate:(name:'NextStudy',params:{id:string})=>void}).navigate('NextStudy',{id:ask.id});
  },[ready,nav]);
  useEffect(()=>{tryOpen()},[tryOpen,data]);

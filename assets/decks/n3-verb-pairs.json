@@ -1,0 +1,249 @@
+{
+ "card": "BL-37",
+ "source": "team-reports/bl-37-haruka-verb-pairs.json (Haruka, 2026-11-08)",
+ "pairs": [
+  {
+   "transitive": {
+    "id": "n3_hk_p008_020",
+    "word": "割る",
+    "reading": "わる",
+    "alsoIds": [
+     "n3_hk_p020_025"
+    ]
+   },
+   "intransitive": {
+    "id": "n3_hk_p008_041",
+    "word": "割れる",
+    "reading": "われる"
+   },
+   "phrase": {
+    "transitive": "皿を割る",
+    "intransitive": "皿が割れる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p022_046",
+    "word": "決める",
+    "reading": "きめる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p008_009",
+    "word": "決まる",
+    "reading": "きまる"
+   },
+   "phrase": {
+    "transitive": "日にちを決める",
+    "intransitive": "日にちが決まる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p024_018",
+    "word": "届ける",
+    "reading": "とどける"
+   },
+   "intransitive": {
+    "id": "n3_hk_p031_013",
+    "word": "届く",
+    "reading": "とどく"
+   },
+   "phrase": {
+    "transitive": "荷物を届ける",
+    "intransitive": "荷物が届く"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p007_047",
+    "word": "隠す",
+    "reading": "かくす"
+   },
+   "intransitive": {
+    "id": "n3_hk_p008_037",
+    "word": "隠れる",
+    "reading": "かくれる"
+   },
+   "phrase": {
+    "transitive": "ねこを隠す",
+    "intransitive": "ねこが隠れる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p008_002",
+    "word": "汚す",
+    "reading": "よごす"
+   },
+   "intransitive": {
+    "id": "n3_hk_p008_040",
+    "word": "汚れる",
+    "reading": "よごれる"
+   },
+   "phrase": {
+    "transitive": "服を汚す",
+    "intransitive": "服が汚れる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p008_021",
+    "word": "終える",
+    "reading": "おえる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p030_040",
+    "word": "終わる",
+    "reading": "おわる"
+   },
+   "phrase": {
+    "transitive": "仕事を終える",
+    "intransitive": "仕事が終わる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p008_031",
+    "word": "進める",
+    "reading": "すすめる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p015_008",
+    "word": "進む",
+    "reading": "すすむ"
+   },
+   "phrase": {
+    "transitive": "話を進める",
+    "intransitive": "話が進む"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p015_038",
+    "word": "折る",
+    "reading": "おる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p008_036",
+    "word": "折れる",
+    "reading": "おれる"
+   },
+   "phrase": {
+    "transitive": "枝を折る",
+    "intransitive": "枝が折れる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p015_040",
+    "word": "曲げる",
+    "reading": "まげる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p023_030",
+    "word": "曲がる",
+    "reading": "まがる"
+   },
+   "phrase": {
+    "transitive": "はりがねを曲げる",
+    "intransitive": "はりがねが曲がる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p034_029",
+    "word": "伸ばす",
+    "reading": "のばす"
+   },
+   "intransitive": {
+    "id": "n3_hk_p019_043",
+    "word": "伸びる",
+    "reading": "のびる"
+   },
+   "phrase": {
+    "transitive": "髪を伸ばす",
+    "intransitive": "髪が伸びる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p040_022",
+    "word": "動かす",
+    "reading": "うごかす"
+   },
+   "intransitive": {
+    "id": "n3_hk_p040_023",
+    "word": "動く",
+    "reading": "うごく"
+   },
+   "phrase": {
+    "transitive": "機械を動かす",
+    "intransitive": "機械が動く"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p019_029",
+    "word": "貯める",
+    "reading": "ためる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p028_045",
+    "word": "たまる",
+    "reading": "たまる"
+   },
+   "phrase": {
+    "transitive": "お金を貯める",
+    "intransitive": "お金がたまる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p020_018",
+    "word": "破る",
+    "reading": "やぶる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p020_019",
+    "word": "破れる",
+    "reading": "やぶれる"
+   },
+   "phrase": {
+    "transitive": "紙を破る",
+    "intransitive": "紙が破れる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p019_023",
+    "word": "重ねる",
+    "reading": "かさねる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p028_037",
+    "word": "重なる",
+    "reading": "かさなる"
+   },
+   "phrase": {
+    "transitive": "皿を重ねる",
+    "intransitive": "皿が重なる"
+   }
+  },
+  {
+   "transitive": {
+    "id": "n3_hk_p024_001",
+    "word": "済ませる",
+    "reading": "すませる"
+   },
+   "intransitive": {
+    "id": "n3_hk_p041_024",
+    "word": "済む",
+    "reading": "すむ"
+   },
+   "phrase": {
+    "transitive": "宿題を済ませる",
+    "intransitive": "宿題が済む"
+   }
+  }
+ ]
+}

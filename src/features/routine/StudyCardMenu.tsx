@@ -21,7 +21,7 @@ export function StudyCardMenu({word,visible,onClose,auto,sentenceAuto,toggleAuto
  const run=async(transform:Parameters<typeof update>[0],dismiss=true)=>{if(inFlight.current)return;inFlight.current=true;setBusy(true);setError('');try{await update(transform);if(dismiss)onClose()}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 눌러 주세요.')}finally{inFlight.current=false;setBusy(false)}};
  const save=(category:StudyIssue)=>{if(category==='other'&&!note.trim()){setError('문제를 한 줄로 남겨 주세요.');return;}void run(s=>{const previous=s.words.find(w=>w.id===word.id)?.issue;return flagWord(s,word.id,[...new Set([...(previous?.categories??[]),category])],note,new Date(),dayKey)});};
  const changeAudio=(operation:()=>Promise<void>)=>{void operation().catch(()=>setError('음성 설정을 저장하지 못했어요. 다시 시도해 주세요.'))};
- return <Modal visible={visible} transparent animationType={reduced?'none':'fade'} onRequestClose={close}>
+ return <Modal supportedOrientations={['portrait','landscape']} visible={visible} transparent animationType={reduced?'none':'fade'} onRequestClose={close}>
   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="카드 옵션 닫기" onPress={close} style={{position:'absolute',inset:0}}/>
    <View style={{width:'100%',maxWidth:480,maxHeight:'90%',borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.card,paddingHorizontal:22,paddingTop:12,paddingBottom:Math.max(insets.bottom,16),gap:10}}>

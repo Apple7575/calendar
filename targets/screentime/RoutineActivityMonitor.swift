@@ -35,6 +35,9 @@ class RoutineActivityMonitor: DeviceActivityMonitor {
           return
         }
         let previous = state.consumed
+        // ScreenTimeStorage.update caps this after the closure (capConsumedToOpenUse), so the apply below can see the
+        // uncapped figure for a moment. Use the app has not opened only happens while the apps are shielded anyway, so
+        // the shield it applies is the same (Felix review).
         state.consumed = max(previous, (state.rewardMode == true ? state.monitoringBaseConsumed ?? 0 : 0) + minutes)
         if state.rewardMode == true, minutes == 120 {
           if #available(iOS 17.4, *) { try ScreenTimeStorage.ensureProductionMonitoring(&state) }

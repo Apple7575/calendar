@@ -27,6 +27,7 @@ export type RootStackParamList = {
   WeekCheck:undefined;
   NightReflection:undefined;
   NextStudy:{id:string};
+  RecallWrite:{askId:string;subject:string};
   BuildCheck:undefined;
   StrangeList:undefined;
   StrangeDetail:{id:string};

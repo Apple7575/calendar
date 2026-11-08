@@ -36,6 +36,7 @@ import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
 import { RecallScreen } from "../features/routine/RecallScreen";
+import { RecallWriteScreen } from "../features/routine/RecallWriteScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
 import { ActivityIndicator, View } from "react-native";
@@ -86,15 +87,20 @@ import { TodayScreen } from "../screens/TodayScreen";
 import { ReportScreen } from "../screens/ReportScreen";
 import { InterestsScreen } from "../screens/InterestsScreen";
 import {guardScreen} from "../features/routine/FeatureRest";
+import {useShowcase} from "../lib/showcase";
+import {ShowcaseRoutineProvider} from "../features/routine/ShowcaseRoutineProvider";
+import {ShowcaseBadge,showcaseLayout} from "../features/routine/ShowcaseViews";
 // BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
 const Guarded={FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+
 export function RootNavigator() {
   const { colors: c } = useTheme();
   const { session, loading } = useSession();
   const reducedMotion = useReducedMotion();
+  const showcaseOn = useShowcase();
 
   if (loading) {
     return (
@@ -111,11 +117,11 @@ export function RootNavigator() {
     );
   }
 
-  return (
-    <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
-    <FocusLinkOpener signedIn={!!session} />
-    <ScreenLinkOpener signedIn={!!session} />
+  // BL-39: 예시 기록 모드는 RoutineProvider(저장·보상·스크린타임) 대신 메모리 전용 창구를 쓰고, 링크 열기·알림 관문·축하는 두지 않는다.
+  const showcase = showcaseOn && !!session;
+  const stack = (
     <Stack.Navigator
+      screenLayout={showcase ? showcaseLayout : undefined}
       screenOptions={{
         headerTintColor: c.text,
         headerTitleStyle: { fontWeight: "700", color: c.text },
@@ -137,6 +143,7 @@ export function RootNavigator() {
           <Stack.Screen name="WeekCheck" component={Guarded.WeekCheck} options={{headerShown:false}}/>
           <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
+          <Stack.Screen name="RecallWrite" component={RecallWriteScreen} options={{headerShown:false,presentation:"modal",gestureEnabled:false}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
           <Stack.Screen name="StrangeList" component={StrangeListScreen} options={{headerShown:false}}/>
           <Stack.Screen name="StrangeDetail" component={StrangeDetailScreen} options={{headerShown:false}}/>
@@ -315,6 +322,13 @@ export function RootNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
       )}
     </Stack.Navigator>
+  );
+  if (showcase) return <ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider>;
+  return (
+    <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
+    <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
+    {stack}
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
