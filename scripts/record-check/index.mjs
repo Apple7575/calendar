@@ -24,10 +24,13 @@ for(let i=0;i<args.length;i++){
  else commits.push(args[i]);
 }
 if(!commits.length)commits.push('.');
+const bad=commits.find(c=>c!=='.'&&!/^[0-9a-zA-Z._/~-]+$/.test(c));
+if(bad){console.error(`커밋 이름에 쓸 수 없는 글자가 있어요: ${bad}`);process.exit(2);}
 
 const run=(cmd,cwd,env={})=>spawnSync(cmd,{cwd,shell:true,encoding:'utf8',env:{...process.env,...env},maxBuffer:64*1024*1024});
 const git=(a)=>{const r=run(`git ${a}`,root);if(r.status!==0)throw new Error(`git ${a}: ${r.stderr.trim()}`);return r.stdout.trim();};
 const jest=(cwd,file,env)=>run(`npx jest --ci --silent --runInBand --testMatch "**/scripts/record-check/${file}" --testPathIgnorePatterns "/node_modules/"`,cwd,env);
+let keepTmp=false;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'record-check-'));
 
 try{
@@ -64,7 +67,7 @@ try{
    if(made){
     const link=path.join(dir,'node_modules');
     try{fs.rmdirSync(link);}catch{try{fs.unlinkSync(link);}catch{}}
-    if(fs.existsSync(link))throw new Error(`node_modules 연결을 지우지 못했어요(폴더를 지우지 않고 멈춰요): ${link}`);
+    if(fs.existsSync(link)){keepTmp=true;throw new Error(`node_modules 연결을 지우지 못했어요(폴더를 지우지 않고 멈춰요): ${link}`);}
     git(`worktree remove --force "${dir}"`);
    }
   }
@@ -82,5 +85,6 @@ try{
  if(out)fs.writeFileSync(out,text);
  process.exitCode=stops?1:0;
 }finally{
- fs.rmSync(tmp,{recursive:true,force:true});
+ if(keepTmp)console.error(`임시 폴더를 지우지 않고 남겨 뒀어요(node_modules 연결을 먼저 끊어 주세요): ${tmp}`);
+ else fs.rmSync(tmp,{recursive:true,force:true});
 }
