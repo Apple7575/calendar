@@ -17,6 +17,8 @@ export type RoutineStepActivity={slot:'morning'|'evening';step:string;next:strin
 
 /** BL-45 switch on (Felix 11/9): step names such as "복약 확인" stay off the Lock Screen, in the next-step line too. */
 export const HIDDEN_STEP='루틴 단계';
+/** Health steps never show their name on the Lock Screen, switch or not (Sophie, Felix 11/9). The app's own screens still do. */
+const ALWAYS_HIDDEN_STEPS:ReadonlySet<string>=new Set(['medicine']);
 export function routineStepActivityState(data:RoutineData,dayKey:string,opts:{hideSubject?:boolean}={}):RoutineStepActivity|null{
  const day=getDay(data,dayKey),t=day.guidedTimer;
  if(!t||!Number.isFinite(t.endsAt))return null;
@@ -27,8 +29,8 @@ export function routineStepActivityState(data:RoutineData,dayKey:string,opts:{hi
  const open=steps.map((s,i)=>i).filter(i=>(level==='full'||steps[i].minimum)&&!done[i]&&i!==index);
  // The screen keeps skipped steps in memory only. An open step before this one was skipped, and skipped steps come last.
  const next=open.find(i=>i>index)??open[0];
- const name=(title:string)=>opts.hideSubject?HIDDEN_STEP:title.trim();
- return {slot:t.slot,step:name(step.title),next:next===undefined?null:name(steps[next].title),running:!!t.running,endsAt:Math.round(t.endsAt),remaining:t.running?0:Math.round(t.remaining)};
+ const name=(s:{id:string;title:string})=>opts.hideSubject||ALWAYS_HIDDEN_STEPS.has(s.id)?HIDDEN_STEP:s.title.trim();
+ return {slot:t.slot,step:name(step),next:next===undefined?null:name(steps[next]),running:!!t.running,endsAt:Math.round(t.endsAt),remaining:t.running?0:Math.round(t.remaining)};
 }
 
 /** What the gate sends: the step card, or nothing while the focus card is up (Diana 11/9: always one card). */

@@ -55,7 +55,17 @@ describe('what the card shows',()=>{
   expect(JSON.stringify(hidden)).not.toMatch(/씻기|복약/);
   expect(routineStepActivityState(checks(running('c'),[true,true,false]),D,{hideSubject:true})).toMatchObject({step:'루틴 단계',next:null});
   expect(routineStepCard(running('a'),D,at,{hideSubject:true})).toMatchObject({step:'루틴 단계'});
-  expect(read('src/features/routine/SettingsHubScreen.tsx')).toContain("루틴 카드의 단계 이름은 '루틴 단계'로");
+  expect(read('src/features/routine/SettingsHubScreen.tsx')).toContain("루틴 카드의 단계 이름은 '루틴 단계'로 보여요. 목표 위젯의 이유 줄은 사라져요.");
+ });
+ test('the medicine step never shows its name, on its own card or as the next step, with the switch off',()=>{
+  const data=base({morningSteps:[step('wash','씻기'),step('medicine','복약 확인'),step('move','아침 운동')]});
+  const before=routineStepActivityState(running('wash',data),D)!,during=routineStepActivityState(running('medicine',data),D)!;
+  expect(before).toMatchObject({step:'씻기',next:'루틴 단계'});
+  expect(during).toMatchObject({step:'루틴 단계',next:'아침 운동'});
+  expect(JSON.stringify([before,during])).not.toContain('복약');
+ });
+ test('a step the user named the same way is only hidden by the switch, since only the id is known to be health',()=>{
+  expect(routineStepActivityState(running('b'),D)!.step).toBe('복약 확인');
  });
  test('the same step gives the same text, so the gate does not send for nothing',()=>{
   expect(routineStepActivityPayload(routineStepActivityState(running('a'),D))).toBe(routineStepActivityPayload(routineStepActivityState(running('a'),D)));
