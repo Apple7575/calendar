@@ -31,7 +31,7 @@ export function GoalMottoModal() {
   if (!motto) return null;
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => setMotto(null)}>
+    <Modal supportedOrientations={['portrait','landscape']} visible transparent animationType="fade" onRequestClose={() => setMotto(null)}>
       <Pressable style={styles.backdrop} onPress={() => setMotto(null)}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <Text style={styles.badge}>🎯 오늘의 목표 한 마디</Text>

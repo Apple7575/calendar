@@ -66,7 +66,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(listening||busy)return;
   setError('');
   try{
-   stopper.current=await startSpeakingCapture(kind,language,text=>setSpeaking(s=>s&&!s.held?{...s,text}:s),reason=>{stopper.current=null;void hold(STOP_TEXT[reason])});
+   stopper.current=await startSpeakingCapture(kind,language,text=>setSpeaking(s=>s&&!s.held?{...s,text}:s),reason=>{stopper.current=null;void hold(STOP_TEXT[reason])},{question:kind==='followUp'?record?.feedback?.followUp:question,topic:shownTopic?.title});
    setSpeaking({kind,before,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
  };

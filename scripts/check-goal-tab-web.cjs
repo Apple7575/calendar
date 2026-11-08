@@ -25,8 +25,8 @@ const card=(page,title='JLPT N2 합격')=>page.getByRole('button',{name:`${title
 const press=async(page,name,wait=400)=>{await button(page,name).click();await page.waitForTimeout(wait)};
 const shown=locator=>locator.evaluate(el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility!=='visible'||c.opacity==='0')return false}return true});
 const visibleText=page=>page.evaluate(()=>{const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const parts=[];while(walk.nextNode()){let on=true;for(let n=walk.currentNode.parentElement;n;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.opacity==='0'){on=false;break}}if(on)parts.push(walk.currentNode.textContent)}return parts.join('\n')});
-async function open(browser,{data=null,reduced=false,viewport={width:390,height:844},timezoneId}={}){
- const context=await browser.newContext({viewport,reducedMotion:reduced?'reduce':'no-preference',...(timezoneId?{timezoneId}:{})});
+async function open(browser,{data=null,reduced=false,viewport={width:390,height:844},timezoneId,colorScheme}={}){
+ const context=await browser.newContext({viewport,reducedMotion:reduced?'reduce':'no-preference',...(timezoneId?{timezoneId}:{}),...(colorScheme?{colorScheme}:{})});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(({data,STORE})=>{if(data&&!localStorage.getItem(STORE))localStorage.setItem(STORE,data);localStorage.setItem('routine.experience.v1',JSON.stringify({motion:true,sound:false,haptics:false}))},{data,STORE});
  await page.goto(previewUrl('/'),{waitUntil:'networkidle',timeout:240000});
@@ -147,12 +147,41 @@ const saved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),STORE
   assert.deepEqual((await saved(page)).goals[0].links,{subjects:[],deckIds:['d']});
   ok('끊긴 연결: 오류 없이 표시, 다시 골라 해결');assert.deepEqual(errors,[]);await context.close();
  }
- { // 끝내기, 다시 진행, 삭제
-  const days={[today]:paid(10,0,0)};
-  const {context,page,errors}=await open(browser,{data:base({goals:[goal(),goal({id:'g2',title:'둘째 목표',links:{subjects:[],deckIds:[]}})],days})});
+ { // 끝맺음 한 장(BL-36), 끝내기, 다음 목표로 이어 가기, 다시 진행, 삭제
+  const days={[today]:paid(10,0,0)},at=new Date().toISOString(),bookSessions=[{id:'s1',subject:'문법',startedAt:at,completedAt:at,seconds:1800,note:'3쪽 끝',next:''}];
+  const monday=(()=>{const d=new Date(`${today}T12:00:00`);d.setDate(d.getDate()-(d.getDay()+6)%7);return dateKey(d)})();
+  const {context,page,errors}=await open(browser,{data:base({goals:[goal(),goal({id:'g2',title:'둘째 목표',links:{subjects:[],deckIds:[]}})],days,bookSessions,weeklyReviews:{[monday]:{doneAt:at}}})});
   await card(page).click();await page.waitForTimeout(800);
-  await press(page,'목표 끝내기',800);
-  let text=await visibleText(page);assert.ok(text.includes('끝낸 목표 1개'));assert.ok(!text.includes('JLPT N2 합격'),'끝낸 목표는 접힘');
+  await press(page,'목표 끝내기',600);
+  let text=await visibleText(page);
+  for(const t of ['끝맺기 전에 한 번 돌아봐요','공부한 날','1일','총 공부 시간','30분','가장 많이 한 주','처음 적은 이유','일본에서 일하고 싶어서','끝맺기','날짜 다시 정하기'])assert.ok(text.includes(t),t);
+  assert.equal((await saved(page)).goals[0].completedAt,undefined,'한 장을 열기만 해서는 끝내지 않음');
+  await page.screenshot({path:`${out}/wrap-390.png`,fullPage:true});
+  await press(page,'닫기',400);
+  assert.ok((await visibleText(page)).includes('다음 한 걸음'),'닫기는 상세로 돌아옴');
+  await press(page,'목표 끝내기',600);
+  await press(page,'끝맺기',800);
+  text=await visibleText(page);
+  for(const t of ['끝맺은 목표','다음 목표로 이어 가기','다시 진행하기'])assert.ok(text.includes(t),t);
+  assert.equal((text.match(/일본에서 일하고 싶어서/g)||[]).length,1,'끝낸 목표에서 이름·이유를 두 번 그리지 않음');
+  let state=await saved(page);assert.ok(state.goals[0].completedAt,'끝맺기는 끝냄');assert.equal(state.primaryGoal.id,'g2','옛 빌드용 값은 다음 진행 중 목표');assert.deepEqual(state.days[today].paid,days[today].paid,'보상 그대로');
+  await page.screenshot({path:`${out}/wrap-finished-390.png`,fullPage:true});
+  await press(page,'다음 목표로 이어 가기',500);
+  assert.ok((await visibleText(page)).includes("'JLPT N2 합격'에 연결한 공부(문법)를 이어 가요"),'이어 갈 공부 안내');
+  await press(page,'취소',400);
+  assert.ok((await visibleText(page)).includes('끝맺은 목표'),'취소하면 끝낸 목표 상세로');
+  await press(page,'다음 목표로 이어 가기',500);
+  await page.getByLabel('목표 이름').last().fill('JLPT N1 합격');await press(page,'일주일에 4일',100);
+  await press(page,'목표 저장',800);
+  text=await visibleText(page);assert.ok(text.includes('JLPT N1 합격'));assert.ok(text.includes('끝낸 목표 1개'));assert.ok(!text.includes('JLPT N2 합격'),'끝낸 목표는 접힘');
+  state=await saved(page);const made=state.goals.find(g=>g.title==='JLPT N1 합격');
+  assert.deepEqual(made.links,{subjects:['문법'],deckIds:[]},'연결을 이어 받음');assert.equal(made.completedAt,undefined);
+  assert.deepEqual(state.goals[0].links,{subjects:['문법'],deckIds:[]},'끝낸 목표의 연결은 그대로');
+  await page.screenshot({path:`${out}/wrap-next-390.png`});
+  // 이어 받은 공부가 있으니 다시 진행은 막혀야 한다(한 공부는 진행 중 목표 하나). 다시 진행 확인을 위해 새 목표를 지운다.
+  state=await saved(page);await page.evaluate(([key,v])=>localStorage.setItem(key,v),[STORE,JSON.stringify({...state,goals:state.goals.filter(g=>g.title!=='JLPT N1 합격')})]);
+  await page.reload({waitUntil:'networkidle'});await tab(page,'목표').click();await page.waitForTimeout(800);
+  text=await visibleText(page);assert.ok(text.includes('끝낸 목표 1개'));
   assert.equal((await saved(page)).primaryGoal.id,'g2','옛 빌드용 값은 다음 진행 중 목표');
   await press(page,'끝낸 목표 1개',300);
   await card(page).click();await page.waitForTimeout(800);
@@ -164,17 +193,35 @@ const saved=page=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),STORE
   assert.equal((await saved(page)).goals.length,2,'확인 전에는 지우지 않음');
   assert.ok((await visibleText(page)).includes('공부 기록은 그대로 남아요'));
   await press(page,'삭제하기',800);
-  const state=await saved(page);assert.deepEqual(state.goals.map(g=>g.id),['g2']);assert.deepEqual(state.days[today].paid,days[today].paid);
-  ok('끝내기·다시 진행·삭제 확인, 기록 유지');assert.deepEqual(errors,[]);await context.close();
+  state=await saved(page);assert.deepEqual(state.goals.map(g=>g.id),['g2']);assert.deepEqual(state.days[today].paid,days[today].paid);
+  ok('끝맺음 한 장(열기만으로 안 끝냄·닫기·끝맺기)·다음 목표로 이어 가기(연결 이어 받음)·다시 진행·삭제 확인, 기록 유지');assert.deepEqual(errors,[]);await context.close();
  }
  { // 날짜 지남
   const {context,page}=await open(browser,{data:base({goals:[goal({dueDate:'2026-01-01'})]})});
   const text=await visibleText(page);assert.match(text,/D\+\d+/);assert.ok(text.includes('정한 날짜가 지났어요'));
   await card(page).click();await page.waitForTimeout(800);
   await page.screenshot({path:`${out}/detail-passed-390.png`});
-  await press(page,'날짜 고치기',300);
+  await press(page,'돌아보고 정하기',500);
+  assert.ok((await visibleText(page)).includes('끝맺기 전에 한 번 돌아봐요'),'날짜 지남에서 한 장');
+  await press(page,'날짜 다시 정하기',300);
   assert.equal(await page.getByLabel('목표 날짜 (선택)').last().inputValue(),'2026-01-01');
-  ok('날짜 지남: 탭에 D+N과 안내, 상세에서 날짜 고치기');await context.close();
+  ok('날짜 지남: 탭에 D+N과 안내, 상세에서 한 장 → 날짜 다시 정하기');await context.close();
+ }
+ { // 끝맺음 한 장 다크(BL-36)
+  const {context,page,errors}=await open(browser,{colorScheme:'dark',data:base({goals:[goal()]})});
+  await card(page).click();await page.waitForTimeout(800);
+  await press(page,'목표 끝내기',600);
+  await page.screenshot({path:`${out}/wrap-dark-390.png`,fullPage:true});
+  ok('끝맺음 한 장 다크 캡처');assert.deepEqual(errors,[]);await context.close();
+ }
+ { // 끄기 스위치(goalWrap): 예전처럼 바로 끝냄
+  const {context,page,errors}=await open(browser,{data:base({goals:[goal(),goal({id:'g2',title:'둘째 목표',links:{subjects:[],deckIds:[]}})]})});
+  await page.evaluate(()=>localStorage.setItem('routine.features.v1',JSON.stringify({goalWrap:false})));
+  await page.reload({waitUntil:'networkidle'});await tab(page,'목표').click();await page.waitForTimeout(800);
+  await card(page).click();await page.waitForTimeout(800);
+  await press(page,'목표 끝내기',800);
+  const text=await visibleText(page);assert.ok(!text.includes('끝맺기 전에 한 번 돌아봐요'));assert.ok(text.includes('끝낸 목표 1개'),'바로 끝내고 탭으로');
+  ok('goalWrap 꺼짐: 한 장 없이 바로 끝냄');assert.deepEqual(errors,[]);await context.close();
  }
  { // 진행 계산: 연결한 공부만
   const days={};if(new Date(`${today}T12:00:00`).getDay()!==1)days[dayAgo(1)]=paid(10,0,30);
