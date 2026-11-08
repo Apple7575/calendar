@@ -33,6 +33,7 @@ import { PhotoViewerScreen } from "./src/screens/PhotoViewerScreen";
 import { DiaryListenScreen } from "./src/screens/DiaryListenScreen";
 import { DiaryEditScreen } from "./src/screens/DiaryEditScreen";
 import { DeckCardsScreen } from "./src/features/routine/DeckCardsScreen";
+import {CommuteRadioScreen} from './src/features/routine/CommuteRadioScreen';
 import { StudyPreferencesScreen } from "./src/features/routine/StudySettingsScreens";
 import {JapaneseSampleScreen} from './src/features/conceptLab/JapaneseSampleScreen';
 import {ConceptLabScreen} from './src/features/conceptLab/ConceptLabScreen';
@@ -139,6 +140,7 @@ function Preview() {
             <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseSample" component={JapaneseSampleScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
             <Stack.Screen name="DayDetail" component={DayDetailScreen} options={{headerShown:false}}/>
             <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{headerShown:false}}/>
             <Stack.Screen name="DiaryListen" component={DiaryListenScreen} options={{headerShown:false}}/>
