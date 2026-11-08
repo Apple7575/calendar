@@ -9,18 +9,19 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meterFor } from "../_shared/aiUsageClient.ts";
 import type { Meter } from "../_shared/aiUsage.ts";
+import { effortFor, type Feature, modelFor } from "../_shared/models.ts";
 
 type ReportType = "daily" | "weekly" | "monthly" | "quarterly" | "yearly" | "mood" | "coach";
 
-// 기능별 모델: 가벼운 요약은 mini, 긴 분석·글쓰기는 gpt-5
-const MODELS: Record<ReportType, string> = {
-  daily: "gpt-5-mini",
-  weekly: "gpt-5-mini",
-  monthly: "gpt-5",
-  quarterly: "gpt-5",
-  yearly: "gpt-5",
-  mood: "gpt-5",
-  coach: "gpt-5",
+// 기능별 모델: 가벼운 요약(reportLight)과 긴 분석·글쓰기(reportDeep). 실제 모델 이름은 _shared/models.ts 한 곳에(BL-42).
+const MODELS: Record<ReportType, Feature> = {
+  daily: "reportLight",
+  weekly: "reportLight",
+  monthly: "reportDeep",
+  quarterly: "reportDeep",
+  yearly: "reportDeep",
+  mood: "reportDeep",
+  coach: "reportDeep",
 };
 
 const MAX_TOKENS: Record<ReportType, number> = {
@@ -83,7 +84,7 @@ async function callOpenAI(
     body: JSON.stringify({
       model,
       max_completion_tokens: maxTokens,
-      reasoning_effort: "low",
+      reasoning_effort: effortFor(model, "low"),
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
@@ -164,7 +165,7 @@ Deno.serve(async (req) => {
 
   let text: string;
   try {
-    text = await callOpenAI(MODELS[type], MAX_TOKENS[type], content, meter);
+    text = await callOpenAI(modelFor(MODELS[type], (k) => Deno.env.get(k)), MAX_TOKENS[type], content, meter);
     if (!text) return json({ error: "empty_response" }, 502);
   } catch (e) {
     console.error("openai error:", e);

@@ -1,4 +1,4 @@
-// 가벼운 AI 작업 모음 Edge Function (OpenAI gpt-5-mini).
+// 가벼운 AI 작업 모음 Edge Function (OpenAI, 모델은 _shared/models.ts의 helper).
 //  - parse_event: 자연어 → 일정 JSON
 //  - briefing: 오늘 데이터 → 아침 브리핑 문장
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
@@ -11,8 +11,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meterFor } from "../_shared/aiUsageClient.ts";
 import type { Meter } from "../_shared/aiUsage.ts";
-
-const MODEL = "gpt-5-mini";
+import { effortFor, modelFor } from "../_shared/models.ts";
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -29,6 +28,8 @@ type CallOptions = {
 };
 
 async function requestOpenAI(options: CallOptions, meter: Meter): Promise<string> {
+  // BL-42: 모델은 _shared/models.ts 한 곳에서(HELPER_MODEL 환경값으로 바꿀 수 있음)
+  const model = modelFor("helper", (k) => Deno.env.get(k));
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -36,9 +37,9 @@ async function requestOpenAI(options: CallOptions, meter: Meter): Promise<string
       Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       max_completion_tokens: options.maxTokens,
-      reasoning_effort: "minimal",
+      reasoning_effort: effortFor(model, "lightest"),
       response_format: options.jsonSchema
         ? { type: "json_schema", json_schema: { ...options.jsonSchema, strict: true } }
         : undefined,
@@ -49,7 +50,7 @@ async function requestOpenAI(options: CallOptions, meter: Meter): Promise<string
     }),
   });
   const body = await res.json();
-  await meter.record(MODEL, body);
+  await meter.record(model, body);
   if (!res.ok) throw new Error(body?.error?.message ?? `openai_http_${res.status}`);
   return body?.choices?.[0]?.message?.content ?? "";
 }
