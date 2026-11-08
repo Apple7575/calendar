@@ -4,11 +4,17 @@ import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from '../features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from '../features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
+import {StrangeDetailScreen,StrangeListScreen} from '../features/routine/StrangeListScreen';
+import {SpeechBenchScreen} from '../features/routine/SpeechBenchScreen';
 import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
+import {FocusActivityGate} from '../features/routine/FocusActivityGate';
+import {UseGateScreen} from '../features/routine/UseGateScreen';
+import {UseGateSync} from '../features/routine/UseGateSync';
+import {FeatureBoundary} from '../features/routine/FeatureBoundary';
 import {CelebrationHost} from '../features/routine/Celebration';
 import {FocusNoiseHost} from '../features/routine/FocusNoise';
 import {EarnedRewardScreen} from '../features/routine/EarnedRewardScreen';
@@ -86,15 +92,20 @@ import { TodayScreen } from "../screens/TodayScreen";
 import { ReportScreen } from "../screens/ReportScreen";
 import { InterestsScreen } from "../screens/InterestsScreen";
 import {guardScreen} from "../features/routine/FeatureRest";
+import {useShowcase} from "../lib/showcase";
+import {ShowcaseRoutineProvider} from "../features/routine/ShowcaseRoutineProvider";
+import {ShowcaseBadge,showcaseLayout} from "../features/routine/ShowcaseViews";
 // BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
-const Guarded={FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
+const Guarded={UseGate:guardScreen('screen.UseGate',UseGateScreen),FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+
 
 export function RootNavigator() {
   const { colors: c } = useTheme();
   const { session, loading } = useSession();
   const reducedMotion = useReducedMotion();
+  const showcaseOn = useShowcase();
 
   if (loading) {
     return (
@@ -111,11 +122,11 @@ export function RootNavigator() {
     );
   }
 
-  return (
-    <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
-    <FocusLinkOpener signedIn={!!session} />
-    <ScreenLinkOpener signedIn={!!session} />
+  // BL-39: 예시 기록 모드는 RoutineProvider(저장·보상·스크린타임) 대신 메모리 전용 창구를 쓰고, 링크 열기·알림 관문·축하는 두지 않는다.
+  const showcase = showcaseOn && !!session;
+  const stack = (
     <Stack.Navigator
+      screenLayout={showcase ? showcaseLayout : undefined}
       screenOptions={{
         headerTintColor: c.text,
         headerTitleStyle: { fontWeight: "700", color: c.text },
@@ -139,6 +150,10 @@ export function RootNavigator() {
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
           <Stack.Screen name="RecallWrite" component={RecallWriteScreen} options={{headerShown:false,presentation:"modal",gestureEnabled:false}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="UseGate" component={Guarded.UseGate} options={{headerShown:false,gestureEnabled:false}}/>
+          <Stack.Screen name="StrangeList" component={StrangeListScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="StrangeDetail" component={StrangeDetailScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="SpeechBench" component={SpeechBenchScreen} options={{headerShown:false}}/>
           <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>
@@ -314,9 +329,18 @@ export function RootNavigator() {
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
       )}
     </Stack.Navigator>
+  );
+  if (showcase) return <ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider>;
+  return (
+    <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
+    <FocusLinkOpener signedIn={!!session} />
+    <ScreenLinkOpener signedIn={!!session} />
+    {stack}
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
+    <FocusActivityGate/>
+    <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>
     <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>

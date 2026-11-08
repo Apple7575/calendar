@@ -12,6 +12,15 @@ import type {AnimalActionId} from '../features/routine/animalAssets';
  */
 export const isNightScreen=(now:number)=>inSleepWindow(now);
 
+/**
+ * Lead's decision #46 (W2-1): how a routine step shows its time is up. By day the whole screen flips (as before); at night
+ * (the same hours as the night screen, one clock) the night colours stay and only the ring and digits stand out.
+ */
+export function routineTimeUpLook(overtime:boolean,now=Date.now()):'none'|'invert'|'emphasize'{
+ if(!overtime)return 'none';
+ return isNightScreen(now)?'emphasize':'invert';
+}
+
 /** 다음에 밤↔낮이 바뀌는 시각(ms). 낮이면 오늘 21:00, 밤이면 다음 04:30. */
 export function nextNightChange(now:number):number{
  const d=new Date(now),at=(dayOffset:number,h:number,m:number)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+dayOffset,h,m).getTime();

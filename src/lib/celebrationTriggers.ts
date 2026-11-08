@@ -1,6 +1,6 @@
 import {routineStreak} from './routineActivity';
 import {getDay,studyProgress,type RoutineData} from './routineModel';
-import {eveningSteps} from './dailyPlan';
+import {eveningRequiredDone,eveningSteps} from './dailyPlan';
 import {priorityPlan,priorityTaskProgress} from './priorityPlan';
 import {penaltyMinutesOnDay} from './focusPenalty';
 import {streakMilestone} from './celebration';
@@ -15,7 +15,7 @@ const previous=(key:string)=>{const d=new Date(key+'T12:00:00');d.setDate(d.getD
 
 export function achievements(data:RoutineData,dayKey:string,now=Date.now()):Achievements{
  const streak=routineStreak(data,dayKey),day=getDay(data,dayKey),evening=eveningSteps(data,dayKey);
- const dayComplete=day.paid.morning>0&&studyProgress(day).full&&day.paid.gym>0&&evening.length>0&&evening.every((_,i)=>day.evening?.[i]);
+ const dayComplete=day.paid.morning>0&&studyProgress(day).full&&day.paid.gym>0&&evening.length>0&&eveningRequiredDone(data,dayKey);
  const yesterday=previous(dayKey),hadBefore=streak.completedDays.some(k=>k<yesterday);
  const comeback=streak.todayDone&&(penaltyMinutesOnDay(data,yesterday)>0||(hadBefore&&!streak.completedDays.includes(yesterday)));
  const plan=priorityPlan(data,dayKey),priorityAll=!!plan&&plan.tasks.length>0&&plan.tasks.every(t=>priorityTaskProgress(data,t,now).complete);

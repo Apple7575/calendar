@@ -33,3 +33,9 @@ test('notifications off: nothing scheduled, reports false',async()=>{
  expect(await syncNextStudyAlarm(5000,'x')).toBe(false);
  expect(N.scheduleNotificationAsync).not.toHaveBeenCalled();
 });
+test('BL-04: a long subject is cut to 20 characters in the body; the screen stays the focus timer',async()=>{
+ await syncNextStudyAlarm(5000,'정보처리기사 실기 기출문제 2024년 3회차 전체 풀이');
+ const call=N.scheduleNotificationAsync.mock.calls[0][0] as any;
+ expect(call.content.body).toBe('정보처리기사 실기 기출문제 2024… 2분부터 시작해요.');
+ expect(call.content.data).toEqual({screen:'FocusTimer'});
+});

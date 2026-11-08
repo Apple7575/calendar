@@ -1,0 +1,59 @@
+{
+ "card": "BL-37",
+ "fixes": [
+  {
+   "id": "n3_hk_p008_041",
+   "field": "Word_Meaning",
+   "from": "갈라지다",
+   "to": "깨지다, 갈라지다"
+  },
+  {
+   "id": "n3_hk_p008_041",
+   "field": "Sentence_Meaning",
+   "from": "유리가 갈라졌다.",
+   "to": "유리가 깨졌다."
+  },
+  {
+   "id": "n3_hk_p007_047",
+   "field": "Word_Meaning",
+   "from": "숨기다 / 숨기다, 감추다",
+   "to": "숨기다, 감추다"
+  },
+  {
+   "id": "n3_hk_p008_037",
+   "field": "Sentence_Meaning",
+   "from": "고양이가 상자 안에 숨었다.",
+   "to": "고양이가 상자 안에 숨어 있다."
+  },
+  {
+   "id": "n3_hk_p008_002",
+   "field": "Grammar_Note",
+   "from": "동사 ます형 + す는 타동사로, 상태를 변화시키는 의미.",
+   "to": "타동사. 「〜を汚す」로 씀."
+  },
+  {
+   "id": "n3_hk_p015_038",
+   "field": "Sentence_Meaning",
+   "from": "종이를 세 번 접었어요.",
+   "to": "종이를 세 겹으로 접었어요."
+  },
+  {
+   "id": "n3_hk_p023_030",
+   "field": "Word_Meaning",
+   "from": "구부러지다",
+   "to": "구부러지다, (길이) 꺾이다"
+  },
+  {
+   "id": "n3_hk_p023_030",
+   "field": "Sentence_Meaning",
+   "from": "길이 오른쪽으로 구부러지다.",
+   "to": "길이 오른쪽으로 꺾인다."
+  },
+  {
+   "id": "n3_hk_p019_043",
+   "field": "Word_Meaning",
+   "from": "뻗다, 퍼지다",
+   "to": "자라다, 늘다, 뻗다"
+  }
+ ]
+}

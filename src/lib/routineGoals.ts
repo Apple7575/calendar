@@ -149,11 +149,16 @@ export function goalWeek(data:RoutineData,goal:Goal,today:string){
  });
  return {days,count:days.filter(day=>day.counted).length,target:goal.weeklyTargetDays};
 }
-/** 목표를 정한 날부터 오늘까지. */
+/** 끝낸 목표가 끝난 날(새벽 4시 기준). 진행 중이거나 날짜를 읽지 못하면 null. */
+export function goalEndedOn(goal:Goal):string|null{
+ const at=goal.completedAt?Date.parse(goal.completedAt):NaN;
+ return Number.isFinite(at)?routineDay(new Date(at)):null;
+}
+/** 목표를 정한 날부터 오늘까지. 끝낸 목표는 끝낸 날까지만 센다(BL-36: 끝낸 뒤 같은 과목 공부로 늘지 않게). */
 export function goalTotals(data:RoutineData,goal:Goal,today:string){
- const startedOn=routineDay(new Date(goal.createdAt));
+ const startedOn=routineDay(new Date(goal.createdAt)),ended=goalEndedOn(goal),last=ended&&ended<today?ended:today;
  let studiedDays=0;
- for(let key=startedOn;key<=today;key=addDays(key,1))if(isGoalLinkedStudyDay(data,goal,key))studiedDays++;
+ for(let key=startedOn;key<=last;key=addDays(key,1))if(isGoalLinkedStudyDay(data,goal,key))studiedDays++;
  return {startedOn,studiedDays};
 }
 

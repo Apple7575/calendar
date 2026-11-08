@@ -1,3 +1,4 @@
+import {isShowcase} from '../../lib/showcase';
 import React,{useRef,useState} from 'react';
 import {Alert,Pressable,Switch,View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
@@ -11,6 +12,8 @@ import {useTheme} from '../../theme/ThemeContext';
 import {wordDailyCap} from '../../lib/studyRewards';
 import {priorityGate} from '../../lib/priorityPlan';
 import {useRoutine} from './RoutineProvider';
+import {FeatureBoundary} from './FeatureBoundary';
+import {gateView,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {Copy,Link,u} from './ui';
 /** The on/off rules of reward use, shared by the switch and the rest screen's button. */
 export function useRewardUse(onConnect?:()=>void){
@@ -24,7 +27,8 @@ export function useRewardUse(onConnect?:()=>void){
   setError(message);Alert.alert(title,message,action?[{text:'닫기',style:'cancel'},{text:actionLabel??'확인',onPress:action}]:[{text:'확인'}]);
  };
  const change=async(value:boolean)=>{
-  if(inFlight.current)return;
+  // BL-39: 예시 기록 모드에서는 시간 사용(잠금 풀기·다시 잠그기)을 기기에 보내지 않는다.
+  if(inFlight.current||isShowcase())return;
   if(value){
    if(!ready){explain('기록을 불러오고 있어요','잔액과 잠금 상태를 확인한 뒤 다시 눌러 주세요.');return;}
    if(data.pendingStudyAdjustment){explain('보상을 복원하고 있어요','취소한 카드의 보상을 기기에 반영한 뒤 사용할 수 있어요.');return;}
@@ -48,12 +52,19 @@ export function useRewardUse(onConnect?:()=>void){
   }catch(e){explain('시간 사용을 변경하지 못했어요',e instanceof Error?e.message:'기기 상태를 확인하고 다시 시도해 주세요.','상태 다시 확인',()=>void refreshNative());}
   finally{await refreshNative();inFlight.current=false;setBusy(false);}
  };
- return {busy,error,on,wallet,gate,focus,canStart,connect,change};
+ return {busy,error,on,wallet,gate,focus,canStart,connect,change,native};
+}
+/** BL-55: with the gate on and use on, a line that opens the gate, or how much of the pass is left. */
+function GateLine({native,open}:{native:Parameters<typeof gateView>[0];open:()=>void}){
+ const v=gateView(native),[minutes,setMinutes]=React.useState(passMinutes());
+ React.useEffect(()=>{const off=onPassMinutes(setMinutes);void loadPassMinutes().then(setMinutes);return off;},[]);
+ if(!v.active)return null;
+ return v.passLeft>0?<Copy size={12} muted>{`통행권 ${v.passLeft}분 남음 · 다 쓰면 다시 잠겨요`}</Copy>:<Link label={`관문 지나고 ${minutes}분 열기`} onPress={open}/>;
 }
 export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean}){
  const {native}=useRoutine(),{colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const {busy,error,on,wallet,gate,focus,canStart,connect,change}=useRewardUse(onConnect);
  if(toolbar)return <View style={{gap:4}}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44}}><Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{!wallet.connected?'스크린타임 연결 전 · 연결해야 앱이 열려요':wallet.held>0?wallet.held+'분 보관 중':'시간 사용 '+(on?'켜짐':'꺼짐')}</Copy></Pressable><Pressable testID="reward-use-switch-area" accessible={false} disabled={busy} onPress={()=>void change(!on)} style={{minHeight:44,minWidth:64,alignItems:'flex-end',justifyContent:'center'}}><Switch accessibilityLabel="시간 사용" accessibilityHint="켤 수 없으면 이유와 해결 방법을 안내해요" disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/></Pressable></View>{error?<Copy size={12}>{error}</Copy>:null}</View>;
- if(inline)return <View style={{backgroundColor:c.card,borderRadius:20,padding:16,gap:7,borderWidth:1,borderColor:c.border}}><View style={{flexDirection:'row',alignItems:'center',gap:14}}><Pressable testID="time-wallet-summary" accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,gap:3}}><Copy size={11} muted>{!wallet.connected?'스크린타임 연결 전':gate.blocked?'첫 공부 시작 전':'지금 사용할 수 있는 시간'}</Copy><View style={{flexDirection:'row',alignItems:'center',gap:8}}><Copy size={24} weight="800">{wallet.available}분</Copy>{wallet.held>0?<Copy size={11} muted>{wallet.held}분 보관 중</Copy>:null}</View></Pressable><View style={{alignItems:'center',gap:3}}><Copy size={10} muted>시간 사용 {on?'켜짐':'꺼짐'}</Copy><Switch accessibilityLabel="시간 사용" accessibilityState={{disabled:busy}} disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/></View></View>{error?<Copy size={12}>{error}</Copy>:null}</View>;
- return <View style={{gap:3,paddingHorizontal:4}}><View style={[u.between,{gap:14}]}><View style={{flex:1}}><Copy weight="800">남은 시간 {wallet.balance}분 · 시간 사용 {on?'켜짐':'꺼짐'}</Copy><Copy muted size={12}>{busy?'기기에 반영하고 있어요…':!wallet.connected?'아이폰 스크린타임 연결 후 사용할 수 있어요.':gate.required&&!native?.supportsPriorityGate?'첫 공부 잠금은 새 아이폰 빌드에서 적용돼요.':gate.blocked?gate.reason:focus?'목표 시간을 채워 휴식하거나 타이머를 종료하면 사용할 수 있어요.':wallet.reason}</Copy></View><Switch accessibilityLabel="시간 사용" accessibilityHint={!on&&!canStart?'누르면 켤 수 없는 이유와 해결 방법을 안내해요.':undefined} accessibilityState={{disabled:busy}} disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/></View>{!compact&&!wallet.connected?<Link label="제한 앱 연결 설정" onPress={connect}/>:null}{!compact&&!on&&!canStart&&!busy?<Link label="왜 켤 수 없나요?" onPress={()=>void change(true)}/>:null}{error?<Copy size={12}>{error}</Copy>:null}</View>;
+ if(inline)return <View style={{backgroundColor:c.card,borderRadius:20,padding:16,gap:7,borderWidth:1,borderColor:c.border}}><View style={{flexDirection:'row',alignItems:'center',gap:14}}><Pressable testID="time-wallet-summary" accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,gap:3}}><Copy size={11} muted>{!wallet.connected?'스크린타임 연결 전':gate.blocked?'첫 공부 시작 전':'지금 사용할 수 있는 시간'}</Copy><View style={{flexDirection:'row',alignItems:'center',gap:8}}><Copy size={24} weight="800">{wallet.available}분</Copy>{wallet.held>0?<Copy size={11} muted>{wallet.held}분 보관 중</Copy>:null}</View></Pressable><View style={{alignItems:'center',gap:3}}><Copy size={10} muted>시간 사용 {on?'켜짐':'꺼짐'}</Copy><Switch accessibilityLabel="시간 사용" accessibilityState={{disabled:busy}} disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/></View></View><FeatureBoundary name="useGate" fallback={null}><GateLine native={native} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>{error?<Copy size={12}>{error}</Copy>:null}</View>;
+ return <View style={{gap:3,paddingHorizontal:4}}><View style={[u.between,{gap:14}]}><View style={{flex:1}}><Copy weight="800">남은 시간 {wallet.balance}분 · 시간 사용 {on?'켜짐':'꺼짐'}</Copy><Copy muted size={12}>{busy?'기기에 반영하고 있어요…':!wallet.connected?'아이폰 스크린타임 연결 후 사용할 수 있어요.':gate.required&&!native?.supportsPriorityGate?'첫 공부 잠금은 새 아이폰 빌드에서 적용돼요.':gate.blocked?gate.reason:focus?'목표 시간을 채워 휴식하거나 타이머를 종료하면 사용할 수 있어요.':wallet.reason}</Copy></View><Switch accessibilityLabel="시간 사용" accessibilityHint={!on&&!canStart?'누르면 켤 수 없는 이유와 해결 방법을 안내해요.':undefined} accessibilityState={{disabled:busy}} disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/></View>{!compact&&!wallet.connected?<Link label="제한 앱 연결 설정" onPress={connect}/>:null}{!compact&&!on&&!canStart&&!busy?<Link label="왜 켤 수 없나요?" onPress={()=>void change(true)}/>:null}<FeatureBoundary name="useGate" fallback={null}><GateLine native={native} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>{error?<Copy size={12}>{error}</Copy>:null}</View>;
 }

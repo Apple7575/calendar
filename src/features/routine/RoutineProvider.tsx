@@ -5,7 +5,8 @@ import {handwritingAccess,settleHandwritingRewards} from '../../lib/handwriting'
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { mergePlayLog } from "../../lib/playLog";
-import { getScreenTimeStatus, ScreenTimeStatus, syncRoutineRewards,syncFocusWindow,adjustStudyRewards } from "../../lib/screenTime";
+import { getScreenTimeStatus, ScreenTimeStatus, syncRoutineRewards,syncFocusWindow,syncRestWindow,adjustStudyRewards } from "../../lib/screenTime";
+import { restWindowUntil } from "../../lib/useGate";
 import { studyLedger,undoStudyAnswer } from '../../lib/studyHistory';
 import { emptyData, getDay, reconcileStudyExclusions, RoutineData, routineDay, settleMorningWords } from "../../lib/routineModel";
 import { migrateDailyPlan } from "../../lib/dailyPlan";
@@ -40,7 +41,7 @@ import {connectGradeSwitch} from '../../lib/wordGrade';
 connectGradeSwitch(()=>featureSwitches().wordGrade);
 void loadFeatureSwitches();
 
-type Value = {
+export type RoutineValue = {
   accountId?:string;data: RoutineData; ready: boolean; error: string | null; dayKey: string; now: Date;
   native: ScreenTimeStatus | null; refreshNative: () => Promise<void>;
   syncingDecks: boolean; deckError: string | null; syncDecks: () => Promise<number>;
@@ -48,7 +49,8 @@ type Value = {
   update: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
   undoStudy:()=>Promise<void>;retryStudyAdjustment:()=>void;
 };
-const Context = createContext<Value | null>(null);
+export const RoutineContext = createContext<RoutineValue | null>(null);
+const Context = RoutineContext;
 export function RoutineProvider({ userId, children,initialData,cloudUserId }: { userId?: string; children: ReactNode;initialData?:RoutineData;cloudUserId?:string }) {
   const [data, setData] = useState<RoutineData>(emptyData);
   const [ready, setReady] = useState(false);
@@ -212,6 +214,11 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   useEffect(()=>{
     if(ready&&native?.policyVersion&&native.policyVersion>=2)void syncFocusWindow(focusUntil).then(refreshNative).catch(e=>setError(e.message));
   },[ready,native?.policyVersion,focusUntil,refreshNative]);
+  // BL-59 (decision #51): the phone opens a rest earned by study without the gate, until this time.
+  const restUntil=restWindowUntil(t,now.getTime());
+  useEffect(()=>{
+    if(ready&&native?.supportsRestWindow)void syncRestWindow(restUntil).then(refreshNative).catch(e=>setError(e.message));
+  },[ready,native?.supportsRestWindow,restUntil,refreshNative]);
   // BL-25: 규칙 스위치를 끄고 켠 시각을 기록(ruleOff)에 남긴다. 정산은 이 기간에 걸린 몫을 건너뛴다.
   const switches=useFeatureSwitches();
   useEffect(()=>{if(ready&&syncRuleOff(data)!==data)void update(s=>syncRuleOff(s)).catch(e=>setError(e.message));},[ready,data,switches]);// eslint-disable-line react-hooks/exhaustive-deps

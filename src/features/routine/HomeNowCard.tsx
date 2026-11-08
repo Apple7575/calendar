@@ -63,7 +63,7 @@ function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
   {who?<View testID="now-friend" style={{backgroundColor:friendTile[isDark?'dark':'light'][who],borderTopLeftRadius:radii.stage,borderTopRightRadius:radii.stage,overflow:'hidden'}}><CharacterPeek character={who} action={(nudge?.action??friend.action) as AnimalActionId} topCrop={nudge?FRIEND_TOP_CROP.C04:friend.character===card.character?card.topCrop:FRIEND_TOP_CROP[who]} maxSize={nudge?220:small?300:undefined}/></View>:null}
   {/* 친구 띠 아래가 각져 있으니 카드 위 모서리도 각지게(이음매 홈 없음, June 리뷰 2·peek.html). */}
   <View style={{backgroundColor:p.paper,borderRadius:radii.stage,...(who?{borderTopLeftRadius:0,borderTopRightRadius:0}:null),padding:small?space.md:space.lg,gap:small?space.sm:space.md}}>
-   <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?'오늘 할 일 끝':'지금 할 일'}</Text></View>
+   <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?card.title:'지금 할 일'}</Text></View>
    <Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text>
    <Text style={[type.body,{color:p.muted}]}>{card.detail}</Text>
    {open?<PriorityButton icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}

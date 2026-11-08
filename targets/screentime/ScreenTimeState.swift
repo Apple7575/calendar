@@ -46,6 +46,12 @@ struct ScreenTimeState: Codable {
   var consumedByDay: [String: Int]? = nil
   /// 1 once the one-time repair of the debt carried in from the day before has run (11/8, build 55).
   var openUseRepair: Int? = nil
+  /// BL-55 (decision #49): with reward use on, the apps stay shielded until a pass from the in-app gate.
+  var useGate: Bool? = nil
+  /// BL-55: the pass lasts until consumed reaches this many minutes. Cleared whenever reward use is off and at 04:00.
+  var passUntil: Int? = nil
+  /// BL-59 (decision #51): a rest earned by study ends at this time (epoch seconds). Until then the gate does not shield.
+  var restUntil: Double? = nil
   var lastEvent = "아직 테스트하지 않았어요."
   var lastEventAt: Double = Date().timeIntervalSince1970
 }
@@ -114,6 +120,7 @@ enum ScreenTimeStorage {
       state.priorityComplete = false
       state.paid = [:]
       state.usingRewards = false
+      state.passUntil = nil
       mark(&state, "새벽 4시 초기화 · 아침 루틴 대기")
     }
     if state.rewardMode == true && !(state.session?.hasPrefix("\(productionActivity).\(state.day)") ?? false) {
@@ -123,6 +130,8 @@ enum ScreenTimeStorage {
     dropExhaustedUse(&state)
     let result = try body(&state)
     dropExhaustedUse(&state)
+    // BL-55: a pass belongs to one stretch of reward use; turning use off (by hand, focus, the balance) ends it.
+    if state.usingRewards != true { state.passUntil = nil }
     recordPlay(&state)
     capConsumedToOpenUse(&state)
     try JSONEncoder().encode(state).write(to: url, options: .atomic)
@@ -190,8 +199,9 @@ enum ScreenTimeStorage {
     }
   }
 
-  /// Display only: reads the lock state and never feeds it. Runs on every write, so balance, penalty, sleep and
-  /// 04:00 endings are all caught here, including those handled by the extension with the app closed.
+  /// Reads the lock state and never feeds it, but it is not display only any more: capConsumedToOpenUse and
+  /// repairDebtFromClosedApps take the balance and the carried debt from this log (11/8, Felix review). Runs on every write,
+  /// so balance, penalty, sleep and 04:00 endings are all caught here, including those handled by the extension with the app closed.
   static func recordPlay(_ state: inout ScreenTimeState, now: Date = Date()) {
     let time = now.timeIntervalSince1970
     let connected = state.enabled && state.rewardMode == true
@@ -205,6 +215,18 @@ enum ScreenTimeStorage {
         // An emergency unlock ends at its own time, whenever this write happens.
         if last.emergency == true, let until = state.emergencyUntil { end = min(end, until) }
         if end > last.s { log[log.count - 1].e = end } else { log.removeLast() }
+      } else if (last.emergency == true) != emergency {
+        // BL-43: still open, but the reason changed (an emergency unlock ran out while reward use was on, or the other way).
+        // Close the stretch where the reason changed and start a new one, so reward use is never filed as an emergency
+        // unlock (it would be left out of the balance, decision #39 A) and an emergency unlock never as reward use.
+        var cut = time
+        if last.emergency == true, let until = state.emergencyUntil { cut = min(cut, max(last.s, until)) }
+        if cut > last.s { log[log.count - 1].e = cut } else { log.removeLast() }
+        // If the write at the end of the unlock came late or not at all and this write is the one that turned reward use
+        // on, the minutes between the unlock's end and now were not opened for reward use. More than 2 minutes late, the
+        // new stretch starts now, so that gap is never charged to the lead (Paul, Felix review).
+        let start: Double = (last.emergency == true && !emergency && time - cut > 120) ? time : cut
+        log.append(PlayInterval(s: start, emergency: emergency ? true : nil))
       }
     } else if open {
       log.append(PlayInterval(s: time, emergency: emergency ? true : nil))
@@ -295,6 +317,16 @@ enum ScreenTimeStorage {
     if emergencyOpen(state) { return false }
     return !state.morningComplete || (priorityRequired(state) && state.priorityComplete != true) || state.consumed >= state.granted || sleepLocked(state)
       || (state.rewardMode == true && (state.usingRewards != true || (state.focusUntil ?? 0) > Date().timeIntervalSince1970))
+      || gateClosed(state)
+  }
+  /// BL-55: with the gate on, reward use opens the apps only while a pass lasts (consumed below passUntil).
+  /// The usage events that already count consumed shield the apps again when the pass is used up.
+  static func gateClosed(_ state: ScreenTimeState) -> Bool {
+    guard state.rewardMode == true, state.useGate == true else { return false }
+    // BL-59 (decision #51): a rest earned by study opens without the gate. After it ends the gate is back.
+    if let rest = state.restUntil, rest > Date().timeIntervalSince1970 { return false }
+    guard let until = state.passUntil else { return true }
+    return state.consumed >= until
   }
   static func priorityRequired(_ state: ScreenTimeState) -> Bool {
     guard state.rewardMode == true, let start = state.priorityStartDay, !start.isEmpty else { return false }
@@ -355,6 +387,10 @@ enum ScreenTimeStorage {
       "supportsProgressiveWordRewards": true,
       "sleepLocked": sleepLocked(state),
       "usingRewards": state.usingRewards == true,
+      "supportsUseGate": true,
+      "supportsRestWindow": true,
+      "useGate": state.useGate == true,
+      "passMinutesLeft": state.useGate == true && !gateClosed(state) ? max(0, (state.passUntil ?? 0) - state.consumed) : 0,
       "focusUntil": (state.focusUntil ?? 0) * 1000,
       "lastEvent": state.lastEvent,
       "lastEventAt": state.lastEventAt * 1000

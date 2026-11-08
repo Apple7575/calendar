@@ -5,8 +5,9 @@ import {
   NavigationContainer,
 } from "@react-navigation/native";
 import * as Notifications from "expo-notifications";
+import { notificationScreen } from "./src/lib/notificationRoute";
 import { StatusBar } from "expo-status-bar";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { holdAppLink } from "./src/lib/appLink";
@@ -17,6 +18,7 @@ import { RootStackParamList } from "./src/navigation/types";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { MotionProvider } from "./src/features/routine/motion";
 import { FeatureBoundary } from "./src/features/routine/FeatureBoundary";
+import { StrangeHost } from "./src/features/routine/StrangeHost";
 import { installErrorReport } from "./src/lib/errorReport";
 
 setupNotificationHandler();
@@ -28,15 +30,20 @@ const navigationRef = createNavigationContainerRef<RootStackParamList>();
 function ThemedApp() {
   const t = useTheme();
   const lastNotification = Notifications.useLastNotificationResponse();
+  // BL-41: 지금 route 이름(이상해요 처음 안내를 오늘 탭에서 한 번 띄우려고)
+  const [screen, setScreen] = useState<string | null>(null);
+  const seeScreen = () => {
+    const name = navigationRef.getCurrentRoute()?.name ?? null;
+    noteScreen(name);
+    setScreen(name);
+  };
 
-  // "순간 찍기" 알림 탭 → 카메라 열기 (로그인 전이면 조용히 무시)
+  // 알림 탭 → 허용 목록 4개 화면만 연다(BL-04: Camera·WeeklyReview·NightReflection·FocusTimer).
+  // 목록 밖·빈 값·이상한 값은 앱만 열고 아무 데도 가지 않는다. 화면만 열고 아무것도 시작하지 않는다.
   useEffect(() => {
-    const screen = lastNotification?.notification.request.content.data?.screen as
-      | string
-      | undefined;
+    const screen = notificationScreen(lastNotification?.notification.request.content.data);
     if (screen && navigationRef.isReady()) {
       try {
-        // 알림 data.screen으로 지정된 화면 열기 (Camera, WeeklyReview 등)
         (navigationRef as unknown as { navigate: (s: string) => void }).navigate(screen);
       } catch {
         // 로그인 게이트 등으로 라우트가 없으면 무시
@@ -74,11 +81,13 @@ function ThemedApp() {
       ref={navigationRef}
       theme={navTheme}
       // BL-31 "이상해요": 화면 이름만 메모리에 남긴다(params·글 없음, 저장·전송 없음).
-      onReady={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
-      onStateChange={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
+      onReady={seeScreen}
+      onStateChange={seeScreen}
     >
       <StatusBar style={t.statusBar} />
-      <RootNavigator />
+      <StrangeHost screen={screen} navigate={(route) => { if (navigationRef.isReady()) navigationRef.navigate(route); }}>
+        <RootNavigator />
+      </StrangeHost>
     </NavigationContainer>
   );
 }

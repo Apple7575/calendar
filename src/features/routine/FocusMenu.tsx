@@ -28,7 +28,8 @@ const KINDS=FOCUS_NOISES.filter(k=>k!=='off');
 export function FocusMenuButton({colors:p,noise,alarmOn,onPress}:{colors:FocusMenuColors;noise:FocusNoise;alarmOn?:boolean;onPress:()=>void}){
  return <Pressable testID="focus-menu-button" accessibilityRole="button" accessibilityLabel={`메뉴 · 집중 소리 ${noise==='off'?'꺼짐':FOCUS_NOISE_LABEL[noise]}${alarmOn===undefined?'':' · 휴식 알람 '+(alarmOn?'켜짐':'꺼짐')}`} onPress={()=>{tapLight();noteTap('FocusMenu·open');onPress()}} style={({pressed})=>({width:control.touch,height:control.touch,borderRadius:control.touch/2,alignItems:'center',justifyContent:'center',backgroundColor:p.cell,transform:[{scale:pressed?.97:1}]})}>
   <Ionicons name="ellipsis-horizontal" size={22} color={p.text}/>
-  <View pointerEvents="none" style={{position:'absolute',right:-2,bottom:-2,flexDirection:'row',gap:1}}>
+  {/* S2-11: a small round backing so the sound and bell marks stay readable over the otter and the ring. */}
+  <View testID="focus-menu-badge" pointerEvents="none" style={{position:'absolute',right:-4,bottom:-4,flexDirection:'row',gap:1,paddingHorizontal:3,paddingVertical:1,borderRadius:9,backgroundColor:p.panel}}>
    <Ionicons name={NOISE_ICON[noise]} size={11} color={noise==='off'?p.muted:p.accent}/>
    {alarmOn===undefined?null:<Ionicons name={alarmOn?'notifications':'notifications-off-outline'} size={11} color={alarmOn?p.accent:p.muted}/>}
   </View>

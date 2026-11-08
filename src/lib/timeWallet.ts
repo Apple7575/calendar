@@ -2,6 +2,12 @@ import {recallBonus} from './recallReward';
 import {gradeBonusMinutes} from './wordGrade';
 import {Day,earned,contentBonus,focusBreakBonus,promiseBonus,reservationBonus,speakingBonus} from './routineModel';
 import type {ScreenTimeStatus} from './screenTime';
+/**
+ * W2-4 (BL-49): "지금 사용 가능 0분" right under minutes just earned says why when Screen Time is not connected yet.
+ * The reason is its own small line under it (June: one line on iPhone 13 Pro, centred under +N분).
+ */
+export const availableLine=(w:{available:number})=>`지금 사용 가능 ${w.available}분`;
+export const availableReason=(w:{connected:boolean})=>w.connected?null:'스크린타임을 연결하면 쓸 수 있어요';
 export function timeWallet(day:Day,key:string,native:ScreenTimeStatus|null,now=Date.now()){
  const connected=!!native?.supported&&native.authorized&&native.enabled&&!!native.rewardMode;
  const current=connected&&native?.day===key;

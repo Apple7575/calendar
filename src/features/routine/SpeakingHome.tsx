@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable,View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
+import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {canStartSpeaking,speakingToday,unsettledSpeaking} from '../../lib/speaking';
 import {SPEAKING_TOPICS,type SpeakingTopic} from '../../lib/speakingTopics';
@@ -36,6 +37,8 @@ function TopicRow({topic,disabled,onPress}:{topic:SpeakingTopic;disabled:boolean
 /** The speaking section of the study tab: today's progress, then one thing to do — agree, finish, or pick a topic. */
 export function SpeakingHome(){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready,update}=useRoutine();
+ // BL-52: 첫 안내 카드의 '확인했어요'가 탭 막대에 가리지 않게, 카드 아래에 탭 막대 높이만큼 비운다(탭 밖에서는 0).
+ const tabBarHeight=React.useContext(BottomTabBarHeightContext)??0;
  const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt;
  return <View style={{gap:space.md}}>
   <View><CharacterPeek interactive={false} character="C03" action="A31" maxSize={300}/>
@@ -46,7 +49,7 @@ export function SpeakingHome(){
     <Copy variant="caption" muted>말한 글자를 쌓아서 500자 → 1,000자 → 1,500자… 채울 때마다 5분·500원을 받아요. 되묻는 질문 답변은 2배로 인정해요. 정답 여부로 깎지 않아요.</Copy>
    </CardView>
   </View>
-  {!agreed?<CardView>
+  {!agreed?<CardView style={{marginBottom:tabBarHeight}}>
    <Copy variant="section">시작 전에 알려 드려요</Copy>
    <Copy>음성은 아이폰 음성 인식이 글자로 바꾸고, 음성 파일은 앱에 저장하지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.</Copy>
    <Copy variant="caption" muted>말한 내용, AI 답변, 보상 내역은 앱에 저장되고 하루 기록에서 다시 볼 수 있어요.</Copy>

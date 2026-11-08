@@ -15,7 +15,8 @@ import {duckFocusNoise} from '../../lib/focusNoisePlayer';
 
 const preference = 'routine.studyAudio.auto.v1';
 const sentencePreference = 'routine.studyAudio.sentenceAuto.v1';
-export function useStudyAudio(note: JapaneseNote | undefined, kind: StudyAudioKind = 'word', enabled = true) {
+/** autoPlay=false: never plays by itself (BL-37 pair word plays only when tapped). */
+export function useStudyAudio(note: JapaneseNote | undefined, kind: StudyAudioKind = 'word', enabled = true, autoPlay = true) {
   const focused = useIsFocused();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [auto, setAuto] = useState(false), [loaded, setLoaded] = useState(false);
@@ -115,10 +116,10 @@ export function useStudyAudio(note: JapaneseNote | undefined, kind: StudyAudioKi
     }
   }, [wordSource, sentenceSource, enabled, focused, foreground, stop,audioOwner]);
   useEffect(() => {
-    if (enabled && loaded && !sessionLoading && auto && focused && foreground && !autoPlayed.current && (kind === 'word' ? wordSource : sentenceSource) !== null) {
+    if (autoPlay && enabled && loaded && !sessionLoading && auto && focused && foreground && !autoPlayed.current && (kind === 'word' ? wordSource : sentenceSource) !== null) {
       autoPlayed.current = true;void play(kind,true);
     }
-  }, [enabled, loaded, sessionLoading,auto, focused, foreground, kind, wordSource, sentenceSource, play]);
+  }, [autoPlay, enabled, loaded, sessionLoading,auto, focused, foreground, kind, wordSource, sentenceSource, play]);
   const toggleAuto = async () => {
     if (saving.current) return;saving.current = true;
     const next = !auto;
