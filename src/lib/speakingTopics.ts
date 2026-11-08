@@ -6,6 +6,8 @@
  * - language: what is spoken and recognised. charWeight counts its characters more or less (see below), rounded down.
  * - coach: 'reflect' is for questions with no right answer. missedLabel names the gap in the AI's reply. notice is a small line.
  */
+/** English letters come about twice as fast as Korean characters, so a letter counts half. */
+export const ENGLISH_CHAR_WEIGHT=.5;
 export type SpeakingLanguage='ko-KR'|'ja-JP'|'en-US';
 export type SpeakingTopic={id:string;title:string;description:string;questions?:readonly string[];aiBrief?:string;askTopic?:boolean;ask?:{label:string;placeholder:string;maxLength:number};language?:SpeakingLanguage;charWeight?:number;coach?:'reflect';missedLabel?:string;notice?:string};
 export const SPEAKING_TOPICS:readonly SpeakingTopic[]=[
@@ -26,9 +28,9 @@ export const SPEAKING_TOPICS:readonly SpeakingTopic[]=[
   * Only that line goes to the server, never the résumé. English letters come about twice as fast as Korean characters
   * (a learner's ~100 words a minute is ~450 letters, against ~200 Korean characters), so a letter counts half.
   */
- {id:'english-interview',title:'영어 면접 꼬리 질문',description:'이력서 문장 한 줄로 영어 면접 질문을 받아 영어로 답해요',language:'en-US',charWeight:.5,askTopic:true,ask:{label:'이력서 문장 한 줄',placeholder:'예: Cut test time by 40% by splitting the suite',maxLength:200},aiBrief:"The topic is one line from the speaker's own résumé: a claim to probe, not to accept or judge. Write the question in English, as a US or Australian hiring interviewer would ask it: how it was measured or verified, what the speaker did personally versus the team or tools, why that approach, or where a number came from.",notice:'회사 이름이나 개인정보는 빼고 적어 주세요. 적은 한 줄만 AI에 보내요.'},
+ {id:'english-interview',title:'영어 면접 꼬리 질문',description:'이력서 문장 한 줄로 영어 면접 질문을 받아 영어로 답해요',language:'en-US',charWeight:ENGLISH_CHAR_WEIGHT,askTopic:true,ask:{label:'이력서 문장 한 줄',placeholder:'예: Cut test time by 40% by splitting the suite',maxLength:200},aiBrief:"The topic is one line from the speaker's own résumé: a claim to probe, not to accept or judge. Write the question in English, as a US or Australian hiring interviewer would ask it: how it was measured or verified, what the speaker did personally versus the team or tools, why that approach, or where a number came from.",notice:'회사 이름이나 개인정보는 빼고 적어 주세요. 적은 한 줄만 AI에 보내요.'},
  {id:'other',title:'기타',description:'말하고 싶은 주제를 직접 적어요',askTopic:true},
 ];
 export const speakingTopic=(id:string)=>SPEAKING_TOPICS.find(t=>t.id===id);
 /** How strongly a topic's characters count. Broken or missing means 1. */
-export const speakingCharWeight=(id:string)=>speakingTopic(id)?.charWeight??1;
+export const speakingCharWeight=(id:string)=>speakingTopic(id)?.charWeight??(id.startsWith('pack-en-')?ENGLISH_CHAR_WEIGHT:1);
