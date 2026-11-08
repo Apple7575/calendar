@@ -1,4 +1,4 @@
-import {Audio} from 'expo-av';
+import type {Audio as AudioType} from 'expo-av';
 import type {JapaneseNote} from './japaneseDeck';
 import {RADIO_GAP_MS, type RadioStep} from './commuteRadio';
 import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
@@ -12,16 +12,19 @@ import {resolveStudyAudio} from './studyAudio';
  * Nothing is saved: no record, no reward.
  */
 export type RadioStatus = 'idle' | 'playing' | 'paused';
-type Source = Parameters<typeof Audio.Sound.createAsync>[0];
+type Source = Parameters<typeof AudioType.Sound.createAsync>[0];
+// expo-av is loaded only when sound is made, so the study home and the guard can be imported where it is missing (tests).
+const av = (): typeof AudioType => require('expo-av').Audio;
 
 let status: RadioStatus = 'idle', index = 0, queue: RadioStep[] = [], notes: ReadonlyMap<string, JapaneseNote> = new Map();
-let clip: Audio.Sound | null = null, keep: Audio.Sound | null = null, between = false;
+let clip: AudioType.Sound | null = null, keep: AudioType.Sound | null = null, between = false;
 let run = 0; // bumps on stop/pause so old timers and loads do nothing
 const listeners = new Set<() => void>();
-let snapshot: {status: RadioStatus; index: number; total: number} = {status, index, total: 0};
+export type RadioSnapshot = {status: RadioStatus; index: number; total: number; step: RadioStep | null};
+let snapshot: RadioSnapshot = {status, index, total: 0, step: null};
 
 function changed() {
-  snapshot = {status, index, total: queue.length};
+  snapshot = {status, index, total: queue.length, step: queue[index] ?? null};
   for (const fn of listeners) fn();
 }
 export const radioState = () => snapshot;
@@ -30,7 +33,7 @@ export function subscribeRadio(fn: () => void) { listeners.add(fn); return () =>
 
 async function setAlive(value: boolean) {
   setRadioKeepsAudioAlive(value);
-  await Audio.setAudioModeAsync(playbackAudioMode()).catch(() => {});
+  await av().setAudioModeAsync(playbackAudioMode()).catch(() => {});
 }
 
 async function unloadClip() {
@@ -45,7 +48,7 @@ async function sourceFor(step: RadioStep): Promise<Source | null> {
 }
 
 /** When the clip ends: unload it, wait the gap, play the next step. */
-function nextAfter(sound: Audio.Sound, at: number, token: number) {
+function nextAfter(sound: AudioType.Sound, at: number, token: number) {
   sound.setOnPlaybackStatusUpdate(s => {
     if (token !== run || !s.isLoaded || !s.didJustFinish) return;
     between = true;
@@ -62,7 +65,7 @@ async function playFrom(start: number, token: number) {
     if (token !== run) return;
     if (source === null) continue; // missing recording: skip it
     try {
-      const {sound} = await Audio.Sound.createAsync(source, {shouldPlay: true});
+      const {sound} = await av().Sound.createAsync(source, {shouldPlay: true});
       if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
       clip = sound;
       nextAfter(sound, i, token);
@@ -81,7 +84,7 @@ export async function startRadio(steps: RadioStep[], byNote: ReadonlyMap<string,
   queue = steps; notes = byNote; index = 0; status = 'playing'; changed();
   await setAlive(true);
   try {
-    const {sound} = await Audio.Sound.createAsync(keepalive, {shouldPlay: true, isLooping: true, volume: 0});
+    const {sound} = await av().Sound.createAsync(keepalive, {shouldPlay: true, isLooping: true, volume: 0});
     if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
     keep = sound;
   } catch { /* without the silent loop the radio still plays with the screen on */ }

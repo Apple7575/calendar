@@ -22,6 +22,7 @@ import {gradeBonusSeconds} from '../../lib/wordGrade';
 import {recallHomeLine} from '../../lib/recall';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {FeatureBoundary} from './FeatureBoundary';
+import {CommuteRadioHomeLine} from './CommuteRadioScreen';
 type Section='word'|'focus'|'speak'|'content';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
@@ -59,6 +60,7 @@ export function StudyHomeScreen(){
     {!progress.total?<Copy muted size={12}>완료한 카드 수만큼 보상 분량에 쌓여요. 원하면 추가 학습을 시작할 수 있어요.</Copy>:null}</View>
    </>}
    {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
+   {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
    <NavCard title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
    <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음{gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:''}</Copy>{error?<Copy muted>{error}</Copy>:null}
    <MenuRow title="복습 예정" subtitle="오늘·내일·날짜별 복습할 카드" icon="calendar-outline" onPress={()=>nav.navigate('StudyForecast',{deckId})}/>

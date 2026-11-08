@@ -1,7 +1,7 @@
 import {createEmptyCard,State} from 'ts-fsrs';
 import {n3Deck} from '../lib/n3Deck';
 import {emptyData,encodeCard,flagWord,mergePublishedDeck,planStudy,routineDay,type RoutineData} from '../lib/routineModel';
-import {RADIO_GAP_MS,radioCanStart,radioQueue} from '../lib/commuteRadio';
+import {RADIO_GAP_MS,radioCanStart,radioHomeLine,radioNotes,radioQueue} from '../lib/commuteRadio';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
@@ -50,4 +50,15 @@ test('the radio does not start while a focus timer runs (the focus sound would o
  expect(radioCanStart(d)).toBe(true);
  expect(radioCanStart({...d,bookTimer:{id:'t',subject:'수학',startedAt:now.toISOString(),phase:'focus',endsAt:0,remaining:60,running:true}})).toBe(false);
  expect(radioCanStart({...d,bookTimer:{id:'t',subject:'수학',startedAt:now.toISOString(),phase:'idle',endsAt:0,remaining:0,running:false}})).toBe(true);
+});
+
+test('study home line: "듣기 · 오늘 복습 N장" counts cards, and hides with nothing to hear',()=>{
+ expect(radioHomeLine(due(3),key)).toBe('듣기 · 오늘 복습 3장');
+ expect(radioHomeLine(due(0),key)).toBeNull();
+});
+
+test('the player gets each queued note by its ID',()=>{
+ const d=due(2),q=radioQueue(d,key),notes=radioNotes(d,q);
+ expect([...notes.keys()]).toEqual([q[0].noteId,q[2].noteId]);
+ expect(notes.get(q[0].noteId)?.ID).toBe(q[0].noteId);
 });

@@ -1,5 +1,6 @@
 import {State} from 'ts-fsrs';
 import {canStudyWord,dayEnd,getDay,type RoutineData,type Word} from './routineModel';
+import type {JapaneseNote} from './japaneseDeck';
 import type {StudyAudioKind} from './studyAudio';
 
 /**
@@ -31,3 +32,16 @@ export function radioQueue(data:RoutineData,key:string):RadioStep[]{
 
 /** 공부 타이머가 집중 중이면 켜지 않는다(집중 소리와 겹침). 휴식·멈춤·없음이면 켤 수 있다. */
 export const radioCanStart=(data:RoutineData)=>!(data.bookTimer&&data.bookTimer.phase==='focus');
+
+/** 학습 홈 단어 칸의 한 줄. 들을 카드가 없으면 줄을 숨긴다. */
+export function radioHomeLine(data:RoutineData,key:string):string|null{
+ const cards=new Set(radioQueue(data,key).map(s=>s.noteId)).size;
+ return cards?`듣기 · 오늘 복습 ${cards}장`:null;
+}
+
+/** 플레이어가 녹음을 찾을 노트(순서의 noteId → 카드의 fields). */
+export function radioNotes(data:RoutineData,steps:readonly RadioStep[]):Map<string,JapaneseNote>{
+ const byId=new Map(data.words.map(w=>[w.id,w])),notes=new Map<string,JapaneseNote>();
+ for(const s of steps){const f=byId.get(s.wordId)?.fields;if(f&&!notes.has(s.noteId))notes.set(s.noteId,f);}
+ return notes;
+}
