@@ -4,7 +4,8 @@
 import fs from 'fs';
 import path from 'path';
 import {skipBookBreak,startBookTimer,takeEarnedBreak,type BookTimer} from '../lib/bookStudy';
-import {focusActivityPayload,focusActivityState,focusGoalLabel,syncFocusActivity,type FocusActivity} from '../lib/focusActivity';
+import {focusActivityPayload,focusActivityState,focusGoalLabel,focusGoalWords,syncFocusActivity,type FocusActivity} from '../lib/focusActivity';
+import {adjustBookTimer} from '../lib/bookStudy';
 import {emptyData,routineDay,type RoutineData} from '../lib/routineModel';
 import {claimFocusPlan,focusClockLag,focusRoundProgress,focusRunCredit} from '../lib/focusRamp';
 import {focusJourney,journeyGoal} from '../lib/focusJourney';
@@ -22,7 +23,7 @@ const card=(t?:BookTimer,now=at)=>focusActivityState({...emptyData(),bookTimer:t
 
 describe('what the card shows',()=>{
  test('a plain focus timer: subject, end time, no goal words',()=>{
-  expect(card(timer())).toEqual({subject:'수능',phase:'focus',running:true,endsAt:at+25*60000,remaining:0,goal:null});
+  expect(card(timer())).toEqual({subject:'수능',phase:'focus',running:true,endsAt:at+25*60000,remaining:0,goal:null,doneGoal:null});
  });
  test('rest: no goal; paused: the seconds the app clock shows',()=>{
   expect(card(timer({phase:'break',endsAt:at+60000,remaining:60}))).toMatchObject({phase:'break',goal:null});
@@ -65,6 +66,15 @@ describe('the same clock and the same words as the big timer (Felix review, #34 
   expect(focusActivityState(d,now)!.goal).toBe('다음 5분까지');
  });
  test('a plain timer (not staged) has no goal words',()=>expect(focusGoalLabel({...emptyData(),bookTimer:timer()},at)).toBeNull());
+ test('what the card says once the mark passes: the stage just reached (Felix B)',()=>{
+  expect(focusGoalWords(rested(),s(200))).toEqual({goal:'다음 5분까지',doneGoal:'5분 달성'});
+ });
+ test('a time adjustment moves the end away from the mark: no words, the card says only "집중 중" (Felix A)',()=>{
+  const d=rested(),moved=adjustBookTimer(d,300,s(200));
+  expect(moved.bookTimer!.endsAt).not.toBe(d.bookTimer!.endsAt);
+  expect(focusGoalWords(moved,s(200))).toEqual({goal:null,doneGoal:null});
+  expect(focusActivityState(moved,s(200))).toMatchObject({goal:null,doneGoal:null});
+ });
 });
 
 describe('sending it',()=>{
@@ -100,10 +110,13 @@ describe('the Swift side',()=>{
   expect(moduleSwift).toContain('await activity.end(nil, dismissalPolicy: .immediate)');
   expect(moduleSwift).toContain('_ = try? Activity.request(');
  });
+ test('past the mark: "N분 달성 · 계속 집중 중", or "목표 시간 지남" with no stage words (Felix B)',()=>{
+  expect(widgetSwift).toContain('if stale { return "\\(state.doneGoal ?? "목표 시간 지남") · 계속 집중 중" }');
+  expect(moduleSwift).toContain('doneGoal: input.doneGoal.map { String($0.prefix(30)) })');
+ });
  test('June review: paused number secondary, long timers scale down, past the goal says so with "+"',()=>{
   expect(widgetSwift).toContain('Text(pausedText(state.remaining)).foregroundStyle(.secondary)');
   expect(widgetSwift.match(/\.lineLimit\(1\)\.minimumScaleFactor\(0\.7\)|\.lineLimit\(1\)\s+\.minimumScaleFactor\(0\.7\)/g)!.length).toBe(3);
-  expect(widgetSwift).toContain('if stale { return "목표 넘김 · 집중 중" }');
   expect(widgetSwift).toContain('Text("+") + Text(state.endsAt, style: .timer)');
   expect(moduleSwift).toContain('staleDate: input.phase == "focus" && input.running ? state.endsAt : nil');
   expect(widgetSwift).not.toMatch(/8B72E8/i);

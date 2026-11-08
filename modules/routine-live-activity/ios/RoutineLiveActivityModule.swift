@@ -43,6 +43,7 @@ struct FocusActivityAttributes: ActivityAttributes {
     var endsAt: Date
     var remaining: Int
     var goal: String?
+    var doneGoal: String?
   }
   var subject: String
 }
@@ -54,6 +55,7 @@ struct FocusActivityInput: Decodable {
   let endsAt: Double
   let remaining: Int
   let goal: String?
+  let doneGoal: String?
 }
 
 @available(iOS 16.2, *)
@@ -69,7 +71,8 @@ enum FocusActivityController {
     }
     let state = FocusActivityAttributes.ContentState(
       phase: input.phase, running: input.running, endsAt: Date(timeIntervalSince1970: input.endsAt / 1000),
-      remaining: input.remaining, goal: input.goal.map { String($0.prefix(30)) })
+      remaining: input.remaining, goal: input.goal.map { String($0.prefix(30)) },
+      doneGoal: input.doneGoal.map { String($0.prefix(30)) })
     // init(state: State, staleDate: Date?, relevanceScore: Double = 0.0)  (iOS 16.2)
     //   https://developer.apple.com/documentation/activitykit/activitycontent/init(state:staledate:relevancescore:)
     // A running focus is "stale" once its goal time passes: the card then says the goal is passed and shows "+"

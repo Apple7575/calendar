@@ -15,6 +15,7 @@ struct FocusActivityAttributes: ActivityAttributes {
     var endsAt: Date
     var remaining: Int
     var goal: String?
+    var doneGoal: String?
   }
   var subject: String
 }
@@ -22,8 +23,9 @@ struct FocusActivityAttributes: ActivityAttributes {
 private func phaseLabel(_ state: FocusActivityAttributes.ContentState, stale: Bool) -> String {
   if !state.running { return "일시정지" }
   if state.phase == "break" { return "쉬는 중" }
-  // Past the goal (staleDate = endsAt, set by the module for a running focus only).
-  if stale { return "목표 넘김 · 집중 중" }
+  // Past the goal (staleDate = endsAt, set by the module for a running focus only). The stage just reached, like the
+  // app ("10분 달성"); no stage words (a plain timer, or a time adjustment) says only that the time has passed (Felix B).
+  if stale { return "\(state.doneGoal ?? "목표 시간 지남") · 계속 집중 중" }
   // The same words as the big timer (#34), e.g. "다음 10분까지". Empty for plain timers.
   if let goal = state.goal, !goal.isEmpty { return "집중 중 · \(goal)" }
   return "집중 중"
