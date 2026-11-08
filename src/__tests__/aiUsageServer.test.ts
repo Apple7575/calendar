@@ -1,5 +1,5 @@
 // BL-22: 서버 AI 함수 공통 집계(supabase/functions/_shared/aiUsage.ts)는 Deno 기능 없이 짜서 jest로 시험한다.
-import {allowedUser,costMicros,kstDay,readUsage,startMeter,type Rpc} from '../../supabase/functions/_shared/aiUsage';
+import {allowedUser,costMicros,kstDay,METER_TIMEOUT_MS,readUsage,startMeter,type Rpc} from '../../supabase/functions/_shared/aiUsage';
 
 const USER='00000000-0000-4000-8000-000000000001';
 const NOON_KST=Date.parse('2026-11-08T03:00:00Z');
@@ -107,5 +107,24 @@ describe('startMeter',()=>{
   const m=await startMeter(rpc,USER,'concept-lab',{now:NOON_KST});
   await m.add(2000,1000,6000);
   expect(calls[1].args).toMatchObject({p_fn:'concept-lab',p_in:2000,p_out:1000,p_micros:6000});
+ });
+});
+
+describe('startMeter 느린 DB',()=>{
+ const hanging:Rpc=()=>new Promise(()=>{});
+ it('claim이 시간 안에 안 끝나면 기다리지 않고 허용한다',async()=>{
+  const t=Date.now();
+  const m=await startMeter(hanging,USER,'ai-helper',{now:NOON_KST,timeoutMs:30});
+  expect(m.blocked).toBeNull();
+  expect(Date.now()-t).toBeLessThan(1000);
+ });
+ it('record가 시간 안에 안 끝나도 기다리지 않는다',async()=>{
+  const m=await startMeter(hanging,USER,'ai-helper',{now:NOON_KST,timeoutMs:30});
+  const t=Date.now();
+  await expect(m.record('gpt-5-mini',{usage:{prompt_tokens:1,completion_tokens:1}})).resolves.toBeUndefined();
+  expect(Date.now()-t).toBeLessThan(1000);
+ });
+ it('기본 시간 제한은 2.5초다',()=>{
+  expect(METER_TIMEOUT_MS).toBe(2500);
  });
 });

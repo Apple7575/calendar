@@ -29,8 +29,8 @@ Deno.serve(async (req) => {
   const { data: userData, error: userError } = await admin.auth.getUser(jwt);
   if (userError || !userData.user) return json({ error: "unauthorized" }, 401);
   const userId = userData.user.id;
-  // BL-22: 횟수만 센다(AI가 아니라 비용 0). 상한 줄은 enforce=false로 둔다.
-  const meter = await meterFor(userId, "google-token-refresh");
+  // BL-22: 횟수만 센다(AI가 아니라 비용 0). 상한 줄은 enforce=false로 두고, ALLOWED_USER_IDS로 막지 않는다(캘린더 연결 보호).
+  const meter = await meterFor(userId, "google-token-refresh", { checkAllowList: false });
   if (meter.blocked) return json(meter.blocked.body, meter.blocked.status);
 
   const { data: row, error: rowError } = await admin

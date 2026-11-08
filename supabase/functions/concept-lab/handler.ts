@@ -55,10 +55,9 @@ export async function handler(req:Request){
   const input=body.task==='grade'?{card,answer:body.input.answer,passage}:{parent:card,unit,concept,goal,evidence:catalog.extractions.filter(e=>card!.evidenceIds.includes(e.id)),existingPrompts:[...new Set([...existing,...[...catalog.cards,...catalog.variants].filter(c=>c.conceptId===card!.conceptId).map(c=>c.prompt)])],errorSummary:typeof body.input.reason==='string'?body.input.reason.slice(0,500):''};
   requestHash=await hash(JSON.stringify({version:'controlled-v2',user:user.id,model:MODEL,source:catalog.sourceHash,task:body.task,requestId:body.input.requestId??JSON.stringify(input)}));
   const {data:reservation,error:reserveError}=await admin.rpc('reserve_controlled_concept_job',{p_user:user.id,p_hash:requestHash,p_task:body.task,p_daily:daily});
-  if(reserveError)throw new Error('reservation_failed');if(reservation.cached)return reply({result:reservation.result,cached:true});if(reservation.blocked)return reply({message:reservation.reason},429);
+  if(reserveError)throw new Error('reservation_failed');if(reservation.cached)return reply({result:reservation.result,cached:true});if(reservation.blocked)return reply({message:reservation.reason},429);reserved=true;
   // BL-22: 앱 전체 AI 집계에도 센다. 자체 $5 예산 검사는 위 예약이 그대로 한다.
   meter=await meterFor(user.id,'concept-lab');if(meter.blocked){await admin.from('concept_lab_jobs').update({status:'failed',charged_micros:0,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('request_hash',requestHash).eq('status','running');return reply({message:meter.blocked.body.error},meter.blocked.status);}
-  reserved=true;
   async function infer(system:string,data:unknown){
    const content=JSON.stringify(data);if(new TextEncoder().encode(system+content).length>MAX_PAYLOAD_BYTES)throw new Error('model_input_too_large');
    modelStarted=true;const unknownBefore=unknownUsage;unknownUsage=true;
