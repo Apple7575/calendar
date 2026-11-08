@@ -9,6 +9,7 @@ const mockRoutine:{ready:boolean;data:any;dayKey:string}={ready:true,data:{},day
 const {emptyData}=jest.requireActual('../lib/routineModel');
 const {startGuidedStep,pauseGuidedStep}=jest.requireActual('../lib/dailyPlan');
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 const mockSync=jest.fn(async(_p:string|null)=>{});
 jest.mock('../lib/routineStepActivity',()=>{const real=jest.requireActual('../lib/routineStepActivity');return {...real,syncRoutineStepActivity:(p:string|null)=>mockSync(p)}});
 const {RoutineStepActivityGate}=require('../features/routine/RoutineStepActivityGate');
@@ -46,6 +47,43 @@ test('sends on mount, again only on a change, hides for focus, comes back, ends 
  expect(mockSync.mock.calls.at(-1)![0]).toBeNull();
  spy.mockRestore();
  await renderer.act(async()=>tree.unmount());
+});
+
+const lock=require('../lib/lockScreenSubject');
+const AsyncStorage=require('@react-native-async-storage/async-storage');
+const mount=async()=>{let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RoutineStepActivityGate))});return tree};
+
+test('opening the app takes away a card left from a finished routine or an earlier day',async()=>{
+ for(const [data,dayKey] of [[base,D],[started,'2026-11-10']] as const){
+  mockSync.mockClear();mockRoutine.data=data;mockRoutine.dayKey=dayKey;
+  const tree=await mount();
+  expect(mockSync.mock.calls).toEqual([[null]]);
+  await renderer.act(async()=>tree.unmount());
+ }
+ mockRoutine.dayKey=D;
+});
+
+test('with the BL-45 switch on the card carries no step name; a timer still running on the same day keeps its card',async()=>{
+ mockSync.mockClear();mockRoutine.data=started;
+ await lock.setHideLockSubject(true);
+ let tree=await mount();
+ expect(JSON.parse(mockSync.mock.calls[0][0]!)).toMatchObject({step:'루틴 단계',next:'루틴 단계'});
+ await renderer.act(async()=>tree.unmount());
+ mockSync.mockClear();
+ await lock.setHideLockSubject(false);
+ tree=await mount();
+ expect(JSON.parse(mockSync.mock.calls[0][0]!)).toMatchObject({step:'씻기'});
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('sends nothing until the BL-45 switch is read',async()=>{
+ mockSync.mockClear();mockRoutine.data=started;
+ lock.resetHideLockSubjectForTest();
+ AsyncStorage.getItem.mockImplementationOnce(()=>new Promise(()=>{}));
+ const tree=await mount();
+ expect(mockSync).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+ lock.resetHideLockSubjectForTest();
 });
 
 test('sends nothing before the data is ready',async()=>{

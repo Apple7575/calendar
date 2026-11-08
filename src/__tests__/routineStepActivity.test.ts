@@ -49,6 +49,14 @@ describe('what the card shows',()=>{
   expect(routineStepActivityState(checks(running('a'),[true,false,false]),D)).toBeNull();
   expect(routineStepActivityState(withDay(running('a'),D,d=>({...d,guidedTimer:{...d.guidedTimer!,endsAt:NaN}})),D)).toBeNull();
  });
+ test('BL-45 switch on: no step name leaves the app, in the next line either; the last step still says so',()=>{
+  const hidden=routineStepActivityState(running('a'),D,{hideSubject:true})!;
+  expect(hidden).toMatchObject({step:'루틴 단계',next:'루틴 단계'});
+  expect(JSON.stringify(hidden)).not.toMatch(/씻기|복약/);
+  expect(routineStepActivityState(checks(running('c'),[true,true,false]),D,{hideSubject:true})).toMatchObject({step:'루틴 단계',next:null});
+  expect(routineStepCard(running('a'),D,at,{hideSubject:true})).toMatchObject({step:'루틴 단계'});
+  expect(read('src/features/routine/SettingsHubScreen.tsx')).toContain("루틴 카드의 단계 이름은 '루틴 단계'로");
+ });
  test('the same step gives the same text, so the gate does not send for nothing',()=>{
   expect(routineStepActivityPayload(routineStepActivityState(running('a'),D))).toBe(routineStepActivityPayload(routineStepActivityState(running('a'),D)));
  });

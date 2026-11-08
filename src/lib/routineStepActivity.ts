@@ -15,7 +15,9 @@ import {getDay,morningSteps,type RoutineData} from './routineModel';
  */
 export type RoutineStepActivity={slot:'morning'|'evening';step:string;next:string|null;running:boolean;endsAt:number;remaining:number};
 
-export function routineStepActivityState(data:RoutineData,dayKey:string):RoutineStepActivity|null{
+/** BL-45 switch on (Felix 11/9): step names such as "복약 확인" stay off the Lock Screen, in the next-step line too. */
+export const HIDDEN_STEP='루틴 단계';
+export function routineStepActivityState(data:RoutineData,dayKey:string,opts:{hideSubject?:boolean}={}):RoutineStepActivity|null{
  const day=getDay(data,dayKey),t=day.guidedTimer;
  if(!t||!Number.isFinite(t.endsAt))return null;
  const steps=t.slot==='morning'?morningSteps(data,dayKey):eveningSteps(data,dayKey),done=(t.slot==='morning'?day.morning:day.evening)??[];
@@ -25,12 +27,13 @@ export function routineStepActivityState(data:RoutineData,dayKey:string):Routine
  const open=steps.map((s,i)=>i).filter(i=>(level==='full'||steps[i].minimum)&&!done[i]&&i!==index);
  // The screen keeps skipped steps in memory only. An open step before this one was skipped, and skipped steps come last.
  const next=open.find(i=>i>index)??open[0];
- return {slot:t.slot,step:step.title.trim(),next:next===undefined?null:steps[next].title.trim(),running:!!t.running,endsAt:Math.round(t.endsAt),remaining:t.running?0:Math.round(t.remaining)};
+ const name=(title:string)=>opts.hideSubject?HIDDEN_STEP:title.trim();
+ return {slot:t.slot,step:name(step.title),next:next===undefined?null:name(steps[next].title),running:!!t.running,endsAt:Math.round(t.endsAt),remaining:t.running?0:Math.round(t.remaining)};
 }
 
 /** What the gate sends: the step card, or nothing while the focus card is up (Diana 11/9: always one card). */
-export function routineStepCard(data:RoutineData,dayKey:string,now=Date.now()){
- return focusActivityState(data,now)?null:routineStepActivityState(data,dayKey);
+export function routineStepCard(data:RoutineData,dayKey:string,now=Date.now(),opts:{hideSubject?:boolean}={}){
+ return focusActivityState(data,now)?null:routineStepActivityState(data,dayKey,opts);
 }
 export const routineStepActivityPayload=(state:RoutineStepActivity|null)=>state?JSON.stringify(state):null;
 
