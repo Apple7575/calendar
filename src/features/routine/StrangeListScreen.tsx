@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Alert,Image,Platform,Pressable,Switch,View} from 'react-native';
+import {Alert,Image,Platform,Pressable,Switch,useWindowDimensions,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {captureUri} from '../../lib/strangeCapture';
 import {entryFixedBuild,entryText,fixedNotice,loadCorner,loadInbox,markCopied,markFixedSeen,removeStrange,setCorner,subscribeInbox,unseenFixed,unsentEntries,unsentText,type StrangeEntry} from '../../lib/strangeInbox';
@@ -28,9 +28,10 @@ export function whenLabel(at:number,now=new Date()){
  return day(d)===day(now)?`오늘 ${hm}`:day(d)===day(y)?`어제 ${hm}`:`${d.getMonth()+1}월 ${d.getDate()}일 ${hm}`;
 }
 function StateChip({e}:{e:StrangeEntry}){
- const theme=useTheme(),c=theme.colors,role=colorRoles(theme),fixed=entryFixedBuild(e);
- const [label,bg,fg]=fixed!==null?[`고침 · 빌드 ${fixed}`,c.primarySoft,role.primary.ink]:e.state==='sent'?[`보냄${e.card?' '+e.card:''}`,c.primarySoft,role.primary.ink]:e.state==='copied'?['복사함',c.inputBg,c.textMuted]:['안 보냄',role.warning.soft,role.warning.ink];
- return <View style={{paddingHorizontal:8,paddingVertical:3,borderRadius:8,backgroundColor:bg}}><Copy variant="caption" weight="700" style={{color:fg}}>{label}</Copy></View>;
+ const theme=useTheme(),c=theme.colors,role=colorRoles(theme),fixed=entryFixedBuild(e),{fontScale}=useWindowDimensions();
+ // 큰 글자에서는 메모가 네 글자만 남아서 칩을 줄여요. 빌드 번호는 맨 위 안내와 자세히 화면에 있어요(Diana).
+ const [label,bg,fg]=fixed!==null?[fontScale>=1.3?'고침':`고침 · 빌드 ${fixed}`,c.primarySoft,role.primary.ink]:e.state==='sent'?[`보냄${e.card?' '+e.card:''}`,c.primarySoft,role.primary.ink]:e.state==='copied'?['복사함',c.inputBg,c.textMuted]:['안 보냄',role.warning.soft,role.warning.ink];
+ return <View accessible={fixed!==null} accessibilityLabel={fixed!==null?`고침 빌드 ${fixed}`:undefined} style={{paddingHorizontal:8,paddingVertical:3,borderRadius:8,backgroundColor:bg}}><Copy variant="caption" weight="700" style={{color:fg}}>{label}</Copy></View>;
 }
 
 export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
@@ -57,7 +58,7 @@ export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
    {unsent.length?<Action secondary label={`안 보냄 ${unsent.length}개 모두 복사`} icon="copy-outline" onPress={()=>void copyAll()}/>:null}
    {message?<Notice tone="success">{message}</Notice>:null}
    <CardView style={{gap:0,paddingVertical:space.xs}}>
-    {list.map((e,i)=><Pressable key={e.id} testID={'strange-row:'+e.id} accessibilityRole="button" accessibilityLabel={`${whenLabel(e.at)} ${screenLabel(e.screen)} ${e.note||'메모 없음'}`} onPress={()=>navigation.navigate('StrangeDetail',{id:e.id})}
+    {list.map((e,i)=><Pressable key={e.id} testID={'strange-row:'+e.id} accessibilityRole="button" accessibilityLabel={`${whenLabel(e.at)} ${screenLabel(e.screen)} ${e.note||'메모 없음'}${entryFixedBuild(e)!==null?` 고침 빌드 ${entryFixedBuild(e)}`:''}`} onPress={()=>navigation.navigate('StrangeDetail',{id:e.id})}
      style={({pressed})=>[u.between,{paddingVertical:space.sm,gap:space.sm,borderTopWidth:i?1:0,borderColor:c.border,opacity:pressed?0.6:1}]}>
      <View style={{flex:1,gap:2}}>
       <Copy variant="caption" muted>{`${whenLabel(e.at)} · ${screenLabel(e.screen)}${e.capture?' · 📷':''}`}</Copy>

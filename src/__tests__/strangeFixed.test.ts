@@ -75,6 +75,10 @@ describe('목록·한 건 화면',()=>{
  const {ThemeProvider}=require('../theme/ThemeContext');
  const {StrangeListScreen,StrangeDetailScreen}=require('../features/routine/StrangeListScreen');
  const wrap=(el:React.ReactElement)=>React.createElement(ThemeProvider,null,el);
+ // RN의 Jest 기본 화면은 fontScale 2라서, 기기 기본 글자(1)로 맞춰 둬요.
+ const {Dimensions}=require('react-native'),jestWindow=Dimensions.get('window');
+ beforeEach(()=>{Dimensions.set({window:{...jestWindow,fontScale:1},screen:jestWindow});});
+ afterAll(()=>{Dimensions.set({window:jestWindow,screen:jestWindow});});
  const openList=async()=>{let tree:any;await renderer.act(async()=>{tree=renderer.create(wrap(React.createElement(StrangeListScreen,{navigation:{navigate:mockNavigate},route:{name:'StrangeList'}})));});return tree;};
  it('고친 줄은 처음 열 때 한 번 크게 보이고, 다시 열면 칩만 남는다',async()=>{
   await addStrange(entry(1,{note:'저장 두 번'}));
@@ -86,6 +90,20 @@ describe('목록·한 건 화면',()=>{
   expect(texts(second)).not.toContain('빌드 57에서 고쳤어요');
   expect(texts(second)).toContain('고침 · 빌드 57');
   await renderer.act(async()=>second.unmount());
+ });
+ it('글자를 크게(1.3배 이상) 쓰면 칩은 "고침"만, 스크린리더는 줄을 읽을 때 빌드 번호까지 듣는다 (Diana)',async()=>{
+  await addStrange(entry(1,{note:'저장 두 번',fixedSeen:true}));
+  Dimensions.set({window:{...jestWindow,fontScale:1.3},screen:jestWindow});
+  const large=await openList();
+  expect(texts(large)).toContain('고침');
+  expect(texts(large)).not.toContain('고침 · 빌드 57');
+  const row=large.root.findAll((n:any)=>n.props.testID==='strange-row:s-1'&&typeof n.props.accessibilityLabel==='string')[0];
+  expect(row.props.accessibilityLabel).toContain('고침 빌드 57');
+  await renderer.act(async()=>large.unmount());
+  Dimensions.set({window:{...jestWindow,fontScale:1.29},screen:jestWindow});
+  const normal=await openList();
+  expect(texts(normal)).toContain('고침 · 빌드 57');
+  await renderer.act(async()=>normal.unmount());
  });
  it('한 번에 여러 개를 고치면 한 줄로 묶어 개수와 빌드를 보여 준다',async()=>{
   await addStrange(entry(1));await addStrange(entry(2));
