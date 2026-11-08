@@ -2,6 +2,7 @@ import ExpoModulesCore
 import Foundation
 #if canImport(AlarmKit)
 import AlarmKit
+import AppIntents
 import SwiftUI
 #endif
 
@@ -74,11 +75,17 @@ enum BreakAlarm {
     // init(text: LocalizedStringResource, textColor: Color, systemImageName: String)
     //   https://developer.apple.com/documentation/alarmkit/alarmbutton/init(text:textcolor:systemimagename:)
     let stop = AlarmButton(text: "끄기", textColor: .white, systemImageName: "stop.circle")
+    // S2-19 (decision #48, B in docs/alarmkit-open-app-button-memo.md): a second button that opens the app.
+    // AlarmPresentation.Alert.SecondaryButtonBehavior: .custom shows the secondary button and runs secondaryIntent.
+    //   https://developer.apple.com/documentation/alarmkit/alarmpresentation/alert-swift.struct/secondarybuttonbehavior-swift.enum
+    let open = AlarmButton(text: "앱 열기", textColor: .white, systemImageName: "arrow.up.forward.app")
     // init(title: LocalizedStringResource, stopButton: AlarmButton, secondaryButton: AlarmButton? = nil, secondaryButtonBehavior: ...? = nil)
     // iOS 26.0부터, 26.1에서 deprecated("stopButton ... will no longer be used", 경고만). 26.1 전용 init(title:secondaryButton:...)은
     // EAS가 Xcode 26.0 SDK면 컴파일되지 않을 수 있어 일부러 쓰지 않는다.
     //   https://developer.apple.com/documentation/alarmkit/alarmpresentation/alert-swift.struct
-    let alert = AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: title), stopButton: stop)
+    let alert = AlarmPresentation.Alert(
+      title: LocalizedStringResource(stringLiteral: title), stopButton: stop,
+      secondaryButton: open, secondaryButtonBehavior: .custom)
     // init(alert: AlarmPresentation.Alert, countdown: AlarmPresentation.Countdown? = nil, paused: AlarmPresentation.Paused? = nil)
     //   https://developer.apple.com/documentation/alarmkit/alarmpresentation/init(alert:countdown:paused:)
     // init(presentation: AlarmPresentation, metadata: Metadata? = nil, tintColor: Color)
@@ -89,7 +96,8 @@ enum BreakAlarm {
     //   https://developer.apple.com/documentation/alarmkit/alarmmanager/alarmconfiguration/alarm(schedule:attributes:stopintent:secondaryintent:sound:)
     // Alarm.Schedule: case fixed(Date)
     //   https://developer.apple.com/documentation/alarmkit/alarm/schedule-swift.enum/fixed(_:)
-    let configuration = AlarmManager.AlarmConfiguration<BreakAlarmMetadata>.alarm(schedule: .fixed(date), attributes: attributes)
+    let configuration = AlarmManager.AlarmConfiguration<BreakAlarmMetadata>.alarm(
+      schedule: .fixed(date), attributes: attributes, secondaryIntent: OpenFromAlarmIntent())
     // func schedule<Metadata>(id: Alarm.ID, configuration: AlarmManager.AlarmConfiguration<Metadata>) async throws -> Alarm
     //   https://developer.apple.com/documentation/alarmkit/alarmmanager/schedule(id:configuration:)
     _ = try await AlarmManager.shared.schedule(id: id, configuration: configuration)
@@ -99,4 +107,35 @@ enum BreakAlarm {
   //   https://developer.apple.com/documentation/alarmkit/alarmmanager/cancel(id:)
   static func cancel() { try? AlarmManager.shared.cancel(id: id) }
 }
+
+/// S2-19: the alarm's "앱 열기" button. It only opens a screen (calendarapp://focus, the same safe link as the Control
+/// Center button, src/lib/focusLink.ts). Rewards, locks and the timer stay in JS.
+/// The intent lives in this pod because the alarm is scheduled here and the pod cannot see the app target's types. The app
+/// target lists RoutineAlarmPackage in its own package (targets/widget/_shared/AlarmIntentsPackage.swift) so the system
+/// finds this intent in the app's metadata (WWDC25 275: App Intents in static libraries). Whether CocoaPods' static
+/// library target gets its metadata extracted is only known in the build (memo §5). If not, the button does nothing and
+/// the alarm and its stop button work as before.
+// protocol LiveActivityIntent : AppIntent  (iOS 17.0)
+//   https://developer.apple.com/documentation/appintents/liveactivityintent
+@available(iOS 26.0, *)
+public struct OpenFromAlarmIntent: LiveActivityIntent {
+  public static let title: LocalizedStringResource = "앱 열기"
+  // static var supportedModes: IntentModes  (iOS 26.0): .foreground(.immediate) launches the app before running the intent.
+  //   https://developer.apple.com/documentation/appintents/appintent/supportedmodes
+  public static let supportedModes: IntentModes = .foreground(.immediate)
+  // Only for the alarm: not offered in Shortcuts or Spotlight (Sophie review). static var isDiscoverable: Bool (iOS 16.0)
+  public static let isDiscoverable = false
+  public init() {}
+
+  @MainActor
+  public func perform() async throws -> some IntentResult & OpensIntent {
+    // OpenURLIntent init(_ url: URL) (iOS 18.0), the same result as FocusControl.swift (S2-08).
+    .result(opensIntent: OpenURLIntent(URL(string: "calendarapp://focus")!))
+  }
+}
+
+// protocol AppIntentsPackage  (iOS 17.0)
+//   https://developer.apple.com/documentation/appintents/appintentspackage
+@available(iOS 26.0, *)
+public struct RoutineAlarmPackage: AppIntentsPackage {}
 #endif

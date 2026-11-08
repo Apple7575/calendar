@@ -15,6 +15,9 @@ export const PRICES:Record<string,{in:number;out:number}>={
  'gpt-5-mini':{in:.25,out:2},
  'gpt-5.4-mini-2026-03-17':{in:.75,out:4.5},
  'gpt-4o-mini-transcribe':{in:1.25,out:5},
+ // BL-42: gpt-5·gpt-5-mini 종료(2026-12-11) 공식 대체. 2026-11-08 Kai 확인(deprecations·모델 페이지, Standard)
+ 'gpt-5.6-sol':{in:4,out:20},
+ 'gpt-5.6-terra':{in:2,out:12},
 };
 const MAX_PRICE={in:Math.max(...Object.values(PRICES).map(p=>p.in)),out:Math.max(...Object.values(PRICES).map(p=>p.out))};
 

@@ -8,6 +8,7 @@ const at=1_700_000_000_000;
 const mockRoutine:{ready:boolean;data:any}={ready:true,data:{}};
 const {emptyData}=jest.requireActual('../lib/routineModel');
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 const mockSync=jest.fn(async(_p:string|null)=>{});
 jest.mock('../lib/focusActivity',()=>{const real=jest.requireActual('../lib/focusActivity');return {...real,syncFocusActivity:(p:string|null)=>mockSync(p)}});
 const {FocusActivityGate}=require('../features/routine/FocusActivityGate');
@@ -44,4 +45,28 @@ test('before the data is loaded nothing is sent (a card is not ended by a half-l
  expect(mockSync).not.toHaveBeenCalled();
  mockRoutine.ready=true;
  await renderer.act(async()=>tree.unmount());
+});
+
+test('BL-45: switching the subject off sends a card with "집중 공부" (the module then ends the old card and starts this one)',async()=>{
+ const {setHideLockSubject,resetHideLockSubjectForTest}=require('../lib/lockScreenSubject');
+ resetHideLockSubjectForTest();mockSync.mockClear();mockRoutine.ready=true;mockRoutine.data={...emptyData(),bookTimer:timer()};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(FocusActivityGate))});
+ expect(JSON.parse(mockSync.mock.calls.at(-1)![0]!).subject).toBe('수능');
+ await renderer.act(async()=>{await setHideLockSubject(true)});
+ expect(JSON.parse(mockSync.mock.calls.at(-1)![0]!).subject).toBe('집중 공부');
+ await renderer.act(async()=>{await setHideLockSubject(false)});
+ expect(JSON.parse(mockSync.mock.calls.at(-1)![0]!).subject).toBe('수능');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('BL-45 (Sophie): opening the app with the switch saved on, the first card already says "집중 공부" (nothing goes out before the switch is read)',async()=>{
+ const AsyncStorage=require('@react-native-async-storage/async-storage');
+ const {resetHideLockSubjectForTest,HIDE_LOCK_SUBJECT_KEY}=require('../lib/lockScreenSubject');
+ resetHideLockSubjectForTest();await AsyncStorage.setItem(HIDE_LOCK_SUBJECT_KEY,'on');
+ mockSync.mockClear();mockRoutine.ready=true;mockRoutine.data={...emptyData(),bookTimer:timer()};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(FocusActivityGate))});
+ expect(mockSync).toHaveBeenCalled();
+ for(const [p] of mockSync.mock.calls)expect(JSON.parse(p!).subject).toBe('집중 공부');
+ await renderer.act(async()=>tree.unmount());
+ await AsyncStorage.removeItem(HIDE_LOCK_SUBJECT_KEY);resetHideLockSubjectForTest();
 });

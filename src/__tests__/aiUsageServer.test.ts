@@ -41,7 +41,9 @@ describe('costMicros',()=>{
   expect(costMicros('gpt-5.4-mini-2026-03-17',1000,500)).toBe(3000);
  });
  it('가격표에 없는 모델은 가장 비싼 값으로 잡아 적게 세지 않는다',()=>{
-  expect(costMicros('gpt-unknown',1_000_000,0)).toBe(costMicros('gpt-5',1_000_000,0));
+  // BL-42: 가장 비싼 줄이 gpt-5에서 gpt-5.6-sol로 바뀜
+  expect(costMicros('gpt-unknown',1_000_000,0)).toBe(costMicros('gpt-5.6-sol',1_000_000,0));
+  expect(costMicros('gpt-unknown',0,1_000_000)).toBe(costMicros('gpt-5.6-sol',0,1_000_000));
  });
  it('올림해서 정수로 저장한다',()=>{
   expect(Number.isInteger(costMicros('gpt-5-mini',3,3))).toBe(true);

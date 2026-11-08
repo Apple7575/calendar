@@ -74,3 +74,28 @@ describe('asking the coach',()=>{
   expect(calls.speakingCallsLeft(day)).toBe(99);
  });
 });
+
+describe('BL-44: Japanese feedback with a Korean line under each',()=>{
+ const ja={good:'週末の話ができました。',missed:'理由を足すといいです。',followUp:'どう感じましたか？',goodKo:'주말 이야기를 했어요.',missedKo:'이유를 더하면 좋아요.',followUpKo:'어떤 기분이었나요?',relevant:true,repetitive:false};
+ test('the Korean lines are kept when they come',async()=>{
+  mockInvoke.mockResolvedValue({data:ja,error:null});
+  const {api}=fresh(),r=await api.coachSpeakingAnswer(day,'質問','答え',{language:'ja-JP'});
+  expect(r.feedback).toEqual({good:ja.good,missed:ja.missed,followUp:ja.followUp,goodKo:ja.goodKo,missedKo:ja.missedKo,followUpKo:ja.followUpKo});
+  expect(mockInvoke.mock.calls[0][1].body.language).toBe('ja-JP');
+ });
+ test('a server not yet updated (no Korean lines) still works: the feedback shows without them',async()=>{
+  mockInvoke.mockResolvedValue({data:good,error:null});
+  const {api}=fresh(),r=await api.coachSpeakingAnswer(day,'質問','答え',{language:'ja-JP'});
+  expect(r.feedback).toEqual({good:'좋음',missed:'빠짐',followUp:'되물음'});
+ });
+ test('a broken Korean line is left out, never shown, and does not throw the answer away',async()=>{
+  mockInvoke.mockResolvedValue({data:{...ja,missedKo:42,followUpKo:'가'.repeat(151)},error:null});
+  const {api}=fresh(),r=await api.coachSpeakingAnswer(day,'質問','答え',{language:'ja-JP'});
+  expect(r.feedback).toEqual({good:ja.good,missed:ja.missed,followUp:ja.followUp,goodKo:ja.goodKo});
+ });
+ test('a Korean topic never carries Korean lines, even if they come',async()=>{
+  mockInvoke.mockResolvedValue({data:{...good,goodKo:'x'},error:null});
+  const {api}=fresh(),r=await api.coachSpeakingAnswer(day,'질문','답변');
+  expect(r.feedback).toEqual({good:'좋음',missed:'빠짐',followUp:'되물음'});
+ });
+});

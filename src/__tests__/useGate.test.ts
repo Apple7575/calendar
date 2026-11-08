@@ -137,7 +137,8 @@ describe('BL-59 (decision #51): a rest earned by study opens without the gate',(
   expect(gateClosed({...s,restUntil:undefined},999)).toBe(true);
  });
  test('the Swift: rest check inside gateClosed before the pass check; setRestWindow only sets restUntil',()=>{
-  expect(state).toMatch(/guard state\.rewardMode == true, state\.useGate == true else \{ return false \}\n\s+\/\/ BL-59[^\n]*\n\s+if let rest = state\.restUntil, rest > Date\(\)\.timeIntervalSince1970 \{ return false \}\n\s+guard let until = state\.passUntil else \{ return true \}/);
+  expect(state).toContain('if let rest = state.restUntil, rest > Date().timeIntervalSince1970, rest - Date().timeIntervalSince1970 <= 3_720 { return false }');
+  expect(state.indexOf('if let rest = state.restUntil')).toBeLessThan(state.indexOf('guard let until = state.passUntil else { return true }'));
   const fn=mod.slice(mod.indexOf('AsyncFunction("setRestWindow")'),mod.indexOf('AsyncFunction("startPass")'));
   expect(fn).toContain('state.restUntil = until > 0 ? until / 1000 : nil');
   expect(fn).not.toMatch(/state\.(granted|consumed|penalty|debtIn|paid|usingRewards|passUntil)\s*=/);
@@ -147,5 +148,24 @@ describe('BL-59 (decision #51): a rest earned by study opens without the gate',(
   const src=read('src/features/routine/RoutineProvider.tsx');
   expect(src).toContain('if(ready&&native?.supportsRestWindow)void syncRestWindow(restUntil)');
   expect(read('src/features/routine/FocusTimerScreen.tsx')).toContain('gateTimerButton(use.native,passLen,timer?.phase)');
+ });
+});
+
+describe('BL-60 (Sophie, by felix): the gate shields again right when a rest ends, and a clock moved back does not stretch it',()=>{
+ const gateClosed=(s:{restUntil?:number;passUntil?:number;consumed:number},now:number)=>{if(s.restUntil!==undefined&&s.restUntil>now&&s.restUntil-now<=3720)return false;return s.passUntil===undefined?true:s.consumed>=s.passUntil;};
+ test('mirror: a rest end more than 62 minutes ahead is not trusted (the clock was moved back)',()=>{
+  expect(gateClosed({restUntil:1000+3600,consumed:0},1000)).toBe(false);
+  expect(gateClosed({restUntil:1000+3721,consumed:0},1000)).toBe(true);
+ });
+ test('setRestWindow schedules a one-off routine.rest ending 20 s after the rest, at least 16 minutes long; 0 stops it',()=>{
+  expect(state).toContain('static let restActivity = "routine.rest"');
+  const fn=mod.slice(mod.indexOf('static func scheduleRestEnd('),mod.indexOf('static func startPass('));
+  expect(fn).toContain('center.stopMonitoring([name])');
+  expect(fn).toContain('guard let until, until > Date().timeIntervalSince1970 else { return }');
+  expect(fn).toContain('let end = until + 20, start = min(Date().timeIntervalSince1970 - 60, end - 16 * 60)');
+  expect(fn).toContain('repeats: false)');
+  expect(fn).toContain('try? center.startMonitoring(name, during: schedule)');
+  expect(mod).toContain('state.restUntil = until > 0 ? until / 1000 : nil\n        ScreenTimeService.scheduleRestEnd(state.restUntil)');
+  expect(read('targets/screentime/RoutineActivityMonitor.swift')).toMatch(/override func intervalDidEnd\(for activity: DeviceActivityName\) \{\n\s+super\.intervalDidEnd\(for: activity\)\n\s+refresh\(\)/);
  });
 });
