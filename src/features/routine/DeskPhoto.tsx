@@ -7,7 +7,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {radii,space,type} from '../../theme/tokens';
 import {Action,CardView,Copy,Link,Notice} from './ui';
 
-const WHERE='우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요.';
+const WHERE='사진은 우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요.';
 const LONGEST=1600;
 
 /** Camera → one small copy in place. Both cache files are removed whatever happens. The picker modules load only when used. */

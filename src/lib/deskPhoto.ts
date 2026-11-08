@@ -5,7 +5,7 @@ import {routineDay,type RoutineData} from './routineModel';
 /**
  * BL-81 (#62, Diana design/desk-photo; Sophie's privacy rules 11/9): one photo of tomorrow's desk, taken at night and seen before the first focus.
  * It is one fixed file in the app's documents, so it stays on this phone and in the iPhone's own backup. It never goes into the routine record,
- * our server, the photo library, notifications or widgets. Whether it exists is read from the file, so a restored or new phone simply shows no photo.
+ * our server, the photo library, notifications or widgets. Whether it exists is read from the file: no file shows no photo, and one that comes back from an iPhone restore falls under the same date rule.
  * One rule removes it, used or not: opening the app two routine days after it was taken. On the web it is kept in memory only, for the preview.
  */
 export type DeskPhoto={uri:string;takenAt:number};

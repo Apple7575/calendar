@@ -29,7 +29,7 @@ const files:Map<string,{mtime:number}>=fsMock.__files;
 const STORED='doc/desk-photo/tomorrow.jpg';
 const at=(day:number,h=22)=>new Date(2026,10,day,h).getTime();
 const put=(uri:string,mtime:number)=>files.set(uri,{mtime});
-const SERVER_LINE='우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요.';
+const SERVER_LINE='사진은 우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요.';
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{files.clear();jest.clearAllMocks();picker.requestCameraPermissionsAsync.mockResolvedValue({granted:true});});
