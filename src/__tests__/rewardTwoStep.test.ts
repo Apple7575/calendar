@@ -69,7 +69,16 @@ describe('the screen',()=>{
   expect(src).toContain("startBookTimer(s,Crypto.randomUUID(),s.bookTimer.subject,Date.now(),focusRampStatus(s).required,'output')");
   expect(src).toContain("askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now())");
  });
- test('reduced motion jumps between pages instead of sliding',()=>{
-  expect(src).toContain('animated:!reduced');
+ test('a screen reader reads only the page on screen, and the dots follow the scroll on the web too (Grace review)',()=>{
+  expect(src).toContain("accessibilityElementsHidden={page!==0}");
+  expect(src).toContain("accessibilityElementsHidden={page!==1}");
+  expect(src).toContain('onScroll=');
+  expect(src).not.toContain('onMomentumScrollEnd');
+ });
+ test('reduced motion does not slide: the pages and the friend fade out and in, 150ms in all, in place (Diana 11/8)',()=>{
+  expect(src).toContain("if(!reduced){setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:true});return;}");
+  expect(src.match(/duration:75,useNativeDriver:true/g)).toHaveLength(2);
+  expect(src).toContain('scrollTo({x:n*pageWidth,animated:false})');
+  expect(src.match(/opacity:fade/g)).toHaveLength(2);
  });
 });

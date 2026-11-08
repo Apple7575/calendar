@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
+import {Animated,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {RootScreenProps} from '../../navigation/types';
@@ -53,10 +53,17 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  React.useEffect(()=>{if(!pending)tapSuccess();},[p.id,pending]);
  React.useEffect(()=>{markRewardShown();},[p.id]);
 
+ // 화면 읽기는 지금 장만 읽는다(옆 장 버튼으로 가지 않게, Grace 리뷰). 점은 웹에서도 바뀌게 onScroll로 맞춘다.
  // 두 장은 가로로 밀리는 페이지. '다음'은 둘째 장으로 밀고, 뒤로 밀면 첫 장. 움직임 줄이기면 밀지 않고 바로 바뀐다.
  const reduced=useReducedMotion(),stage=rewardStage(width,height,fontScale),pager=React.useRef<ScrollView>(null);
  const [page,setPage]=React.useState(0),[pageWidth,setPageWidth]=React.useState(width);
- const goTo=(n:number)=>{setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:!reduced});};
+ const fade=React.useRef(new Animated.Value(1)).current;
+ const goTo=(n:number)=>{
+  if(!reduced){setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:true});return;}
+  // 움직임 줄이기: 자리는 그대로, 흐려졌다 나타나기만 150ms(Diana 11/8). 친구 자세도 흐린 사이에 바뀐다.
+  Animated.timing(fade,{toValue:0,duration:75,useNativeDriver:true}).start(()=>{setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:false});Animated.timing(fade,{toValue:1,duration:75,useNativeDriver:true}).start();});
+ };
+ React.useEffect(()=>()=>fade.stopAnimation(),[fade]);
  // 화면을 돌리면 지금 장에 다시 맞춘다.
  React.useEffect(()=>{pager.current?.scrollTo({x:page*pageWidth,animated:false});},[pageWidth]); // eslint-disable-line react-hooks/exhaustive-deps
  const summary=React.useMemo(()=>streakSummary(data,dayKey),[data,dayKey]);
@@ -90,23 +97,23 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
    {/* 친구는 카드·버튼 뒤에 크게, 잘려도 된다(결정 #54 A). 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
-   <View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:'hidden'}}>
+   <Animated.View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:'hidden',opacity:fade}}>
     <View style={{position:'absolute',left:stage.mascotLeft,top:stage.mascotTop}}><Mascot character="C03" action={action} size={stage.mascotSize} interactive={false}/></View>
-   </View>
+   </Animated.View>
    <View style={{height:HEADER,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:2,...(land?{position:'absolute' as const,top:0,left:0,width:stage.columnWidth}:null)}}>
     <Pressable accessibilityRole="button" accessibilityLabel="축하 화면 닫기" onPress={continueStudy} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="close" color="#CEE1E8" size={27}/></Pressable>
     <View testID="reward-page-dots" accessible accessibilityLabel={`2장 중 ${page+1}번째`} style={{flex:1,flexDirection:'row',justifyContent:'center',gap:6,marginRight:44}}>{[0,1].map(i=><View key={i} style={{width:i===page?18:6,height:6,borderRadius:3,backgroundColor:i===page?c.primary:c.border}}/>)}</View>
    </View>
-   <ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} onMomentumScrollEnd={e=>setPage(Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth)))}>
-    <View testID="reward-page-earned" style={{width:pageWidth}}>
+   <Animated.View style={{flex:1,opacity:fade}}><ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} scrollEventThrottle={32} onScroll={e=>{const n=Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth));if(n!==page)setPage(n);}}>
+    <View testID="reward-page-earned" accessibilityElementsHidden={page!==0} importantForAccessibility={page!==0?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView contentContainerStyle={middle}>{first}</ScrollView>
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
     </View>
-    <View testID="reward-page-next" style={{width:pageWidth}}>
+    <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView contentContainerStyle={middle}>{secondCard}</ScrollView>
      <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text><Action label="계속 공부" disabled={busy} onPress={keepGoing}/><Action secondary label="마치기" disabled={busy} onPress={finish}/></>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>
-   </ScrollView>
+   </ScrollView></Animated.View>
   </SafeAreaView>
  </View>;
 }
