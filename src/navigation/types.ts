@@ -28,9 +28,11 @@ export type RootStackParamList = {
   NightReflection:undefined;
   NextStudy:{id:string};
   BuildCheck:undefined;
+  AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
   MoneyWallet:undefined;
+  StreakDetail:undefined;
   EmergencyUnlock:undefined;
   SpeakingSession:{topicId?:string;recordId?:string}|undefined;
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
