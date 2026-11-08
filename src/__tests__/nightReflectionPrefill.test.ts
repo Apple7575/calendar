@@ -7,6 +7,7 @@ const mockRoutine:{data:RoutineData;update:jest.Mock;ready:boolean}={data:emptyD
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-06',ready:mockRoutine.ready,error:null,update:mockRoutine.update,native:null,now:new Date(2026,10,6,21)})}));
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
 jest.mock('../features/routine/StartTimeMap',()=>({StartTimeMap:()=>null}));
+jest.mock('../features/routine/DeskPhoto',()=>({DeskPhotoNightCard:()=>null}));
 jest.mock('../lib/dailyTimeline',()=>({dailyTimeline:()=>({totals:{studySeconds:0,playSeconds:null,earnedMinutes:0}}),durationLabel:()=>'0분'}));
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');return {Segments:({items,onChange}:{items:{id:string;label:string}[];onChange:(v:string)=>void})=>R.createElement(V,null,items.map((i:{id:string;label:string})=>R.createElement(P,{key:i.id,onPress:()=>onChange(i.id),accessibilityLabel:i.label},R.createElement(T,null,i.label))))};});
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');const box=({children}:{children?:React.ReactNode})=>R.createElement(V,null,children);
