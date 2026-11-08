@@ -1,5 +1,5 @@
 import {timerCueKind} from '../../lib/focusCue';
-import {canStartBreak,focusBreakWait,focusRampStatus,focusRoundProgress,focusRewardPreview,focusRunCredit,focusRunSeconds} from '../../lib/focusRamp';
+import {canStartBreak,focusClockLag,focusBreakWait,focusRampStatus,focusRoundProgress,focusRewardPreview,focusRunCredit,focusRunSeconds} from '../../lib/focusRamp';
 import {focusQuitPenalty,penaltyLabel} from '../../lib/focusPenalty';
 import {canOfferThreeMore,startThreeMore,threeMoreLeft} from '../../lib/threeMore';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
@@ -36,10 +36,11 @@ export function FocusTimerScreen({navigation}:RootScreenProps<'FocusTimer'>){
  useStudyFeedback(cue?{kind:timerCueKind(cue.slice(cue.lastIndexOf(':')+1),data,clock),id:cue}:null);
  useEffect(()=>{const id=setInterval(()=>setClock(Date.now()),250);return()=>clearInterval(id)},[]);
  useEffect(()=>{void loadFocusQuestions()},[]);
- useEffect(()=>{if(timer?.running&&Date.now()>=timer.endsAt){setCue(timer.id+':'+timer.phase);if(timer.phase==='break')void update(s=>settleBookTimer(s)).catch(e=>setError(e.message))}},[clock,timer?.running,timer?.endsAt,update]);
+ useEffect(()=>{if(timer?.running&&Date.now()>=timer.endsAt+(timer.phase==='focus'?focusClockLag(data,Date.now())*1000:0)){setCue(timer.id+':'+timer.phase);if(timer.phase==='break')void update(s=>settleBookTimer(s)).catch(e=>setError(e.message))}},[clock,timer?.running,timer?.endsAt,update]);
  // Landscape: the sound row sits in the top bar, left of the rotate button, so it adds no line and clears the clock and panel.
  const alarmRinging=useRestAlarmRinging(),window=useWindowDimensions(),wide=window.width>window.height,[alarmOn,setAlarmOn]=useRestAlarmSetting(),hold=useTimerScreenHold(true,'focus'),rotate=hold.rotate,toMain=()=>hold.leave(()=>navigation.popTo('Main')),use=useRewardUse();
- const remaining=timer?bookDisplaySeconds(timer,Math.max(clock,Date.now())):0,restOvertime=timer?bookRestOvertime(timer,Math.max(clock,Date.now())):null;
+ // #35: 휴식 뒤(1~4단계)에는 시계도 휴식 버튼이 열리는 순간에 맞춘다. 표시만 늦추고 계산은 그대로다.
+ const lag=focusClockLag(data,clock),remaining=timer?bookDisplaySeconds(timer,Math.max(clock,Date.now()))+(timer.phase==='focus'?lag:0):0,restOvertime=timer?bookRestOvertime(timer,Math.max(clock,Date.now())):null;
  const access=handwritingAccess(data,timer?.subject??'',clock),ramp=focusRampStatus(data,clock);
  useEffect(()=>{if(access.ready&&data.handwritingReceipts?.some(r=>r.subject===timer?.subject&&r.rewardStatus==='pending'))void update(s=>s).catch(e=>setError(e.message))},[access.ready,data.handwritingReceipts,timer?.subject,update]);
  if(timer?.phase==='focus'&&remaining<=-FOCUS_OVERTIME_FLASH_SECONDS)flashFinishedTimer=timer.id;
@@ -47,7 +48,7 @@ export function FocusTimerScreen({navigation}:RootScreenProps<'FocusTimer'>){
  const reward=focusRewardPreview(data,timer?.subject??'',clock),reserved=reservedStudy(data,clock);
  const onJourney=!!ramp.required&&!ramp.needsPlan&&timer?.phase!=='break'&&restOvertime===null&&(timer?.phase!=='focus'||timer.rewardMode==='output');
  // The clock is one 25-minute round: the marks already paid this round plus what this run has studied since.
- const roundAt=focusRoundProgress(data,timer?.phase==='focus'?focusRunCredit(data,clock):timer?.awaitingChoice===true?timer.carrySeconds??0:0,clock),journey=onJourney?focusJourney(roundAt.studied,roundAt.required):null;
+ const roundAt=focusRoundProgress(data,timer?.phase==='focus'?Math.max(0,focusRunCredit(data,clock)-lag):timer?.awaitingChoice===true?timer.carrySeconds??0:0,clock),journey=onJourney?focusJourney(roundAt.studied,roundAt.required):null;
  const mascotFrame={timerId:timer?.id??'',phase:timer?.phase??'idle',credit:Math.floor(focusRunCredit(data,clock)),elapsed:timer?.phase==='break'?breakLength(timer)-remaining:Math.floor(focusRunSeconds(data,clock))},message=error||use.error||hold.error||hold.wake;
  // BL-21: 하루 한 번 "3분만 더". 스위치를 꺼도 이미 고른 3분은 지켜 준다(남은 시간 줄만 보인다).
  const switches=useFeatureSwitches(),quitDue=focusQuitPenalty(data,clock),moreLeft=threeMoreLeft(data,clock);

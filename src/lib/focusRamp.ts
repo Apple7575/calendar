@@ -70,17 +70,29 @@ export function focusRunCredit(data:RoutineData,now=Date.now()){
  * clock count must reach the current stage. Before a plan there is no stage, so no rest. A saved timer outside
  * the stages keeps its rest: new study always starts with a stage, and that timer has no stage to meet.
  * Credit a rest already used cannot open another (user decision 2026-11-05): the stage is studied again after each
- * rest. Only this button reads restedCredit. The photo, the clock and the penalty keep counting all the credit.
+ * rest. This button and the clock shown with it read restedCredit (focusClockLag, decision #35). The photo, the reward and the
+ * penalty keep counting all the credit.
  */
+/**
+ * 휴식에 이미 쓴 시간(restedCredit) 가운데 이번 휴식 버튼을 늦추는 몫. 시계와 '다음 ○분까지'도 이만큼 늦춰 버튼과 같은 순간에 맞춘다(대표님 #35 A).
+ * 예외(대표님 #35 메모): 마지막 단계(25:00)는 앞에서 얼마나 쉬었든 쌓인 시간 25:00에 마무리 휴식이 열린다. 그래서 0이다.
+ * 보상 분·돈·벌점·사진은 이 값을 쓰지 않는다(전체 쌓인 시간을 그대로 센다).
+ */
+export function focusClockLag(data:RoutineData,now=Date.now()){
+ const t=data.bookTimer;if(t?.phase!=='focus'||t.rewardMode!=='output')return 0;
+ const rested=storedSeconds(t.restedCredit);if(!rested)return 0;
+ const status=focusRampStatus(data,now);if(!status.level)return 0;
+ return status.level>=stageStepsOf(data.focusRamp).length-1?0:rested;
+}
 export function canStartBreak(data:RoutineData,now=Date.now()){
  const t=data.bookTimer;if(t?.phase!=='focus')return false;
  if(t.rewardMode!=='output')return true;
  const required=focusRampStatus(data,now).required;
- return required>0&&focusRunCredit(data,now)-storedSeconds(t.restedCredit)>=required;
+ return required>0&&focusRunCredit(data,now)-focusClockLag(data,now)>=required;
 }
 /** Study still needed after a rest before the next one opens, to say why the button is gone. 0 when no rest is in the way. */
 export function focusBreakWait(data:RoutineData,now=Date.now()){
- const t=data.bookTimer,rested=storedSeconds(t?.restedCredit);if(t?.phase!=='focus'||t.rewardMode!=='output'||!rested)return 0;
+ const t=data.bookTimer,rested=focusClockLag(data,now);if(t?.phase!=='focus'||t.rewardMode!=='output'||!rested)return 0;
  const status=focusRampStatus(data,now);if(status.needsPlan||!status.required)return 0;
  return Math.max(0,status.required-Math.max(0,focusRunCredit(data,now)-rested));
 }
