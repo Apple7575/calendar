@@ -1,7 +1,7 @@
 import {createEmptyCard} from 'ts-fsrs';
 import {n3Deck} from '../lib/n3Deck';
 import {emptyData,encodeCard,mergePublishedDeck,routineDay,type RoutineData} from '../lib/routineModel';
-import {QUIZ_QUESTIONS,QUIZ_SIZE,pickOneQuestion,pickQuiz,recordQuizAnswer,quizToday,sentenceParts} from '../lib/japaneseQuiz';
+import {QUIZ_QUESTIONS,QUIZ_SIZE,pickOneQuestion,pickQuiz,quizChoiceState,recordQuizAnswer,quizToday,sentenceParts} from '../lib/japaneseQuiz';
 import {openSavedData,validateRoutineData} from '../lib/safeLoad';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
@@ -10,6 +10,14 @@ jest.mock('../lib/supabase',()=>({supabase:{}}));
 const notes=new Map(n3Deck.notes.map(n=>[n.ID,n]));
 const at=(day:string,time='12:00')=>new Date(`${day}T${time}:00+09:00`);
 const base=():RoutineData=>mergePublishedDeck(emptyData(),n3Deck,at('2026-11-08'));
+test('after a wrong pick the check mark is on the real answer, and the pick is only named as yours',()=>{
+ expect(quizChoiceState('A','A',null)).toEqual({isAnswer:false,wrongPick:false});
+ expect(quizChoiceState('B','A','B')).toEqual({isAnswer:false,wrongPick:true});
+ expect(quizChoiceState('A','A','B')).toEqual({isAnswer:true,wrongPick:false});
+ expect(quizChoiceState('C','A','B')).toEqual({isAnswer:false,wrongPick:false});
+ expect(quizChoiceState('A','A','A')).toEqual({isAnswer:true,wrongPick:false});
+});
+
 /** Mark the cards of these questions as seen (reviewed at least once). */
 function seen(d:RoutineData,ids:string[]):RoutineData{
  const words=new Set(ids.map(id=>QUIZ_QUESTIONS.find(q=>q.id===id)!.wordId));

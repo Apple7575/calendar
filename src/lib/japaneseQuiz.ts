@@ -44,6 +44,10 @@ export function recordQuizAnswer(data:RoutineData,id:string,picked:string,now:Da
  const row:QuizAnswer={id,day:routineDay(now),at:now.toISOString(),picked,correct:picked===q.answer};
  return {...data,japaneseQuizAnswers:[...answers(data),row].slice(-KEEP)};
 }
+/** 답한 뒤 보기의 표시: 체크는 진짜 정답에만, 틀리게 고른 보기는 '내가 고른 답'으로만 알린다(Haruka 발견). */
+export function quizChoiceState(choice:string,answer:string,picked:string|null){
+ return {isAnswer:picked!==null&&choice===answer,wrongPick:picked!==null&&choice===picked&&choice!==answer};
+}
 export function quizToday(data:RoutineData,now:Date=new Date()){
  const today=routineDay(now),rows=answers(data).filter(a=>a.day===today);
  return {answered:rows.length,correct:rows.filter(a=>a.correct).length};
