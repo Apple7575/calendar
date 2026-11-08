@@ -4,6 +4,7 @@ import {FeatureBoundary} from '../features/routine/FeatureBoundary';
 const e=React.createElement,T=(s:string)=>e(Text,null,s),F=React.Fragment;
 const FB=(props:Record<string,unknown>,...children:React.ReactNode[])=>e(FeatureBoundary as any,props,...children);
 import {setFeatureErrorReporter} from '../lib/featureErrors';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 const mockNavigate=jest.fn();
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavigate})}));
@@ -12,6 +13,8 @@ jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{background:'#fff'
 jest.mock('../features/routine/ui',()=>{const {Text:T,Pressable}=require('react-native');const R=require('react');return {Copy:({children}:{children:React.ReactNode})=>R.createElement(T,null,children),Action:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label)),Link:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label))};});
 const renderer=require('react-test-renderer');
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
+// 첫 그리기(FeatureRest와 그 부품 불러오기)를 따로 데워서, 바쁜 전체 실행에서도 각 테스트가 5초 안에 끝나게(BL-06 방식).
+beforeAll(()=>{broken=false;const {guardScreen}=require('../features/routine/FeatureRest');return warmRender(()=>e(guardScreen('warm',Boom)));},WARM_TIMEOUT);
 let spy:jest.SpyInstance;
 beforeEach(()=>{spy=jest.spyOn(console,'error').mockImplementation(()=>{});mockNavigate.mockClear();});
 afterEach(()=>{spy.mockRestore();setFeatureErrorReporter(null);});
