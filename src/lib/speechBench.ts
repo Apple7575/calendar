@@ -4,7 +4,9 @@ import {SPEECH_PROFILES,type SpeechProfile} from './speechOptions';
 /**
  * BL-33 ④: 말하기 인식 시험대(0원). 정해 둔 문장을 같은 곳·같은 거리에서 v1·v2로 한 번씩 읽고, 글자 오류율(CER)을 비교한다.
  * 녹음 파일을 다시 돌리지 않고 마이크로 직접 읽는다: v2의 핵심 변화(오디오 mode)는 소리를 받을 때 일어나서 파일로는 잴 수 없다.
- * 힌트는 실제 말하기처럼 "질문"에서만 뽑는다(정답 문장을 힌트로 주면 v2가 부풀려진다).
+ * 힌트는 실제 말하기처럼 "질문"에서만 뽑는다(정답 문장을 힌트로 주면 v2가 부풀려진다). 질문과 문장에 같이 있는 낱말
+ * ('오늘'·'공부'·'週末')은 v2만 힌트 덕을 본다. 실제 말하기에서도 질문 낱말이 답에 나오므로 그대로 둔다(Theo 리뷰, 결과 보고에 적는다).
+ * 일본어는 같은 말을 한자·가나로 다르게 적어도 오류로 센다(두 설정에 똑같이 적용).
  * 남기는 것: 숫자만(CER·글자 수·다시 시작·틈). 이 기기 안에, 최근 MAX_RESULTS개. 서버·AI를 부르지 않는다.
  */
 export type BenchLang='ko-KR'|'ja-JP';
@@ -49,7 +51,9 @@ const KEY='speech.bench';
 export const MAX_RESULTS=60;
 const isResult=(r:unknown):r is BenchResult=>{
  const x=r as BenchResult|null;
- return !!x&&typeof x.at==='string'&&SPEECH_PROFILES.includes(x.profile)&&BENCH_CONDITIONS.some(c=>c.id===x.condition)&&typeof x.scriptId==='string'&&typeof x.cer==='number'&&Number.isFinite(x.cer)&&Array.isArray(x.gapsMs);
+ const n=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+ return !!x&&typeof x.at==='string'&&SPEECH_PROFILES.includes(x.profile)&&BENCH_CONDITIONS.some(c=>c.id===x.condition)&&BENCH_SCRIPTS.some(s=>s.id===x.scriptId)
+  &&n(x.cer)&&n(x.refChars)&&n(x.heardChars)&&n(x.restarts)&&Array.isArray(x.gapsMs)&&x.gapsMs.every(n);
 };
 export async function loadBench():Promise<BenchResult[]>{
  try{const raw=await AsyncStorage.getItem(KEY);const list=raw?JSON.parse(raw):[];return Array.isArray(list)?list.filter(isResult):[]}catch{return []}

@@ -52,7 +52,8 @@ describe('results on this device',()=>{
   for(let i=0;i<MAX_RESULTS+3;i++)await saveBench(result({heardChars:i}));
   const list=await loadBench();
   expect(list).toHaveLength(MAX_RESULTS);expect(list[0].heardChars).toBe(3);
-  await AsyncStorage.setItem('speech.bench',JSON.stringify([result(),result({cer:NaN}),result({condition:'x' as any}),null]));
+  await AsyncStorage.setItem('speech.bench',JSON.stringify([result(),result({cer:NaN}),result({condition:'x' as any}),null,
+   result({scriptId:'other'}),result({restarts:'2' as any}),result({gapsMs:[1,'x' as any]}),result({heardChars:-1})]));
   expect(await loadBench()).toHaveLength(1);
  });
  test('one line per condition and language with the average for each setting',()=>{

@@ -53,3 +53,26 @@ test('nothing heard: nothing saved',async()=>{
  expect(await loadBench()).toHaveLength(before);
  await renderer.act(async()=>tree.unmount());
 });
+
+test('stopped in the middle (leaving, the app going back, or the recogniser stopping): the mic stops and nothing is saved (Theo review)',async()=>{
+ mockHeard='오늘은 아침에 일찍';
+ const {AppState}=require('react-native');
+ let change:((s:string)=>void)|undefined;
+ const spy=jest.spyOn(AppState,'addEventListener').mockImplementation((_:any,fn:any)=>{change=fn;return {remove:()=>{}} as any});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(SpeechBenchScreen,{}))});
+ const before=(await loadBench()).length;
+ await press(tree,/읽기 시작/);
+ await renderer.act(async()=>{change!('inactive')});
+ await renderer.act(async()=>{await new Promise(r=>setTimeout(r,0))});
+ expect(texts(tree)).toContain('중간에 멈춰서 기록하지 않았어요');
+ expect(await loadBench()).toHaveLength(before);
+ const onStopped=mockStart.mock.calls.at(-1)![1] as unknown as (r:string)=>void;
+ await press(tree,/읽기 시작/);
+ const stoppedAgain=mockStart.mock.calls.at(-1)![1] as unknown as (r:string)=>void;
+ await renderer.act(async()=>{stoppedAgain('silent');await new Promise(r=>setTimeout(r,0))});
+ expect(texts(tree)).toContain('소리가 들리지 않아 멈췄어요');
+ expect(await loadBench()).toHaveLength(before);
+ expect(onStopped).toBeDefined();
+ spy.mockRestore();
+ await renderer.act(async()=>tree.unmount());
+});
