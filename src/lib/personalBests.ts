@@ -1,6 +1,6 @@
 // BL-87 (4차 아이디어 #68, by sophie): 최근 8주 안의 내 최고 기록 셋. 남과 비교하지 않고 나와만 비교한다.
 // 기기 안의 기록만 읽는다. 저장·보상·돈은 건드리지 않는다. 깨도 보상은 없다(보상은 대표님 결정 전).
-import {dailyTimeline} from './dailyTimeline';
+import {dailyTimeline,durationLabel} from './dailyTimeline';
 import {addDays,weekStartOf} from './dateUtils';
 import {routineDay,type RoutineData} from './routineModel';
 import {startTimes} from './studyReservation';
@@ -48,4 +48,13 @@ export function personalBests(data:RoutineData,now=Date.now()):PersonalBests{
   streak:{best:longest,current,broken:longest>0&&current>longest},
   earliest:{best:early?clock(early.t):null,day:early?.day??null,today:started===undefined?null:clock(started),broken:!!early&&started!==undefined&&fromDayStart(started)<fromDayStart(early.t)},
  };
+}
+
+export type PersonalBestLine={left:string;right:string;spoken:string;beaten:boolean};
+/** 오늘 탭 한 줄(Diana 시안). 끝난 주가 3주 미만이면 지난주 비교와 같아서, 최고의 절반 전이면 숙제처럼 보여서 숨긴다. */
+export function personalBestLine(s:PersonalBests['study']):PersonalBestLine|null{
+ if(s.best===null||s.weeks<3||s.thisWeek<s.best/2)return null;
+ if(s.broken){const right=`${durationLabel((s.thisWeek-s.best)*60)} 더 했어요`;return {left:'내 최고를 넘었어요',right,spoken:`최근 8주 내 최고를 넘었어요. ${right}`,beaten:true};}
+ const right=s.remaining?`${durationLabel(s.remaining*60)} 남았어요`:'거의 다 왔어요';
+ return {left:'내 최고까지',right,spoken:`최근 8주 내 최고까지 ${right}`,beaten:false};
 }
