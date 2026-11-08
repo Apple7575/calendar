@@ -24,10 +24,11 @@ test('the opener reads data and ready only, and can only navigate',()=>{
  for(const word of ['update','reward','unlock','startBookTimer','startOutputStudy','screenTime','setFocusWindow','AsyncStorage'])expect(src).not.toContain(word);
 });
 
-test('App.tsx only holds the link',()=>{
+test('App.tsx only holds the link (BL-27: the focus link or a screen link, src/lib/appLink.ts)',()=>{
  const src=read('App.tsx');
- expect(src).toContain('Linking.getInitialURL().then(holdFocusLink)');
- expect(src).toContain('Linking.addEventListener("url", ({ url }) => holdFocusLink(url))');
+ expect(src).toContain('Linking.getInitialURL().then(holdAppLink)');
+ expect(src).toContain('Linking.addEventListener("url", ({ url }) => holdAppLink(url))');
+ expect(imports(read('src/lib/appLink.ts'))).toEqual(['./focusLink','./screenLink']);
  expect(src.match(/Linking\./g)).toHaveLength(2);
 });
 
