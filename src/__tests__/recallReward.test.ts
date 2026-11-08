@@ -93,3 +93,23 @@ test('records with the new fields pass the checks and a broken paid list is set 
  expect(opened.recallNotes).toHaveLength(1);
  expect((opened.setAside??[]).map(r=>r.where)).toEqual([`days.${key}.recallPaid`]);
 });
+
+test('a broken saved bonus is read as 0 everywhere, never joined as text (Felix review 1)',()=>{
+ const d=write(finished()),bad=(v:unknown)=>({...getDay(d,key),bonus:{...getDay(d,key).bonus,recall:v}}) as never;
+ for(const v of ['2',-1,1.5,NaN,{}])expect(recallBonus(bad(v))).toBe(0);
+ expect(recallBonus(bad(999))).toBe(11);
+ const broken={...d,days:{...d.days,[key]:bad('2')}};
+ expect(earned(getDay(broken,key))).toBe(earned(getDay(finished(),key)));
+ expect(rewardSyncExtras(broken,key,{supportsHandwritingRewards:true,supportsMinuteHandwriting:true}).handwriting).toBe(0);
+});
+
+test('the focus counts every run of this study since the last finish, not only the last run (Felix review 2)',()=>{
+ // 10 minutes, a rest, then 1 more minute of the same subject, then finish: one study of 11 minutes.
+ const earlier=finished(600,T-20*min,'old');               // an earlier, already finished study
+ const long:RoutineData={...earlier,bookSessions:[...earlier.bookSessions!,
+  {id:'r1',subject:'수학',startedAt:new Date(T-13*min).toISOString(),completedAt:new Date(T-3*min).toISOString(),seconds:600,note:'',next:''}]};
+ const d=finished(60,T,'r2',long);
+ expect(recallWriteAsk(d,T+min)).toMatchObject({askId:'ask-r2'});
+ // The earlier finished study does not count for a 1-minute study now.
+ expect(recallWriteAsk(finished(60,T,'r3',earlier),T+min)).toBeNull();
+});

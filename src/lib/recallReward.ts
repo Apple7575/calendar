@@ -14,7 +14,9 @@ export type RecallPaid={notes:string[];asks:string[]};
 const SKIP_KEEP=300;
 
 /** 지갑에 들어가는 분. day.bonus.recall을 직접 읽는다(timeWalletRows 테스트가 earned()가 읽는 칸을 소스에서 찾는다). */
-export const recallBonus=(day:Day|undefined)=>day?.bonus?.recall??0;
+/** 하루에 받을 수 있는 최대(3×2 + 5×1). 깨진 값(문자·음수·소수)은 0, 너무 크면 이 값으로 읽는다(Felix 리뷰 1). */
+export const RECALL_DAY_MAX=RECALL_REWARD.writeMinutes*RECALL_REWARD.writesPerDay+RECALL_REWARD.answerMinutes*RECALL_REWARD.answersPerDay;
+export const recallBonus=(day:Day|undefined)=>{const v:unknown=day?.bonus?.recall;return typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?Math.min(v,RECALL_DAY_MAX):0;};
 const paidOf=(day:Day):RecallPaid=>({notes:Array.isArray(day.recallPaid?.notes)?day.recallPaid!.notes:[],asks:Array.isArray(day.recallPaid?.asks)?day.recallPaid!.asks:[]});
 const noteId=(askId:string)=>'recall-'+askId;
 
@@ -35,10 +37,13 @@ export function recallWriteAsk(data:RoutineData,now=Date.now()):{askId:string;su
  if(!ask||ask.choice!==undefined||ask.closedAt!==undefined||now<ask.askedAt||now-ask.askedAt>RECALL_REWARD.windowMs)return null;
  if(data.bookTimer&&data.bookTimer.phase!=='idle')return null;
  if((data.recallSkips??[]).includes(ask.id)||(data.recallNotes??[]).some(n=>n.id===noteId(ask.id)))return null;
- const session=[...(data.bookSessions??[])].reverse().find(s=>s.subject.trim()===ask.subject.trim());
+ // 이번 공부 = 바로 전에 마친 때 뒤로 끝난 같은 과목의 run 전부(휴식 뒤 짧은 run도 합친다, Felix 리뷰 2).
+ const rows=studyReservations(data),since=rows.length>1?rows[rows.length-2].askedAt:-Infinity;
+ const runs=(data.bookSessions??[]).filter(s=>s.subject.trim()===ask.subject.trim()&&Date.parse(s.completedAt)>since&&Date.parse(s.completedAt)<=ask.askedAt);
+ const session=runs.at(-1);
  if(!session)return null;
- const ended=Date.parse(session.completedAt);
- if(session.seconds<RECALL_REWARD.minFocusSeconds||!Number.isFinite(ended)||now-ended>RECALL_REWARD.windowMs)return null;
+ const ended=Date.parse(session.completedAt),focus=runs.reduce((n,s)=>n+(Number.isFinite(s.seconds)?s.seconds:0),0);
+ if(focus<RECALL_REWARD.minFocusSeconds||!Number.isFinite(ended)||now-ended>RECALL_REWARD.windowMs)return null;
  const today=routineDay(new Date(now)),written=(data.recallNotes??[]).filter(n=>n.day===today).length;
  if(written>=RECALL_REWARD.writesPerDay)return null;
  return {askId:ask.id,subject:ask.subject.trim(),sessionId:session.id};

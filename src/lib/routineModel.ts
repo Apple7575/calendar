@@ -2,6 +2,7 @@ import { Card, createEmptyCard, fsrs, Grade, Rating, State } from "ts-fsrs";
 import { DeckRow, JapaneseNote, parseNoteText, PublishedDeck } from "./japaneseDeck";
 import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './studyRewards';
 import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
+import { recallBonus } from './recallReward';
 import { recordStudyAnswer } from './studyHistory';
 
 export type Unit = "morning" | "words" | "gym";
@@ -180,7 +181,7 @@ export const promiseBonus=(day:Day|undefined)=>day?.bonus?.promise===10?10:0;
 export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5:0;
 /** Stage minutes paid by a rest (focusBreakReward.ts). Checked against its rows on load; a broken value counts as nothing here. */
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
-export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + (day.bonus?.recall??0); }
+export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
