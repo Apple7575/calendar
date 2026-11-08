@@ -16,6 +16,7 @@ export const SWITCHES={
  threeMore:{kind:'feature',title:'3분만 더 하고 마치기',description:'벌점이 붙는 마치기 앞에 하루 한 번 보여요.',row:true},
  recall:{kind:'feature',title:'3줄 꺼내기',description:'공부를 마칠 때 3줄을 쓰고, 1·3·7·30일 뒤 다시 떠올려요. 끄면 쓴 노트는 그대로 두고 화면만 숨겨요.',row:true},
  issueFixed:{kind:'feature',title:'고쳐진 카드 알림',description:'확인 필요로 표시한 카드가 고쳐지면 카드에 바뀐 칸을 보여 줘요.',row:true},
+ verbPairs:{kind:'feature',title:'자동사·타동사 짝',description:'카드 뒷면에 짝 단어와 を·が 한 줄을 보여 줘요. 누르면 짝 단어 소리가 나요.',row:true},
  goalWrap:{kind:'feature',title:'목표 끝맺음 한 장',description:'목표를 끝낼 때 기간·공부한 날·총 시간을 한 장으로 보여 줘요. 끄면 바로 끝내요.',row:true},
  wordGrade:{kind:'feature',title:'단어 버튼별 초 보상',description:'좋음 1초 · 쉬움 2초. 끄면 새 초만 멈추고 10장 보상은 그대로예요.',row:true},
  // 규칙 (결정 #27): 끄면 그때부터 새 보상·벌점만 멈춘다. 계산은 ruleSwitches.ts.
