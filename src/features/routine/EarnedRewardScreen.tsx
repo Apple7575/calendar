@@ -1,5 +1,5 @@
 import React from 'react';
-import {Animated,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
+import {AccessibilityInfo,Animated,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';
 import {RootScreenProps} from '../../navigation/types';
@@ -21,7 +21,7 @@ import {markRewardShown} from '../../lib/rewardMoments';
 import {CountUp,useReducedMotion} from './motion';
 import {WeekDots} from './MetricParts';
 import {streakSummary} from './StreakDetailScreen';
-import {rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
+import {rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 
 const c=focusTheme.colors,HEADER=56;
 const card={width:'100%' as const,maxWidth:500,alignSelf:'center' as const,borderRadius:24,borderWidth:1,borderColor:c.border,backgroundColor:c.card,padding:16,gap:8,alignItems:'center' as const};
@@ -58,7 +58,10 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const reduced=useReducedMotion(),stage=rewardStage(width,height,fontScale),pager=React.useRef<ScrollView>(null);
  const [page,setPage]=React.useState(0),[pageWidth,setPageWidth]=React.useState(width);
  const fade=React.useRef(new Animated.Value(1)).current;
+ // '다음'으로 미는 동안에는 onScroll이 점을 되돌리지 않게 도착할 때까지 무시한다(Grace 리뷰 a). 화면 읽기에는 몇 번째 장인지 알린다(b).
+ const moving=React.useRef<number|null>(null);
  const goTo=(n:number)=>{
+  moving.current=n;AccessibilityInfo.announceForAccessibility(`2장 중 ${n+1}번째`);
   if(!reduced){setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:true});return;}
   // 움직임 줄이기: 자리는 그대로, 흐려졌다 나타나기만 150ms(Diana 11/8). 친구 자세도 흐린 사이에 바뀐다.
   Animated.timing(fade,{toValue:0,duration:75,useNativeDriver:true}).start(()=>{setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:false});Animated.timing(fade,{toValue:1,duration:75,useNativeDriver:true}).start();});
@@ -76,9 +79,8 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
 
  const first=<View style={card}>
   <Text accessibilityRole="header" style={{fontSize:22,fontWeight:'900',color:c.primary,textAlign:'center'}}>{title}</Text>
-  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>시간 충족 후 적립</Text>:<>
-   <CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:52,lineHeight:60,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>
-   <Text style={{...muted,fontSize:12}}>이번 적립 시간</Text></>}
+  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>시간 충족 후 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:52,lineHeight:60,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
+  <Text testID="reward-quantity-line" style={{...muted,fontSize:12}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>
   {p.cashEnabled&&!pending?<View style={{borderRadius:999,backgroundColor:c.primarySoft,paddingHorizontal:12,paddingVertical:4}}><Text style={{color:c.primary,fontSize:14,fontWeight:'900'}}>+{cash.toLocaleString('ko-KR')}원</Text></View>:null}
   {pending?<Text style={muted}>사진과 인식 결과는 저장했어요. 공부를 이어가 주세요.</Text>:<View style={{width:'100%',borderRadius:16,backgroundColor:c.background,padding:12,gap:2,alignItems:'center'}}>
    <Text style={{color:'#FFFFFF',fontSize:17,fontWeight:'800',textAlign:'center'}}>지금 사용 가능 {wallet.available}분</Text>
@@ -104,7 +106,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
     <Pressable accessibilityRole="button" accessibilityLabel="축하 화면 닫기" onPress={continueStudy} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="close" color="#CEE1E8" size={27}/></Pressable>
     <View testID="reward-page-dots" accessible accessibilityLabel={`2장 중 ${page+1}번째`} style={{flex:1,flexDirection:'row',justifyContent:'center',gap:6,marginRight:44}}>{[0,1].map(i=><View key={i} style={{width:i===page?18:6,height:6,borderRadius:3,backgroundColor:i===page?c.primary:c.border}}/>)}</View>
    </View>
-   <Animated.View style={{flex:1,opacity:fade}}><ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} scrollEventThrottle={32} onScroll={e=>{const n=Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth));if(n!==page)setPage(n);}}>
+   <Animated.View style={{flex:1,opacity:fade}}><ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} scrollEventThrottle={32} onScroll={e=>{const n=Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth));if(moving.current!==null){if(n===moving.current)moving.current=null;return;}if(n!==page)setPage(n);}}>
     <View testID="reward-page-earned" accessibilityElementsHidden={page!==0} importantForAccessibility={page!==0?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView contentContainerStyle={middle}>{first}</ScrollView>
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>

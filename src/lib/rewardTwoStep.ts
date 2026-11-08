@@ -22,3 +22,12 @@ export function rewardStage(width:number,height:number,fontScale:number):RewardS
 export function rewardSecondPage({asking}:{asking:boolean}):'choose'|'next'{
  return asking?'choose':'next';
 }
+
+export type RewardKind='plan'|'handwriting'|'speaking'|'content'|'reservation';
+/** Why +N came: one small line under it (Diana v2 supplement). Labels and units are the old tiles' ones.
+ * Pending handwriting has no earned time yet, so it shows the count alone. */
+export function rewardQuantityLine(kind:RewardKind,quantity:number,pending:boolean):string{
+ const label=kind==='reservation'?'지킨 예약':kind==='content'?'인증한 영상':kind==='speaking'?'인정 글자':kind==='plan'?'저장한 계획':'인정 필기';
+ const unit=kind==='reservation'?'번':kind==='plan'||kind==='content'?'개':'자';
+ return (pending?'':'이번 적립 시간 · ')+`${label} ${quantity}${unit}`;
+}

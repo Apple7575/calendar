@@ -1,6 +1,6 @@
 // BL-69 (lead's decision #54 A, Diana v2): the reward after study is two pages, like Duolingo. Page one is what was earned,
 // page two is the streak and, only while the timer waits for a choice, "keep studying?". The friend is big and may be cut.
-import {rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
+import {rewardQuantityLine,rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
 
 const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
 
@@ -41,6 +41,23 @@ describe('page two',()=>{
  });
 });
 
+describe('the count line under +N (Diana v2 supplement: left out by mistake, back as one small line)',()=>{
+ test('keeps the old labels and units',()=>{
+  expect(rewardQuantityLine('speaking',120,false)).toBe('이번 적립 시간 · 인정 글자 120자');
+  expect(rewardQuantityLine('reservation',1,false)).toBe('이번 적립 시간 · 지킨 예약 1번');
+  expect(rewardQuantityLine('plan',3,false)).toBe('이번 적립 시간 · 저장한 계획 3개');
+  expect(rewardQuantityLine('content',1,false)).toBe('이번 적립 시간 · 인증한 영상 1개');
+  expect(rewardQuantityLine('handwriting',80,false)).toBe('이번 적립 시간 · 인정 필기 80자');
+ });
+ test('pending handwriting shows the count alone (no time earned yet)',()=>{
+  expect(rewardQuantityLine('handwriting',80,true)).toBe('인정 필기 80자');
+ });
+ test('the first page always shows it, pending or not',()=>{
+  const src=read('features/routine/EarnedRewardScreen.tsx');
+  expect(src).toContain('{rewardQuantityLine(p.kind,p.quantity,pending)}');
+ });
+});
+
 describe('the screen',()=>{
  const src=read('features/routine/EarnedRewardScreen.tsx');
  test('is two horizontal pages with dots, a next button on page one, and swipe back',()=>{
@@ -74,6 +91,10 @@ describe('the screen',()=>{
   expect(src).toContain("accessibilityElementsHidden={page!==1}");
   expect(src).toContain('onScroll=');
   expect(src).not.toContain('onMomentumScrollEnd');
+ });
+ test('the dots do not blink back while "next" slides, and a screen reader hears which page it is (Grace review a, b)',()=>{
+  expect(src).toContain('if(moving.current!==null){if(n===moving.current)moving.current=null;return;}');
+  expect(src).toContain('AccessibilityInfo.announceForAccessibility(`2장 중 ${n+1}번째`)');
  });
  test('reduced motion does not slide: the pages and the friend fade out and in, 150ms in all, in place (Diana 11/8)',()=>{
   expect(src).toContain("if(!reduced){setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:true});return;}");
