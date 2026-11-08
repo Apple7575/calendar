@@ -83,7 +83,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
 
  if(rows){
   const lines=selectedImportLines(rows),chars=lines.reduce((n,l)=>n+l.chars,0),credit=language&&chars?speakingImportCredit(data,lines,language):null,canStart=canStartSpeaking(data),allKnown=rows.some(r=>r.speaker!=='gpt')&&rows.every(r=>r.speaker==='gpt'||r.state!=='new');
-  return <Page title="내 말 확인" right={close} footer={<Action label={chars?count(chars)+' 등록하기':'등록하기'} disabled={!ready||busy||!chars||!canStart} loading={busy} onPress={()=>void register()}/>}>
+  return <Page title="내 말 확인" right={close} footer={<Action label={credit?.credited?'등록하기 · '+count(credit.credited)+' 인정':'등록하기'} disabled={!ready||busy||!chars||!canStart} loading={busy} onPress={()=>void register()}/>}>
    {!canStart?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 등록할 수 있어요.</Notice>:null}
    {error?<Notice tone="warning">{error}</Notice>:null}
    {allKnown?<Notice>이미 등록한 대화예요. 같은 내용은 다시 쌓이지 않아요.</Notice>:null}
@@ -106,7 +106,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
   {error?<Notice tone="warning">{error}</Notice>:null}
   <CardView>
    <Copy variant="section">어떤 말로 대화했나요?</Copy>
-   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><View key={l} style={{flexGrow:1}}><Choice fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/></View>)}</View>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>{LANGUAGES.map(l=><View key={l} style={{flexGrow:1}}><Choice fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/></View>)}</View>
   </CardView>
   <CardView>
    <Copy variant="section">무엇을 가져왔나요?</Copy>
