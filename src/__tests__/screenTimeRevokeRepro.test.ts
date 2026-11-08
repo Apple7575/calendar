@@ -66,6 +66,20 @@ describe('하루 넘김 빚 영향 표 (ScreenTimeState.swift:95, 상한 60분)'
    {off:200,consumed:125,balance:0,debtNow:60,debtFixed:0},
   ]);
  });
+ test('Ian 고침(fix/screen-time-auth-gap 2ff368b) 뒤: consumed ≤ 앱이 연 시간(올림+1분). 5분 연 날이면 6분까지만, 빚 0',()=>{
+  const open=Math.ceil(5)+1,capped=(c:number)=>c>open?open:c;
+  expect([0,30,50,80,200].map(off=>{const c=capped(5+Math.min(off,120));return [off,c,Math.max(0,55-c),rolloverDebt({paid:55,consumed:c})]})).toEqual([
+   [0,5,50,0],[30,6,49,0],[50,6,49,0],[80,6,49,0],[200,6,49,0],
+  ]);
+ });
+ test('빌드 55 첫 실행의 어제 빚 한 번 고침: 상한 60분이 걸렸던 날은 폰(빚 − 초과분)과 JS(연 시간으로 다시 계산)가 달라진다',()=>{
+  // 어제(MON) 모은 0분, 이벤트 100분, 앱이 연 시간 30분 → 폰 빚 min(60,100)=60. 고침: 60 − (100 − 30) = 0. 다시 계산하면 min(60,30) = 30.
+  const phoneDebt=Math.max(0,rolloverDebt({paid:0,consumed:100})-(100-30));
+  expect([phoneDebt,rolloverDebt({paid:0,consumed:30})]).toEqual([0,30]);
+  // JS는 고친 consumedByDay[어제]=30을 받아 30분이 넘어왔다고 보고, 오늘 이자를 그만큼 덜 준다(폰은 빚 0).
+  const d=reconcileCommitments({...used(earnOn(wallet(),TUE,40),{[MON]:30,[TUE]:0}),interestSince:TUE},t(11,5));
+  expect(weeklyInterest(d,MON).days.map(x=>[x.dayKey,x.unusedMinutes,x.won])).toEqual([[TUE,10,300]]); // 폰 기준이면 40분·1,200원
+ });
  test('벌점 10분·어제 빚 20분이 있는 날도 끈 동안 쓴 분만큼 빚이 커진다',()=>{
   expect(rolloverDebt({paid:55,consumed:5,penalty:10,debtIn:20})).toBe(0);
   expect(rolloverDebt({paid:55,consumed:55,penalty:10,debtIn:20})).toBe(30);
