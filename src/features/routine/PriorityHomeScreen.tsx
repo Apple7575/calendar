@@ -14,6 +14,7 @@ import {eventsOnDate,mergeEvents} from '../../lib/eventMerge';
 import {useDayData} from '../../hooks/useDayData';
 import {useGoogleEvents} from '../../hooks/useGoogleEvents';
 import {useRoutine} from './RoutineProvider';
+import {offRules,useFeatureSwitches} from '../../lib/featureSwitches';
 import {Icon,NavCard,Notice,Page,ProfileButton} from './ui';
 import {control,radii,space,type} from '../../theme/tokens';
 import {PriorityMissionCard} from './PriorityMissionCard';
@@ -43,6 +44,7 @@ export function PriorityHomeScreen(){
  const finished=entries.filter(e=>e.done).length;
  // 당겨서 새로고침: 스크린타임·시간 사용 상태를 다시 읽기만 한다. 보상·잠금은 바꾸지 않는다(S1-25 ⑨).
  return <Page title="오늘" showHeader={false} scrollRef={scroll} onRefresh={pull.onRefresh} refreshing={pull.refreshing}>
+  <OffRulesNotice onOpen={()=>nav.navigate('ExperienceSettings')}/>
   <View testID="home-metrics" style={{flexDirection:'row',alignItems:'stretch',borderRadius:radii.card,backgroundColor:p.paper,paddingVertical:space.xs}}>{[
    {kind:'streak' as const,label:HOME_METRIC_LABELS.streak,value:streak.current.toLocaleString('ko-KR'),unit:'일',icon:'flame' as const,color:'#DF7436'},
    {kind:'time' as const,label:HOME_METRIC_LABELS.time,value:timeWallet(day,dayKey,native).available.toLocaleString('ko-KR'),unit:'분',icon:'timer-outline' as const,color:p.brandInk},
@@ -62,4 +64,10 @@ export function PriorityHomeScreen(){
   ].map((r,i)=><Pressable accessibilityRole="button" accessibilityLabel={r.label} key={r.label} onPress={r.go} style={{flexDirection:'row',alignItems:'center',gap:space.sm,minHeight:control.large}}><Icon name={r.icon} color={p.muted} size={21}/><Text style={[type.label,{flex:1,color:p.ink}]}>{r.label}</Text><Text style={[type.caption,{color:p.muted}]}>{r.detail}</Text><Icon name="chevron-forward" size={18} color={p.muted}/></Pressable>)}</View>
   {error?<Notice tone="error">{error}</Notice>:null}
  </Page>;
+}
+
+/** BL-25: 규칙을 꺼 둔 것을 잊지 않게 오늘 탭에 한 줄. 모두 켜져 있으면 아무것도 그리지 않는다. */
+export function OffRulesNotice({onOpen}:{onOpen:()=>void}){
+ const n=offRules(useFeatureSwitches()).length;
+ return n?<Notice tone="warning" actionLabel="설정에서 확인" onAction={onOpen}>{`꺼진 규칙 ${n}개 · 그동안 그 규칙의 보상·벌점이 멈춰 있어요.`}</Notice>:null;
 }

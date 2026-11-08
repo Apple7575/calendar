@@ -26,7 +26,7 @@ function Trend({values}:{values:number[]}){
 
 function LastWeek({weekKey}:{weekKey:string}){
  const {data}=useRoutine(),s=weeklySummary(data,weekKey),t=weekTrends(data,weekKey);
- const stake=!s.stake?'걸지 않음':s.stake.status==='won'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.payoutWon??0)} 돌려받음`:s.stake.status==='lost'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.amount)} 잃음`:'정산 전';
+ const stake=!s.stake?'걸지 않음':s.stake.status==='won'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.payoutWon??0)} 돌려받음${s.stake.refunded?' (규칙 꺼짐)':''}`:s.stake.status==='lost'?`${s.stake.studyDays}/${s.stake.targetDays}일 · ${wonLabel(s.stake.amount)} 잃음`:'정산 전';
  return <CardView>
   <Copy variant="section">{`지난주 · ${shortDate(weekKey)}~${shortDate(addDays(weekKey,6))}`}</Copy>
   {s.empty?<Copy muted>지난주에는 남은 기록이 없어요. 이번 주부터 쌓아 봐요.</Copy>:<View testID="week-summary" style={{gap:space.xxs}}>

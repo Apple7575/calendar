@@ -1,0 +1,79 @@
+import React from 'react';
+import {Text} from 'react-native';
+import {FeatureBoundary} from '../features/routine/FeatureBoundary';
+import {setFeatureErrorReporter} from '../lib/featureErrors';
+
+const navigate=jest.fn();
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate})}));
+jest.mock('react-native-safe-area-context',()=>{const {View}=require('react-native');return {SafeAreaView:View};});
+jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{background:'#fff'}})}));
+jest.mock('../features/routine/ui',()=>{const {Text:T,Pressable}=require('react-native');const R=require('react');return {Copy:({children}:{children:React.ReactNode})=>R.createElement(T,null,children),Action:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label))};});
+const renderer=require('react-test-renderer');
+beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
+let spy:jest.SpyInstance;
+beforeEach(()=>{spy=jest.spyOn(console,'error').mockImplementation(()=>{});navigate.mockClear();});
+afterEach(()=>{spy.mockRestore();setFeatureErrorReporter(null);});
+
+let broken=true;
+function Boom(){if(broken)throw new Error('그리기 실패');return <Text>다시 그려졌어요</Text>;}
+const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join(''));
+async function make(el:React.ReactElement){let tree:any;await renderer.act(async()=>{tree=renderer.create(el)});return tree;}
+
+test('only the broken part is replaced; its neighbour keeps drawing and the error is reported once with its name',async()=>{
+ broken=true;const seen:string[]=[];setFeatureErrorReporter(area=>seen.push(area));
+ const tree=await make(<><FeatureBoundary name="card.test" fallback={<Text>쉬는 중</Text>}><Boom/></FeatureBoundary><Text>홈은 그대로</Text></>);
+ expect(texts(tree)).toEqual(['쉬는 중','홈은 그대로']);
+ expect(seen).toEqual(['card.test']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('no fallback draws nothing, as BL-21 used it',async()=>{
+ broken=true;setFeatureErrorReporter(()=>{});
+ const tree=await make(<><FeatureBoundary name="threeMore"><Boom/></FeatureBoundary><Text>마치기</Text></>);
+ expect(texts(tree)).toEqual(['마치기']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('retry draws the part again, and a new resetKey does too',async()=>{
+ broken=true;setFeatureErrorReporter(()=>{});
+ let retry:()=>void=()=>{};
+ const el=(key:number)=><FeatureBoundary name="x" resetKey={key} fallback={r=>{retry=r;return <Text>쉬는 중</Text>;}}><Boom/></FeatureBoundary>;
+ const tree=await make(el(1));
+ expect(texts(tree)).toEqual(['쉬는 중']);
+ broken=false;await renderer.act(async()=>retry());
+ expect(texts(tree)).toEqual(['다시 그려졌어요']);
+ broken=true;await renderer.act(async()=>tree.update(el(1)));
+ expect(texts(tree)).toEqual(['쉬는 중']);
+ broken=false;await renderer.act(async()=>tree.update(el(2)));
+ expect(texts(tree)).toEqual(['다시 그려졌어요']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('a reporter that throws does not break the fallback',async()=>{
+ broken=true;setFeatureErrorReporter(()=>{throw new Error('기록 실패')});
+ const tree=await make(<FeatureBoundary name="x" fallback={<Text>쉬는 중</Text>}><Boom/></FeatureBoundary>);
+ expect(texts(tree)).toEqual(['쉬는 중']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('a guarded screen shows the rest page with retry, home and emergency unlock',async()=>{
+ broken=true;setFeatureErrorReporter(()=>{});
+ const {guardScreen}=require('../features/routine/FeatureRest');
+ const Guarded=guardScreen('screen.test',Boom);
+ const tree=await make(<Guarded/>);
+ expect(texts(tree)).toEqual(['이 화면은 잠시 쉬어요','그리다가 문제가 생겼어요. 기록과 보상은 그대로 저장돼요.','다시 해 보기','오늘로 돌아가기','긴급 해제']);
+ const press=async(label:string)=>{const n=tree.root.find((x:any)=>x.props.accessibilityLabel===label&&x.props.onPress);await renderer.act(async()=>n.props.onPress());};
+ await press('긴급 해제');expect(navigate).toHaveBeenCalledWith('EmergencyUnlock');
+ await press('오늘로 돌아가기');expect(navigate).toHaveBeenCalledWith('Main',{screen:'Today'});
+ broken=false;await press('다시 해 보기');
+ expect(texts(tree)).toEqual(['다시 그려졌어요']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('the Today tab rest page has no "back to today" button',async()=>{
+ broken=true;setFeatureErrorReporter(()=>{});
+ const {guardScreen}=require('../features/routine/FeatureRest');
+ const tree=await make(React.createElement(guardScreen('tab.today',Boom,false)));
+ expect(texts(tree)).not.toContain('오늘로 돌아가기');expect(texts(tree)).toContain('긴급 해제');
+ await renderer.act(async()=>tree.unmount());
+});

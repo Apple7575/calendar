@@ -11,7 +11,7 @@ export type SettlementItem={id:string;kind:'stakeWon'|'promiseKept'|'interest';w
 export function settlementNews(data:RoutineData,today:string,seen:readonly string[]):SettlementItem[]{
  const shown=new Set(seen),items:SettlementItem[]=[];
  const lastWeek=addDays(weekKeyOf(today),-7),stake=weeklyStake(data,lastWeek).stake;
- if(stake?.status==='won'&&stake.payoutWon&&!shown.has('stake:'+lastWeek))items.push({id:'stake:'+lastWeek,kind:'stakeWon',won:stake.payoutWon,ids:['stake:'+lastWeek]});
+ if(stake?.status==='won'&&stake.payoutWon&&!stake.refunded&&!shown.has('stake:'+lastWeek))items.push({id:'stake:'+lastWeek,kind:'stakeWon',won:stake.payoutWon,ids:['stake:'+lastWeek]});
  for(const day of [addDays(today,-1),today])for(const p of promiseOutcomesOn(data,day)){
   const id='promise:'+p.promiseDay;
   if(p.status==='kept'&&!shown.has(id)&&!items.some(i=>i.id===id))items.push({id,kind:'promiseKept',won:p.won,minutes:p.minutes,ids:[id]});
