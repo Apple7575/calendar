@@ -3,6 +3,7 @@ import {Linking} from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {emptyData} from '../lib/routineModel';
 import {HandwritingStudy} from '../features/routine/HandwritingStudy';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
 // jest-expo brings react-test-renderer without type declarations.
 const {act,create}=require('react-test-renderer');
 jest.mock('@react-native-async-storage/async-storage',()=>({getItem:jest.fn(async()=>null),setItem:jest.fn(async()=>undefined)}));
@@ -26,6 +27,11 @@ const button=(label:string)=>tree.root.findAll((n:{props:{label?:string}})=>n.pr
 let tree:any;
 const draft=()=>({id:'d',subject:'수능',startedAt:new Date().toISOString()});
 const readyData=()=>({...emptyData(),outputDraft:draft(),bookSessions:[{id:'s',subject:'수능',startedAt:new Date().toISOString(),completedAt:new Date().toISOString(),seconds:1500,note:'',next:'',rewardMode:'output' as const}]});
+// S2-15: 첫 그리기가 react-native 부품을 처음 불러오는 시간(혼자 돌려도 약 2초)을 첫 테스트 대신 여기서 치른다(BL-06과 같은 원인).
+beforeAll(async()=>{
+ useRoutine.mockReturnValue({data:readyData(),dayKey:'2026-11-03',update:jest.fn(),accountId:'me',native:null});
+ await warmRender(()=>React.createElement(HandwritingStudy));
+},WARM_TIMEOUT);
 beforeEach(async()=>{
  jest.clearAllMocks();
  useRoutine.mockReturnValue({data:readyData(),dayKey:'2026-11-03',update:jest.fn(),accountId:'me',native:null});
