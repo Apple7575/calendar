@@ -32,6 +32,12 @@ import {writeStreakWidget} from '../../lib/streakWidgetStorage';
 import {appIconSlot} from '../../lib/appIcon';
 import {syncAppIcon} from '../../lib/appIconSync';
 import {notificationFace} from '../../lib/notificationFace';
+import {featureSwitches,loadFeatureSwitches} from '../../lib/featureSwitches';
+import {connectGradeSwitch} from '../../lib/wordGrade';
+
+// BL-26: the button-seconds reward follows the device switch (settings > new features). Off stops new seconds only.
+connectGradeSwitch(()=>featureSwitches().wordGrade);
+void loadFeatureSwitches();
 
 type Value = {
   accountId?:string;data: RoutineData; ready: boolean; error: string | null; dayKey: string; now: Date;

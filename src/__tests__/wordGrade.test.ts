@@ -2,7 +2,8 @@ import {Grade,Rating} from 'ts-fsrs';
 import {addDeck,answerAdditionalWord,answerWord,earned,emptyData,getDay,nextAdditionalWord,nextStudyWord,planStudy,routineDay,startAdditionalStudy} from '../lib/routineModel';
 import {wordRewardStatus} from '../lib/studyRewards';
 import {undoStudyAnswer,validateStudyState} from '../lib/studyHistory';
-import {GRADE_SECONDS,gradeBonusMinutes,gradeBonusSeconds,wordHonesty} from '../lib/wordGrade';
+import {connectGradeSwitch,GRADE_SECONDS,gradeBonusMinutes,gradeBonusSeconds,wordHonesty} from '../lib/wordGrade';
+const setGradeSwitchForTest=(on:boolean)=>connectGradeSwitch(()=>on);
 import {rewardSyncExtras} from '../lib/focusPenalty';
 import {validateRoutineData} from '../lib/safeLoad';
 
@@ -84,4 +85,11 @@ test('honesty: good or easy cards that were good or better at their next review'
  expect(wordHonesty(history as never)).toEqual({checked:3,honest:2,rate:2/3});
  expect(wordHonesty(history as never,{from:'2026-11-02'})).toEqual({checked:1,honest:1,rate:1});
  expect(wordHonesty([])).toEqual({checked:0,honest:0,rate:null});
+});
+
+test('with the switch off no new seconds are given; seconds already given stay',()=>{
+ let d=seed();d=answer(d,Rating.Easy);
+ setGradeSwitchForTest(false);
+ try{d=answer(d,Rating.Easy);expect(gradeBonusSeconds(getDay(d,key))).toBe(2);}finally{setGradeSwitchForTest(true);}
+ d=answer(d,Rating.Good);expect(gradeBonusSeconds(getDay(d,key))).toBe(3);
 });

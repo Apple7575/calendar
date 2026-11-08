@@ -10,6 +10,14 @@ import type {ReviewEvent} from './studyHistory';
 export type GradeBonus={seconds:number;ids:string[]};
 export const GRADE_SECONDS:Record<Grade,number>={[Rating.Again]:0,[Rating.Hard]:0,[Rating.Good]:1,[Rating.Easy]:2} as Record<Grade,number>;
 
+/**
+ * 끄기 스위치. 기기 스위치(featureSwitches 'wordGrade')는 앱이 RoutineProvider에서 연결한다.
+ * 이 파일은 기기 저장소를 직접 읽지 않는다(테스트와 백업 검사에서 네이티브 모듈 없이 돌게).
+ * 끄면 새 초만 멈추고, 이미 받은 초와 10장 보상은 그대로다.
+ */
+let gradeOn:()=>boolean=()=>true;
+export function connectGradeSwitch(fn:()=>boolean){gradeOn=fn;}
+
 export const gradeBonusSeconds=(day:Day|undefined)=>day?.gradeBonus?.seconds??0;
 export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor(gradeBonusSeconds(day)/60);
 
@@ -17,6 +25,7 @@ export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor(gradeBonusSeconds
 export function applyGradeBonus(day:Day,id:string,grade:Grade):Day{
  const seconds=GRADE_SECONDS[grade]??0,bonus=day.gradeBonus;
  if(!seconds||bonus?.ids.includes(id))return day;
+ try{if(!gradeOn())return day;}catch{return day;}
  return {...day,gradeBonus:{seconds:(bonus?.seconds??0)+seconds,ids:[...(bonus?.ids??[]),id]}};
 }
 
