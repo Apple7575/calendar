@@ -1,6 +1,7 @@
 import React,{useRef,useState} from 'react';
 import {TextInput,View} from 'react-native';
-import {gradeRecall,recallDue,recallPrompt,recallStats} from '../../lib/recall';
+import {recallDue,recallPrompt,recallStats} from '../../lib/recall';
+import {answerRecall,RECALL_REWARD} from '../../lib/recallReward';
 import {RootScreenProps} from '../../navigation/types';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
@@ -26,11 +27,11 @@ function RecallBody({navigation}:RootScreenProps<'Recall'>){
  if(!note)return <Page title="다시 꺼내기" right={close}><CardView><Copy weight="700">{stats.answeredToday?`오늘 ${stats.answeredToday}개를 꺼냈어요.`:'오늘 꺼낼 것이 없어요.'}</Copy><Copy muted size={13}>공부를 마칠 때 쓴 3줄이 1·3·7·30일 뒤에 돌아와요. 하루 5개까지예요.</Copy><Action label="학습으로 돌아가기" onPress={()=>navigation.goBack()}/></CardView></Page>;
  const grade=(recalled:0|1|2|3)=>{
   if(busy.current)return;busy.current=true;setError('');
-  void update(s=>gradeRecall(s,note.id,recalled)).then(()=>{setShown(false);setDraft('');}).catch(e=>setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 눌러 주세요.')).finally(()=>{busy.current=false;});
+  void update(s=>answerRecall(s,note.id,recalled)).then(()=>{setShown(false);setDraft('');}).catch(e=>setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 눌러 주세요.')).finally(()=>{busy.current=false;});
  };
  const counts=Array.from({length:note.lines.length+1},(_,i)=>i as 0|1|2|3);
  return <Page title="다시 꺼내기" right={close}>
-  <Copy muted size={12}>{`남은 ${stats.due}개 · 오늘 ${stats.answeredToday}/5`}</Copy>
+  <Copy muted size={12}>{`남은 ${stats.due}개 · 오늘 ${stats.answeredToday}/5 · 답하면 +${RECALL_REWARD.answerMinutes}분`}</Copy>
   <CardView>
    <Copy weight="700">{recallPrompt(note)}</Copy>
    <TextInput accessibilityLabel="떠올린 것" value={draft} onChangeText={setDraft} multiline placeholder="떠올린 것 · 쓰지 않아도 돼요(저장 안 함)" placeholderTextColor={c.textMuted} style={{backgroundColor:c.inputBg,color:c.text,borderRadius:16,padding:14,minHeight:90,textAlignVertical:'top'}}/>
