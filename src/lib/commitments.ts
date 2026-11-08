@@ -5,6 +5,7 @@ import {penaltyMinutesOnDay,QUIT_PENALTY} from './focusPenalty';
 import {emergencyUnlocksOn} from './emergencyUnlock';
 import {isActivityComplete,routineActivities} from './routineActivity';
 import {repairDeckFinishBy} from './deckFinish';
+import {ruleOffAt,ruleOffDuring} from './ruleSwitches';
 
 /**
  * Promises made ahead of time (planning meeting 2026-11-06, user: "추천대로"; docs/plan-2026-11-06-ideas.md): a weekly stake,
@@ -23,7 +24,7 @@ export type WeeklyRuleKind=keyof typeof COMMITMENT_POLICY.rules;
 export type WeeklyRule={kind:WeeklyRuleKind;value:number};
 export type WeeklyRules=Record<WeeklyRuleKind,number>;
 export type WeeklyReview={doneAt:string;rule?:WeeklyRule};
-export type WeeklyStakeRow={amount:StakeAmount;targetDays:number;placedAt:string;status:'open'|'won'|'lost';payoutWon?:number;studyDays?:number;settledAt?:string};
+export type WeeklyStakeRow={amount:StakeAmount;targetDays:number;placedAt:string;status:'open'|'won'|'lost';payoutWon?:number;studyDays?:number;settledAt?:string;refunded?:true};
 export type PromiseOutcome={status:'kept'|'missed';at:string;day:string;minutes:number;won:number};
 export type DayPromiseRow={startAt:string;setAt:string;outcome?:PromiseOutcome};
 export type InterestDay={unusedMinutes:number;won:number;emergency:boolean};
@@ -150,7 +151,7 @@ export function studyDayKeys(data:RoutineData,weekKey:string,focusMinutes:number
 export function weeklyStake(data:RoutineData,dayKey:string,_now=Date.now()){
  const weekKey=weekKeyOf(dayKey),row=stakes(data)[weekKey],studyDays=studyDayKeys(data,weekKey).length;
  const reason=!data.money?'돈 보상을 먼저 시작해 주세요.':row?'이번 주 예치금을 이미 걸었어요.':dayKey!==weekKey?'예치금은 그 주 월요일에만 걸 수 있어요.':moneySummary(data).balance<P.stake.amounts[0]?'지갑 잔액이 모자라요.':undefined;
- return {weekKey,...(row?{stake:{amount:row.amount,targetDays:row.targetDays,studyDays:row.status==='open'?studyDays:row.studyDays??studyDays,status:row.status,...(row.payoutWon!==undefined?{payoutWon:row.payoutWon}:{})}}:{}),canPlace:!reason,...(reason?{reason}:{})};
+ return {weekKey,...(row?{stake:{amount:row.amount,targetDays:row.targetDays,studyDays:row.status==='open'?studyDays:row.studyDays??studyDays,status:row.status,...(row.payoutWon!==undefined?{payoutWon:row.payoutWon}:{}),...(row.refunded===true?{refunded:true as const}:{})}}:{}),canPlace:!reason,...(reason?{reason}:{})};
 }
 /** Takes the money from the wallet now. Only on that week's Monday, once, and only with enough in the wallet. */
 export function placeWeeklyStake(data:RoutineData,dayKey:string,amount:StakeAmount,now=Date.now()):RoutineData{
@@ -167,6 +168,15 @@ function settleStakes(data:RoutineData,now:number):RoutineData{
  let next=data;
  for(const [weekKey,row] of Object.entries(stakes(data))){
   if(row.status!=='open'||now<dayEnd(addDays(weekKey,6)).getTime())continue;
+  // BL-25: 규칙이 지금 꺼져 있으면 기다린다. 그 주에 꺼진 때가 있었으면 보너스 없이 건 만큼만 돌려준다.
+  const weekFrom=dayEnd(addDays(weekKey,-1)).getTime(),weekTo=dayEnd(addDays(weekKey,6)).getTime();
+  if(ruleOffAt(next,'stake',now))continue;
+  if(ruleOffDuring(next,'stake',weekFrom,weekTo)){
+   const studyDays=studyDayKeys(next,weekKey).length;
+   next={...next,weeklyStakes:{...stakes(next),[weekKey]:{...row,status:'won',studyDays,settledAt:new Date(now).toISOString(),payoutWon:row.amount,refunded:true}}};
+   next=addMoney(next,'stake-payout:'+weekKey,row.amount,now,'주간 예치금 돌려받기(규칙 꺼짐)');
+   continue;
+  }
   const studyDays=studyDayKeys(next,weekKey).length,won=studyDays>=row.targetDays,payoutWon=row.amount+Math.floor(row.amount*P.stake.bonusRate);
   next={...next,weeklyStakes:{...stakes(next),[weekKey]:{...row,status:won?'won':'lost',studyDays,settledAt:new Date(now).toISOString(),...(won?{payoutWon}:{})}}};
   if(won)next=addMoney(next,'stake-payout:'+weekKey,payoutWon,now,'주간 예치금 돌려받기');
@@ -197,7 +207,10 @@ function settlePromises(data:RoutineData,now:number):RoutineData{
  let next=data;const window=P.promise.windowMinutes*MIN,starts=focusStarts(data);
  for(const [dayKey,row] of Object.entries(promises(data))){
   if(row.outcome)continue;
-  const due=promiseTime(dayKey,row.startAt),kept=starts.some(s=>s>=due-window&&s<=due+window);
+  const due=promiseTime(dayKey,row.startAt);
+  // BL-25: 약속 시각에 규칙이 꺼져 있었으면 정산하지 않는다. 다시 켜도 그 약속은 그대로 둔다(몰아서 계산하지 않음).
+  if(ruleOffAt(data,'promise',due))continue;
+  const kept=starts.some(s=>s>=due-window&&s<=due+window);
   if(!kept&&now<=due+window)continue;
   // The result lands on the day it was found, so the phone, which only takes today's numbers, hears it.
   const day=routineDay(new Date(now)),at=new Date(now).toISOString();
@@ -239,6 +252,8 @@ function settleInterest(data:RoutineData,now:number):RoutineData{
  for(let i=P.interest.lookbackDays;i>=1;i--){
   const key=addDays(today,-i);
   if(key<since||interestDays(next)[key])continue;
+  // BL-25: 그날 한 번이라도 이자 규칙이 꺼져 있었으면 그날은 정산하지 않는다.
+  if(ruleOffDuring(next,'interest',dayEnd(addDays(key,-1)).getTime(),dayEnd(key).getTime()))continue;
   const used=consumedOn(next,key);if(used===undefined)continue;
   const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used),emergency=emergencyUnlocksOn(next,key).length>0;
   const room=Math.max(0,P.interest.weeklyCapWon-weeklyInterest(next,weekKeyOf(key)).won);

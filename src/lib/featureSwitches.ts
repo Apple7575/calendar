@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import type AsyncStorageType from '@react-native-async-storage/async-storage';
 import {useEffect,useSyncExternalStore} from 'react';
 
 /**
@@ -14,6 +14,13 @@ type SwitchInfo={kind:SwitchKind;title:string;description:string;row:boolean};
 export const SWITCHES={
  nowCard:{kind:'feature',title:'지금 카드',description:'오늘 탭의 지금 카드',row:false},
  threeMore:{kind:'feature',title:'3분만 더 하고 마치기',description:'벌점이 붙는 마치기 앞에 하루 한 번 보여요.',row:true},
+ // 규칙 (결정 #27): 끄면 그때부터 새 보상·벌점만 멈춘다. 계산은 ruleSwitches.ts.
+ quitPenalty:{kind:'rule',title:'공부 중간에 마치면 벌점',description:'끄면 단계 전에 마쳐도 벌점(분·원)이 붙지 않아요.',row:true},
+ lockPenalty:{kind:'rule',title:'긴급 해제 벌금',description:'끄면 긴급 해제의 돈 벌점만 멈춰요. 잠금(차단)과 휴대폰이 빼는 시간은 그대로예요. 차단까지 풀려면 설정 > 제한 앱과 권한 > 중단을 눌러요.',row:true},
+ promise:{kind:'rule',title:'내일 약속 정산',description:'끄면 약속을 지켜도 놓쳐도 분·원이 오가지 않아요.',row:true},
+ stake:{kind:'rule',title:'주간 예치금 정산',description:'끈 날이 낀 주의 예치금은 보너스 없이 건 만큼만 돌려받아요.',row:true},
+ interest:{kind:'rule',title:'안 쓴 시간 이자',description:'끈 날에는 이자가 붙지 않아요.',row:true},
+ reservation:{kind:'rule',title:'예약대로 시작 +5분',description:'끈 동안 예약대로 시작해도 +5분을 받지 않아요.',row:true},
 } as const satisfies Record<string,SwitchInfo>;
 export type SwitchKey=keyof typeof SWITCHES;
 export type FeatureSwitches=Record<SwitchKey,boolean>;
@@ -22,6 +29,8 @@ export const switchKeys=(kind?:SwitchKind)=>KEYS.filter(k=>!kind||SWITCHES[k].ki
 /** 설정 화면에 보이는 줄 [key, 제목, 설명]. 기능이 develop에 들어올 때 SWITCHES에 한 줄씩 더한다. */
 export const FEATURE_SWITCH_ROWS=KEYS.filter(k=>SWITCHES[k].row).map(k=>[k,SWITCHES[k].title,SWITCHES[k].description] as const);
 
+// 저장소는 쓸 때만 불러온다: 규칙 계산(ruleSwitches)이 이 파일을 쓰므로, 저장소가 없는 곳(테스트·계산)에서도 불러오기가 깨지지 않게.
+const storage=():typeof AsyncStorageType=>require('@react-native-async-storage/async-storage').default;
 const deviceKey='routine.features.v1',remoteKey='routine.features.remote.v1';
 const allOn=()=>Object.fromEntries(KEYS.map(k=>[k,true])) as FeatureSwitches;
 let device:FeatureSwitches=allOn(),remote:Partial<FeatureSwitches>={},value:FeatureSwitches=allOn();
@@ -47,14 +56,14 @@ export const parseFeatureSwitches=(raw:string|null):FeatureSwitches=>{const v=pa
 export const parseRemoteSwitches=(raw:string|null):Partial<FeatureSwitches>=>{const v=parse(raw);return Object.fromEntries(KEYS.filter(k=>v?.[k]===false).map(k=>[k,false]));};
 
 export function loadFeatureSwitches(){
- return loading??(loading=Promise.all([AsyncStorage.getItem(deviceKey),AsyncStorage.getItem(remoteKey)]).then(([d,r])=>{device=parseFeatureSwitches(d);remote=parseRemoteSwitches(r);combine();emit();}).catch(()=>{}));
+ return loading??(loading=Promise.resolve().then(()=>Promise.all([storage().getItem(deviceKey),storage().getItem(remoteKey)])).then(([d,r])=>{device=parseFeatureSwitches(d);remote=parseRemoteSwitches(r);combine();emit();}).catch(()=>{}));
 }
 export function setFeatureSwitch(name:SwitchKey,enabled:boolean){
- const task=writes.catch(()=>{}).then(async()=>{await loadFeatureSwitches();const next={...device,[name]:enabled};await AsyncStorage.setItem(deviceKey,JSON.stringify(next));device=next;combine();emit();});writes=task;return task;
+ const task=writes.catch(()=>{}).then(async()=>{await loadFeatureSwitches();const next={...device,[name]:enabled};await storage().setItem(deviceKey,JSON.stringify(next));device=next;combine();emit();});writes=task;return task;
 }
 /** 원격 표에서 받은 값을 저장만 한다(지금 값은 그대로, 다음 실행 때 적용). */
 export async function saveRemoteSwitches(rows:Partial<FeatureSwitches>){
- await AsyncStorage.setItem(remoteKey,JSON.stringify(parseRemoteSwitches(JSON.stringify(rows))));
+ await storage().setItem(remoteKey,JSON.stringify(parseRemoteSwitches(JSON.stringify(rows))));
 }
 export function useFeatureSwitches(){const v=useSyncExternalStore(subscribe,featureSwitches,featureSwitches);useEffect(()=>{void loadFeatureSwitches()},[]);return v;}
 export function useDeviceSwitches(){const v=useSyncExternalStore(subscribe,deviceSwitches,deviceSwitches);useEffect(()=>{void loadFeatureSwitches()},[]);return v;}

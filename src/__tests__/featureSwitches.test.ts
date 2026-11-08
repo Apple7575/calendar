@@ -15,7 +15,7 @@ test('nothing saved, broken JSON, or odd values all read as on (what the app did
  for(const raw of [null,'{bad','[]','"x"','{"threeMore":0,"nowCard":"false"}']){
   mockStore.clear();if(raw!==null)mockStore.set('routine.features.v1',raw);
   const {s}=launch();await s.loadFeatureSwitches();
-  expect(s.featureSwitches()).toEqual({nowCard:true,threeMore:true});expect(s.offRules()).toEqual([]);
+  expect(Object.values(s.featureSwitches()).every(Boolean)).toBe(true);expect(s.offRules()).toEqual([]);
  }
 });
 
@@ -31,7 +31,7 @@ test('remote off wins over device on, remote on cannot turn on what the device t
  mockStore.set('routine.features.v1',JSON.stringify({nowCard:false}));
  mockStore.set('routine.features.remote.v1',JSON.stringify({threeMore:false,nowCard:true}));
  const {s}=launch();await s.loadFeatureSwitches();
- expect(s.featureSwitches()).toEqual({nowCard:false,threeMore:false});
+ expect(s.featureSwitches()).toMatchObject({nowCard:false,threeMore:false,quitPenalty:true});
  expect(s.remoteOff('threeMore')).toBe(true);expect(s.remoteOff('nowCard')).toBe(false);
  expect(s.deviceSwitches().threeMore).toBe(true);
 });

@@ -22,7 +22,8 @@ import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
 import {reconcileCommitments} from '../../lib/commitments';
-import {loadFeatureSwitches} from '../../lib/featureSwitches';
+import {loadFeatureSwitches,useFeatureSwitches} from '../../lib/featureSwitches';
+import {syncRuleOff} from '../../lib/ruleSwitches';
 import {settleReservationReward} from '../../lib/studyReservation';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
@@ -206,6 +207,9 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   useEffect(()=>{
     if(ready&&native?.policyVersion&&native.policyVersion>=2)void syncFocusWindow(focusUntil).then(refreshNative).catch(e=>setError(e.message));
   },[ready,native?.policyVersion,focusUntil,refreshNative]);
+  // BL-25: 규칙 스위치를 끄고 켠 시각을 기록(ruleOff)에 남긴다. 정산은 이 기간에 걸린 몫을 건너뛴다.
+  const switches=useFeatureSwitches();
+  useEffect(()=>{if(ready&&syncRuleOff(data)!==data)void update(s=>syncRuleOff(s)).catch(e=>setError(e.message));},[ready,data,switches]);// eslint-disable-line react-hooks/exhaustive-deps
   // Promises, interest and stakes settle as soon as they are due: on open, on a new day, and whenever the saved data changes.
   useEffect(()=>{if(ready&&reconcileCommitments(data)!==data)void update(s=>reconcileCommitments(s)).catch(e=>setError(e.message));},[ready,data,dayKey,Math.floor(now.getTime()/60000)]);// eslint-disable-line react-hooks/exhaustive-deps
   // S1-10: starting focus as reserved pays 5 minutes once a day; settled here like the promises above.
