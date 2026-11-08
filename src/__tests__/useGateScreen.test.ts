@@ -13,7 +13,8 @@ jest.mock('../features/routine/ui',()=>{
  return {CardView:box,Page:({title,children}:any)=>R.createElement(View,null,R.createElement(Text,null,title),children),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
 });
 let mockSetMode:((m:string)=>void)|undefined;
-jest.mock('../features/routine/experience',()=>({Segments:({onChange}:any)=>{mockSetMode=onChange;return null}}));
+let mockSegments=0;
+jest.mock('../features/routine/experience',()=>({Segments:({onChange}:any)=>{mockSegments+=1;mockSetMode=onChange;return null}}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{primary:'#000',border:'#ccc',card:'#fff'}})}));
 const mockPass=jest.fn(async(_m:number)=>{});
 jest.mock('../lib/screenTime',()=>({startScreenTimePass:(m:number)=>mockPass(m)}));
@@ -74,3 +75,16 @@ test('the screen never grades, saves or pays: no update, no reward calls',()=>{
  expect(src).toContain('startScreenTimePass(minutes)');
 });
 
+
+test('BL-57: no studied words: no choice row, just the two-finger hold',async()=>{
+ const saved=mockRoutine.data;mockRoutine.data={words:[]};mockSegments=0;
+ const tree=await mount();
+ expect(mockSegments).toBe(0);
+ expect(tree.root.findAll((n:any)=>n.props.testID==='gate-hold-area').length).toBeGreaterThan(0);
+ mockRoutine.data=saved;
+ await renderer.act(async()=>tree.unmount());
+ mockSegments=0;
+ const withWords=await mount();
+ expect(mockSegments).toBeGreaterThan(0);
+ await renderer.act(async()=>withWords.unmount());
+});
