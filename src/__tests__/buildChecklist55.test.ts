@@ -7,8 +7,8 @@ const b55=BUILD_CHECKS.find(b=>b.build===55)!;
 const now=b55.items.filter(i=>!i.later),later=b55.items.filter(i=>i.later);
 
 describe('빌드 55 확인표',()=>{
- it('맨 위에 있고 최신 빌드다',()=>{
-  expect(BUILD_CHECKS[0].build).toBe(55);expect(latestBuild()).toBe(55);
+ it('빌드 56 바로 아래에 남아 있다(맨 위·최신은 buildChecklist56.test)',()=>{
+  expect(BUILD_CHECKS[1].build).toBe(55);expect(latestBuild()).toBeGreaterThan(55);
  });
  it('5분 줄은 24개, 번호가 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now).toHaveLength(24);
