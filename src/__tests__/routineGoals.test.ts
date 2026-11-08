@@ -220,6 +220,13 @@ describe('week and totals',()=>{
   expect(goalTotals(emptyData(),goal({createdAt:'2026-11-04T17:00:00.000Z'}),'2026-11-05').startedOn).toBe('2026-11-04');
  });
  it('returns zero when the start day is after today',()=>expect(goalTotals(done(today),goal(),'2026-11-01').studiedDays).toBe(0));
+ it('stops counting on the day a finished goal ended, even if the subject is studied later (BL-36)',()=>{
+  const ended={...g,completedAt:'2026-11-02T03:00:00.000Z'};
+  expect(goalTotals(done('2026-10-20','2026-11-02','2026-11-04','2026-11-05'),ended,today)).toEqual({startedOn:'2026-10-20',studiedDays:2});
+ });
+ it('a broken end date is read as still going, so the count never drops to nothing',()=>{
+  expect(goalTotals(done('2026-10-20','2026-11-04'),{...g,completedAt:'언젠가'},today).studiedDays).toBe(2);
+ });
 });
 
 describe('next step',()=>{
