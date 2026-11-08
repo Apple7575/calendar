@@ -12,6 +12,8 @@ jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0}),SafeAreaView:require('react-native').View}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
+// Lottie 그림은 BoriAnimation 자기 테스트가 있다. 여기서는 넘긴 값만 본다.
+jest.mock('../features/routine/BoriAnimation',()=>({BoriAnimation:(p:any)=>require('react').createElement(require('react-native').View,{testID:'bori-anim',stillFrame:p.stillFrame,loop:p.loop,active:p.active})}));
 // 복사 글 만들기(BL-31)는 자기 테스트가 있다. 여기서는 고정 글로 바꿔 무거운 부품을 부르지 않는다.
 jest.mock('../lib/strangeCopy',()=>({strangeReportText:(where:string)=>`[이상해요] 2026-11-08 14:00\n누른 곳: ${where}`}));
 const mockNavigate=jest.fn(),mockGoBack=jest.fn();
@@ -203,6 +205,11 @@ describe('StrangeHost: 여는 길',()=>{
   expect(tree.root.findAll((n:any)=>n.props.testID==='strange-hint')).toHaveLength(0);
   await renderer.act(async()=>{tree.update(React.createElement(ThemeProvider,null,React.createElement(StrangeHost,{screen:'Today',navigate:mockNavigate},React.createElement(Text,null,'앱'))));});
   expect(texts(tree)).toContain('두 손가락으로 길게');
+  const art=tree.root.findAll((n:any)=>n.props.testID==='bori-anim')[0];
+  expect(art.props.loop).toBe(true);expect(art.props.active).toBe(true);
+  // MotionProvider가 없으면 움직임 줄이기(기본 true)라, 두 손가락이 닿은 순간(30f)에 멈춘 그림이다(June).
+  expect(art.props.stillFrame).toBe(30);
+  expect(tree.root.findAll((n:any)=>n.props.testID==='strange-hint-art'&&n.props.accessible===false).length).toBeGreaterThan(0);
   await pressText(tree,'알겠어요');
   expect(await AsyncStorage.getItem('strange.hint.v1')).toBe('seen');
   await renderer.act(async()=>tree.unmount());

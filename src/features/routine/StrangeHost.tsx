@@ -8,6 +8,8 @@ import {currentTrailScreen} from '../../lib/trail';
 import {createTwoFingerHold,pointsOf} from '../../lib/twoFingerHold';
 import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
+import {BoriAnimation} from './BoriAnimation';
+import {useReducedMotion} from './motion';
 import {StrangeSheet,type StrangeDone} from './StrangeSheet';
 import {Action,Copy} from './ui';
 
@@ -20,8 +22,10 @@ import {Action,Copy} from './ui';
  * navigate: 목록 화면으로 가는 길(이 컴포넌트는 내비게이터 바깥이라 navigationRef를 받는다).
  * screen: 지금 route 이름(App의 onStateChange). 처음 안내는 오늘 탭에서 한 번만 띄운다.
  */
+const HINT_ART=require('../../../assets/strange/two-finger-hint.json');
+
 export function StrangeHost({children,navigate,screen}:{children:React.ReactNode;navigate:(route:'StrangeList')=>void;screen:string|null}){
- const {colors:c}=useTheme(),insets=useSafeAreaInsets();
+ const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
  const [open,setOpen]=useState<{where:string;screen:string|null;shot:string|null}|null>(null);
  const [corner,setCorner]=useState(false),[hiding,setHiding]=useState(false),[toast,setToast]=useState<StrangeDone|null>(null),[hint,setHint]=useState(false);
  const busy=useRef(false);
@@ -60,6 +64,10 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
   <Modal visible={hint} transparent animationType="fade" onRequestClose={seen}>
    <View style={{flex:1,justifyContent:'center',padding:space.lg,backgroundColor:'rgba(20,30,25,0.35)'}}>
     <View testID="strange-hint" style={{padding:space.lg,borderRadius:24,backgroundColor:c.background,gap:space.sm}}>
+     {/* Rey 그림(June 확인): 꾸밈이라 읽지 않는다. 움직임 줄이기면 두 손가락이 닿은 순간(30f)에 멈춘다. */}
+     <View testID="strange-hint-art" accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{width:128,height:128,alignSelf:'center'}}>
+      <BoriAnimation source={HINT_ART} loop active={hint} stillFrame={reduced?30:undefined} onFinish={()=>{}} onFailure={()=>{}}/>
+     </View>
      <Copy variant="section">이상한 게 보이면 바로 남겨요</Copy>
      <Copy muted>화면 아무 곳이나 두 손가락으로 길게 누르면 "이상해요"를 남길 수 있어요. 어느 화면이었는지는 자동으로 붙어요.</Copy>
      <Action label="알겠어요" onPress={seen}/>
