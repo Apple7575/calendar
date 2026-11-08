@@ -190,8 +190,9 @@ enum ScreenTimeStorage {
     }
   }
 
-  /// Display only: reads the lock state and never feeds it. Runs on every write, so balance, penalty, sleep and
-  /// 04:00 endings are all caught here, including those handled by the extension with the app closed.
+  /// Reads the lock state and never feeds it, but it is not display only any more: capConsumedToOpenUse and
+  /// repairDebtFromClosedApps take the balance and the carried debt from this log (11/8, Felix review). Runs on every write,
+  /// so balance, penalty, sleep and 04:00 endings are all caught here, including those handled by the extension with the app closed.
   static func recordPlay(_ state: inout ScreenTimeState, now: Date = Date()) {
     let time = now.timeIntervalSince1970
     let connected = state.enabled && state.rewardMode == true
@@ -205,6 +206,18 @@ enum ScreenTimeStorage {
         // An emergency unlock ends at its own time, whenever this write happens.
         if last.emergency == true, let until = state.emergencyUntil { end = min(end, until) }
         if end > last.s { log[log.count - 1].e = end } else { log.removeLast() }
+      } else if (last.emergency == true) != emergency {
+        // BL-43: still open, but the reason changed (an emergency unlock ran out while reward use was on, or the other way).
+        // Close the stretch where the reason changed and start a new one, so reward use is never filed as an emergency
+        // unlock (it would be left out of the balance, decision #39 A) and an emergency unlock never as reward use.
+        var cut = time
+        if last.emergency == true, let until = state.emergencyUntil { cut = min(cut, max(last.s, until)) }
+        if cut > last.s { log[log.count - 1].e = cut } else { log.removeLast() }
+        // If the write at the end of the unlock came late or not at all and this write is the one that turned reward use
+        // on, the minutes between the unlock's end and now were not opened for reward use. More than 2 minutes late, the
+        // new stretch starts now, so that gap is never charged to the lead (Paul, Felix review).
+        let start: Double = (last.emergency == true && !emergency && time - cut > 120) ? time : cut
+        log.append(PlayInterval(s: start, emergency: emergency ? true : nil))
       }
     } else if open {
       log.append(PlayInterval(s: time, emergency: emergency ? true : nil))

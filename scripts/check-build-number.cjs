@@ -13,7 +13,7 @@ try { ios = JSON.parse(show('app.json')).expo?.ios?.buildNumber; } catch (e) { p
 if (ios === undefined && !problems.length) problems.push('app.json에 ios.buildNumber가 없어요(EAS 설정 커밋을 cherry-pick했나요?)');
 else if (ios !== undefined && String(ios) !== want) problems.push(`app.json ios.buildNumber = "${ios}" (기대 "${want}")`);
 let top;
-try { top = /\{build:(\d+),items:\[/.exec(show('src/lib/buildChecklist.ts'))?.[1]; } catch (e) { problems.push(`buildChecklist.ts를 읽지 못했어요: ${e.message.split('\n')[0]}`); }
+try { top = /\{build:(\d+),/.exec(show('src/lib/buildChecklist.ts'))?.[1]; } catch (e) { problems.push(`buildChecklist.ts를 읽지 못했어요: ${e.message.split('\n')[0]}`); }
 if (top !== undefined && top !== want) problems.push(`buildChecklist 맨 위 = ${top} (기대 ${want})`);
 if (problems.length) { console.error(`[빌드 번호 검사 실패] ${ref}\n- ${problems.join('\n- ')}`); process.exit(1); }
 console.log(`[빌드 번호 검사 통과] ${ref}: app.json ${ios} · 확인표 ${top}`);
