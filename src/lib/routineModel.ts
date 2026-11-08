@@ -72,7 +72,7 @@ export type RoutineData = {
   focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
   speakingRecords?:import('./speaking').SpeakingRecord[];speakingConsentAt?:string;
   emergencyUnlocks?:import('./emergencyUnlock').EmergencyUnlock[];emergencyPending?:import('./emergencyUnlock').EmergencyPending;
-  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;
+  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;promiseReasons?:Record<string,import('./missedPromiseReason').PromiseReasonRow>;promiseLater?:Record<string,import('./missedPromiseReason').PromiseLaterRow>;
   studyReservations?:import('./studyReservation').StudyReservation[];interestDays?:Record<string,import('./commitments').InterestDay>;interestSince?:string;weeklyReviews?:Record<string,import('./commitments').WeeklyReview>;weeklyNotes?:Record<string,import('./commitments').WeeklyNote>;
   contentUploads?:import('./content').ContentUpload[];contentSeenLinks?:string[];contentIdeas?:import('./content').ContentIdea[];
   focusBreakPayouts?:import('./focusBreakReward').FocusBreakPayout[];
