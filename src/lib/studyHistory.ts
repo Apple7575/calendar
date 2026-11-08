@@ -8,12 +8,12 @@ import {validateMoneyState} from './moneyRewards';
 import {validatePriorityPlans} from './priorityPlan';
 export type StudyPhase='new'|'learning'|'review'|'relearning';
 export type ReviewEvent={id:string;wordId:string;deckId:string;day:string;at:string;grade:Grade;seconds:number;phase:StudyPhase;mode:'daily'|'additional';level?:'min'|'full';before:StoredCard;after:StoredCard;completed:boolean;voidedAt?:string};
-type Snapshot=Pick<Day,'plan'|'complete'|'responses'|'studySeconds'|'lastStudyWordId'|'additional'|'additionalByDeck'|'rewardedStudyIds'|'extraPendingIds'|'wordRewards'|'orderProgress'>&{paidWords:number;bonusWords:number;bonusQuick:number;bonusOrder?:number};
+type Snapshot=Pick<Day,'plan'|'complete'|'responses'|'studySeconds'|'lastStudyWordId'|'additional'|'additionalByDeck'|'rewardedStudyIds'|'extraPendingIds'|'wordRewards'|'orderProgress'|'gradeBonus'>&{paidWords:number;bonusWords:number;bonusQuick:number;bonusOrder?:number};
 export type StudyUndo={eventId:string;day:string;wordId:string;before:Snapshot;after:Snapshot;cardBefore:StoredCard;cardAfter:StoredCard};
 export type StudyLedger={words:number;extra:number;quick:number;order?:number};
 export type StudyAdjustment={eventId:string;day:string;from:StudyLedger;to:StudyLedger};
 export const studyLedger=(day:Day):StudyLedger=>({words:day.paid.words,extra:day.bonus?.words??0,quick:day.bonus?.quick??0,...(day.bonus?.order?{order:day.bonus.order}:{})});
-function snapshot(d:Day):Snapshot{return JSON.parse(JSON.stringify({plan:d.plan,complete:d.complete,responses:d.responses,studySeconds:d.studySeconds,lastStudyWordId:d.lastStudyWordId,additional:d.additional,additionalByDeck:d.additionalByDeck,rewardedStudyIds:d.rewardedStudyIds,extraPendingIds:d.extraPendingIds,wordRewards:d.wordRewards,...(d.orderProgress?{orderProgress:d.orderProgress}:{}),paidWords:d.paid.words,bonusWords:d.bonus?.words??0,bonusQuick:d.bonus?.quick??0,...(d.bonus?.order?{bonusOrder:d.bonus.order}:{})}));}
+function snapshot(d:Day):Snapshot{return JSON.parse(JSON.stringify({plan:d.plan,complete:d.complete,responses:d.responses,studySeconds:d.studySeconds,lastStudyWordId:d.lastStudyWordId,additional:d.additional,additionalByDeck:d.additionalByDeck,rewardedStudyIds:d.rewardedStudyIds,extraPendingIds:d.extraPendingIds,wordRewards:d.wordRewards,...(d.orderProgress?{orderProgress:d.orderProgress}:{}),...(d.gradeBonus?{gradeBonus:d.gradeBonus}:{}),paidWords:d.paid.words,bonusWords:d.bonus?.words??0,bonusQuick:d.bonus?.quick??0,...(d.bonus?.order?{bonusOrder:d.bonus.order}:{})}));}
 export function recordStudyAnswer(before:RoutineData,after:RoutineData,key:string,id:string,grade:Grade,now:Date,seconds:number,mode:ReviewEvent['mode'],level:'min'|'full'='full'):RoutineData{
  if(before===after)return after;
  after=advanceHabitOrder(before,after,key);
@@ -31,7 +31,7 @@ export function canUndoStudy(data:RoutineData,key:string):boolean{
 export function undoStudyAnswer(data:RoutineData,key:string,now=new Date()):RoutineData{
  if(routineDay(now)!==key||!canUndoStudy(data,key))throw new Error('되돌릴 수 있는 마지막 채점이 없어요. 같은 학습일의 마지막 채점만 취소할 수 있어요.');
  const u=data.studyUndo!,s=u.before;
- const next=withDay(data,key,d=>({...d,plan:s.plan,complete:s.complete,responses:s.responses,studySeconds:s.studySeconds,lastStudyWordId:s.lastStudyWordId,additional:s.additional,additionalByDeck:s.additionalByDeck,rewardedStudyIds:s.rewardedStudyIds,extraPendingIds:s.extraPendingIds,wordRewards:s.wordRewards,orderProgress:s.orderProgress,paid:{...d.paid,words:s.paidWords},bonus:{...d.bonus,words:s.bonusWords,quick:s.bonusQuick,order:s.bonusOrder??0}}));
+ const next=withDay(data,key,d=>({...d,plan:s.plan,complete:s.complete,responses:s.responses,studySeconds:s.studySeconds,lastStudyWordId:s.lastStudyWordId,additional:s.additional,additionalByDeck:s.additionalByDeck,rewardedStudyIds:s.rewardedStudyIds,extraPendingIds:s.extraPendingIds,wordRewards:s.wordRewards,orderProgress:s.orderProgress,gradeBonus:s.gradeBonus,paid:{...d.paid,words:s.paidWords},bonus:{...d.bonus,words:s.bonusWords,quick:s.bonusQuick,order:s.bonusOrder??0}}));
  return {...next,studyUndo:undefined,words:next.words.map(w=>w.id===u.wordId?{...w,card:u.cardBefore}:w),reviewHistory:next.reviewHistory?.map(e=>e.id===u.eventId?{...e,voidedAt:now.toISOString()}:e)};
 }
 // completedStudyIds는 routineModel에 있다(서로 import하지 않도록).
