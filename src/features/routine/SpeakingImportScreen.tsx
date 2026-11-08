@@ -16,6 +16,7 @@ const MAX=SPEAKING_IMPORT_LIMITS.maxChars.toLocaleString('ko-KR');
 const count=(n:number)=>n.toLocaleString('ko-KR')+'자';
 const SIMILAR_TEXT='오늘 앱에서 말한 답변과 거의 같아서 이번 글자는 인정되지 않아요.';
 const capText='외부 대화로 받는 시간은 하루 '+SPEAKING_IMPORT_DAILY_MINUTES+'분까지예요. 넘는 글자는 인정되지 않고, 같은 내용은 다시 등록할 수 없어요.';
+const FULL_TEXT='오늘 외부 대화로 받는 시간 '+SPEAKING_IMPORT_DAILY_MINUTES+'분을 다 받았어요. 내일 등록하면 인정돼요. 지금 등록하면 다시 등록할 수 없어요.';
 function tagOf(r:ImportRow){
  if(r.state==='already')return '이전에 등록했어요';
  if(r.state==='repeat')return '이 대화에서 같은 말';
@@ -87,7 +88,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
    {error?<Notice tone="warning">{error}</Notice>:null}
    {allKnown?<Notice>이미 등록한 대화예요. 같은 내용은 다시 쌓이지 않아요.</Notice>:null}
    {!labelled&&mode==='full'?<Notice>누가 말했는지 표시를 찾지 못했어요. 내가 말한 줄만 골라 주세요.</Notice>:null}
-   {credit?.similar?<Notice tone="warning">{SIMILAR_TEXT}</Notice>:credit?.capped?<Notice tone="warning">{capText}</Notice>:null}
+   {credit?.similar?<Notice tone="warning">{SIMILAR_TEXT}</Notice>:credit?.capped?<Notice tone="warning">{credit.credited?capText:FULL_TEXT}</Notice>:null}
    {credit?<CardView>
     <Copy variant="label">{count(credit.credited)+' 인정'+(credit.minutes?' · 이번에 +'+credit.minutes+'분':credit.credited?' · 다음 +5분까지 쌓여요':'')}</Copy>
     <Copy variant="caption" muted>외부 대화는 기존 말하기의 절반으로 쌓여요. 돈 보상은 아직 없어요.</Copy>
