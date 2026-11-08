@@ -208,3 +208,14 @@ describe('StrangeHost: 여는 길',()=>{
   await renderer.act(async()=>tree.unmount());
  });
 });
+
+describe('쉬운 화면 이름 (June 리뷰 3)',()=>{
+ it('navigation/types.ts의 모든 route에 이름이 있다(새 화면을 만들면 screenNames.ts에도 더한다)',()=>{
+  const fs=require('fs'),path=require('path');
+  const types=fs.readFileSync(path.join(__dirname,'..','navigation','types.ts'),'utf8');
+  const routes=[...new Set([...types.matchAll(/^\s*([A-Z][A-Za-z]*)\??:/gm)].map((m:RegExpMatchArray)=>m[1]))] as string[];
+  const {screenLabel}=require('../lib/screenNames');
+  expect(routes.length).toBeGreaterThan(50);
+  expect(routes.filter(r=>screenLabel(r)===r)).toEqual([]);
+ });
+});

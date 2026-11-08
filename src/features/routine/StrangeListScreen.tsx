@@ -33,7 +33,7 @@ function StateChip({e}:{e:StrangeEntry}){
 }
 
 export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
- const list=useInbox(),[corner,setCornerOn]=useState(false),[message,setMessage]=useState('');
+ const {colors:c}=useTheme(),list=useInbox(),[corner,setCornerOn]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{void loadCorner().then(setCornerOn);},[]);
  const unsent=(list??[]).filter(e=>e.state==='local');
  const copyAll=async()=>{
@@ -48,7 +48,7 @@ export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
    {message?<Notice tone="success">{message}</Notice>:null}
    <CardView style={{gap:0,paddingVertical:space.xs}}>
     {list.map((e,i)=><Pressable key={e.id} testID={'strange-row:'+e.id} accessibilityRole="button" accessibilityLabel={`${whenLabel(e.at)} ${screenLabel(e.screen)} ${e.note||'메모 없음'}`} onPress={()=>navigation.navigate('StrangeDetail',{id:e.id})}
-     style={({pressed})=>[u.between,{paddingVertical:space.sm,gap:space.sm,borderTopWidth:i?1:0,borderColor:'rgba(127,127,127,0.15)',opacity:pressed?0.6:1}]}>
+     style={({pressed})=>[u.between,{paddingVertical:space.sm,gap:space.sm,borderTopWidth:i?1:0,borderColor:c.border,opacity:pressed?0.6:1}]}>
      <View style={{flex:1,gap:2}}>
       <Copy variant="caption" muted>{`${whenLabel(e.at)} · ${screenLabel(e.screen)}${e.capture?' · 📷':''}`}</Copy>
       <Copy weight="700" numberOfLines={1}>{e.note||'메모 없음'}</Copy>
@@ -68,7 +68,7 @@ export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
 }
 
 export function StrangeDetailScreen({route,navigation}:RootScreenProps<'StrangeDetail'>){
- const list=useInbox(),e=list?.find(x=>x.id===route.params.id)??null;
+ const {colors:c}=useTheme(),list=useInbox(),e=list?.find(x=>x.id===route.params.id)??null;
  const [uri,setUri]=useState<string|null>(null),[message,setMessage]=useState('');
  useEffect(()=>{let live=true;void captureUri(e?.capture).then(u=>{if(live)setUri(u);});return()=>{live=false;};},[e?.capture]);
  if(list===null)return <Page title="이상해요"><View/></Page>;
@@ -84,11 +84,11 @@ export function StrangeDetailScreen({route,navigation}:RootScreenProps<'StrangeD
    <View style={u.between}><Copy variant="caption" muted>{`${whenLabel(e.at)} · ${screenLabel(e.screen)}`}</Copy><StateChip e={e}/></View>
    <Copy variant="section">{e.note||'메모 없음'}</Copy>
    {e.capture?uri?<Image testID="strange-detail-shot" source={{uri}} style={{width:'100%',height:260,borderRadius:12}} resizeMode="contain" accessibilityLabel="남긴 화면"/>:<Copy variant="caption" muted>캡처 없음(기기가 정리함)</Copy>:null}
-   <View style={{padding:space.sm,borderRadius:12,backgroundColor:'rgba(127,127,127,0.08)'}}><Copy variant="caption" style={{fontFamily:Platform.select({ios:'Menlo',default:'monospace'})}}>{e.report}</Copy></View>
+   <View style={{padding:space.sm,borderRadius:12,backgroundColor:c.inputBg}}><Copy variant="caption" style={{fontFamily:Platform.select({ios:'Menlo',default:'monospace'})}}>{e.report}</Copy></View>
   </CardView>
   {message?<Notice tone="success">{message}</Notice>:null}
   <Action label="다시 복사" icon="copy-outline" onPress={()=>void copy()}/>
-  <Action variant="danger" secondary label="지우기" onPress={remove}/>
+  <Action secondary label="지우기" onPress={remove}/>
   <Copy variant="caption" muted>보내기는 준비되면 여기에 생겨요</Copy>
  </Page>;
 }
