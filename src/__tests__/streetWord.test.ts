@@ -146,3 +146,24 @@ describe('내일 먼저 배우기', () => {
     expect(merged.words.find(w => w.id === id)!.learnFirstAt).toBe(now.toISOString());
   });
 });
+
+describe('a mark made before the plan for today is saved', () => {
+  const marked = () => { const base = seed(2); return setLearnFirst(base, idOf(base, '切符'), true, now); };
+  it('stays a mark for tomorrow, and can still be taken back', () => {
+    expect(search(marked(), '切符')[0].status).toBe('first');
+  });
+  it('does not pull the word into today', () => {
+    const data = marked();
+    expect(getDay(planStudy(data, today), today).plan!.ids).not.toContain(idOf(data, '切符'));
+  });
+  it('leads the next day', () => {
+    const data = marked();
+    expect(getDay(planStudy(data, tomorrow), tomorrow).plan!.ids[0]).toBe(idOf(data, '切符'));
+  });
+  it('counts a mark made before 4am as the routine day it was made in', () => {
+    const base = seed(2), lateNight = new Date('2026-11-10T02:00:00+09:00');
+    const data = setLearnFirst(base, idOf(base, '切符'), true, lateNight, today);
+    expect(getDay(planStudy(data, today), today).plan!.ids).not.toContain(idOf(data, '切符'));
+    expect(getDay(planStudy(data, tomorrow), tomorrow).plan!.ids[0]).toBe(idOf(data, '切符'));
+  });
+});

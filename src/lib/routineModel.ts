@@ -185,7 +185,9 @@ export function earned(day: Day): number { return reservationBonus(day) + focusB
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 /** BL-93: only a text value counts. A broken value from an old backup must not stop planning or set the card aside. */
 export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.learnFirstAt:'';
-const firstMarked = (a:Word,b:Word) => { const x=learnFirstMark(a),y=learnFirstMark(b); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
+/** A mark takes effect from the routine day after it was made, so 'tomorrow first' never changes today. */
+const readyMark = (w:Word,key:string) => { const mark=learnFirstMark(w); return mark&&routineDay(new Date(mark))<key?mark:''; };
+const firstMarkedOn = (key:string) => (a:Word,b:Word) => { const x=readyMark(a,key),y=readyMark(b,key); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
   const active = new Set(data.decks.filter(d => d.active).map(d => d.id));
@@ -193,7 +195,7 @@ export function planStudy(data: RoutineData, key: string): RoutineData {
   const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
   // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
-  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarked).slice(0,deck.newLimit??data.newLimit));
+  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
   return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
 }
 export function studyProgress(day: Day) {
@@ -216,7 +218,7 @@ export function pendingWords(data: RoutineData, key: string, level: Level,deckId
   const sorted = data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
     .sort((a, b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id));
   // BL-93: marked words lead among the new cards only; each review card keeps its place.
-  const fresh = sorted.filter(w => w.card.state === State.New).sort(firstMarked);
+  const fresh = sorted.filter(w => w.card.state === State.New).sort(firstMarkedOn(key));
   let next = 0;
   return sorted.map(w => w.card.state === State.New ? fresh[next++] : w);
 }
