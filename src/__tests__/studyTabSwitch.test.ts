@@ -49,8 +49,8 @@ test('탭을 바꿔도 Page를 다시 만들지 않고, 집중 탭만 집중 테
   mockSeenTheme=[];
   await renderer.act(async()=>mockSwitchTo(id));
   expect(mockMounts.page).toBe(1);
-  if(id==='focus')expect(mockSeenTheme).toContain(focusTheme.name);
-  else expect(mockSeenTheme).not.toContain(focusTheme.name);
+  // BL-48 (Diana (나)): every study sub-tab uses the app theme, focus included; the focus theme starts at the full-screen timer.
+  expect(mockSeenTheme).not.toContain(focusTheme.name);
  }
  // 한 번 연 칸은 숨겨 둘 뿐 다시 만들지 않는다(친구 Lottie를 다시 불러오지 않는다).
  expect(mockMounts.speak).toBe(1);

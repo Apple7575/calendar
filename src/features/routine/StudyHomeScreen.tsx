@@ -8,7 +8,6 @@ import {canStudyWord,getDay,planStudy,studyDeckProgress} from '../../lib/routine
 import {wordRewardStatus} from '../../lib/studyRewards';
 import {State} from 'ts-fsrs';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
-import {focusTheme} from '../../theme/themes';
 import {useRoutine} from './RoutineProvider';
 import {Notice,Action,CardView,Choice,Copy,Icon,Link,Page,Progress,u,CharacterPeek,NavCard} from './ui';
 import {MenuRow,Segments,SettingsButton} from './experience';
@@ -66,7 +65,8 @@ export function StudyHomeScreen(){
    <View style={{paddingHorizontal:4}}><MenuRow title="모아둔 단어" subtitle={`즐겨찾기 ${data.words.filter(w=>w.favorite).length} · 확인 필요 ${data.words.filter(w=>w.issue).length} · 자꾸 잊는 ${lapseWords(data).length}`} icon="star-outline" onPress={()=>nav.navigate('SavedStudy')}/><MenuRow title="내 단어장" subtitle={`${data.decks.length}개 단어장 · 카드 관리·컴퓨터에서 받기`} icon="albums-outline" onPress={()=>nav.navigate('StudySettings')}/><MenuRow title="학습 통계" subtitle="완료와 응답, 복습의 발자국" icon="stats-chart-outline" onPress={()=>nav.navigate('StudyHistory')}/></View>
   </>}</SectionPane>
  </Page>;
- // 집중 탭만 집중 테마로 그린다. 감싸는 컴포넌트를 늘 같게 두어 탭을 바꿔도 Page(상단 안전 영역)를 다시 만들지 않는다. 다시 만들면 첫 프레임에 위 여백이 0이 되어 깜빡인다.
- return <ThemeOverride theme={section==='focus'?focusTheme:undefined}>{page}</ThemeOverride>;
+ // BL-48 (Diana (나), 주간 점검 W2-3): 학습 탭 안은 집중 칸도 앱 테마다. 집중 테마(검정)는 타이머 전체 화면부터라 탭 막대와 한 화면에 테마가 둘이 되지 않는다.
+ // 감싸는 컴포넌트는 늘 같게 둔다. 탭을 바꿔도 Page(상단 안전 영역)를 다시 만들지 않는다. 다시 만들면 첫 프레임에 위 여백이 0이 되어 깜빡인다.
+ return <ThemeOverride theme={undefined}>{page}</ThemeOverride>;
 }
 
