@@ -3,13 +3,15 @@ import {Text,View,useWindowDimensions} from 'react-native';
 import {useIsFocused,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
-import {homeNowCard,type NowCard,type NowStep,type NowTarget} from '../../lib/homeNowCard';
+import {FRIEND_TOP_CROP,homeNowCard,type NowCard,type NowStep,type NowTarget} from '../../lib/homeNowCard';
 import {friendNudge} from '../../lib/friendNudge';
 import {routineStreak} from '../../lib/routineActivity';
 import {useRoutine} from './RoutineProvider';
 import {CharacterPeek} from './ui';
 import type {AnimalActionId} from './animalAssets';
 import {radii,space,type} from '../../theme/tokens';
+import {friendTile} from '../../theme/themes';
+import {useTheme} from '../../theme/ThemeContext';
 import {PriorityButton,usePriorityVisuals} from './PriorityUI';
 import {PriorityMissionCard} from './PriorityMissionCard';
 import {FriendNudgeBubble,useNudgeClosed} from './FriendNudgeBubble';
@@ -54,10 +56,11 @@ function go(nav:NativeStackNavigationProp<RootStackParamList>,t:NowTarget){
 function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
  const p=usePriorityVisuals(),{height}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
  const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:routineStreak(data,dayKey).todayDone,closed});
- const friend=useFriendMotion(card),small=height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
- return <View testID="now-card" style={{gap:space.xs}}>
+ const friend=useFriendMotion(card),isDark=useTheme().isDark,who=card.character===null?null:nudge?'C04' as const:friend.character,small=height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
+ return <View testID="now-card">
   {nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={open?{label:card.button,onPress:open}:undefined}/>:null}
-  <CharacterPeek character={friend.character} action={(nudge?.action??friend.action) as AnimalActionId} maxSize={nudge?220:small?300:undefined}/>
+  {/* #37: 지금 홈 고양이와 같은 크기·자르기(잘려도 됨). 친구마다 옅은 바탕(friendTile)을 보이는 띠 뒤에 깐다. 말풍선 시각(18:00·20:30)은 고양이가 말한다. */}
+  {who?<View testID="now-friend" style={{backgroundColor:friendTile[isDark?'dark':'light'][who],borderTopLeftRadius:radii.stage,borderTopRightRadius:radii.stage,overflow:'hidden'}}><CharacterPeek character={who} action={(nudge?.action??friend.action) as AnimalActionId} topCrop={nudge?FRIEND_TOP_CROP.C04:friend.character===card.character?card.topCrop:FRIEND_TOP_CROP[who]} maxSize={nudge?220:small?300:undefined}/></View>:null}
   <View style={{backgroundColor:p.paper,borderRadius:radii.stage,padding:small?space.md:space.lg,gap:small?space.sm:space.md}}>
    <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?'오늘 할 일 끝':'지금 할 일'}</Text></View>
    <Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text>

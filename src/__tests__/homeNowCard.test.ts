@@ -47,8 +47,8 @@ test('order off falls back: morning, then priority, then plan',()=>{
 });
 test('a running timer always wins, even at night with the evening routine left',()=>{
  const d=startBookTimer(base(),'run','수능',at(21,30),1500);
- expect(homeNowCard(d,key,at(22))).toMatchObject({kind:'focusRun',target:{screen:'FocusTimer'},intro:'A36'});
- expect(homeNowCard(startBookBreak(d,at(21,40)),key,at(21,41))).toMatchObject({kind:'rest',intro:'A38',loop:'A39'});
+ expect(homeNowCard(d,key,at(22))).toMatchObject({kind:'focusRun',target:{screen:'FocusTimer'},character:null,topCrop:0}); // #37: 집중 중 친구 없음
+ expect(homeNowCard(startBookBreak(d,at(21,40)),key,at(21,41))).toMatchObject({kind:'rest',intro:'A39',loop:'A01',topCrop:.30});
 });
 test('evening done at night means done, with the friend of the day',()=>{
  const d=eveningDone(base());
@@ -66,10 +66,10 @@ test('first day and a long break change only the greeting, never during focus or
  const first=homeNowCard(fresh(),key,at(8));
  expect(first).toMatchObject({scene:'firstDay',kind:'morning',intro:'A02',character:rotatingCharacter(key)});
  const old=withDay(fresh(),'2026-11-01',x=>({...x,paid:{...x.paid,morning:10},morning:[true,true,true]}));
- expect(homeNowCard(old,key,at(8))).toMatchObject({scene:'longBreak',intro:'A10',loop:'A60'});
+ expect(homeNowCard(old,key,at(8))).toMatchObject({scene:'longBreak',intro:'A10',loop:'A01'});
  const recent=withDay(fresh(),'2026-11-07',x=>({...x,paid:{...x.paid,morning:10},morning:[true,true,true]}));
  expect(homeNowCard(recent,key,at(8)).scene).toBe('normal');
- expect(homeNowCard(startBookTimer(old,'run','수능',at(8),1500),key,at(8,5)).character).toBe('C04');
+ expect(homeNowCard(startBookTimer(old,'run','수능',at(8),1500),key,at(8,5)).character).toBeNull();
 });
 test('the friend of the day is stable within a day and rotates across days',()=>{
  const days=['2026-11-08','2026-11-09','2026-11-10','2026-11-11'].map(rotatingCharacter);
