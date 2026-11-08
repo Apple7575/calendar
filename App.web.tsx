@@ -5,6 +5,7 @@ import {GoalDetailScreen} from './src/features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from './src/features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from './src/features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from './src/features/routine/BuildCheckScreen';
+import {SpeechBenchScreen} from './src/features/routine/SpeechBenchScreen';
 import {AiUsageScreen} from './src/features/routine/AiUsageScreen';
 import {CommitmentGate} from './src/features/routine/CommitmentGate';
 import {NextStudyGate} from './src/features/routine/NextStudyGate';
@@ -108,6 +109,7 @@ function Preview() {
           <Stack.Screen name="NightReflection" component={NightReflectionScreen}/>
           <Stack.Screen name="NextStudy" component={NextStudyScreen}/>
           <Stack.Screen name="BuildCheck" component={BuildCheckScreen}/>
+          <Stack.Screen name="SpeechBench" component={SpeechBenchScreen}/>
           <Stack.Screen name="AiUsage" component={AiUsageScreen}/>
           <Stack.Screen name="SettingsHub" component={SettingsHubScreen}/>
             <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen}/>

@@ -31,6 +31,7 @@ export type RootStackParamList = {
   BuildCheck:undefined;
   StrangeList:undefined;
   StrangeDetail:{id:string};
+  SpeechBench:undefined;
   AiUsage:undefined;
   ExperienceSettings:undefined;
   TimeWallet:undefined;
