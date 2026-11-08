@@ -49,3 +49,21 @@ export function startTimeHint(data:RoutineData,day:string){
  if(row.started<2||!row.median)return `아직 ${name} 기록이 적어요. 몇 주 쓰면 평소 시작 시각이 보여요.`;
  return `최근 ${START_MAP_WEEKS}주 ${name}은 보통 ${row.median}쯤 시작했어요 (${row.seen}번 중 ${row.started}번).`;
 }
+
+/** The promise picker's steps (NightReflectionScreen): 05:00–22:45, every 15 minutes. */
+export const PICK_HOURS={first:5,last:22} as const;
+export const PICK_MINUTES=['00','15','30','45'] as const;
+export type StartSuggestion={hour:number;minute:typeof PICK_MINUTES[number];clock:string;line:string};
+/**
+ * BL-29 (3rd planning meeting, Paul A): the first choice for tomorrow's promise, the weekday's middle start over 4 weeks,
+ * moved to the picker's 15-minute steps. Same rule as the hint: at least 2 starts. Outside the picker's hours, none.
+ * It only fills the picker; the promise, its window and its rewards are unchanged, and the lead can pick another time.
+ */
+export function startTimeSuggestion(data:RoutineData,day:string):StartSuggestion|null{
+ const weekday=weekdayOf(day),row=startTimeMap(data,day).days.find(d=>d.weekday===weekday)!;
+ if(row.started<2||!row.median)return null;
+ const [h,m]=row.median.split(':').map(Number),total=Math.round((h*60+m)/15)*15,hour=Math.floor(total/60),minute=String(total%60).padStart(2,'0') as StartSuggestion['minute'];
+ if(hour<PICK_HOURS.first||hour>PICK_HOURS.last)return null;
+ const clock=`${hour}:${minute}`;
+ return {hour,minute,clock,line:`평소 시각에 맞춰 ${clock}로 골라 뒀어요. 바꿔도 돼요.`};
+}
