@@ -7,14 +7,14 @@ import path from 'path';
 const read=(f:string)=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8');
 const swift=read('modules/routine-screen-time/ios/ScreenTimeState.swift');
 
-type Row={s:number;e?:number};
+type Row={s:number;e?:number;emergency?:boolean};
 type S={consumed:number;base:number;playLog:Row[];playLogSince:number;debtIn?:number;consumedByDay:Record<string,number>;repaired?:boolean};
 const H=3600,DAY0=1_000_000; // DAY0 = 04:00 of "today"
 // Mirrors openMinutes: minutes the app had the apps open since 04:00, rounded up, +1; 0 if none; null if the log is short.
 function openMinutes(s:S,start:number,now:number){
  if(s.playLogSince>start)return null;
  const end=Math.min(now,start+24*H);
- const sec=s.playLog.reduce((n,r)=>n+Math.max(0,Math.min(r.e??end,end)-Math.max(r.s,start)),0);
+ const sec=s.playLog.reduce((n,r)=>r.emergency?n:n+Math.max(0,Math.min(r.e??end,end)-Math.max(r.s,start)),0);
  return sec>0?Math.ceil(sec/60)+1:0;
 }
 function cap(s:S,start:number,now:number){
@@ -93,6 +93,7 @@ describe('the Swift source keeps the same order',()=>{
   expect(swift).toMatch(/guard state\.openUseRepair == nil else \{ return \}\s+state\.openUseRepair = 1/);
   expect(swift).toMatch(/state\.debtIn = max\(0, debt - excess\)[\s\S]{0,160}state\.granted = netGranted\(state\)/);
   expect(swift).toContain('return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0');
+  expect(swift).toContain('row.emergency == true ? sum : sum + max(0, min(row.e ?? end, end) - max(row.s, start))');
   expect(swift).toContain('guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }');
  });
  test('the extension gets the same file',()=>expect(read('targets/screentime/ScreenTimeState.swift')).toBe(swift));
@@ -106,5 +107,30 @@ describe('the balance shows the smaller debt at once (Felix review)',()=>{
   expect(netGranted(86,0,s.debtIn!)).toBe(26);
   repair(s,DAY0,DAY0+8*H);
   expect(netGranted(86,0,s.debtIn!)).toBe(86);
+ });
+});
+
+describe('decision #39 A: an emergency unlock costs its penalty only, not the balance',()=>{
+ const granted=30;
+ test('10 minutes in an emergency unlock: the balance stays (the penalty is charged elsewhere, unchanged)',()=>{
+  const s=fresh({playLog:[{s:DAY0+22*H,e:DAY0+22*H+10*60,emergency:true}]});
+  for(let m=1;m<=10;m++)event(s,m,DAY0,DAY0+22*H+10*60);
+  expect(s.consumed).toBe(0);expect(granted-s.consumed).toBe(30);
+ });
+ test('10 minutes of reward use: the balance goes down by 10 (11 with the minute to spare at most)',()=>{
+  const s=fresh({playLog:[{s:DAY0+15*H,e:DAY0+15*H+10*60}]});
+  for(let m=1;m<=10;m++)event(s,m,DAY0,DAY0+15*H+10*60);
+  expect(s.consumed).toBe(10);expect(granted-s.consumed).toBe(20);
+ });
+ test('reward use first, then an emergency unlock at night: only the reward use counts',()=>{
+  const s=fresh({playLog:[{s:DAY0+15*H,e:DAY0+15*H+10*60},{s:DAY0+22*H,e:DAY0+22*H+15*60,emergency:true}]});
+  for(let m=1;m<=10;m++)event(s,m,DAY0,DAY0+15*H+10*60);
+  for(let m=11;m<=25;m++)event(s,m,DAY0,DAY0+22*H+15*60);
+  expect(s.consumed).toBe(11);
+ });
+ test('the penalty side is untouched: startEmergencyUnlock still adds its penalty and recomputes granted',()=>{
+  const mod=read('modules/routine-screen-time/ios/RoutineScreenTimeModule.swift');
+  expect(mod).toContain('state.penalty = (state.penalty ?? 0) + penalty');
+  expect(mod).toMatch(/state\.penalty = \(state\.penalty \?\? 0\) \+ penalty\s+state\.granted = ScreenTimeStorage\.netGranted\(state\)/);
  });
 });

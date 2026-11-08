@@ -137,14 +137,15 @@ enum ScreenTimeStorage {
     return date.timeIntervalSince1970
   }
 
-  /// Minutes the app itself had the restricted apps open on that day (reward use or an emergency unlock), from the play
-  /// log, rounded up with one minute to spare for usage iOS reports a little late. nil when the log does not cover the
-  /// whole day, so an unknown day is never charged less or more by guessing.
+  /// Minutes the app itself had the restricted apps open for reward use on that day, from the play log, rounded up with
+  /// one minute to spare for usage iOS reports a little late. An emergency unlock is not counted: it costs its own penalty
+  /// and does not take from the balance (lead's decision #39 A). nil when the log does not cover the whole day, so an
+  /// unknown day is never charged less or more by guessing.
   static func openMinutes(_ state: ScreenTimeState, day: String, now: Double = Date().timeIntervalSince1970) -> Int? {
     guard let start = dayStart(day), let since = state.playLogSince, since <= start else { return nil }
     let end = min(now, start + 86_400)
     let seconds = (state.playLog ?? []).reduce(0.0) { sum, row in
-      sum + max(0, min(row.e ?? end, end) - max(row.s, start))
+      row.emergency == true ? sum : sum + max(0, min(row.e ?? end, end) - max(row.s, start))
     }
     return seconds > 0 ? Int((seconds / 60).rounded(.up)) + 1 : 0
   }
