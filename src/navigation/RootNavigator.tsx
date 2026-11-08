@@ -9,6 +9,7 @@ import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
+import {FocusActivityGate} from '../features/routine/FocusActivityGate';
 import {CelebrationHost} from '../features/routine/Celebration';
 import {FocusNoiseHost} from '../features/routine/FocusNoise';
 import {EarnedRewardScreen} from '../features/routine/EarnedRewardScreen';
@@ -317,6 +318,7 @@ export function RootNavigator() {
     <CommitmentGate/>
     <NextStudyGate/>
     <RestAlarmGate/>
+    <FocusActivityGate/>
     <AiUsageAlertGate/>
     <CelebrationHost/>
     <FocusNoiseHost/>
