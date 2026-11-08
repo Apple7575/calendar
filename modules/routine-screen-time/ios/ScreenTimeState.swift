@@ -190,8 +190,9 @@ enum ScreenTimeStorage {
     }
   }
 
-  /// Display only: reads the lock state and never feeds it. Runs on every write, so balance, penalty, sleep and
-  /// 04:00 endings are all caught here, including those handled by the extension with the app closed.
+  /// Reads the lock state and never feeds it, but it is not display only any more: capConsumedToOpenUse and
+  /// repairDebtFromClosedApps take the balance and the carried debt from this log (11/8, Felix review). Runs on every write,
+  /// so balance, penalty, sleep and 04:00 endings are all caught here, including those handled by the extension with the app closed.
   static func recordPlay(_ state: inout ScreenTimeState, now: Date = Date()) {
     let time = now.timeIntervalSince1970
     let connected = state.enabled && state.rewardMode == true
