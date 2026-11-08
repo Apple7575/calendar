@@ -3,6 +3,7 @@ import {contentBonus,focusBreakBonus,promiseBonus,routineDay,speakingBonus} from
 import {focusRampStatus,focusRunCredit,focusRunSeconds} from './focusRamp';
 import {moneySummary} from './moneyRewards';
 import type {BookTimer} from './bookStudy';
+import {threeMoreKept} from './threeMore';
 
 export type FocusPenalty={id:string;timerId:string;at:string;day:string;minutes:number;won:number};
 export const QUIT_PENALTY={minutes:10,won:1000,freeSeconds:60,debtMinutes:60,debtWon:6000} as const;
@@ -19,6 +20,8 @@ export const penaltyMinutesOnDay=(data:RoutineData,key:string)=>quitMinutesOnDay
  * last payout, once the stage is met, after the two-hour reset, and for a timer already charged.
  */
 export function focusQuitPenalty(data:RoutineData,now=Date.now()){
+ // BL-21: '3분만 더'를 채운 타이머만 면제. 이 기록이 없으면 아래 계산은 예전과 똑같다.
+ if(threeMoreKept(data,now))return null;
  const t=data.bookTimer;if(!t||t.rewardMode!=='output'||t.awaitingChoice===true)return null;
  const required=focusRampStatus(data,now).required;
  if(!required||focusRunCredit(data,now)>=required)return null;
