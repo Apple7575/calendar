@@ -1,5 +1,5 @@
 // BL-22 (결정 #19): 설정 탭 "AI 사용·비용" 칸의 계산과 불러오기.
-import {ALERT_RATIO,alertToSend,loadAiUsage,MONTHLY_ALERT_KRW,monthStartKey,summarizeAiUsage,kstDayKey,type LimitRow,type UsageRow} from '../lib/aiUsage';
+import {ALERT_RATIO,alertToSend,loadAiUsage,loadAiUsageState,MONTHLY_ALERT_KRW,monthStartKey,summarizeAiUsage,kstDayKey,type LimitRow,type UsageRow} from '../lib/aiUsage';
 
 const TODAY='2026-11-08';
 const limits:LimitRow[]=[{fn:'speaking-coach',daily:100,enforce:false},{fn:'handwriting-study',daily:30,enforce:false},{fn:'transcribe',daily:30,enforce:false},{fn:'ai-helper',daily:50,enforce:false},{fn:'ai-report',daily:10,enforce:false},{fn:'concept-lab',daily:20,enforce:false},{fn:'google-token-refresh',daily:500,enforce:false}];
@@ -84,5 +84,26 @@ describe('loadAiUsage',()=>{
  it('불러오기가 예외를 던져도 null',async()=>{
   const db={from:()=>{throw new Error('offline');}};
   await expect(loadAiUsage(db as any,NOW)).resolves.toBeNull();
+ });
+});
+
+describe('loadAiUsageState (배포 뒤 확인 3-1: 줄 0개와 읽기 실패를 구분)',()=>{
+ const NOW=Date.parse('2026-11-08T03:00:00Z');
+ const db=(usage:{data:unknown;error:unknown})=>({from:(table:string)=>{const q:any={select:()=>q,gte:()=>q,then:(ok:any,bad:any)=>Promise.resolve(table==='ai_usage'?usage:{data:[],error:null}).then(ok,bad)};return q;}});
+ it('줄이 0개면 실패가 아니다',async()=>{
+  await expect(loadAiUsageState(db({data:[],error:null}) as any,NOW)).resolves.toEqual({summary:null,failed:false});
+ });
+ it('표가 아직 없으면(배포 전) 실패가 아니다 — PGRST205·42P01',async()=>{
+  for(const error of [{code:'PGRST205',message:"Could not find the table 'public.ai_usage' in the schema cache"},{code:'42P01',message:'relation "public.ai_usage" does not exist'}])
+   await expect(loadAiUsageState(db({data:null,error}) as any,NOW)).resolves.toEqual({summary:null,failed:false});
+ });
+ it('그 밖의 오류나 예외는 실패',async()=>{
+  await expect(loadAiUsageState(db({data:null,error:{code:'PGRST301',message:'JWT expired'}}) as any,NOW)).resolves.toEqual({summary:null,failed:true});
+  await expect(loadAiUsageState({from:()=>{throw new Error('offline');}} as any,NOW)).resolves.toEqual({summary:null,failed:true});
+ });
+ it('줄이 있으면 요약',async()=>{
+  const r=await loadAiUsageState(db({data:[row(TODAY,'ai-helper',2)],error:null}) as any,NOW);
+  expect(r.failed).toBe(false);
+  expect(r.summary?.features.find(f=>f.fn==='ai-helper')?.today).toBe(2);
  });
 });

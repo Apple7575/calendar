@@ -24,6 +24,12 @@ async function texts(el:React.ReactElement){
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 
 describe('AiUsagePanel',()=>{
+ it('읽기에 실패하면 "아직 집계 없음" 대신 "불러오지 못했어요"',async()=>{
+  const t=await texts(React.createElement(AiUsagePanel,{summary:null,loading:false,failed:true}));
+  expect(t.join(' ')).toContain('불러오지 못했어요');
+  expect(t.join(' ')).not.toContain('아직 집계 없음');
+  expect(t.join(' ')).toContain('AI 기능은 그대로');
+ });
  it('집계가 없으면 "아직 집계 없음"과 AI 기능은 그대로 쓸 수 있다는 안내',async()=>{
   const t=await texts(React.createElement(AiUsagePanel,{summary:null,loading:false}));
   expect(t).toContain('아직 집계 없음');

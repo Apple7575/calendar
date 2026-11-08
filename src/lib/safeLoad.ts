@@ -100,10 +100,16 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
  if(!plain(data)||data.version!==1)throw first;
  const {where,values,fields,under}=linesOf(data),taken=new Array<boolean>(where.length).fill(false);
  const build=():T=>{
-  const out:Record<string,unknown>={version:data.version};
+  const out:Record<string,unknown>={version:data.version};let ghosts:SetAsideRecord[]=[];
   for(const f of fields){
    if(f.kind==='unsafe')continue;
    if(f.kind==='whole'){if(taken[f.id])out[f.key]=values[f.id];else if(EMPTY[f.key])out[f.key]=EMPTY[f.key]();}
+   else if(f.kind==='list'&&f.key==='handwritingReceipts'&&f.ids.some(i=>!taken[i])){
+    // BL-07 (B): with a receipt set aside, each kept receipt keeps its place as rewardOrder (its index, if it had none), and
+    // the set-aside ones go in out.setAside here so the checks count their letters in the carry, as the saved record will.
+    out[f.key]=f.ids.flatMap((i,n)=>{if(!taken[i])return [];const r=values[i];return [plain(r)&&r.rewardOrder===undefined?{...r,rewardOrder:n}:r];});
+    ghosts=f.ids.flatMap((i,n)=>taken[i]?[]:[{at:'',where:`handwritingReceipts[${n}]`,value:values[i]}]);
+   }
    else if(f.kind==='list')out[f.key]=f.ids.filter(i=>taken[i]).map(i=>values[i]);
    else if(f.kind==='days'){
     const days:Record<string,unknown>={};
@@ -115,6 +121,7 @@ export function openSavedData<T extends RoutineData>(raw:T,now=new Date()):T{
    else if(taken[f.id])out.money={...(values[f.id] as object),entries:f.entries.filter(i=>taken[i]).map(i=>values[i]),days:Object.fromEntries(f.days.flatMap((i,n)=>taken[i]?[[f.dayKeys[n],values[i]]]:[]))};
   }
   for(const k of Object.keys(EMPTY))if(!(k in out))out[k]=EMPTY[k]();
+  if(ghosts.length){const before=data.setAside;out.setAside=[...(Array.isArray(before)?before:[]),...ghosts];}
   recount(out as T);
   return out as T;
  };

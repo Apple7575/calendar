@@ -61,10 +61,12 @@ export function Copy({ children, muted = false, size, variant, weight,numberOfLi
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 입체감 없이 납작하게, 채운 색으로 위계를 나눈다. primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
-export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail }: {
+export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false }: {
   label: string; onPress: () => void; variant?:ActionVariant; secondary?: boolean; disabled?: boolean; compact?: boolean; loading?:boolean; icon?:React.ComponentProps<typeof Ionicons>["name"]; accessibilityLabel?:string;
   /** "이상해요" 발자국에 남길 고정 이름(BL-31). 버튼 글자는 사용자 글이 섞일 수 있어 남기지 않는다. */
   trail?:string;
+  /** 글자 왼쪽 작은 빨간 점(8px, danger). 녹음 중처럼 지금 켜져 있는 것을 알린다(BL-64, Diana). */
+  dot?:boolean;
 }) {
   const theme = useTheme(), role=colorRoles(theme);
   const kind=role[variant??(secondary?"secondary":"primary")];
@@ -76,6 +78,7 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
     style={({ pressed }) => [u.action, { minHeight: compact ? control.compact : control.large, backgroundColor: kind.fill,borderColor:kind.edge,borderWidth:1,
       opacity: disabled ? 0.5 : pressed&&!reduced ? 0.85 : 1 }]}>
     {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
+    {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
     <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>
     {icon&&!loading?<Ionicons name={icon} size={18} color={kind.on}/>:null}
   </Pressable></Animated.View>;

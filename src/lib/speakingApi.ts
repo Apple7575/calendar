@@ -22,11 +22,23 @@ async function call(day:string,body:Record<string,unknown>){
 }
 const fine=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
 const badShape=()=>Object.assign(new Error('AI 답변 형식이 맞지 않아요. 말한 내용은 남아 있으니 다시 시도해 주세요.'),{refund:false});
+/**
+ * BL-44: Korean lines under Japanese feedback. Taken only for a Japanese topic and only when each is a fine string,
+ * so an app newer than the server (no lines yet) and a broken line both still show the feedback, just without that line.
+ */
+const koLines=(d:any,style:SpeakingCoachStyle)=>{
+ if(style.language!=='ja-JP')return {};
+ const out:Pick<SpeakingFeedback,'goodKo'|'missedKo'|'followUpKo'>={};
+ if(fine(d?.goodKo,200))out.goodKo=d.goodKo;
+ if(fine(d?.missedKo,200))out.missedKo=d.missedKo;
+ if(fine(d?.followUpKo,150))out.followUpKo=d.followUpKo;
+ return out;
+};
 export type SpeakingCoachStyle={language?:SpeakingLanguage;coach?:'reflect'};
 export async function coachSpeakingAnswer(day:string,question:string,answer:string,style:SpeakingCoachStyle={}):Promise<{feedback:SpeakingFeedback;verdict:SpeakingVerdict}>{
  const d=await call(day,{mode:'feedback',question,answer,...style});
  if(!fine(d?.good,400)||!fine(d?.missed,400)||!fine(d?.followUp,150)||typeof d?.relevant!=='boolean'||typeof d?.repetitive!=='boolean')throw badShape();
- return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp},verdict:{relevant:d.relevant,repetitive:d.repetitive}};
+ return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive}};
 }
 export async function checkSpeakingFollowUp(day:string,question:string,answer:string,followUp:string,followUpAnswer:string,style:SpeakingCoachStyle={}):Promise<SpeakingVerdict>{
  const d=await call(day,{mode:'followup',question,answer,followUp,followUpAnswer,...style});

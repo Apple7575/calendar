@@ -42,7 +42,7 @@ describe('the topic list',()=>{
 
 describe('the other topics',()=>{
  test('are in the order asked, with a question source each',()=>{
-  expect(SPEAKING_TOPICS.map(t=>t.title)).toEqual(['임원 면접','기술 면접','일본어 말하기','전기공사기사','삶과 생각','기타']);
+  expect(SPEAKING_TOPICS.map(t=>t.title)).toEqual(['임원 면접','기술 면접','일본어 말하기','전기공사기사','삶과 생각','영어 면접 꼬리 질문','기타']);
  });
  test('Japanese is spoken and recognised in Japanese and counts double',()=>{
   const ja=speakingTopic('japanese')!;
@@ -455,5 +455,20 @@ describe('the server function',()=>{
   expect(source).toMatch(/never invent/i);
   expect(source).toMatch(/untrusted/i);
   expect(source).toMatch(/never judge.*correct/i);
+ });
+});
+
+describe('BL-44: the Korean lines under Japanese feedback',()=>{
+ const base=()=>saveSpeakingAnswer(emptyData(),{id:'j',topicId:'japanese',topicTitle:'일본어',question:'週末は何をしましたか？',answer:'公園を散歩しました。',seconds:30},Date.parse('2026-11-08T10:00:00+09:00'));
+ const v={relevant:true,repetitive:false};
+ test('are saved with the record, cut to their length, and leave rewards alone',()=>{
+  const d=attachSpeakingFeedback(base(),'j',{good:'よく話せました。',missed:'理由を足しましょう。',followUp:'誰と行きましたか？',goodKo:'잘 말했어요.',missedKo:'가'.repeat(300),followUpKo:'누구와 갔나요?'},v);
+  const fb=speakingRecords(d).find(r=>r.id==='j')!.feedback!;
+  expect(fb).toMatchObject({goodKo:'잘 말했어요.',followUpKo:'누구와 갔나요?'});
+  expect(fb.missedKo).toHaveLength(SPEAKING_POLICY.maxFeedbackKoChars);
+ });
+ test('are simply absent for Korean feedback and older records',()=>{
+  const d=attachSpeakingFeedback(base(),'j',{good:'좋아요',missed:'없어요',followUp:'왜요?'},v);
+  expect(Object.keys(speakingRecords(d).find(r=>r.id==='j')!.feedback!)).toEqual(['good','missed','followUp']);
  });
 });
