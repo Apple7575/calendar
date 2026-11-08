@@ -3,12 +3,15 @@ import { View } from "react-native";
 import { useSession } from "../../hooks/useSession";
 import { signInWithGoogle } from "../../lib/auth";
 import { Action, Copy, Link } from "./ui";
+import { useShowcase } from "../../lib/showcase";
 
 export function AccountConnection({ onConnected,purpose='decks' }: { onConnected?: () => Promise<unknown>;purpose?:'decks'|'ai' }) {
   const { session, loading } = useSession();
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  // BL-39: 예시 기록 모드에서는 실제 이메일을 화면에 내지 않는다.
+  if (useShowcase()) return <View style={{ gap: 9 }}><Copy muted size={12}>현재 앱 계정</Copy><Copy weight="700">예시 계정 · 예시 기록 모드</Copy></View>;
   const connect = async () => {
     if (busy || loading) return;
     setBusy(true); setError("");
