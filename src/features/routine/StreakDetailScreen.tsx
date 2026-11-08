@@ -1,0 +1,45 @@
+// 홈 '연속 실천' 숫자의 자세히 화면(BL-20, 결정 #14). 기록 탭의 RoutineHistory(나의 기록)는 그대로 두고 홈용으로 따로 만든다.
+import React from 'react';
+import {View} from 'react-native';
+import {RootScreenProps} from '../../navigation/types';
+import {getDay} from '../../lib/routineModel';
+import {activityDays,isActivityComplete,routineActivities,routineStreak} from '../../lib/routineActivity';
+import {streakWeek,timeWeek} from '../../lib/metricWeek';
+import {addDays} from '../../lib/dateUtils';
+import {useRoutine} from './RoutineProvider';
+import {CardView,Copy,Page,u} from './ui';
+import {MenuRow} from './experience';
+import {MetricHero,WeekDots} from './MetricParts';
+
+export function streakSummary(data:Parameters<typeof routineStreak>[0],dayKey:string){
+ const streak=routineStreak(data,dayKey),week=streakWeek(data,dayKey),past=week.filter(d=>!d.future);
+ return {
+  streak,week,
+  totalDays:activityDays(data).filter(key=>routineActivities(data,key).some(isActivityComplete)).length,
+  studyMinutes:Math.round(past.reduce((n,d)=>n+getDay(data,d.key).studySeconds,0)/60),
+  earnedMinutes:timeWeek(data,dayKey).reduce((n,d)=>n+d.value,0),
+  responses:Array.from({length:7},(_,i)=>getDay(data,addDays(dayKey,i-6)).responses).reduce((a,b)=>a+b,0),
+ };
+}
+/** 숫자 아래 한 줄. 오늘 실천 여부만 알려 준다. */
+export const streakLine=(todayDone:boolean)=>todayDone?'오늘도 실천했어요':'오늘은 아직 실천 전이에요';
+
+export function StreakDetailScreen({navigation}:RootScreenProps<'StreakDetail'>){
+ const {data,dayKey}=useRoutine(),s=streakSummary(data,dayKey);
+ const row=(label:string,value:string)=><View style={u.between}><Copy muted>{label}</Copy><Copy weight="800">{value}</Copy></View>;
+ return <Page title="연속 실천">
+  <MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak.todayDone)}</Copy></MetricHero>
+  <WeekDots days={s.week}/>
+  <CardView style={{gap:6}}>
+   <Copy weight="800">숫자로 보기</Copy>
+   {row('누적 실천일',`${s.totalDays}일`)}
+   {row('이번 주 학습 시간',`${s.studyMinutes}분`)}
+   {row('이번 주 적립 시간',`${s.earnedMinutes}분`)}
+   {row('최근 7일 학습 응답',`${s.responses}회`)}
+  </CardView>
+  <CardView style={{paddingVertical:0}}>
+   <MenuRow icon="calendar-outline" title="기록 탭 달력에서 보기" subtitle="날마다 한 일" onPress={()=>navigation.navigate('Main',{screen:'Records',params:{section:'calendar'}})}/>
+   <MenuRow icon="trail-sign-outline" title="실천 순서 보너스" subtitle="내 순서 확인" onPress={()=>navigation.navigate('HabitOrderSettings')}/>
+  </CardView>
+ </Page>;
+}
