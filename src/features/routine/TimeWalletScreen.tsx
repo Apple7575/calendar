@@ -2,7 +2,7 @@
 import {View} from 'react-native';
 import {RootScreenProps} from '../../navigation/types';
 import {getDay,reservationBonus} from '../../lib/routineModel';
-import {timeWallet} from '../../lib/timeWallet';
+import {timeWallet,walletRows} from '../../lib/timeWallet';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Page,u} from './ui';
 import {MenuRow} from './experience';
@@ -13,7 +13,7 @@ import {RewardSourcesCard} from './RewardSourcesCard';
 import {EmergencyUnlockLink} from './EmergencyUnlockScreen';
 export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  const {data,dayKey,native}=useRoutine(),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native);
- const rows=[['아침 루틴',day.paid.morning],['오늘 단어 목표',day.paid.words],['운동',day.paid.gym],['추가 단어',day.bonus?.words??0],['이전 집중 공부',day.bonus?.book??0],['짧은 복습',day.bonus?.quick??0],['하루 순서 보너스',day.bonus?.order??0],['이전 자유 공부',day.bonus?.freeStudy??0],['집중 공부·계획',day.bonus?.handwriting??0],['말하기',day.bonus?.speaking??0],['콘텐츠 업로드',day.bonus?.content??0],['예약대로 시작',reservationBonus(day)],['공부 중간에 마친 벌점',-(native?.penaltyMinutes??0)],['어제에서 넘어온 벌점',-(native?.debtMinutes??0)]] as const;
+ const rows=walletRows(day,native);
  const week=timeWeek(data,dayKey);
  const next=new Date();next.setHours(4,0,0,0);if(next.getTime()<=Date.now())next.setDate(next.getDate()+1);
  // 공통 틀(BL-20, 결정 #14): ← 하나 · 큰 숫자 → 이번 주 → 내역 → 관련 설정. 줄 이름·계산은 그대로다.
