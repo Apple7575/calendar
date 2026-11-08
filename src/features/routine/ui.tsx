@@ -23,7 +23,7 @@ import {openStrange} from '../../lib/strangeHub';
 const EXIT_LABELS=['닫기','나가기','중단'];
 function isExitAction(right:ReactNode){return React.isValidElement(right)&&right.type===Link&&EXIT_LABELS.includes((right.props as {label?:string}).label??'')&&!(right.props as {disabled?:boolean}).disabled}
 /** Field가 키보드에 가릴 때 자기가 속한 Page를 올리는 통로. */
-const PageScroll=createContext<{scrollBy:(dy:number)=>void}|null>(null);
+export const PageScroll=createContext<{scrollBy:(dy:number)=>void}|null>(null);
 export function ProfileButton(){
  const {colors:c}=useTheme(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  return <Pressable accessibilityRole="button" accessibilityLabel="프로필·설정" onPress={()=>nav.navigate('SettingsHub')} style={{width:control.touch,height:control.touch,borderRadius:control.touch/2,backgroundColor:c.primarySoft,alignItems:'center',justifyContent:'center'}}><Icon name="person-outline" size={21} color={c.primary}/></Pressable>;
