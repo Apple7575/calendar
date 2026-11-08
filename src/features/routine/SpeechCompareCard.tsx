@@ -14,7 +14,7 @@ export function SpeechCompareCard(){
  const choose=(next:SpeechProfile)=>{setProfile(next);void saveSpeechProfile(next)};
  return <CardView>
   <Copy variant="label">말하기 인식 비교</Copy>
-  <Copy muted>같은 곳·같은 거리에서 두 설정으로 한 번씩 말해 보세요. 다음 말하기부터 고른 설정을 써요. 말한 글은 남기지 않아요.</Copy>
+  <Copy muted>같은 곳·같은 거리에서 두 설정으로 한 번씩 말해 보세요. 다음 말하기부터 고른 설정을 써요. 비교가 끝나면 새 설정으로 돌려 두세요. 말한 글은 남기지 않아요.</Copy>
   {profile?<Segments value={profile} onChange={choose} items={[{id:'v2',label:'새 설정'},{id:'v1',label:'예전 설정(비교용)'}]}/>:null}
   {lines.length?lines.map(line=><Copy key={line} muted>{line}</Copy>):<Copy muted>아직 기록이 없어요.</Copy>}
  </CardView>;
