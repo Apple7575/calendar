@@ -48,3 +48,14 @@ export function quizToday(data:RoutineData,now:Date=new Date()){
  const today=routineDay(now),rows=answers(data).filter(a=>a.day===today);
  return {answered:rows.length,correct:rows.filter(a=>a.correct).length};
 }
+
+/**
+ * 화면에 그릴 문장 조각. mark=true인 조각을 색으로 표시한다.
+ * 뜻 문제: target에 밑줄. 빈칸 문제: 답하기 전에는 （　　） 그대로, 답한 뒤에는 정답을 넣은 문장(정답에 색, Haruka 제안).
+ */
+export function sentenceParts(q:QuizQuestion,answered:boolean):{text:string;mark?:true}[]{
+ const hole='（　　）',key=q.type==='blank'?hole:q.target,i=q.sentence.indexOf(key);
+ if(i<0||(q.type==='blank'&&!answered))return [{text:q.sentence}];
+ const parts:{text:string;mark?:true}[]=[{text:q.sentence.slice(0,i)},{text:q.target,mark:true},{text:q.sentence.slice(i+key.length)}];
+ return parts.filter(p=>p.text);
+}

@@ -1,7 +1,7 @@
 import React,{useMemo,useRef,useState} from 'react';
 import {Text,View} from 'react-native';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
-import {pickQuiz,recordQuizAnswer,type QuizQuestion} from '../../lib/japaneseQuiz';
+import {pickQuiz,recordQuizAnswer,sentenceParts,type QuizQuestion} from '../../lib/japaneseQuiz';
 import {n3Deck} from '../../lib/n3Deck';
 import {RootScreenProps} from '../../navigation/types';
 import {useTheme} from '../../theme/ThemeContext';
@@ -20,12 +20,10 @@ export function JapaneseQuizScreen(props:RootScreenProps<'JapaneseQuiz'>){
  return <FeatureBoundary name="japanese-quiz" fallback={rest}><QuizBody {...props}/></FeatureBoundary>;
 }
 
-/** 문장 안의 target을 밑줄(뜻 문제)로 보여 준다. 빈칸 문제는 그대로. */
-function Sentence({q}:{q:QuizQuestion}){
+/** 뜻 문제는 target에 밑줄, 빈칸 문제는 답한 뒤 정답을 넣은 문장(정답에 색). */
+function Sentence({q,answered}:{q:QuizQuestion;answered:boolean}){
  const {colors:c}=useTheme(),style={color:c.text,fontSize:22,lineHeight:32,fontWeight:'700' as const};
- if(q.type==='blank')return <Text style={style}>{q.sentence}</Text>;
- const i=q.sentence.indexOf(q.target);
- return <Text style={style}>{q.sentence.slice(0,i)}<Text style={{textDecorationLine:'underline',color:c.primary}}>{q.target}</Text>{q.sentence.slice(i+q.target.length)}</Text>;
+ return <Text style={style}>{sentenceParts(q,answered).map((p,i)=><Text key={i} style={p.mark?{color:c.primary,textDecorationLine:q.type==='meaning'?'underline':'none'}:undefined}>{p.text}</Text>)}</Text>;
 }
 
 function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
@@ -46,7 +44,7 @@ function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
  return <Page title="문장 문제" right={close}>
   <Copy muted size={12}>{`${index+1} / ${questions.length} · ${q.type==='meaning'?'밑줄 단어의 뜻은?':'빈칸에 맞는 말은?'}`}</Copy>
   <CardView>
-   <Sentence q={q}/>
+   <Sentence q={q} answered={!!picked}/>
    {q.type==='blank'?<Copy muted size={14}>{q.meaning}</Copy>:null}
    <View style={{gap:8}}>{q.choices.map(choice=><Choice key={choice} fill labelVariant="lead" label={choice} selected={picked===choice} disabled={!!picked} onPress={()=>choose(choice)}/>)}</View>
   </CardView>

@@ -1,7 +1,7 @@
 import {createEmptyCard} from 'ts-fsrs';
 import {n3Deck} from '../lib/n3Deck';
 import {emptyData,encodeCard,mergePublishedDeck,routineDay,type RoutineData} from '../lib/routineModel';
-import {QUIZ_QUESTIONS,QUIZ_SIZE,pickOneQuestion,pickQuiz,recordQuizAnswer,quizToday} from '../lib/japaneseQuiz';
+import {QUIZ_QUESTIONS,QUIZ_SIZE,pickOneQuestion,pickQuiz,recordQuizAnswer,quizToday,sentenceParts} from '../lib/japaneseQuiz';
 import {openSavedData,validateRoutineData} from '../lib/safeLoad';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
@@ -98,4 +98,14 @@ test('saved answers pass the record check; one broken answer is set aside alone;
  const old=base();
  expect(openSavedData(old,at('2026-11-10'))).toBe(old);
  void routineDay;
+});
+
+test('after answering, a blank question shows the sentence with the answer filled in (Haruka)',()=>{
+ const q=QUIZ_QUESTIONS.find(x=>x.type==='blank')!;
+ const parts=sentenceParts(q,true);
+ expect(parts.map(p=>p.text).join('')).toBe(q.sentence.replace('（　　）',q.target));
+ expect(parts.filter(p=>p.mark).map(p=>p.text)).toEqual([q.target]);
+ expect(sentenceParts(q,false).map(p=>p.text).join('')).toBe(q.sentence);
+ const m=QUIZ_QUESTIONS.find(x=>x.type==='meaning')!;
+ expect(sentenceParts(m,false).filter(p=>p.mark).map(p=>p.text)).toEqual([m.target]);
 });
