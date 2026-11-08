@@ -62,7 +62,7 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
     {!playIcon&&!(resting&&needsPlan&&onSkipBreak)?<PanelButton wide primary={!resting&&!ready&&(idle||!running)} colors={p} label={pauseLabel} onPress={onPause}/>:null}
     {(resting||restOver)&&rewardUse?<PanelButton wide colors={p} label={rewardUse.label} onPress={rewardUse.onPress}/>:null}
     {/* BL-80, decision #64: the parked lines are seen only when this is pressed, never opened by themselves. */}
-    {(resting||restOver)&&parkedLeft>0?<PanelButton wide colors={p} label={`적어 둔 것 ${parkedLeft}개`} onPress={()=>setParkingOpen(true)}/>:null}
+    {(resting||restOver)&&parkedLeft>0?<PanelButton wide={resting} colors={p} label={`적어 둔 것 ${parkedLeft}개`} onPress={()=>setParkingOpen(true)}/>:null}
     {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
     {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
     {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"다 했어요 · 사진으로 끝내기"} onPress={onDeclare}/>:null}
