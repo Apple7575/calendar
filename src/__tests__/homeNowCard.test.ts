@@ -50,6 +50,13 @@ test('a running timer always wins, even at night with the evening routine left',
  expect(homeNowCard(d,key,at(22))).toMatchObject({kind:'focusRun',target:{screen:'FocusTimer'},character:null,topCrop:0}); // #37: 집중 중 친구 없음
  expect(homeNowCard(startBookBreak(d,at(21,40)),key,at(21,41))).toMatchObject({kind:'rest',intro:'A39',loop:'A01',topCrop:.30});
 });
+test('waiting at the end of a stage (app still locked) is still the focus run, and a rest that ran out is still the rest (Grace review 1)',()=>{
+ const d=startBookTimer(base(),'run','수능',at(14),1500);
+ const waiting={...d,bookTimer:{...d.bookTimer!,phase:'idle' as const,running:false,awaitingChoice:true}};
+ expect(homeNowCard(waiting,key,at(14,30))).toMatchObject({kind:'focusRun',target:{screen:'FocusTimer'},subject:'수능',character:null});
+ const rested={...d,bookTimer:{...d.bookTimer!,phase:'idle' as const,running:false,remaining:0,restEndedAt:at(14,35)}};
+ expect(homeNowCard(rested,key,at(14,40))).toMatchObject({kind:'rest',target:{screen:'FocusTimer'},subject:'수능'});
+});
 test('evening done at night means done, with the friend of the day',()=>{
  const d=eveningDone(base());
  const c=homeNowCard(d,key,at(22));

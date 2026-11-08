@@ -13,6 +13,7 @@ jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavi
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockData,dayKey:'2026-11-08'})}));
 jest.mock('../features/routine/ui',()=>{const {Text}=require('react-native');return {CharacterPeek:({character,action}:{character:string;action:string})=>require('react').createElement(Text,{testID:'friend'},character+':'+action)};});
 jest.mock('../features/routine/PriorityMissionCard',()=>{const {Text}=require('react-native');return {PriorityMissionCard:()=>require('react').createElement(Text,null,'OLD MISSION CARD')};});
+jest.mock('../lib/friendNudge',()=>{const real=jest.requireActual('../lib/friendNudge');return {...real,friendNudge:jest.fn(real.friendNudge)};});
 jest.mock('../features/routine/FriendNudgeBubble',()=>({FriendNudgeBubble:()=>null,useNudgeClosed:()=>({closed:null,close:()=>{}})}));
 jest.mock('../features/routine/PriorityUI',()=>{const R=require('react'),{Pressable,Text}=require('react-native');return {usePriorityVisuals:()=>({paper:'#fff',ink:'#000',muted:'#666',brand:'#0a0',success:'#0b0',line:'#ccc'}),PriorityButton:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress},R.createElement(Text,null,label))};});
 const {HomeNowCard}=require('../features/routine/HomeNowCard');
@@ -71,4 +72,21 @@ test('#37: each friend sits on its own tile; during a focus run there is no frie
  expect(f.tree.root.findAll((n:any)=>n.props.testID==='now-friend').length).toBe(0);
  expect(f.tree.root.findAll((n:any)=>n.props.testID==='friend').length).toBe(0);
  await f.done();
+});
+test('S2-22: the 18:00·20:30 bubble asks whether you studied today, not whether the whole routine is done (Grace review 2)',async()=>{
+ const {friendNudge}=require('../lib/friendNudge');
+ // 2분 17초 공부한 날: 공부는 했고(studiedToday) 루틴은 다 안 했다(todayDone false).
+ const studied={...yesterday(emptyData()),bookSessions:[{id:'s1',subject:'수능',seconds:137,note:'',rewardMode:'output',completedAt:new Date(2026,10,8,15).toISOString()}]} as unknown as RoutineData;
+ friendNudge.mockClear();
+ const c=await show(new Date(2026,10,8,18,5),studied);
+ expect(friendNudge).toHaveBeenCalled();
+ expect(friendNudge.mock.calls.at(-1)[0].todayDone).toBe(true);
+ await c.done();
+});
+test('with a friend on top the card has square top corners, so the seam has no notch (June review 2)',async()=>{
+ const {View}=require('react-native');
+ const c=await show(new Date(2026,10,8,8),yesterday(emptyData()));
+ const card=c.tree.root.findByProps({testID:'now-card'}).findAllByType(View).find((v:any)=>v.props.style?.backgroundColor==='#fff');
+ expect(card.props.style).toMatchObject({borderTopLeftRadius:0,borderTopRightRadius:0});
+ await c.done();
 });

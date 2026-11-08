@@ -6,6 +6,7 @@ import {nextPriorityTask,priorityPlan} from './priorityPlan';
 import {routineStreak} from './routineActivity';
 import {addDays} from './dateUtils';
 import {ROUTINE_TIMES,routineSlotAt} from './routineTimes';
+import {bookRestOvertime} from './bookTimerTime';
 
 /**
  * 홈 맨 위 '지금 할 일' 카드 (BL-19, 대표님 결정 2026-11-08: 규칙 B, 저녁 21시, 12시 뒤 아침 루틴 내림).
@@ -72,8 +73,11 @@ export function homeNowCard(data:RoutineData,dayKey:string,now=Date.now()):NowCa
   if(!plan)return planFocus(subject);
   return {kind:'focus',title:`${subject} 집중`,detail:'오늘 계획 밖의 과목이에요 · 공부 화면에서 시작해요',button:'공부 화면',target:{screen:'BookStudy'},subject,character:'C04',intro:'A31',loop:'A01'};
  };
- if(timer&&timer.phase!=='idle'){
-  card=timer.phase==='break'?{kind:'rest',title:'쉬는 중',detail:`${timer.subject} · 쉬고 이어서 해요`,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:'C04',intro:'A39',loop:'A01'}
+ // 단계 끝 대기(awaitingChoice, 앱은 잠겨 있음)는 집중 중, 저절로 끝난 휴식(restEndedAt)은 쉬는 중으로 본다.
+ // 공부 화면·집중 링크와 같은 규칙(focusFlowStage, Grace 리뷰 1).
+ const waiting=timer?.awaitingChoice===true,restOver=!!timer&&!waiting&&bookRestOvertime(timer,now)!==null;
+ if(timer&&(timer.phase!=='idle'||waiting||restOver)){
+  card=timer.phase==='break'||restOver?{kind:'rest',title:'쉬는 중',detail:`${timer.subject} · 쉬고 이어서 해요`,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:'C04',intro:'A39',loop:'A01'}
    // #37: 집중 중에는 카드에 친구를 넣지 않는다(집중 화면에 FocusMascot이 따로 있다).
    :{kind:'focusRun',title:'집중 이어 가기',detail:timer.subject,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:null,intro:'',loop:''};
  }else if(isEvening(now)&&!eveningDone){
