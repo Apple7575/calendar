@@ -16,6 +16,7 @@ import {BoriMascot as Mascot} from './BoriMascot';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import type {MascotMood} from './boriAssets';
 import {character as characterSize,control,gutter,radii,space,type,TypeRole,typeStep} from '../../theme/tokens';
+import {noteTap,tapName} from '../../lib/trail';
 
 /** 오른쪽 링크로 지금 나갈 수 있으면 뒤로 화살표를 겹쳐 두지 않는다. 비활성이면 나가는 길이 없어지므로 화살표를 남긴다. */
 const EXIT_LABELS=['닫기','나가기','중단'];
@@ -59,15 +60,17 @@ export function Copy({ children, muted = false, size, variant, weight,numberOfLi
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 입체감 없이 납작하게, 채운 색으로 위계를 나눈다. primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
-export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel }: {
+export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail }: {
   label: string; onPress: () => void; variant?:ActionVariant; secondary?: boolean; disabled?: boolean; compact?: boolean; loading?:boolean; icon?:React.ComponentProps<typeof Ionicons>["name"]; accessibilityLabel?:string;
+  /** "이상해요" 발자국에 남길 고정 이름(BL-31). 버튼 글자는 사용자 글이 섞일 수 있어 남기지 않는다. */
+  trail?:string;
 }) {
   const theme = useTheme(), role=colorRoles(theme);
   const kind=role[variant??(secondary?"secondary":"primary")];
   const inactive=disabled||loading;
   const press = usePressMotion(inactive);
   const reduced = useReducedMotion();
-  return <Animated.View style={{ transform: [{ scale: press.scale }] }}><Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();onPress();}}
+  return <Animated.View style={{ transform: [{ scale: press.scale }] }}><Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}
     onPressIn={press.pressIn} onPressOut={press.pressOut}
     style={({ pressed }) => [u.action, { minHeight: compact ? control.compact : control.large, backgroundColor: kind.fill,borderColor:kind.edge,borderWidth:1,
       opacity: disabled ? 0.5 : pressed&&!reduced ? 0.85 : 1 }]}>
@@ -77,25 +80,25 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
   </Pressable></Animated.View>;
 }
 /** 아이콘 버튼. 재생·멈춤처럼 아이콘이 더 빠른 조작에 쓴다. 글자가 필요하면 caption을 함께 준다. 라벨은 스크린리더가 읽는다. */
-export function IconAction({icon,label,onPress,caption,large=false,disabled=false,boxSize}:{icon:React.ComponentProps<typeof Ionicons>["name"];label:string;onPress:()=>void;caption?:string;large?:boolean;disabled?:boolean;boxSize?:number}){
+export function IconAction({icon,label,onPress,caption,large=false,disabled=false,boxSize,trail}:{icon:React.ComponentProps<typeof Ionicons>["name"];label:string;onPress:()=>void;caption?:string;large?:boolean;disabled?:boolean;boxSize?:number;trail?:string}){
   const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme),box=boxSize??(large?control.large+space.md:control.touch);
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();onPress();}} style={({pressed})=>({alignItems:'center',gap:space.xxs,minWidth:control.touch,opacity:disabled?0.35:pressed?0.7:1})}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('IconAction',icon,trail));onPress();}} style={({pressed})=>({alignItems:'center',gap:space.xxs,minWidth:control.touch,opacity:disabled?0.35:pressed?0.7:1})}>
     <View style={{width:box,height:box,borderRadius:box/2,alignItems:'center',justifyContent:'center',backgroundColor:large?c.primarySoft:c.inputBg}}><Ionicons name={icon} size={large?box*.42:20} color={large?role.primary.ink:c.text}/></View>
     {caption?<Copy variant="caption" muted>{caption}</Copy>:null}
   </Pressable>;
 }
 /** 글자 버튼. 이동·열기는 기본 색, 닫기·건너뛰기처럼 물러나는 행동은 muted. 누르면 흐려지고 가볍게 진동한다(다른 버튼과 같게). */
-export function Link({ label, onPress,disabled=false,muted }: { label: string; onPress: () => void;disabled?:boolean;muted?:boolean }) {
+export function Link({ label, onPress,disabled=false,muted,trail }: { label: string; onPress: () => void;disabled?:boolean;muted?:boolean;trail?:string }) {
   const theme=useTheme(),{colors:c}=theme;
   const quiet=muted??EXIT_LABELS.includes(label);
-  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();onPress();}} style={({pressed})=>({ minHeight: control.touch,minWidth:control.touch, alignItems:"center",justifyContent: "center", paddingHorizontal: space.xs,opacity:disabled?0.5:pressed?0.55:1 })}>
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();}} style={({pressed})=>({ minHeight: control.touch,minWidth:control.touch, alignItems:"center",justifyContent: "center", paddingHorizontal: space.xs,opacity:disabled?0.5:pressed?0.55:1 })}>
     <Text style={[type.label,{ color: quiet?c.textMuted:colorRoles(theme).primary.ink, textAlign: "center" }]}>{label}</Text>
   </Pressable>;
 }
 /** 이동 가능한 카드. 전체가 눌리고 오른쪽 화살표로 이동을 알린다. */
 export function NavCard({title,subtitle,icon,right,onPress,disabled=false,accessibilityLabel}:{title:string;subtitle?:string;icon?:React.ComponentProps<typeof Ionicons>["name"];right?:ReactNode;onPress:()=>void;disabled?:boolean;accessibilityLabel?:string}){
   const {colors:c}=useTheme();
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??title} accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[u.between,{minHeight:control.large,padding:space.md,borderRadius:radii.card,backgroundColor:pressed?c.primarySoft:c.card,opacity:disabled?0.5:1}]}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??title} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{noteTap(tapName('NavCard',icon));onPress();}} style={({pressed})=>[u.between,{minHeight:control.large,padding:space.md,borderRadius:radii.card,backgroundColor:pressed?c.primarySoft:c.card,opacity:disabled?0.5:1}]}>
     {icon?<Icon name={icon} size={22} color={c.primary}/>:null}
     <View style={{flex:1,gap:2}}><Copy variant="label">{title}</Copy>{subtitle?<Copy variant="caption" muted>{subtitle}</Copy>:null}</View>
     {right}<Icon name="chevron-forward" size={18}/>
@@ -104,7 +107,7 @@ export function NavCard({title,subtitle,icon,right,onPress,disabled=false,access
 /** 선택 항목. 여러 개 중 하나(또는 여러 개)를 고른다. fill이면 한 줄을 다 쓰는 항목. 학습 내용을 고를 때는 labelVariant="lead"나 "body". */
 export function Choice({label,description,selected,onPress,disabled=false,fill=false,accessibilityLabel,labelVariant='caption'}:{label:string;description?:string;selected:boolean;onPress:()=>void;disabled?:boolean;fill?:boolean;accessibilityLabel?:string;labelVariant?:'caption'|'body'|'lead'}){
   const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme);
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={()=>{tapLight();onPress();}} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={()=>{tapLight();noteTap('Choice');onPress();}} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
     {selected?<Icon name="checkmark-circle" size={17} color={role.primary.ink}/>:null}
     <View style={{flexShrink:1,flexGrow:fill?1:0,gap:2}}><Copy variant={labelVariant} weight={selected?'700':'500'} style={selected?{color:role.primary.ink}:undefined}>{label}</Copy>{description?<Copy variant="caption" muted>{description}</Copy>:null}</View>
   </Pressable>;
