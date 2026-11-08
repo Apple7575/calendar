@@ -48,6 +48,16 @@ export function planTimeline(steps:MorningStep[],start='04:30'){
  let minute=Number(start.slice(0,2))*60+Number(start.slice(3));return steps.map(step=>{const at=minute;minute+=step.minutes??5;return {step,start:`${String(Math.floor(at/60)%24).padStart(2,'0')}:${String(at%60).padStart(2,'0')}`,end:`${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`};});
 }
 export function eveningSteps(data:RoutineData,key:string){return getDay(data,key).eveningPlan??data.eveningSteps??SUGGESTED_EVENING;}
+/**
+ * The evening routine is done when every step the day's level asks for is checked: all of them for '전체 목표', the minimum
+ * ones for '오늘은 작게' (the routine screen's own rule). With '작게' as the first day's default, a small evening must count
+ * (Grace review, BL-17). No steps at all reads as true; callers keep their own rule for that. No reward rides on it.
+ */
+export function eveningRequiredDone(data:RoutineData,key:string){
+ const steps=eveningSteps(data,key),day=getDay(data,key),level=day.guidedLevels?.evening??defaultGuidedLevel(data,key,'evening');
+ const small=level==='min'&&steps.some(s=>s.minimum);
+ return steps.every((s,i)=>(small&&!s.minimum)||!!day.evening?.[i]);
+}
 export function saveEveningSteps(data:RoutineData,steps:MorningStep[]):RoutineData{
  const valid=saveMorningSteps(data,steps);return {...data,eveningSteps:valid.morningSteps};
 }
