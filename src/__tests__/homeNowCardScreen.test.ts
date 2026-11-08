@@ -1,0 +1,61 @@
+import React from 'react';
+import {Text} from 'react-native';
+import {emptyData,withDay} from '../lib/routineModel';
+import type {RoutineData} from '../lib/routineModel';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
+
+const mockNavigate=jest.fn();
+let mockData:RoutineData;
+jest.mock('../lib/supabase',()=>({supabase:{}}));
+jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
+jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavigate}),useIsFocused:()=>true}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockData,dayKey:'2026-11-08'})}));
+jest.mock('../features/routine/ui',()=>{const {Text}=require('react-native');return {CharacterPeek:({character,action}:{character:string;action:string})=>require('react').createElement(Text,{testID:'friend'},character+':'+action)};});
+jest.mock('../features/routine/PriorityMissionCard',()=>{const {Text}=require('react-native');return {PriorityMissionCard:()=>require('react').createElement(Text,null,'OLD MISSION CARD')};});
+jest.mock('../features/routine/FriendNudgeBubble',()=>({FriendNudgeBubble:()=>null,useNudgeClosed:()=>({closed:null,close:()=>{}})}));
+jest.mock('../features/routine/PriorityUI',()=>{const R=require('react'),{Pressable,Text}=require('react-native');return {usePriorityVisuals:()=>({paper:'#fff',ink:'#000',muted:'#666',brand:'#0a0',success:'#0b0',line:'#ccc'}),PriorityButton:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress},R.createElement(Text,null,label))};});
+const {HomeNowCard}=require('../features/routine/HomeNowCard');
+const {FeatureBoundary}=require('../features/routine/FeatureBoundary');
+const renderer=require('react-test-renderer');
+const yesterday=(d:RoutineData)=>withDay(d,'2026-11-07',x=>({...x,paid:{...x.paid,morning:10},morning:[true,true,true]}));
+beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;mockData=yesterday(emptyData())});
+beforeAll(()=>warmRender(()=>React.createElement(HomeNowCard)),WARM_TIMEOUT);
+beforeEach(()=>{mockNavigate.mockClear();jest.useFakeTimers({doNotFake:['nextTick','setImmediate']});});
+afterEach(()=>{jest.useRealTimers()});
+
+async function show(at:Date,data:RoutineData){
+ jest.setSystemTime(at);mockData=data;let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(HomeNowCard))});
+ const label=(t:any)=>[t.props.children].flat().join('');
+ return {tree,texts:()=>tree.root.findAllByType(Text).map(label),press:async(name:string)=>{let n=tree.root.findAllByType(Text).find((t:any)=>label(t)===name);while(!n.props.onPress)n=n.parent;await renderer.act(async()=>n.props.onPress())},done:()=>renderer.act(async()=>tree.unmount())};
+}
+
+test('morning 8:00 shows the order bar and the morning routine with the polar bear, and opens it',async()=>{
+ const c=await show(new Date(2026,10,8,8),yesterday(emptyData()));
+ expect(c.texts()).toEqual(expect.arrayContaining(['아침','아침 루틴','C01:A04']));
+ await c.press('아침 루틴 시작');
+ expect(mockNavigate).toHaveBeenCalledWith('GuidedRoutine',{slot:'morning'});
+ await c.done();
+});
+test('the first action plays once, then the friend settles into its loop',async()=>{
+ const c=await show(new Date(2026,10,8,8),yesterday(emptyData()));
+ await renderer.act(async()=>{jest.advanceTimersByTime(3000)});
+ expect(c.texts()).toContain('C01:A01');
+ await c.done();
+});
+test('afternoon with a planned subject uses the existing mission card (start and penalty checks unchanged)',async()=>{
+ const {savePriorityDay}=require('../lib/priorityPlan');
+ const d=savePriorityDay(withDay(yesterday(emptyData()),'2026-11-08',x=>({...x,paid:{...x.paid,morning:10},morning:[true,true,true]})),'2026-11-08',[{id:'a',subject:'전기공사기사 실기',action:'기출 1번',preparation:'',target:'',minimum:120}],new Date(2026,10,8,5));
+ const c=await show(new Date(2026,10,8,14),d);
+ expect(c.texts()).toContain('OLD MISSION CARD');
+ await c.done();
+});
+test('if the new card fails to draw, the boundary shows the old card',async()=>{
+ const spy=jest.spyOn(console,'error').mockImplementation(()=>{}),warn=jest.spyOn(console,'warn').mockImplementation(()=>{});
+ const Boom=()=>{throw new Error('boom')};
+ let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(FeatureBoundary,{name:'nowCard',fallback:React.createElement(Text,null,'OLD MISSION CARD')},React.createElement(Boom)))});
+ expect(tree.root.findAllByType(Text).map((t:any)=>t.props.children)).toContain('OLD MISSION CARD');
+ await renderer.act(async()=>tree.unmount());spy.mockRestore();warn.mockRestore();
+});
