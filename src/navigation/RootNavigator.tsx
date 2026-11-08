@@ -13,6 +13,7 @@ import {CommuteRadioGuard,CommuteRadioScreen} from '../features/routine/CommuteR
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
+import {RoutineStepActivityGate} from '../features/routine/RoutineStepActivityGate';
 import {UseGateScreen} from '../features/routine/UseGateScreen';
 import {UseGateSync} from '../features/routine/UseGateSync';
 import {FeatureBoundary} from '../features/routine/FeatureBoundary';
@@ -346,6 +347,7 @@ export function RootNavigator() {
     <FeatureBoundary name="commute-radio-guard" fallback={null}><CommuteRadioGuard/></FeatureBoundary>
     <RestAlarmGate/>
     <FocusActivityGate/>
+    <RoutineStepActivityGate/>
     <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>
     <AiUsageAlertGate/>
     <NightReconcile/>
