@@ -1,4 +1,5 @@
 import type {RoutineData} from './routineModel';
+import {ruleOffAt} from './ruleSwitches';
 import {routineDay} from './routineModel';
 import {focusLockUntil} from './focusPenalty';
 
@@ -27,7 +28,8 @@ export function inSleepWindow(now=Date.now()){
 /** The price of the next one today. Money only applies once the money wallet is on. */
 export function emergencyPrice(data:RoutineData,now=Date.now()){
  const order=emergencyUnlocksOn(data,routineDay(new Date(now))).length+1,row=EMERGENCY_POLICY.penalties[Math.min(order,EMERGENCY_POLICY.penalties.length)-1];
- return {order,minutes:row.minutes,won:data.money?row.won:0};
+ // BL-25: 긴급 해제 벌금 규칙이 꺼진 시각이면 돈만 0. 분은 휴대폰이 따로 빼므로 그대로다(결정 #32 A).
+ return {order,minutes:row.minutes,won:data.money&&!ruleOffAt(data,'lockPenalty',now)?row.won:0};
 }
 /**
  * When the one still running ends, by the clock. The phone's word decides when there is one, since starting study closes it
