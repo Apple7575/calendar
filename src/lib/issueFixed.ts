@@ -1,4 +1,4 @@
-import type { RoutineData, StudyIssue, Word } from './routineModel';
+import { STUDY_ISSUES, type RoutineData, type StudyIssue, type Word } from './routineModel';
 import type { TextFixField } from './n3TextFixes';
 
 /**
@@ -9,25 +9,33 @@ import type { TextFixField } from './n3TextFixes';
 export type FixedChange = { field: TextFixField; from: string; to: string };
 export type WordFixed = { at: string; changes: FixedChange[]; issue: { categories: StudyIssue[]; note: string; updatedAt: string }; seenAt?: string };
 const AUDIO: StudyIssue[] = ['audio', 'wordAudio', 'sentenceAudio'];
+/** 신고 분류마다 그 분류를 고쳤다고 볼 칸. 'other'는 어느 글 칸이 바뀌어도 닫는다(Grace 리뷰 a). */
+const FIELDS_OF: Partial<Record<StudyIssue, TextFixField[]>> = { meaning: ['Word', 'Word_Meaning', 'Hint'], example: ['Sentence', 'Sentence_Meaning', 'Grammar_Note'] };
 
 /** 글이 바뀐 카드에 붙인다. 확인 필요가 아니거나 글 관련 신고가 없으면 그대로 둔다. */
 export function noteFixed(before: Word, after: Word, now: Date): Word {
   const issue = before.issue;
   if (!issue || !before.fields || !after.fields) return after;
-  const text = issue.categories.filter(c => !AUDIO.includes(c)), audio = issue.categories.filter(c => AUDIO.includes(c));
-  if (!text.length && (audio.length || !issue.note)) return after;
   const changes = (Object.keys(after.fields) as TextFixField[]).filter(k => (after.fields as Record<string, unknown>)[k] !== (before.fields as Record<string, unknown>)[k])
     .map(field => ({ field, from: String((before.fields as Record<string, unknown>)[field] ?? ''), to: String((after.fields as Record<string, unknown>)[field] ?? '') }));
   if (!changes.length) return after;
-  const fixed: WordFixed = { at: now.toISOString(), changes, issue: { ...issue, categories: text } };
-  return { ...after, fixed, issue: audio.length ? { ...issue, categories: audio } : undefined };
+  const changed = new Set(changes.map(c => c.field));
+  const closes = (c: StudyIssue) => !AUDIO.includes(c) && (c === 'other' ? true : (FIELDS_OF[c] ?? []).some(f => changed.has(f)));
+  const closed = issue.categories.filter(closes), left = issue.categories.filter(c => !closes(c));
+  // 분류 없이 메모만 쓴 신고는 'other'처럼 본다.
+  const noteOnly = !issue.categories.length && !!issue.note;
+  if (!closed.length && !noteOnly) return after;
+  const fixed: WordFixed = { at: now.toISOString(), changes, issue: { ...issue, categories: closed } };
+  return { ...after, fixed, issue: left.length ? { ...issue, categories: left } : undefined };
 }
 
 /** 카드에 보여 줄 알림. 모양이 틀리면 없는 것으로 읽는다(기록 불러오기를 막지 않는다). */
-export function fixedNotice(word: Word): { at: string; changes: FixedChange[]; unseen: boolean } | null {
+export function fixedNotice(word: Word): { at: string; changes: FixedChange[]; unseen: boolean; report: string } | null {
   const f = word.fixed as WordFixed | undefined;
   if (!f || typeof f.at !== 'string' || !Number.isFinite(Date.parse(f.at)) || !Array.isArray(f.changes) || f.changes.some(c => !c || typeof c.field !== 'string' || typeof c.from !== 'string' || typeof c.to !== 'string')) return null;
-  return { at: f.at, changes: f.changes, unseen: !f.seenAt };
+  const cats = Array.isArray(f.issue?.categories) ? f.issue.categories.map(c => STUDY_ISSUES[c] ?? String(c)).join(' · ') : '';
+  const note = typeof f.issue?.note === 'string' ? f.issue.note.trim() : '';
+  return { at: f.at, changes: f.changes, unseen: !f.seenAt, report: [cats, note].filter(Boolean).join(' — ') };
 }
 
 export function markFixedSeen(data: RoutineData, id: string, now = new Date()): RoutineData {

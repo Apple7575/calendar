@@ -88,3 +88,23 @@ test('a card that still has an audio report stays out of study',()=>{
   const next = applyN3TextFixes(flag(base(), KA, ['wordAudio', 'example']), later);
   expect(canStudyWord(word(next), routineDay(later))).toBe(false);
 });
+
+test('a report closes only when a field of its kind changed (Grace a)',()=>{
+  const MEANING_ONLY = 'n3_hk_p020_019'; // only Word_Meaning is fixed
+  const example = applyN3TextFixes(flag(base(), MEANING_ONLY, ['example'], '예문이 이상해요'), later);
+  expect(word(example, MEANING_ONLY).issue).toMatchObject({ categories: ['example'], note: '예문이 이상해요' });
+  expect(word(example, MEANING_ONLY).fixed).toBeUndefined();
+  const both = word(applyN3TextFixes(flag(base(), MEANING_ONLY, ['meaning', 'example']), later), MEANING_ONLY);
+  expect(both.issue!.categories).toEqual(['example']);
+  expect(both.fixed!.issue.categories).toEqual(['meaning']);
+  const other = word(applyN3TextFixes(flag(base(), MEANING_ONLY, ['other'], '뭔가 이상'), later), MEANING_ONLY);
+  expect(other.issue).toBeUndefined();
+  expect(other.fixed!.issue.categories).toEqual(['other']);
+});
+
+test('the notice says what was reported (decision: Paul, option 나)',()=>{
+  const w = word(applyN3TextFixes(flag(base(), KA, ['meaning', 'example'], '한자가 이상해요'), later));
+  expect(fixedNotice(w)!.report).toBe('단어 뜻·읽기 · 예문 내용·번역 — 한자가 이상해요');
+  const plain = word(applyN3TextFixes(flag(base(), KA, ['example']), later));
+  expect(fixedNotice(plain)!.report).toBe('예문 내용·번역');
+});

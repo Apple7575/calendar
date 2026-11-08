@@ -29,6 +29,7 @@ function FixedNoticeBody({word,always}:{word:Word;always:boolean}){
  const seen=()=>{if(busy.current)return;busy.current=true;void update(s=>markFixedSeen(s,word.id)).catch(()=>setError('저장하지 못했어요. 다시 눌러 주세요.')).finally(()=>{busy.current=false;});};
  return <View testID="study-fixed-notice" style={{borderRadius:14,paddingHorizontal:14,paddingVertical:10,backgroundColor:c.primarySoft,gap:4}}>
   <Copy size={13} weight="700">{`고쳐졌어요 · ${m}/${d}`}</Copy>
+  {notice.report?<Copy muted size={12}>{`원래 신고: ${short(notice.report)}`}</Copy>:null}
   {notice.changes.map(ch=><Copy key={ch.field} muted size={12}>{`${FIELD_LABEL[ch.field]??ch.field}: ${short(ch.from)} → ${short(ch.to)}`}</Copy>)}
   {notice.unseen?<Pressable accessibilityRole="button" accessibilityLabel="고쳐진 것 확인했어요" onPress={e=>{e.stopPropagation();seen();}} style={{minHeight:44,justifyContent:'center'}}><Copy size={12}>확인했어요</Copy></Pressable>:null}
   {error?<Copy muted size={12}>{error}</Copy>:null}
