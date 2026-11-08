@@ -1,6 +1,8 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.110.1';
 import catalog from './catalog.json' with {type:'json'};
 import {boundedText,checkGenerated,checkGrade,generationSystem,gradeSystem,reviewSystem} from './protocol.ts';
+import {meterFor} from '../_shared/aiUsageClient.ts';
+import type {Meter} from '../_shared/aiUsage.ts';
 import {compactRules,generationGoal,MAX_OUTPUT,MAX_PAYLOAD_BYTES,MODEL,selectedReview,usageMicros} from './controlled.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
@@ -14,7 +16,8 @@ export async function handler(req:Request){
  const {data:{user},error}=await client.auth.getUser(token.slice(7));if(error||!user||user.is_anonymous)return reply({message:'login_required'},401);
  const serviceKey=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');if(!serviceKey)return reply({message:'server_not_configured'},503);
  const admin=createClient(Deno.env.get('SUPABASE_URL')!,serviceKey,{auth:{persistSession:false}});
- let requestHash:string|undefined,reserved=false,knownCost=0,unknownUsage=false,modelStarted=false;
+ let requestHash:string|undefined,reserved=false,knownCost=0,unknownUsage=false,modelStarted=false,meter:Meter|undefined,tokensIn=0,tokensOut=0,recorded=false;
+ const recordOnce=async()=>{if(recorded||!meter||!modelStarted)return;recorded=true;await meter.add(tokensIn,tokensOut,knownCost);};
  const usageRows:unknown[]=[];
  try{
   const text=await req.text();if(text.length>32000)return reply({message:'request_too_large'},413);
@@ -52,12 +55,15 @@ export async function handler(req:Request){
   const input=body.task==='grade'?{card,answer:body.input.answer,passage}:{parent:card,unit,concept,goal,evidence:catalog.extractions.filter(e=>card!.evidenceIds.includes(e.id)),existingPrompts:[...new Set([...existing,...[...catalog.cards,...catalog.variants].filter(c=>c.conceptId===card!.conceptId).map(c=>c.prompt)])],errorSummary:typeof body.input.reason==='string'?body.input.reason.slice(0,500):''};
   requestHash=await hash(JSON.stringify({version:'controlled-v2',user:user.id,model:MODEL,source:catalog.sourceHash,task:body.task,requestId:body.input.requestId??JSON.stringify(input)}));
   const {data:reservation,error:reserveError}=await admin.rpc('reserve_controlled_concept_job',{p_user:user.id,p_hash:requestHash,p_task:body.task,p_daily:daily});
-  if(reserveError)throw new Error('reservation_failed');if(reservation.cached)return reply({result:reservation.result,cached:true});if(reservation.blocked)return reply({message:reservation.reason},429);reserved=true;
+  if(reserveError)throw new Error('reservation_failed');if(reservation.cached)return reply({result:reservation.result,cached:true});if(reservation.blocked)return reply({message:reservation.reason},429);
+  // BL-22: 앱 전체 AI 집계에도 센다. 자체 $5 예산 검사는 위 예약이 그대로 한다.
+  meter=await meterFor(user.id,'concept-lab');if(meter.blocked){await admin.from('concept_lab_jobs').update({status:'failed',charged_micros:0,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('request_hash',requestHash).eq('status','running');return reply({message:meter.blocked.body.error},meter.blocked.status);}
+  reserved=true;
   async function infer(system:string,data:unknown){
    const content=JSON.stringify(data);if(new TextEncoder().encode(system+content).length>MAX_PAYLOAD_BYTES)throw new Error('model_input_too_large');
    modelStarted=true;const unknownBefore=unknownUsage;unknownUsage=true;
    const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(60000),headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,store:false,max_completion_tokens:MAX_OUTPUT,reasoning_effort:'low',response_format:{type:'json_object'},messages:[{role:'system',content:system},{role:'user',content}]})});
-   const output=await response.json(),cost=usageMicros(output.usage);usageRows.push(output.usage??null);if(cost!==null){unknownUsage=unknownBefore;knownCost+=cost;}
+   const output=await response.json(),cost=usageMicros(output.usage);usageRows.push(output.usage??null);if(cost!==null){unknownUsage=unknownBefore;knownCost+=cost;tokensIn+=output.usage.prompt_tokens;tokensOut+=output.usage.completion_tokens;}
    if(!response.ok)throw new Error('model_request_failed');if(output.choices?.[0]?.finish_reason!=='stop')throw new Error('truncated_output');return JSON.parse(output.choices[0].message.content);
   }
   let result:unknown;
@@ -74,8 +80,10 @@ export async function handler(req:Request){
   }
   const charged=unknownUsage?null:knownCost;
   const {error:saveError}=await admin.from('concept_lab_jobs').update({status:'complete',result,charged_micros:charged,usage:usageRows,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('request_hash',requestHash);
+  await recordOnce();
   if(saveError)throw new Error('result_save_failed');return reply({result,cached:false,estimatedCostUSD:charged===null?null:charged/1e6});
  }catch{
+  await recordOnce();
   if(requestHash&&reserved)await admin.from('concept_lab_jobs').update({status:'failed',charged_micros:!modelStarted?0:unknownUsage?null:knownCost,usage:usageRows,updated_at:new Date().toISOString()}).eq('user_id',user.id).eq('request_hash',requestHash).eq('status','running');
   return reply({message:'generation_failed_existing_history_preserved'},502);
  }
