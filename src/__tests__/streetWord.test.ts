@@ -1,6 +1,6 @@
 import { Rating } from 'ts-fsrs';
 import { validatePublishedDeck } from '../lib/japaneseDeck';
-import { answerWord, emptyData, flagWord, getDay, mergePublishedDeck, planStudy, RoutineData, routineDay } from '../lib/routineModel';
+import { answerWord, emptyData, flagWord, getDay, mergePublishedDeck, nextStudyWord, pendingWords, planStudy, RoutineData, routineDay } from '../lib/routineModel';
 import { searchStreetWords, setLearnFirst } from '../lib/streetWord';
 
 const now = new Date('2026-11-09T09:00:00+09:00');
@@ -16,7 +16,7 @@ const rows: [string, string, string][] = [
 ];
 const seed = (limit = 2): RoutineData => ({ ...mergePublishedDeck(emptyData(), deck('n3', rows), now), newLimit: limit });
 const idOf = (data: RoutineData, front: string) => data.words.find(w => w.front === front)!.id;
-const search = (data: RoutineData, q: string) => searchStreetWords(data, q);
+const search = (data: RoutineData, q: string) => searchStreetWords(data, q, today);
 
 describe('길에서 만난 단어 검색', () => {
   it('finds a word by its kanji, reading or meaning', () => {
@@ -38,6 +38,10 @@ describe('길에서 만난 단어 검색', () => {
     const data = mergePublishedDeck(emptyData(), deck('n3', [['各駅停車', 'かくえきていしゃ', '완행'], ['各駅', 'かくえき', '각 역']]), now);
     expect(search(data, '各駅').map(r => r.word.front)).toEqual(['各駅', '各駅停車']);
   });
+  it('treats a slash in a meaning as a separator, so that part is an exact match', () => {
+    const data = mergePublishedDeck(emptyData(), deck('n3', [['偶然会う', 'ぐうぜんあう', '우연히 만나다'], ['偶然', 'ぐうぜん', '우연 / 우연히']]), now);
+    expect(search(data, '우연히').map(r => r.word.front)).toEqual(['偶然', '偶然会う']);
+  });
   it('returns nothing for an empty search or a word the decks do not have', () => {
     const data = seed();
     expect(search(data, '   ')).toEqual([]);
@@ -54,9 +58,16 @@ describe('길에서 만난 단어 검색', () => {
     data = flagWord(data, idOf(data, '観客'), ['meaning'], '', now, today);
     data = setLearnFirst(data, idOf(data, '切符'), true, now);
     expect(search(data, '改札')[0].status).toBe('learned');
-    expect(search(data, '価格')[0].status).toBe('new');
+    expect(search(data, '価格')[0].status).toBe('today');
+    expect(search(data, '各駅')[0].status).toBe('new');
     expect(search(data, '切符')[0].status).toBe('first');
     expect(search(data, '観客')[0].status).toBe('paused');
+  });
+  it('marks a word in a deck with no new cards a day as paused', () => {
+    const base = seed();
+    const none = { ...base, decks: base.decks.map(d => ({ ...d, newLimit: 0 })) };
+    expect(search(none, '切符')[0].status).toBe('paused');
+    expect(setLearnFirst(none, idOf(none, '切符'), true, now)).toBe(none);
   });
   it('marks a word in a switched-off deck as paused, because tomorrow would not bring it', () => {
     const base = seed();
@@ -71,6 +82,26 @@ describe('내일 먼저 배우기', () => {
     const ids = getDay(data, tomorrow).plan!.ids;
     expect(ids).toHaveLength(2);
     expect(ids[0]).toBe(idOf(data, '切符'));
+  });
+  it('actually shows the marked word first among new cards, not just somewhere in the list', () => {
+    const base = seed(4);
+    const late = base.words.findIndex(w => w.front === '切符');
+    const words = base.words.map((w, i) => i === late ? { ...w, card: { ...w.card, due: new Date(now.getTime() + 60000).toISOString() } } : w);
+    const data = planStudy(setLearnFirst({ ...base, words }, idOf(base, '切符'), true, now), tomorrow);
+    expect(nextStudyWord(data, tomorrow, 'full', new Date('2026-11-10T09:00:00+09:00'))!.front).toBe('切符');
+  });
+  it('leaves a review card where it was among the new cards', () => {
+    let data = planStudy(seed(3), today);
+    const reviewed = idOf(data, '改札');
+    data = answerWord(data, today, reviewed, Rating.Easy, now, 5);
+    const before = planStudy(data, '2026-12-30');
+    const beforeOrder = pendingWords(before, '2026-12-30', 'full').map(w => w.card.state === 0 ? 'new' : 'review');
+    const marked = planStudy(setLearnFirst(data, idOf(data, '切符'), true, now), '2026-12-30');
+    expect(pendingWords(marked, '2026-12-30', 'full').map(w => w.card.state === 0 ? 'new' : 'review')).toEqual(beforeOrder);
+  });
+  it('does not mark a word already in the plan for today', () => {
+    const data = planStudy(seed(2), today);
+    expect(setLearnFirst(data, idOf(data, '価格'), true, now)).toBe(data);
   });
   it('keeps the order they were marked in', () => {
     let data = seed(2);

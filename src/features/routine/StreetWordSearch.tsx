@@ -4,14 +4,14 @@ import {searchStreetWords,setLearnFirst,StreetWordResult} from '../../lib/street
 import {useRoutine} from './RoutineProvider';
 import {Copy,Field,Link,u} from './ui';
 
-const STATUS_TEXT:Record<'learned'|'paused',string>={learned:'이미 배운 단어',paused:'지금은 쉬는 카드'};
+const STATUS_TEXT:Record<'learned'|'paused'|'today',string>={learned:'이미 배운 단어',paused:'지금은 쉬는 카드',today:'오늘 배울 단어'};
 
 /** BL-93: 길에서 본 단어를 찾아 내일 새 카드 맨 앞에 둔다. 하루 새 카드 수는 그대로다. */
 export function StreetWordSearch(){
- const {data,update}=useRoutine();
+ const {data,update,dayKey}=useRoutine();
  const [query,setQuery]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const results=useMemo(()=>searchStreetWords(data,query,5),[data.words,data.decks,query]);
- const mark=async(id:string,on:boolean)=>{if(busy)return;setBusy(true);setError('');try{await update(s=>setLearnFirst(s,id,on))}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.')}finally{setBusy(false)}};
+ const results=useMemo(()=>searchStreetWords(data,query,dayKey,5),[data,query,dayKey]);
+ const mark=async(id:string,on:boolean)=>{if(busy)return;setBusy(true);setError('');try{await update(s=>setLearnFirst(s,id,on,new Date(),dayKey))}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.')}finally{setBusy(false)}};
  const action=({word,status}:StreetWordResult)=>status==='new'?<Link label="내일 먼저" disabled={busy} onPress={()=>void mark(word.id,true)}/>:status==='first'?<Link label="내일 먼저 취소" disabled={busy} onPress={()=>void mark(word.id,false)}/>:<Copy muted size={12}>{STATUS_TEXT[status]}</Copy>;
  return <View style={{gap:8,paddingHorizontal:4}}>
   <Field clearable accessibilityLabel="길에서 만난 단어 찾기" value={query} onChangeText={setQuery} placeholder="길에서 만난 단어 찾기 · 한자 · 읽기 · 뜻"/>

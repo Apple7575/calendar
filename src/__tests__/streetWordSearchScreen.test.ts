@@ -2,7 +2,7 @@
 import React from 'react';
 import {Text,TextInput} from 'react-native';
 import {validatePublishedDeck} from '../lib/japaneseDeck';
-import {emptyData,mergePublishedDeck} from '../lib/routineModel';
+import {emptyData,mergePublishedDeck,planStudy} from '../lib/routineModel';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 let mockContext:any;
@@ -13,8 +13,8 @@ const renderer=require('react-test-renderer');
 const {StreetWordSearch}=require('../features/routine/StreetWordSearch');
 
 const now=new Date('2026-11-09T09:00:00+09:00');
-const deck=validatePublishedDeck({schema:'routine.japanese-deck.v1',id:'n3',name:'n3',revision:'r1',notes:[{ID:'a',Word:'切符',Word_Reading:'きっぷ',Word_Meaning:'표'},{ID:'b',Word:'改札',Word_Reading:'かいさつ',Word_Meaning:'개찰'}]});
-function setup(){mockContext={data:mergePublishedDeck(emptyData(),deck,now),update:jest.fn(async(fn:any)=>{mockContext.data=fn(mockContext.data)})};}
+const deck=validatePublishedDeck({schema:'routine.japanese-deck.v1',id:'n3',name:'n3',revision:'r1',notes:[{ID:'b',Word:'改札',Word_Reading:'かいさつ',Word_Meaning:'개찰'},{ID:'a',Word:'切符',Word_Reading:'きっぷ',Word_Meaning:'표'}]});
+function setup(){mockContext={dayKey:'2026-11-09',data:planStudy({...mergePublishedDeck(emptyData(),deck,now),newLimit:1},'2026-11-09'),update:jest.fn(async(fn:any)=>{mockContext.data=fn(mockContext.data)})};}
 const element=()=>React.createElement(StreetWordSearch);
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[].concat(t.props.children).join('')).join('|');
 async function open(query:string){let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText(query));return tree;}
@@ -37,6 +37,11 @@ test('a found word shows its reading and meaning, and can be moved up then taken
  await press(tree,'내일 먼저 취소');
  expect(mark()).toBeUndefined();
  expect(texts(tree)).not.toContain('취소');
+});
+test('a word already in the plan for today says so instead of offering tomorrow',async()=>{
+ const tree=await open('かいさつ');
+ expect(texts(tree)).toContain('오늘 배울 단어');
+ expect(texts(tree)).not.toContain('내일 먼저');
 });
 test('a word the decks do not have is only reported',async()=>{
  const tree=await open('新幹線');
