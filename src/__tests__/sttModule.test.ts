@@ -19,6 +19,7 @@ jest.mock('expo-file-system/legacy',()=>({}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
 import {isLiveSttAvailable,startContinuousLive,startLive,stopLive} from '../lib/stt';
+import {speechStartOptions} from '../lib/speechOptions';
 
 const fs=require('fs'),path=require('path');
 const installed=(f:string)=>fs.readFileSync(path.join(__dirname,'../../node_modules/expo-speech-recognition',f),'utf8') as string;
@@ -42,8 +43,8 @@ describe('listening on the phone',()=>{
   const heard:string[]=[];
   const listening=await startContinuousLive(t=>heard.push(t),()=>{},'ko-KR');
   expect(mockModule56.requestPermissionsAsync).toHaveBeenCalled();
-  expect(mockModule56.start).toHaveBeenCalledWith({lang:'ko-KR',interimResults:true,continuous:true});
-  expect(mockModule56.addListener.mock.calls.map(c=>c[0]).sort()).toEqual(['end','error','result']);
+  expect(mockModule56.start).toHaveBeenCalledWith(speechStartOptions('v2','ko-KR'));
+  expect(mockModule56.addListener.mock.calls.map(c=>c[0]).sort()).toEqual(['audiostart','end','error','result']);
   emit('result',{results:[{transcript:'안녕하세요'}],isFinal:true});
   expect(heard.at(-1)).toBe('안녕하세요');
   const done=listening.stop();
@@ -51,9 +52,18 @@ describe('listening on the phone',()=>{
   await expect(done).resolves.toBe('안녕하세요');
   expect([...mockListeners.values()].every(s=>s.size===0)).toBe(true);
  });
+ test('BL-33: the chosen setting and the question words go to start; v1 is the old call',async()=>{
+  const v2=await startContinuousLive(()=>{},()=>{},'ja-JP',{hints:['週末','公園']});
+  expect(mockModule56.start).toHaveBeenLastCalledWith(speechStartOptions('v2','ja-JP',['週末','公園']));
+  const s1=v2.stop();emit('end',{});await s1;
+  const v1=await startContinuousLive(()=>{},()=>{},'ko-KR',{profile:'v1',hints:['무시']});
+  expect(mockModule56.start).toHaveBeenLastCalledWith({lang:'ko-KR',interimResults:true,continuous:true});
+  const s2=v1.stop();emit('end',{});await s2;
+ });
  test('short dictation (일기): the same module calls, and stopping removes the listener',async()=>{
   const partial:string[]=[];
   await startLive(t=>partial.push(t),'ko-KR');
+  expect(mockModule56.start).toHaveBeenCalledWith(speechStartOptions('v2','ko-KR'));
   emit('result',{results:[{transcript:'오늘'}],isFinal:false});
   emit('result',{results:[{transcript:'오늘 공부'}],isFinal:true});
   expect(partial.at(-1)).toBe('오늘 공부');

@@ -171,3 +171,9 @@ export function restoreThemeId(saved: string | null | undefined, old: string | n
 export function getTheme(id: string | null | undefined): Theme {
   return THEMES.find((t) => t.id === id) ?? dark;
 }
+
+/** 친구 칸 바탕(대표님 #37, June 11/8 character-scenes/README.md). 흰 북극곰이 크림 바탕에 묻히지 않게 친구마다 옅은 색을 깐다. 밤 화면은 다크 값. */
+export const friendTile={
+ light:{C01:"#CCDCEA",C02:"#F4EADF",C03:"#EFE4D8",C04:"#FBE9D9"},
+ dark:{C01:"#1F2A33",C02:"#2A231C",C03:"#2B241D",C04:"#2E2419"},
+} as const;
