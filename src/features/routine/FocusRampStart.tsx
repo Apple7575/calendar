@@ -15,6 +15,8 @@ import {Action,CardView,CharacterPeek,Choice,Copy,Field,Link,Notice} from './ui'
 import {rewardChange} from '../../lib/rewardChange';
 import {loadFocusQuestions,takeFocusQuestion} from '../../lib/focusQuestions';
 import {MascotBubble} from './MascotBubble';
+import {FeatureBoundary} from './FeatureBoundary';
+import {ParkingStudyCard} from './FocusParking';
 const STAGE_MINUTES=FOCUS_MARKS.slice(1).map(s=>s/60);
 /** The art fills only the middle of its canvas, so the canvas is oversized and cropped by the panel overlapping its feet. */
 const HERO_MAX=480;
@@ -60,5 +62,6 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
    </>}
    {error?<Notice tone="error">{error}</Notice>:null}
   </CardView>
+  {!compact&&!active&&!resting?<View style={{marginTop:12}}><FeatureBoundary name="focusParkingCard" fallback={null}><ParkingStudyCard/></FeatureBoundary></View>:null}
  </View>;
 }

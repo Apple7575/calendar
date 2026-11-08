@@ -13,4 +13,11 @@ export async function saveParking(list:ParkingNote[]):Promise<void>{
  current=list;loaded=Promise.resolve(list);listeners.forEach(fn=>fn(list));
  await AsyncStorage.setItem(PARKING_KEY,JSON.stringify(list));
 }
+/** Screens change the list through this: it waits for the saved list first (so nothing is overwritten) and puts the list back if the save fails. */
+export async function updateParking(change:(list:ParkingNote[])=>ParkingNote[]):Promise<void>{
+ await loadParking();
+ const before=current,next=change(before);
+ if(next===before)return;
+ try{await saveParking(next);}catch(e){current=before;loaded=Promise.resolve(before);listeners.forEach(fn=>fn(before));throw e;}
+}
 export function subscribeParking(fn:(list:ParkingNote[])=>void):()=>void{listeners.add(fn);return()=>{listeners.delete(fn);};}

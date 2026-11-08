@@ -24,3 +24,14 @@ export function addParking(list:ParkingNote[],text:string,id:string,now:number):
 export const toggleParking=(list:ParkingNote[],id:string):ParkingNote[]=>list.map(n=>n.id!==id?n:n.done?{id:n.id,text:n.text,at:n.at}:{...n,done:true});
 export const openParking=(list:ParkingNote[])=>list.filter(n=>!n.done);
 export const removeDoneParking=(list:ParkingNote[])=>list.filter(n=>!n.done);
+export const removeParking=(list:ParkingNote[],id:string)=>list.filter(n=>n.id!==id);
+/** The first new line after everything was ticked starts a clean list, so old ticked lines do not come back on another day. */
+export const startFreshParking=(list:ParkingNote[])=>openParking(list).length?list:[];
+export const PARKING_CARD_LINES=3;
+/** Study tab card: nothing when no line is open. Lines stay where they are while being ticked, and the window only moves once the first three are all ticked. */
+export function parkingCardLines(list:ParkingNote[]):ParkingNote[]{
+ const firstOpen=list.findIndex(n=>!n.done);
+ if(firstOpen<0)return [];
+ const start=firstOpen<PARKING_CARD_LINES?0:Math.min(firstOpen,list.length-PARKING_CARD_LINES);
+ return list.slice(start,start+PARKING_CARD_LINES);
+}

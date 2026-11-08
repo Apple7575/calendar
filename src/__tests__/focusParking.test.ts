@@ -3,8 +3,8 @@
 // Kept on this phone only; never in the routine record, backups, rewards or penalties.
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {PARKING_KEY,PARKING_MAX,PARKING_TEXT_MAX,addParking,openParking,parseParking,removeDoneParking,toggleParking} from '../lib/focusParking';
-import {loadParking,saveParking,parkingNotes} from '../lib/focusParkingStore';
+import {PARKING_KEY,PARKING_MAX,PARKING_TEXT_MAX,addParking,openParking,parkingCardLines,parseParking,removeDoneParking,removeParking,startFreshParking,toggleParking,type ParkingNote} from '../lib/focusParking';
+import {loadParking,saveParking,parkingNotes,updateParking} from '../lib/focusParkingStore';
 
 const at=(h:number,m=0)=>new Date(2026,10,9,h,m).getTime();
 
@@ -39,12 +39,50 @@ describe('the list',()=>{
  });
 });
 
+describe('the rest and study tab views (Diana, design/focus-parking)',()=>{
+ const notes=(...done:boolean[]):ParkingNote[]=>done.map((d,i)=>d?{id:'n'+i,text:'줄 '+i,at:i,done:true}:{id:'n'+i,text:'줄 '+i,at:i});
+ const ids=(list:ParkingNote[])=>list.map(n=>n.id);
+ test('the x removes one line and leaves the others',()=>{
+  expect(ids(removeParking(notes(false,true,false),'n1'))).toEqual(['n0','n2']);
+ });
+ test('a new line after everything was ticked starts a fresh list; open lines stay',()=>{
+  expect(startFreshParking(notes(true,true))).toEqual([]);
+  expect(ids(startFreshParking(notes(true,false)))).toEqual(['n0','n1']);
+ });
+ test('the study card shows the first three lines, ticked ones included',()=>{
+  expect(ids(parkingCardLines(notes(true,false,false,false,false)))).toEqual(['n0','n1','n2']);
+ });
+ test('the study card moves on when the first three are all ticked, so an open line is always in view',()=>{
+  expect(ids(parkingCardLines(notes(true,true,true,false,false)))).toEqual(['n2','n3','n4']);
+  expect(ids(parkingCardLines(notes(true,true,true,true,false,false,false,false)))).toEqual(['n4','n5','n6']);
+ });
+ test('the study card has no lines when nothing is left open',()=>{
+  expect(parkingCardLines(notes(true,true))).toEqual([]);
+  expect(parkingCardLines([])).toEqual([]);
+ });
+});
+
 describe('kept on this phone only',()=>{
  test('saves and loads under its own key',async()=>{
   await saveParking(addParking([],'책 3장 다시','a',5));
   expect(JSON.parse((await AsyncStorage.getItem(PARKING_KEY))!)).toEqual([{id:'a',text:'책 3장 다시',at:5}]);
   expect(parkingNotes()).toEqual([{id:'a',text:'책 3장 다시',at:5}]);
   expect(await loadParking()).toEqual([{id:'a',text:'책 3장 다시',at:5}]);
+ });
+ test('a change made before the list has loaded keeps what was saved',async()=>{
+  jest.resetModules();
+  const storage=require('@react-native-async-storage/async-storage');
+  await (storage.default??storage).setItem(PARKING_KEY,JSON.stringify([{id:'old',text:'어제 줄',at:1}]));
+  const store=require('../lib/focusParkingStore');
+  await store.updateParking((list:ParkingNote[])=>addParking(list,'새 줄','new',2));
+  expect(store.parkingNotes().map((n:ParkingNote)=>n.id)).toEqual(['old','new']);
+ });
+ test('a save that fails puts the list back and tells the caller',async()=>{
+  await saveParking([]);
+  const spy=jest.spyOn(AsyncStorage,'setItem').mockRejectedValueOnce(new Error('disk'));
+  await expect(updateParking(list=>addParking(list,'못 쓴 줄','x',1))).rejects.toThrow('disk');
+  spy.mockRestore();
+  expect(parkingNotes()).toEqual([]);
  });
  test('is not part of the routine record or the backup',()=>{
   const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
