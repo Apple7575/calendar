@@ -21,8 +21,8 @@ export type DayData = {
   reload: () => Promise<void>;
 };
 
-/** 특정 날짜의 로컬 데이터(일정/할 일/일기). 화면 포커스마다 새로 불러온다. enabled=false면 서버를 부르지 않고 빈 값만 돌려준다(BL-39 예시 기록 모드). */
-export function useDayData(dateKey: string, enabled = true): DayData {
+/** 특정 날짜의 로컬 데이터(일정/할 일/일기). 화면 포커스마다 새로 불러온다. */
+export function useDayData(dateKey: string): DayData {
   const [eventRows, setEventRows] = useState<EventRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [routines, setRoutines] = useState<RoutineRow[]>([]);
@@ -34,7 +34,6 @@ export function useDayData(dateKey: string, enabled = true): DayData {
 
   const reload = useCallback(async () => {
     const ticket=++sequence.current;
-    if(!enabled){setLoading(false);return;}
     setLoading(true);setEventRows([]);setTasks([]);setDiary({diary:null,photos:[]});setRoutines([]);setCheckedRoutineIds(new Set());
     setError(null);
     try {
@@ -60,7 +59,7 @@ export function useDayData(dateKey: string, enabled = true): DayData {
     } finally {
       if(ticket===sequence.current)setLoading(false);
     }
-  }, [dateKey,enabled]);
+  }, [dateKey]);
 
   useFocusEffect(
     useCallback(() => {

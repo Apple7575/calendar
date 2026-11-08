@@ -20,16 +20,15 @@ export type GoogleEventsState = {
   refresh: () => Promise<void>;
 };
 
-/** monthKey("YYYY-MM") 기준 ±1개월의 구글 일정. enabled=false면 구글을 부르지 않고 캐시도 보여 주지 않는다(BL-39 예시 기록 모드). */
-export function useGoogleEvents(monthKey: string, enabled = true): GoogleEventsState {
-  const [events, setEvents] = useState<CalendarEvent[]>(enabled ? cache.get(monthKey) ?? [] : []);
+/** monthKey("YYYY-MM") 기준 ±1개월의 구글 일정 */
+export function useGoogleEvents(monthKey: string): GoogleEventsState {
+  const [events, setEvents] = useState<CalendarEvent[]>(cache.get(monthKey) ?? []);
   const [loading, setLoading] = useState(false);
   const [notLinked, setNotLinked] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
     async (force: boolean) => {
-      if (!enabled) return;
       if (!force && cache.has(monthKey)) {
         setEvents(cache.get(monthKey)!);
         return;
@@ -56,7 +55,7 @@ export function useGoogleEvents(monthKey: string, enabled = true): GoogleEventsS
         setLoading(false);
       }
     },
-    [monthKey, enabled]
+    [monthKey]
   );
 
   useEffect(() => {
