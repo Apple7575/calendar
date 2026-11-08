@@ -10,22 +10,21 @@ export type VerbSide = { id: string; word: string; reading: string; alsoIds?: st
 export type VerbPair = { transitive: VerbSide; intransitive: VerbSide; phrase: { transitive: string; intransitive: string } };
 export const VERB_PAIRS: VerbPair[] = (raw as { pairs: VerbPair[] }).pairs;
 
-const byNote = new Map<string, { pair: VerbSide; mine: string; theirs: string }>();
+const byNote = new Map<string, { pair: VerbSide; mine: string; theirs: string; mineVerb: string }>();
 for (const p of VERB_PAIRS) {
-  for (const id of [p.transitive.id, ...(p.transitive.alsoIds ?? [])]) byNote.set(id, { pair: p.intransitive, mine: p.phrase.transitive, theirs: p.phrase.intransitive });
-  byNote.set(p.intransitive.id, { pair: p.transitive, mine: p.phrase.intransitive, theirs: p.phrase.transitive });
+  for (const id of [p.transitive.id, ...(p.transitive.alsoIds ?? [])]) byNote.set(id, { pair: p.intransitive, mine: p.phrase.transitive, theirs: p.phrase.intransitive, mineVerb: p.transitive.word });
+  byNote.set(p.intransitive.id, { pair: p.transitive, mine: p.phrase.intransitive, theirs: p.phrase.transitive, mineVerb: p.intransitive.word });
 }
 
 /** 이 카드(노트 ID)의 짝. 짝이 없으면 null. */
-export function verbPairOf(noteId: string | undefined): { pair: VerbSide; mine: string; theirs: string } | null {
+export function verbPairOf(noteId: string | undefined): { pair: VerbSide; mine: string; theirs: string; mineVerb: string } | null {
   return (noteId && byNote.get(noteId)) || null;
 }
 
-/** 문구를 나눠 を·が만 색을 바꿀 수 있게 한다. 첫 を/が 하나만 조사로 본다. */
-export function phraseParts(phrase: string): { text: string; particle?: true }[] {
-  const i = [...phrase].findIndex(ch => ch === 'を' || ch === 'が');
-  if (i < 0) return [{ text: phrase }];
-  const chars = [...phrase];
+/** 문구를 나눠 を·が만 색을 바꿀 수 있게 한다. 조사는 동사 바로 앞 글자다(はりがね·曲がる 안의 が는 조사가 아니다). */
+export function phraseParts(phrase: string, verb: string): { text: string; particle?: true }[] {
+  const chars = [...phrase], v = [...verb].length, i = chars.length - v - 1;
+  if (!phrase.endsWith(verb) || i < 0 || (chars[i] !== 'を' && chars[i] !== 'が')) return [{ text: phrase }];
   const parts: { text: string; particle?: true }[] = [{ text: chars.slice(0, i).join('') }, { text: chars[i], particle: true }, { text: chars.slice(i + 1).join('') }];
   return parts.filter(p => p.text);
 }

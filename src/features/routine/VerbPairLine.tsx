@@ -23,13 +23,13 @@ function VerbPairBody({word}:{word:Word}){
  const {colors:c}=useTheme(),{data}=useRoutine(),found=verbPairOf(word.fields?.ID)!;
  const note=useMemo(()=>data.words.find(w=>w.fields?.ID===found.pair.id&&w.kind!=='sentence')?.fields??n3Deck.notes.find(n=>n.ID===found.pair.id),[data.words,found.pair.id]);
  const audio=useStudyAudio(note,'word',true,false);
- const phrase=(text:string)=>phraseParts(text).map((p,i)=><Text key={i} style={p.particle?{color:c.primary,fontWeight:'800'}:undefined}>{p.text}</Text>);
+ const phrase=(text:string,verb:string)=>phraseParts(text,verb).map((p,i)=><Text key={i} style={p.particle?{color:c.primary,fontWeight:'800'}:undefined}>{p.text}</Text>);
  return <View testID="study-verb-pair" style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:6}}>
   <Text style={{color:c.textMuted,fontSize:13}}>짝:</Text>
   <Pressable accessibilityRole="button" accessibilityLabel={`짝 단어 ${found.pair.word} 듣기`} disabled={audio.wordSource===null} onPress={e=>{e.stopPropagation();void audio.play('word');}} style={{minHeight:44,justifyContent:'center'}}>
    <Text style={{color:c.text,fontSize:15,fontWeight:'700'}}>{`${found.pair.word}（${found.pair.reading}）`}</Text>
   </Pressable>
   <Text style={{color:c.textMuted,fontSize:13}}>·</Text>
-  <Text style={{color:c.text,fontSize:14}}>{phrase(found.mine)}<Text style={{color:c.textMuted}}>{' ↔ '}</Text>{phrase(found.theirs)}</Text>
+  <Text style={{color:c.text,fontSize:14}}>{phrase(found.mine,found.mineVerb)}<Text style={{color:c.textMuted}}>{' ↔ '}</Text>{phrase(found.theirs,found.pair.word)}</Text>
  </View>;
 }

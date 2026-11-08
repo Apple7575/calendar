@@ -33,10 +33,12 @@ test('look-alike words that are not pairs stay unlinked', () => {
 });
 
 test('a phrase is split so only を and が can be coloured', () => {
-  expect(phraseParts('皿を割る')).toEqual([{ text: '皿' }, { text: 'を', particle: true }, { text: '割る' }]);
-  expect(phraseParts('お金がたまる')).toEqual([{ text: 'お金' }, { text: 'が', particle: true }, { text: 'たまる' }]);
+  expect(phraseParts('皿を割る', '割る')).toEqual([{ text: '皿' }, { text: 'を', particle: true }, { text: '割る' }]);
+  expect(phraseParts('お金がたまる', 'たまる')).toEqual([{ text: 'お金' }, { text: 'が', particle: true }, { text: 'たまる' }]);
+  // が inside a word is not the particle: はりがね, 曲がる.
+  expect(phraseParts('はりがねが曲がる', '曲がる')).toEqual([{ text: 'はりがね' }, { text: 'が', particle: true }, { text: '曲がる' }]);
   for (const p of VERB_PAIRS) {
-    expect(phraseParts(p.phrase.transitive).find(x => x.particle)?.text).toBe('を');
-    expect(phraseParts(p.phrase.intransitive).find(x => x.particle)?.text).toBe('が');
+    expect(phraseParts(p.phrase.transitive, p.transitive.word).filter(x => x.particle).map(x => x.text)).toEqual(['を']);
+    expect(phraseParts(p.phrase.intransitive, p.intransitive.word).filter(x => x.particle).map(x => x.text)).toEqual(['が']);
   }
 });
