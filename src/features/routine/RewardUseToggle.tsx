@@ -1,3 +1,4 @@
+import {isShowcase} from '../../lib/showcase';
 import React,{useRef,useState} from 'react';
 import {Alert,Pressable,Switch,View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
@@ -24,7 +25,8 @@ export function useRewardUse(onConnect?:()=>void){
   setError(message);Alert.alert(title,message,action?[{text:'닫기',style:'cancel'},{text:actionLabel??'확인',onPress:action}]:[{text:'확인'}]);
  };
  const change=async(value:boolean)=>{
-  if(inFlight.current)return;
+  // BL-39: 예시 기록 모드에서는 시간 사용(잠금 풀기·다시 잠그기)을 기기에 보내지 않는다.
+  if(inFlight.current||isShowcase())return;
   if(value){
    if(!ready){explain('기록을 불러오고 있어요','잔액과 잠금 상태를 확인한 뒤 다시 눌러 주세요.');return;}
    if(data.pendingStudyAdjustment){explain('보상을 복원하고 있어요','취소한 카드의 보상을 기기에 반영한 뒤 사용할 수 있어요.');return;}
