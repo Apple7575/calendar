@@ -203,7 +203,7 @@ describe('use stays off, and the rest of the lock agrees with it',()=>{
   expect(apply).not.toContain('emergency');
  });
  test('an empty balance is left to the usual rule, which only ever turns use off',()=>{
-  const drop=swift.slice(swift.indexOf('static func dropExhaustedUse'),swift.indexOf('/// Display only'));
+  const drop=swift.slice(swift.indexOf('static func dropExhaustedUse'),swift.indexOf('static func recordPlay'));
   expect(drop).toContain('state.usingRewards = false');
   expect(drop).not.toContain('emergency');
  });
