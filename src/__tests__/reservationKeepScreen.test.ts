@@ -67,6 +67,33 @@ it('처음 묻는 사람(지난 기록 0)에게는 카드가 없다(지금 답�
  expect(text).not.toContain('예약 지킴');
  expect(actions).toHaveLength(4);
 });
+describe('Mason 첫인상 ②③⑤ (Felix: merge 전에 고침)',()=>{
+ const kept=[evening('e1',3),evening('e2',4),evening('e3',5)],starts=[t(3,20),t(4,20,5),t(5,19,55)];
+ it('② 예약한 비율 괄호는 "물어본 N번 중 M번"이다',async()=>{
+  const {text}=await render(dataWith(kept,starts));
+  expect(text).toContain('(물어본 3번 중 3번)');
+ });
+ it('⑤ 지킨 비율 괄호에는 숫자만 있고, 기준 설명은 자기 줄이다(390폭에서 "시/작"으로 끊기지 않게)',async()=>{
+  const {text}=await render(dataWith(kept,starts));
+  expect(text).toContain('(3번 중 3번)');
+  expect(text.split(' | ').map((s:string)=>s.trim())).toContain('예약 10분 전~30분 뒤 시작');
+ });
+ it('③ 물었지만 예약을 고른 적이 없으면(모두 "오늘은 끝") 카드가 없다',async()=>{
+  const none:StudyReservation={id:'n1',subject:'전기기사',askedAt:t(3,10),choice:'none',answeredAt:t(3,10)};
+  const {text}=await render(dataWith([none],[]));
+  expect(text).not.toContain('예약 지킴');
+ });
+ it('③ 고른 예약이 아직 시간이 안 지났을 뿐이면(결정된 것 0건) 카드가 없다',async()=>{
+  const waiting:StudyReservation={id:'p1',subject:'전기기사',askedAt:t(9,10),choice:'evening',answeredAt:t(9,10),at:t(9,20)};
+  const {text}=await render(dataWith([waiting],[]));
+  expect(text).not.toContain('예약 지킴');
+ });
+ it('③ 결정된 예약이 하나라도 있으면 지키지 못했어도 카드가 있다',async()=>{
+  const {text}=await render(dataWith([evening('e1',3)],[]));
+  expect(text).toContain('예약 지킴 · 최근 4주');
+  expect(text).toContain('지킨 비율 0%');
+ });
+});
 
 describe('공부 기록 화면에도 같은 카드(Felix A안, 예시 모드에서 보이는 곳)',()=>{
  const {StudyLogScreen}=require('../features/routine/StudyLogScreen');
