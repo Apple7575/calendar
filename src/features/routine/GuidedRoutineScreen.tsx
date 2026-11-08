@@ -1,7 +1,7 @@
 import {routineAnimalAction} from './animalScene';
 ﻿import React,{useEffect,useRef,useState} from 'react';
 import {Modal,Pressable,ScrollView,Text,useWindowDimensions,View} from 'react-native';
-import {completeGuidedStep,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
+import {completeGuidedStep,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
 import {checkMorning,getDay,Level,morningSteps,morningWords,withDay} from '../../lib/routineModel';
 import {tapSuccess} from '../../lib/haptics';
 import {dailyPick} from '../../lib/celebrationTriggers';
@@ -24,7 +24,7 @@ import {useStudyFeedback} from './useStudyFeedback';
 
 export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRoutine'>){
  const slot=route.params.slot,{data,dayKey,update,ready,native,refreshNative}=useRoutine(),day=getDay(data,dayKey),baseTheme=useTheme();
- const level=day.guidedLevels?.[slot]??(slot==='morning'&&isReturnDay(data,dayKey)?'min':'full');
+ const level=day.guidedLevels?.[slot]??defaultGuidedLevel(data,dayKey,slot);
  const steps=slot==='morning'?morningSteps(data,dayKey):eveningSteps(data,dayKey),done=slot==='morning'?day.morning:day.evening??[];
  const [skipped,setSkipped]=useState<string[]>([]);
  const required=steps.map((s,i)=>level==='full'||s.minimum?i:-1).filter(i=>i>=0),stepIds=steps.map(s=>s.id),current=currentGuidedIndex(required,done,skipped,stepIds),step=current===undefined?null:steps[current];
@@ -108,7 +108,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
    {words.reduced?<Copy variant="caption" muted>오늘 학습할 수 있는 카드가 {words.required}장이라 {words.required}장만 해요.</Copy>:null}
   </CardView></View>:complete?<><CelebrationHero character={slot==='morning'?'C01':'C04'} action={doneAction} title={level==='min'?'작게 해도, 해냈어요!':slot==='evening'?'포근하게 하루 마무리!':'아침 루틴 완료!'} subtitle="실천 기록을 캘린더에 남겼어요"/>{slot==='evening'?<Copy muted size={13}>저녁 루틴은 별도 사용 시간 보상 없이 실천 기록을 남겨요.</Copy>:<Copy muted size={13}>오늘 아침 루틴에서 받은 합계 {day.paid.morning}분 · 이미 받은 시간은 중복 지급되지 않아요.</Copy>}</>:<View><CharacterPeek character={slot==='morning'?'C01':'C04'} action={started&&step?routineAnimalAction(step.id,step.title):slot==='morning'?'A04':'A05'}/><CardView>
    <View style={[u.between,{gap:space.xs}]}><Text accessibilityRole="header" style={[type.heading,{color:c.text,flex:1}]}>{!started?`${required.length}개의 작은 행동을 함께해요`:step?.title??''}</Text>{started&&step?rotateButton:null}</View>
-   <Copy muted>{!started?`약 ${totalMinutes}분 · ${slot==='morning'?'07:00까지 하루를 준비해요.':'잠들기 전 내일의 나를 챙겨요.'}`:step?shownStepDetail(step):''}</Copy>
+   <Copy muted>{!started?`약 ${totalMinutes}분 · ${routineIntro(slot,Date.now())}`:step?shownStepDetail(step):''}</Copy>
    {started&&step?<View style={{gap:space.sm,paddingTop:space.xs}}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
      {backButton}{timerFace}{skipButton}

@@ -27,11 +27,37 @@ export const SUGGESTED_EVENING:MorningStep[]=[
  {id:'wind-down',title:'화면 없이 쉬기',detail:'22시 취침을 준비해요.',minimum:false,minutes:20},
 ];
 export function previousDay(key:string){const d=new Date(`${key}T12:00:00`);d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+/** BL-17: a day with no day before it in the record (the first day of using the app). */
+export const isFirstDay=(data:RoutineData,key:string)=>!Object.keys(data.days??{}).some(k=>k<key);
+/**
+ * BL-17 (lead's decisions 11/8, Diana W2·W3): the first day starts morning and evening at '오늘은 작게', so 110 and 50 minutes
+ * do not greet a new user. Later days keep the old rule. A level the lead picked (day.guidedLevels) always wins.
+ */
+export function defaultGuidedLevel(data:RoutineData,key:string,slot:'morning'|'evening'):'full'|'min'{
+ if(isFirstDay(data,key))return 'min';
+ return slot==='morning'&&isReturnDay(data,key)?'min':'full';
+}
+/** The line under the routine's minutes. The morning's 07:00 is only said while it is still ahead (W2, W2-7). */
+export const MORNING_READY_HOUR=7;
+export function routineIntro(slot:'morning'|'evening',now=Date.now()){
+ if(slot==='evening')return '잠들기 전 내일의 나를 챙겨요.';
+ return new Date(now).getHours()<MORNING_READY_HOUR?'07:00까지 하루를 준비해요.':'오늘 하루를 준비해요.';
+}
 export function isReturnDay(data:RoutineData,key:string){const prev=data.days[previousDay(key)];return Object.keys(data.days).some(k=>k<key)&&!prev?.paid.morning;}
 export function planTimeline(steps:MorningStep[],start='04:30'){
  let minute=Number(start.slice(0,2))*60+Number(start.slice(3));return steps.map(step=>{const at=minute;minute+=step.minutes??5;return {step,start:`${String(Math.floor(at/60)%24).padStart(2,'0')}:${String(at%60).padStart(2,'0')}`,end:`${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`};});
 }
 export function eveningSteps(data:RoutineData,key:string){return getDay(data,key).eveningPlan??data.eveningSteps??SUGGESTED_EVENING;}
+/**
+ * The evening routine is done when every step the day's level asks for is checked: all of them for '전체 목표', the minimum
+ * ones for '오늘은 작게' (the routine screen's own rule). With '작게' as the first day's default, a small evening must count
+ * (Grace review, BL-17). No steps at all reads as true; callers keep their own rule for that. No reward rides on it.
+ */
+export function eveningRequiredDone(data:RoutineData,key:string){
+ const steps=eveningSteps(data,key),day=getDay(data,key),level=day.guidedLevels?.evening??defaultGuidedLevel(data,key,'evening');
+ const small=level==='min'&&steps.some(s=>s.minimum);
+ return steps.every((s,i)=>(small&&!s.minimum)||!!day.evening?.[i]);
+}
 export function saveEveningSteps(data:RoutineData,steps:MorningStep[]):RoutineData{
  const valid=saveMorningSteps(data,steps);return {...data,eveningSteps:valid.morningSteps};
 }

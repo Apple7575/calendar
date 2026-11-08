@@ -1,6 +1,6 @@
 import type {RoutineData} from './routineModel';
 import {getDay,morningSteps} from './routineModel';
-import {eveningSteps} from './dailyPlan';
+import {eveningRequiredDone,eveningSteps} from './dailyPlan';
 import {completedHabitGoal,focusSubject,habitOrderPolicy,type HabitGoal} from './habitOrder';
 import {nextPriorityTask,priorityPlan} from './priorityPlan';
 import {routineStreak} from './routineActivity';
@@ -47,7 +47,7 @@ function sceneOf(data:RoutineData,dayKey:string,doneToday:boolean,completedDays:
 
 export function homeNowCard(data:RoutineData,dayKey:string,now=Date.now()):NowCard{
  const day=getDay(data,dayKey),timer=data.bookTimer;
- const evening=eveningSteps(data,dayKey),eveningDone=evening.length===0||evening.every((_,i)=>day.evening?.[i]);
+ const evening=eveningSteps(data,dayKey),eveningDone=evening.length===0||eveningRequiredDone(data,dayKey);
  const morningTotal=morningSteps(data,dayKey).length,morningDone=day.paid.morning>0,morningCount=day.morning.filter(Boolean).length;
  const plan=priorityPlan(data,dayKey),pending=nextPriorityTask(data,dayKey,now);
  const progress=day.orderProgress,policy=habitOrderPolicy(data);
