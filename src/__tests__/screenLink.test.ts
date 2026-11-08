@@ -15,6 +15,8 @@ describe('which links are ours',()=>{
   ['calendarapp://diary',{kind:'diary'}],
   ['calendarapp://diary/',{kind:'diary'}],
   ['CALENDARAPP://TODAY',{kind:'today'}],
+  ['calendarapp://goal',{kind:'goal'}],
+  ['calendarapp://goal?id=x&reward=50',{kind:'goal'}],
   ['calendarapp://today?from=nfc-door',{kind:'today'}],
   ['calendarapp://routine',{kind:'routine'}],
   ['calendarapp://routine?from=nfc',{kind:'routine'}],
@@ -42,6 +44,7 @@ describe('where each link lands',()=>{
   expect(screenLinkTarget({kind:'diary'},at(22))).toEqual({name:'DiaryEdit',params:{date:'2026-11-14'}});
   expect(screenLinkTarget({kind:'diary'},at(1))).toEqual({name:'DiaryEdit',params:{date:'2026-11-13'}});
  });
+ test('goal: the goal tab',()=>expect(screenLinkTarget({kind:'goal'},at(15))).toEqual({name:'Main',params:{screen:'GoalTab'}}));
  test('today: the Today tab',()=>expect(screenLinkTarget({kind:'today'},at(15))).toEqual({name:'Main',params:{screen:'Today'}}));
  test('routine with a slot: that slot at any hour',()=>{
   expect(screenLinkTarget({kind:'routine',slot:'evening'},at(9))).toEqual({name:'GuidedRoutine',params:{slot:'evening'}});

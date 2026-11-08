@@ -32,6 +32,10 @@ import {breakAlarmAt,prepareBreakAlarm,syncBreakAlarm} from '../../lib/breakAlar
 import {useRestAlarmSetting} from './useRestAlarmSetting';
 import {streakWidgetPayload} from '../../lib/streakWidget';
 import {writeStreakWidget} from '../../lib/streakWidgetStorage';
+import {goalWidgetPayload} from '../../lib/goalWidget';
+import {writeGoalWidget} from '../../lib/goalWidgetStorage';
+import {goalWidgetForLockScreen} from '../../lib/goalWidgetView';
+import {useHideLockSubject} from './useHideLockSubject';
 import {appIconSlot} from '../../lib/appIcon';
 import {syncAppIcon} from '../../lib/appIconSync';
 import {notificationFace} from '../../lib/notificationFace';
@@ -191,6 +195,9 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   }, [ready, syncDecks]);
   // 기록이 저장되거나 04시에 하루가 바뀌면 연속 실천 위젯에 같은 값을 넘긴다. 홈의 연속 실천과 같은 계산이다.
   useEffect(()=>{if(ready)writeStreakWidget(streakWidgetPayload(data,dayKey));},[ready,data,dayKey]);
+  // BL-65: 잠금 화면 목표 위젯. BL-45 스위치를 읽기 전에는 쓰지 않는다(이유가 잠금 화면에 먼저 나가지 않게).
+  const [hideLockSubject,,hideLockSubjectLoaded]=useHideLockSubject();
+  useEffect(()=>{if(ready&&hideLockSubjectLoaded)writeGoalWidget(goalWidgetForLockScreen(goalWidgetPayload(data,dayKey),hideLockSubject));},[ready,data,dayKey,hideLockSubject,hideLockSubjectLoaded]);
   // 앱 아이콘: 12시 기준 오전·오후 칸마다 그날 동물의 표정으로 바꾼다(appIcon.ts). 앱이 열려 있을 때만 바뀐다.
   const iconSlot=appIconSlot(now.getHours());
   useEffect(()=>{if(ready)void syncAppIcon(dayKey,now.getHours(),streakWidgetPayload(data,dayKey).todayDone);},[ready,data,dayKey,iconSlot]);// eslint-disable-line react-hooks/exhaustive-deps
