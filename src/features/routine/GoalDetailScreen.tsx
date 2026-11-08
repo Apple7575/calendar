@@ -96,11 +96,12 @@ function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit
  </>;
  return <>
   {wrap&&finished?<GoalWrapStep title={goal.title} wrap={wrap} onNext={onNext}/>:null}
-  <CardView>
+  {/* 끝낸 목표에 한 장이 있으면 이름·이유가 이미 위에 있으므로 제목 칸은 그리지 않는다. */}
+  {wrap&&finished?null:<CardView>
    {finished?<Copy variant="label" muted>끝낸 목표</Copy>:due?<Copy variant="label" style={{color:colorRoles(theme).primary.ink}}>{due.label}</Copy>:null}
    <Text {...koreanTitle.props} accessibilityRole="header" style={[koreanTitle.style,{color:theme.colors.text,fontSize:24,lineHeight:32,fontWeight:'800'}]}>{goal.title}</Text>
    {goal.why?<Copy muted>{goal.why}</Copy>:null}
-  </CardView>
+  </CardView>}
   {!finished&&due?.passed?(wrapOn?<Notice tone="warning" actionLabel="돌아보고 정하기" onAction={()=>setWrapping(true)}>정한 날짜가 지났어요. 한 장으로 돌아보고 끝맺거나 날짜를 다시 정해요.</Notice>:<Notice tone="warning" actionLabel="날짜 고치기" onAction={onEdit}>정한 날짜가 지났어요. 날짜를 고치거나 목표를 끝내 보세요.</Notice>):null}
   {!finished&&linked?<WeekCard goal={goal} today={today}/>:null}
   {finished?null:<NextStepCard goal={goal} today={today} onLink={onLink}/>}
