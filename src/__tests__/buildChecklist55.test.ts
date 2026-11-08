@@ -17,8 +17,10 @@ describe('빌드 55 확인표',()=>{
   expect(later.every(i=>i.title.startsWith('나중에 · '))).toBe(true);
   expect(b55.items.findIndex(i=>i.later)).toBe(24);
  });
- it('시간 사용은 2번에서 켜고 24번에서 확인, 자기 점검 줄 id는 그대로',()=>{
-  expect(now[1].id).toBe('time-use-start');expect(now[23].id).toBe('time-use-end');
+ it('시간 사용은 맨 끝 23·24번 한 쌍(공부를 시작하면 저절로 꺼져서, Grace 리뷰), 자기 점검 줄 id는 그대로',()=>{
+  expect(now[22].id).toBe('time-use-start');expect(now[23].id).toBe('time-use-end');
+  expect(now[22].how).toContain('공부는 시작하지 말고');
+  expect(now.find(i=>i.id==='rule-switches')!.how).toContain('시간 사용이 꺼진 상태에서');
   expect(now.some(i=>i.id==='self-check')).toBe(true);
   expect(later.some(i=>i.id==='later-landscape-celebration')).toBe(true);
  });
