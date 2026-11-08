@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {View} from 'react-native';
+import {View,useWindowDimensions} from 'react-native';
 import {addDays} from '../../lib/dateUtils';
 import {dailyTimeline,durationLabel} from '../../lib/dailyTimeline';
 import {activeGoals,goalWeek,readGoals} from '../../lib/routineGoals';
@@ -8,8 +8,11 @@ import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
 import {StartTimeMap} from './StartTimeMap';
-import {PICK_HOURS,PICK_MINUTES,startTimeSuggestion} from '../../lib/startTimeMap';
+import {PICK_HOURS,PICK_MINUTES} from '../../lib/startTimeMap';
+import {PROMISE_REASONS,promiseReason,promiseStartSuggestion,setPromiseReason,type PromiseReasonId} from '../../lib/missedPromiseReason';
 import {celebrate} from './Celebration';
+import {DeskPhotoNightCard} from './DeskPhoto';
+import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
@@ -19,6 +22,19 @@ const hourLabel=(h:number)=>`${h<12?'오전':'오후'} ${h%12||12}시`;
 
 function Row({label,value}:{label:string;value:string}){
  return <View style={[u.between,{gap:space.sm,minHeight:28}]}><Copy muted>{label}</Copy><Copy variant="label">{value}</Copy></View>;
+}
+
+/** BL-82: one optional reason under the missed-promise notice. Tapping the chosen chip again clears it. */
+function ReasonChips(){
+ const {data,dayKey,update}=useRoutine(),{fontScale}=useWindowDimensions(),chosen=promiseReason(data,dayKey),[error,setError]=useState('');
+ const pick=(id:PromiseReasonId)=>{setError('');update(current=>setPromiseReason(current,dayKey,promiseReason(current,dayKey)===id?null:id)).catch(e=>setError(e instanceof Error?e.message:'이유를 저장하지 못했어요. 다시 시도해 주세요.'));};
+ return <View testID="reflect-reason" style={{gap:space.xs}}>
+  <Copy variant="caption" muted>어떤 이유였나요? (선택)</Copy>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>
+   {PROMISE_REASONS.map(r=><View key={r.id} style={{flexGrow:1,flexBasis:fontScale>=1.3?'45%':'30%'}}><Choice fill label={r.label} selected={chosen===r.id} onPress={()=>pick(r.id)}/></View>)}
+  </View>
+  {error?<Notice tone="error">{error}</Notice>:null}
+ </View>;
 }
 
 function Today(){
@@ -33,7 +49,7 @@ function Today(){
     <Row label="받은 시간" value={`${t.earnedMinutes}분`}/>
    </View>
    {promise.status==='kept'?<Notice tone="success">{`${promise.startAt} 약속을 지켰어요.`}</Notice>
-   :promise.status==='missed'?<Notice tone="warning">{`${promise.startAt} 약속을 놓쳤어요. 내일 다시 정해요.`}</Notice>:null}
+   :promise.status==='missed'?<><Notice tone="warning">{`${promise.startAt} 약속을 놓쳤어요. 내일 다시 정해요.`}</Notice><ReasonChips/></>:null}
   </CardView>
   {goals.length?<CardView>
    <Copy variant="section">목표 진행</Copy>
@@ -51,7 +67,7 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
  const [hour,setHour]=useState<number|null>(hh?Number(hh):null),[minute,setMinute]=useState<typeof MINUTES[number]>((MINUTES as readonly string[]).includes(mm)?mm as typeof MINUTES[number]:'00');
  const [editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[saveError,setSaveError]=useState(''),[touched,setTouched]=useState(false);
  // BL-29: 약속이 아직 없으면 최근 4주 같은 요일의 평소 시작 시각을 미리 골라 둔다. 기록이 적으면 지금처럼 비워 둔다. 고른 뒤에는 건드리지 않는다.
- const suggestion=ready?startTimeSuggestion(data,addDays(dayKey,1)):null;
+ const suggestion=ready?promiseStartSuggestion(data,addDays(dayKey,1)):null;
  useEffect(()=>{if(suggestion&&!touched&&hour===null&&tomorrow.status==='none'){setHour(suggestion.hour);setMinute(suggestion.minute);}},[suggestion?.clock,touched,hour,tomorrow.status]);// eslint-disable-line react-hooks/exhaustive-deps
  const pickHour=(h:number)=>{setTouched(true);setHour(h);},pickMinute=(m:typeof MINUTES[number])=>{setTouched(true);setMinute(m);};
  const usual=!!suggestion&&hour===suggestion.hour&&minute===suggestion.minute;
@@ -82,6 +98,7 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
      <Segments value={minute} onChange={pickMinute} items={MINUTES.map(id=>({id,label:`${id}분`}))}/>
     </View>}
    </CardView>
+   <FeatureBoundary name="deskPhotoNight" fallback={null}><DeskPhotoNightCard today={dayKey}/></FeatureBoundary>
    {saveError?<Notice tone="error">{saveError}</Notice>:null}
   </>}
  </Page>;
