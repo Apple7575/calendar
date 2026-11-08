@@ -7,7 +7,8 @@ import {saveSpeakingAnswer,speakingRecords} from '../lib/speaking';
 import {parseSpeakingImport,prepareSpeakingImport,registerSpeakingImport,selectedImportLines,speakingImportIdSource,speakingImports,speakingImportTooLong,SPEAKING_IMPORT_LIMITS,type ImportRow} from '../lib/speakingImport';
 
 const at=Date.parse('2026-11-09T03:00:00Z');
-const long1='Quiero un café con leche, por favor.',long2='¿Cuánto cuesta este pastel de manzana?';
+const long1='Quiero un café con leche y un pastel de manzana, por favor.',long2='¿Cuánto cuesta este pastel de manzana con un café grande hoy?';
+const mid='¿Cuánto cuesta?',mid2='Me gusta mucho el café';
 const register=(data=emptyData(),text:string,id='a',mode:'own'|'full'='own')=>registerSpeakingImport(data,{id,language:'es',mode,lines:selectedImportLines(prepareSpeakingImport(data,text,mode).rows)},at);
 const ids=(rows:ImportRow[])=>rows.filter(r=>r.selected).map(r=>r.text);
 
@@ -42,7 +43,7 @@ describe('reading what was pasted',()=>{
   expect(parseSpeakingImport(`You:\n오전 9:12\n${long1}\n9:13 PM`,'full').turns[0].text).toBe(long1);
  });
  test('a combining accent counts the same as the composed letter',()=>{
-  const composed=parseSpeakingImport('café año','own').turns[0],combined=parseSpeakingImport('café año','own').turns[0];
+  const composed=parseSpeakingImport('café año','own').turns[0],combined=parseSpeakingImport('cafe\u0301 an\u0303o','own').turns[0];
   expect(combined.chars).toBe(composed.chars);
   expect(composed.chars).toBe(7);
  });
@@ -172,19 +173,54 @@ describe('the same words again',()=>{
  });
 });
 
+describe('practising the same sentence again (Sophie review 1)',()=>{
+ test('a sentence under 37 letters said in a later conversation is new practice',()=>{
+  const saved=register(undefined,`${long1}\n${mid}`);
+  expect(prepareSpeakingImport(saved,`${long2}\n${mid}`,'own').rows[1]).toMatchObject({state:'new',selected:true});
+ });
+ test('the same conversation pasted again is still found',()=>{
+  const saved=register(undefined,`${long1}\n${mid}`);
+  expect(prepareSpeakingImport(saved,`${long1}\n${mid}`,'own').rows.map(r=>r.state)).toEqual(['already','already']);
+ });
+ test('a sentence of 37 letters or more is found wherever it comes',()=>{
+  const saved=register(undefined,long1);
+  expect(prepareSpeakingImport(saved,`${long2}\n${long1}`,'own').rows[1].state).toBe('already');
+ });
+ test('inside one paste a sentence of 8 letters or more counts once, wherever it comes',()=>{
+  const {rows}=prepareSpeakingImport(emptyData(),`${mid}\n${mid2}\n${mid}`,'own');
+  expect(rows.map(r=>r.state)).toEqual(['new','new','repeat']);
+  expect(selectedImportLines(rows)).toHaveLength(2);
+ });
+ test('a sentence already registered and said again later in the paste is not paid in its new place',()=>{
+  const saved=register(undefined,mid),{rows}=prepareSpeakingImport(saved,`${mid}\n${mid2}\n${mid}`,'own');
+  expect(rows.map(r=>r.state)).toEqual(['already','new','repeat']);
+ });
+});
+
+describe('the number on the button is the number saved (Sophie review 2)',()=>{
+ const shown=(text:string,data=emptyData())=>selectedImportLines(prepareSpeakingImport(data,text,'own').rows).reduce((n,l)=>n+l.chars,0);
+ test.each([['Sí\nSí\nSí',6],['はい\nはい\nはい\nはい',8],['Sí\nNo\nSí\nNo',8]])('%j',(text,chars)=>{
+  expect(shown(text)).toBe(chars);
+  expect(speakingImports(register(undefined,text))[0].confirmedChars).toBe(chars);
+ });
+ test('the same short words pasted again are all found',()=>{
+  const saved=register(undefined,'Sí\nSí\nSí');
+  expect(shown('Sí\nSí\nSí',saved)).toBe(0);
+  expect(prepareSpeakingImport(saved,'Sí\nSí\nSí','own').rows.every(r=>r.state==='already')).toBe(true);
+ });
+});
+
 describe('the registration id comes from the words (Sophie review 5)',()=>{
  const source=(text:string,mode:'own'|'full'='own')=>speakingImportIdSource(prepareSpeakingImport(emptyData(),text,mode).rows);
  test('labels, spacing and how the accent was typed do not change it',()=>{
-  expect(source(`You:  ${long1}
-ChatGPT: Claro.`,'full')).toBe(source(long1));
-  expect(source('Quiero un café con leche')).toBe(source('Quiero un café con leche'));
+  expect(source(`You:  ${long1}\nChatGPT: Claro.`,'full')).toBe(source(long1));
+  expect(source('Quiero un cafe\u0301 con leche')).toBe(source('Quiero un café con leche'));
  });
  test('other words give another id',()=>{
   expect(source(long1)).not.toBe(source(long2));
  });
  test('GPT words and unchosen lines are left out',()=>{
-  const {rows}=prepareSpeakingImport(emptyData(),`You: ${long1}
-ChatGPT: ${long2}`,'full');
+  const {rows}=prepareSpeakingImport(emptyData(),`You: ${long1}\nChatGPT: ${long2}`,'full');
   expect(speakingImportIdSource(rows)).toBe(source(long1));
  });
  test('nothing past the storage limit is cut before it is read',()=>{

@@ -57,25 +57,31 @@ function mark(s:string){
  b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
  return (4294967296*(2097151&b)+(a>>>0)).toString(36);
 }
-/** A word as short as "sí" is said again and again in real practice, so it only counts as a repeat in the same place in the talk. */
-const SHORT=8;
+/**
+ * Between conversations, a sentence under 37 letters is the same one only in the same place in the talk, since a learner rightly
+ * says it again another day (isSimilarSpeech does not look under 37 either). Inside one paste a line of 8 letters or more counts
+ * once, wherever it comes, so copying a sentence cannot add up. Shorter ones such as "sí" all count, each numbered within its place.
+ */
+const SAME_ANYWHERE=37,ONCE_PER_PASTE=8;
 const valid=(r:SpeakingImport|null|undefined):r is SpeakingImport=>!!r&&typeof r==='object'&&typeof r.id==='string'&&Array.isArray(r.fingerprints);
 export const speakingImports=(data:RoutineData):SpeakingImport[]=>Array.isArray(data.speakingImports)?data.speakingImports.filter(valid):[];
 const knownMarks=(data:RoutineData)=>new Set(speakingImports(data).flatMap(r=>r.fingerprints));
 
 /** The confirm step. Marks are per line, so a turn split differently between two pastes still matches. */
 export function prepareSpeakingImport(data:RoutineData,raw:string,mode:ImportMode){
- const parsed=parseSpeakingImport(raw,mode),known=knownMarks(data),seen=new Set<string>();
+ const parsed=parseSpeakingImport(raw,mode),known=knownMarks(data),said=new Set<string>(),places=new Map<string,number>();
  let before='^';
  const rows=parsed.turns.map((t):ImportRow=>{
   const fresh:ImportLine[]=[];let knownLines=0,repeated=0;
   if(t.speaker!=='gpt')for(const line of t.lines){
    const key=keyOf(line),chars=spokenChars(line);if(!chars)continue;
-   const short=chars<SHORT,fingerprint=mark(short?before+'|'+key:key);before=key;
+   const place=before+'|'+key,nth=places.get(place)??0,oncePerPaste=chars>=ONCE_PER_PASTE;
+   const fingerprint=mark(chars>=SAME_ANYWHERE?key:oncePerPaste?place:place+'|'+nth);
+   before=key;places.set(place,nth+1);
    if(known.has(fingerprint))knownLines+=1;
-   else if(!short&&seen.has(fingerprint))repeated+=1;
+   else if(oncePerPaste&&said.has(key))repeated+=1;
    else fresh.push({fingerprint,chars,key});
-   seen.add(fingerprint);
+   if(oncePerPaste)said.add(key);
   }
   const state=fresh.length||t.speaker==='gpt'?'new':knownLines?'already':repeated?'repeat':'new',selectable=t.speaker!=='gpt'&&state==='new'&&fresh.length>0;
   return {...t,state,fresh,selectable,selected:selectable&&t.speaker==='me'&&!t.koreanMostly};
