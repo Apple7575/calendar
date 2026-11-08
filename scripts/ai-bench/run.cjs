@@ -27,6 +27,19 @@ const RUN = process.argv.includes('--run');
 const APPROVED = arg('--approved');
 const PHASE = Number(arg('--phase') || 2);
 const MODELS = (arg('--models') || DEFAULT_MODELS.join(',')).split(',').map(s => s.trim()).filter(Boolean);
+// 모델별 reasoning_effort 바꾸기(Kai 리뷰 1). 함수는 'minimal'을 보내는데 gpt-5.4-mini는 그 값을 받지 않는다(Kai, 모델 페이지).
+// 기본값 'low'는 운영 concept-lab이 같은 모델에 이미 보내는 값이다(handler.ts, 확인). --effort 모델=값,모델=값 으로 바꾸고, --effort none 이면 바꾸지 않는다.
+const DEFAULT_EFFORT = {'gpt-5.4-mini-2026-03-17': 'low'};
+const EFFORT = (() => {
+  const raw = arg('--effort');
+  if (raw === 'none') return {};
+  const map = {...DEFAULT_EFFORT, ...Object.fromEntries((raw || '').split(',').filter(Boolean).map(p => p.split('=').map(s => s.trim())))};
+  return Object.fromEntries(Object.entries(map).filter(([m]) => MODELS.includes(m)));
+})();
+const PROBE = process.argv.includes('--probe');          // 모델마다 짧은 1건만(말하기 sp-01). 사진 필요 없음
+const BUDGET = Math.min(Number(arg('--budget') || BUDGET_USD), BUDGET_USD); // 낮추기만 된다
+const FAKE_REJECT = RUN ? null : arg('--fake-reject');   // dry-run 전용: 이 모델은 400으로 거절된 척(멈춤 확인용)
+const IMAGE_TOKENS = 2940; // 사진 1장 입력 토큰 추정. gpt-5.4-mini high, 2,200px ≈ 2,500패치 × 1.2(Kai, vision 문서). gpt-5-mini는 확인 못 함 → 같은 값
 
 function loadTs(file, context) {
   const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -98,11 +111,12 @@ async function main() {
   const unknown = MODELS.filter(m => !usage.PRICES[m]);
   if (unknown.length) console.warn('가격표(_shared/aiUsage.ts)에 없는 모델: ' + unknown.join(', ') + ' → 가장 비싼 값으로 셉니다');
 
-  const items = [...hw, ...sp];
-  const planned = items.length * MODELS.length;
+  // 순서: ① 모델마다 짧은 확인 1건(sp-01)을 먼저 보낸다 → 거절된 모델은 나머지를 보내지 않는다(Paul ①). ② 나머지 말하기 → 필기(비싼 것 나중).
+  const probe = sp.slice(0, 1), rest = PROBE ? [] : [...sp.slice(1), ...hw];
+  const planned = (probe.length + rest.length) * MODELS.length;
   const photos = {};
-  for (const it of hw) photos[it.id] = await photoBase64(it.id); // dry-run에서도 줄이기까지 해 본다(API 없음)
-  const missing = hw.filter(it => !photos[it.id]).map(it => it.id);
+  for (const it of PROBE ? [] : hw) photos[it.id] = await photoBase64(it.id); // dry-run에서도 줄이기까지 해 본다(API 없음)
+  const missing = PROBE ? [] : hw.filter(it => !photos[it.id]).map(it => it.id);
 
   if (RUN) {
     if (!APPROVED) throw Error('--approved "<대표님 승인 메모>" 없이 실제 호출하지 않아요.');
@@ -111,26 +125,37 @@ async function main() {
     if (planned > MAX_CALLS) throw Error(`호출 ${planned}회는 상한 ${MAX_CALLS}회를 넘어요.`);
   }
 
-  let model = MODELS[0], current = null, calls = 0, spentMicros = 0, lastMicros = 0, lastMs = null, requestOk = true, stop = null;
+  let model = MODELS[0], current = null, calls = 0, sent = 0, spentMicros = 0, lastMicros = 0, lastMs = null, requestOk = true, stop = null, upstream = null;
+  const rejected = {}; // 모델 → OpenAI가 요청을 거절한 이유. 그 모델의 나머지 건은 보내지 않는다(Kai 리뷰 1)
   const env = () => ({OPENAI_API_KEY: RUN ? process.env.OPENAI_API_KEY : 'dry-run-not-a-key', SUPABASE_URL: 'https://bench.invalid', SUPABASE_ANON_KEY: 'bench', SPEAKING_MODEL: model, HANDWRITING_MODEL: model});
   const call = async (url, options) => {
-    const body = JSON.parse(options.body);
+    let body = JSON.parse(options.body);
     // 요청 모양 확인: 운영과 같은 모델 바꾸기·저장 안 함·엄격 스키마
     if (url !== 'https://api.openai.com/v1/chat/completions' || body.model !== model || body.store !== false || body.response_format?.json_schema?.strict !== true) requestOk = false;
-    if (!RUN) {
-      const chars = JSON.stringify(body.messages).length;
-      const tokensIn = Math.ceil(chars / 2) + (current.set === 'handwriting' ? 1500 : 0);
-      const tokensOut = current.set === 'handwriting' ? 400 : 300;
-      lastMs = null;
-      return Response.json({choices: [{finish_reason: 'stop', message: {content: JSON.stringify(fakeOut(current))}}], usage: {prompt_tokens: tokensIn, completion_tokens: tokensOut}});
-    }
+    if (EFFORT[model]) { body = {...body, reasoning_effort: EFFORT[model]}; options = {...options, body: JSON.stringify(body)}; } // 운영과 다름: 표에 적는다
+    // 다음 1건의 최악 비용(입력 추정 + 최대 출력 토큰 전부)을 더해도 예산 안일 때만 보낸다(Kai 리뷰 4: 마지막 1건 넘침 막기)
+    const estIn = Math.ceil(JSON.stringify(body.messages).length / 2) + (current.set === 'handwriting' ? IMAGE_TOKENS : 0);
+    const worst = usage.costMicros(model, estIn, body.max_completion_tokens || 0);
     // 함수가 예외를 502로 바꿔 버리므로, 멈춤은 stop 표시로 바깥 반복에 알린다
-    if (calls >= MAX_CALLS) { stop = `호출 상한 ${MAX_CALLS}회`; throw Error(stop); }
-    if (spentMicros / 1e6 >= BUDGET_USD * 0.9) { stop = `예산 90%($${(BUDGET_USD * 0.9).toFixed(2)})`; throw Error(stop); }
+    if (sent >= MAX_CALLS) { stop = `호출 상한 ${MAX_CALLS}회`; throw Error(stop); }
+    if ((spentMicros + worst) / 1e6 > BUDGET) { stop = `예산 $${BUDGET}(다음 1건 최악 $${(worst / 1e6).toFixed(3)}를 더하면 넘음)`; throw Error(stop); }
+    sent++;
+    if (!RUN) {
+      lastMs = null; upstream = null;
+      if (FAKE_REJECT === model) { upstream = 'HTTP 400 reasoning_effort (가짜)'; return Response.json({error: {code: 'unsupported_value', param: 'reasoning_effort'}}, {status: 400}); }
+      const tokensOut = current.set === 'handwriting' ? 400 : 300;
+      return Response.json({choices: [{finish_reason: 'stop', message: {content: JSON.stringify(fakeOut(current))}}], usage: {prompt_tokens: estIn, completion_tokens: tokensOut}});
+    }
     calls++;
     const t0 = Date.now();
     const res = await fetch(url, options);
     lastMs = Date.now() - t0;
+    upstream = null;
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+      // 요청 자체가 거절됨(예: 모델이 받지 않는 값). 오류 코드·항목 이름만 남긴다(메시지 원문은 쓰지 않음)
+      const e = await res.clone().json().catch(() => ({}));
+      upstream = `HTTP ${res.status} ${e?.error?.param || ''} ${e?.error?.code || ''}`.trim();
+    }
     return res;
   };
   const onRecord = (m, body) => { const u = usage.readUsage(body); lastMicros = usage.costMicros(m, u.tokensIn, u.tokensOut); spentMicros += lastMicros; };
@@ -140,9 +165,10 @@ async function main() {
   };
 
   const rows = [];
-  for (const m of MODELS) {
+  sending: for (const group of [probe, rest]) for (const m of MODELS) {
     model = m;
-    for (const it of items) {
+    for (const it of group) {
+      if (rejected[m]) break;
       current = it; lastMicros = 0; lastMs = null;
       const body = it.set === 'handwriting'
         ? {image: RUN ? photos[it.id] : 'A'.repeat(200)}
@@ -150,11 +176,12 @@ async function main() {
       let out = null, status = 0;
       const res = await handlers[it.set](post(body)); status = res.status; out = res.ok ? await res.json() : null;
       if (stop) break; // 이번 건은 보내지 않았으니 표에 넣지 않는다
+      if (upstream) rejected[m] = upstream;
       const s = it.set === 'handwriting' ? scoreHandwriting(it, out) : scoreSpeaking(it, out);
       rows.push({set: it.set === 'handwriting' ? '필기' : '말하기', condition: it.set === 'handwriting' ? it.condition : it.tag, model: m, id: it.id, status, pass: s.pass, cer: s.cer, ms: lastMs, micros: lastMicros});
       out = null; // 모델 출력 원문은 남기지 않는다
     }
-    if (stop) break;
+    if (stop) break sending;
   }
 
   const {table, total} = summarize(rows, MODELS);
@@ -163,11 +190,13 @@ async function main() {
     '',
     `- 모드: ${RUN ? '실제 호출 · 승인: ' + APPROVED : 'dry-run (API 호출 0회, 응답은 정답을 넣은 가짜, 시간 없음, 비용은 추정 토큰)'}`,
     `- 세트: 필기 ${hw.length}장(phase ≤ ${PHASE}) · 말하기 ${sp.length}개 · 모델 ${MODELS.join(', ')}`,
-    `- 요청 수: ${rows.length} / 계획 ${planned} (상한 ${MAX_CALLS}) · 실제 API 호출 ${calls}회`,
+    `- 요청 수: ${rows.length} / 계획 ${planned} (상한 ${MAX_CALLS}) · 실제 API 호출 ${calls}회${PROBE ? ' · 확인 1회(--probe)' : ''}`,
     ...(stop ? [`- **중간에 멈춤: ${stop}** — 표는 멈추기 전까지만`] : []),
+    ...Object.entries(rejected).map(([m, why]) => `- **${m}: OpenAI가 요청을 거절(${why}) → 이 모델 나머지는 보내지 않음.** 운영 코드 그대로는 이 모델을 쓸 수 없다는 뜻`),
+    ...Object.entries(EFFORT).map(([m, v]) => `- **${m}: reasoning_effort를 ${v}로 바꿔 보냄(운영과 다름).** 이 모델을 쓰려면 서버 함수도 고쳐야 함`),
     `- 사진: ${hw.length - missing.length}/${hw.length} 있음${missing.length ? ' (없음: ' + missing.join(', ') + ')' : ''}`,
     `- 요청 모양(모델 바꾸기·store:false·strict 스키마): ${requestOk ? '맞음' : '다름 — 확인 필요'}`,
-    `- 비용 합계(정가 환산${RUN ? '' : ', 추정'}): $${(spentMicros / 1e6).toFixed(4)} · 예산 상한 $${BUDGET_USD}`,
+    `- 비용 합계(정가 환산${RUN ? '' : ', 추정'}): $${(spentMicros / 1e6).toFixed(4)} · 예산 상한 $${BUDGET}`,
     `- 사진 줄이기 도구(jimp-compact, 긴 변 ${LONGEST}px): ${(() => { try { require.resolve('jimp-compact'); return '있음'; } catch { return '없음 — 실제 실행 전 확인'; } })()}`,
     '', '',
   ];
