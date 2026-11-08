@@ -6,6 +6,7 @@ import {FOCUS_NOISES,FOCUS_NOISE_LABEL,type FocusNoise} from '../../lib/focusNoi
 import {focusNoiseChoice,loadFocusNoise,saveFocusNoise,subscribeFocusNoise} from '../../lib/focusNoisePrefs';
 import {tapLight} from '../../lib/haptics';
 import {control,radii,space,type} from '../../theme/tokens';
+import {focusTheme,overtimeTheme} from '../../theme/themes';
 
 /**
  * 집중 타이머 ⋯ 메뉴 (Paul 11/8, 대표님 결정 #33 B안, 시안 team-reports/design/focus-menu/).
@@ -15,7 +16,7 @@ import {control,radii,space,type} from '../../theme/tokens';
 export type FocusMenuColors={text:string;muted:string;accent:string;onAccent:string;panel:string;cell:string;line:string};
 type Props={colors:FocusMenuColors;inverted:boolean;alarm?:{on:boolean;onChange:(on:boolean)=>void};onRotate?:()=>void;landscape:boolean;subject:string;onLeaveNote?:()=>void;onAdjust?:()=>void;onFinish?:()=>void};
 
-/** 고른 집중 소리. 소리 재생기(expo-av)를 부르지 않는 설정 값만 본다. */
+/** 고른 집중 소리. FocusNoise.tsx의 같은 훅과 값이 같지만, 그 파일은 소리 재생기(expo-av)를 불러서 타이머 화면·테스트가 무거워지므로 설정 값만 보는 이 훅을 따로 둔다. */
 export function useFocusNoiseChoice():FocusNoise{const [value,setValue]=useState(focusNoiseChoice());useEffect(()=>{const off=subscribeFocusNoise(setValue);void loadFocusNoise().then(setValue);return off;},[]);return value;}
 
 const NOISE_ICON:Record<FocusNoise,keyof typeof Ionicons.glyphMap>={off:'volume-mute-outline',rain:'rainy-outline',white:'radio-outline',cafe:'cafe-outline'};
@@ -44,12 +45,12 @@ export function FocusMenu({open,close,colors:p,inverted,alarm,onRotate,landscape
  if(noise!=='off')lastKind.current=noise;
  const pickNoise=(value:FocusNoise)=>{setError('');void saveFocusNoise(value).catch(()=>setError('소리 설정을 저장하지 못했어요. 다시 눌러 주세요.'))};
  const done=(fn?:()=>void)=>()=>{setEnding(false);close();fn?.()};
- const switchColors={trackColor:{true:inverted?p.text:p.accent,false:p.line},thumbColor:inverted?p.panel:undefined};
+ const switchColors={trackColor:{true:inverted?p.text:p.accent,false:p.line},thumbColor:inverted?p.panel:'#FFFFFF'};
  const cardWidth=Math.min(340,width-space.md*2);
  return <Modal supportedOrientations={['portrait','landscape']} visible={open} transparent animationType="fade" onRequestClose={done()}>
   <View style={{flex:1,backgroundColor:inverted?'rgba(40,60,20,0.25)':'rgba(0,0,0,0.45)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={done()} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
-   <View testID="focus-menu" style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:cardWidth,maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,borderRadius:radii.card,backgroundColor:inverted?'#E6F7C4':'#1C1C1C',borderWidth:1,borderColor:p.line}}>
+   <View testID="focus-menu" style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:cardWidth,maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,borderRadius:radii.card,backgroundColor:inverted?overtimeTheme.colors.card:focusTheme.colors.card,borderWidth:1,borderColor:p.line}}>
     <ScrollView contentContainerStyle={{padding:space.xs}}>
      <FocusMenuRow testID="focus-menu-noise" icon={NOISE_ICON[noise]} label="집중 소리" colors={p} right={<><Text style={{...type.caption,color:p.muted}}>{noise==='off'?'꺼짐':FOCUS_NOISE_LABEL[noise]}</Text><Switch accessibilityRole="switch" accessibilityLabel="집중 소리" accessibilityState={{checked:noise!=='off'}} {...({'aria-checked':noise!=='off'} as object)} value={noise!=='off'} onValueChange={on=>pickNoise(on?lastKind.current:'off')} {...switchColors}/></>}/>
      {noise!=='off'?<View accessibilityRole="radiogroup" style={{flexDirection:'row',gap:space.xs,paddingHorizontal:space.sm,paddingBottom:space.xs,flexWrap:'wrap'}}>{KINDS.map(k=><Pressable key={k} accessibilityRole="radio" accessibilityState={{checked:noise===k}} accessibilityLabel={FOCUS_NOISE_LABEL[k]} onPress={()=>pickNoise(k)} style={{minHeight:36,paddingHorizontal:space.sm,justifyContent:'center',borderRadius:radii.chip,borderWidth:1,borderColor:noise===k?(inverted?p.text:p.accent):p.line,backgroundColor:noise===k?(inverted?p.text:p.accent):'transparent'}}><Text style={{...type.caption,fontWeight:'700',color:noise===k?(inverted?p.panel:p.onAccent):p.text}}>{FOCUS_NOISE_LABEL[k]}</Text></Pressable>)}</View>:null}
