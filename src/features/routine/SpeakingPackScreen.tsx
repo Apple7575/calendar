@@ -19,7 +19,7 @@ function PackRow({pack,onDelete}:{pack:SpeakingPack;onDelete:()=>void}){
  const [asking,setAsking]=useState(false);
  return <View style={{flexDirection:'row',alignItems:'center',gap:space.sm,paddingVertical:space.xs}}>
   <View style={{flex:1,minWidth:0,gap:2}}><Copy variant="label">{pack.name}</Copy><Copy variant="caption" muted>{LANGUAGE_NAME[pack.language]+' · '+pack.questions.length+'문항'}</Copy></View>
-  {asking?<Link label="정말 지우기" onPress={onDelete}/>:<Link muted label="지우기" onPress={()=>setAsking(true)}/>}
+  {asking?<><Link muted label="취소" onPress={()=>setAsking(false)}/><Action compact variant="danger" label="정말 지우기" onPress={onDelete}/></>:<Link muted label="지우기" onPress={()=>setAsking(true)}/>}
  </View>;
 }
 
@@ -41,7 +41,7 @@ export function SpeakingPackScreen({navigation}:RootScreenProps<'SpeakingPack'>)
   setError('');
   if(await deleteSpeakingPack(data,id))setList(speakingPacks());else setError('마치지 않은 답이 있는 묶음이에요. 그 말하기를 마친 뒤 지울 수 있어요.');
  };
- return <Page title="내 질문 묶음" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>} footer={full?undefined:<Action label={parsed.questions.length&&!parsed.problem?parsed.questions.length+'문항 저장하기':'저장하기'} disabled={!ready||busy||!name.trim()||!!parsed.problem} loading={busy} onPress={()=>void save()}/>}>
+ return <Page title="내 질문 묶음" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>} footer={full?undefined:<Action label={!parsed.questions.length||parsed.problem?'저장하기':!name.trim()?'이름을 적어 주세요':parsed.questions.length+'문항 저장하기'} disabled={!ready||busy||!name.trim()||!!parsed.problem} loading={busy} onPress={()=>void save()}/>}>
   {broken?<Notice tone="warning">저장된 묶음을 읽지 못해 빈 목록으로 열었어요.</Notice>:null}
   {error?<Notice tone="warning">{error}</Notice>:null}
   {list.length?<CardView>
