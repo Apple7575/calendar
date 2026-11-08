@@ -95,6 +95,11 @@ test('saving stays on the record it opened on, even if another study appears',as
  expect(mockState.data.bookSessions.find((s:any)=>s.id==='a').recap).toBe('이 공부 정리');
  expect(mockState.data.bookSessions.find((s:any)=>s.id==='later').recap).toBeUndefined();
 });
+test('the second page can scroll the box above the keyboard (Diana): checked on a phone, the wiring here',()=>{
+ const source=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/EarnedRewardScreen.tsx'),'utf8');
+ expect(source).toContain('automaticallyAdjustKeyboardInsets');
+ expect(source).toContain('<PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider>');
+});
 test('no study to attach it to means no button',async()=>{
  mockState.data=emptyData();
  const tree=await mount();

@@ -11,7 +11,7 @@ import {timeWallet} from '../../lib/timeWallet';
 import {finishFocusRun,startBookTimer} from '../../lib/bookStudy';
 import {focusRampStatus} from '../../lib/focusRamp';
 import * as Crypto from 'expo-crypto';
-import {Action,Mascot,Icon} from './ui';
+import {Action,Mascot,Icon,PageScroll} from './ui';
 import {FocusThemeProvider} from '../../theme/ThemeContext';
 import {AnimalSharedLayer} from './AnimalSharedScene';
 import {useStudyFeedback} from './useStudyFeedback';
@@ -72,6 +72,9 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  // 화면을 돌리면 지금 장에 다시 맞춘다.
  React.useEffect(()=>{pager.current?.scrollTo({x:page*pageWidth,animated:false});},[pageWidth]); // eslint-disable-line react-hooks/exhaustive-deps
  const summary=React.useMemo(()=>streakSummary(data,dayKey),[data,dayKey]);
+ // BL-84: 둘째 장은 Page 밖이라, 글 칸이 키보드 위로 오도록 Field에 스크롤 방법을 직접 준다(Diana).
+ const secondScroll=React.useRef<ScrollView>(null),secondOffset=React.useRef(0);
+ const secondPageScroll=React.useMemo(()=>({scrollBy:(dy:number)=>secondScroll.current?.scrollTo({y:secondOffset.current+dy,animated:true})}),[]);
  // 친구는 같은 자리에서 자세만 바뀐다(둘째 장 A24).
  const action=page===1?'A24':pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
@@ -118,7 +121,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
     </View>
     <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
-     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={middle}>{secondCard}</ScrollView>
+     <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
      <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text><Action label="계속 공부" disabled={busy} onPress={keepGoing}/><Action secondary label="마치기" disabled={busy} onPress={finish}/></>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>
    </ScrollView></Animated.View>

@@ -35,7 +35,9 @@ export function StudyRecapButton(){
   <View style={{alignItems:'center'}}><MicButton size={48} onPartial={words=>setText(joined(settled.current,words))} onText={words=>write(joined(settled.current,words))}/></View>
   <Field accessibilityLabel="공부 정리" value={text} onChangeText={write} multiline minHeight={88} placeholder="말하거나 적어 주세요" error={error||undefined}/>
   <Text style={muted}>이 공부 기록에 글로 남고 앱 백업에도 들어가요. 보상과는 상관없어요.</Text>
-  <Action label="저장" disabled={busy||(!text.trim()&&!kept)} loading={busy} onPress={save}/>
-  <Link muted label="닫기" onPress={close}/>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:16}}>
+   <Action secondary compact label="저장" disabled={busy||(!text.trim()&&!kept)} loading={busy} onPress={save}/>
+   <Link muted label="닫기" onPress={close}/>
+  </View>
  </View>;
 }
