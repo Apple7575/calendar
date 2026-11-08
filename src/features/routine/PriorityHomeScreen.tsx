@@ -13,6 +13,7 @@ import {addDays,formatTime,todayKey} from '../../lib/dateUtils';
 import {eventsOnDate,mergeEvents} from '../../lib/eventMerge';
 import {useDayData} from '../../hooks/useDayData';
 import {useGoogleEvents} from '../../hooks/useGoogleEvents';
+import {showcaseEvents,useShowcase} from '../../lib/showcase';
 import {useRoutine} from './RoutineProvider';
 import {offRules,useFeatureSwitches} from '../../lib/featureSwitches';
 import {Icon,NavCard,Notice,Page,ProfileButton} from './ui';
@@ -32,7 +33,8 @@ export function PriorityHomeScreen(){
  useEffect(()=>{if(focused&&!wasFocused.current&&stamp!==lastStamp.current)scroll.current?.scrollTo({y:0,animated:false});if(focused)lastStamp.current=stamp;wasFocused.current=focused},[focused,stamp]);
  const [sheet,setSheet]=useState<MetricKind>();
  const day=getDay(data,dayKey),words=studyProgress(day),streak=routineStreak(data,dayKey),tomorrow=addDays(dayKey,1),prepared=!!priorityPlan(data,tomorrow);
- const civil=todayKey(),schedule=useDayData(civil),google=useGoogleEvents(civil.slice(0,7)),events=eventsOnDate(mergeEvents(schedule.localEvents,google.events),civil);
+ // BL-39: 예시 기록 모드에서는 실제 일정(Supabase·구글)을 부르지 않고 예시 일정만 보여 준다.
+ const showcase=useShowcase(),civil=todayKey(),schedule=useDayData(civil,!showcase),google=useGoogleEvents(civil.slice(0,7),!showcase),events=showcase?showcaseEvents(civil):eventsOnDate(mergeEvents(schedule.localEvents,google.events),civil);
  const date=new Date(dayKey+'T12:00:00').toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'});
  const morning=day.paid.morning>0,evening=eveningSteps(data,dayKey),eveningDone=evening.length>0&&evening.every((_,i)=>day.evening?.[i]);
  const entries=[

@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from 'react';
 import {addDays} from './dateUtils';
+import type {CalendarEvent} from './eventMerge';
 import {BookSession} from './bookStudy';
 import {PublishedDeck} from './japaneseDeck';
 import {PROPOSED_MONEY_RATES,recordMoneyExpense,reconcileMoneyRewards,startMoneyRewards} from './moneyRewards';
@@ -83,4 +84,13 @@ export function showcaseData(now:Date=new Date()):RoutineData{
  data=setGoalLinks(data,jp.id,{subjects:['일본어'],deckIds:[data.decks[0].id]},goalTime);
  data=setGoalLinks(data,en.id,{subjects:['영어'],deckIds:[]},goalTime);
  return data;
+}
+
+/** 오늘 탭 '오늘 일정' 칸의 예시. 실제 일정(Supabase·구글)은 예시 모드에서 부르지 않는다. */
+export function showcaseEvents(dateKey:string):CalendarEvent[]{
+ const iso=(hour:number,minute=0)=>at(dateKey,hour,minute).toISOString();
+ return [
+  {id:'showcase-event-1',source:'local',title:'영어 모의 면접 연습',startAt:iso(19,0),endAt:iso(19,30),allDay:false},
+  {id:'showcase-event-2',source:'local',title:'N3 단어 복습',startAt:iso(21,0),endAt:iso(21,20),allDay:false},
+ ];
 }
