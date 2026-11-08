@@ -14,8 +14,9 @@ export async function checkSpeakingFollowUp(day:string,_question:string,_answer:
  await wait();
  return {relevant:true,repetitive:false};
 }
-export async function askSpeakingQuestion(day:string,topic:string,_brief?:string,_avoid?:string):Promise<string>{
+export async function askSpeakingQuestion(day:string,topic:string,brief?:string,_avoid?:string):Promise<string>{
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
  await wait();
+ if(brief?.includes('résumé'))return '[Sample] How did you measure that, and which part of it did you do yourself?';
  return topic==='일본어 말하기'?'[例] 週末はどのように過ごすことが多いですか。':'[예시] '+topic+'에 대해 가장 중요하다고 생각하는 점을 설명해 주세요.';
 }

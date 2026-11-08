@@ -8,6 +8,8 @@ import {streakWidgetPayload} from '../../lib/streakWidget';
 import {useRoutine} from './RoutineProvider';
 import {recallWriteAsk} from '../../lib/recallReward';
 import {featureSwitches} from '../../lib/featureSwitches';
+import {HIDDEN_SUBJECT} from '../../lib/focusActivity';
+import {useHideLockSubject} from './useHideLockSubject';
 
 /**
  * 화면 없이 도는 부분 (S1-10): 공부를 마치고 메인으로 돌아오면 "다음 공부는 언제?"를 한 번 열고, 예약 알림을 맞춘다.
@@ -51,6 +53,8 @@ export function NextStudyGate(){
  const now=Date.now(),at=ready?reservationAlarmAt(data,now):null,subject=at===null?'':reservedStudy(data,now)?.subject??'';
  // S2-12: a reserved time is the user's own choice, so its face never worries.
  const face=at===null?undefined:notificationFace({at,kind:'chosen',today:dayKey,todayDone:streakWidgetPayload(data,dayKey).todayDone});
- useEffect(()=>{if(ready)void syncNextStudyAlarm(at,subject,face).catch(()=>{});},[ready,at,subject,face]);
+ // BL-45: with '잠금 화면·알림에 과목 숨기기' on, the notification (shown on the Lock Screen) says HIDDEN_SUBJECT. Waits until the switch is read.
+ const [hideSubject,,hideLoaded]=useHideLockSubject();
+ useEffect(()=>{if(ready&&hideLoaded)void syncNextStudyAlarm(at,hideSubject?HIDDEN_SUBJECT:subject,face).catch(()=>{});},[ready,hideLoaded,hideSubject,at,subject,face]);
  return null;
 }

@@ -73,6 +73,7 @@
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "check:screen-time": "node scripts/check-screen-time.js",
+    "check:records": "node scripts/record-check/index.mjs",
     "eas-build-post-install": "node scripts/eas-widget-check.js",
     "postinstall": "patch-package --error-on-fail"
   },

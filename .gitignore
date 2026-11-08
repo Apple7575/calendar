@@ -46,3 +46,6 @@ supabase/.temp/
 # EAS에서 내려받은 iOS 서명 정보(인증서 비밀번호 포함)
 credentials.json
 credentials/
+
+# BL-38 AI 품질 시험대: 시험 사진(시험 뒤 지움)
+scripts/ai-bench/private/
