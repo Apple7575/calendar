@@ -30,7 +30,8 @@ export const JA_STYLE=' The speaker is a Korean learner of Japanese and answers 
  */
 export const EN_STYLE=' The speaker is preparing for job interviews in the US or Australia and answers in English, about a line from their own résumé.'
  +' Judge it as a hiring interviewer would: a direct answer, what they did personally, and concrete evidence for any claim. Grammar slips matter only when they blur the meaning.'
- +' Write good and missed in polite Korean. Write followUp in English, as the interviewer\'s next question, with no Korean in it.';
+ +' Write good and missed in polite Korean. Write followUp in English, as the interviewer\'s next question, with no Korean in it.'
+ +' followUp is one question of at most 120 characters.'; // the reply check allows 150 (Sophie review: two English sentences pass 150 easily)
 export const languageStyle=(language?:unknown)=>isJa(language)?JA_STYLE:language==='en-US'?EN_STYLE:KO_STYLE;
 
 const text=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;

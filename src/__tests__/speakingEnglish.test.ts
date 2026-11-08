@@ -59,6 +59,8 @@ describe('the server reply for en-US',()=>{
   expect(EN_STYLE).toMatch(/Write good and missed in polite Korean/);
   expect(EN_STYLE).toMatch(/Write followUp in English/);
   expect(EN_STYLE).toMatch(/what they did personally/);
+  // Sophie review: the reply check allows 150, and two English sentences pass that easily.
+  expect(EN_STYLE).toMatch(/followUp is one question of at most 120 characters/);
   expect(languageStyle('ko-KR')).toBe(KO_STYLE);
  });
  test('same five fields and the same token cap as Korean, so the app needs no new field',()=>{
