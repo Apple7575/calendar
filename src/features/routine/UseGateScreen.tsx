@@ -52,7 +52,8 @@ export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
  return <Page title="앱 열기 전 관문" scrollEnabled={mode!=='hold'}>
   <Copy muted>{`관문을 지나면 제한 앱이 ${minutes}분 열려요. 쓴 만큼 남은 시간에서 빠져요. 보상은 없어요.`}</Copy>
   {view.passLeft>0?<Notice tone="info">{`지금 통행권이 ${view.passLeft}분 남아 있어요.`}</Notice>:null}
-  <Segments value={mode} onChange={m=>{if(!busy){setMode(m);setHeldFrom(null);}}} items={[{id:'hold' as const,label:`두 손가락 ${HOLD_SECONDS}초`},...(total?[{id:'words' as const,label:`단어 ${total}장 보기`}]:[])]}/>
+  {/* BL-57 (Diana): with no studied words there is only one way through, so no choice to show. */}
+  {total?<Segments value={mode} onChange={m=>{if(!busy){setMode(m);setHeldFrom(null);}}} items={[{id:'hold' as const,label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words' as const,label:`단어 ${total}장 보기`}]}/>:null}
   {error?<Notice tone="error">{error}</Notice>:null}
   {mode==='hold'?<View testID="gate-hold-area" accessible accessibilityLabel={`두 손가락으로 ${HOLD_SECONDS}초 누르기`} onTouchStart={touches} onTouchMove={touches} onTouchEnd={touches} onTouchCancel={()=>{setFingers(0);setHeldFrom(null);}}
    style={{minHeight:280,borderRadius:24,borderWidth:2,borderColor:fingers>=2?c.primary:c.border,backgroundColor:c.card,alignItems:'center',justifyContent:'center',gap:space.sm,padding:space.lg}}>
