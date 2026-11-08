@@ -1,4 +1,5 @@
-import { Card, createEmptyCard, fsrs, Grade, Rating, State } from "ts-fsrs";
+import { Card, createEmptyCard, Grade, Rating, State } from "ts-fsrs";
+import { activeScheduler } from "./fsrsPersonal";
 import { DeckRow, JapaneseNote, parseNoteText, PublishedDeck } from "./japaneseDeck";
 import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './studyRewards';
 import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
@@ -91,7 +92,10 @@ export type RoutineData = {
   setAside?:import('./safeLoad').SetAsideRecord[];
   reviewHistory?:import('./studyHistory').ReviewEvent[];studyUndo?:import('./studyHistory').StudyUndo;pendingStudyAdjustment?:import('./studyHistory').StudyAdjustment;
 };
-export const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: false });
+export const scheduler = {
+  next: (card: Card, now: Date, grade: Grade) => activeScheduler().next(card, now, grade),
+  repeat: (card: Card, now: Date) => activeScheduler().repeat(card, now),
+};
 export const emptyData = (): RoutineData => ({ version: 1, decks: [], words: [], days: {}, newLimit: 10 });
 export const emptyDay = (): Day => ({ paid: { morning: 0, words: 0, gym: 0 }, morning: [false, false, false], complete: [], responses: 0, studySeconds: 0 });
 export function routineDay(now: Date = new Date()): string {

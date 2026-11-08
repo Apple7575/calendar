@@ -1,5 +1,6 @@
 import type AsyncStorageType from '@react-native-async-storage/async-storage';
 import {useEffect,useSyncExternalStore} from 'react';
+import {PERSONAL_FSRS_W} from './fsrsPersonalParams';
 
 /**
  * 끄기 스위치 (BL-19·BL-21·BL-25, 대표님 결정 #26·#27). OTA를 쓰지 않으므로 문제가 생기면 빌드 없이 끌 길이 여기뿐이다.
@@ -20,6 +21,7 @@ export const SWITCHES={
  goalWrap:{kind:'feature',title:'목표 끝맺음 한 장',description:'목표를 끝낼 때 기간·공부한 날·총 시간을 한 장으로 보여 줘요. 끄면 바로 끝내요.',row:true},
  useGate:{kind:'feature',title:'앱 열기 전 관문',description:'시간 사용을 켜도 제한 앱은 관문(두 손가락 30초 또는 단어 10장 보기)을 지나야 정한 분만큼 열려요. 끄면 예전처럼 바로 열려요.',row:true},
  wordGrade:{kind:'feature',title:'단어 버튼별 초 보상',description:'좋음 1초 · 쉬움 2초. 끄면 새 초만 멈추고 10장 보상은 그대로예요.',row:true},
+ personalFsrs:{kind:'feature',title:'내 기록에 맞춘 단어 간격',description:'내 복습 기록으로 계산한 숫자로 다음 복습 날짜를 정해요. 끄면 기본 간격으로 돌아가요.',row:PERSONAL_FSRS_W!==null}, // 숫자가 들어오기 전에는 꺼도 달라지는 게 없어 줄을 숨긴다
  // 규칙 (결정 #27): 끄면 그때부터 새 보상·벌점만 멈춘다. 계산은 ruleSwitches.ts.
  quitPenalty:{kind:'rule',title:'공부 중간에 마치면 벌점',description:'끄면 단계 전에 마쳐도 벌점(분·원)이 붙지 않아요.',row:true},
  lockPenalty:{kind:'rule',title:'긴급 해제 벌금',description:'끄면 긴급 해제의 돈 벌점만 멈춰요. 잠금(차단)과 휴대폰이 빼는 시간은 그대로예요. 차단까지 풀려면 설정 > 제한 앱과 권한 > 중단을 눌러요.',row:true},
