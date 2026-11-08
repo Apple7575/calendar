@@ -78,7 +78,7 @@ export function settleHandwritingRewards(data:RoutineData,now=Date.now()):Routin
  for(const subject of subjects){
   if(!legacyHandwritingAccess(next,subject,now).ready)continue;
   let carry=outputCarry(next),first=true,minutes=0;
-  let ordinal=Math.max(-1,...(next.handwritingReceipts??[]).map((r,i)=>r.rewardOrder??i))+1;
+  let ordinal=Math.max(-1,...(next.handwritingReceipts??[]).map((r,i)=>r.rewardOrder??i),...setAsideReceiptOrders(next))+1;
   const day=routineDay(new Date(now)),rows=next.handwritingReceipts!.map(r=>{
    if(r.subject!==subject||r.rewardStatus!=='pending'||isRamp(r))return r;
    const reward=Math.floor((carry+r.units)/100)*5;carry=(carry+r.units)%100;minutes+=reward;
@@ -92,7 +92,7 @@ export function settleHandwritingRewards(data:RoutineData,now=Date.now()):Routin
   if(!ramp||!due.stages.length)continue;
   const pending=next.handwritingReceipts!.filter(r=>r.subject===subject&&r.rewardStatus==='pending'&&r.rewardPolicy==='ramp-v1'&&r.focusCycle===ramp.cycleId);
   if(!pending.length)continue;
-  let first=true,ordinal=next.handwritingReceipts!.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),-1)+1;
+  let first=true,ordinal=next.handwritingReceipts!.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),Math.max(-1,...setAsideReceiptOrders(next)))+1;
   const batch=pending[0].id,day=routineDay(new Date(now));
   const rows=next.handwritingReceipts!.map(r=>{
    if(!pending.some(p=>p.id===r.id))return r;
@@ -114,7 +114,7 @@ function payStage(data:RoutineData,subject:string,now:number,pay:{from?:number;s
  const rows=data.handwritingReceipts??[],pending=rows.filter(r=>r.subject===subject&&r.rewardStatus==='pending'&&r.rewardPolicy==='ramp-v2'&&r.focusCycle===ramp.cycleId);
  if(!pending.length)return data;
  const plan=focusPlanMinutesDue(data),batch=pending[0].id,day=routineDay(new Date(now));
- let ordinal=rows.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),-1)+1,carry=outputCarry(data),total=0;
+ let ordinal=rows.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),Math.max(-1,...setAsideReceiptOrders(data)))+1,carry=outputCarry(data),total=0;
  const paid=rows.map(r=>{
   if(!pending.includes(r))return r;
   const head=r.id===batch,letterMinutes=Math.floor((carry+r.units)/OUTPUT_POLICY.units)*OUTPUT_POLICY.minutes,stageMinutes=head?pay.minutes:0,planMinutes=head?plan:0,minutes=stageMinutes+planMinutes+letterMinutes;
@@ -273,4 +273,16 @@ export function validateHandwritingState(data:RoutineData){
   if(round!==undefined&&(typeof round!=='string'||!round.startsWith(data.focusRamp.cycleId+':r')))throw new Error('집중 단계 진행과 사용 시간을 확인해 주세요.');
   if(data.focusRamp.level!==expected||Object.keys({...used,...data.focusRamp.consumed}).some(subject=>(used[subject]??0)!==(data.focusRamp!.consumed[subject]??0)))throw new Error('집중 단계 진행과 사용 시간을 확인해 주세요.');
  }
+}
+
+/** BL-07 (Ada review): the places set-aside receipts held, pending ones included, so a new receipt never takes the same
+ * rewardOrder as one kept aside (the carry order would then disagree with the checks on the next start). */
+function setAsideReceiptOrders(d:Pick<RoutineData,'setAside'>){
+ const out:number[]=[];
+ for(const row of Array.isArray(d.setAside)?d.setAside:[]){
+  const m=/^handwritingReceipts\[(\d+)\]$/.exec(typeof row?.where==='string'?row.where:'');if(!m)continue;
+  const v=row?.value as {rewardOrder?:unknown}|null|undefined,o=v&&typeof v==='object'?v.rewardOrder:undefined;
+  out.push(typeof o==='number'&&Number.isSafeInteger(o)&&o>=0?o:Number(m[1]));
+ }
+ return out;
 }
