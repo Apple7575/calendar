@@ -66,9 +66,9 @@ export async function markCopied(ids:string[]):Promise<StrangeEntry[]>{
 export function entryText(e:StrangeEntry):string{
  return [e.note?`메모: ${e.note}`:null,e.capture?'캡처: 있음(기기에만)':null,e.report].filter(Boolean).join('\n');
 }
-/** 안 보낸 것 전부(오래된 것부터) 한 덩어리. */
+/** "안 보냄"(아직 복사도 안 한 것) 전부, 오래된 것부터 한 덩어리. 복사함·보냄은 빼서 같은 걸 두 번 보내지 않게 한다. */
 export function unsentText(list:StrangeEntry[]):string{
- return list.filter(e=>e.state!=='sent').slice().reverse().map(entryText).join('\n\n---\n\n');
+ return list.filter(e=>e.state==='local').slice().reverse().map(entryText).join('\n\n---\n\n');
 }
 
 /** 구석 🐞 버튼(결정 #40: 설정에서 켤 때만, 기본 꺼짐), 처음 한 번 안내. */

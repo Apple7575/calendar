@@ -35,7 +35,7 @@ function StateChip({e}:{e:StrangeEntry}){
 export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
  const list=useInbox(),[corner,setCornerOn]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{void loadCorner().then(setCornerOn);},[]);
- const unsent=(list??[]).filter(e=>e.state!=='sent');
+ const unsent=(list??[]).filter(e=>e.state==='local');
  const copyAll=async()=>{
   try{await Clipboard.setStringAsync(unsentText(list??[]));await markCopied(unsent.map(e=>e.id));setMessage(`${unsent.length}개를 복사했어요. Paul에게 붙여 넣어 주세요.`);}
   catch{setMessage('복사하지 못했어요. 다시 눌러 주세요.');}
