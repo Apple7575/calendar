@@ -35,6 +35,7 @@ const SET_NAMES = (arg('--sets') || 'handwriting,speaking').split(',').map(s => 
 // reasoning_effort는 운영 함수가 _shared/models.ts(effortFor)로 모델마다 고른다(BL-42). --effort 모델=값 은 운영과 다른 값을 따로 재 볼 때만 쓴다.
 const EFFORT = Object.fromEntries((arg('--effort') || '').split(',').filter(Boolean).map(p => p.split('=').map(s => s.trim())).filter(([m]) => MODELS.includes(m)));
 const PROBE = process.argv.includes('--probe');          // 모델마다 짧은 1건만. 사진 필요 없음(말하기·도우미가 먼저)
+const ONLY = arg('--only') ? new Set(arg('--only').split(',').map(s => s.trim())) : null; // 이 id들만(다시 재기용)
 const BUDGET = Math.min(Number(arg('--budget') || BUDGET_USD), BUDGET_USD); // 낮추기만 된다
 const FAKE_REJECT = RUN ? null : arg('--fake-reject');   // dry-run 전용: 이 모델은 400으로 거절된 척(멈춤 확인용)
 const IMAGE_TOKENS = 2940; // 사진 1장 입력 토큰 추정. gpt-5.4-mini high, 2,200px ≈ 2,500패치 × 1.2(Kai, vision 문서). 다른 모델은 확인 못 함 → 같은 값
@@ -103,7 +104,7 @@ async function main() {
   for (const name of SET_NAMES) {
     const def = SETS[name];
     const list = JSON.parse(fs.readFileSync(path.join(HERE, def.file), 'utf8')).items.filter(def.filter || (() => true));
-    for (const it of list) items.push({...it, set: name});
+    for (const it of list) if (!ONLY || ONLY.has(it.id)) items.push({...it, set: name});
   }
   const errors = [];
   const ids = new Set();
@@ -191,7 +192,10 @@ async function main() {
       if (stop) break; // 이번 건은 보내지 않았으니 표에 넣지 않는다
       if (upstream) rejected[m] = upstream;
       const s = def.score(it, out);
-      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros});
+      // 떨어진 검사 이름만 남긴다(값·원문은 남기지 않음). 예: relevantOk, koreanReply, misses:date
+      const fails = s.pass ? [] : !s.ok ? [`응답 없음/형식(http${res.status})`]
+        : [...Object.entries(s).filter(([k, v]) => v === false && k !== 'pass').map(([k]) => k), ...(s.misses || []).map(x => 'miss:' + x), ...(typeof s.cer === 'number' ? [`cer ${Math.round(s.cer * 100)}%`] : [])];
+      rows.push({set: def.label, condition: def.condition(it), model: m, id: it.id, status: res.status, pass: s.pass, cer: s.cer ?? null, ms: lastMs, micros: lastMicros, fails});
       if (it.set === 'report' && s.unknownNumbers) unknownNumbers.push(`${it.id}·${m} ${s.unknownNumbers}개`);
       if (it.set === 'report' && RUN && out?.content) reviews.push({id: it.id, model: m, content: out.content});
       out = null; // 모델 출력 원문은 표에 남기지 않는다
@@ -229,7 +233,9 @@ async function main() {
     `- 비용 합계(정가 환산${RUN ? '' : ', 추정'}): $${(spentMicros / 1e6).toFixed(4)} · 예산 상한 $${BUDGET}`,
     '', '',
   ];
-  const report = head.join('\n') + table + '\n';
+  const failed = rows.filter(r => !r.pass);
+  const failTable = failed.length ? '\n\n### 떨어진 건 (검사 이름만)\n| id | 모델 | 떨어진 검사 |\n|---|---|---|\n' + failed.map(r => `| ${r.id} | ${r.model} | ${r.fails.join(', ') || '—'} |`).join('\n') : '';
+  const report = head.join('\n') + table + failTable + '\n';
   console.log(report);
   if (RUN) { fs.mkdirSync(RESULTS, {recursive: true}); fs.writeFileSync(path.join(RESULTS, `run-${Date.now()}.md`), report); }
   console.log(JSON.stringify({mode: RUN ? 'run' : 'dry-run', sets: SET_NAMES, requests: rows.length, apiCalls: calls, shapeIssues: [...shapeIssues], passAll: total.map(t => `${t.model} ${t.pass}/${t.n}`), usd: +(spentMicros / 1e6).toFixed(4)}));
