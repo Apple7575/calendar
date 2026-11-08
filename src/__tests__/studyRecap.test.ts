@@ -55,14 +55,17 @@ test('night review lists the day\'s recaps in the order they were studied',()=>{
  expect(dayRecaps(data(),'2026-11-08')).toEqual([]);
 });
 
-test('a saved recap passes the record checks; a broken one sets only that record aside',()=>{
+test('a broken recap never costs the study record: it opens whole and the recap is just not shown (Ada review)',()=>{
  const good=saveStudyRecap(data(),'a','조사 정리');
  expect(()=>validateRoutineData(good)).not.toThrow();
- const bad=data();(bad.bookSessions![0] as any).recap=42;bad.bookSessions![1]={...bad.bookSessions![1],recap:'가'.repeat(RECAP_MAX+1)};
- expect(()=>validateRoutineData(bad)).toThrow();
+ const bad=data();(bad.bookSessions![0] as any).recap=42;(bad.bookSessions![1] as any).recap={odd:true};bad.bookSessions![2]={...bad.bookSessions![2],recap:'가'.repeat(RECAP_MAX+1)};
+ expect(()=>validateRoutineData(bad)).not.toThrow();
  const opened=openSavedData(bad);
- expect(opened.bookSessions!.map(s=>s.id)).toEqual(['c']);
- expect(opened.setAside!.map(r=>r.where).sort()).toEqual(['bookSessions[0]','bookSessions[1]']);
+ expect(opened.bookSessions!.map(s=>s.id)).toEqual(['a','b','c']);
+ expect(opened.bookSessions!.map(s=>s.seconds)).toEqual([1500,1500,1500]);
+ expect(opened.setAside??[]).toEqual([]);
+ expect(dayRecaps(opened,'2026-11-08')).toEqual([]);
+ expect(studyRecapText(opened,'a')).toBeUndefined();
 });
 
 describe('a run still open when the reward screen shows',()=>{

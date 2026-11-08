@@ -7,7 +7,6 @@ import {validateRecallNotes} from './recall';
 import {validateRecallPaid,validateRecallSkips} from './recallReward';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
-import {RECAP_MAX} from './studyRecap';
 
 /**
  * Safe loading (S1-08). Build 50: one check refused one kind of line, and the whole record would not open.
@@ -24,7 +23,7 @@ export function validateRoutineData(d:RoutineData):void{
  if(d.words.length>100000||d.decks.length>1000||Object.keys(d.days).length>50000)throw new Error('백업 파일이 너무 커요.');
  if(new Set(d.words.map(w=>w?.id)).size!==d.words.length||d.words.some(w=>!w||typeof w.id!=='string'||typeof w.front!=='string'||typeof w.back!=='string'||!w.card||!Number.isFinite(Date.parse(w.card.due))||!Number.isFinite(w.card.reps)))throw new Error('카드 데이터를 확인하지 못했어요. 원래 기록은 보존했어요.');
  for(const [key,day]of Object.entries(d.days))if(!/^\d{4}-\d{2}-\d{2}$/.test(key)||!day||!day.paid||!Array.isArray(day.complete)||!Array.isArray(day.morning)||!Number.isFinite(day.responses)||Object.values(day.paid).some(n=>!Number.isFinite(n)||n<0))throw new Error('하루 기록을 확인하지 못했어요.');
- if(d.bookSessions&&(!Array.isArray(d.bookSessions)||d.bookSessions.some(s=>!s||typeof s.id!=='string'||typeof s.note!=='string'||typeof s.subject!=='string'||typeof s.next!=='string'||!Number.isFinite(Date.parse(s.completedAt))||!Number.isFinite(s.seconds)||s.seconds<0||s.seconds>86400||s.recap!==undefined&&(typeof s.recap!=='string'||s.recap.length>RECAP_MAX))))throw new Error('공부 기록 형식을 확인해 주세요.');
+ if(d.bookSessions&&(!Array.isArray(d.bookSessions)||d.bookSessions.some(s=>!s||typeof s.id!=='string'||typeof s.note!=='string'||typeof s.subject!=='string'||typeof s.next!=='string'||!Number.isFinite(Date.parse(s.completedAt))||!Number.isFinite(s.seconds)||s.seconds<0||s.seconds>86400)))throw new Error('공부 기록 형식을 확인해 주세요.');
  if(d.bookTimer&&(!['focus','break','idle'].includes(d.bookTimer.phase)||!Number.isFinite(d.bookTimer.endsAt)||!Number.isFinite(d.bookTimer.remaining)||d.bookTimer.remaining<0))throw new Error('타이머 기록을 확인해 주세요.');
  if(d.bookTimer?.duration!==undefined&&![120,180,300,600,900,1500,3000].includes(d.bookTimer.duration))throw new Error('집중 시간 설정을 확인해 주세요.');
  // A range, not the rest table (build 50: one shape check blocked the whole backup). The screen reads odd values as 5 minutes.
