@@ -17,6 +17,7 @@ import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import type {MascotMood} from './boriAssets';
 import {character as characterSize,control,gutter,radii,space,type,TypeRole,typeStep} from '../../theme/tokens';
 import {noteTap,tapName} from '../../lib/trail';
+import {openStrange} from '../../lib/strangeHub';
 
 /** 오른쪽 링크로 지금 나갈 수 있으면 뒤로 화살표를 겹쳐 두지 않는다. 비활성이면 나가는 길이 없어지므로 화살표를 남긴다. */
 const EXIT_LABELS=['닫기','나가기','중단'];
@@ -39,7 +40,7 @@ export function Page({ title, right, children, footer, scrollable = true, floati
   useEffect(()=>embedded||!scrollable?undefined:scrollTopOnTabPress(nav as unknown as Parameters<typeof scrollTopOnTabPress>[0],()=>scroller.current,()=>offset.current,()=>reducedNow.current),[nav,embedded,scrollable,scroller]);
   if(embedded)return <View style={{gap:space.md}}>{children}</View>;
   const content = <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.surface }}>
-    {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={()=>nav.goBack()} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Text accessibilityRole="header" style={[type.title, { color: c.text,flex:1 }]}>{title}</Text>{right??(pushed?null:<ProfileButton/>)}</View>:null}
+    {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={()=>nav.goBack()} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Text accessibilityRole="header" accessibilityHint="길게 누르면 이상해요를 남겨요" onLongPress={()=>openStrange('title')} suppressHighlighting style={[type.title, { color: c.text,flex:1 }]}>{title}</Text>{right??(pushed?null:<ProfileButton/>)}</View>:null}
     {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
       : <View style={{ flex: 1, minHeight: 0, paddingHorizontal: gutter, paddingBottom: space.sm }}>{children}</View>}
     {footer ? floatingFooter ? <View style={{position:'absolute',left:gutter,right:gutter,bottom:0}}>{footer}</View> : <SafeAreaView edges={["bottom"]} style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, padding: gutter }}>{footer}</SafeAreaView> : null}

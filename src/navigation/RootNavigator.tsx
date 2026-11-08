@@ -4,6 +4,7 @@ import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
 import {WeekCheckScreen} from '../features/routine/WeekCheckScreen';
 import {NightReflectionScreen} from '../features/routine/NightReflectionScreen';
 import {BuildCheckScreen} from '../features/routine/BuildCheckScreen';
+import {StrangeDetailScreen,StrangeListScreen} from '../features/routine/StrangeListScreen';
 import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
@@ -137,6 +138,8 @@ export function RootNavigator() {
           <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
+          <Stack.Screen name="StrangeList" component={StrangeListScreen} options={{headerShown:false}}/>
+          <Stack.Screen name="StrangeDetail" component={StrangeDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>

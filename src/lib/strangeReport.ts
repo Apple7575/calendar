@@ -21,7 +21,7 @@ export type StrangeReportInput={
  errors:StrangeError[];
 };
 
-const WHERE:Record<string,string>={settings:'설정','focus.menu':'큰 타이머 ⋯ 메뉴'};
+const WHERE:Record<string,string>={settings:'설정','focus.menu':'큰 타이머 ⋯ 메뉴',twofinger:'두 손가락',title:'화면 제목',corner:'구석 버튼'};
 const two=(n:number)=>String(n).padStart(2,'0');
 /** 누른 순간 기준 상대 시간(−3분 12초). 절대 시각은 맨 윗줄 하나만 둔다: "시각+화면" 묶음은 생활 패턴이 된다(Sophie 사전 의견 ①). */
 export function ago(t:number,now:number){const s=Math.max(0,Math.round((now-t)/1000)),m=Math.floor(s/60);return m?`−${m}분 ${s%60}초`:`−${s}초`;}
