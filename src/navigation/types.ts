@@ -23,7 +23,7 @@ export type RootStackParamList = {
   SettingsHub:undefined;
   PriorityPlan:{day?:string}|undefined;
   PriorityPause:undefined;
-  GoalDetail:{goalId:string;open?:'links'};
+  GoalDetail:{goalId:string;open?:'links'|'edit'};
   WeekCheck:undefined;
   NightReflection:undefined;
   NextStudy:{id:string};
@@ -66,6 +66,8 @@ export type RootStackParamList = {
   DeckCards:{deckId:string};
   SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
   Recall: undefined;
+  CommuteRadio: undefined;
+  JapaneseQuiz: undefined;
   RoutineBackup: undefined;
   AnimalPreview: undefined;
   FocusTimer: undefined;

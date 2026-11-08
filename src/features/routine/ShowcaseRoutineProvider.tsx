@@ -23,7 +23,7 @@ export function ShowcaseRoutineProvider({children,now:fixedNow}:{children:ReactN
   accountId:undefined,data,ready:true,error:null,dayKey,now,native:null,refreshNative:noop,
   syncingDecks:false,deckError:null,syncDecks:async()=>0,
   backupState:{busy:false,lastAt:null,error:null},
-  backupNow:async()=>{throw new Error(NO_BACKUP);},restoreBackup:async()=>{throw new Error(NO_BACKUP);},
+  backupNow:async()=>{throw new Error(NO_BACKUP);},restoreBackup:async()=>{throw new Error(NO_BACKUP);},restoreSetAside:async()=>{throw new Error(NO_BACKUP);},
   update,undoStudy:()=>update(s=>undoStudyAnswer(s,dayKey)),retryStudyAdjustment:()=>{},
  };
  return <RoutineContext.Provider value={value}>{children}</RoutineContext.Provider>;

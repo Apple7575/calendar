@@ -44,7 +44,32 @@ export function outputPreview(data:RoutineData,hash:string,analysis:HandwritingA
  const duplicateUnits=mask.reduce((n,v)=>n+v,0),units=chars.length-duplicateUnits,carry=outputCarry(data);
  return {units,duplicateUnits,minutes:Math.floor((carry+units)/OUTPUT_POLICY.units)*OUTPUT_POLICY.minutes,remainder:(carry+units)%OUTPUT_POLICY.units,duplicate:units===0};
 }
-export function outputCarry(data:RoutineData){return (data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending').reduce((n,r)=>n+r.units,0)%OUTPUT_POLICY.units;}
+/**
+ * BL-07 (B, by felix): receipts the safe loader set aside (data.setAside, where "handwritingReceipts[i]") still count
+ * their letters toward the 100-letter carry, and nothing else: no minutes, no ledger. Otherwise one broken receipt changed
+ * the expected minutes of every receipt after it and they were all set aside too. order: rewardOrder, else the index it had.
+ */
+export function setAsideReceiptUnits(data:Pick<RoutineData,'setAside'>):{order:number;units:number}[]{
+ const out:{order:number;units:number}[]=[];
+ for(const row of Array.isArray(data.setAside)?data.setAside:[]){
+  const m=/^handwritingReceipts\[(\d+)\]$/.exec(typeof row?.where==='string'?row.where:'');
+  const v=row?.value as Partial<HandwritingReceipt>|null|undefined;
+  if(!m||!v||typeof v!=='object'||v.rewardStatus==='pending'||!Number.isSafeInteger(v.units)||v.units!<0)continue;
+  out.push({order:Number.isSafeInteger(v.rewardOrder)&&v.rewardOrder!>=0?v.rewardOrder!:Number(m[1]),units:v.units!});
+ }
+ return out;
+}
+/** BL-07: ids of receipts the safe loader set aside. A payout batch whose first receipt is among them keeps its other
+ * receipts: their own letter minutes stay checked by the carry; the stage time was on the first one, which stays aside. */
+export function setAsideReceiptIds(data:Pick<RoutineData,'setAside'>):Set<string>{
+ const ids=new Set<string>();
+ for(const row of Array.isArray(data.setAside)?data.setAside:[]){
+  const v=row?.value as {id?:unknown}|null|undefined;
+  if(typeof row?.where==='string'&&/^handwritingReceipts\[\d+\]$/.test(row.where)&&v&&typeof v==='object'&&typeof v.id==='string')ids.add(v.id);
+ }
+ return ids;
+}
+export function outputCarry(data:RoutineData){return ((data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending').reduce((n,r)=>n+r.units,0)+setAsideReceiptUnits(data).reduce((n,g)=>n+g.units,0))%OUTPUT_POLICY.units;}
 export function outputUnitsOnDay(data:RoutineData,key:string,subject?:string){return (data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending'&&(r.rewardDay??r.day)===key&&(!subject||r.subject===subject)).reduce((n,r)=>n+r.units,0);}
 /** A completed 25-minute block releases all photos awaiting that subject, once. */
 export function settleHandwritingRewards(data:RoutineData,now=Date.now()):RoutineData{
@@ -53,7 +78,7 @@ export function settleHandwritingRewards(data:RoutineData,now=Date.now()):Routin
  for(const subject of subjects){
   if(!legacyHandwritingAccess(next,subject,now).ready)continue;
   let carry=outputCarry(next),first=true,minutes=0;
-  let ordinal=Math.max(-1,...(next.handwritingReceipts??[]).map((r,i)=>r.rewardOrder??i))+1;
+  let ordinal=Math.max(-1,...(next.handwritingReceipts??[]).map((r,i)=>r.rewardOrder??i),...setAsideReceiptOrders(next))+1;
   const day=routineDay(new Date(now)),rows=next.handwritingReceipts!.map(r=>{
    if(r.subject!==subject||r.rewardStatus!=='pending'||isRamp(r))return r;
    const reward=Math.floor((carry+r.units)/100)*5;carry=(carry+r.units)%100;minutes+=reward;
@@ -67,7 +92,7 @@ export function settleHandwritingRewards(data:RoutineData,now=Date.now()):Routin
   if(!ramp||!due.stages.length)continue;
   const pending=next.handwritingReceipts!.filter(r=>r.subject===subject&&r.rewardStatus==='pending'&&r.rewardPolicy==='ramp-v1'&&r.focusCycle===ramp.cycleId);
   if(!pending.length)continue;
-  let first=true,ordinal=next.handwritingReceipts!.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),-1)+1;
+  let first=true,ordinal=next.handwritingReceipts!.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),Math.max(-1,...setAsideReceiptOrders(next)))+1;
   const batch=pending[0].id,day=routineDay(new Date(now));
   const rows=next.handwritingReceipts!.map(r=>{
    if(!pending.some(p=>p.id===r.id))return r;
@@ -89,7 +114,7 @@ function payStage(data:RoutineData,subject:string,now:number,pay:{from?:number;s
  const rows=data.handwritingReceipts??[],pending=rows.filter(r=>r.subject===subject&&r.rewardStatus==='pending'&&r.rewardPolicy==='ramp-v2'&&r.focusCycle===ramp.cycleId);
  if(!pending.length)return data;
  const plan=focusPlanMinutesDue(data),batch=pending[0].id,day=routineDay(new Date(now));
- let ordinal=rows.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),-1)+1,carry=outputCarry(data),total=0;
+ let ordinal=rows.reduce((n,r,i)=>Math.max(n,r.rewardOrder??i),Math.max(-1,...setAsideReceiptOrders(data)))+1,carry=outputCarry(data),total=0;
  const paid=rows.map(r=>{
   if(!pending.includes(r))return r;
   const head=r.id===batch,letterMinutes=Math.floor((carry+r.units)/OUTPUT_POLICY.units)*OUTPUT_POLICY.minutes,stageMinutes=head?pay.minutes:0,planMinutes=head?plan:0,minutes=stageMinutes+planMinutes+letterMinutes;
@@ -219,7 +244,7 @@ export function validateHandwritingState(data:RoutineData){
  validateFocusRamp(data);
  if(rows?.some(r=>r.focusSeconds!==undefined&&r.rewardPolicy!=='ramp-v2'&&(r.focusStagesPaid===undefined&&![120,300,600,900,1500].includes(r.focusSeconds)||r.rewardPolicy!=='ramp-v1'&&r.focusSeconds!==1500)))throw new Error('손글씨 집중 시간 기록을 확인해 주세요.');
  if(rows!==undefined&&(!Array.isArray(rows)||rows.length>50000||new Set(rows.map(r=>r?.id)).size!==rows.length||new Set(rows.map(r=>r?.imageHash)).size!==rows.length||rows.some(r=>!r||typeof r.id!=='string'||typeof r.subject!=='string'||!r.subject.trim()||r.subject.length>80||!/^[a-f0-9]{64}$/.test(r.imageHash)||!Number.isFinite(Date.parse(r.at))||!/^\d{4}-\d{2}-\d{2}$/.test(r.day)||r.policyVersion!==1||![r.units,r.duplicateUnits,r.minutes].every(n=>Number.isSafeInteger(n)&&n>=0)||r.units<1||r.units+r.duplicateUnits>16000||r.rewardPolicy!=='ramp-v2'&&r.minutes%5!==0)))throw new Error('손글씨 공부 기록 형식을 확인해 주세요.');
- if(rows){let carry=0;const ordered=rows.map((r,i)=>({r,order:r.rewardOrder??i})).sort((a,b)=>a.order-b.order);for(const {r} of ordered){validateHandwritingAnalysis({...r,quality:'readable',message:''});const length=Array.from(normalizeHandwriting(r.lines.join(''))).length;if(length!==r.units+r.duplicateUnits||r.rewardStatus!==undefined&&!['pending','earned'].includes(r.rewardStatus)||r.rewardOrder!==undefined&&(!Number.isSafeInteger(r.rewardOrder)||r.rewardOrder<0)||r.rewardDay!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(r.rewardDay))throw new Error('손글씨 적립 내역을 확인해 주세요.');if(r.rewardStatus==='pending'){if(r.minutes!==0||r.focusSeconds!==undefined||r.rewardDay!==undefined)throw new Error('대기 중인 보상을 확인해 주세요.');continue;}if(r.rewardPolicy==='ramp-v1'){if(!r.focusCycle||!data.focusPlans?.some(p=>p.cycleId===r.focusCycle)||!r.focusBatch||!r.focusStage||r.focusStage<1||r.focusStage>5||!Number.isInteger(r.focusStage)||!validPaidStages(r))throw new Error('집중 단계 적립 내역을 확인해 주세요.');}else if(r.rewardPolicy==='ramp-v2'){if(!r.focusCycle||!data.focusPlans?.some(p=>p.cycleId===r.focusCycle)||!r.focusBatch||!Number.isInteger(r.focusStage)||r.focusStage!<1||r.focusStage!>5||!validStagePay(r,carry))throw new Error('집중 단계 적립 내역을 확인해 주세요.');}else if(r.minutes!==Math.floor((carry+r.units)/100)*5)throw new Error('손글씨 적립 내역을 확인해 주세요.');carry=(carry+r.units)%100;}}
+ if(rows){let carry=0;const ordered:{r?:HandwritingReceipt;units?:number;order:number}[]=[...rows.map((r,i)=>({r,order:r.rewardOrder??i})),...setAsideReceiptUnits(data).map(g=>({units:g.units,order:g.order}))].sort((a,b)=>a.order-b.order);for(const {r:row,units:aside} of ordered){if(!row){carry=(carry+aside!)%100;continue;}const r=row;validateHandwritingAnalysis({...r,quality:'readable',message:''});const length=Array.from(normalizeHandwriting(r.lines.join(''))).length;if(length!==r.units+r.duplicateUnits||r.rewardStatus!==undefined&&!['pending','earned'].includes(r.rewardStatus)||r.rewardOrder!==undefined&&(!Number.isSafeInteger(r.rewardOrder)||r.rewardOrder<0)||r.rewardDay!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(r.rewardDay))throw new Error('손글씨 적립 내역을 확인해 주세요.');if(r.rewardStatus==='pending'){if(r.minutes!==0||r.focusSeconds!==undefined||r.rewardDay!==undefined)throw new Error('대기 중인 보상을 확인해 주세요.');continue;}if(r.rewardPolicy==='ramp-v1'){if(!r.focusCycle||!data.focusPlans?.some(p=>p.cycleId===r.focusCycle)||!r.focusBatch||!r.focusStage||r.focusStage<1||r.focusStage>5||!Number.isInteger(r.focusStage)||!validPaidStages(r))throw new Error('집중 단계 적립 내역을 확인해 주세요.');}else if(r.rewardPolicy==='ramp-v2'){if(!r.focusCycle||!data.focusPlans?.some(p=>p.cycleId===r.focusCycle)||!r.focusBatch||!Number.isInteger(r.focusStage)||r.focusStage!<1||r.focusStage!>5||!validStagePay(r,carry))throw new Error('집중 단계 적립 내역을 확인해 주세요.');}else if(r.minutes!==Math.floor((carry+r.units)/100)*5)throw new Error('손글씨 적립 내역을 확인해 주세요.');carry=(carry+r.units)%100;}}
  if(data.outputDraft&&(!data.outputDraft.id||!data.outputDraft.subject?.trim()||data.outputDraft.subject.length>80||!Number.isFinite(Date.parse(data.outputDraft.startedAt))))throw new Error('진행 중인 손글씨 공부를 확인해 주세요.');
  if(data.handwritingPending){const p=data.handwritingPending;if(!p.id||!p.subject?.trim()||p.subject.length>80||!/^[a-f0-9]{64}$/.test(p.imageHash))throw new Error('대기 중인 공부 사진을 확인해 주세요.');validateHandwritingAnalysis(p.analysis);
   if(p.pages!==undefined){if(!Array.isArray(p.pages)||p.pages.length<1||p.pages.length>MULTI_PAGE_POLICY.pagesPerSubmit||new Set(p.pages.map(x=>x?.imageHash)).size!==p.pages.length||p.pages.some(x=>!x||!/^[a-f0-9]{64}$/.test(x.imageHash)))throw new Error('대기 중인 공부 사진을 확인해 주세요.');for(const x of p.pages)validateHandwritingAnalysis(x.analysis);}}
@@ -228,7 +253,8 @@ export function validateHandwritingState(data:RoutineData){
  if(rows?.some(r=>!data.days[r.day]))throw new Error('손글씨 공부 날짜를 확인해 주세요.');
  const batches=new Map<string,HandwritingReceipt[]>();
  for(const r of rows??[])if(isRamp(r)&&r.rewardStatus==='earned'){const group=batches.get(r.focusBatch!)??[];group.push(r);batches.set(r.focusBatch!,group);}
- for(const [id,group]of batches){const first=group.find(r=>r.id===id);if(!first?.focusSeconds||group.filter(r=>r.focusSeconds!==undefined).length!==1||group.some(r=>r.focusCycle!==first.focusCycle||r.focusStage!==first.focusStage||r.subject!==first.subject||r.rewardDay!==first.rewardDay))throw new Error('집중 단계 보상 묶음을 확인해 주세요.');}
+ const asideIds=setAsideReceiptIds(data);
+ for(const [id,group]of batches){const first=group.find(r=>r.id===id);if(!first&&asideIds.has(id)&&group.every(r=>r.focusSeconds===undefined))continue;if(!first?.focusSeconds||group.filter(r=>r.focusSeconds!==undefined).length!==1||group.some(r=>r.focusCycle!==first.focusCycle||r.focusStage!==first.focusStage||r.subject!==first.subject||r.rewardDay!==first.rewardDay))throw new Error('집중 단계 보상 묶음을 확인해 주세요.');}
  // Stages paid by a rest count like photo payouts: each one raised the level and spent its time. Stages only go up, so
  // in a cycle with rests the level is one past the highest stage paid.
  const breaks=data.focusBreakPayouts;
@@ -247,4 +273,16 @@ export function validateHandwritingState(data:RoutineData){
   if(round!==undefined&&(typeof round!=='string'||!round.startsWith(data.focusRamp.cycleId+':r')))throw new Error('집중 단계 진행과 사용 시간을 확인해 주세요.');
   if(data.focusRamp.level!==expected||Object.keys({...used,...data.focusRamp.consumed}).some(subject=>(used[subject]??0)!==(data.focusRamp!.consumed[subject]??0)))throw new Error('집중 단계 진행과 사용 시간을 확인해 주세요.');
  }
+}
+
+/** BL-07 (Ada review): the places set-aside receipts held, pending ones included, so a new receipt never takes the same
+ * rewardOrder as one kept aside (the carry order would then disagree with the checks on the next start). */
+function setAsideReceiptOrders(d:Pick<RoutineData,'setAside'>){
+ const out:number[]=[];
+ for(const row of Array.isArray(d.setAside)?d.setAside:[]){
+  const m=/^handwritingReceipts\[(\d+)\]$/.exec(typeof row?.where==='string'?row.where:'');if(!m)continue;
+  const v=row?.value as {rewardOrder?:unknown}|null|undefined,o=v&&typeof v==='object'?v.rewardOrder:undefined;
+  out.push(typeof o==='number'&&Number.isSafeInteger(o)&&o>=0?o:Number(m[1]));
+ }
+ return out;
 }

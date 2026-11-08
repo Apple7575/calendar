@@ -60,6 +60,7 @@ public class RoutineScreenTimeModule: Module {
           throw ScreenTimeStorage.failure("휴식 종료 시각을 확인해 주세요.")
         }
         state.restUntil = until > 0 ? until / 1000 : nil
+        ScreenTimeService.scheduleRestEnd(state.restUntil)
         ScreenTimeStorage.apply(state)
       }
     }
@@ -196,6 +197,22 @@ private enum ScreenTimeService {
       }
       ScreenTimeStorage.apply(state)
     }
+  }
+
+  /// BL-60 (Sophie): nothing used to wake up when a rest ended, so with the apps unused the shield stayed off until the
+  /// next minute of use. Like the emergency unlock, a one-off schedule now ends 20 s after the rest; the monitor's
+  /// intervalDidEnd refreshes and the gate shields again. A schedule must run at least 15 minutes (DeviceActivity minimum,
+  /// as for the emergency unlock), so it starts that much earlier. A failure only means the old one-minute catch-up.
+  static func scheduleRestEnd(_ until: Double?) {
+    let name = DeviceActivityName(ScreenTimeStorage.restActivity)
+    center.stopMonitoring([name])
+    guard let until, until > Date().timeIntervalSince1970 else { return }
+    let end = until + 20, start = min(Date().timeIntervalSince1970 - 60, end - 16 * 60)
+    let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+    let schedule = DeviceActivitySchedule(
+      intervalStart: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: start)),
+      intervalEnd: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: end)), repeats: false)
+    try? center.startMonitoring(name, during: schedule)
   }
 
   static func startPass(minutes: Int) throws {

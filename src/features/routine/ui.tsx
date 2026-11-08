@@ -61,10 +61,12 @@ export function Copy({ children, muted = false, size, variant, weight,numberOfLi
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 입체감 없이 납작하게, 채운 색으로 위계를 나눈다. primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
-export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail }: {
+export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false }: {
   label: string; onPress: () => void; variant?:ActionVariant; secondary?: boolean; disabled?: boolean; compact?: boolean; loading?:boolean; icon?:React.ComponentProps<typeof Ionicons>["name"]; accessibilityLabel?:string;
   /** "이상해요" 발자국에 남길 고정 이름(BL-31). 버튼 글자는 사용자 글이 섞일 수 있어 남기지 않는다. */
   trail?:string;
+  /** 글자 왼쪽 작은 빨간 점(8px, danger). 녹음 중처럼 지금 켜져 있는 것을 알린다(BL-64, Diana). */
+  dot?:boolean;
 }) {
   const theme = useTheme(), role=colorRoles(theme);
   const kind=role[variant??(secondary?"secondary":"primary")];
@@ -76,6 +78,7 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
     style={({ pressed }) => [u.action, { minHeight: compact ? control.compact : control.large, backgroundColor: kind.fill,borderColor:kind.edge,borderWidth:1,
       opacity: disabled ? 0.5 : pressed&&!reduced ? 0.85 : 1 }]}>
     {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
+    {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
     <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>
     {icon&&!loading?<Ionicons name={icon} size={18} color={kind.on}/>:null}
   </Pressable></Animated.View>;
@@ -106,9 +109,9 @@ export function NavCard({title,subtitle,icon,right,onPress,disabled=false,access
   </Pressable>;
 }
 /** 선택 항목. 여러 개 중 하나(또는 여러 개)를 고른다. fill이면 한 줄을 다 쓰는 항목. 학습 내용을 고를 때는 labelVariant="lead"나 "body". */
-export function Choice({label,description,selected,onPress,disabled=false,fill=false,accessibilityLabel,labelVariant='caption'}:{label:string;description?:string;selected:boolean;onPress:()=>void;disabled?:boolean;fill?:boolean;accessibilityLabel?:string;labelVariant?:'caption'|'body'|'lead'}){
+export function Choice({label,description,selected,onPress,disabled=false,keepBright=false,fill=false,accessibilityLabel,labelVariant='caption'}:{label:string;description?:string;selected:boolean;onPress:()=>void;disabled?:boolean;keepBright?:boolean;fill?:boolean;accessibilityLabel?:string;labelVariant?:'caption'|'body'|'lead'}){
   const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme);
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={()=>{tapLight();noteTap('Choice');onPress();}} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={()=>{tapLight();noteTap('Choice');onPress();}} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled&&!keepBright?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
     {selected?<Icon name="checkmark-circle" size={17} color={role.primary.ink}/>:null}
     <View style={{flexShrink:1,flexGrow:fill?1:0,gap:2}}><Copy variant={labelVariant} weight={selected?'700':'500'} style={selected?{color:role.primary.ink}:undefined}>{label}</Copy>{description?<Copy variant="caption" muted>{description}</Copy>:null}</View>
   </Pressable>;

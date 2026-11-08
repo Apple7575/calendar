@@ -70,9 +70,10 @@ export type RoutineData = {
   primaryGoal?:import('./primaryGoal').PrimaryGoal;goals?:import('./routineGoals').Goal[];
   priorityPolicy?:import('./priorityPlan').PriorityPolicy;priorityDays?:Record<string,import('./priorityPlan').PriorityDay>;
   focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
+  goalHalfway?:Record<string,import('./goalHalfway').GoalHalfwayRow>;
   speakingRecords?:import('./speaking').SpeakingRecord[];speakingConsentAt?:string;
   emergencyUnlocks?:import('./emergencyUnlock').EmergencyUnlock[];emergencyPending?:import('./emergencyUnlock').EmergencyPending;
-  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;
+  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;promiseReasons?:Record<string,import('./missedPromiseReason').PromiseReasonRow>;promiseLater?:Record<string,import('./missedPromiseReason').PromiseLaterRow>;
   studyReservations?:import('./studyReservation').StudyReservation[];interestDays?:Record<string,import('./commitments').InterestDay>;interestSince?:string;weeklyReviews?:Record<string,import('./commitments').WeeklyReview>;weeklyNotes?:Record<string,import('./commitments').WeeklyNote>;
   contentUploads?:import('./content').ContentUpload[];contentSeenLinks?:string[];contentIdeas?:import('./content').ContentIdea[];
   focusBreakPayouts?:import('./focusBreakReward').FocusBreakPayout[];
@@ -81,7 +82,7 @@ export type RoutineData = {
   boriStage?: import("./boriGrowth").BoriGrowthStage;
   eveningSteps?:MorningStep[];bookSessions?:import('./bookStudy').BookSession[];bookTimer?:import('./bookStudy').BookTimer;
   learningSummaries?:import('./learningSummary').LearningSummary[];
-  recallNotes?:import('./recall').RecallNote[];recallSkips?:string[];
+  recallNotes?:import('./recall').RecallNote[];japaneseQuizAnswers?:import('./japaneseQuiz').QuizAnswer[];recallSkips?:string[];
   studyRewardPolicy?:import('./studyRewards').StudyRewardPolicy;
   habitOrderPolicy?:import('./habitOrder').HabitOrderPolicy;
   freeStudyPolicy?:{unlockAfter:import('./freeStudy').FreeStudyUnlock};

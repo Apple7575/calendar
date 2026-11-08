@@ -43,13 +43,16 @@ export const focusGoalLabel=(data:RoutineData,now=Date.now())=>focusGoalWords(da
  * reaches 0:00 at the same moment the rest button opens. The lag and the goal words can change with time alone (a new
  * stage); the gate sends again whenever the app comes to the front, which is enough for a card the system counts down.
  */
-export function focusActivityState(data:RoutineData,now=Date.now()):FocusActivity|null{
+/** BL-45: what the card says instead of the subject when "잠금 화면에 과목 숨기기" is on (lockScreenSubject.ts). */
+export const HIDDEN_SUBJECT='집중 공부';
+/** opts.hideSubject (BL-45): the card says HIDDEN_SUBJECT instead of the subject. */
+export function focusActivityState(data:RoutineData,now=Date.now(),opts:{hideSubject?:boolean}={}):FocusActivity|null{
  const t=data.bookTimer;
  if(!t||t.awaitingChoice||(t.phase!=='focus'&&t.phase!=='break'))return null;
  if(!Number.isFinite(t.endsAt)||!t.subject?.trim())return null;
  const lag=t.phase==='focus'?focusClockLag(data,now):0,shown=t.running?0:bookDisplaySeconds(t,now)+lag;
  const words=t.phase==='focus'?focusGoalWords(data,now):{goal:null,doneGoal:null};
- return {subject:t.subject.trim().slice(0,40),phase:t.phase,running:!!t.running,endsAt:Math.round(t.endsAt+lag*1000),
+ return {subject:opts.hideSubject?HIDDEN_SUBJECT:t.subject.trim().slice(0,40),phase:t.phase,running:!!t.running,endsAt:Math.round(t.endsAt+lag*1000),
   remaining:Number.isFinite(shown)?Math.round(shown):0,...words};
 }
 /** What goes to the module. Same card, same text, so the gate only calls when something changed. */
