@@ -2,6 +2,7 @@ import {Rating} from 'ts-fsrs';
 import {addDeck,answerWord,answerAdditionalWord,emptyData,getDay,planStudy,routineDay,nextStudyWord,nextAdditionalWord,startAdditionalStudy,earned} from '../lib/routineModel';
 import {initializeWordRewards,wordRewardStatus,reconcileAdditionalRewards} from '../lib/studyRewards';
 import {undoStudyAnswer,validateStudyState} from '../lib/studyHistory';
+import {gradeBonusMinutes} from '../lib/wordGrade';
 const now=new Date(2026,10,1,9),key=routineDay(now);
 function seed(count=200){let data=addDeck(emptyData(),'test',Array.from({length:count},(_,i)=>({front:`w${i}`,back:'meaning'})),'test',now);data.newLimit=count;return planStudy(data,key);}
 function finish(data:ReturnType<typeof seed>,count:number){for(let i=0;i<count;i++)data=answerWord(data,key,nextStudyWord(data,key,'full',now)!.id,Rating.Easy,now,1);return data;}
@@ -14,7 +15,7 @@ test('each successive five-minute award needs exactly five more cards: 10,15,20,
 });
 test('daily cards pay at cumulative 10,25,45,70,100,135,175; no fixed goal award',()=>{
  let data=seed();const milestones=new Map([[9,0],[10,5],[24,5],[25,10],[45,15],[70,20],[100,25],[135,30],[175,35],[200,35]]);
- for(let i=1;i<=200;i++){data=finish(data,1);if(milestones.has(i))expect(earned(getDay(data,key))).toBe(milestones.get(i));}
+ for(let i=1;i<=200;i++){data=finish(data,1);if(milestones.has(i))expect(earned(getDay(data,key))-gradeBonusMinutes(getDay(data,key))).toBe(milestones.get(i));}
  expect(wordRewardStatus(data,key)).toMatchObject({required:45,pending:25,untilNext:20,rounds:7});
  validateStudyState(JSON.parse(JSON.stringify(data)));
 });
