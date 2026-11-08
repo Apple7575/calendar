@@ -106,13 +106,13 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
   {error?<Notice tone="warning">{error}</Notice>:null}
   <CardView>
    <Copy variant="section">어떤 말로 대화했나요?</Copy>
-   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><Choice key={l} fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/>)}</View>
+   <View style={{flexDirection:'row',gap:space.xs}}>{LANGUAGES.map(l=><View key={l} style={{flex:1}}><Choice fill label={SPEAKING_IMPORT_LANGUAGE_NAME[l]} selected={language===l} onPress={()=>setLanguage(l)}/></View>)}</View>
   </CardView>
   <CardView>
    <Copy variant="section">무엇을 가져왔나요?</Copy>
    <View style={{flexDirection:'row',gap:space.xs}}>
-    <Choice fill label="내 말만" selected={mode==='own'} onPress={()=>setMode('own')}/>
-    <Choice fill label="대화 전체" selected={mode==='full'} onPress={()=>setMode('full')}/>
+    <View style={{flex:1}}><Choice fill label="내 말만" selected={mode==='own'} onPress={()=>setMode('own')}/></View>
+    <View style={{flex:1}}><Choice fill label="대화 전체" selected={mode==='full'} onPress={()=>setMode('full')}/></View>
    </View>
    <Field accessibilityLabel="대화 내용" value={text} onChangeText={setText} multiline minHeight={160} placeholder="대화를 붙여 넣어 주세요" error={tooLong?MAX+'자까지 등록할 수 있어요. 자르지 않으니 나눠서 붙여 넣어 주세요. 지금 '+count(text.length):undefined}/>
    <Action secondary label="붙여넣기" icon="clipboard-outline" onPress={()=>void paste()}/>
