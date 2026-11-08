@@ -38,7 +38,7 @@ test('record, stop, and the take goes to the form; nothing is saved to a file ye
  const tree=await mount(React.createElement(GoalVoiceField,{value:{kind:'keep'},onChange}));
  expect(labels(tree)).toContain('이유를 내 목소리로 (선택 · 15초)');
  // Sophie: the phone's own iCloud backup can hold it, so not '이 폰에만 저장돼요'.
- expect(labels(tree)).toContain('우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요. 긴급 해제 화면에서 누르면 들려요.');
+ expect(labels(tree)).toContain('녹음은 우리 서버로는 보내지 않아요. 이 폰(과 아이폰 자체 백업)에만 있어요. 긴급 해제 화면에서 누르면 들려요.');
  await tap(tree,'녹음 시작');
  expect(mockAudio.Recording.createAsync).toHaveBeenCalledTimes(1);
  expect(labels(tree).some((l:string)=>l.startsWith('녹음 중 0초 / 15초'))).toBe(true);
