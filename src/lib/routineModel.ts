@@ -81,7 +81,7 @@ export type RoutineData = {
   boriStage?: import("./boriGrowth").BoriGrowthStage;
   eveningSteps?:MorningStep[];bookSessions?:import('./bookStudy').BookSession[];bookTimer?:import('./bookStudy').BookTimer;
   learningSummaries?:import('./learningSummary').LearningSummary[];
-  recallNotes?:import('./recall').RecallNote[];recallSkips?:string[];
+  recallNotes?:import('./recall').RecallNote[];japaneseQuizAnswers?:import('./japaneseQuiz').QuizAnswer[];recallSkips?:string[];
   studyRewardPolicy?:import('./studyRewards').StudyRewardPolicy;
   habitOrderPolicy?:import('./habitOrder').HabitOrderPolicy;
   freeStudyPolicy?:{unlockAfter:import('./freeStudy').FreeStudyUnlock};

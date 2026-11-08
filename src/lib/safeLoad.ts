@@ -4,6 +4,7 @@ import {carryOverWallet} from './moneyRewards';
 import {validateLearningSummary} from './learningSummary';
 import {validateGradeBonus} from './wordGrade';
 import {validateRecallNotes} from './recall';
+import {validateQuizAnswers} from './japaneseQuiz';
 import {validateRecallPaid,validateRecallSkips} from './recallReward';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
@@ -33,6 +34,7 @@ export function validateRoutineData(d:RoutineData):void{
  for(const day of Object.values(d.days))if(day.guidedLevels&&Object.entries(day.guidedLevels).some(([slot,level])=>!['morning','evening'].includes(slot)||!['full','min'].includes(level)))throw new Error('루틴 목표 설정을 확인해 주세요.');
  if(d.learningSummaries){if(!Array.isArray(d.learningSummaries))throw new Error('요약 형식을 확인해 주세요.');d.learningSummaries.forEach(validateLearningSummary);}
  validateRecallNotes(d.recallNotes);
+ validateQuizAnswers(d.japaneseQuizAnswers);
  validateRecallSkips(d.recallSkips);
  for(const day of Object.values(d.days))validateRecallPaid(day.recallPaid);
  validateStudyState(d);

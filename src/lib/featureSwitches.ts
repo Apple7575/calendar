@@ -18,6 +18,7 @@ export const SWITCHES={
  issueFixed:{kind:'feature',title:'고쳐진 카드 알림',description:'확인 필요로 표시한 카드가 고쳐지면 카드에 바뀐 칸을 보여 줘요.',row:true},
  verbPairs:{kind:'feature',title:'자동사·타동사 짝',description:'카드 뒷면에 짝 단어와 を·が 한 줄을 보여 줘요. 누르면 짝 단어 소리가 나요.',row:true},
  goalWrap:{kind:'feature',title:'목표 끝맺음 한 장',description:'목표를 끝낼 때 기간·공부한 날·총 시간을 한 장으로 보여 줘요. 끄면 바로 끝내요.',row:true},
+ japaneseQuiz:{kind:'feature',title:'문장 문제',description:'학습 > 단어에 일본어 문장 문제 5개 줄이 생겨요. 끄면 줄과 화면을 숨기고 푼 기록은 그대로예요.',row:true},
  useGate:{kind:'feature',title:'앱 열기 전 관문',description:'시간 사용을 켜도 제한 앱은 관문(두 손가락 30초 또는 단어 10장 보기)을 지나야 정한 분만큼 열려요. 끄면 예전처럼 바로 열려요.',row:true},
  wordGrade:{kind:'feature',title:'단어 버튼별 초 보상',description:'좋음 1초 · 쉬움 2초. 끄면 새 초만 멈추고 10장 보상은 그대로예요.',row:true},
  // 규칙 (결정 #27): 끄면 그때부터 새 보상·벌점만 멈춘다. 계산은 ruleSwitches.ts.
