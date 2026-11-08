@@ -208,7 +208,7 @@ describe('every path that adds up time includes it',()=>{
  test('the day record, wallet screen and rules list name it',()=>{
   expect(dailyTimeline(paid,key,null).totals.earnedMinutes).toBe(120);
   expect(read('src/features/routine/DailyTimeline.tsx')).toContain('ContentDayRecords');
-  expect(read('src/features/routine/TimeWalletScreen.tsx')).toContain('bonus?.content');
+  expect(read('src/lib/timeWallet.ts')).toContain('contentBonus(day)'); // 목록 줄은 walletRows로 옮겼다(합계와 같은 함수)
   expect(read('src/features/routine/RewardSourcesCard.tsx')).toContain("'콘텐츠'");
  });
  test('upload time is not study time',()=>{

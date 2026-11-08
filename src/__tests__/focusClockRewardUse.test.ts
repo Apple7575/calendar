@@ -7,6 +7,9 @@ import {focusJourney} from '../lib/focusJourney';
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('../features/routine/ui',()=>({Icon:()=>null}));
 jest.mock('../lib/haptics',()=>({tapLight:()=>{}}));
+jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
+jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
+
 const renderer=require('react-test-renderer');
 const onPress=jest.fn();
 const base={design:'A' as const,left:200,running:true,subject:'회로',onPause:()=>{},onClose:()=>{},onFinish:()=>{},rewardUse:{label:'스크린타임 켜기 · 23분',onPress}};
@@ -39,7 +42,8 @@ describe('the 25-minute clock',()=>{
  });
  test('time adjustment leaves study, since it never changed what counts, and stays for a rest',async()=>{
   expect(await labels({phase:'focus',journey,onAdjust:()=>{}})).not.toContain('시간 조정 +');
-  expect(await labels({phase:'break',onAdjust:()=>{}})).toContain('시간 조정 +');
+  // 시간 조정은 ⋯ 메뉴 안으로 옮겼다(대표님 #33). 메뉴 안 줄은 focusMenu.test.ts에서 본다.
+  expect(await labels({phase:'break',onAdjust:()=>{}})).not.toContain('시간 조정 +');
  });
  test('a rest keeps its countdown',async()=>{
   const texts=await labels({phase:'break',left:200});
