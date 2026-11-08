@@ -1,7 +1,8 @@
 // BL-84 (#60): after a focus run, a 30-second spoken recap is kept as text on that study record; rewards never move.
 import {emptyData,type RoutineData} from '../lib/routineModel';
 import {openSavedData,validateRoutineData} from '../lib/safeLoad';
-import {dayRecaps,lastFinishedSession,RECAP_MAX,saveStudyRecap} from '../lib/studyRecap';
+import {stopBookTimer} from '../lib/bookStudy';
+import {dayRecaps,lastFinishedSession,RECAP_MAX,recapTargetId,saveStudyRecap,studyRecapText} from '../lib/studyRecap';
 
 const at=(h:number,m=0,day=8)=>new Date(2026,10,day,h,m).toISOString();
 function data():RoutineData{
@@ -62,4 +63,45 @@ test('a saved recap passes the record checks; a broken one sets only that record
  const opened=openSavedData(bad);
  expect(opened.bookSessions!.map(s=>s.id)).toEqual(['c']);
  expect(opened.setAside!.map(r=>r.where).sort()).toEqual(['bookSessions[0]','bookSessions[1]']);
+});
+
+describe('a run still open when the reward screen shows',()=>{
+ const running=()=>{const d=data();d.bookTimer={id:'run',subject:'수능',startedAt:at(11),phase:'focus',endsAt:Date.parse(at(11,25)),remaining:1500,running:true,duration:1500,rewardMode:'output',focusElapsed:0,focusResumedAt:Date.parse(at(11))};return d;};
+ test('the recap belongs to the open run, not the study before it',()=>{
+  const before=running();
+  expect(recapTargetId(before)).toBe('run');
+  const after=saveStudyRecap(before,'run','이번 공부 정리',new Date(2026,10,8,11,10));
+  expect(after.bookTimer!.recap).toBe('이번 공부 정리');
+  expect(after.bookSessions).toEqual(before.bookSessions);
+  expect(studyRecapText(after,'run')).toBe('이번 공부 정리');
+ });
+ test('it moves onto the record when the run is saved, and off the timer',()=>{
+  const saved=stopBookTimer(saveStudyRecap(running(),'run','이번 공부 정리',new Date(2026,10,8,11,10)),Date.parse(at(11,5)));
+  const row=saved.bookSessions!.find(s=>s.id==='run')!;
+  expect(row.recap).toBe('이번 공부 정리');
+  expect(row.recapAt).toBe(new Date(2026,10,8,11,10).toISOString());
+  expect(saved.bookTimer!.recap).toBeUndefined();
+  expect(saved.bookTimer!.recapAt).toBeUndefined();
+  expect(studyRecapText(saved,'run')).toBe('이번 공부 정리');
+ });
+ test('a run with no recap saves as before',()=>{
+  const row=stopBookTimer(running(),Date.parse(at(11,5))).bookSessions!.find(s=>s.id==='run')!;
+  expect('recap' in row).toBe(false);
+ });
+ test('a broken value left on the timer is not carried onto the record',()=>{
+  for(const bad of [42,'가'.repeat(RECAP_MAX+1)]){
+   const d=running();(d.bookTimer as any).recap=bad;
+   expect('recap' in stopBookTimer(d,Date.parse(at(11,5))).bookSessions!.find(s=>s.id==='run')!).toBe(false);
+  }
+ });
+ test('saying nothing clears an open run, and once the run is over the target is its record',()=>{
+  const once=saveStudyRecap(running(),'run','첫 번째');
+  expect(saveStudyRecap(once,'run','  ').bookTimer!.recap).toBeUndefined();
+  expect(recapTargetId(stopBookTimer(running(),Date.parse(at(11,5))))).toBe('run');
+  expect(recapTargetId(data())).toBe('b');
+  expect(recapTargetId(emptyData())).toBeUndefined();
+ });
+ test('the night list does not show a run still open',()=>{
+  expect(dayRecaps(saveStudyRecap(running(),'run','이번 공부 정리'),'2026-11-08')).toEqual([]);
+ });
 });

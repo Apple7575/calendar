@@ -8,10 +8,11 @@ import {acceptHandwriting,acceptHandwritingPages,startOutputStudy} from './handw
 import type {HandwritingAnalysis} from './handwriting';
 import {recordQuitPenalty} from './focusPenalty';
 import {payBreakStage,settleUnpaidStages} from './focusBreakReward';
+import {recapForRecord} from './studyRecap';
 export const SUBJECTS=['전기공사기사 실기','수능','일본어','영어'] as const;
 export type StudyRewardMode='standard'|'free'|'output';
 export type BookSession={id:string;subject:string;startedAt:string;completedAt:string;seconds:number;note:string;next:string;savedAt?:string;rewardMode?:StudyRewardMode;recap?:string;recapAt?:string};
-export type BookTimer={id:string;subject:string;startedAt:string;phase:'focus'|'break'|'idle';endsAt:number;remaining:number;running:boolean;duration?:number;rewardMode?:StudyRewardMode;focusElapsed?:number;focusResumedAt?:number;targetSeconds?:number;restEndedAt?:number;carrySeconds?:number;creditMark?:number;awaitingChoice?:boolean;restedCredit?:number;breakSeconds?:number};
+export type BookTimer={id:string;subject:string;startedAt:string;phase:'focus'|'break'|'idle';endsAt:number;remaining:number;running:boolean;duration?:number;rewardMode?:StudyRewardMode;focusElapsed?:number;focusResumedAt?:number;targetSeconds?:number;restEndedAt?:number;carrySeconds?:number;creditMark?:number;awaitingChoice?:boolean;restedCredit?:number;breakSeconds?:number;recap?:string;recapAt?:string};
 /**
  * Rest length by the stage it closes (S2-14, team lead 2026-11-07): a fifth of the stage, 2→1, 5→1, 10→2, 15→3, 25→5 minutes.
  * Index 0 is a timer outside the stages (the plain 25-minute timer), which keeps 5 minutes.
@@ -62,10 +63,10 @@ export function saveFocusPlan(data:RoutineData,id:string,subject:string,text:str
 /** Preserve only elapsed focus time, including a deliberately stopped partial session. */
 export function stopBookTimer(data:RoutineData,now=Date.now()):RoutineData{
  const next=settleBookTimer(data,now),t=next.bookTimer;if(!t)return next;
- const {restEndedAt:_ended,awaitingChoice:_waiting,...rest}=t,seconds=bookFocusSeconds(t,now);
+ const {restEndedAt:_ended,awaitingChoice:_waiting,recap:_recap,recapAt:_recapAt,...rest}=t,seconds=bookFocusSeconds(t,now);
  const rows=next.bookSessions??[];
  const completedAt=t.running?now:t.focusResumedAt??now;
- return {...next,bookSessions:seconds>0&&!rows.some(s=>s.id===t.id)?[...rows,{id:t.id,subject:t.subject,startedAt:t.startedAt,completedAt:new Date(completedAt).toISOString(),seconds,note:'',next:'',rewardMode:t.rewardMode}]:rows,bookTimer:{...rest,phase:'idle',remaining:0,running:false}};
+ return {...next,bookSessions:seconds>0&&!rows.some(s=>s.id===t.id)?[...rows,{id:t.id,subject:t.subject,startedAt:t.startedAt,completedAt:new Date(completedAt).toISOString(),seconds,note:'',next:'',rewardMode:t.rewardMode,...recapForRecord(t)}]:rows,bookTimer:{...rest,phase:'idle',remaining:0,running:false}};
 }
 /** The user ending a run: charged if the stage is unmet (user decision 2026-11-04). Timer bookkeeping keeps using stopBookTimer. */
 export function finishFocusRun(data:RoutineData,now=Date.now()):RoutineData{

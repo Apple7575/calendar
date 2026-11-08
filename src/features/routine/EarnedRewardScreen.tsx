@@ -23,6 +23,7 @@ import {WeekDots} from './MetricParts';
 import {streakSummary} from './StreakDetailScreen';
 import {rewardCardFit,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 import {koreanTitle} from '../../theme/tokens';
+import {StudyRecapButton} from './StudyRecapButton';
 
 const c=focusTheme.colors,HEADER=56;
 const card={width:'100%' as const,maxWidth:500,alignSelf:'center' as const,borderRadius:24,borderWidth:1,borderColor:c.border,backgroundColor:c.card,padding:16,gap:8,alignItems:'center' as const};
@@ -96,6 +97,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
    <View style={{flexDirection:'row',alignItems:'center'}}>{streakCount}<Text style={{...muted,marginLeft:'auto'}}>연속 실천</Text></View>
    <WeekDots bare days={summary.week}/>
   </>}
+  {p.kind==='handwriting'?<StudyRecapButton/>:null}
   {second==='choose'?<Text accessibilityRole="header" style={{color:'#FFFFFF',fontSize:20,fontWeight:'900',textAlign:'center',marginTop:4}}>계속 공부할까요?</Text>:null}
  </View>;
 
@@ -116,7 +118,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
     </View>
     <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
-     <ScrollView contentContainerStyle={middle}>{secondCard}</ScrollView>
+     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={middle}>{secondCard}</ScrollView>
      <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text><Action label="계속 공부" disabled={busy} onPress={keepGoing}/><Action secondary label="마치기" disabled={busy} onPress={finish}/></>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>
    </ScrollView></Animated.View>
