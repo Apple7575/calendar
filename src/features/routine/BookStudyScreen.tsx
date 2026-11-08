@@ -5,6 +5,10 @@ import {TextInput,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {MicButton} from '../../components/MicButton';
 import {BookSession,bookNoteRewardPreview,finishFocusRun,saveBookNote,settleBookTimer} from '../../lib/bookStudy';
+import {canOfferThreeMore,chooseThreeMore,threeMoreLeft} from '../../lib/threeMore';
+import {useFeatureSwitches} from '../../lib/featureSwitches';
+import {clockLabel} from '../../lib/focusJourney';
+import {FeatureBoundary} from './FeatureBoundary';
 import {focusQuitPenalty,penaltyLabel} from '../../lib/focusPenalty';
 import {getDay} from '../../lib/routineModel';
 import {startOutputStudy} from '../../lib/handwriting';
@@ -42,9 +46,13 @@ function BookStudyPage({navigation,route}:RootScreenProps<'BookStudy'>){
  useStudyFeedback(timer?.running&&clock>=timer.endsAt?{kind:timerCueKind(timer.phase,data,clock),id:timer.id+':'+timer.phase}:null);
  const run=(fn:Parameters<typeof update>[0])=>{void update(fn).catch(e=>setError(e.message))};
  const canFinish=!!draft&&!data.handwritingPending&&!working,penalty=penaltyLabel(focusQuitPenalty(data,clock)),askQuit=useQuitQuestion(dayKey),finishConfirm=useQuitConfirm(penalty,askQuit),switchConfirm=useQuitConfirm(penalty,askQuit);
+ // BL-21: 타이머 화면과 같은 "3분만 더". 고르면 이어서 공부하도록 큰 타이머로 돌아간다.
+ const switches=useFeatureSwitches(),moreLeft=threeMoreLeft(data,clock),moreOffer=canOfferThreeMore(data,focusQuitPenalty(data,clock),clock,switches.threeMore);
+ const chooseMore=()=>{finishConfirm.stay();let chosen=false;void update(s=>{const n=chooseThreeMore(s,focusQuitPenalty(s,Date.now()),Date.now(),switches.threeMore);chosen=n!==s;return n}).then(()=>{if(chosen)navigation.popTo('FocusTimer')}).catch(e=>setError(e.message))};
+ const moreRow=moreLeft!==null&&timer?.phase==='focus'?<FocusListRow label={moreLeft>0?`3분만 더 · ${clockLabel(moreLeft)} 남았어요 · 채우면 벌점 없이 마쳐요`:'3분 채웠어요 · 이제 벌점 없이 마칠 수 있어요'} onPress={()=>navigation.popTo('FocusTimer')}/>:finishConfirm.open&&moreOffer?<FocusListRow label="3분만 더 하고 마치기 · 벌점 없음" onPress={chooseMore}/>:null;
  const rows=<>
   {timer&&timer.phase!=='idle'?<FocusListRow label="큰 타이머로 돌아가기" onPress={()=>navigation.popTo('FocusTimer')}/>:null}<FocusListRow label="타이머 공부 메모·이전 기록" open={notes} last={!canFinish} onPress={()=>setNotes(!notes)}/>
-  {canFinish?<><QuitAsk question={finishConfirm.question} onStay={finishConfirm.stay}/><FocusListRow label={(finishConfirm.question?'마치기 · ':finishConfirm.open?'한 번 더 누르면 마쳐요 · ':'이 과목 공부 마치기 · ')+(penalty||'기록은 유지')} last onPress={()=>finishConfirm.press(()=>run(s=>askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now())))}/></>:null}
+  {canFinish?<><QuitAsk question={finishConfirm.question} onStay={finishConfirm.stay}/><FeatureBoundary name="threeMore" fallback={null}>{moreRow}</FeatureBoundary><FocusListRow label={(finishConfirm.question?'마치기 · ':finishConfirm.open?'한 번 더 누르면 마쳐요 · ':'이 과목 공부 마치기 · ')+(penalty||'기록은 유지')} last onPress={()=>finishConfirm.press(()=>run(s=>askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now())))}/></>:null}
  </>;
  return <Page title={FOCUS_FLOW_TITLES[stage]} right={<View/>}>
   {switchTo?<CardView><Copy>현재 {draft!.subject} 공부를 이어가는 중이에요.</Copy><QuitAsk question={switchConfirm.question} onStay={switchConfirm.stay}/><Action secondary label={`${switchConfirm.open&&!switchConfirm.question?'한 번 더 누르면 ':''}${switchTo} 공부로 전환${penalty?' · '+penalty:''}`} onPress={()=>switchConfirm.press(()=>run(s=>startOutputStudy({...finishFocusRun(s),outputDraft:undefined},Crypto.randomUUID(),switchTo)))}/>{toTimer?<Action label="큰 타이머로 돌아가기" onPress={()=>navigation.replace('FocusTimer')}/>:null}<Copy muted size={12}>{penalty?'지금 바꾸면 이번 단계를 못 채워 벌점이 있어요. 받은 시간과 기록은 유지돼요.':'지금까지 남긴 공부와 적립 시간은 유지돼요.'}</Copy></CardView>:null}
