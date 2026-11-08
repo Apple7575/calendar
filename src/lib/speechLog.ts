@@ -7,6 +7,7 @@ import {DEFAULT_SPEECH_PROFILE,SPEECH_PROFILES,type SpeechProfile} from './speec
  * "이번 빌드 확인" 화면에서 비교용 설정을 고르고, PM에게 보낼 글에 요약 줄이 붙는다.
  */
 export type SpeechStats={restarts:number;gapsMs:number[];firstAudioMs:number|null;seconds:number};
+/** chars: spoken letters only (speaking.ts spokenChars), so v2's punctuation does not make it look longer (Felix review). */
 export type SpeechLogEntry=SpeechStats&{at:string;profile:SpeechProfile;lang:string;chars:number};
 
 const LOG_KEY='speech.gapLog',PROFILE_KEY='speech.profile';

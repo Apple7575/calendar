@@ -1,4 +1,5 @@
-import {Day,earned} from './routineModel';
+import {gradeBonusMinutes} from './wordGrade';
+import {Day,earned,contentBonus,focusBreakBonus,promiseBonus,reservationBonus,speakingBonus} from './routineModel';
 import type {ScreenTimeStatus} from './screenTime';
 export function timeWallet(day:Day,key:string,native:ScreenTimeStatus|null,now=Date.now()){
  const connected=!!native?.supported&&native.authorized&&native.enabled&&!!native.rewardMode;
@@ -12,4 +13,12 @@ export function timeWallet(day:Day,key:string,native:ScreenTimeStatus|null,now=D
  // Pausing use shields apps but does not remove the balance that can be resumed.
  const usable=!!current&&morning&&!priorityBlocked&&!native?.sleepLocked&&!focus&&(!native?.locked||paused);
  return {connected,localEarned:earned(day),credited,used,balance,available:usable?balance:0,held:usable?0:balance,pending:Math.max(0,earned(day)-credited-(current?(native!.penaltyMinutes??0)+(native!.debtMinutes??0):0)),reason:connected&&morning&&priorityBlocked?'1순위 공부를 작게 시작하면 사용 가능':reason,morning,paused};
+}
+
+/**
+ * 시간 보관함 '오늘의 적립 내역' 줄. 더하기 줄의 합은 늘 earned(day)와 같다(합계와 목록이 어긋나지 않게, 대표님 제보 11/8).
+ * 빼기 줄은 폰이 알려 준 오늘 벌점(그만두기·긴급 해제·지키지 못한 약속)과 어제에서 넘어온 빚이다. 표시만 하고 계산은 바꾸지 않는다.
+ */
+export function walletRows(day:Day,native:ScreenTimeStatus|null):(readonly [string,number])[]{
+ return [['아침 루틴',day.paid.morning],['오늘 단어 목표',day.paid.words],['운동',day.paid.gym],['추가 단어',day.bonus?.words??0],['이전 집중 공부',day.bonus?.book??0],['짧은 복습',day.bonus?.quick??0],['하루 순서 보너스',day.bonus?.order??0],['이전 자유 공부',day.bonus?.freeStudy??0],['집중 공부·계획',day.bonus?.handwriting??0],['집중 단계(휴식 때 받은 분)',focusBreakBonus(day)],['지킨 약속',promiseBonus(day)],['말하기',speakingBonus(day)],['콘텐츠 업로드',contentBonus(day)],['예약대로 시작',reservationBonus(day)],['단어 좋음·쉬움',gradeBonusMinutes(day)],['오늘 벌점',-(native?.penaltyMinutes??0)],['어제에서 넘어온 벌점',-(native?.debtMinutes??0)]];
 }

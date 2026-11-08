@@ -3,6 +3,7 @@ import {focusRampStatus} from './focusRamp';
 import {startOutputStudy} from './handwriting';
 import {getDay,reservationBonus,routineDay,withDay} from './routineModel';
 import type {RoutineData} from './routineModel';
+import {ruleOffAt} from './ruleSwitches';
 
 /**
  * 마칠 때 다음 공부 예약 (S1-10, 2차 회의 팀장 결정: 처음엔 알림만, 보상·벌점 없음).
@@ -151,6 +152,8 @@ export function settleReservationReward(data:RoutineData,now=Date.now()):Routine
   if(!timed(r.choice)||r.rewardedAt!==undefined)return r;
   const first=starts.find(s=>s>=r.answeredAt!);
   if(first===undefined||first>now||first<r.at!-beforeMs||first>r.at!+afterMs)return r;
+  // BL-25: 시작한 시각에 예약 보상 규칙이 꺼져 있었으면 주지 않는다(다시 켜도 몰아서 주지 않음).
+  if(ruleOffAt(data,'reservation',first))return r;
   const day=routineDay(new Date(first));
   if(reservationBonus(getDay(next,day))===minutes)return r;
   next=withDay(next,day,d=>({...d,bonus:{...d.bonus,reservation:minutes}}));changed=true;

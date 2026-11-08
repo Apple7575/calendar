@@ -2,6 +2,7 @@ import {emptyDay,RoutineData} from './routineModel';
 import {breakPayoutMinutes,focusBreakPayouts} from './focusBreakReward';
 import {carryOverWallet} from './moneyRewards';
 import {validateLearningSummary} from './learningSummary';
+import {validateGradeBonus} from './wordGrade';
 import {validateRecallNotes} from './recall';
 import {validateStudyState} from './studyHistory';
 import {repairSavedData} from './commitments';
@@ -27,6 +28,7 @@ export function validateRoutineData(d:RoutineData):void{
  // A range, not the rest table (build 50: one shape check blocked the whole backup). The screen reads odd values as 5 minutes.
  if(d.bookTimer?.breakSeconds!==undefined&&!(Number.isSafeInteger(d.bookTimer.breakSeconds)&&d.bookTimer.breakSeconds>=1&&d.bookTimer.breakSeconds<=3600))throw new Error('쉬는 시간 기록을 확인해 주세요.');
  if(d.bookTimer&&([d.bookTimer.focusElapsed,d.bookTimer.targetSeconds].some(n=>n!==undefined&&(!Number.isSafeInteger(n)||n<0||n>86400))||d.bookTimer.focusResumedAt!==undefined&&!Number.isFinite(d.bookTimer.focusResumedAt)))throw new Error('실제 집중 시간 기록을 확인해 주세요.');
+ for(const day of Object.values(d.days))validateGradeBonus(day.gradeBonus);
  for(const day of Object.values(d.days))if(day.guidedLevels&&Object.entries(day.guidedLevels).some(([slot,level])=>!['morning','evening'].includes(slot)||!['full','min'].includes(level)))throw new Error('루틴 목표 설정을 확인해 주세요.');
  if(d.learningSummaries){if(!Array.isArray(d.learningSummaries))throw new Error('요약 형식을 확인해 주세요.');d.learningSummaries.forEach(validateLearningSummary);}
  validateRecallNotes(d.recallNotes);

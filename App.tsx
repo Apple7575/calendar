@@ -7,16 +7,21 @@ import {
 import * as Notifications from "expo-notifications";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect } from "react";
-import { Linking } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { holdAppLink } from "./src/lib/appLink";
+import { noteScreen } from "./src/lib/trail";
 import { setupNotificationHandler, topUpMomentReminders } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { RootStackParamList } from "./src/navigation/types";
 import { ThemeProvider, useTheme } from "./src/theme/ThemeContext";
 import { MotionProvider } from "./src/features/routine/motion";
+import { FeatureBoundary } from "./src/features/routine/FeatureBoundary";
+import { installErrorReport } from "./src/lib/errorReport";
 
 setupNotificationHandler();
+// BL-25 ④: 칸막이·전역 오류·지난번 비정상 종료를 기기에 한 줄씩 모은다(서버로 보내기는 아직 꺼져 있음).
+installErrorReport();
 
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
@@ -65,10 +70,30 @@ function ThemedApp() {
     },
   };
   return (
-    <NavigationContainer ref={navigationRef} theme={navTheme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={navTheme}
+      // BL-31 "이상해요": 화면 이름만 메모리에 남긴다(params·글 없음, 저장·전송 없음).
+      onReady={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
+      onStateChange={() => noteScreen(navigationRef.getCurrentRoute()?.name)}
+    >
       <StatusBar style={t.statusBar} />
       <RootNavigator />
     </NavigationContainer>
+  );
+}
+
+// BL-25 마지막 안전망: 탭·화면 칸막이도 못 막은 오류. 다른 부품에 기대지 않고 글자와 버튼만 그린다.
+function AppRest({ retry }: { retry: () => void }) {
+  const t = useTheme();
+  return (
+    <View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 16, backgroundColor: t.colors.background }}>
+      <Text style={{ fontSize: 20, fontWeight: "700", color: t.colors.text }}>앱이 잠시 쉬어요</Text>
+      <Text style={{ fontSize: 15, color: t.colors.text }}>기록은 저장돼 있어요. 다시 해 보거나, 앱을 완전히 닫고 다시 열어 주세요.</Text>
+      <Pressable accessibilityRole="button" onPress={retry} style={{ padding: 14, borderRadius: 12, backgroundColor: t.colors.primary, alignItems: "center" }}>
+        <Text style={{ color: "#fff", fontWeight: "700" }}>다시 해 보기</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -76,7 +101,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <MotionProvider><ThemedApp /></MotionProvider>
+        <MotionProvider><FeatureBoundary name="app" fallback={(retry) => <AppRest retry={retry} />}><ThemedApp /></FeatureBoundary></MotionProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
