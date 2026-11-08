@@ -1,4 +1,4 @@
-// BL-56: 빌드 56 앱 안 확인표 — 18줄(약 5분) + "나중에 할 것"은 따로, PM 글의 수에는 넣지 않는다(빌드 55 BL-40과 같은 틀).
+// BL-56: 빌드 56 앱 안 확인표 — 16줄(약 5분) + "나중에 할 것"은 따로, PM 글의 수에는 넣지 않는다(빌드 55 BL-40과 같은 틀).
 import {BUILD_CHECKS,buildCheckReport,latestBuild} from '../lib/buildChecklist';
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -30,13 +30,16 @@ describe('빌드 56 확인표',()=>{
   // BL-55 관문
   expect(how('gate-locked')).toContain('관문 지나고');
   expect(how('gate-hold')).toContain('두 손가락');expect(how('gate-hold')).toContain('30초');expect(how('gate-hold')).toContain('이상해요');
-  expect(how('gate-relock')).toContain('다시 잠기');
+  // 다 쓰면 다시 잠김은 평소 쓰다 보면 보여서 나중에, 통행권 5분 안내도 같이(Felix 리뷰)
+  expect(now.some(i=>i.id.includes('relock'))).toBe(false);
+  expect(how('later-gate-relock')).toContain('다시 잠기');expect(how('later-gate-relock')).toContain('5분');
+  expect(b56.notes!.join(' ')).not.toContain('5분으로');
   expect(how('gate-words')).toContain('10장');
   expect(how('gate-off-on')).toContain('껐다');
   expect(how('gate-switch')).toContain('앱 열기 전 관문');
   expect(how('later-gate-emergency')).toContain('긴급 해제');
   // BL-59 휴식, BL-34 잠금 화면 카드
-  expect(how('rest-no-gate')).toContain('1분 안에');
+  expect(how('rest-no-gate')).toContain('계속 쓰고 있으면 1분 안에 다시 잠기나요?');
   expect(how('lock-card')).toContain('일시정지');expect(how('lock-card')).toContain('달성');
   expect(how('later-lock-card-rest')).toContain('0:00');
   // 나머지
