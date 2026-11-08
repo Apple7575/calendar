@@ -137,7 +137,7 @@ export function RootNavigator() {
           <Stack.Screen name="WeekCheck" component={Guarded.WeekCheck} options={{headerShown:false}}/>
           <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>
-          <Stack.Screen name="RecallWrite" component={RecallWriteScreen} options={{headerShown:false,presentation:"modal"}}/>
+          <Stack.Screen name="RecallWrite" component={RecallWriteScreen} options={{headerShown:false,presentation:"modal",gestureEnabled:false}}/>
           <Stack.Screen name="BuildCheck" component={Guarded.BuildCheck} options={{headerShown:false}}/>
           <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>

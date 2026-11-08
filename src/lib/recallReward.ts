@@ -8,6 +8,8 @@ import {studyReservations} from './studyReservation';
  * - A: 3줄을 다 쓰면(한 줄 8자 이상, 서로 다름) +2분, 하루 3번. 1~2줄도 노트로는 남긴다(보상 없음).
  * - B: 다시 떠올리기에 답하면 +1분, 하루 5개(gradeRecall이 하루 5개를 지킨다).
  * - Day.bonus.recall(분)과 Day.recallPaid만 쓴다. 필기·벌점·돈·단어 보상 계산은 그대로다.
+ * - 주의: routineModel과 서로 가져온다(earned()가 recallBonus를 쓴다). 이 파일 맨 위(모듈 수준)에서 routineModel 값을 쓰지 말 것(Felix 리뷰).
+ * - 화면을 연 채 10분이 지나도 저장하면 보상을 준다(쓰는 중이므로, Grace 리뷰 b).
  */
 export const RECALL_REWARD={writeMinutes:2,writesPerDay:3,answerMinutes:1,answersPerDay:5,minFocusSeconds:120,windowMs:10*60000,minLine:8} as const;
 export type RecallPaid={notes:string[];asks:string[]};
