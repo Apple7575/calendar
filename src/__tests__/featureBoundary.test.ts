@@ -1,27 +1,29 @@
 import React from 'react';
 import {Text} from 'react-native';
 import {FeatureBoundary} from '../features/routine/FeatureBoundary';
+const e=React.createElement,T=(s:string)=>e(Text,null,s),F=React.Fragment;
+const FB=(props:Record<string,unknown>,...children:React.ReactNode[])=>e(FeatureBoundary as any,props,...children);
 import {setFeatureErrorReporter} from '../lib/featureErrors';
 
-const navigate=jest.fn();
-jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate})}));
+const mockNavigate=jest.fn();
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavigate})}));
 jest.mock('react-native-safe-area-context',()=>{const {View}=require('react-native');return {SafeAreaView:View};});
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{background:'#fff'}})}));
-jest.mock('../features/routine/ui',()=>{const {Text:T,Pressable}=require('react-native');const R=require('react');return {Copy:({children}:{children:React.ReactNode})=>R.createElement(T,null,children),Action:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label))};});
+jest.mock('../features/routine/ui',()=>{const {Text:T,Pressable}=require('react-native');const R=require('react');return {Copy:({children}:{children:React.ReactNode})=>R.createElement(T,null,children),Action:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label)),Link:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(Pressable,{onPress,accessibilityLabel:label},R.createElement(T,null,label))};});
 const renderer=require('react-test-renderer');
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 let spy:jest.SpyInstance;
-beforeEach(()=>{spy=jest.spyOn(console,'error').mockImplementation(()=>{});navigate.mockClear();});
+beforeEach(()=>{spy=jest.spyOn(console,'error').mockImplementation(()=>{});mockNavigate.mockClear();});
 afterEach(()=>{spy.mockRestore();setFeatureErrorReporter(null);});
 
 let broken=true;
-function Boom(){if(broken)throw new Error('그리기 실패');return <Text>다시 그려졌어요</Text>;}
+function Boom(){if(broken)throw new Error('그리기 실패');return T('다시 그려졌어요');}
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join(''));
 async function make(el:React.ReactElement){let tree:any;await renderer.act(async()=>{tree=renderer.create(el)});return tree;}
 
 test('only the broken part is replaced; its neighbour keeps drawing and the error is reported once with its name',async()=>{
  broken=true;const seen:string[]=[];setFeatureErrorReporter(area=>seen.push(area));
- const tree=await make(<><FeatureBoundary name="card.test" fallback={<Text>쉬는 중</Text>}><Boom/></FeatureBoundary><Text>홈은 그대로</Text></>);
+ const tree=await make(e(F,null,FB({name:'card.test',fallback:T('쉬는 중')},e(Boom)),T('홈은 그대로')));
  expect(texts(tree)).toEqual(['쉬는 중','홈은 그대로']);
  expect(seen).toEqual(['card.test']);
  await renderer.act(async()=>tree.unmount());
@@ -29,7 +31,7 @@ test('only the broken part is replaced; its neighbour keeps drawing and the erro
 
 test('no fallback draws nothing, as BL-21 used it',async()=>{
  broken=true;setFeatureErrorReporter(()=>{});
- const tree=await make(<><FeatureBoundary name="threeMore"><Boom/></FeatureBoundary><Text>마치기</Text></>);
+ const tree=await make(e(F,null,FB({name:'threeMore'},e(Boom)),T('마치기')));
  expect(texts(tree)).toEqual(['마치기']);
  await renderer.act(async()=>tree.unmount());
 });
@@ -37,7 +39,7 @@ test('no fallback draws nothing, as BL-21 used it',async()=>{
 test('retry draws the part again, and a new resetKey does too',async()=>{
  broken=true;setFeatureErrorReporter(()=>{});
  let retry:()=>void=()=>{};
- const el=(key:number)=><FeatureBoundary name="x" resetKey={key} fallback={r=>{retry=r;return <Text>쉬는 중</Text>;}}><Boom/></FeatureBoundary>;
+ const el=(key:number)=>FB({name:'x',resetKey:key,fallback:(r:()=>void)=>{retry=r;return T('쉬는 중');}},e(Boom));
  const tree=await make(el(1));
  expect(texts(tree)).toEqual(['쉬는 중']);
  broken=false;await renderer.act(async()=>retry());
@@ -51,7 +53,7 @@ test('retry draws the part again, and a new resetKey does too',async()=>{
 
 test('a reporter that throws does not break the fallback',async()=>{
  broken=true;setFeatureErrorReporter(()=>{throw new Error('기록 실패')});
- const tree=await make(<FeatureBoundary name="x" fallback={<Text>쉬는 중</Text>}><Boom/></FeatureBoundary>);
+ const tree=await make(FB({name:'x',fallback:T('쉬는 중')},e(Boom)));
  expect(texts(tree)).toEqual(['쉬는 중']);
  await renderer.act(async()=>tree.unmount());
 });
@@ -60,11 +62,11 @@ test('a guarded screen shows the rest page with retry, home and emergency unlock
  broken=true;setFeatureErrorReporter(()=>{});
  const {guardScreen}=require('../features/routine/FeatureRest');
  const Guarded=guardScreen('screen.test',Boom);
- const tree=await make(<Guarded/>);
+ const tree=await make(e(Guarded));
  expect(texts(tree)).toEqual(['이 화면은 잠시 쉬어요','그리다가 문제가 생겼어요. 기록과 보상은 그대로 저장돼요.','다시 해 보기','오늘로 돌아가기','긴급 해제']);
  const press=async(label:string)=>{const n=tree.root.find((x:any)=>x.props.accessibilityLabel===label&&x.props.onPress);await renderer.act(async()=>n.props.onPress());};
- await press('긴급 해제');expect(navigate).toHaveBeenCalledWith('EmergencyUnlock');
- await press('오늘로 돌아가기');expect(navigate).toHaveBeenCalledWith('Main',{screen:'Today'});
+ await press('긴급 해제');expect(mockNavigate).toHaveBeenCalledWith('EmergencyUnlock');
+ await press('오늘로 돌아가기');expect(mockNavigate).toHaveBeenCalledWith('Main',{screen:'Today'});
  broken=false;await press('다시 해 보기');
  expect(texts(tree)).toEqual(['다시 그려졌어요']);
  await renderer.act(async()=>tree.unmount());
