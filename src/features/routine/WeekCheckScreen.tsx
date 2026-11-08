@@ -5,6 +5,8 @@ import {durationLabel} from '../../lib/dailyTimeline';
 import {COMMITMENT_POLICY,WEEKLY_NOTE_CHARS,activeWeeklyRules,placeWeeklyStake,saveWeeklyNote,saveWeeklyReview,weekKeyOf,weeklyNote,weeklyStake,type StakeAmount,type WeeklyRule} from '../../lib/weeklyCommitments';
 import {RULE_OPTIONS,ruleLabel,weeklyReviews,weeklySummary,wonLabel} from '../../lib/weeklyReview';
 import {clockLabel,weekTrends} from '../../lib/weeklyTrends';
+import {weeklyNumbers,type WeeklyNumber} from '../../lib/weeklyNumbers';
+import {reservationKeepRate} from '../../lib/reservationKeepRate';
 import {promiseLaterChoice,setPromiseLater,weeklyMissedReasons,type PromiseLaterChoice} from '../../lib/missedPromiseReason';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
@@ -23,6 +25,35 @@ function Trend({values}:{values:number[]}){
  return <View testID="week-trend" accessible accessibilityLabel={`최근 4주 공부한 날 ${values.join(', ')}일, 지난주 ${values[values.length-1]}일`} style={{flexDirection:'row',alignItems:'baseline'}}>
   {values.map((n,i)=><Copy key={i} variant={i===values.length-1?'label':'body'} muted={i!==values.length-1}>{`${n}${i<values.length-1?' · ':'일'}`}</Copy>)}
  </View>;
+}
+
+const ARROW={up:'▲',down:'▼',same:'='} as const;
+const SAY={up:'늘었어요',down:'줄었어요',same:'같아요'} as const;
+/** BL-72: 지난주 숫자 하나. 화살표는 늘고 준 것만 알려 주고 좋다·나쁘다는 붙이지 않는다. */
+function NumberTile({n}:{n:WeeklyNumber}){
+ const say=n.trend?`그 전 주보다 ${n.delta==='그대로'?'':n.delta+' '}${SAY[n.trend]}`:n.delta;
+ return <View testID={`week-number-${n.id}`} accessible accessibilityLabel={`${n.label} ${n.text}, ${say}`} style={{flexBasis:'45%',flexGrow:1,minHeight:72,gap:space.xxs}}>
+  <Copy variant="caption" muted>{n.label}</Copy>
+  <Copy variant="label" size={20} weight="800">{n.text}</Copy>
+  <Copy variant="caption" muted>{n.trend?`${ARROW[n.trend]} ${n.delta}`:n.delta}</Copy>
+ </View>;
+}
+
+/** BL-72 (아이디어 #11): 지난주 숫자 4개를 그 전 주와 비교한다. 기기 안 합계만. 지난주 기록이 없으면 보이지 않는다. */
+export function WeekNumbers({weekKey}:{weekKey:string}){
+ const {data}=useRoutine();
+ if(weeklySummary(data,weekKey).empty)return null;
+ return <WeekNumbersView numbers={weeklyNumbers(data,weekKey,Date.now(),reservationKeepRate)}/>;
+}
+export function WeekNumbersView({numbers}:{numbers:WeeklyNumber[]}){
+ const hints=numbers.flatMap(n=>n.hint?[`${n.label}: ${n.hint}`]:[]);
+ return <CardView>
+  <View testID="week-numbers" style={{gap:space.sm}}>
+   <Copy variant="section">지난주 숫자 · 그 전 주와 비교</Copy>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.sm}}>{numbers.map(n=><NumberTile key={n.id} n={n}/>)}</View>
+   {hints.map(h=><Copy key={h} variant="caption" muted>{h}</Copy>)}
+  </View>
+ </CardView>;
 }
 
 function LastWeek({weekKey}:{weekKey:string}){
@@ -84,6 +115,7 @@ export function WeekCheckScreen({navigation}:RootScreenProps<'WeekCheck'>){
  };
  return <Page title="주간 점검" right={<Link label="닫기" onPress={close}/>} footer={ready&&!done?<Action label="이번 주 시작하기" loading={busy} onPress={()=>void save()}/>:undefined}>
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못했어요. ${error}`}</Notice>:<LoadingState label="지난주 기록을 모으는 중…"/>:<>
+   <WeekNumbers weekKey={lastWeek}/>
    <LastWeek weekKey={lastWeek}/>
    <PromiseLaterCard weekKey={lastWeek}/>
    {done?<CardView>
