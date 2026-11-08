@@ -10,6 +10,8 @@ import {Segments} from './experience';
 import {StartTimeMap} from './StartTimeMap';
 import {PICK_HOURS,PICK_MINUTES,startTimeSuggestion} from '../../lib/startTimeMap';
 import {celebrate} from './Celebration';
+import {DeskPhotoNightCard} from './DeskPhoto';
+import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
@@ -82,6 +84,7 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
      <Segments value={minute} onChange={pickMinute} items={MINUTES.map(id=>({id,label:`${id}분`}))}/>
     </View>}
    </CardView>
+   <FeatureBoundary name="deskPhotoNight" fallback={null}><DeskPhotoNightCard today={dayKey}/></FeatureBoundary>
    {saveError?<Notice tone="error">{saveError}</Notice>:null}
   </>}
  </Page>;

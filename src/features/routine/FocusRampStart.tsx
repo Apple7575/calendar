@@ -17,6 +17,8 @@ import {loadFocusQuestions,takeFocusQuestion} from '../../lib/focusQuestions';
 import {MascotBubble} from './MascotBubble';
 import {FeatureBoundary} from './FeatureBoundary';
 import {ParkingStudyCard} from './FocusParking';
+import {DeskPhotoMorningRow} from './DeskPhoto';
+import {deskPhotoFirstFocusAhead} from '../../lib/deskPhoto';
 const STAGE_MINUTES=FOCUS_MARKS.slice(1).map(s=>s/60);
 /** The art fills only the middle of its canvas, so the canvas is oversized and cropped by the panel overlapping its feet. */
 const HERO_MAX=480;
@@ -40,6 +42,7 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
   {status.needsPlan&&question?.day===dayKey&&question.text?<View style={{paddingHorizontal:4}}><MascotBubble text={question.text} background={c.text} color={c.background} onClose={()=>setQuestion({day:dayKey,text:''})}/></View>:null}
   <CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>
   <CardView>
+   {status.needsPlan&&deskPhotoFirstFocusAhead(data,dayKey)?<FeatureBoundary name="deskPhotoMorning" fallback={null}><DeskPhotoMorningRow today={dayKey}/></FeatureBoundary>:null}
    <View style={{gap:4}}><Copy size={25} weight="800">{title}</Copy>
     {status.expired?<Copy muted size={14}>집중 공부를 2시간 쉬었네요. 부담 없이 계획부터 다시 시작해요. 기록과 받은 보상은 남아 있어요.</Copy>:null}
     {!status.needsPlan?<Copy muted size={14}>{resting?.subject??subject}{status.plan?.text?' · '+status.plan.text:''}</Copy>:null}

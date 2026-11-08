@@ -8,9 +8,10 @@ import * as Notifications from "expo-notifications";
 import { notificationScreen } from "./src/lib/notificationRoute";
 import { StatusBar } from "expo-status-bar";
 import React, { useEffect, useState } from "react";
-import { Linking, Pressable, Text, View } from "react-native";
+import { AppState, Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { holdAppLink } from "./src/lib/appLink";
+import { pruneDeskPhoto } from "./src/lib/deskPhoto";
 import { noteScreen } from "./src/lib/trail";
 import { setupNotificationHandler, topUpMomentReminders } from "./src/lib/notifications";
 import { RootNavigator } from "./src/navigation/RootNavigator";
@@ -62,6 +63,15 @@ function ThemedApp() {
   // 순간 찍기 알림 7일치 예약 유지 (꺼져 있으면 no-op)
   useEffect(() => {
     void topUpMomentReminders();
+  }, []);
+
+  // BL-81: 내일 첫 장면 사진은 찍고 이틀째 앱을 열면 지운다(쓴 사진·안 쓴 사진 같은 규칙, Sophie 11/9).
+  useEffect(() => {
+    pruneDeskPhoto();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") pruneDeskPhoto();
+    });
+    return () => sub.remove();
   }, []);
 
   const base = t.isDark ? NavDark : NavLight;
