@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {deleteCapture} from './strangeCapture';
+import {fixedBuild,strangeCode,STRANGE_FIXED,type StrangeFix} from './strangeFixed';
 
 /**
  * BL-41 ③: 기기 안 "내가 남긴 이상해요" 목록. 최근 50개, 오래된 것부터 지운다(캡처 파일도).
@@ -24,6 +25,8 @@ export type StrangeEntry={
  capture?:string;
  state:StrangeState;
  sentAt?:number;card?:string;
+ /** BL-90: "빌드 N에서 고쳤어요"를 크게 한 번 보여 준 뒤 true. 그다음엔 칩으로만 보여요. */
+ fixedSeen?:boolean;
 };
 
 const listeners=new Set<(list:StrangeEntry[])=>void>();
@@ -62,13 +65,33 @@ export async function markCopied(ids:string[]):Promise<StrangeEntry[]>{
  await save(list);return list;
 }
 
-/** 목록·자세히 화면과 "모두 복사"가 쓰는 한 건의 글: 메모(있으면) + BL-31 복사 글. */
-export function entryText(e:StrangeEntry):string{
- return [e.note?`메모: ${e.note}`:null,e.capture?'캡처: 있음(기기에만)':null,e.report].filter(Boolean).join('\n');
+/** BL-90: 이 항목을 고친 빌드(없으면 null). */
+export const entryFixedBuild=(e:StrangeEntry,list:readonly StrangeFix[]=STRANGE_FIXED)=>fixedBuild(strangeCode(e.id),list);
+/** 고쳐졌지만 아직 크게 보여 주지 않은 것. */
+export const unseenFixed=(list:StrangeEntry[],fixes:readonly StrangeFix[]=STRANGE_FIXED)=>list.filter(e=>!e.fixedSeen&&entryFixedBuild(e,fixes)!==null);
+/** 목록 맨 위 한 줄. 1건은 "빌드 N에서 고쳤어요", 여러 건은 개수와 빌드를 묶어요. */
+export function fixedNotice(entries:StrangeEntry[],fixes:readonly StrangeFix[]=STRANGE_FIXED):string{
+ const builds=[...new Set(entries.map(e=>entryFixedBuild(e,fixes)))].sort((a,b)=>(a??0)-(b??0));
+ return entries.length===1?`빌드 ${builds[0]}에서 고쳤어요`:`이상해요 ${entries.length}개를 고쳤어요 (빌드 ${builds.join('·')})`;
 }
-/** "안 보냄"(아직 복사도 안 한 것) 전부, 오래된 것부터 한 덩어리. 복사함·보냄은 빼서 같은 걸 두 번 보내지 않게 한다. */
-export function unsentText(list:StrangeEntry[]):string{
- return list.filter(e=>e.state==='local').slice().reverse().map(entryText).join('\n\n---\n\n');
+/** 고쳐졌다는 걸 보여 줬다고 표시. */
+export async function markFixedSeen(ids:string[]):Promise<StrangeEntry[]>{
+ const set=new Set(ids);let changed=false;
+ const list=(await loadInbox()).map(e=>{if(!set.has(e.id)||e.fixedSeen)return e;changed=true;return {...e,fixedSeen:true};});
+ if(changed)await save(list);
+ return list;
+}
+
+/** 목록·자세히 화면과 "모두 복사"가 쓰는 한 건의 글: 번호(BL-90, 목록에 남긴 것만) + 메모(있으면) + BL-31 복사 글. */
+export function entryText(e:StrangeEntry):string{
+ const code=strangeCode(e.id);
+ return [code?`번호: #${code}`:null,e.note?`메모: ${e.note}`:null,e.capture?'캡처: 있음(기기에만)':null,e.report].filter(Boolean).join('\n');
+}
+/** 아직 보낼 것: 안 보냄이고 고쳐지지도 않은 것(BL-90: 이미 고친 걸 다시 보내지 않게). */
+export const unsentEntries=(list:StrangeEntry[],fixes:readonly StrangeFix[]=STRANGE_FIXED)=>list.filter(e=>e.state==='local'&&entryFixedBuild(e,fixes)===null);
+/** "안 보냄"(아직 복사도 안 한 것) 전부, 오래된 것부터 한 덩어리. 복사함·보냄·고친 것은 빼서 같은 걸 두 번 보내지 않게 한다. */
+export function unsentText(list:StrangeEntry[],fixes:readonly StrangeFix[]=STRANGE_FIXED):string{
+ return unsentEntries(list,fixes).slice().reverse().map(entryText).join('\n\n---\n\n');
 }
 
 /** 구석 🐞 버튼(결정 #40: 설정에서 켤 때만, 기본 꺼짐), 처음 한 번 안내. */
