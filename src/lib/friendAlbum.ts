@@ -8,6 +8,7 @@ export const ALBUM_PLACES = { morning: '아침 루틴', evening: '저녁 루틴'
 export type AlbumPlace = keyof typeof ALBUM_PLACES;
 export type AlbumScene = { friend: string; action: string; place: AlbumPlace; days: string[] };
 export type AlbumWeek = { scenes: AlbumScene[] };
+export type AlbumSceneInput = { friend: string; action: string; place: AlbumPlace };
 export type AlbumSceneView = AlbumScene & { name: string; first: boolean };
 
 const KEEP_WEEKS = 8;
@@ -38,7 +39,7 @@ function readWeeks(data: RoutineData): Record<string, AlbumScene[]> {
 }
 
 /** Same data back when this scene is already written for this day, so only a real change saves. */
-export function recordAlbumScene(data: RoutineData, scene: { friend: string; action: string; place: AlbumPlace }, dayKey: string): RoutineData {
+export function recordAlbumScene(data: RoutineData, scene: AlbumSceneInput, dayKey: string): RoutineData {
   if (!clipName(scene.friend, scene.action)) return data;
   const week = weekStart(dayKey), weeks = readWeeks(data), scenes = weeks[week] ?? [], found = scenes.find(s => sceneKey(s) === sceneKey(scene));
   if (found?.days.includes(dayKey)) return data;
