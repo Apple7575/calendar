@@ -104,3 +104,35 @@ describe('the user stopping',()=>{
   expect(s.module.start).toHaveBeenCalledTimes(1);
  });
 });
+
+describe('BL-33: timing the deaf gaps between tasks (no words kept)',()=>{
+ test('end → next audiostart is one gap; the first audiostart is the start-up time; restarts are counted',()=>{
+  let t=1000;const now=()=>t;
+  const s=fakeSpeech(),l=continuousListen({start:s.module.start,stop:s.module.stop,on:s.on,onText:jest.fn(),onStopped:jest.fn(),restartMs:0,now});
+  t=1400;s.fire('audiostart');
+  t=61000;s.fire('result',said('첫째',true));s.fire('end');
+  jest.advanceTimersByTime(0);expect(s.module.start).toHaveBeenCalledTimes(2);
+  t=61250;s.fire('audiostart');
+  t=121000;s.fire('end');jest.advanceTimersByTime(0);
+  t=121180;s.fire('audiostart');
+  t=130000;void l.stop();
+  expect(l.stats()).toEqual({restarts:2,gapsMs:[250,180],firstAudioMs:400,seconds:129});
+ });
+ test('restartMs 0 starts again at once; the default stays 300 ms (v1)',()=>{
+  const fast=fakeSpeech();continuousListen({start:fast.module.start,stop:fast.module.stop,on:fast.on,onText:jest.fn(),onStopped:jest.fn(),restartMs:0});
+  fast.fire('result',said('말',true));fast.fire('end');jest.advanceTimersByTime(0);
+  expect(fast.module.start).toHaveBeenCalledTimes(2);
+  const slow=fakeSpeech();continuousListen({start:slow.module.start,stop:slow.module.stop,on:slow.on,onText:jest.fn(),onStopped:jest.fn()});
+  slow.fire('result',said('말',true));slow.fire('end');jest.advanceTimersByTime(299);
+  expect(slow.module.start).toHaveBeenCalledTimes(1);
+  jest.advanceTimersByTime(1);expect(slow.module.start).toHaveBeenCalledTimes(2);
+ });
+ test('an end with no audiostart after it is not a gap; the clock stops when it stops by itself',()=>{
+  let t=0;const now=()=>t;
+  const s=fakeSpeech(),stopped=jest.fn(),l=continuousListen({start:s.module.start,stop:s.module.stop,on:s.on,onText:jest.fn(),onStopped:stopped,restartMs:0,now});
+  for(let i=0;i<4;i++){t+=1000;s.fire('end');jest.advanceTimersByTime(0)}
+  expect(stopped).toHaveBeenCalledWith('silent');
+  t=99000;
+  expect(l.stats()).toEqual({restarts:3,gapsMs:[],firstAudioMs:null,seconds:4});
+ });
+});

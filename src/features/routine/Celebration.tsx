@@ -52,7 +52,7 @@ const CAST:AnimalCharacterId[]=['C03','C04','C01','C02'];
 function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
  const friends=plan.kind==='streak'?streakFriends(Number(plan.title.match(/\d+/)?.[0]??0)):1;
  const character=(plan.character as AnimalCharacterId|undefined)??'C03';
- return <Modal visible animationType={Platform.OS==='web'?'none':'fade'} onRequestClose={onClose} statusBarTranslucent>
+ return <Modal supportedOrientations={['portrait','landscape']} visible animationType={Platform.OS==='web'?'none':'fade'} onRequestClose={onClose} statusBarTranslucent>
   <View style={{flex:1}}>
    <CelebrationSurface hero={friends>1?<Friends lead={character} count={friends} action={plan.action as AnimalActionId}/>:undefined} effect={plan.effect} testID={'celebration-big-'+plan.kind} title={plan.title} subtitle={plan.detail} onClose={onClose} action={plan.action as AnimalActionId} character={character}
     footer={<Action label="계속하기" onPress={onClose}/>}>

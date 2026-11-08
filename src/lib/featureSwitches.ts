@@ -12,7 +12,7 @@ import {useEffect,useSyncExternalStore} from 'react';
 export type SwitchKind='feature'|'rule';
 type SwitchInfo={kind:SwitchKind;title:string;description:string;row:boolean};
 export const SWITCHES={
- nowCard:{kind:'feature',title:'지금 카드',description:'오늘 탭의 지금 카드',row:false},
+ nowCard:{kind:'feature',title:'홈 지금 할 일 카드',description:'내 순서대로 지금 할 일을 맨 위에 보여 줘요. 끄면 예전 카드예요.',row:true},
  threeMore:{kind:'feature',title:'3분만 더 하고 마치기',description:'벌점이 붙는 마치기 앞에 하루 한 번 보여요.',row:true},
  recall:{kind:'feature',title:'3줄 꺼내기',description:'공부를 마칠 때 3줄을 쓰고, 1·3·7·30일 뒤 다시 떠올려요. 끄면 쓴 노트는 그대로 두고 화면만 숨겨요.',row:true},
  issueFixed:{kind:'feature',title:'고쳐진 카드 알림',description:'확인 필요로 표시한 카드가 고쳐지면 카드에 바뀐 칸을 보여 줘요.',row:true},

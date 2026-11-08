@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React,{useEffect,useState} from 'react';
 import {View} from 'react-native';
 import {addDays} from '../../lib/dateUtils';
 import {dailyTimeline,durationLabel} from '../../lib/dailyTimeline';
@@ -8,12 +8,13 @@ import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
 import {StartTimeMap} from './StartTimeMap';
+import {PICK_HOURS,PICK_MINUTES,startTimeSuggestion} from '../../lib/startTimeMap';
 import {celebrate} from './Celebration';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
-const HOURS=Array.from({length:18},(_,i)=>i+5);
-const MINUTES=['00','15','30','45'] as const;
+const HOURS=Array.from({length:PICK_HOURS.last-PICK_HOURS.first+1},(_,i)=>i+PICK_HOURS.first);
+const MINUTES=PICK_MINUTES;
 const hourLabel=(h:number)=>`${h<12?'오전':'오후'} ${h%12||12}시`;
 
 function Row({label,value}:{label:string;value:string}){
@@ -48,7 +49,12 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
  const {data,dayKey,ready,error,update}=useRoutine(),tomorrow=dayPromise(data,addDays(dayKey,1));
  const [hh,mm]=(tomorrow.startAt??'').split(':');
  const [hour,setHour]=useState<number|null>(hh?Number(hh):null),[minute,setMinute]=useState<typeof MINUTES[number]>((MINUTES as readonly string[]).includes(mm)?mm as typeof MINUTES[number]:'00');
- const [editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[saveError,setSaveError]=useState('');
+ const [editing,setEditing]=useState(false),[busy,setBusy]=useState(false),[saveError,setSaveError]=useState(''),[touched,setTouched]=useState(false);
+ // BL-29: 약속이 아직 없으면 최근 4주 같은 요일의 평소 시작 시각을 미리 골라 둔다. 기록이 적으면 지금처럼 비워 둔다. 고른 뒤에는 건드리지 않는다.
+ const suggestion=ready?startTimeSuggestion(data,addDays(dayKey,1)):null;
+ useEffect(()=>{if(suggestion&&!touched&&hour===null&&tomorrow.status==='none'){setHour(suggestion.hour);setMinute(suggestion.minute);}},[suggestion?.clock,touched,hour,tomorrow.status]);// eslint-disable-line react-hooks/exhaustive-deps
+ const pickHour=(h:number)=>{setTouched(true);setHour(h);},pickMinute=(m:typeof MINUTES[number])=>{setTouched(true);setMinute(m);};
+ const usual=!!suggestion&&hour===suggestion.hour&&minute===suggestion.minute;
  const close=()=>navigation.canGoBack()?navigation.goBack():navigation.navigate('Main');
  const promised=tomorrow.status!=='none'&&!editing;
  const save=async()=>{
@@ -58,7 +64,7 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
   catch(e){setSaveError(e instanceof Error?e.message:'약속을 저장하지 못했어요. 다시 시도해 주세요.');}
   finally{setBusy(false);}
  };
- return <Page title="밤 1분 돌아보기" right={<Link label="닫기" onPress={close}/>} footer={ready&&!promised?<Action label={hour===null?'내일 시작 시각을 골라 주세요':`내일 ${hour}:${minute}에 시작하기`} disabled={hour===null} loading={busy} onPress={()=>void save()}/>:undefined}>
+ return <Page title="밤 1분 돌아보기" right={<Link label="닫기" onPress={close}/>} footer={ready&&!promised?<Action label={hour===null?'내일 시작 시각을 골라 주세요':usual?`이 시각으로 약속 · 내일 ${hour}:${minute}`:`내일 ${hour}:${minute}에 시작하기`} disabled={hour===null} loading={busy} onPress={()=>void save()}/>:undefined}>
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못했어요. ${error}`}</Notice>:<LoadingState label="오늘 기록을 모으는 중…"/>:<>
    <Today/>
    <CardView>
@@ -71,8 +77,9 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
     </View>:<View testID="reflect-pick" style={{gap:space.sm}}>
      <Copy muted>약속 시각 앞뒤 15분 안에 집중을 시작하면 +10분·1,000원, 놓치면 −10분·1,000원이에요. 놓쳐도 시간 사용은 막지 않아요.</Copy>
      <StartTimeMap data={data} day={addDays(dayKey,1)}/>
-     <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>{HOURS.map(h=><View key={h} style={{flexBasis:'30%',flexGrow:1}}><Choice fill label={hourLabel(h)} selected={hour===h} onPress={()=>setHour(h)}/></View>)}</View>
-     <Segments value={minute} onChange={setMinute} items={MINUTES.map(id=>({id,label:`${id}분`}))}/>
+     {suggestion?<Copy variant="label">{suggestion.line}</Copy>:null}
+     <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>{HOURS.map(h=><View key={h} style={{flexBasis:'30%',flexGrow:1}}><Choice fill label={hourLabel(h)} selected={hour===h} onPress={()=>pickHour(h)}/></View>)}</View>
+     <Segments value={minute} onChange={pickMinute} items={MINUTES.map(id=>({id,label:`${id}분`}))}/>
     </View>}
    </CardView>
    {saveError?<Notice tone="error">{saveError}</Notice>:null}

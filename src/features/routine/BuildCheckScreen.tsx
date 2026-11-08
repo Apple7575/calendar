@@ -4,10 +4,12 @@ import * as Clipboard from 'expo-clipboard';
 import {BUILD_CHECKS,buildCheckReport,latestBuild,loadBuildCheck,saveBuildCheck,type BuildCheckState} from '../../lib/buildChecklist';
 import {evaluateSelfCheck,selfCheckLines,type SelfCheckState} from '../../lib/selfCheck';
 import {collectSelfCheckProbe} from '../../lib/selfCheckProbe';
+import {loadSpeechLog,speechLogLines} from '../../lib/speechLog';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {Segments} from './experience';
 import {useRoutine} from './RoutineProvider';
+import {SpeechCompareCard} from './SpeechCompareCard';
 import {Action,CardView,Choice,Copy,Field,LoadingState,Notice,Page} from './ui';
 
 const MARK:Record<SelfCheckState,string>={ok:'✓ 됨',fail:'✗ 안 됨',wait:'… 확인 중',skip:'– 건너뜀'};
@@ -26,7 +28,7 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
  });
  const copy=async()=>{
   if(!state)return;
-  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),selfCheckLines(auto)));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
+  try{await Clipboard.setStringAsync(buildCheckReport(list,state,new Date(),[...selfCheckLines(auto),...speechLogLines(await loadSpeechLog())]));setMessage({tone:'success',text:'복사했어요. PM에게 붙여 넣어 보내 주세요.'});}
   catch{setMessage({tone:'error',text:'복사하지 못했어요. 다시 눌러 주세요.'});}
  };
  return <Page title="이번 빌드 확인" footer={state?<Action label="PM에게 보낼 글 복사" icon="copy-outline" onPress={()=>void copy()}/>:undefined}>
@@ -41,13 +43,15 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
     <Copy weight="700">{`${MARK[r.state]} · ${r.title}`}</Copy><Copy muted>{r.detail}</Copy>
    </View>)}
   </CardView>
-  {!state?<LoadingState label="확인표를 여는 중…"/>:list.items.map(item=>{const mark=state[item.id];return <CardView key={item.id}>
+  {list.notes?.length?<CardView>{list.notes.map(n=><Copy key={n} muted>{n}</Copy>)}</CardView>:null}
+  {!state?<LoadingState label="확인표를 여는 중…"/>:[...list.items.filter(i=>!i.later),...list.items.filter(i=>i.later)].map((item,i,arr)=>{const mark=state[item.id];const head=item.later&&!arr[i-1]?.later?<Copy variant="section">나중에 할 것 (5분 밖)</Copy>:null;return <React.Fragment key={item.id}>{head}<CardView>
    <View style={{gap:space.xxs}}><Copy variant="label">{item.title}</Copy>{item.how?<Copy muted>{item.how}</Copy>:null}</View>
    <View style={{flexDirection:'row',gap:space.xs}}>
     <View style={{flex:1}}><Choice fill label="됨" accessibilityLabel={`${item.title} 됨`} selected={mark?.ok===true} onPress={()=>change(item.id,{ok:mark?.ok===true?undefined:true})}/></View>
     <View style={{flex:1}}><Choice fill label="안 됨" accessibilityLabel={`${item.title} 안 됨`} selected={mark?.ok===false} onPress={()=>change(item.id,{ok:mark?.ok===false?undefined:false})}/></View>
    </View>
    <Field accessibilityLabel={`${item.title} 메모`} label="메모 (선택)" value={mark?.note??''} onChangeText={note=>change(item.id,{note})} maxLength={120}/>
-  </CardView>;})}
+  </CardView></React.Fragment>;})}
+  <SpeechCompareCard/>
  </Page>;
 }

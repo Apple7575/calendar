@@ -40,7 +40,7 @@ import {connectGradeSwitch} from '../../lib/wordGrade';
 connectGradeSwitch(()=>featureSwitches().wordGrade);
 void loadFeatureSwitches();
 
-type Value = {
+export type RoutineValue = {
   accountId?:string;data: RoutineData; ready: boolean; error: string | null; dayKey: string; now: Date;
   native: ScreenTimeStatus | null; refreshNative: () => Promise<void>;
   syncingDecks: boolean; deckError: string | null; syncDecks: () => Promise<number>;
@@ -48,7 +48,8 @@ type Value = {
   update: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
   undoStudy:()=>Promise<void>;retryStudyAdjustment:()=>void;
 };
-const Context = createContext<Value | null>(null);
+export const RoutineContext = createContext<RoutineValue | null>(null);
+const Context = RoutineContext;
 export function RoutineProvider({ userId, children,initialData,cloudUserId }: { userId?: string; children: ReactNode;initialData?:RoutineData;cloudUserId?:string }) {
   const [data, setData] = useState<RoutineData>(emptyData);
   const [ready, setReady] = useState(false);
