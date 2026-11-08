@@ -69,3 +69,14 @@ export function albumSceneSentence(s: AlbumScene): { line: string; days: string 
 export function albumNav(week: string, thisWeek: string): { prev: string | null; next: string | null } {
   return { prev: week > addDays(thisWeek, -7 * KEEP_WEEKS) ? addDays(week, -7) : null, next: week < thisWeek ? addDays(week, 7) : null };
 }
+
+type AlbumCounts = { scenes: unknown[]; firstCount: number };
+const monthDay = (key: string) => ({ month: Number(key.slice(5, 7)), day: Number(key.slice(8, 10)) });
+
+export function albumWeekLabel(week: string, thisWeek: string): string {
+  const a = monthDay(week), b = monthDay(addDays(week, 6));
+  return `${a.month}월 ${a.day}일 – ${a.month === b.month ? '' : `${b.month}월 `}${b.day}일${week === thisWeek ? ' · 이번 주' : ''}`;
+}
+export const albumSummary = (v: AlbumCounts) => `이번 주에 만난 장면 ${v.scenes.length}개${v.firstCount ? ` · 처음 만난 장면 ${v.firstCount}개` : ''}`;
+export const albumCardLine = (v: AlbumCounts) => `만난 장면 ${v.scenes.length}개${v.firstCount ? ` · 처음 ${v.firstCount}개` : ''}`;
+export const isAlbumSunday = (dayKey: string) => weekDays(dayKey)[6].key === dayKey;

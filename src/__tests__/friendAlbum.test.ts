@@ -116,3 +116,24 @@ describe('moving between weeks', () => {
     expect(albumNav('2026-09-14', thisWeek)).toEqual({ prev: null, next: '2026-09-21' });
   });
 });
+
+describe('album headings', () => {
+  const { albumCardLine, albumSummary, albumWeekLabel, isAlbumSunday } = require('../lib/friendAlbum');
+  it('writes one month once, and both months across a change', () => {
+    expect(albumWeekLabel('2026-11-02', '2026-11-09')).toBe('11월 2일 – 8일');
+    expect(albumWeekLabel('2026-10-26', '2026-11-09')).toBe('10월 26일 – 11월 1일');
+  });
+  it('marks this week', () => {
+    expect(albumWeekLabel('2026-11-09', '2026-11-09')).toBe('11월 9일 – 15일 · 이번 주');
+  });
+  it('leaves out the first count when it is zero', () => {
+    expect(albumSummary({ scenes: [1, 2], firstCount: 1 })).toBe('이번 주에 만난 장면 2개 · 처음 만난 장면 1개');
+    expect(albumSummary({ scenes: [1, 2], firstCount: 0 })).toBe('이번 주에 만난 장면 2개');
+    expect(albumCardLine({ scenes: [1, 2], firstCount: 1 })).toBe('만난 장면 2개 · 처음 1개');
+    expect(albumCardLine({ scenes: [1, 2], firstCount: 0 })).toBe('만난 장면 2개');
+  });
+  it('knows Sunday', () => {
+    expect(isAlbumSunday('2026-11-08')).toBe(true);
+    expect(isAlbumSunday('2026-11-09')).toBe(false);
+  });
+});

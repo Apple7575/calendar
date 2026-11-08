@@ -42,6 +42,7 @@ import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
+import { FriendAlbumScreen } from "../features/routine/FriendAlbumScreen";
 import { RecallScreen } from "../features/routine/RecallScreen";
 import { JapaneseQuizScreen } from "../features/routine/JapaneseQuizScreen";
 import { RecallWriteScreen } from "../features/routine/RecallWriteScreen";
@@ -185,6 +186,7 @@ export function RootNavigator() {
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="FriendAlbum" component={FriendAlbumScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
             <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
