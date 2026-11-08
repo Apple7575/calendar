@@ -16,6 +16,7 @@ test('the intent only opens a screen: foreground, the same safe focus link, noth
  const intent=mod.slice(mod.indexOf('public struct OpenFromAlarmIntent'),mod.indexOf('public struct RoutineAlarmPackage'));
  expect(intent).toContain('public struct OpenFromAlarmIntent: LiveActivityIntent {');
  expect(intent).toContain('public static let supportedModes: IntentModes = .foreground(.immediate)');
+ expect(intent).toContain('public static let isDiscoverable = false');
  expect(intent).toContain('.result(opensIntent: OpenURLIntent(URL(string: "calendarapp://focus")!))');
  expect(intent).not.toMatch(/UserDefaults|AlarmManager|ScreenTime|reward/);
  expect(mod).toMatch(/@available\(iOS 26\.0, \*\)\npublic struct OpenFromAlarmIntent/);

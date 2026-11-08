@@ -123,6 +123,8 @@ public struct OpenFromAlarmIntent: LiveActivityIntent {
   // static var supportedModes: IntentModes  (iOS 26.0): .foreground(.immediate) launches the app before running the intent.
   //   https://developer.apple.com/documentation/appintents/appintent/supportedmodes
   public static let supportedModes: IntentModes = .foreground(.immediate)
+  // Only for the alarm: not offered in Shortcuts or Spotlight (Sophie review). static var isDiscoverable: Bool (iOS 16.0)
+  public static let isDiscoverable = false
   public init() {}
 
   @MainActor
