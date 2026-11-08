@@ -7,8 +7,8 @@ export type Rpc=(fn:string,args:Record<string,unknown>)=>PromiseLike<{data:unkno
 export type Blocked={status:number;body:Record<string,unknown>&{error:string;message:string}};
 export type Meter={blocked:Blocked|null;record(model:string,responseBody:unknown):Promise<void>;add(tokensIn:number,tokensOut:number,micros:number):Promise<void>};
 
-// USD / 1M 토큰. 출처: OpenAI 가격표(platform.openai.com/docs/pricing)와 concept-lab controlled.ts usageMicros.
-// 2026-11-08 Sophie 정리, Kai 검토 대기. 값이 바뀌면 여기만 고친다.
+// USD / 1M 토큰, Standard 가격. 출처: developers.openai.com/api/docs/pricing (2026-11-08 Kai 확인, 페이지에 갱신일 표시 없음).
+// 캐시 입력 할인은 세지 않는다(조금 많게 잡힘). 환경변수로 바꾼 모델처럼 표에 없는 모델은 MAX_PRICE로 잡는다. 값이 바뀌면 여기만 고친다.
 export const PRICES:Record<string,{in:number;out:number}>={
  'gpt-5':{in:1.25,out:10},
  'gpt-5-mini':{in:.25,out:2},
