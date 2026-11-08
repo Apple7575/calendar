@@ -88,6 +88,18 @@ export function currentGuidedIndex(required:number[],done:boolean[],skipped:stri
  const open=required.filter(i=>!done[i]);
  return open.find(i=>!skipped.includes(ids[i]))??open[0];
 }
+/**
+ * BL-47 (W2-2): the line under a guided step. Before starting it names the first step; on a step it names the real next
+ * one. The saved checks can be shorter than the steps (empty on a fresh evening), so the mask is built over all steps.
+ * null: nothing left after this step (the screen shows its own closing words).
+ */
+export function guidedNextLabel({steps,required,done,skipped,current,started}:{steps:{id:string;title:string}[];required:number[];done:readonly boolean[];skipped:string[];current:number|undefined;started:boolean}):string|null{
+ if(current===undefined)return null;
+ if(!started)return '첫 행동: '+steps[current].title;
+ const ids=steps.map(s=>s.id),mask=steps.map((_,i)=>!!done[i]||i===current);
+ const next=currentGuidedIndex(required,mask,skipped,ids);
+ return next===undefined?null:'다음 행동: '+steps[next].title;
+}
 /** 이전으로 돌아갈 행동: 현재보다 앞에서 마친 가장 가까운 행동, 없으면 뒤쪽에서 마친 행동. */
 export function previousGuidedIndex(required:number[],done:boolean[],current:number):number|undefined{
  const finished=required.filter(i=>done[i]);
