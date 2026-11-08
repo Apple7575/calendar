@@ -73,7 +73,8 @@ describe('mirror of the Swift lock rule',()=>{
  });
  test('the Swift has the same rule, added to locked() and nothing else about the balance',()=>{
   expect(state).toContain('|| gateClosed(state)\n  }');
-  expect(state).toContain('guard state.rewardMode == true, state.useGate == true else { return false }\n    guard let until = state.passUntil else { return true }\n    return state.consumed >= until');
+  expect(state).toContain('guard state.rewardMode == true, state.useGate == true else { return false }');
+  expect(state).toContain('guard let until = state.passUntil else { return true }\n    return state.consumed >= until');
   expect(state).toContain('if state.usingRewards != true { state.passUntil = nil }');
   expect(state.match(/state\.passUntil = nil/g)!.length).toBe(2); // 04:00 and use off
   expect(state).not.toMatch(/granted\s*[-+]=|netGranted\([^)]*pass/);
@@ -105,7 +106,46 @@ describe('the big timer button (Felix review: rests are when the apps open)',()=
  });
  test('the timer screen uses it and leaves through hold.leave (frees the rotation)',()=>{
   const src=read('src/features/routine/FocusTimerScreen.tsx');
-  expect(src).toContain("const gateButton=gateTimerButton(use.native,passLen);");
+  expect(src).toContain("const gateButton=gateTimerButton(use.native,passLen,timer?.phase);");
   expect(src).toContain("gateButton?.kind==='gate'?{label:gateButton.label,onPress:()=>hold.leave(()=>navigation.navigate('UseGate'))}");
+ });
+});
+
+describe('BL-59 (decision #51): a rest earned by study opens without the gate',()=>{
+ const {gateTimerButton,restWindowUntil}=require('../lib/useGate');
+ const on={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
+ test('during a rest the timer button stays the plain on/off; after it, the gate again',()=>{
+  expect(gateTimerButton(on,10,'break')).toBeNull();
+  expect(gateTimerButton(on,10,'focus')).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
+  expect(gateTimerButton(on,10,'idle')).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
+ });
+ test('the phone is told when a running rest ends; a paused, ended or other phase sends 0',()=>{
+  const now=1_000_000;
+  expect(restWindowUntil({phase:'break',running:true,endsAt:now+300_000},now)).toBe(now+300_000);
+  expect(restWindowUntil({phase:'break',running:false,endsAt:now+300_000},now)).toBe(0);
+  expect(restWindowUntil({phase:'break',running:true,endsAt:now-1},now)).toBe(0);
+  expect(restWindowUntil({phase:'focus',running:true,endsAt:now+300_000},now)).toBe(0);
+  expect(restWindowUntil(undefined,now)).toBe(0);
+ });
+ // Mirror of gateClosed with the rest window (Swift below).
+ type S={useGate:boolean;passUntil?:number;consumed:number;restUntil?:number};
+ const gateClosed=(s:S,now:number)=>{if(!s.useGate)return false;if(s.restUntil!==undefined&&s.restUntil>now)return false;return s.passUntil===undefined?true:s.consumed>=s.passUntil;};
+ test('mirror: open during the rest, shielded again once it ends (no pass)',()=>{
+  const s={useGate:true,consumed:5,restUntil:1000};
+  expect(gateClosed(s,999)).toBe(false);
+  expect(gateClosed(s,1000)).toBe(true);
+  expect(gateClosed({...s,restUntil:undefined},999)).toBe(true);
+ });
+ test('the Swift: rest check inside gateClosed before the pass check; setRestWindow only sets restUntil',()=>{
+  expect(state).toMatch(/guard state\.rewardMode == true, state\.useGate == true else \{ return false \}\n\s+\/\/ BL-59[^\n]*\n\s+if let rest = state\.restUntil, rest > Date\(\)\.timeIntervalSince1970 \{ return false \}\n\s+guard let until = state\.passUntil else \{ return true \}/);
+  const fn=mod.slice(mod.indexOf('AsyncFunction("setRestWindow")'),mod.indexOf('AsyncFunction("startPass")'));
+  expect(fn).toContain('state.restUntil = until > 0 ? until / 1000 : nil');
+  expect(fn).not.toMatch(/state\.(granted|consumed|penalty|debtIn|paid|usingRewards|passUntil)\s*=/);
+  expect(read('targets/screentime/ScreenTimeState.swift')).toBe(state);
+ });
+ test('the provider sends it only to a build that knows it',()=>{
+  const src=read('src/features/routine/RoutineProvider.tsx');
+  expect(src).toContain('if(ready&&native?.supportsRestWindow)void syncRestWindow(restUntil)');
+  expect(read('src/features/routine/FocusTimerScreen.tsx')).toContain('gateTimerButton(use.native,passLen,timer?.phase)');
  });
 });

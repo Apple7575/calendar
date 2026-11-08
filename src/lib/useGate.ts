@@ -56,10 +56,18 @@ export type GateView={active:false}|{active:true;passLeft:number};
  * on, use on and no pass, the button goes to the gate instead of turning use off; with a pass left it says how much.
  * null: the button stays as it was.
  */
-export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:number):{kind:'gate';label:string}|{kind:'left';label:string}|null{
+export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:number,phase?:string):{kind:'gate';label:string}|{kind:'left';label:string}|null{
  const v=gateView(native);
- if(!v.active)return null;
+ // BL-59 (decision #51): a rest earned by study opens without the gate, so during a rest the button stays as it was.
+ if(!v.active||phase==='break')return null;
  return v.passLeft>0?{kind:'left',label:`스크린타임 끄기 · 통행권 ${v.passLeft}분 남음`}:{kind:'gate',label:`관문 지나고 ${minutes}분 열기`};
+}
+/**
+ * BL-59 (decision #51): when the rest earned by study ends, for the phone (0 when there is no running rest). A paused rest
+ * sends 0: its end is not known, so the gate stays.
+ */
+export function restWindowUntil(t:{phase?:string;running?:boolean;endsAt?:number}|undefined,now=Date.now()):number{
+ return t?.phase==='break'&&t.running&&typeof t.endsAt==='number'&&Number.isFinite(t.endsAt)&&t.endsAt>now?Math.round(t.endsAt):0;
 }
 export function gateView(native:{supportsUseGate?:boolean;useGate?:boolean;usingRewards?:boolean;passMinutesLeft?:number}|null|undefined):GateView{
  if(!native?.supportsUseGate||!native.useGate||!native.usingRewards)return {active:false};
