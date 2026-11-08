@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useState} from 'react';
 import {AppState,Pressable,Text,View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {focusTheme,overtimeTheme} from '../../theme/themes';
@@ -11,6 +11,8 @@ import {useQuitConfirm} from './useQuitConfirm';
 import {ThreeMoreRow,type ThreeMoreState} from './ThreeMoreRow';
 import {FocusMenu,FocusMenuButton,useFocusNoiseChoice} from './FocusMenu';
 import {FeatureBoundary} from './FeatureBoundary';
+import {ParkingRestSheet,useParkingNotes} from './FocusParking';
+import {openParking} from '../../lib/focusParking';
 import {TimerFace} from './TimerFace';
 import {Icon} from './ui';
 import {control,gutter,space,type} from '../../theme/tokens';
@@ -28,7 +30,8 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
  // 대표님 #34: 시계가 쌓인 시간이라 단계 안내도 쌓인 시간 '○분까지'로 맞춘다(계산은 그대로).
  const until=journey?.next?Math.round(journey.next/60):untilMinutes??requiredMinutes;
  const pauseLabel=idle?(needsPlan?'계획부터 시작':awaitingChoice?'계속 공부':until+'분까지 집중 시작'):resting?(running?'휴식 일시정지':'휴식 이어가기'):running?'일시정지':needsPlan?'계획부터 시작':'이어서 공부';
- const [area,setArea]=useState({width:844,height:390}),[revealed,setRevealed]=useState(false),[adjusting,setAdjusting]=useState(false),[menuOpen,setMenuOpen]=useState(false),noise=useFocusNoiseChoice(),confirm=useQuitConfirm(quitPenalty,askQuit),inverted=focusClockInverted(phase,left,restOver?restOvertime:null,overtimeFlashDone),p=inverted?overtimePalette:palettes[design],landscape=area.width>area.height;
+ const [area,setArea]=useState({width:844,height:390}),[revealed,setRevealed]=useState(false),[adjusting,setAdjusting]=useState(false),[menuOpen,setMenuOpen]=useState(false),[parkingOpen,setParkingOpen]=useState(false),parkedLeft=openParking(useParkingNotes()).length,noise=useFocusNoiseChoice(),confirm=useQuitConfirm(quitPenalty,askQuit),inverted=focusClockInverted(phase,left,restOver?restOvertime:null,overtimeFlashDone),p=inverted?overtimePalette:palettes[design],landscape=area.width>area.height;
+ const closeParking=useCallback(()=>setParkingOpen(false),[]);
  useEffect(()=>{if(!revealed)return;const id=setTimeout(()=>setRevealed(false),5000);return()=>clearTimeout(id)},[revealed]);
  useEffect(()=>{const subscription=AppState.addEventListener('change',()=>setRevealed(false));return()=>subscription.remove()},[]);
  const half=area.width/2,size=Math.max(132,landscape?Math.min(290,area.height-80):Math.min(290,area.width-48)),progress=journey?journey.progress:Math.max(0,Math.min(1,left/Math.max(total,1)));
@@ -58,6 +61,8 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
     {resting&&onSkipBreak?<PanelButton wide primary colors={p} label={needsPlan?'계획 쓰고 다시 공부하기':'쉬는 시간 건너뛰고 공부하기'} onPress={onSkipBreak}/>:null}
     {!playIcon&&!(resting&&needsPlan&&onSkipBreak)?<PanelButton wide primary={!resting&&!ready&&(idle||!running)} colors={p} label={pauseLabel} onPress={onPause}/>:null}
     {(resting||restOver)&&rewardUse?<PanelButton wide colors={p} label={rewardUse.label} onPress={rewardUse.onPress}/>:null}
+    {/* BL-80, decision #64: the parked lines are seen only when this is pressed, never opened by themselves. */}
+    {(resting||restOver)&&parkedLeft>0?<PanelButton wide={resting} colors={p} label={`적어 둔 것 ${parkedLeft}개`} onPress={()=>setParkingOpen(true)}/>:null}
     {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
     {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
     {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"다 했어요 · 사진으로 끝내기"} onPress={onDeclare}/>:null}
@@ -74,7 +79,7 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
    <View style={{flexDirection:'row',alignItems:'center',gap:space.xs,flexShrink:1}}>
     <Text numberOfLines={1} style={{...type.label,fontWeight:'800',color:p.accent,flexShrink:1}}>{resting?'휴식 중':restOver?'휴식 끝':awaitingChoice?'이번 단계 끝':idle?'다음 공부 준비':overtime?'추가 공부 중':'집중 시간'}</Text>
    </View>
-   <View testID="focus-top-controls" style={{flexDirection:'row',alignItems:'center',gap:space.xs}}>{topControls}<FeatureBoundary name="focusMenu" fallback={<>{onRotate?<Pressable accessibilityRole="button" accessibilityLabel={landscape?'세로로 돌리기':'가로로 돌리기'} onPress={onRotate} style={({pressed})=>({width:control.touch,height:control.touch,alignItems:'center',justifyContent:'center',borderRadius:control.touch/2,backgroundColor:p.cell,transform:[{scale:pressed?.97:1}]})}><Icon name="reload-outline" size={22} color={p.text}/></Pressable>:null}{onFinish&&(!idle||restOver||awaitingChoice)?<Pressable accessibilityRole="button" onPress={quit} style={{minHeight:control.touch,justifyContent:'center',paddingHorizontal:space.xxs}}><Text style={{...type.label,color:p.muted}}>마치기</Text></Pressable>:null}</>}><FocusMenuButton colors={p} noise={noise} alarmOn={alarm?.on} onPress={()=>{confirm.stay();setMenuOpen(true)}}/><FocusMenu open={menuOpen} close={()=>setMenuOpen(false)} colors={p} inverted={inverted} alarm={alarm} onRotate={onRotate} landscape={landscape} subject={subject} onLeaveNote={(phase==='focus'||awaitingChoice)?onLeaveNote:undefined} onAdjust={onAdjust&&!idle&&!journey?()=>setAdjusting(true):undefined} onFinish={(!idle||restOver||awaitingChoice)&&onFinish?quit:undefined}/></FeatureBoundary><Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:control.touch,justifyContent:'center',paddingHorizontal:space.xxs}}><Text style={{...type.label,color:p.muted}}>닫기</Text></Pressable></View>
+   <View testID="focus-top-controls" style={{flexDirection:'row',alignItems:'center',gap:space.xs}}>{topControls}<FeatureBoundary name="focusMenu" fallback={<>{onRotate?<Pressable accessibilityRole="button" accessibilityLabel={landscape?'세로로 돌리기':'가로로 돌리기'} onPress={onRotate} style={({pressed})=>({width:control.touch,height:control.touch,alignItems:'center',justifyContent:'center',borderRadius:control.touch/2,backgroundColor:p.cell,transform:[{scale:pressed?.97:1}]})}><Icon name="reload-outline" size={22} color={p.text}/></Pressable>:null}{onFinish&&(!idle||restOver||awaitingChoice)?<Pressable accessibilityRole="button" onPress={quit} style={{minHeight:control.touch,justifyContent:'center',paddingHorizontal:space.xxs}}><Text style={{...type.label,color:p.muted}}>마치기</Text></Pressable>:null}</>}><FocusMenuButton colors={p} noise={noise} alarmOn={alarm?.on} onPress={()=>{confirm.stay();setMenuOpen(true)}}/><FocusMenu open={menuOpen} close={()=>setMenuOpen(false)} colors={p} inverted={inverted} alarm={alarm} onRotate={onRotate} landscape={landscape} subject={subject} onLeaveNote={(phase==='focus'||awaitingChoice)?onLeaveNote:undefined} onAdjust={onAdjust&&!idle&&!journey?()=>setAdjusting(true):undefined} onFinish={(!idle||restOver||awaitingChoice)&&onFinish?quit:undefined} canPark={phase==='focus'}/></FeatureBoundary><FeatureBoundary name="focusParking" fallback={null}><ParkingRestSheet open={parkingOpen} close={closeParking} colors={p} inverted={inverted} landscape={landscape}/></FeatureBoundary><Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:control.touch,justifyContent:'center',paddingHorizontal:space.xxs}}><Text style={{...type.label,color:p.muted}}>닫기</Text></Pressable></View>
   </View>
  </View>;
 }

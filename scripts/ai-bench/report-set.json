@@ -1,0 +1,11 @@
+{
+  "about": "BL-42 ai-report 시험 세트. 데이터는 Leo가 지어낸 연습용 기록(실제 기록 아님). 리포트는 글이라 자동 점수는 형식만 보고, 품질은 사람이 모델 이름을 가리고 비교한다(private/report-review/).",
+  "items": [
+    {"id": "re-01", "type": "weekly", "tag": "주간(가벼운 리포트)", "periodKey": "2026-W45", "label": "11월 2주차",
+     "payload": {"events": ["치과", "영어 스터디", "가족 모임"], "tasks": {"total": 12, "done": 9}, "routines": {"days": 7, "checked": 5}, "diaryDays": 4, "moods": ["😊", "🙂", "😐", "😊"]}},
+    {"id": "re-02", "type": "monthly", "tag": "월간(긴 리포트)", "periodKey": "2026-10", "label": "2026년 10월",
+     "payload": {"highlights": ["첫 마라톤 10km 완주", "영어 단어 600개 복습"], "moodCounts": {"😊": 11, "🙂": 9, "😐": 6, "😢": 2}, "routineRate": 0.68, "diaryDays": 19, "tasks": {"total": 64, "done": 47}}},
+    {"id": "re-03", "type": "monthly", "tag": "월간(기록 적음)", "periodKey": "2026-09", "label": "2026년 9월",
+     "payload": {"highlights": [], "moodCounts": {"🙂": 2}, "routineRate": 0.1, "diaryDays": 2, "tasks": {"total": 3, "done": 1}}}
+  ]
+}

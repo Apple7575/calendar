@@ -30,15 +30,15 @@ export function MetricHero({kind,label,value,unit,children}:{kind:MetricKind;lab
 }
 
 /** 이번 주 실천한 날: 동그라미 7개(대표님 결정 #14 메모). */
-export function WeekDots({days,title='이번 주 실천한 날'}:{days:(WeekDay&{done:boolean})[];title?:string}){
- const {colors:c}=useTheme(),count=days.filter(d=>d.done).length;
- return <CardView style={{gap:space.sm}}>
+export function WeekDots({days,title='이번 주 실천한 날',bare=false}:{days:(WeekDay&{done:boolean})[];title?:string;/** 다른 카드 안에 넣을 때 카드 틀 없이(BL-69 보상 둘째 장). */bare?:boolean}){
+ const {colors:c}=useTheme(),count=days.filter(d=>d.done).length,Frame=bare?View:CardView;
+ return <Frame style={{gap:space.sm}}>
   <View style={u.between}><Copy weight="800">{title}</Copy><Copy muted size={13}>{count}일 · 최소 목표 포함</Copy></View>
   <View testID="metric-week-dots" style={{flexDirection:'row',justifyContent:'space-between'}}>{days.map(d=><View key={d.key} accessible accessibilityLabel={`${d.label}요일 ${d.done?'실천함':d.future?'아직':'안 함'}`} style={{alignItems:'center',gap:6}}>
    <View style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:d.done?(d.today?c.primary:c.primarySoft):c.inputBg,borderWidth:d.today&&!d.done?1.5:0,borderColor:c.primary}}>{d.done?<Icon name="checkmark" size={17} color={d.today?c.background:c.primary}/>:null}</View>
    <Copy size={12} muted={!d.today} weight={d.today?'800':'500'}>{d.label}</Copy>
   </View>)}</View>
- </CardView>;
+ </Frame>;
 }
 
 /** 이번 주 날마다 모은 양: 막대 7개. */

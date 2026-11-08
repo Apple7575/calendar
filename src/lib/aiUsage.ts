@@ -36,14 +36,24 @@ export function alertToSend(summary:AiUsageSummary|null,lastAlertDay:string|null
  return summary.warnings.join(' · ')+' — 상한의 80%를 넘었어요.';
 }
 
-export async function loadAiUsage(db:Pick<SupabaseClient,'from'>,now=Date.now()):Promise<AiUsageSummary|null>{
+export type AiUsageLoad={summary:AiUsageSummary|null;failed:boolean};
+/** 표가 아직 없을 때(배포 전)는 실패가 아니다. PostgREST 'PGRST205', Postgres '42P01'. */
+const tableMissing=(e:unknown)=>{const c=(e as {code?:unknown}|null)?.code;return c==='PGRST205'||c==='42P01';};
+
+/** 배포 뒤 확인 3-1(Ada): "집계 0줄"과 "읽기 실패"를 구분한다. 실패해도 AI 기능에는 영향이 없다. */
+export async function loadAiUsageState(db:Pick<SupabaseClient,'from'>,now=Date.now()):Promise<AiUsageLoad>{
  try{
   const today=kstDayKey(now);
   const [usage,lim]=await Promise.all([
    db.from('ai_usage').select('day,fn,calls,tokens_in,tokens_out,cost_micros').gte('day',monthStartKey(today)),
    db.from('ai_limits').select('fn,daily,enforce'),
   ]);
-  if(usage.error||!Array.isArray(usage.data))return null;
-  return summarizeAiUsage(usage.data as UsageRow[],!lim.error&&Array.isArray(lim.data)?lim.data as LimitRow[]:[],today);
- }catch{return null;}
+  if(usage.error)return {summary:null,failed:!tableMissing(usage.error)};
+  if(!Array.isArray(usage.data))return {summary:null,failed:true};
+  return {summary:summarizeAiUsage(usage.data as UsageRow[],!lim.error&&Array.isArray(lim.data)?lim.data as LimitRow[]:[],today),failed:false};
+ }catch{return {summary:null,failed:true};}
+}
+
+export async function loadAiUsage(db:Pick<SupabaseClient,'from'>,now=Date.now()):Promise<AiUsageSummary|null>{
+ return (await loadAiUsageState(db,now)).summary;
 }

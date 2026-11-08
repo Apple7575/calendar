@@ -19,6 +19,7 @@ import {goalWeekTime} from '../../lib/goalTime';
 import {goalWrapUp,startNextGoal} from '../../lib/goalWrap';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {GoalWrapStep} from './GoalWrap';
+import {deleteGoalVoice} from '../../lib/goalVoice';
 import {Action,CardView,Copy,Icon,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
@@ -117,13 +118,13 @@ function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit
    <Action secondary label="목표 고치기" onPress={onEdit}/>
    <Action secondary label="목표 끝내기" onPress={()=>wrapOn?setWrapping(true):void run(current=>completeGoal(current,goal.id),true)}/>
   </>}
-  {confirming?<Notice tone="warning" actionLabel="삭제하기" onAction={()=>void run(current=>deleteGoal(current,goal.id),true)}>이 목표를 지울까요? 공부 기록은 그대로 남아요.</Notice>:<Link muted label="목표 삭제" onPress={()=>setConfirming(true)}/>}
+  {confirming?<Notice tone="warning" actionLabel="삭제하기" onAction={()=>void run(current=>deleteGoal(current,goal.id),true).then(ok=>{if(ok)deleteGoalVoice(goal.id);})}>이 목표를 지울까요? 공부 기록은 그대로 남아요.</Notice>:<Link muted label="목표 삭제" onPress={()=>setConfirming(true)}/>}
  </>;
 }
 
 export function GoalDetailScreen(){
  const {data,dayKey,ready,error}=useRoutine(),{params}=useRoute<RouteProp<RootStackParamList,'GoalDetail'>>(),nav=useNavigation<Nav>();
- const [view,setView]=useState<'detail'|'edit'|'links'|'next'>(params.open==='links'?'links':'detail');
+ const [view,setView]=useState<'detail'|'edit'|'links'|'next'>(params.open??'detail');
  const goal=readGoals(data).goals.find(item=>item.id===params.goalId),show=()=>setView('detail');
  const carried=goal?[...goal.links.subjects,...goal.links.deckIds.map(id=>data.decks.find(deck=>deck.id===id)?.name).filter((n):n is string=>!!n)]:[];
  return <Page title="목표 자세히">

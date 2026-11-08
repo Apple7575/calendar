@@ -63,6 +63,8 @@ enum ScreenTimeStorage {
   static let productionActivity = "routine.production.v2"
   static let sleepActivity = "routine.sleep"
   static let emergencyActivity = "routine.emergency"
+  /// BL-60: a one-off schedule that ends just after a rest earned by study, so the gate shields again on time.
+  static let restActivity = "routine.rest"
   static let emergencyLogLimit = 20
   static let store = ManagedSettingsStore(named: .init("routine.screen-time"))
   /// Kept small because the extension reads this file on every callback. The app copies rows out on each status.
@@ -324,7 +326,8 @@ enum ScreenTimeStorage {
   static func gateClosed(_ state: ScreenTimeState) -> Bool {
     guard state.rewardMode == true, state.useGate == true else { return false }
     // BL-59 (decision #51): a rest earned by study opens without the gate. After it ends the gate is back.
-    if let rest = state.restUntil, rest > Date().timeIntervalSince1970 { return false }
+    // BL-60 (Sophie): an end further off than the longest rest (1 hour, setRestWindow) means the clock was moved back.
+    if let rest = state.restUntil, rest > Date().timeIntervalSince1970, rest - Date().timeIntervalSince1970 <= 3_720 { return false }
     guard let until = state.passUntil else { return true }
     return state.consumed >= until
   }
