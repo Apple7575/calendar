@@ -14,3 +14,18 @@ export function routineSlotAt(now=Date.now()):RoutineSlot|null{
  if(h>=ROUTINE_TIMES.eveningFrom||h<ROUTINE_TIMES.dayStart)return 'evening';
  return null;
 }
+
+/**
+ * Lead's decision #46 (W2-1): the night for a routine step whose time is up, 21:00 to 04:30 (the same hours as the sleep
+ * lock). Kept beside ROUTINE_TIMES so the routine screens read one place.
+ */
+export const ROUTINE_NIGHT={fromHour:21,untilMinute:4*60+30} as const;
+export function isRoutineNight(now=Date.now()){
+ const d=new Date(now),minute=d.getHours()*60+d.getMinutes();
+ return d.getHours()>=ROUTINE_NIGHT.fromHour||minute<ROUTINE_NIGHT.untilMinute;
+}
+/** How a routine step shows its time is up: by day the whole screen flips (as before), at night only the ring and digits. */
+export function routineTimeUpLook(overtime:boolean,now=Date.now()):'none'|'invert'|'emphasize'{
+ if(!overtime)return 'none';
+ return isRoutineNight(now)?'emphasize':'invert';
+}
