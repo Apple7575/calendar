@@ -8,7 +8,7 @@ const FOLLOW_UP='네, 지난 프로젝트에서 요청받은 기능을 바로 �
 const JAPANESE='私は週末によく近くの公園を散歩します。季節によって景色が変わるので、歩いているだけで気持ちが落ち着きます。最近は友だちと一緒にお弁当を持って行くこともあります。';
 const ENGLISH='I measured it with the CI timer before and after the change. I wrote the split plan and reviewed every pull request, while the agents wrote most of the code. The forty percent is the median of ten runs on the same machine.';
 export async function startSpeakingCapture(kind:'answer'|'followUp',language:SpeakingLanguage,onText:(text:string)=>void,_onStopped:(reason:SpeakingStop)=>void):Promise<()=>Promise<string>>{
- const source=language==='ja-JP'?JAPANESE:language==='en-US'?ENGLISH:kind==='answer'?ANSWER:FOLLOW_UP;let shown=0;
- const id=setInterval(()=>{shown=Math.min(source.length,shown+12);onText(source.slice(0,shown))},100);
- return async()=>{clearInterval(id);return source.slice(0,shown)};
+ const source=language==='ja-JP'?JAPANESE:kind==='answer'?ANSWER:FOLLOW_UP;let shown=0;
+ const said=language==='en-US'?ENGLISH:source,id=setInterval(()=>{shown=Math.min(said.length,shown+12);onText(said.slice(0,shown))},100);
+ return async()=>{clearInterval(id);return said.slice(0,shown)};
 }
