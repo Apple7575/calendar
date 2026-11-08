@@ -163,3 +163,16 @@ describe('큰 타이머 ⋯ 메뉴의 "이상해요" 줄 (Felix #33 B 메뉴)',(
   await renderer.act(async()=>tree.unmount());
  });
 });
+
+describe('trail prop에는 문자열 상수만 (Sophie 권장)',()=>{
+ // trail 이름은 cleanTrailName이 글자를 남기므로, trail={deck.name}처럼 사용자 글을 넘기면 복사 글에 그대로 들어간다. 코드에서 막는다.
+ it('src 안 모든 trail= 은 "..." 또는 \'...\' 상수다',()=>{
+  const fs=require('fs'),path=require('path');
+  const bad:string[]=[];
+  const walk=(dir:string)=>{for(const name of fs.readdirSync(dir)){const p=path.join(dir,name);if(fs.statSync(p).isDirectory()){if(name!=='__tests__')walk(p);}else if(/\.tsx$/.test(name)){
+   const text=fs.readFileSync(p,'utf8');for(const m of text.matchAll(/\btrail=(\S{0,40})/g)){if(!/^(["'])[^"'{}$]*\1/.test(m[1])&&!/^\{(["'])[^"'{}$]*\1\}/.test(m[1]))bad.push(`${path.relative(process.cwd(),p)}: trail=${m[1]}`);}
+  }}};
+  walk(path.join(__dirname,'..'));
+  expect(bad).toEqual([]);
+ });
+});
