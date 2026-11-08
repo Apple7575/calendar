@@ -63,7 +63,7 @@ test('a guarded screen shows the rest page with retry, home and emergency unlock
  const {guardScreen}=require('../features/routine/FeatureRest');
  const Guarded=guardScreen('screen.test',Boom);
  const tree=await make(e(Guarded));
- expect(texts(tree)).toEqual(['이 화면은 잠시 쉬어요','그리다가 문제가 생겼어요. 기록과 보상은 그대로 저장돼요.','다시 해 보기','오늘로 돌아가기','긴급 해제']);
+ expect(texts(tree)).toEqual(['이 화면은 잠시 쉬어요','그리다가 문제가 생겼어요. 기록과 보상은 그대로 저장돼요.','다시 해 보기','오늘로 돌아가기','긴급 해제','이상해요 · 상황 복사']);
  const press=async(label:string)=>{const n=tree.root.find((x:any)=>x.props.accessibilityLabel===label&&x.props.onPress);await renderer.act(async()=>n.props.onPress());};
  await press('긴급 해제');expect(mockNavigate).toHaveBeenCalledWith('EmergencyUnlock');
  await press('오늘로 돌아가기');expect(mockNavigate).toHaveBeenCalledWith('Main',{screen:'Today'});
