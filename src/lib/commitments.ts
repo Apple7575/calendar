@@ -208,7 +208,8 @@ function settlePromises(data:RoutineData,now:number):RoutineData{
  for(const [dayKey,row] of Object.entries(promises(data))){
   if(row.outcome)continue;
   const due=promiseTime(dayKey,row.startAt);
-  // BL-25: 약속 시각에 규칙이 꺼져 있었으면 정산하지 않는다. 다시 켜도 그 약속은 그대로 둔다(몰아서 계산하지 않음).
+  // BL-25: 약속 시각이 끈 기간 안이면 정산하지 않고, 다시 켜도 그대로 둔다(몰아서 계산하지 않음).
+  // 지금 꺼져 있으면 끄기 전에 기한이 지난 약속도 잠시 멈추고, 다시 켜면 그것만 원래대로 정산한다(Felix 리뷰).
   if(ruleOffAt(data,'promise',due))continue;
   const kept=starts.some(s=>s>=due-window&&s<=due+window);
   if(!kept&&now<=due+window)continue;

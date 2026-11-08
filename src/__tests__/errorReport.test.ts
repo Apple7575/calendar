@@ -29,6 +29,8 @@ test('a line keeps only name and the first 200 characters, no stack, plus build 
  expect(line).toMatchObject({build:55,area:'card.month_album',kind:'render',flags:['promise'],at:'2026-11-08T03:00:00.000Z'});
  expect(errorLine('<script>','render',e).area).toBe('unknown');
  expect(errorMessage('글')).toBe('string: 글');expect(errorMessage(undefined)).toBe('undefined');
+ expect(errorMessage(new SyntaxError('Unexpected token "일기 내용" at 1,234 on 2026-11-08 · 12,000원'))).toBe('SyntaxError: Unexpected token "…" at # on #-#-# · #원');
+ expect(errorMessage(new Error("key '비밀' missing"))).toBe("Error: key '…' missing");
 });
 
 test('the same error once a day, at most 20 lines, oldest dropped',()=>{
@@ -93,9 +95,15 @@ test('recent errors keep the last 3 without messages, and every listener hears e
 
 test('the error table migration: insert own rows only, no read policy, message 200 and a daily cap',()=>{
  const sql=fs.readFileSync(path.join(__dirname,'../../supabase/migrations/20261108000400_error_events.sql'),'utf8');
- expect(sql).toMatch(/enable row level security/);expect(sql).toMatch(/for insert to authenticated with check \(user_id = auth\.uid\(\)\)/);
- expect(sql).not.toMatch(/for select/);expect(sql).not.toMatch(/for update|for delete/);
+ expect(sql).toMatch(/enable row level security/);expect(sql).toMatch(/for insert to authenticated with check \(\s*user_id = auth\.uid\(\)/);
+ expect(sql).not.toMatch(/on public\.error_events\s+for (select|update|delete)/);expect(sql).not.toMatch(/for update|for delete/);
+ expect(sql).toMatch(/on public\.error_reporters\s+for select to authenticated using \(user_id = auth\.uid\(\)\)/);
  expect(sql).toMatch(/char_length\(message\) <= 200/);expect(sql).toMatch(/>= 100/);
+ expect(sql).toMatch(/error_flag_names_ok\(flags\)/);expect(sql).toMatch(/array_to_string\(flags, ','\)\) <= 600/);
+ expect(sql).toMatch(/exists \(select 1 from public\.error_reporters/);expect(sql).toMatch(/pg_advisory_xact_lock/);
+ expect(sql).toMatch(/revoke select, update, delete, truncate on public\.error_events from anon, authenticated/);
+ expect(sql).not.toMatch(/search_path = public as/);
  const flags=fs.readFileSync(path.join(__dirname,'../../supabase/migrations/20261108000300_feature_flags.sql'),'utf8');
  expect(flags).toMatch(/for select to authenticated using \(true\)/);expect(flags).not.toMatch(/for insert|for update|for delete/);
+ expect(flags).toMatch(/revoke insert, update, delete, truncate on public\.feature_flags from anon, authenticated/);
 });

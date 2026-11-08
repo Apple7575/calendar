@@ -19,10 +19,14 @@ const storage=():typeof AsyncStorageType=>require('@react-native-async-storage/a
 const AREA=/^[a-zA-Z][\w.:-]{0,60}$/;
 
 export function installedBuild():number|null{const n=Number(Constants.platform?.ios?.buildNumber);return Number.isSafeInteger(n)&&n>0?n:null;}
-/** 오류 이름과 메시지 앞 200자만, 줄바꿈과 겹친 공백은 한 칸으로. 호출 경로(stack)는 넣지 않는다. */
+/**
+ * 오류 이름과 메시지 앞 200자만. 줄바꿈과 겹친 공백은 한 칸, 숫자는 #, 따옴표 안 글자는 …로 줄인다
+ * (JSON 오류의 입력 일부나 날짜·금액 같은 값이 섞이지 않게, Sophie 리뷰). 호출 경로(stack)는 넣지 않는다.
+ */
 export function errorMessage(error:unknown):string{
  const name=error instanceof Error?error.name:typeof error,msg=error instanceof Error?error.message:typeof error==='string'?error:'';
- return (name+(msg?': '+msg:'')).replace(/\s+/g,' ').trim().slice(0,MESSAGE_CHARS);
+ const text=(name+(msg?': '+msg:'')).replace(/(["'`“‘「])[^"'`”’」]*(["'`”’」])/g,'$1…$2').replace(/\d+(?:[.,]\d+)*/g,'#');
+ return text.replace(/\s+/g,' ').trim().slice(0,MESSAGE_CHARS);
 }
 export function errorLine(area:string,kind:FeatureErrorKind,error:unknown,now=Date.now(),build=installedBuild()):ErrorLine{
  const off=featureSwitches();
