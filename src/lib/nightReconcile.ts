@@ -48,7 +48,9 @@ export function reconcileDay(data:RoutineData,key:string,now:Date,deps:Reconcile
  const listed=sum((deps.rows?deps.rows(day):walletRows(day,null)).map(r=>r[1]).filter(n=>n>0)),total=earned(day);
  if(listed!==total)found.push({id:'wallet',records:total,shown:listed});
  const completed=(deps.completedDays??((d,k)=>routineStreak(d,k).completedDays))(data,key);
- if((day.paid.morning>0||day.paid.gym>0||day.paid.words>0)&&!completed.includes(key))found.push({id:'streak',records:1,shown:0});
+ // wordRewards가 있는 날은 단어 보상(10장마다)과 연속 실천(복습 최소량)의 기준이 달라서 넣지 않아요(Felix 11/9: 지금 규칙 유지).
+ const rewarded=day.paid.morning>0||day.paid.gym>0||(!day.wordRewards&&day.paid.words>0);
+ if(rewarded&&!completed.includes(key))found.push({id:'streak',records:1,shown:0});
  const money=moneyMismatch(data,key);
  if(money)found.push(money);
  return found;

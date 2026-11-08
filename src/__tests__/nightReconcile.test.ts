@@ -40,7 +40,7 @@ describe('맞춰 보기',()=>{
  it('아무 기록 없는 날도 아무것도 없다',()=>{
   expect(reconcileDay(emptyData(),KEY,NOW)).toEqual([]);
  });
- it('지난 사고: 2분 17초 공부했는데 화면이 0분이면 잡는다',()=>{
+ it('화면 쪽 공부 계산이 기록과 갈라지면 잡는다(두 쪽이 같은 기록을 읽어서, 갈라졌을 때만 울린다)',()=>{
   expect(reconcileDay(dayData({},[session(137)]),KEY,NOW,{timelineSeconds:()=>0})).toEqual([{id:'study',records:2,shown:0}]);
  });
  it('지난 사고(11/8 제보): 시간 보관함 목록 합이 모은 시간과 다르면 잡는다',()=>{
@@ -51,6 +51,14 @@ describe('맞춰 보기',()=>{
  });
  it('보상을 받은 날인데 연속 실천에 안 세면 잡는다',()=>{
   expect(reconcileDay(dayData({gym:30}),KEY,NOW,{completedDays:()=>[]})).toEqual([{id:'streak',records:1,shown:0}]);
+ });
+ it('새 단어 보상만 받은 날은 연속 실천 기준이 달라서 안 세도 울리지 않는다(Theo 재현)',()=>{
+  const data=dayData({words:5}),day=getDay(data,KEY);
+  const withRewards={...data,days:{...data.days,[KEY]:{...day,wordRewards:{rounds:1}}}} as unknown as RoutineData;
+  expect(reconcileDay(withRewards,KEY,NOW,{completedDays:()=>[]})).toEqual([]);
+ });
+ it('옛날 형식 날(wordRewards 없음)은 단어 보상도 연속 실천과 같은 기준이라 안 세면 잡는다',()=>{
+  expect(reconcileDay(dayData({words:20}),KEY,NOW,{completedDays:()=>[]})).toEqual([{id:'streak',records:1,shown:0}]);
  });
  it('보상이 없는 날을 연속 실천에 안 세는 건 정상이다',()=>{
   expect(reconcileDay(dayData({}),KEY,NOW,{completedDays:()=>[]})).toEqual([]);
