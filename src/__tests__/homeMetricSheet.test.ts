@@ -73,6 +73,11 @@ describe('요약 시트',()=>{
   let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(HomeMetricSheet,{kind:'money',onClose:()=>{},onDetail:()=>{}}))});
   expect(texts(tree)).toContain('실천해서 모으는 나의 사용 예산');await renderer.act(async()=>tree.unmount());
  });
+ test('돈: 예산보다 더 썼으면 0원 아래에 이유가 보인다',async()=>{
+  let data=startMoneyRewards(mockContext.data,DAY,'w',PROPOSED_MONEY_RATES);data=recordMoneyExpense(data,'e1',2000,'간식');mockContext.data=data;
+  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(HomeMetricSheet,{kind:'money',onClose:()=>{},onDetail:()=>{}}))});
+  expect(texts(tree)).toContain('예산보다 2,000원 더 사용했어요');await renderer.act(async()=>tree.unmount());
+ });
  test('닫기를 누르면 닫힌다',async()=>{
   const onClose=jest.fn();let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(HomeMetricSheet,{kind:'time',onClose,onDetail:()=>{}}))});
   await press(tree,'닫기');expect(onClose).toHaveBeenCalled();await renderer.act(async()=>tree.unmount());

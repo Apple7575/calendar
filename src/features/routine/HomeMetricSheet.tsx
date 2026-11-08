@@ -25,12 +25,12 @@ function StreakBody(){
 }
 function TimeBody(){
  const {data,dayKey,native}=useRoutine(),wallet=timeWallet(getDay(data,dayKey),dayKey,native),week=timeWeek(data,dayKey);
- return <><MetricHero kind="time" label="지금 사용 가능" value={wallet.available}><Copy muted size={13}>{`사용 조건 대기 ${wallet.held}분 · ${wallet.connected?'기기 반영 대기':'연결 전 실천 적립'} ${wallet.pending}분`}</Copy></MetricHero>
+ return <><MetricHero kind="time" label="지금 사용 가능" value={wallet.available}><Copy muted size={13}>{`사용 조건 대기 ${wallet.held}분 · ${wallet.connected?'기기 반영 대기':'연결 전 실천 적립'} ${wallet.pending}분`}</Copy>{wallet.held>0?<Copy size={13}>{wallet.reason}</Copy>:null}</MetricHero>
   <WeekBars days={week} title="이번 주 적립" total={`${week.reduce((n,d)=>n+d.value,0)}분`} format={n=>String(n)}/></>;
 }
 function MoneyBody(){
  const {data,dayKey}=useRoutine(),summary=moneySummary(data),week=moneyWeek(data,dayKey);
  if(!data.money)return <MetricHero kind="money" value={0}><Copy muted size={13}>실천해서 모으는 나의 사용 예산 · 금액을 정하고 시작하면 루틴과 공부에 맞춰 적립해요.</Copy></MetricHero>;
- return <><MetricHero kind="money" value={summary.available}><Copy muted size={13}>{`누적 보상 ${won(summary.earned)} · 사용한 금액 ${won(summary.spent)}`}</Copy></MetricHero>
+ return <><MetricHero kind="money" value={summary.available}><Copy muted size={13}>{`누적 보상 ${won(summary.earned)} · 사용한 금액 ${won(summary.spent)}`}</Copy>{summary.overspent>0?<Copy size={13}>{`예산보다 ${won(summary.overspent)} 더 사용했어요. 다음 적립으로 채워져요.`}</Copy>:null}</MetricHero>
   <WeekBars days={week} title="이번 주 적립" total={won(week.reduce((n,d)=>n+d.value,0))} format={n=>n.toLocaleString('ko-KR')}/></>;
 }
