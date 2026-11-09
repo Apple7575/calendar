@@ -6,6 +6,7 @@ import {getTheme,nightTheme} from '../theme/themes';
 const THEMES=[getTheme('routine'),getTheme('dark'),nightTheme];
 
 const {act,create}=require('react-test-renderer');
+const AsyncStorage=require('@react-native-async-storage/async-storage/jest/async-storage-mock');
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@expo/vector-icons',()=>({Ionicons:'Ionicons'}));
 jest.mock('../lib/haptics',()=>({tapLight:jest.fn()}));
@@ -35,6 +36,13 @@ describe('raised Action',()=>{
   expect(flat(r.findByProps({testID:'action-edge'}).props.style).top).toBe(5);
   expect(flat(r.findByProps({testID:'action-face'}).props.style).minHeight).toBe(43);
  });
+ test('only the secondary face shows a border',()=>{
+  const face=flat(render({}).findByProps({testID:'action-face'}).props.style);
+  expect(face.borderColor).toBe(face.backgroundColor);
+  expect(face.borderWidth).toBe(1);
+  const quiet=flat(render({secondary:true}).findByProps({testID:'action-face'}).props.style);
+  expect(quiet.borderColor).toBe(getTheme('routine').colors.border);
+ });
  test.each([[{disabled:true}],[{loading:true}]])('a button that cannot be pressed has no depth %j',props=>{
   const r=render(props);
   expect(r.findAllByProps({testID:'action-edge'})).toHaveLength(0);
@@ -60,12 +68,25 @@ describe('raised button rules',()=>{
   expect(raisedFaceColor('#111111','#222222',false,true,6)).toBe('#111111');
   expect(raisedFaceColor('#111111','#222222',true,true,0)).toBe('#111111');
  });
- test('a screen shines once a day and again the next day',()=>{
+ test('a screen shines once a day and again the next day, even after the app restarts',async()=>{
+  await AsyncStorage.clear();resetActionShine();
+  expect(await claimActionShine('study','2026-11-09')).toBe(true);
+  expect(await claimActionShine('study','2026-11-09')).toBe(false);
+  expect(await claimActionShine('home','2026-11-09')).toBe(true);
   resetActionShine();
-  expect(claimActionShine('study','2026-11-09')).toBe(true);
-  expect(claimActionShine('study','2026-11-09')).toBe(false);
-  expect(claimActionShine('home','2026-11-09')).toBe(true);
-  expect(claimActionShine('study','2026-11-10')).toBe(true);
+  expect(await claimActionShine('study','2026-11-09')).toBe(false);
+  expect(await claimActionShine('home','2026-11-09')).toBe(false);
+  expect(await claimActionShine('study','2026-11-10')).toBe(true);
+ });
+ test('no shine when the record cannot be read',async()=>{
+  await AsyncStorage.clear();resetActionShine();
+  (AsyncStorage.getItem as jest.Mock).mockRejectedValueOnce(new Error('read failed'));
+  expect(await claimActionShine('study','2026-11-09')).toBe(false);
+  expect(await claimActionShine('study','2026-11-09')).toBe(true);
+ });
+ test('a damaged record does not stop the shine for good',async()=>{
+  await AsyncStorage.setItem('routine.actionShine.v1','{broken');resetActionShine();
+  expect(await claimActionShine('study','2026-11-09')).toBe(true);
  });
  test('shine strength follows the three themes',()=>{
   expect(THEMES.map(t=>shineAlpha(t))).toEqual([.42,.72,.6]);

@@ -114,14 +114,17 @@ export function useRaisedPress(depth:number){
 /** 다음 행동 버튼 위를 한 번 지나가는 빛 띠. 글자 뒤에 깔리고, 화면당 하루 한 번만 지나간다. */
 export function ActionSheen({screen,color}:{screen:string;color:string}){
   const reduced=useReducedMotion(),[width,setWidth]=useState(0),[done,setDone]=useState(false);
-  const progress=useRef(new Animated.Value(0)).current,started=useRef(false);
+  const progress=useRef(new Animated.Value(0)).current,started=useRef(false),alive=useRef(true);
   useEffect(()=>{
     if(reduced||!width||started.current)return;
     started.current=true;
-    if(!claimActionShine(screen,routineDay())){setDone(true);return;}
-    Animated.timing(progress,{toValue:1,delay:500,duration:720,easing:Easing.bezier(.45,0,.3,1),useNativeDriver:true}).start(({finished})=>{if(finished)setDone(true);});
+    void claimActionShine(screen,routineDay()).then(claimed=>{
+      if(!alive.current)return;
+      if(!claimed){setDone(true);return;}
+      Animated.timing(progress,{toValue:1,delay:500,duration:720,easing:Easing.bezier(.45,0,.3,1),useNativeDriver:true}).start(({finished})=>{if(finished)setDone(true);});
+    });
   },[reduced,width,screen,progress]);
-  useEffect(()=>()=>progress.stopAnimation(),[progress]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;progress.stopAnimation();};},[progress]);
   if(reduced||done)return null;
   const band=width*.34;
   return <View testID="action-sheen" pointerEvents="none" onLayout={e=>setWidth(e.nativeEvent.layout.width)} style={{position:"absolute",top:0,bottom:0,left:0,right:0}}>

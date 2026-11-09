@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 /** BL-106 입체 버튼의 규칙. 전체 높이는 control 그대로이고 두께만큼 윗면을 줄인다. docs/design-system.md 참고. */
 export const RAISED_DEPTH={large:6,compact:5} as const;
 const MIN_DOWN_MS=70;
@@ -18,11 +19,20 @@ export function shineAlpha(theme:{isDark:boolean;name:string}):number{
  return !theme.isDark?.42:theme.name==='밤'?.6:.72;
 }
 
-let shone=new Map<string,string>();
-/** 빛 띠는 화면당 하루 한 번. 움직임일 뿐이라 저장하지 않고, 앱을 다시 켜면 그날 한 번 더 지나갈 수 있다. */
-export function claimActionShine(screen:string,day:string):boolean{
- if(shone.get(screen)===day)return false;
- shone.set(screen,day);
+const SHINE_KEY='routine.actionShine.v1';
+let shone:Promise<Record<string,string>>|null=null;
+function loadShone(){
+ return shone??(shone=AsyncStorage.getItem(SHINE_KEY).then(raw=>{
+  try{const value=raw?JSON.parse(raw):{};return value&&typeof value==='object'?value:{};}catch{return {};}
+ }));
+}
+/** 빛 띠는 화면당 앱의 하루 한 번. 표시 전용 기록이라 보상·잠금·백업과 상관없다. 기록을 읽지 못하면 지나가지 않는다. */
+export async function claimActionShine(screen:string,day:string):Promise<boolean>{
+ let seen:Record<string,string>;
+ try{seen=await loadShone();}catch{shone=null;return false;}
+ if(seen[screen]===day)return false;
+ seen[screen]=day;
+ AsyncStorage.setItem(SHINE_KEY,JSON.stringify(seen)).catch(()=>{});
  return true;
 }
-export function resetActionShine(){shone=new Map();}
+export function resetActionShine(){shone=null;}

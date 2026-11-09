@@ -77,12 +77,14 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
   const height = compact ? control.compact : control.large, depth = raisedDepth(compact,inactive);
   const press = useRaisedPress(depth);
   const reduced = useReducedMotion();
-  const faceLine = kind===role.secondary ? theme.colors.border : kind.edge;
+  const faceColor = (pressed:boolean) => raisedFaceColor(kind.fill,kind.edge,pressed,reduced,depth);
+  /** 테두리는 보조 버튼에만 보인다. 나머지는 크기만 같게 윗면과 같은 색으로 둔다. */
+  const faceLine = (pressed:boolean) => kind===role.secondary ? theme.colors.border : faceColor(pressed);
   return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}
     onPressIn={press.pressIn} onPressOut={press.pressOut} style={{ opacity: disabled ? 0.5 : 1 }}>
     {({pressed})=><>
       {depth?<View testID="action-edge" style={{ position:"absolute",left:0,right:0,top:depth,bottom:0,borderRadius:radii.control,backgroundColor:kind.edge }}/>:null}
-      <Animated.View testID="action-face" style={[u.action, { minHeight: height-depth, marginBottom: depth, paddingVertical: depth?space.xs:space.sm, overflow:"hidden", backgroundColor: raisedFaceColor(kind.fill,kind.edge,pressed,reduced,depth),borderColor:faceLine,borderWidth:1, transform:[{translateY:press.offset}] }]}>
+      <Animated.View testID="action-face" style={[u.action, { minHeight: height-depth, marginBottom: depth, paddingVertical: depth?space.xs:space.sm, overflow:"hidden", backgroundColor: faceColor(pressed),borderColor:faceLine(pressed),borderWidth:1, transform:[{translateY:press.offset}] }]}>
         {shine&&depth?<ActionSheen screen={shine} color={`rgba(255,255,255,${shineAlpha(theme)})`}/>:null}
         {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
         {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
