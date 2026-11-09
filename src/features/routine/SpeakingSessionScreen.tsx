@@ -118,7 +118,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
 
  if(speaking){
   const said=join(speaking.before,speaking.text),chars=spokenChars(said),seconds=Math.floor(speaking.secondsBefore+(speaking.held?0:Math.max(0,clock-speaking.startedAt)/1000));
-  const saying=(speaking.kind==='followUp'?chars*P.followUpWeight:chars)*weight,next=speakingToday(data,dayKey,saying);
+  const saying=Math.floor((speaking.kind==='followUp'?chars*P.followUpWeight:chars)*weight),next=speakingToday(data,dayKey,saying);
   return <Page title={speaking.kind==='answer'?'말로 답하기':'되묻는 질문에 답하기'} footer={<View style={{gap:space.xs}}>{speaking.held?<Action label="이어서 말하기" icon="mic-outline" onPress={()=>void listen(speaking.kind,said,speaking.secondsBefore)}/>:null}<Action secondary={speaking.held} label="다 말했어요" disabled={busy} onPress={()=>void finishSpeaking()}/></View>}>
    {speaking.kind==='followUp'&&record?.feedback?<CardView><Copy variant="label">{record.feedback.followUp}</Copy></CardView>:questionCard}
    <CardView>
@@ -156,8 +156,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   return <Page title={fb?'AI 답변':'답변 저장됨'} right={close} footer={actions?<View style={{gap:space.xxs}}>{actions}</View>:undefined}>
    {questionCard}
    {fb?<>
-    <CardView><Copy variant="label">되묻는 질문</Copy><Copy {...koreanTitle.props} variant="section" style={koreanTitle.style}>{fb.followUp}</Copy>{waiting?<Copy>{waiting}</Copy>:<Copy variant="caption" muted>답하면 글자를 2배로 인정해요. 건너뛰어도 돼요.</Copy>}</CardView>
-    <CardView><Copy variant="label">잘한 점</Copy><Copy>{fb.good}</Copy><Copy variant="label">{missedLabel}</Copy><Copy>{fb.missed}</Copy></CardView>
+    <CardView><Copy variant="label">되묻는 질문</Copy><Copy {...koreanTitle.props} variant="section" style={koreanTitle.style}>{fb.followUp}</Copy>{fb.followUpKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.followUpKo}</Copy></View>:null}{waiting?<Copy>{waiting}</Copy>:<Copy variant="caption" muted>답하면 글자를 2배로 인정해요. 건너뛰어도 돼요.</Copy>}</CardView>
+    <CardView><Copy variant="label">잘한 점</Copy><Copy>{fb.good}</Copy>{fb.goodKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.goodKo}</Copy></View>:null}<Copy variant="label">{missedLabel}</Copy><Copy>{fb.missed}</Copy>{fb.missedKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.missedKo}</Copy></View>:null}</CardView>
    </>:busy?null:<Notice tone="warning">아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Notice>}
    {!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
@@ -166,16 +166,16 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   </Page>;
  }
  const blocked=!canStartSpeaking(data);
- const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
+ const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!topic.askTopic&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
  return <Page title="말하기" right={close} footer={start||another?<View style={{gap:space.xxs}}>{start}{another}</View>:undefined}>
   {questionCard}
   {!question&&busy?<LoadingState label="질문을 받고 있어요"/>:null}
   <CardView>
    <SpeakingProgress data={data} dayKey={dayKey}/>
-   <Copy variant="caption" muted>길게 말해도 끊기지 않아요. 말한 글자를 모두 인정하고, 같은 질문도 고쳐 말하면 다시 인정돼요.{weight>1?' 일본어는 글자를 '+weight+'배로 인정해요.':''}</Copy>
+   <Copy variant="caption" muted>길게 말해도 끊기지 않아요. 말한 글자를 모두 인정하고, 같은 질문도 고쳐 말하면 다시 인정돼요.{weight>1?' 일본어는 글자를 '+weight+'배로 인정해요.':weight<1?' 영어는 알파벳이 빨리 쌓여서 절반만 인정해요.':''}</Copy>
    {topic?.notice?<Copy variant="caption" muted>{topic.notice}</Copy>:null}
   </CardView>
-  {topic?.askTopic&&!question?<CardView><Field label="어떤 주제로 말할까요?" value={customTopic} onChangeText={setCustomTopic} maxLength={40} placeholder="예: 좋아하는 책"/><Action label="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/></CardView>:null}
+  {topic?.askTopic&&!question?<CardView><Field label={topic.ask?.label??'어떤 주제로 말할까요?'} value={customTopic} onChangeText={setCustomTopic} maxLength={topic.ask?.maxLength??40} placeholder={topic.ask?.placeholder??'예: 좋아하는 책'}/><Action label="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/></CardView>:null}
   {blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
   {!callsLeft?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 내일 다시 할 수 있어요.</Notice>:null}
   {error?<Notice tone="error">{error}</Notice>:null}

@@ -5,7 +5,7 @@ jest.mock('../../assets/decks/remoteStudyAudio.json',()=>({
 }));
 jest.mock('../../assets/decks/n2RemoteStudyAudio.json',()=>({
   n2_hk_test:{Word:'価格',Word_Reading:'かかく',Sentence:'価格を調べます。',word:'n2-word.mp3',sentence:'n2-sentence.mp3'},
-}),{virtual:true});
+}));
 import { normalizeNote } from '../lib/japaneseDeck';
 import { remoteAudioName } from '../lib/remoteStudyAudio';
 

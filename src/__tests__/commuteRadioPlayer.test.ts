@@ -1,0 +1,94 @@
+const mockSounds: any[] = [];
+jest.mock('expo-av', () => ({
+  Audio: {
+    setAudioModeAsync: jest.fn(async () => {}),
+    Sound: {createAsync: jest.fn(async (source: unknown, status: any) => {
+      const sound: any = {source, status: {...status}, listener: null as any, playAsync: jest.fn(async () => {}), pauseAsync: jest.fn(async () => {}), unloadAsync: jest.fn(async () => {}),
+        setOnPlaybackStatusUpdate: jest.fn((fn: any) => { sound.listener = fn; }), setVolumeAsync: jest.fn(async () => {})};
+      mockSounds.push(sound); return {sound};
+    })},
+  },
+}));
+jest.mock('../lib/studyAudio', () => ({resolveStudyAudio: (note: any, kind: string) => note.missing === kind ? null : `${note.ID}-${kind}`}));
+jest.mock('../lib/remoteStudyAudio', () => ({cachedRemoteAudio: async () => null}));
+import {Audio} from 'expo-av';
+import {playbackAudioMode, setNoiseKeepsAudioAlive} from '../lib/focusNoise';
+import {pauseRadio, radioCardPlace, radioState, resumeRadio, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
+
+/** BL-77: one app-wide radio player. Recordings one after another with a 0.2 s gap; the screen can be off. */
+const note = (id: string, missing?: string) => ({ID: id, Word: id, missing} as any);
+const steps = [{wordId: 'a', noteId: 'a', kind: 'word', front: 'a'}, {wordId: 'a', noteId: 'a', kind: 'sentence', front: 'a'}, {wordId: 'b', noteId: 'b', kind: 'word', front: 'b'}] as const;
+const notes = new Map([['a', note('a')], ['b', note('b')]]);
+const flush = () => new Promise(r => setTimeout(r, 0));
+const finish = async (s: any) => { s.listener?.({isLoaded: true, didJustFinish: true}); await new Promise(r => setTimeout(r, 260)); await flush(); };
+const clips = () => mockSounds.filter(s => s.source !== 'keepalive');
+
+beforeEach(() => { mockSounds.length = 0; jest.clearAllMocks(); });
+afterEach(async () => { await stopRadio(); setNoiseKeepsAudioAlive(false); });
+
+test('counts cards, not recordings, also when a card has no example recording', () => {
+  const mixed = [...steps, {wordId: 'c', noteId: 'c', kind: 'word', front: 'c'}, {wordId: 'c', noteId: 'c', kind: 'sentence', front: 'c'}] as any[];
+  expect(mixed.map((_, i) => radioCardPlace(mixed, i).card)).toEqual([1, 1, 2, 3, 3]);
+  expect(radioCardPlace(mixed, 0).cards).toBe(3);
+  expect(radioCardPlace([], 0)).toEqual({card: 0, cards: 0});
+});
+
+test('plays the recordings in order, one after another, then stops by itself', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, total: 3, card: 1, cards: 2});
+  expect(clips().map(s => s.source)).toEqual(['a-word']);
+  await finish(clips()[0]);
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence']);
+  expect(clips()[0].unloadAsync).toHaveBeenCalled();
+  await finish(clips()[1]);
+  await finish(clips()[2]);
+  expect(radioState().status).toBe('idle');
+});
+
+test('keeps audio alive with the screen off, with a silent loop between clips (no sleep in the 0.2 s gaps)', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  expect(playbackAudioMode().staysActiveInBackground).toBe(true);
+  const keep = mockSounds.find(s => s.source === 'keepalive');
+  expect(keep.status).toMatchObject({isLooping: true, volume: 0, shouldPlay: true});
+  await stopRadio();
+  expect(keep.unloadAsync).toHaveBeenCalled();
+  expect(playbackAudioMode().staysActiveInBackground).toBe(false);
+});
+
+test('the focus sound turning off does not stop the radio in the background', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  setNoiseKeepsAudioAlive(false);
+  expect(playbackAudioMode().staysActiveInBackground).toBe(true);
+});
+
+test('a recording that cannot be found is skipped', async () => {
+  await startRadio([...steps], new Map([['a', note('a', 'word')], ['b', note('b')]]), 'keepalive');
+  expect(clips().map(s => s.source)).toEqual(['a-sentence']);
+  expect(radioState().index).toBe(1);
+});
+
+test('pause stops the clip and lets the app sleep; resume goes on from the same clip', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  await pauseRadio();
+  expect(radioState().status).toBe('paused');
+  expect(clips()[0].pauseAsync).toHaveBeenCalled();
+  expect(playbackAudioMode().staysActiveInBackground).toBe(false);
+  await resumeRadio();
+  expect(radioState()).toMatchObject({status: 'playing', index: 0});
+  expect(playbackAudioMode().staysActiveInBackground).toBe(true);
+});
+
+test('nothing to play: the radio does not start', async () => {
+  await startRadio([], notes, 'keepalive');
+  expect(radioState().status).toBe('idle');
+  expect(Audio.Sound.createAsync).not.toHaveBeenCalled();
+});
+
+test('a recording that breaks while playing is treated as finished, so the radio goes on (no silent loop stuck on "playing")', async () => {
+  await startRadio([...steps], notes, 'keepalive');
+  clips()[0].listener?.({isLoaded: false, error: 'decode failed'});
+  await new Promise(r => setTimeout(r, 260)); await flush();
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence']);
+  expect(clips()[0].unloadAsync).toHaveBeenCalled();
+  expect(radioState()).toMatchObject({status: 'playing', index: 1});
+});

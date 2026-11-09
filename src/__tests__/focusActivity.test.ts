@@ -103,8 +103,9 @@ describe('the Swift side',()=>{
  });
  test('wrapped three ways, no push, ends with the card gone at once',()=>{
   expect(moduleSwift).toContain('#if canImport(ActivityKit)');
-  expect(moduleSwift.match(/if #available\(iOS 16\.2, \*\)/g)!.length).toBe(2);
+  expect(moduleSwift.match(/if #available\(iOS 16\.2, \*\)/g)!.length).toBe(3);
   expect(moduleSwift).toContain('@available(iOS 16.2, *)\nenum FocusActivityController');
+  expect(moduleSwift).toContain('@available(iOS 16.2, *)\nenum RoutineStepActivityController');
   expect(read('modules/routine-live-activity/ios/RoutineLiveActivity.podspec')).toContain("s.weak_frameworks = 'ActivityKit'");
   expect(moduleSwift).toContain('pushType: nil');
   expect(moduleSwift).toContain('await activity.end(nil, dismissalPolicy: .immediate)');

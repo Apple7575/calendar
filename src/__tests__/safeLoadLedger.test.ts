@@ -23,14 +23,15 @@ const CASES:[string,(d:RoutineData)=>void,string[]][]=[
  // could raise the balance, so the whole wallet is kept aside as one line.
  ['4 the last money line',d=>{d.money!.entries[d.money!.entries.length-1].amount=0;},['money']],
  ['5 a refunded expense',d=>{const e=d.money!.entries.find(e=>e.kind==='expense'&&d.money!.entries.some(r=>r.reverses===e.id))!;e.amount-=1;},['money']],
- // 6, 7, 11 (PM decision A): the letter credit of each later photo is checked against the letters before it, so the photos
- // whose count no longer adds up go with the broken one, and the ramp of the current cycle when its photos are among them.
- ['6 a photo hash',d=>{d.handwritingReceipts!.find(r=>r.day===rDay(d))!.imageHash='bad';},['focusRamp','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]']],
- ['7 a photo payout',d=>{d.handwritingReceipts!.find(r=>r.day===rDay(d)&&r.rewardStatus!=='pending')!.minutes+=5;},['focusRamp','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]']],
+ // 6, 7, 11: BL-07 (B, by felix) replaced PM decision A. A set-aside photo still counts its letters toward the 100-letter
+ // carry, and a payout batch whose first photo is aside keeps its other photos, so only the broken line goes (with a plan,
+ // the photo paid from that plan and its day's recounted ledger). Before B, four or five later photos and the ramp went too.
+ ['6 a photo hash',d=>{d.handwritingReceipts!.find(r=>r.day===rDay(d))!.imageHash='bad';},['handwritingReceipts[]']],
+ ['7 a photo payout',d=>{d.handwritingReceipts!.find(r=>r.day===rDay(d)&&r.rewardStatus!=='pending')!.minutes+=5;},['handwritingReceipts[]']],
  ['8 the day ledger',d=>{const day=d.days[rDay(d)];day.bonus={...day.bonus,handwriting:(day.bonus?.handwriting??0)+5};},['days.<day>.bonus.handwriting']],
  ['9 the day responses',d=>{(d.days[rDay(d)] as any).responses='x';},['days.<day>.responses']],
  ['10 a rest payout',d=>{d.focusBreakPayouts![0].stage=99;},['focusBreakPayouts[]']],
- ['11 a focus plan',d=>{(d.focusPlans![0] as any).minutes+=5;},['focusRamp','focusPlans[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]','handwritingReceipts[]']],
+ ['11 a focus plan',d=>{(d.focusPlans![0] as any).minutes+=5;},['focusPlans[]','handwritingReceipts[]','days.<day>.bonus.handwriting']],
  ['12 the timer',d=>{(d.bookTimer as any).phase='zzz';},['bookTimer']],
 ];
 

@@ -18,7 +18,7 @@ export const DEFAULT_MORNING: MorningStep[] = [
 ];
 export type StoredCard = Omit<Card, "due" | "last_review"> & { due: string; last_review?: string };
 export type StudyIssue = 'audio' | 'wordAudio' | 'sentenceAudio' | 'example' | 'meaning' | 'other';
-export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string}; fixed?: import('./issueFixed').WordFixed };
+export type Word = { id: string; deckId: string; front: string; back: string; card: StoredCard; fields?: JapaneseNote; kind?: "word" | "sentence"; active?: boolean;suspended?:boolean;buriedOn?:string;learnFirstAt?:string;localFields?:Partial<JapaneseNote>; favorite?: boolean; memo?: import('./lapseWords').WordMemo; issue?: {categories:StudyIssue[];note:string;updatedAt:string}; fixed?: import('./issueFixed').WordFixed };
 export const STUDY_ISSUES: Record<StudyIssue,string> = {audio:'음성',wordAudio:'단어 음성',sentenceAudio:'예문 음성',example:'예문 내용·번역',meaning:'단어 뜻·읽기',other:'기타·직접 입력'};
 export const REPORT_TYPES:StudyIssue[]=['wordAudio','sentenceAudio','example','meaning','other'];
 export function favoriteWord(data:RoutineData,id:string):RoutineData {
@@ -70,9 +70,10 @@ export type RoutineData = {
   primaryGoal?:import('./primaryGoal').PrimaryGoal;goals?:import('./routineGoals').Goal[];
   priorityPolicy?:import('./priorityPlan').PriorityPolicy;priorityDays?:Record<string,import('./priorityPlan').PriorityDay>;
   focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
+  goalHalfway?:Record<string,import('./goalHalfway').GoalHalfwayRow>;
   speakingRecords?:import('./speaking').SpeakingRecord[];speakingConsentAt?:string;
   emergencyUnlocks?:import('./emergencyUnlock').EmergencyUnlock[];emergencyPending?:import('./emergencyUnlock').EmergencyPending;
-  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;
+  weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;promiseReasons?:Record<string,import('./missedPromiseReason').PromiseReasonRow>;promiseLater?:Record<string,import('./missedPromiseReason').PromiseLaterRow>;
   studyReservations?:import('./studyReservation').StudyReservation[];interestDays?:Record<string,import('./commitments').InterestDay>;interestSince?:string;weeklyReviews?:Record<string,import('./commitments').WeeklyReview>;weeklyNotes?:Record<string,import('./commitments').WeeklyNote>;
   contentUploads?:import('./content').ContentUpload[];contentSeenLinks?:string[];contentIdeas?:import('./content').ContentIdea[];
   focusBreakPayouts?:import('./focusBreakReward').FocusBreakPayout[];
@@ -81,7 +82,7 @@ export type RoutineData = {
   boriStage?: import("./boriGrowth").BoriGrowthStage;
   eveningSteps?:MorningStep[];bookSessions?:import('./bookStudy').BookSession[];bookTimer?:import('./bookStudy').BookTimer;
   learningSummaries?:import('./learningSummary').LearningSummary[];
-  recallNotes?:import('./recall').RecallNote[];recallSkips?:string[];
+  recallNotes?:import('./recall').RecallNote[];japaneseQuizAnswers?:import('./japaneseQuiz').QuizAnswer[];recallSkips?:string[];
   studyRewardPolicy?:import('./studyRewards').StudyRewardPolicy;
   habitOrderPolicy?:import('./habitOrder').HabitOrderPolicy;
   freeStudyPolicy?:{unlockAfter:import('./freeStudy').FreeStudyUnlock};
@@ -183,13 +184,19 @@ export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
 export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
+/** BL-93: only a text value counts. A broken value from an old backup must not stop planning or set the card aside. */
+export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.learnFirstAt:'';
+/** A mark takes effect from the routine day after it was made, so 'tomorrow first' never changes today. */
+const readyMark = (w:Word,key:string) => { const mark=learnFirstMark(w); return mark&&routineDay(new Date(mark))<key?mark:''; };
+const firstMarkedOn = (key:string) => (a:Word,b:Word) => { const x=readyMark(a,key),y=readyMark(b,key); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
   const active = new Set(data.decks.filter(d => d.active).map(d => d.id));
   const pool = data.words.filter(w => active.has(w.deckId) && canStudyWord(w,key));
   const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
-  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).slice(0,deck.newLimit??data.newLimit));
+  // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
+  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
   return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
 }
 export function studyProgress(day: Day) {
@@ -209,8 +216,12 @@ export function studyDeckProgress(data:RoutineData,key:string,deckId?:string){
 export function pendingWords(data: RoutineData, key: string, level: Level,deckId?:string): Word[] {
   const day = getDay(data, key);
   const ids = new Set(level === "min" ? day.plan?.reviewIds : day.plan?.ids);
-  return data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
+  const sorted = data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
     .sort((a, b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id));
+  // BL-93: marked words lead among the new cards only; each review card keeps its place.
+  const fresh = sorted.filter(w => w.card.state === State.New).sort(firstMarkedOn(key));
+  let next = 0;
+  return sorted.map(w => w.card.state === State.New ? fresh[next++] : w);
 }
 /** Finish ready/new/day-review cards first, then learn ahead within this routine day. */
 export function nextStudyWord(data: RoutineData, key: string, level: Level, now: Date,deckId?:string): Word | undefined {

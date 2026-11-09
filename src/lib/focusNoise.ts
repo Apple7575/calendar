@@ -24,9 +24,11 @@ export const shouldPlayFocusNoise = (choice: FocusNoise, timer: BookTimer | unde
  * iOS has one audio mode for the whole app. While the noise plays, every sound in the app must keep
  * staysActiveInBackground on, or the noise stops when the screen locks. Everyone builds their mode from here.
  */
-let backgroundWanted = false;
+let backgroundWanted = false, radioWanted = false;
 export const setNoiseKeepsAudioAlive = (value: boolean) => { backgroundWanted = value; };
+/** BL-77: the commute radio also keeps audio alive with the screen off. Its own flag, so the noise turning off never stops the radio. */
+export const setRadioKeepsAudioAlive = (value: boolean) => { radioWanted = value; };
 export const playbackAudioMode = () => ({
-  allowsRecordingIOS: false, playsInSilentModeIOS: true, staysActiveInBackground: backgroundWanted,
+  allowsRecordingIOS: false, playsInSilentModeIOS: true, staysActiveInBackground: backgroundWanted || radioWanted,
   interruptionModeIOS: 0 /* MixWithOthers: other apps' music keeps playing */, shouldDuckAndroid: true,
 });

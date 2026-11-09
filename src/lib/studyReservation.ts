@@ -135,10 +135,20 @@ export function startReservedStudy(data:RoutineData,id:string,now=Date.now()):Ro
  return startBookTimer(drafted,id,r.subject,now,focusRampStatus(drafted,now).required||120,'output');
 }
 
-/** 공부를 시작한 시각들(끝낸 기록과 지금 타이머). */
-function startTimes(data:RoutineData){
+/** 공부를 시작한 시각들(끝낸 기록과 지금 타이머), 이른 것부터. */
+export function startTimes(data:RoutineData){
  const t=data.bookTimer;
  return [...(Array.isArray(data.bookSessions)?data.bookSessions:[]).map(s=>Date.parse(s?.startedAt)),t?Date.parse(t.startedAt):NaN].filter(Number.isFinite).sort((a,b)=>a-b);
+}
+/**
+ * 예약 하나를 "예약대로 시작"했는지(BL-70: 보상과 예약 지킴률 카드가 같은 판정을 쓴다).
+ * 답한 뒤 처음 시작한 공부가 예약 시각 10분 전~30분 뒤 안이면 그 시작 시각, 아니면 undefined.
+ * 시각을 고르지 않은 줄(오늘은 끝·답 없음)은 늘 undefined. starts는 startTimes()처럼 이른 것부터.
+ */
+export function startedOnTime(r:StudyReservation,starts:number[]):number|undefined{
+ if(!timed(r.choice))return undefined;
+ const {beforeMs,afterMs}=RESERVATION_POLICY.reward,first=starts.find(s=>s>=r.answeredAt!);
+ return first===undefined||first<r.at!-beforeMs||first>r.at!+afterMs?undefined:first;
 }
 /**
  * S1-10: 예약대로 시작했으면 +5분을 그 시작한 날에 넣고, 예약 줄에 rewardedAt을 남긴다. 몇 번 불러도 같다.
@@ -146,12 +156,12 @@ function startTimes(data:RoutineData){
  * 늦으면 지난 것이다. 그날 이미 받았으면 더 주지 않는다. 돈은 바꾸지 않는다.
  */
 export function settleReservationReward(data:RoutineData,now=Date.now()):RoutineData{
- const {minutes,beforeMs,afterMs}=RESERVATION_POLICY.reward,rows=studyReservations(data),starts=startTimes(data);
+ const {minutes}=RESERVATION_POLICY.reward,rows=studyReservations(data),starts=startTimes(data);
  let next=data,changed=false;
  const out=rows.map(r=>{
-  if(!timed(r.choice)||r.rewardedAt!==undefined)return r;
-  const first=starts.find(s=>s>=r.answeredAt!);
-  if(first===undefined||first>now||first<r.at!-beforeMs||first>r.at!+afterMs)return r;
+  if(r.rewardedAt!==undefined)return r;
+  const first=startedOnTime(r,starts);
+  if(first===undefined||first>now)return r;
   // BL-25: 시작한 시각에 예약 보상 규칙이 꺼져 있었으면 주지 않는다(다시 켜도 몰아서 주지 않음).
   if(ruleOffAt(data,'reservation',first))return r;
   const day=routineDay(new Date(first));

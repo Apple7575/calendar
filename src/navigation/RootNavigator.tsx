@@ -9,9 +9,11 @@ import {SpeechBenchScreen} from '../features/routine/SpeechBenchScreen';
 import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen';
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
+import {CommuteRadioGuard,CommuteRadioScreen} from '../features/routine/CommuteRadioScreen';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
+import {RoutineStepActivityGate} from '../features/routine/RoutineStepActivityGate';
 import {UseGateScreen} from '../features/routine/UseGateScreen';
 import {UseGateSync} from '../features/routine/UseGateSync';
 import {FeatureBoundary} from '../features/routine/FeatureBoundary';
@@ -41,6 +43,7 @@ import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
 import { RecallScreen } from "../features/routine/RecallScreen";
+import { JapaneseQuizScreen } from "../features/routine/JapaneseQuizScreen";
 import { RecallWriteScreen } from "../features/routine/RecallWriteScreen";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import React from "react";
@@ -94,6 +97,7 @@ import { InterestsScreen } from "../screens/InterestsScreen";
 import {guardScreen} from "../features/routine/FeatureRest";
 import {useShowcase} from "../lib/showcase";
 import {ShowcaseRoutineProvider} from "../features/routine/ShowcaseRoutineProvider";
+import {NightReconcile} from "../features/routine/NightReconcile";
 import {ShowcaseBadge,showcaseLayout} from "../features/routine/ShowcaseViews";
 // BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
 const Guarded={UseGate:guardScreen('screen.UseGate',UseGateScreen),FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
@@ -182,6 +186,8 @@ export function RootNavigator() {
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudySettings" component={StudySettingsScreen} options={{ headerShown: false }} />
@@ -338,10 +344,13 @@ export function RootNavigator() {
     {stack}
     <CommitmentGate/>
     <NextStudyGate/>
+    <FeatureBoundary name="commute-radio-guard" fallback={null}><CommuteRadioGuard/></FeatureBoundary>
     <RestAlarmGate/>
     <FocusActivityGate/>
+    <RoutineStepActivityGate/>
     <FeatureBoundary name="useGate" fallback={null}><UseGateSync/></FeatureBoundary>
     <AiUsageAlertGate/>
+    <NightReconcile/>
     <CelebrationHost/>
     <FocusNoiseHost/>
     </RoutineProvider>

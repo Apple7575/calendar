@@ -1,0 +1,50 @@
+// BL-93: 학습 탭 검색 줄. 찾기 → 내일 먼저 → 취소, 없는 단어는 없다고만 말한다.
+import React from 'react';
+import {Text,TextInput} from 'react-native';
+import {validatePublishedDeck} from '../lib/japaneseDeck';
+import {emptyData,mergePublishedDeck,planStudy} from '../lib/routineModel';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
+
+let mockContext:any;
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
+jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,Pressable,TextInput}=require('react-native');
+ return {Copy:({children}:any)=>R.createElement(Text,null,children),Field:({value,onChangeText}:any)=>R.createElement(TextInput,{value,onChangeText}),Link:({label,onPress,disabled}:any)=>R.createElement(Pressable,{accessibilityRole:'button',accessibilityLabel:label,onPress,disabled},R.createElement(Text,null,label)),u:{between:{}}};});
+const renderer=require('react-test-renderer');
+const {StreetWordSearch}=require('../features/routine/StreetWordSearch');
+
+const now=new Date('2026-11-09T09:00:00+09:00');
+const deck=validatePublishedDeck({schema:'routine.japanese-deck.v1',id:'n3',name:'n3',revision:'r1',notes:[{ID:'b',Word:'改札',Word_Reading:'かいさつ',Word_Meaning:'개찰'},{ID:'a',Word:'切符',Word_Reading:'きっぷ',Word_Meaning:'표'}]});
+function setup(){mockContext={dayKey:'2026-11-09',data:planStudy({...mergePublishedDeck(emptyData(),deck,now),newLimit:1},'2026-11-09'),update:jest.fn(async(fn:any)=>{mockContext.data=fn(mockContext.data)})};}
+const element=()=>React.createElement(StreetWordSearch);
+const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[].concat(t.props.children).join('')).join('|');
+async function open(query:string){let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText(query));return tree;}
+async function press(tree:any,label:string){const b=tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&n.props.onPress)[0];await renderer.act(async()=>b.props.onPress());await renderer.act(async()=>tree.update(element()));}
+const mark=()=>mockContext.data.words.find((w:any)=>w.front==='切符').learnFirstAt;
+
+beforeAll(async()=>{setup();await warmRender(element)},WARM_TIMEOUT);
+beforeEach(setup);
+
+test('shows nothing until something is typed',async()=>{
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});
+ expect(texts(tree)).toBe('');
+});
+test('a found word shows its reading and meaning, and can be moved up then taken back',async()=>{
+ const tree=await open('きっぷ');
+ expect(texts(tree)).toContain('きっぷ · 표');
+ await press(tree,'내일 먼저');
+ expect(mark()).toBeTruthy();
+ expect(texts(tree)).toContain('내일 먼저 취소');
+ await press(tree,'내일 먼저 취소');
+ expect(mark()).toBeUndefined();
+ expect(texts(tree)).not.toContain('취소');
+});
+test('a word already in the plan for today says so instead of offering tomorrow',async()=>{
+ const tree=await open('かいさつ');
+ expect(texts(tree)).toContain('오늘 배울 단어');
+ expect(texts(tree)).not.toContain('내일 먼저');
+});
+test('a word the decks do not have is only reported',async()=>{
+ const tree=await open('新幹線');
+ expect(texts(tree)).toBe('단어장에 없는 단어예요.');
+ expect(mockContext.update).not.toHaveBeenCalled();
+});
