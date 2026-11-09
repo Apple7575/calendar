@@ -41,6 +41,12 @@ describe('raised Action',()=>{
   expect(flat(r.findByProps({testID:'action-face'}).props.style).minHeight).toBe(56);
  });
 });
+test('the Today button passes its shine through to Action',()=>{
+ const {PriorityButton}=require('../features/routine/PriorityUI');
+ let tree:{root:any};
+ act(()=>{tree=create(React.createElement(PriorityButton,{label:'시작',onPress:()=>{},shine:'todayNow'}))});
+ expect(tree!.root.findAll((n:{props:{screen?:string}})=>n.props.screen==='todayNow').length).toBeGreaterThan(0);
+});
 describe('raised button rules',()=>{
  test('depth is 6 large, 5 compact, 0 when it cannot be pressed',()=>{
   expect(raisedDepth(false,false)).toBe(6);expect(raisedDepth(true,false)).toBe(5);expect(raisedDepth(false,true)).toBe(0);expect(raisedDepth(true,true)).toBe(0);
