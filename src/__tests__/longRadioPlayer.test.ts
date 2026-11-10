@@ -3,7 +3,7 @@ jest.mock('expo-av', () => ({
   Audio: {
     setAudioModeAsync: jest.fn(async () => {}),
     Sound: {createAsync: jest.fn(async (source: unknown, status: any) => {
-      const sound: any = {source, status: {...status}, listener: null as any, playAsync: jest.fn(async () => {}), pauseAsync: jest.fn(async () => {}), unloadAsync: jest.fn(async () => {}),
+      const sound: any = {source, status: {...status}, listener: null as any, playAsync: jest.fn(async () => {}), pauseAsync: jest.fn(async () => {}), setRateAsync: jest.fn(async () => {}), unloadAsync: jest.fn(async () => {}),
         setOnPlaybackStatusUpdate: jest.fn((fn: any) => { sound.listener = fn; })};
       mockSounds.push(sound); return {sound};
     })},
@@ -146,4 +146,18 @@ test('when the silent loop will not start the state says so', async () => {
   await startLongRadio(sentences, files, 0, 'keepalive' as any);
   expect(longRadioState()).toMatchObject({status: 'playing', keepFailed: true});
   expect(clips()).toHaveLength(1);
+});
+
+test('speed: new clips start at the chosen rate with pitch kept, and the playing clip is changed now', async () => {
+  const {setLongRate, realLongResolver} = require('../lib/longRadioPlayer');
+  const {EP01_PROGRAM} = require('../lib/longRadio');
+  await startLongRadio(sentences, files, 0, 'keepalive' as any);
+  await setLongRate(1.2);
+  expect(longRadioState().rate).toBe(1.2);
+  expect(clips()[0].setRateAsync).toHaveBeenCalledWith(1.2, true);
+  await seekLongRadio(1);
+  expect(clips()[1].status).toMatchObject({rate: 1.2, shouldCorrectPitch: true});
+  expect(realLongResolver(EP01_PROGRAM.sentences[0])).toHaveProperty('source');
+  expect(realLongResolver({id: 'x', ja: 'x'})).toBeNull();
+  await setLongRate(1);
 });

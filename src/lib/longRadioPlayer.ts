@@ -1,4 +1,5 @@
 import type {Audio as AudioType} from 'expo-av';
+import {longRadioAudio} from '../../assets/radio/longRadioAudio';
 import {FAKE_SENTENCE_MS, type LongSentence} from './longRadio';
 import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
 
@@ -20,13 +21,13 @@ const DOG_MS = 2000;
 const av = (): typeof AudioType => require('expo-av').Audio;
 
 let status: LongRadioStatus = 'idle', index = 0, queue: readonly LongSentence[] = [], resolver: LongResolver = () => null;
-let stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog: ReturnType<typeof setInterval> | null = null;
+let rate = 1, stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog: ReturnType<typeof setInterval> | null = null;
 let clip: AudioType.Sound | null = null, clipFake = false, keep: AudioType.Sound | null = null, between = false, run = 0;
 const listeners = new Set<() => void>();
 /** stalled: the radio stopped itself because the sound went quiet (call, alarm...); keepFailed: the silent loop would not start, so the screen-off play may break. */
-export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean};
-let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed};
-function changed() { snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed}; for (const fn of listeners) fn(); }
+export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number};
+let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate};
+function changed() { snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate}; for (const fn of listeners) fn(); }
 export const longRadioState = () => snapshot;
 export function subscribeLongRadio(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
@@ -76,7 +77,7 @@ async function playFrom(start: number, token: number) {
     if (token !== run) return;
     if (!found) continue; // no sound for this sentence: skip it
     try {
-      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: true, ...(found.volume !== undefined ? {volume: found.volume} : {})});
+      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: true, rate, shouldCorrectPitch: true, ...(found.volume !== undefined ? {volume: found.volume} : {})});
       if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
       clip = sound; clipFake = found.maxMs !== undefined;
       watch(sound, i, token, found.maxMs); startDog(token);
@@ -147,5 +148,12 @@ export async function stopLongRadio() {
 
 /** The fake sound for the test period: the quiet noise file, cut short per sentence. */
 export const fakeLongResolver: LongResolver = () => ({source: require('../../assets/sounds/noise/white.m4a'), maxMs: FAKE_SENTENCE_MS, volume: 0.15});
-/** Real sentence files are not here yet; when they arrive this maps `sentence.audio` to the file. */
-export const realLongResolver: LongResolver = () => null;
+/** The bundled sentence files (assets/radio): `sentence.audio` is the key, e.g. "ep01/014". */
+export const realLongResolver: LongResolver = s => { const source = s.audio ? longRadioAudio[s.audio] : undefined; return source === undefined ? null : {source}; };
+
+/** Speaking speed (0.8 / 1.0 / 1.2). Every new clip is made with this rate (a rate does not carry over to the next Sound), and the clip that is playing is changed now. */
+export const LONG_RATES = [0.8, 1, 1.2] as const;
+export async function setLongRate(value: number) {
+  rate = value; changed();
+  await clip?.setRateAsync(value, true).catch(() => {});
+}

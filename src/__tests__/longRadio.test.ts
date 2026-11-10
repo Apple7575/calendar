@@ -40,3 +40,19 @@ test('place and home line',()=>{
  expect(longRadioHomeLine(null)).toBeNull();
  expect(longRadioHomeLine(SAMPLE_PROGRAM)).toContain('긴 라디오');
 });
+
+test('words found in the script text (spaces ignored): weak deck words and unlearned deck words, in text order, with the first sentence they appear in',()=>{
+ const d=deckWith({散歩:[State.Review,3],朝ごはん:[State.New,0],猫:[State.New,0],今日:[State.Review,0]});
+ const program:LongProgram={id:'p',title:'t',sentences:[{id:1,ja:'今日は 朝の 散歩です。'},{id:2,ja:'朝 ごはんを 食べます。猫は いません。'}]};
+ const p=previewWords(d,program);
+ expect(p.map(x=>[x.word,x.why,x.sentence])).toEqual([['散歩','weak',0],['朝ごはん','new',1]]); // 猫 is one character, 今日 is known
+});
+
+test('ep01 is the bundled program: 51 sentences, each with a bundled sound file',()=>{
+ const {EP01_PROGRAM,LONG_RADIO_FAKE,longRadioPrograms}=require('../lib/longRadio');
+ const {longRadioAudio}=require('../../assets/radio/longRadioAudio');
+ expect(LONG_RADIO_FAKE).toBe(false);
+ expect(longRadioPrograms()).toEqual([EP01_PROGRAM]);
+ expect(EP01_PROGRAM.sentences).toHaveLength(51);
+ for(const s of EP01_PROGRAM.sentences){expect(s.ja&&s.reading&&s.ko).toBeTruthy();expect(longRadioAudio[s.audio!]).toBeDefined();}
+});
