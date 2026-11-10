@@ -6,10 +6,13 @@ import {emptyData,earned,getDay,type RoutineData} from '../lib/routineModel';
 import {readGoals,saveGoal} from '../lib/routineGoals';
 
 const NOW=new Date(2026,10,10,12).getTime(),DAY='2026-11-10';
+let mockFontScale=1;
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions',()=>({__esModule:true,default:()=>({width:390,height:844,scale:3,fontScale:mockFontScale})}));
 const mockRoutine:{data:RoutineData;update:(fn:(d:RoutineData)=>RoutineData)=>Promise<void>}={data:emptyData(),update:async()=>{}};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-10',update:mockRoutine.update,now:new Date(2026,10,10,12)})}));
 jest.mock('../features/routine/SmallGoalDueInput',()=>({SmallGoalDueInput:()=>null}));
 jest.mock('../lib/haptics',()=>({tapSuccess:()=>{}}));
+jest.mock('../features/routine/motion',()=>{const R=require('react'),{Text:T}=require('react-native');return {CountUp:({value,prefix,suffix}:{value:number;prefix:string;suffix:string})=>R.createElement(T,{testID:'count-up'},`${prefix}${value}${suffix}`)};});
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');const box=({children}:{children?:React.ReactNode})=>R.createElement(V,null,children);
  return {CardView:box,Notice:({children}:{children?:React.ReactNode})=>R.createElement(T,null,children),Progress:()=>null,Icon:()=>null,
@@ -57,14 +60,30 @@ test('shows each row with its line, and finishing pays into the day',async()=>{
  await s.press('할 일 1 완료');
  expect(earned(getDay(mockRoutine.data,DAY))).toBe(5);
  expect(readSmallGoals(mockRoutine.data)[0].rewardMinutes).toBe(5);
+ expect(s.tree.root.findAll((x:any)=>x.props.testID==='count-up').length).toBeGreaterThan(0);
+ expect(s.texts()).not.toContain('기한 안에 끝냈어요. +5분 받았어요');
+ const again=await open(mockRoutine.data,goal);
+ expect(again.tree.root.findAll((x:any)=>x.props.testID==='count-up')).toHaveLength(0);
+ expect(again.texts()).toContain('기한 안에 끝냈어요. +5분 받았어요');
 });
-test('a missed row offers a late finish that pays nothing',async()=>{
+test('a missed row offers a late finish that pays nothing and counts nothing up',async()=>{
  const {data,goal}=setup([NOW-7200000,NOW-3600000]);
  const settled=settleSmallGoals(data,NOW),s=await open(settled,goal);
  expect(s.texts()).toEqual(expect.arrayContaining(['면제권을 썼어요 · 시간은 그대로예요','놓침 · 내일 5분 줄어요','이번 주 면제 0장']));
  await s.press('할 일 2 완료');
  expect(earned(getDay(mockRoutine.data,DAY))).toBe(0);
  expect(readSmallGoals(mockRoutine.data)[1].doneAt).toBeTruthy();
+ expect(s.tree.root.findAll((x:any)=>x.props.testID==='count-up')).toHaveLength(0);
+});
+test('at large text the finish button drops below the row text',async()=>{
+ const {data,goal}=setup([NOW+3600000]);
+ const direction=async()=>{const s=await open(data,goal);return s.tree.root.findAll((x:any)=>x.type==='View'&&x.props.style?.flexDirection&&x.props.style?.gap===12&&x.props.style?.alignItems!==undefined).map((x:any)=>x.props.style.flexDirection);};
+ mockFontScale=1;
+ expect(await direction()).toContain('row');
+ mockFontScale=1.5;
+ const large=await direction();
+ mockFontScale=1;
+ expect(large).toContain('column');
 });
 test('deleting an open one warns that the deadline still counts',async()=>{
  const {data,goal}=setup([NOW+3600000]),s=await open(data,goal);
