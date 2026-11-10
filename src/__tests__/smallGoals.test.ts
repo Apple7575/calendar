@@ -27,7 +27,7 @@ const row=(d:RoutineData,id:string)=>readSmallGoals(d).find(r=>r.id===id)!;
 afterEach(()=>setSwitchesForTest(null));
 
 describe('the numbers live in one place',()=>{
- test('the trial values',()=>expect(P).toMatchObject({rewardMinutes:5,missMinutes:5,dailyMissCapMinutes:15,dailyRewardCapMinutes:15,waiversPerWeek:1}));
+ test('the trial values',()=>expect(P).toMatchObject({rewardMinutes:5,missMinutes:5,dailyMissCapMinutes:15,dailyRewardCapMinutes:30,waiversPerWeek:1}));
 });
 
 describe('adding',()=>{
@@ -76,12 +76,13 @@ describe('finishing',()=>{
   expect(earned(getDay(done,key(10)))).toBe(5);
  });
  test('stops at the daily reward cap and leaves other rewards alone',()=>{
-  const {d,ids}=withDue(t(20),t(20),t(20),t(20));
+  const {d,ids}=withDue(...Array.from({length:7},()=>t(20)));
   let s:RoutineData={...d,days:{[key(10)]:{...getDay(d,key(10)),paid:{morning:10,words:0,gym:0}}}};
   for(const id of ids)s=completeSmallGoal(s,id,t(10));
-  expect(getDay(s,key(10)).bonus?.smallGoal).toBe(15);
-  expect(earned(getDay(s,key(10)))).toBe(25);
-  expect(row(s,ids[3]).rewardMinutes).toBe(0);
+  expect(getDay(s,key(10)).bonus?.smallGoal).toBe(30);
+  expect(earned(getDay(s,key(10)))).toBe(40);
+  expect(ids.map(id=>row(s,id).rewardMinutes)).toEqual([5,5,5,5,5,5,0]);
+  expect(smallGoalViews(s,row(s,ids[6]).goalId,t(10)).filter(v=>v.row.id===ids[6])[0].line).toBe('기한 안에 완료 · 오늘 보상은 다 받았어요');
  });
  test('reaches the phone with the photo minutes: no new native key',()=>{
   const {d,ids}=withDue(t(10,18));

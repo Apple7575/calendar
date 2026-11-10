@@ -6,14 +6,14 @@ import {ruleLiveOff,ruleOffAt} from './ruleSwitches';
 
 /**
  * 작은 목표와 마감 (BL-131, 대표님 확정 2026-11-10). 큰 목표 아래 작은 목표마다 마감을 둔다.
- * 수치는 2주 시험용이라 모두 여기에 있다. dailyRewardCapMinutes는 대표님 답을 기다리는 임시값이다(null이면 상한 없음).
+ * 수치는 2주 시험용이라 모두 여기에 있다. 하루 보상 상한 +30분은 대표님 결정 #84다(null이면 상한 없음).
  * 기한 안에 끝내면 그날 원장 bonus.smallGoal에 더하고, 놓친 시간은 벌점 경로(penaltyMinutesOnDay)로 다음 날부터 뺀다.
  */
 export const SMALL_GOAL_POLICY={
  rewardMinutes:5,
  missMinutes:5,
  dailyMissCapMinutes:15,
- dailyRewardCapMinutes:15 as number|null,
+ dailyRewardCapMinutes:30 as number|null,
  waiversPerWeek:1,
  minLeadMinutes:30,
  soonMinutes:120,
