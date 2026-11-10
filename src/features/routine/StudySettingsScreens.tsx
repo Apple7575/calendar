@@ -1,5 +1,7 @@
 ﻿import React,{useState} from 'react';
-import { Switch,View } from 'react-native';
+import { Switch,TextInput,View } from 'react-native';
+import { addMyWord,startMyWordsStudy } from '../../lib/myWords';
+import { MY_DECK_ID } from '../../lib/myWordsId';
 import { RootScreenProps } from '../../navigation/types';
 import { useTheme } from '../../theme/ThemeContext';
 import { AccountConnection } from './AccountConnection';
@@ -12,11 +14,16 @@ import {mergeStudyDeck,n3Deck} from '../../lib/n3Deck';
 import {useConceptLab} from '../conceptLab/useConceptLab';
 const preparedDecks=[n3Deck,validatePublishedDeck(n2Content)];
 export function StudySettingsScreen({navigation}:RootScreenProps<'StudySettings'>){
- const {data,ready,update,syncDecks,syncingDecks,deckError,accountId}=useRoutine(),[connection,setConnection]=useState(false),[message,setMessage]=useState('');
+ const {data,ready,update,syncDecks,syncingDecks,deckError,accountId,dayKey}=useRoutine(),[connection,setConnection]=useState(false),[message,setMessage]=useState('');
  const {data:conceptData}=useConceptLab(accountId);
  const conceptCount=conceptData?Object.values(conceptData.cards).filter(card=>card.status==='ready').length:null;
  const [adding,setAdding]=useState(false),[addError,setAddError]=useState('');
  const addingRef=React.useRef(false);
+ const {colors:c}=useTheme(),[myFront,setMyFront]=useState(''),[myBack,setMyBack]=useState(''),[myMsg,setMyMsg]=useState('');
+ const myCount=data.words.filter(w=>w.deckId===MY_DECK_ID&&w.active!==false).length;
+ const studyMine=()=>void update(s=>startMyWordsStudy(s,dayKey,new Date())).then(()=>navigation.navigate('RoutineStudySession',{level:'full',mode:'additional',deckId:MY_DECK_ID})).catch(e=>setMyMsg(e instanceof Error?e.message:'공부를 시작하지 못했어요.'));
+ const savingMine=React.useRef(false);
+ const saveMine=()=>{if(savingMine.current)return;savingMine.current=true;void update(s=>addMyWord(s,myFront,myBack)).then(()=>{setMyFront('');setMyBack('');setMyMsg('내 단어로 저장했어요. 공부만 하고 보상에는 넣지 않아요.');}).catch(e=>setMyMsg(e instanceof Error?e.message:'저장하지 못했어요.')).finally(()=>{savingMine.current=false;});};
  const available=preparedDecks.filter(deck=>!data.decks.some(existing=>existing.id===`pc:${deck.id}`));
  const addDeck=async(deck:PublishedDeck)=>{
   if(addingRef.current)return;
@@ -26,6 +33,7 @@ export function StudySettingsScreen({navigation}:RootScreenProps<'StudySettings'
   finally{addingRef.current=false;setAdding(false);}
  };
  return <Page title="내 단어장" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>
+  <CardView><Copy weight="700">+ 단어 바로 적기</Copy><Copy muted size={12}>'내가 추가한 단어' 덱에 따로 저장돼요. 공부만 하고, 단어 보상과 하루 새 카드 수에는 들어가지 않아요.</Copy><TextInput accessibilityLabel="내 단어" placeholder="단어" placeholderTextColor={c.textMuted} value={myFront} onChangeText={setMyFront} maxLength={100} style={{minHeight:44,borderRadius:12,paddingHorizontal:12,backgroundColor:c.inputBg,color:c.text,fontSize:16}}/><TextInput accessibilityLabel="내 단어 뜻" placeholder="뜻" placeholderTextColor={c.textMuted} value={myBack} onChangeText={setMyBack} maxLength={300} style={{minHeight:44,borderRadius:12,paddingHorizontal:12,backgroundColor:c.inputBg,color:c.text,fontSize:16}}/><Action compact label="내 단어로 저장" disabled={!ready||!myFront.trim()||!myBack.trim()} onPress={saveMine}/>{myCount?<Action compact secondary label={`내 단어 ${myCount}장 바로 공부`} disabled={!ready} onPress={studyMine}/>:null}{myMsg?<Copy size={13}>{myMsg}</Copy>:null}</CardView>
   {data.decks.length?data.decks.map(deck=><NavCard key={deck.id} accessibilityLabel={`${deck.name} 카드 관리`} title={deck.name} subtitle={`${data.words.filter(w=>w.deckId===deck.id&&w.active!==false).length}장 · ${deck.active?'학습 중':'쉬는 중'}`} onPress={()=>navigation.navigate('DeckCards',{deckId:deck.id})}/>):<CardView><Copy>{ready?'아직 단어장이 없어요. 컴퓨터에서 준비한 단어장을 받아보세요.':'단어장을 불러오고 있어요…'}</Copy></CardView>}
   <NavCard accessibilityLabel="N3 문법·독해·청해 카드 열기" title="N3 문법·독해·청해" subtitle={conceptCount===null?'카드를 불러오는 중…':`${conceptCount}장 · 개념서 플래시카드`} onPress={()=>navigation.navigate('ConceptLab')}/>
   {ready&&available.length?<View style={{gap:10}}><Copy muted size={13}>추가할 수 있는 단어장</Copy>{available.map(deck=><View key={deck.id} style={{gap:4}}><Action compact secondary label={`${deck.name} 추가`} disabled={adding} onPress={()=>void addDeck(deck)}/><Copy muted size={12}>{deck.notes.length}장 · 단어·예문 음성 포함</Copy></View>)}{addError?<Copy size={13}>{addError}</Copy>:null}</View>:null}

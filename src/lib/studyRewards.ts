@@ -1,5 +1,6 @@
 import type { AdditionalPlan,Day,RoutineData } from './routineModel';
 import { getDay,withDay } from './routineModel';
+import { isMyWordId } from './myWordsId';
 export type StudyRewardPolicy={extraEnabled:boolean;quickEnabled:boolean;wordDailyCap?:number};
 export type WordRewards={version:2;countedIds:string[];pendingIds:string[];rounds:number};
 // Zero means no daily cap in the new native bridge. Old backups remain readable.
@@ -21,6 +22,7 @@ export function wordRewardStatus(data:RoutineData,key:string){
 export const additionalRewardStatus=wordRewardStatus;
 /** Called only after a non-Again answer advances this card beyond the next 04:00. */
 export function applyWordReward(data:RoutineData,key:string,id:string,plan?:AdditionalPlan):RoutineData{
+ if(isMyWordId(id))return data; // BL-91: the user's own words are study-only
  const initialized=initializeWordRewards(data,key),day=getDay(initialized,key),state=day.wordRewards!;
  if(state.countedIds.includes(id))return initialized;
  const pending=[...state.pendingIds,id],required=10+state.rounds*5,granted=pending.length>=required?5:0;
