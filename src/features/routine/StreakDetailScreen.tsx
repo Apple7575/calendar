@@ -6,6 +6,8 @@ import {getDay} from '../../lib/routineModel';
 import {activityDays,isActivityComplete,routineActivities,routineStreak} from '../../lib/routineActivity';
 import {streakWeek,timeWeek} from '../../lib/metricWeek';
 import {addDays} from '../../lib/dateUtils';
+import type {StreakRescue} from '../../lib/streaks';
+import {rescueNeeds} from '../../lib/streakRescueView';
 import {useRoutine} from './RoutineProvider';
 import {CardView,Copy,Page,u} from './ui';
 import {MenuRow} from './experience';
@@ -21,15 +23,19 @@ export function streakSummary(data:Parameters<typeof routineStreak>[0],dayKey:st
   responses:Array.from({length:7},(_,i)=>getDay(data,addDays(dayKey,i-6)).responses).reduce((a,b)=>a+b,0),
  };
 }
-/** 숫자 아래 한 줄. 오늘 실천 여부만 알려 준다. */
-export const streakLine=(todayDone:boolean)=>todayDone?'오늘도 실천했어요':'오늘은 아직 실천 전이에요';
+/** 숫자 아래 한 줄. 오늘 실천 여부와, 어제 빠졌으면 2배로 이어지는 숫자를 알려 준다. */
+export const streakLine=(s:{todayDone:boolean;rescue:StreakRescue;current:number})=>s.rescue==='open'?`어제 불이 얼었어요. 오늘 2배를 끝내면 ${s.current+2}일이 돼요`:s.rescue==='done'?'얼음을 깼어요. 어제도 오늘도 이어졌어요':s.todayDone?'오늘도 실천했어요':'오늘은 아직 실천 전이에요';
 
 export function StreakDetailScreen({navigation}:RootScreenProps<'StreakDetail'>){
  const {data,dayKey}=useRoutine(),s=streakSummary(data,dayKey);
  const row=(label:string,value:string)=><View style={u.between}><Copy muted>{label}</Copy><Copy weight="800">{value}</Copy></View>;
  return <Page title="연속 실천">
-  <MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak.todayDone)}</Copy></MetricHero>
+  <MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak)}</Copy></MetricHero>
   <WeekDots days={s.week}/>
+  {s.streak.rescue==='open'?<CardView style={{gap:6}}>
+   <Copy weight="800">오늘 2배로 잇기</Copy>
+   {rescueNeeds(data,dayKey).map(n=><View key={n.id} style={u.between}><Copy muted>{n.label}</Copy><Copy weight="800">{n.met?'끝':n.id==='morning'?'아직':`${n.done}/${n.target}`}</Copy></View>)}
+  </CardView>:null}
   <CardView style={{gap:6}}>
    <Copy weight="800">숫자로 보기</Copy>
    {row('누적 실천일',`${s.totalDays}일`)}

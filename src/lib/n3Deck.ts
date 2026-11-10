@@ -70,7 +70,7 @@ function migrateN3Records(data: RoutineData): RoutineData {
     ...(day.additional ? { additional: { ...day.additional, ids: ids(day.additional.ids), complete: ids(day.additional.complete),
       completedIds: ids(day.additional.completedIds), lastWordId: day.additional.lastWordId ? remap.get(day.additional.lastWordId) ?? day.additional.lastWordId : undefined } } : {}),
     ...(day.additionalByDeck?{additionalByDeck:Object.fromEntries(Object.entries(day.additionalByDeck).map(([deckId,p])=>[deckId===oldId?targetId:deckId,{...p,ids:ids(p.ids),complete:ids(p.complete),completedIds:ids(p.completedIds),lastWordId:p.lastWordId?remap.get(p.lastWordId)??p.lastWordId:undefined}]))}:{}),
-    ...(day.plan ? { plan: { ...day.plan, ids: ids(day.plan.ids), reviewIds: ids(day.plan.reviewIds) } } : {}),
+    ...(day.plan ? { plan: { ...day.plan, ids: ids(day.plan.ids), reviewIds: ids(day.plan.reviewIds), ...(Array.isArray(day.plan.deferredIds) ? { deferredIds: ids(day.plan.deferredIds) } : {}) } } : {}),
   }]));
   const record = { ...(target ?? old!), id: targetId, name: n3Deck.name, active: !!(target?.active || old?.active) };
   const decks = data.decks.filter(d => d.id !== oldId && d.id !== targetId);

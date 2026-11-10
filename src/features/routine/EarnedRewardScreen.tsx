@@ -24,6 +24,7 @@ import {streakSummary} from './StreakDetailScreen';
 import {rewardCardFit,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 import {koreanTitle} from '../../theme/tokens';
 import {StudyRecapButton} from './StudyRecapButton';
+import {useAlbumScene} from './useAlbumScene';
 
 const c=focusTheme.colors,HEADER=56;
 const card={width:'100%' as const,maxWidth:500,alignSelf:'center' as const,borderRadius:24,borderWidth:1,borderColor:c.border,backgroundColor:c.card,padding:16,gap:8,alignItems:'center' as const};
@@ -41,8 +42,8 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const pending=receipt?receipt.rewardStatus==='pending':!!p.pending,minutes=batch?.minutes??p.minutes;
  const cash=p.pending&&!pending?Math.max(0,(data.money?.entries??[]).filter(e=>e.source==='output').reduce((n,e)=>n+e.amount,0)-(p.cashBaseline??0)):p.cash;
  const wallet=timeWallet(getDay(data,dayKey),dayKey,native);
- const close=()=>p.continueTo?navigation.replace(p.continueTo):navigation.canGoBack()?navigation.goBack():navigation.navigate('Main',{screen:'Study'});
- const nextLabel=p.kind==='reservation'?'공부 이어가기':p.continueTo==='FocusTimer'?'공부 시작하기':p.kind==='handwriting'?'이어서 공부하기':'다음 공부 준비하기';
+ const close=()=>p.continueTo?navigation.popTo(p.continueTo):navigation.canGoBack()?navigation.goBack():navigation.navigate('Main',{screen:'Study'});
+ const nextLabel=p.kind==='reservation'?'공부 이어가기':p.continueTo==='FocusTimer'?'공부 시작하기':p.kind==='handwriting'?'이어서 공부하기':'돌아가기';
  const asking=data.bookTimer?.awaitingChoice===true&&!pending,second=rewardSecondPage({asking});
  const continueStudy=()=>p.kind==='handwriting'&&(data.bookTimer?.phase==='focus'||asking)?navigation.popTo('FocusTimer'):close();
  /** Leaving by the close button keeps the choice open: the timer screen asks again, with no penalty and no time passing. */
@@ -79,7 +80,10 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const scrollAfterGrow=React.useRef(false);
  const recapOpenChange=(open:boolean)=>{scrollAfterGrow.current=open;if(!open)secondScroll.current?.scrollTo({y:0,animated:!reduced});};
  // 친구는 같은 자리에서 자세만 바뀐다(둘째 장 A24).
- const action=page===1?'A24':pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
+ const firstPageAction=pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
+ const action=page===1?'A24':firstPageAction;
+ // BL-79: only the first page counts, so swiping to the second page does not add a scene.
+ useAlbumScene({friend:'C03',action:firstPageAction,place:'study'});
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
  const land=stage.landscape,fit=rewardCardFit(land),cardFit={padding:fit.padding,gap:fit.gap},side=land?{paddingLeft:stage.columnWidth,paddingRight:16}:{paddingHorizontal:16};
  const middle={flexGrow:1,...side,paddingTop:land?HEADER/2:stage.stageHeight-stage.overlap,paddingBottom:8,justifyContent:(land?'center':'flex-start') as 'center'|'flex-start'};
@@ -87,12 +91,12 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
 
  const first=<View style={[card,cardFit]}>
   <Text accessibilityRole="header" style={{fontSize:22,fontWeight:'900',color:c.primary,textAlign:'center'}}>{title}</Text>
-  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>시간 충족 후 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:fit.amountSize,lineHeight:fit.amountLine,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
+  {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>집중 시간 채우면 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:fit.amountSize,lineHeight:fit.amountLine,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
   <Text testID="reward-quantity-line" style={{...muted,fontSize:12}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>
   {p.cashEnabled&&!pending?<View style={{borderRadius:999,backgroundColor:c.primarySoft,paddingHorizontal:12,paddingVertical:4}}><Text style={{color:c.primary,fontSize:14,fontWeight:'900'}}>+{cash.toLocaleString('ko-KR')}원</Text></View>:null}
   {pending?<Text style={muted}>사진과 인식 결과는 저장했어요. 공부를 이어가 주세요.</Text>:<View style={{width:'100%',borderRadius:16,backgroundColor:c.background,padding:12,gap:2,alignItems:'center'}}>
    <Text style={{color:'#FFFFFF',fontSize:17,fontWeight:'800',textAlign:'center'}}>지금 사용 가능 {wallet.available}분</Text>
-   <Text style={muted}>{!getDay(data,dayKey).paid.morning?'적립 완료 · 아침 루틴을 마치면 사용할 수 있어요.':wallet.reason}</Text>
+   <Text style={muted}>{!getDay(data,dayKey).paid.morning?(minutes>0?`방금 받은 ${minutes}분은 모아 뒀어요 · 아침 루틴을 마치면 사용할 수 있어요.`:'아침 루틴을 마치면 사용할 수 있어요.'):wallet.reason}</Text>
   </View>}
   {p.kind==='plan'?<Text style={{...muted,fontSize:12}}>계획은 시간 보상만 받아요.</Text>:null}
   {p.kind==='reservation'?<Text style={{...muted,fontSize:12}}>예약 보상은 하루 한 번, 시간으로만 받아요.</Text>:null}
@@ -123,11 +127,11 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
    <Animated.View style={{flex:1,opacity:fade}}><ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} scrollEventThrottle={32} onScroll={e=>{const n=Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth));if(moving.current!==null){if(n===moving.current)moving.current=null;return;}if(n!==page)setPage(n);}}>
     <View testID="reward-page-earned" accessibilityElementsHidden={page!==0} importantForAccessibility={page!==0?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView contentContainerStyle={middle}>{first}</ScrollView>
-     <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
+     <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending||(minutes<=0&&!(cash>0))?'기록 저장 완료':'보상 적립 완료'}</Text><Action nudge={page===0} label="다음" onPress={()=>goTo(1)}/></View>
     </View>
     <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
-     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 시간이 멈춰요 · 마치기 전에는 앱이 잠겨 있어요</Text>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
+     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요</Text>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>
    </ScrollView></Animated.View>
   </SafeAreaView>

@@ -1,6 +1,6 @@
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 import {createEmptyCard} from 'ts-fsrs';
-import {lapseCount, lapseWords, LAPSE_MIN, setWordMemo, WORD_MEMO_LIMIT, wordMemoText} from '../lib/lapseWords';
+import {lapseCount, lapseWords, LAPSE_MIN, setWordMemo, setWordMemoImage, WORD_MEMO_LIMIT, wordMemoImage, wordMemoText} from '../lib/lapseWords';
 import {emptyData, encodeCard, mergePublishedDeck, RoutineData, Word} from '../lib/routineModel';
 
 const card = (lapses: number) => encodeCard({...createEmptyCard(new Date('2026-11-01T00:00:00Z')), lapses, reps: lapses + 1});
@@ -63,4 +63,36 @@ test('a backup round trip keeps the memo', () => {
   const d = setWordMemo(data([word('a', 3)]), 'a', '메모', new Date('2026-11-07T01:00:00Z'));
   const back = validateBackup(JSON.parse(JSON.stringify(makeBackup(d, uid))), uid);
   expect(back.data.words[0].memo).toEqual({text: '메모', updatedAt: '2026-11-07T01:00:00.000Z'});
+});
+
+test('BL-99: a picture is kept when the text is cleared, and the text is kept when the picture is removed', () => {
+  const d = data([word('a', 3)]);
+  const withText = setWordMemo(d, 'a', '約束');
+  const both = setWordMemoImage(withText, 'a', 'p03');
+  expect(both.words[0].memo).toMatchObject({text: '約束', image: 'p03'});
+  expect(both.words[0].card).toEqual(d.words[0].card);
+  const textGone = setWordMemo(both, 'a', '');
+  expect(textGone.words[0].memo).toMatchObject({text: '', image: 'p03'});
+  expect(wordMemoText(textGone.words[0])).toBe('');
+  const pictureGone = setWordMemoImage(textGone, 'a', '');
+  expect(pictureGone.words[0].memo).toBeUndefined();
+  expect(setWordMemoImage(withText, 'a', '').words[0].memo).toMatchObject({text: '約束'});
+  expect(setWordMemoImage(withText, 'a', '').words[0].memo).not.toHaveProperty('image');
+});
+
+test('BL-99: unknown picture ids and unknown cards change nothing', () => {
+  const d = data([word('a', 3)]);
+  expect(setWordMemoImage(d, 'a', 'zzz')).toBe(d);
+  expect(setWordMemoImage(d, 'nope', 'p01')).toBe(d);
+  expect(setWordMemoImage(d, 'a', '')).toBe(d);
+  const odd = data([word('a', 3, {memo: {text: 'x', updatedAt: 't', image: 'bad'} as any})]);
+  expect(wordMemoImage(odd.words[0])).toBe('');
+});
+
+test('BL-99: a backup round trip keeps the picture, even with no text', () => {
+  const {makeBackup, validateBackup} = require('../lib/routineBackup');
+  const uid = '00000000-0000-4000-8000-00000000abcd';
+  const d = setWordMemoImage(data([word('a', 3)]), 'a', 'p07', new Date('2026-11-09T01:00:00Z'));
+  const back = validateBackup(JSON.parse(JSON.stringify(makeBackup(d, uid))), uid);
+  expect(back.data.words[0].memo).toEqual({text: '', updatedAt: '2026-11-09T01:00:00.000Z', image: 'p07'});
 });

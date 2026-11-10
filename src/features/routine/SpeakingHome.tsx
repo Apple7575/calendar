@@ -4,6 +4,7 @@ import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {canStartSpeaking,speakingToday,unsettledSpeaking} from '../../lib/speaking';
+import {yesterdayFix} from '../../lib/speakingReview';
 import {SPEAKING_TOPICS,type SpeakingTopic} from '../../lib/speakingTopics';
 import {loadSpeakingPacks,speakingPacks,speakingPacksBroken,speakingPackTopic} from '../../lib/speakingPacks';
 import {RootStackParamList} from '../../navigation/types';
@@ -40,7 +41,7 @@ export function SpeakingHome(){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready,update}=useRoutine();
  // BL-52: 첫 안내 카드의 '확인했어요'가 탭 막대에 가리지 않게, 카드 아래에 탭 막대 높이만큼 비운다(탭 밖에서는 0).
  const tabBarHeight=React.useContext(BottomTabBarHeightContext)??0;
- const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt;
+ const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt,fix=agreed?yesterdayFix(data,dayKey):null;
  const [packs,setPacks]=React.useState<SpeakingTopic[]>([]),[packsBroken,setPacksBroken]=React.useState(false);
  // Each time the tab is seen, since a pack may have been made or removed on its own screen.
  useFocusEffect(React.useCallback(()=>{let on=true;void loadSpeakingPacks().then(()=>{if(on){setPacks(speakingPacks().flatMap(p=>speakingPackTopic(p.id)??[]));setPacksBroken(speakingPacksBroken())}});return()=>{on=false}},[]));
@@ -63,6 +64,13 @@ export function SpeakingHome(){
   </View>
   {agreed?<>
   {!canStart?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
+  {fix?<CardView>
+   <Copy variant="caption" muted>어제 코치가 짚어 준 것</Copy>
+   <Copy variant="label" numberOfLines={2}>{fix.question}</Copy>
+   <Copy variant="caption" muted>{fix.label}</Copy><Copy>{fix.missed}</Copy>
+   {fix.missedKo?<Copy variant="caption" muted>{fix.missedKo}</Copy>:null}
+   <Copy variant="caption" muted>오늘 말할 때 이 점을 넣어 보세요. 복습은 보상과 상관없어요.</Copy>
+  </CardView>:null}
   {open?<CardView>
    <Copy variant="section">마치지 않은 말하기가 있어요</Copy>
    <Copy numberOfLines={3}>{open.question}</Copy>
@@ -74,6 +82,7 @@ export function SpeakingHome(){
    {packsBroken?<Copy variant="caption" muted>저장된 묶음을 읽지 못해 빈 목록으로 열었어요.</Copy>:null}
    <Link label={packs.length?'내 질문 묶음 관리':'+ 내 질문 묶음 만들기'} onPress={()=>nav.navigate('SpeakingPack')}/>
   </CardView>:null}
+  {canStart?<Action secondary label="GPT에서 대화했어요" icon="chatbubbles-outline" disabled={!ready} onPress={()=>nav.navigate('SpeakingImport')}/>:null}
   </>:null}
  </View>;
 }

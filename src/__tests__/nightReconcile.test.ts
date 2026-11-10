@@ -3,7 +3,7 @@ import React from 'react';
 import {emptyData,getDay,type Day,type RoutineData} from '../lib/routineModel';
 import {PROPOSED_MONEY_RATES,reconcileMoneyRewards,startMoneyRewards} from '../lib/moneyRewards';
 import {loadInbox} from '../lib/strangeInbox';
-import {reconcileDay,reconcileNote,runNightReconcile} from '../lib/nightReconcile';
+import {reconcileDay,reconcileNote,reconcileStatusLine,loadReconcileStatus,runNightReconcile} from '../lib/nightReconcile';
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 const AsyncStorage=require('@react-native-async-storage/async-storage');
@@ -36,6 +36,15 @@ describe('맞춰 보기',()=>{
   const sample=showcaseData(NOW);
   const days=[1,2,3,4,5,6,7].map(n=>`2026-11-0${9-n}`);
   expect(days.flatMap(key=>reconcileDay(sample,key,NOW).map(m=>({key,...m})))).toEqual([]);
+ });
+ it('오늘 탭이 쓰는 공부 판정이 기록과 갈라지면 잡는다(BL-104: 친구 말풍선·아이콘이 읽는 값)',()=>{
+  expect(reconcileDay(dayData({},[session(137)]),KEY,NOW,{studied:()=>false})).toEqual([{id:'tabStudy',records:1,shown:0}]);
+ });
+ it('오늘 탭 시간 숫자가 모은 시간과 갈라지면 잡는다',()=>{
+  expect(reconcileDay(dayData({morning:10}),KEY,NOW,{tabEarned:()=>7})).toEqual([{id:'tabTime',records:10,shown:7}]);
+ });
+ it('오늘 탭의 진짜 계산은 기록과 같다: 공부 기록 있는 날·보상 받은 날에 울리지 않는다',()=>{
+  expect(reconcileDay(dayData({morning:10,gym:30},[session(137)]),KEY,NOW).map(m=>m.id)).not.toEqual(expect.arrayContaining(['tabStudy','tabTime']));
  });
  it('아무 기록 없는 날도 아무것도 없다',()=>{
   expect(reconcileDay(emptyData(),KEY,NOW)).toEqual([]);
@@ -76,9 +85,10 @@ describe('맞춰 보기',()=>{
 
 describe('한 줄',()=>{
  it('숫자만 담고 140자 안의 한 줄이다. 돈은 금액을 쓰지 않는다',()=>{
-  const note=reconcileNote(KEY,[{id:'study',records:2,shown:0},{id:'wallet',records:10,shown:4},{id:'streak',records:1,shown:0},{id:'money',records:1000,shown:0}]);
+  const note=reconcileNote(KEY,[{id:'study',records:2,shown:0},{id:'wallet',records:10,shown:4},{id:'streak',records:1,shown:0},{id:'money',records:1000,shown:0},{id:'tabStudy',records:1,shown:0},{id:'tabTime',records:10,shown:7}]);
   expect(note).toContain('공부 기록 2분, 화면 0분');
   expect(note).toContain('합계 10분, 목록 4분');
+  expect(note).toContain('오늘 탭');
   expect(note).not.toContain('1000');
   expect(note).not.toContain('\n');
   expect([...note].length).toBeLessThanOrEqual(140);
@@ -135,5 +145,32 @@ describe('언제 도는가',()=>{
   const data=paidWallet(),before=JSON.stringify(data);
   await runNightReconcile(data,NOW,deps);
   expect(JSON.stringify(data)).toBe(before);
+ });
+});
+
+describe('마지막 검사 시각·오류 횟수(BL-104)',()=>{
+ const deps={rows:()=>[['아침 루틴',10]] as const};
+ it('아직 안 돈 기기는 "아직 검사 전"이라고 한다',async()=>{
+  expect(await loadReconcileStatus()).toEqual({at:null,errors:0});
+  expect(reconcileStatusLine({at:null,errors:0},NOW)).toBe('숫자 맞춰 보기: 아직 검사 전이에요 · 오류 0번');
+ });
+ it('맞춰 본 시각을 남기고, 어긋나도 맞아도 같다. 같은 날 다시 열면 시각을 바꾸지 않는다',async()=>{
+  await runNightReconcile(dayData({morning:10}),NOW,deps);
+  await runNightReconcile(dayData({morning:10}),new Date(2026,10,9,9,0),deps);
+  expect(await loadReconcileStatus()).toEqual({at:NOW.getTime(),errors:0});
+  expect(reconcileStatusLine({at:NOW.getTime(),errors:0},new Date(2026,10,9,9,0))).toBe('숫자 맞춰 보기: 마지막 검사 오늘 05:00 · 오류 0번');
+ });
+ it('검사가 오류로 끝날 때마다 횟수가 늘고, 그래도 앱은 멈추지 않는다',async()=>{
+  const boom={rows:()=>{throw new Error('x');}};
+  await expect(runNightReconcile(dayData({morning:10}),NOW,boom)).resolves.toBe(false);
+  await expect(runNightReconcile(dayData({morning:10}),NOW,boom)).resolves.toBe(false);
+  expect(await loadReconcileStatus()).toEqual({at:null,errors:2});
+  await runNightReconcile(dayData({morning:10}),NOW,deps);
+  expect(await loadReconcileStatus()).toEqual({at:NOW.getTime(),errors:2});
+  expect(reconcileStatusLine({at:NOW.getTime(),errors:2},new Date(2026,10,10,9,0))).toBe('숫자 맞춰 보기: 마지막 검사 어제 05:00 · 오류 2번');
+ });
+ it('상태 저장이 깨져 있어도 읽기는 0으로 돌아온다',async()=>{
+  await AsyncStorage.setItem('strange.reconcile.status.v1','{망가짐');
+  expect(await loadReconcileStatus()).toEqual({at:null,errors:0});
  });
 });

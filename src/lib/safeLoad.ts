@@ -38,6 +38,8 @@ export function validateRoutineData(d:RoutineData):void{
  validateRecallSkips(d.recallSkips);
  for(const day of Object.values(d.days))validateRecallPaid(day.recallPaid);
  validateStudyState(d);
+ // BL-101: this list is what stops the same conversation paying twice, so a broken one is set aside rather than read as empty.
+ if(d.speakingImports!==undefined&&(!Array.isArray(d.speakingImports)||d.speakingImports.some(r=>!r||typeof r.id!=='string'||!Array.isArray(r.fingerprints)||r.fingerprints.some(f=>typeof f!=='string')||!Number.isSafeInteger(r.confirmedChars)||r.confirmedChars<0||[r.creditedChars,r.stepsPaid,r.minutes].some(n=>n!==undefined&&(!Number.isSafeInteger(n)||n<0)))))throw new Error('외부 대화 기록 형식을 확인해 주세요.');
  const kept=d.setAside;
  if(kept!==undefined&&(!Array.isArray(kept)||kept.length>SET_ASIDE_LIMIT||kept.some(r=>!r||typeof r.where!=='string'||typeof r.at!=='string')))throw new Error('따로 보관한 기록 형식을 확인해 주세요.');
 }

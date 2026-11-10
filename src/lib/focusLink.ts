@@ -12,8 +12,15 @@ export const FOCUS_LINK_MAX_AGE_MS=60000;
 
 export type FocusLinkScreen='FocusTimer'|'BookStudy';
 
+/** Decision #81: the desk NFC tag (BL-119) opens what the focus button opens. Exactly one name, and it is desk. */
+function isDeskTag(url:string|null|undefined){
+ const m=typeof url==='string'?/^calendarapp:\/\/place\/?\?([^#]*)(?:#.*)?$/i.exec(url.trim()):null;
+ if(!m)return false;
+ const names=m[1].split('&').filter(p=>/^name=/i.test(p));
+ return names.length===1&&names[0].slice(5).toLowerCase()==='desk';
+}
 export function isFocusLink(url:string|null|undefined){
- return typeof url==='string'&&/^calendarapp:\/\/focus\/?(?:[?#].*)?$/i.test(url.trim());
+ return isDeskTag(url)||typeof url==='string'&&/^calendarapp:\/\/focus\/?(?:[?#].*)?$/i.test(url.trim());
 }
 
 /** The same rule as BookStudyScreen: the big timer while the flow is in study or break (awaitingChoice included), else the study screen. */
@@ -24,9 +31,10 @@ export function focusLinkTarget(data:RoutineData|undefined,url:string|null|undef
 
 type StackState={index?:number;routes:{name:string}[]}|undefined;
 /** Never stack a second copy: already on top, nothing; further down, pop back to it; not there, push it (Felix review ②). */
-export function focusLinkMove(state:StackState,target:FocusLinkScreen):'stay'|'popTo'|'navigate'{
+export function focusLinkMove(state:StackState,target:FocusLinkScreen,keepTimer=false):'stay'|'popTo'|'navigate'{
  const routes=state?.routes??[],top=routes[state?.index??routes.length-1];
- if(top?.name===target)return 'stay';
+ // A tag is a screen link, and no screen link covers the big timer (decision #33).
+ if(top?.name===target||keepTimer&&top?.name==='FocusTimer')return 'stay';
  return routes.some(r=>r.name===target)?'popTo':'navigate';
 }
 
@@ -49,10 +57,10 @@ export function openPendingFocusLink(state:{signedIn:boolean;ready:boolean;data?
  if(!pending)return 'none';
  if(now-pending.at>FOCUS_LINK_MAX_AGE_MS){takeFocusLink();return 'none'}
  if(!state.signedIn||!state.ready||nav.isReady?.()===false)return 'waiting';
- const target=focusLinkTarget(state.data,takeFocusLink(),now);
+ const url=takeFocusLink(),target=focusLinkTarget(state.data,url,now);
  if(!target)return 'none';
  try{
-  const move=focusLinkMove(nav.getRootState?.(),target);
+  const move=focusLinkMove(nav.getRootState?.(),target,isDeskTag(url));
   if(move==='popTo')nav.popTo(target);else if(move==='navigate')nav.navigate(target);
   return 'opened';
  }catch{return 'none'}

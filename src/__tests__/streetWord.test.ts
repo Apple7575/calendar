@@ -167,3 +167,43 @@ describe('a mark made before the plan for today is saved', () => {
     expect(getDay(planStudy(data, tomorrow), tomorrow).plan!.ids[0]).toBe(idOf(data, '切符'));
   });
 });
+
+describe('길에서 만난 단어 검색 넓히기 (BL-103)', () => {
+  const wide = (words: [string, string, string][]) => mergePublishedDeck(emptyData(), deck('n3', words), now);
+  const fronts = (data: RoutineData, q: string) => search(data, q).map(r => r.word.front);
+
+  it('when nothing matches, finds a deck word written inside a compound', () => {
+    const data = wide([['禁止', 'きんし', '금지'], ['改札', 'かいさつ', '개찰']]);
+    expect(fronts(data, '駐車禁止')).toEqual(['禁止']);
+    expect(search(data, '駐車禁止')[0].via).toBe('inside');
+  });
+  it('puts the longest deck word found inside the input first', () => {
+    const data = wide([['禁止', 'きんし', '금지'], ['駐車', 'ちゅうしゃ', '주차'], ['駐車禁', 'ちゅうしゃきん', '가짜']]);
+    expect(fronts(data, '駐車禁止区域')).toEqual(['駐車禁', '禁止', '駐車']);
+  });
+  it('ignores a one-letter deck word or one with no kanji inside the input', () => {
+    const data = wide([['禁', 'きん', '금'], ['ない', 'ない', '없다'], ['止める', 'とめる', '멈추다']]);
+    expect(fronts(data, '立入禁止ない')).toEqual([]);
+  });
+  it('when nothing matches, finds the same word written without its hiragana ending', () => {
+    const data = wide([['売り切れ', 'うりきれ', '매진'], ['売る', 'うる', '팔다']]);
+    expect(fronts(data, '売切れ')).toEqual(['売り切れ']);
+    expect(search(data, '売切れ')[0].via).toBe('okurigana');
+    expect(fronts(data, '売切')).toEqual(['売り切れ']);
+  });
+  it('does the hiragana-less comparison only with two or more kanji', () => {
+    const data = wide([['見る', 'みる', '보다'], ['見送り', 'みおくり', '배웅']]);
+    expect(fronts(data, '見')).toEqual(['見る', '見送り']);
+    expect(fronts(data, '見り')).toEqual([]);
+  });
+  it('never widens a search that already has a result', () => {
+    const data = wide([['禁止', 'きんし', '금지'], ['駐車禁止区域', 'ちゅうしゃきんしくいき', '주차 금지 구역']]);
+    const results = search(data, '駐車禁止');
+    expect(results.map(r => r.word.front)).toEqual(['駐車禁止区域']);
+    expect(results[0].via).toBeUndefined();
+  });
+  it('shows the same status as a normal result, and sentence cards stay out', () => {
+    const data = planStudy({ ...wide([['禁止', 'きんし', '금지']]), newLimit: 1 }, today);
+    expect(search(data, '駐車禁止')[0].status).toBe('today');
+  });
+});

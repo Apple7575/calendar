@@ -9,7 +9,7 @@ const D='2026-11-10';
 
 test('the saved number and today flag are the home streak',()=>{
  const data=history(addDays(D,-2),addDays(D,-1),D);
- expect(streakWidgetPayload(data,D)).toEqual({current:3,todayDone:true,day:D,nextDay:addDays(D,1)});
+ expect(streakWidgetPayload(data,D)).toEqual({current:3,todayDone:true,day:D,nextDay:addDays(D,1),later:[{day:addDays(D,1),current:3},{day:addDays(D,2),current:3}]});
  expect(streakWidgetPayload(data,D).current).toBe(routineStreak(data,D).current);
 });
 test('a day not done yet gets calmer to more urgent as the evening goes on',()=>{
@@ -27,7 +27,8 @@ test('a finished day shows done until 04:00, then the next day starts calm with 
  expect(streakWidgetView(payload,D,23)).toMatchObject({state:'done',days:2});
  expect(streakWidgetView(payload,addDays(D,1),9)).toMatchObject({state:'calm',days:2});
  expect(streakWidgetView(payload,addDays(D,1),22)).toMatchObject({state:'urgent',days:2});
- expect(streakWidgetView(payload,addDays(D,2),9)).toMatchObject({state:'zero',days:0});
+ expect(streakWidgetView(payload,addDays(D,2),9)).toMatchObject({state:'calm',days:2});
+ expect(streakWidgetView(payload,addDays(D,3),9)).toMatchObject({state:'zero',days:0});
 });
 test('no streak shows the starting picture at any hour',()=>{
  const payload=streakWidgetPayload(emptyData(),D);

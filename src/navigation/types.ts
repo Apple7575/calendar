@@ -41,6 +41,7 @@ export type RootStackParamList = {
   EmergencyUnlock:undefined;
   SpeakingSession:{topicId?:string;recordId?:string}|undefined;
   SpeakingPack:undefined;
+  SpeakingImport:undefined;
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
   DiaryDetail:{date:string;saved?:boolean};
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
@@ -65,9 +66,11 @@ export type RootStackParamList = {
   JapaneseSample: undefined;
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
+  FriendAlbum: undefined;
   SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
   Recall: undefined;
   CommuteRadio: undefined;
+  LongRadio: undefined;
   JapaneseQuiz: undefined;
   RoutineBackup: undefined;
   AnimalPreview: undefined;

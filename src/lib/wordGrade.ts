@@ -1,6 +1,7 @@
 import {Grade,Rating} from 'ts-fsrs';
 import type {Day,RoutineData} from './routineModel';
 import type {ReviewEvent} from './studyHistory';
+import {isMyWordId} from './myWordsId';
 
 /**
  * 버튼별 초 보상 (BL-26, 대표님 결정 #29, 2026-11-08): 다시·어려움 0초, 좋음 1초, 쉬움 2초를 바로 준다.
@@ -25,7 +26,7 @@ export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor((day?.gradeBonus?
 /** 이 카드를 이 버튼으로 답하면 지금 실제로 붙는 초. 0초 버튼·오늘 이미 센 카드·스위치 꺼짐이면 0. 버튼 글자(BL-115)와 지급(applyGradeBonus)이 같은 값을 쓴다. */
 export function gradeRewardSeconds(day:Day,id:string,grade:Grade):number{
  const seconds=GRADE_SECONDS[grade]??0;
- if(!seconds||day.gradeBonus?.ids.includes(id))return 0;
+ if(!seconds||isMyWordId(id)||day.gradeBonus?.ids.includes(id))return 0; // BL-91: own words are study-only
  try{if(!gradeOn())return 0;}catch{return 0;}
  return seconds;
 }

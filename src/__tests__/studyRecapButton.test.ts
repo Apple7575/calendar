@@ -12,7 +12,7 @@ let mockSpeak:{onText:(t:string)=>void;onPartial?:(t:string)=>void}|null=null;
 jest.mock('../components/MicButton',()=>({MicButton:(p:any)=>{mockSpeak=p;return null}}));
 const mockState:{data:any}={data:null};
 const mockUpdate=jest.fn(async(fn:any)=>{mockState.data=fn(mockState.data)});
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockState.data,update:mockUpdate})}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockState.data,update:mockUpdate,updateNow:mockUpdate})}));
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
 
 const {emptyData}=require('../lib/routineModel');
@@ -43,6 +43,21 @@ test('what was said lands in the box, can be saved, and goes on the record',asyn
  expect(mockState.data.bookSessions[0].recap).toBe('변압기 결선이 헷갈림');
  expect(labels(tree)).toContain('정리를 남겼어요');
  expect(labels(tree)).toContain('고치기');
+});
+test('BL-130: the box closes at once, and a failed save opens it again with the words in it',async()=>{
+ let fail:(e:Error)=>void=()=>{};
+ mockUpdate.mockImplementationOnce(()=>new Promise<void>((_,no)=>{fail=no;}));
+ const alert=jest.spyOn(require('react-native').Alert,'alert').mockImplementation(()=>{});
+ const tree=await mount();
+ await tap(tree,OPEN);
+ await said('아직 저장 전');
+ await tap(tree,'저장');
+ expect(labels(tree)).toContain(OPEN);
+ await renderer.act(async()=>{fail(new Error('disk full'));});
+ await renderer.act(async()=>{await Promise.resolve();});
+ expect(box(tree).value).toBe('아직 저장 전');
+ expect(alert).toHaveBeenCalledTimes(1);
+ alert.mockRestore();
 });
 test('tells where the words are kept, and never that they stay on this phone',async()=>{
  const tree=await mount();

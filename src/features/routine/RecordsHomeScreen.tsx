@@ -1,4 +1,6 @@
 import {DailyTimelineRow} from './DailyTimeline';
+import {FeatureBoundary} from './FeatureBoundary';
+import {AlbumRecordsCard} from './FriendAlbumScreen';
 import React,{useCallback,useRef,useState} from 'react';
 import {Image,Pressable,View} from 'react-native';
 import {useFocusEffect,useNavigation,useRoute} from '@react-navigation/native';
@@ -44,6 +46,6 @@ export function RecordsHomeScreen(){
  // 일기는 서버에서 받으므로 당겨서 새로고침을 둔다. 달력·통계는 기기 안 기록이라 두지 않는다.
  const [reload,setReload]=useState(0),[refreshing,setRefreshing]=useState(false),showcase=useShowcase();
  return <Page title="우리의 기록" right={<SettingsButton/>} onRefresh={section==='diary'?()=>{setRefreshing(true);setReload(n=>n+1)}:undefined} refreshing={refreshing}><Segments value={section} onChange={setSection} items={[{id:'calendar',label:'달력'},{id:'diary',label:'일기'},{id:'stats',label:'통계'}]}/>
- {section==='calendar'?<View style={{gap:space.xs}}><DailyTimelineRow/><RoutineCalendarScreen embedded/></View>:section==='diary'?(showcase?<Notice>예시 기록 모드에서는 일기를 보여 주지 않아요. 일기는 서버에 있는 실제 기록이에요.</Notice>:<DiaryShelf reload={reload} onSettled={()=>setRefreshing(false)}/>):<StatsSection/>}
+ {section==='calendar'?<View style={{gap:space.xs}}><FeatureBoundary name="album-card" fallback={null}><AlbumRecordsCard/></FeatureBoundary><DailyTimelineRow/><RoutineCalendarScreen embedded/></View>:section==='diary'?(showcase?<Notice>예시 기록 모드에서는 일기를 보여 주지 않아요. 일기는 서버에 있는 실제 기록이에요.</Notice>:<DiaryShelf reload={reload} onSettled={()=>setRefreshing(false)}/>):<StatsSection/>}
  </Page>;
 }

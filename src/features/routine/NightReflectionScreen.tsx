@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {AlbumSundayNotice} from './AlbumSundayNotice';
 import {View,useWindowDimensions} from 'react-native';
 import {addDays} from '../../lib/dateUtils';
 import {dailyTimeline,durationLabel} from '../../lib/dailyTimeline';
@@ -14,6 +15,7 @@ import {celebrate} from './Celebration';
 import {DeskPhotoNightCard} from './DeskPhoto';
 import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
+import {saveBehind} from './saveBehind';
 import {Action,CardView,Choice,Copy,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
 const HOURS=Array.from({length:PICK_HOURS.last-PICK_HOURS.first+1},(_,i)=>i+PICK_HOURS.first);
@@ -26,14 +28,13 @@ function Row({label,value}:{label:string;value:string}){
 
 /** BL-82: one optional reason under the missed-promise notice. Tapping the chosen chip again clears it. */
 function ReasonChips(){
- const {data,dayKey,update}=useRoutine(),{fontScale}=useWindowDimensions(),chosen=promiseReason(data,dayKey),[error,setError]=useState('');
- const pick=(id:PromiseReasonId)=>{setError('');update(current=>setPromiseReason(current,dayKey,promiseReason(current,dayKey)===id?null:id)).catch(e=>setError(e instanceof Error?e.message:'이유를 저장하지 못했어요. 다시 시도해 주세요.'));};
+ const {data,dayKey,updateNow}=useRoutine(),{fontScale}=useWindowDimensions(),chosen=promiseReason(data,dayKey);
+ const pick=(id:PromiseReasonId)=>{saveBehind(updateNow,current=>setPromiseReason(current,dayKey,promiseReason(current,dayKey)===id?null:id),'고른 이유를');};
  return <View testID="reflect-reason" style={{gap:space.xs}}>
   <Copy variant="caption" muted>어떤 이유였나요? (선택)</Copy>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>
    {PROMISE_REASONS.map(r=><View key={r.id} style={{flexGrow:1,flexBasis:fontScale>=1.3?'45%':'30%'}}><Choice fill label={r.label} selected={chosen===r.id} onPress={()=>pick(r.id)}/></View>)}
   </View>
-  {error?<Notice tone="error">{error}</Notice>:null}
  </View>;
 }
 
@@ -51,6 +52,7 @@ function Today(){
    {promise.status==='kept'?<Notice tone="success">{`${promise.startAt} 약속을 지켰어요.`}</Notice>
    :promise.status==='missed'?<><Notice tone="warning">{`${promise.startAt} 약속을 놓쳤어요. 내일 다시 정해요.`}</Notice><ReasonChips/></>:null}
   </CardView>
+  <FeatureBoundary name="album-notice" fallback={null}><AlbumSundayNotice/></FeatureBoundary>
   {goals.length?<CardView>
    <Copy variant="section">목표 진행</Copy>
    {goals.map(goal=>{const week=goalWeek(data,goal,dayKey);return <View key={goal.id} style={{gap:space.xxs}}>

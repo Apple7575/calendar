@@ -13,7 +13,7 @@ jest.mock('expo-crypto',()=>({randomUUID:()=>'id-'+Math.random().toString(36).sl
 jest.mock('../lib/haptics',()=>({tapSuccess:()=>{},tapLight:()=>{}}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
-jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true}));
+jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true,useHoldButtonNudge:()=>{}}));
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,Pressable,View}=require('react-native');
  const btn=({label,onPress,disabled}:any)=>R.createElement(Pressable,{accessibilityRole:'button',accessibilityLabel:label,onPress,disabled},R.createElement(Text,null,label));
  return {Page:({title,children}:any)=>R.createElement(View,{testID:'page:'+title},children),CardView:({children}:any)=>R.createElement(View,null,children),Copy:({children}:any)=>R.createElement(Text,null,children),Link:btn,Action:btn,Icon:()=>null,u:{between:{}}};});
