@@ -53,6 +53,9 @@ test('with a picture: shows it with change and clear; clear removes only the pic
 test('a picture draws with a label even before Rey\'s art is added',async()=>{
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(MemoryPicture,{id:'p01',size:64,testID:'pic'}))});
  const pic=tree.root.findAllByProps({testID:'pic'}).find((n:any)=>n.type==='View');
- expect(pic.props.accessibilityLabel).toBe('기억 그림 1');
+ expect(pic.props.accessibilityLabel).toBe('기억 그림 컵');
+ const {MEMORY_PICTURE_ART}=require('../features/routine/memoryPictureArt'),{MEMORY_PICTURE_IDS}=require('../lib/lapseWords');
+ expect(Object.keys(MEMORY_PICTURE_ART)).toEqual([...MEMORY_PICTURE_IDS]);
+ for(const id of MEMORY_PICTURE_IDS)expect(MEMORY_PICTURE_ART[id].d).toMatch(/^M/);
  await renderer.act(async()=>tree.unmount());
 });
