@@ -18,8 +18,8 @@ import {STREAK_ART} from './streakArt';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 
 const SHOWN_KEY='celebration.streakRescue.v1';
-/** 검은 고양이(BL-107)가 develop에 들어오면 character만 C05로 바꾼다. C05에서 A21은 sit, A23은 cheer다. */
-const CAT:{character:AnimalCharacterId;ice:AnimalActionId;fire:AnimalActionId}={character:'C04',ice:'A21',fire:'A23'};
+/** 검은 고양이. A21은 앉아 있기(sit), A23은 응원(cheer)이다. */
+const CAT:{character:AnimalCharacterId;ice:AnimalActionId;fire:AnimalActionId}={character:'C05',ice:'A21',fire:'A23'};
 /** Lottie 안의 몸이 상자의 절반쯤이라 시안 크기(약 280pt)로 키운다(Diana). */
 const CAT_SCALE=1.8;
 const INK={ground:'#000000',cell:'#161616',text:'#FFFFFF',soft:'#E8E8E8',muted:'#A0A0A0',accent:'#C4EA89',accentEdge:'#95B268',ice:'#BFE6FA',fire:'#FFB765'};
