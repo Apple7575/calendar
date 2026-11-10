@@ -16,6 +16,7 @@ import {useTimerScreenHold} from './useTimerScreenHold';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useIsFocused} from '@react-navigation/native';
 import {useRoutine} from './RoutineProvider';
+import {saveBehind,tellNotSaved} from './saveBehind';
 import {Action,CardView,CharacterPeek,Copy,IconAction,Link,Notice,Page,Progress,u} from './ui';
 import {Segments} from './experience';
 import {control,space,type} from '../../theme/tokens';
@@ -24,7 +25,7 @@ import {CelebrationSurface} from './CelebrationSurface';
 import {useStudyFeedback} from './useStudyFeedback';
 
 export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRoutine'>){
- const slot=route.params.slot,{data,dayKey,update,ready,native,refreshNative}=useRoutine(),day=getDay(data,dayKey),baseTheme=useTheme();
+ const slot=route.params.slot,{data,dayKey,update,ready,native,refreshNative,readSaved}=useRoutine(),day=getDay(data,dayKey),baseTheme=useTheme();
  const level=day.guidedLevels?.[slot]??defaultGuidedLevel(data,dayKey,slot);
  const steps=slot==='morning'?morningSteps(data,dayKey):eveningSteps(data,dayKey),done=slot==='morning'?day.morning:day.evening??[];
  const [skipped,setSkipped]=useState<string[]>([]);
@@ -43,19 +44,28 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   if(alerting.current===id)return;alerting.current=id;
   void update(s=>withDay(s,dayKey,d=>d.guidedTimer?.stepId===timer.stepId&&d.guidedTimer.endsAt===timer.endsAt?{...d,guidedTimer:{...d.guidedTimer,alerted:true}}:d)).then(()=>{setTimerCue(id);tapSuccess();}).catch(()=>{alerting.current=null;});
  },[timer?.running,timer?.alerted,timer?.stepId,timer?.endsAt,left,dayKey,update]);
- const run=async(fn:Parameters<typeof update>[0])=>{if(busy)return false;setBusy(true);setError('');try{await update(fn);return true}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.');return false}finally{setBusy(false)}};
- const choose=async(value:Level)=>{if(busy)return;let added=0;const saved=await run(s=>{let next=withDay(s,dayKey,d=>({...d,guidedLevels:{...d.guidedLevels,[slot]:value}}));if(slot==='morning'){next=checkMorning(next,dayKey,value);added=getDay(next,dayKey).paid.morning-getDay(s,dayKey).paid.morning;}return next;});if(saved&&added>0)navigation.replace('RoutineReward',{unit:'morning',level:value,added});};
- const finish=async()=>{
-  if(current===undefined||busy)return;setBusy(true);setError('');let added=0,finished=false;
-  let paidAfter=0;
-  try{await update(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);return following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id)});tapSuccess();
-   if(finished&&slot==='morning'&&added>0)navigation.replace('RoutineReward',{unit:'morning',level,added});else if(finished&&(slot!=='morning'||paidAfter>0)){setCelebrate(true);tapSuccess();}
-   else if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
-  }catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.')}finally{setBusy(false)}
+ // BL-130: starting, stopping and skipping a timer never pays anything, so they do not wait for the disk.
+ const {updateNow}=useRoutine();
+ const run=(fn:Parameters<typeof update>[0],undo?:()=>void)=>{saveBehind(updateNow,fn,'방금 누른 타이머 변경을',undo);};
+ const runSaved=async(fn:Parameters<typeof update>[0])=>{if(busy)return false;setBusy(true);setError('');try{await update(fn);return true}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.');return false}finally{setBusy(false)}};
+ const choose=async(value:Level)=>{if(busy)return;let added=0;const saved=await runSaved(s=>{let next=withDay(s,dayKey,d=>({...d,guidedLevels:{...d.guidedLevels,[slot]:value}}));if(slot==='morning'){next=checkMorning(next,dayKey,value);added=getDay(next,dayKey).paid.morning-getDay(s,dayKey).paid.morning;}return next;});if(saved&&added>0)navigation.replace('RoutineReward',{unit:'morning',level:value,added});};
+ // Decision #78: the next step shows on the press. The phone is paid only from the disk, and the reward screen waits for the save.
+ const finishedAt=useRef(0);
+ const finish=()=>{
+  if(current===undefined||busy||Date.now()-finishedAt.current<400)return;setError('');let added=0,finished=false;
+  let paidAfter=0,saved:Promise<void>;const at=Date.now();
+  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);return following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at)});}
+  catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.');return;}
+  finishedAt.current=at;tapSuccess();
+  if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
+  void saved.then(()=>{
+   if(!finished||!navigation.isFocused())return;
+   if(slot==='morning'&&added>0)navigation.replace('RoutineReward',{unit:'morning',level,added});else if(slot!=='morning'||paidAfter>0){setCelebrate(true);tapSuccess();}
+  },()=>{finishedAt.current=0;tellNotSaved('방금 마친 행동을 저장하지 못해 되돌렸어요. 다시 눌러 주세요.');});
  };
  const passed=required.map((_,n)=>n).reduce<boolean[]>((flags,n)=>{const i=required[n];flags[i]=!!done[i]||skipped.includes(stepIds[i]);return flags},[]),previous=previousGuidedIndex(required,passed,current??steps.length),others=required.filter(i=>!done[i]&&i!==current);
- const goBack=()=>{if(previous===undefined)return;const wasDone=!!done[previous];setSkipped(list=>list.filter(id=>id!==steps[previous].id));void run(s=>startGuidedStep(wasDone?undoGuidedStep(s,dayKey,slot,previous):s,dayKey,slot,steps[previous].id));};
- const skip=()=>{if(!step||!others.length)return;const remaining=[...skipped.filter(id=>id!==step.id),step.id],nextIndex=currentGuidedIndex(required,done,remaining,stepIds);setSkipped(remaining);if(nextIndex!==undefined)void run(s=>startGuidedStep(s,dayKey,slot,steps[nextIndex].id));};
+ const goBack=()=>{if(previous===undefined)return;const wasDone=!!done[previous];setSkipped(list=>list.filter(id=>id!==steps[previous].id));void runSaved(s=>startGuidedStep(wasDone?undoGuidedStep(s,dayKey,slot,previous):s,dayKey,slot,steps[previous].id));};
+ const skip=()=>{if(!step||!others.length)return;const remaining=[...skipped.filter(id=>id!==step.id),step.id],nextIndex=currentGuidedIndex(required,done,remaining,stepIds);setSkipped(remaining);if(nextIndex!==undefined)run(s=>startGuidedStep(s,dayKey,slot,steps[nextIndex].id),()=>setSkipped(skipped));};
  // 끝낸 날의 친구 동작은 날마다 돌아가며 바꾼다(축하가 지루하지 않게). 저녁은 '인사하고 앉기' 그대로.
  const doneAction=slot==='evening'?'A30':level==='min'?dailyPick(['A24','A22','A23'] as const,dayKey,'min'):dailyPick(['A25','A27','A28','A24'] as const,dayKey,slot);
  const hold=useTimerScreenHold(started&&current!==undefined&&identity.current===dayKey,'routine');
@@ -70,10 +80,10 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   if(owedReward.current&&day.paid.morning>0){owedReward.current=false;navigation.replace('RoutineReward',{unit:'morning',level,added:day.paid.morning});return;}
   if(!wordsReady||!ready||busy||settling.current)return;
   settling.current=true;let added=0;
-  void run(s=>{const before=getDay(s,dayKey).paid.morning,next=checkMorning(s,dayKey,level);added=getDay(next,dayKey).paid.morning-before;return next;}).then(saved=>{if(saved&&added>0){owedReward.current=false;navigation.replace('RoutineReward',{unit:'morning',level,added});}}).finally(()=>{settling.current=false;});
+  void runSaved(s=>{const before=getDay(s,dayKey).paid.morning,next=checkMorning(s,dayKey,level);added=getDay(next,dayKey).paid.morning-before;return next;}).then(saved=>{if(saved&&added>0){owedReward.current=false;navigation.replace('RoutineReward',{unit:'morning',level,added});}}).finally(()=>{settling.current=false;});
  },[focused,wordsReady,ready,busy,dayKey,level,day.paid.morning]);
  const totalMinutes=required.reduce((sum,i)=>sum+(steps[i].minutes??5),0),count=required.filter(i=>done[i]).length;
- const footer=identity.current!==dayKey?<Action label="새로운 오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>:waitingWords&&words?<View style={{gap:5}}><Action label={`단어 ${words.required-words.done}장 하러 가기`} disabled={!ready||busy} onPress={()=>navigation.navigate('RoutineStudySession',{level:'full'})}/><Link muted label="오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/></View>:complete?<View style={{gap:5}}><Action label="오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>{slot==='evening'&&previous!==undefined?<Link muted label="마지막 행동 되돌리기" onPress={goBack}/>:null}{slot==='morning'&&level==='min'?<Link label="전체 목표도 이어가기" onPress={()=>{choose('full');setCelebrate(false);setStarted(true)}}/>:null}{slot==='morning'&&native?.enabled&&native.rewardMode?<Link label="모은 시간 사용하기" onPress={()=>{void syncRoutineRewards(dayKey,{...day.paid,book:day.bonus?.book??0,extra:day.bonus?.words??0,quick:day.bonus?.quick??0}).then(()=>runScreenTimeAction('startRewardUse')).then(refreshNative).catch(e=>setError(e.message))}}/>:null}</View>:!started?<Action label={`${level==='min'?'작은':'오늘'} 루틴 시작 · 약 ${totalMinutes}분`} disabled={!ready||busy} onPress={()=>{setStarted(true);if(step)void run(s=>startGuidedStep(s,dayKey,slot,step.id))}}/>:<Action label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
+ const footer=identity.current!==dayKey?<Action label="새로운 오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>:waitingWords&&words?<View style={{gap:5}}><Action label={`단어 ${words.required-words.done}장 하러 가기`} disabled={!ready||busy} onPress={()=>navigation.navigate('RoutineStudySession',{level:'full'})}/><Link muted label="오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/></View>:complete?<View style={{gap:5}}><Action label="오늘로 돌아가기" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>{slot==='evening'&&previous!==undefined?<Link muted label="마지막 행동 되돌리기" onPress={goBack}/>:null}{slot==='morning'&&level==='min'?<Link label="전체 목표도 이어가기" onPress={()=>{choose('full');setCelebrate(false);setStarted(true)}}/>:null}{slot==='morning'&&native?.enabled&&native.rewardMode?<Link label="모은 시간 사용하기" onPress={()=>{const saved=getDay(readSaved(),dayKey);void syncRoutineRewards(dayKey,{...saved.paid,book:saved.bonus?.book??0,extra:saved.bonus?.words??0,quick:saved.bonus?.quick??0}).then(()=>runScreenTimeAction('startRewardUse')).then(refreshNative).catch(e=>setError(e.message))}}/>:null}</View>:!started?<Action label={`${level==='min'?'작은':'오늘'} 루틴 시작 · 약 ${totalMinutes}분`} disabled={!ready||busy} onPress={()=>{setStarted(true);if(step)void run(s=>startGuidedStep(s,dayKey,slot,step.id))}}/>:<Action label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
  const rotateButton=<IconAction icon="reload-outline" label={landscape?'세로로 돌리기':'가로로 돌리기'} onPress={hold.rotate}/>;
  const timerFace=step?<TimerFace size={timerSize} progress={look==='emphasize'?1:left/Math.max((step.minutes??5)*60,1)} time={formatGuidedTime(left)} fontRatio={.25} colors={look==='emphasize'?{text:c.primary,muted:c.textMuted,accent:c.primary,track:c.border}:{text:c.text,muted:c.textMuted,accent:c.primary,track:c.border}} accessibilityLabel={(overtime?'초과 시간 ':'남은 시간 ')+Math.floor(Math.abs(left)/60)+'분 '+Math.abs(left)%60+'초'}>
 <View style={{paddingTop:space.xxs}}><IconAction large boxSize={control.touch+space.xs} icon={timer?.running?'pause':'play'} label={!timer?'타이머 시작':timer.running?'타이머 멈추기':'타이머 이어가기'} disabled={busy} onPress={()=>void run(s=>!timer?startGuidedStep(s,dayKey,slot,step.id):timer.running?pauseGuidedStep(s,dayKey):resumeGuidedStep(s,dayKey))}/></View>

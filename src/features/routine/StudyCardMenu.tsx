@@ -4,6 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {favoriteWord,flagWord,setWordStudyStatus,STUDY_ISSUES,StudyIssue,Word} from '../../lib/routineModel';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
+import {saveBehind} from './saveBehind';
 import {Action,Copy,Icon,Link,u} from './ui';
 import {useReducedMotion} from './motion';
 import {STUDY_RATES,StudyRate} from '../../lib/studyPlayback';
@@ -14,7 +15,7 @@ import {WordMemoEditor} from './WordMemoEditor';
 type Props={onUndo?:()=>void;word:Word;visible:boolean;onClose:()=>void;auto:boolean;sentenceAuto:boolean;toggleAuto:()=>Promise<void>;toggleSentenceAuto:()=>Promise<void>;rates:Record<'word'|'sentence',StudyRate>;setRate:(kind:'word'|'sentence',rate:StudyRate)=>Promise<void>};
 const reportRows=[['wordAudio','volume-medium-outline','단어 음성','발음·반복·소리 문제'],['sentenceAudio','headset-outline','예문 음성','예문 발음·소리 문제'],['example','chatbox-outline','예문 내용·번역','문장이나 번역이 어색해요'],['meaning','book-outline','단어 뜻·읽기','뜻이나 읽기가 맞지 않아요']] as const;
 export function StudyCardMenu({onUndo,word,visible,onClose,auto,sentenceAuto,toggleAuto,toggleSentenceAuto,rates,setRate}:Props){
- const {colors:c}=useTheme(),{update,data,dayKey}=useRoutine(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
+ const {colors:c}=useTheme(),{update,updateNow,data,dayKey}=useRoutine(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
  const [note,setNote]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[report,setReport]=useState(false),[askUndo,setAskUndo]=useState(false),[custom,setCustom]=useState(false),inFlight=useRef(false);
  useEffect(()=>{if(visible){setNote(word.issue?.note??'');setError('');setReport(false);setAskUndo(false);setCustom(false);}},[visible,word.id]);
  const close=()=>{if(!inFlight.current)onClose()};
@@ -35,7 +36,7 @@ export function StudyCardMenu({onUndo,word,visible,onClose,auto,sentenceAuto,tog
       {custom?<View style={{gap:10}}><TextInput accessibilityLabel="오류 메모" placeholder="어떤 문제가 있었나요?" placeholderTextColor={c.textMuted} multiline maxLength={500} value={note} onChangeText={setNote} style={{minHeight:90,borderRadius:18,padding:14,color:c.text,backgroundColor:c.inputBg,textAlignVertical:'top'}}/><Action label={busy?'저장 중…':'설명 보내고 카드 제외'} disabled={busy||!note.trim()} onPress={()=>save('other')}/></View>:null}
       <Copy muted size={12}>‘모아둔 단어 → 확인 필요’에서 복사·수정하거나 다시 학습에 넣을 수 있어요.</Copy>
      </>:<>
-      <Pressable accessibilityRole="button" accessibilityLabel={word.favorite?'즐겨찾기 해제':'즐겨찾기 추가'} disabled={busy} onPress={()=>void run(s=>favoriteWord(s,word.id),false)} style={{flexDirection:'row',alignItems:'center',gap:12,minHeight:48}}><Icon name={word.favorite?'star':'star-outline'}/><Copy weight="700">{word.favorite?'즐겨찾기에 저장됨':'즐겨찾기에 저장'}</Copy></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel={word.favorite?'즐겨찾기 해제':'즐겨찾기 추가'} onPress={()=>{saveBehind(updateNow,s=>favoriteWord(s,word.id),'즐겨찾기를');}} style={{flexDirection:'row',alignItems:'center',gap:12,minHeight:48}}><Icon name={word.favorite?'star':'star-outline'}/><Copy weight="700">{word.favorite?'즐겨찾기에 저장됨':'즐겨찾기에 저장'}</Copy></Pressable>
       <WordMemoEditor word={word}/>
       {onUndo?<View style={{gap:6}}>{askUndo?<View style={{borderRadius:16,padding:14,backgroundColor:c.primarySoft,gap:8}}><Copy weight="700">이전 카드로 돌아갈까요?</Copy><Copy muted size={12}>방금 채점을 취소해요. 그 채점으로 받은 초·분 보상과 복습 기록도 함께 되돌아가요.</Copy><Action label="이전 카드로 돌아가기" onPress={()=>{onClose();onUndo()}}/><Link label="그대로 두기" onPress={()=>setAskUndo(false)}/></View>:<Pressable accessibilityRole="button" accessibilityLabel="이전 카드로 돌아가기" onPress={()=>setAskUndo(true)} style={{flexDirection:'row',gap:12,alignItems:'center',minHeight:48}}><Icon name="arrow-undo-outline"/><Copy weight="700">이전 카드로 돌아가기</Copy></Pressable>}</View>:null}
       <Pressable accessibilityRole="button" accessibilityLabel="문제 신고" onPress={()=>{setReport(true);setError('')}} style={{minHeight:56,flexDirection:'row',gap:12,alignItems:'center'}}><Icon name="flag-outline"/><View style={{flex:1}}><Copy weight="700">문제 신고</Copy><Copy muted size={12}>유형 한 번으로 저장·학습 제외</Copy></View><Icon name="chevron-forward" size={18}/></Pressable>
