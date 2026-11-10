@@ -66,6 +66,7 @@ export type RootStackParamList = {
   JapaneseSample: undefined;
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
+  FriendAlbum: undefined;
   SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
   Recall: undefined;
   CommuteRadio: undefined;
