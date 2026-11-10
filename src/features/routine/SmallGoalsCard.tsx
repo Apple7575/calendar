@@ -53,12 +53,13 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   const {row,status}=view,open=selected===row.id,canEdit=(status==='open'||status==='soon')&&(row.editCount??0)<SMALL_GOAL_POLICY.freeEdits,mark=status==='soon'?'time-outline':status==='onTime'?'checkmark':null;
   return <View key={row.id} style={{gap:space.xs}}>
    <View style={{flexDirection:fontScale>1.3?'column':'row',alignItems:fontScale>1.3?'stretch':'center',gap:space.sm}}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`${row.title}, ${view.line}`} accessibilityState={{expanded:open}} onPress={()=>{setSelected(open?'':row.id);setDeleting('');}} style={{flex:fontScale>1.3?undefined:1,gap:space.xxs}}>
+    <Pressable accessibilityRole="button" accessibilityLabel={[`${row.title}, ${view.line}`,view.hint].filter(Boolean).join('. ')} accessibilityState={{expanded:open}} onPress={()=>{setSelected(open?'':row.id);setDeleting('');}} style={{flex:fontScale>1.3?undefined:1,gap:space.xxs}}>
      <Copy variant="label" korean={wrapsAsKorean(row.title)} muted={status==='onTime'}>{row.title}</Copy>
      <View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}>
       {mark?<Icon name={mark} size={16} color={toneColor[view.tone]}/>:null}
       <View style={{flexShrink:1}}><Copy variant="body" korean style={{color:toneColor[view.tone]}}>{view.line}</Copy></View>
      </View>
+     {view.hint?<Copy variant="caption" korean muted>{view.hint}</Copy>:null}
     </Pressable>
     {view.canComplete?<Action compact secondary={row.id!==firstSoon} label="완료" accessibilityLabel={`${row.title} 완료`} disabled={busy} onPress={()=>void finish(row)}/>:null}
    </View>

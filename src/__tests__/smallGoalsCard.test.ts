@@ -66,6 +66,18 @@ test('shows each row with its line, and finishing pays into the day',async()=>{
  expect(again.tree.root.findAll((x:any)=>x.props.testID==='count-up')).toHaveLength(0);
  expect(again.texts()).toContain('기한 안에 끝냈어요. +5분 받았어요');
 });
+test('a row made just now warns first, then records without paying or counting up',async()=>{
+ const {data,goal}=setup();
+ const fresh=addSmallGoal(data,goal.id,{title:'방금 만든 일',dueAt:new Date(NOW+3600000).toISOString()},NOW-600000),s=await open(fresh,goal);
+ expect(s.texts()).toContain('만든 지 30분이 지난 뒤 완료하면 +5분이에요');
+ await s.press('방금 만든 일 완료');
+ expect(readSmallGoals(mockRoutine.data)[0].doneAt).toBeTruthy();
+ expect(earned(getDay(mockRoutine.data,DAY))).toBe(0);
+ expect(s.tree.root.findAll((x:any)=>x.props.testID==='count-up')).toHaveLength(0);
+ const again=await open(mockRoutine.data,goal);
+ expect(again.texts()).toContain('기한 안에 끝냈어요. 만든 지 30분이 안 돼 시간 보상은 없어요');
+ expect(again.texts()).not.toContain('만든 지 30분이 지난 뒤 완료하면 +5분이에요');
+});
 test('a missed row offers a late finish that pays nothing and counts nothing up',async()=>{
  const {data,goal}=setup([NOW-7200000,NOW-3600000]);
  const settled=settleSmallGoals(data,NOW),s=await open(settled,goal);

@@ -27,7 +27,7 @@ const row=(d:RoutineData,id:string)=>readSmallGoals(d).find(r=>r.id===id)!;
 afterEach(()=>setSwitchesForTest(null));
 
 describe('the numbers live in one place',()=>{
- test('the trial values',()=>expect(P).toMatchObject({rewardMinutes:5,missMinutes:5,dailyMissCapMinutes:15,dailyRewardCapMinutes:30,waiversPerWeek:1}));
+ test('the trial values',()=>expect(P).toMatchObject({rewardMinutes:5,missMinutes:5,dailyMissCapMinutes:15,dailyRewardCapMinutes:30,waiversPerWeek:1,rewardMinAgeMinutes:30}));
 });
 
 describe('adding',()=>{
@@ -83,6 +83,44 @@ describe('finishing',()=>{
   expect(earned(getDay(s,key(10)))).toBe(40);
   expect(ids.map(id=>row(s,id).rewardMinutes)).toEqual([5,5,5,5,5,5,0]);
   expect(smallGoalViews(s,row(s,ids[6]).goalId,t(10)).filter(v=>v.row.id===ids[6])[0].line).toBe('기한 안에 완료 · 그날 보상 상한을 채웠어요');
+ });
+ describe('made less than 30 minutes ago',()=>{
+  const fresh=()=>{const {d,goalId}=base(),s=addSmallGoal(d,goalId,{title:'5쪽 읽기',dueAt:iso(t(10,18))},t(10,12));return {s,goalId,id:readSmallGoals(s)[0].id};};
+  test('one second short is recorded but pays nothing, and says why',()=>{
+   const {s,goalId,id}=fresh(),done=completeSmallGoal(s,id,t(10,12,29,59));
+   expect(row(done,id).doneAt).toBe(iso(t(10,12,29,59)));
+   expect(row(done,id).rewardMinutes).toBe(0);
+   expect(earned(getDay(done,key(10)))).toBe(0);
+   expect(smallGoalViews(done,goalId,t(10,13))[0]).toMatchObject({status:'onTime',line:'기한 안에 완료 · 만든 지 30분이 안 돼 시간 보상은 없어요'});
+   expect(smallGoalNews(done,key(10),()=>true)).toContainEqual({tone:'success',text:'기한 안에 끝냈어요. 만든 지 30분이 안 돼 시간 보상은 없어요'});
+  });
+  test('exactly 30 minutes pays +5',()=>{
+   const {s,id}=fresh();
+   expect(row(completeSmallGoal(s,id,t(10,12,30)),id).rewardMinutes).toBe(5);
+  });
+  test('an early finish does not use up the daily cap',()=>{
+   const {s,id}=fresh(),done=completeSmallGoal(s,id,t(10,12,10));
+   expect(getDay(done,key(10)).bonus?.smallGoal??0).toBe(0);
+  });
+  test('editing does not restart the 30 minutes',()=>{
+   const {s,id}=fresh(),edited=editSmallGoal(s,id,{title:'6쪽 읽기',dueAt:iso(t(10,19))},t(10,12,25));
+   expect(row(completeSmallGoal(edited,id,t(10,12,30)),id).rewardMinutes).toBe(5);
+  });
+  test('an unreadable creation time pays nothing',()=>{
+   const {s,id}=fresh(),broken={...s,smallGoals:s.smallGoals!.map(r=>({...r,createdAt:'nope'}))} as RoutineData;
+   expect(row(completeSmallGoal(broken,id,t(10,17)),id).rewardMinutes).toBe(0);
+  });
+  test('the open row warns before the tap, only during those 30 minutes',()=>{
+   const {s,goalId}=fresh(),hint='만든 지 30분이 지난 뒤 완료하면 +5분이에요';
+   expect(smallGoalViews(s,goalId,t(10,12,29))[0].hint).toBe(hint);
+   expect(smallGoalViews(s,goalId,t(10,12,30))[0].hint).toBeUndefined();
+  });
+  test('with the rule off there is no reward to warn about',()=>{
+   setSwitchesForTest({device:{smallGoal:false}});
+   const {s,goalId,id}=fresh();
+   expect(smallGoalViews(s,goalId,t(10,12,5))[0].hint).toBeUndefined();
+   expect(smallGoalViews(completeSmallGoal(s,id,t(10,12,5)),goalId,t(10,13))[0].line).toBe('기한 안에 완료');
+  });
  });
  test('reaches the phone with the photo minutes: no new native key',()=>{
   const {d,ids}=withDue(t(10,18));

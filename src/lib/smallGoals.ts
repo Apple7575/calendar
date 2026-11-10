@@ -8,12 +8,14 @@ import {ruleLiveOff,ruleOffAt} from './ruleSwitches';
  * 작은 목표와 마감 (BL-131, 대표님 확정 2026-11-10). 큰 목표 아래 작은 목표마다 마감을 둔다.
  * 수치는 2주 시험용이라 모두 여기에 있다. 하루 보상 상한 +30분은 대표님 결정 #84다(null이면 상한 없음).
  * 기한 안에 끝내면 그날 원장 bonus.smallGoal에 더하고, 놓친 시간은 벌점 경로(penaltyMinutesOnDay)로 다음 날부터 뺀다.
+ * 대표님 확정 2026-11-10: 만든 지 rewardMinAgeMinutes가 지난 뒤 완료한 것만 보상한다. 이 시간은 이자 계산에서 뺀다(commitments.ts settleInterest).
  */
 export const SMALL_GOAL_POLICY={
  rewardMinutes:5,
  missMinutes:5,
  dailyMissCapMinutes:15,
  dailyRewardCapMinutes:30 as number|null,
+ rewardMinAgeMinutes:30,
  waiversPerWeek:1,
  minLeadMinutes:30,
  soonMinutes:120,
@@ -76,7 +78,9 @@ export function deleteSmallGoal(data:RoutineData,id:string,now=Date.now()):Routi
  const row=requireRow(data,id);
  return row.deletedAt?data:replaceRow(data,{...row,deletedAt:new Date(now).toISOString()});
 }
-/** 정각까지 기한 안이다. 지났으면 늦은 완료로 남기고 보상은 없다. 한 번 끝낸 약속은 다시 지급하지 않는다. */
+/** 만든 시각을 읽지 못하면 얼마나 지났는지 모르므로 이른 것으로 본다. */
+const tooEarly=(row:SmallGoal,at:number)=>!(at-Date.parse(row.createdAt)>=P.rewardMinAgeMinutes*MIN);
+/** 정각까지 기한 안이다. 지났으면 늦은 완료로 남기고 보상은 없다. 만든 지 얼마 안 됐으면 기록만 남긴다. 한 번 끝낸 약속은 다시 지급하지 않는다. */
 export function completeSmallGoal(data:RoutineData,id:string,now=Date.now()):RoutineData{
  const settled=settleSmallGoals(data,now),row=requireRow(settled,id);
  if(row.deletedAt)throw new Error('지운 작은 목표예요.');
@@ -84,7 +88,7 @@ export function completeSmallGoal(data:RoutineData,id:string,now=Date.now()):Rou
  const at=new Date(now).toISOString();
  if(now>Date.parse(row.dueAt))return replaceRow(settled,{...row,doneAt:at});
  const day=routineDay(new Date(now)),cap=P.dailyRewardCapMinutes,room=cap===null?P.rewardMinutes:Math.max(0,cap-smallGoalBonus(getDay(settled,day)));
- const minutes=ruleOffAt(settled,'smallGoal',now)?0:Math.min(P.rewardMinutes,room);
+ const minutes=ruleOffAt(settled,'smallGoal',now)||tooEarly(row,now)?0:Math.min(P.rewardMinutes,room);
  const next=replaceRow(settled,{...row,doneAt:at,rewardMinutes:minutes,rewardDay:day});
  return minutes?withDay(next,day,d=>({...d,bonus:{...d.bonus,smallGoal:smallGoalBonus(d)+minutes}})):next;
 }
@@ -121,7 +125,7 @@ export const waiversLeft=(data:RoutineData,today:string)=>Math.max(0,P.waiversPe
 
 export type SmallGoalStatus='soon'|'open'|'onTime'|'late'|'missed'|'waived'|'free';
 export type SmallGoalTone='muted'|'warning'|'success'|'text'|'info';
-export type SmallGoalView={row:SmallGoal;status:SmallGoalStatus;line:string;tone:SmallGoalTone;canComplete:boolean};
+export type SmallGoalView={row:SmallGoal;status:SmallGoalStatus;line:string;tone:SmallGoalTone;canComplete:boolean;hint?:string};
 const pad=(n:number)=>String(n).padStart(2,'0');
 const dateLabel=(at:string)=>{const d=new Date(at);return `${d.getMonth()+1}/${d.getDate()}`;};
 const clockLabel=(at:string)=>{const d=new Date(at);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
@@ -130,7 +134,7 @@ function leftLabel(ms:number){
  const rest=minutes%60;
  return days?`${days}일${hours?` ${hours}시간`:''} 남음`:hours?`${hours}시간${rest?` ${rest}분`:''} 남음`:`${minutes}분 남음`;
 }
-const finishNote=(data:RoutineData,row:SmallGoal)=>ruleOffAt(data,'smallGoal',Date.parse(row.doneAt!))?'':'그날 보상 상한을 채웠어요';
+const finishNote=(data:RoutineData,row:SmallGoal)=>ruleOffAt(data,'smallGoal',Date.parse(row.doneAt!))?'':tooEarly(row,Date.parse(row.doneAt!))?`만든 지 ${P.rewardMinAgeMinutes}분이 안 돼 시간 보상은 없어요`:'그날 보상 상한을 채웠어요';
 function viewOf(data:RoutineData,row:SmallGoal,now:number):SmallGoalView{
  const left=Date.parse(row.dueAt)-now,miss=row.missed;
  if(row.doneAt&&Date.parse(row.doneAt)<=Date.parse(row.dueAt))return {row,status:'onTime',tone:'success',canComplete:false,line:row.rewardMinutes?`기한 안에 완료 · +${row.rewardMinutes}분`:['기한 안에 완료',finishNote(data,row)].filter(Boolean).join(' · ')};
@@ -141,8 +145,10 @@ function viewOf(data:RoutineData,row:SmallGoal,now:number):SmallGoalView{
   const charged=miss?.chargeDay,line=!charged?`놓침 · 내일 이후 앱을 열면 최대 ${P.missMinutes}분 줄어요`:miss?.minutes?`놓침 · ${miss.minutes}분 줄었어요`:'놓침 · 시간은 더 줄지 않았어요';
   return {row,status:'missed',tone:'text',canComplete:true,line};
  }
- if(left<=P.soonMinutes*MIN)return {row,status:'soon',tone:'warning',canComplete:true,line:leftLabel(left)};
- return {row,status:'open',tone:'muted',canComplete:true,line:`${leftLabel(left)} · ${dateLabel(row.dueAt)} ${clockLabel(row.dueAt)}`};
+ // 완료는 되돌릴 수 없어서, 보상 없는 시간에는 누르기 전에 알린다.
+ const hint=tooEarly(row,now)&&!ruleOffAt(data,'smallGoal',now)?{hint:`만든 지 ${P.rewardMinAgeMinutes}분이 지난 뒤 완료하면 +${P.rewardMinutes}분이에요`}:{};
+ if(left<=P.soonMinutes*MIN)return {row,status:'soon',tone:'warning',canComplete:true,line:leftLabel(left),...hint};
+ return {row,status:'open',tone:'muted',canComplete:true,line:`${leftLabel(left)} · ${dateLabel(row.dueAt)} ${clockLabel(row.dueAt)}`,...hint};
 }
 const ORDER:Record<SmallGoalStatus,number>={soon:0,open:1,missed:2,waived:2,free:2,late:2,onTime:3};
 /** 화면 순서: 임박 → 진행 중 → 놓침·면제·늦은 완료 → 기한 내 완료. 지운 줄은 보이지 않는다. */

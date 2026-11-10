@@ -1,5 +1,5 @@
 import type {RoutineData} from './routineModel';
-import {dayEnd,earned,getDay,routineDay,withDay} from './routineModel';
+import {dayEnd,earned,getDay,routineDay,smallGoalBonus,withDay} from './routineModel';
 import {moneySummary} from './moneyRewards';
 import {penaltyMinutesOnDay,QUIT_PENALTY} from './focusPenalty';
 import {emergencyUnlocksOn} from './emergencyUnlock';
@@ -255,7 +255,9 @@ function settleInterest(data:RoutineData,now:number):RoutineData{
   const used=consumedOn(next,key);if(used===undefined)continue;
   const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used),emergency=emergencyUnlocksOn(next,key).length>0;
   const room=Math.max(0,P.interest.weeklyCapWon-weeklyInterest(next,weekKeyOf(key)).won);
-  const won=next.money&&!emergency?Math.min(room,Math.floor(unusedMinutes/P.interest.perMinutes)*P.interest.won):0;
+  // 작은 목표로 번 시간에는 이자가 붙지 않는다(BL-131, 대표님 확정 11/10). unusedMinutes는 실제 남긴 시간 기록이라 그대로 둔다.
+  const payable=Math.max(0,unusedMinutes-smallGoalBonus(getDay(next,key)));
+  const won=next.money&&!emergency?Math.min(room,Math.floor(payable/P.interest.perMinutes)*P.interest.won):0;
   next={...next,interestDays:{...interestDays(next),[key]:{unusedMinutes,won,emergency}}};
   next=addMoney(next,'interest:'+key,won,dayEnd(key).getTime(),'안 쓴 시간 이자');
  }

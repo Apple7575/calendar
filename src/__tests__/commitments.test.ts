@@ -249,6 +249,18 @@ describe('interest on unused time',()=>{
   expect(earned(getDay(d,MON))).toBe(45);
   expect(reconcileCommitments(d,t(10,5))).toBe(d);
  });
+ describe('small-goal minutes',()=>{
+  const earnSmall=(d:RoutineData,minutes:number)=>withDay(d,MON,x=>({...x,bonus:{...x.bonus,smallGoal:minutes}}));
+  test('earn no interest but still count as unused time on the record',()=>{
+   const d=reconcileCommitments(consumed(earnSmall(earnOn(base(),MON,45),20),{[MON]:10}),t(10,4));
+   expect(weeklyInterest(d,MON).days).toEqual([{dayKey:MON,unusedMinutes:55,won:900,emergency:false}]);
+   expect(earned(getDay(d,MON))).toBe(65);
+  });
+  test('a day of only small-goal minutes pays nothing',()=>{
+   const d=reconcileCommitments(consumed(earnSmall(base(),30),{[MON]:0}),t(10,4));
+   expect(weeklyInterest(d,MON)).toMatchObject({won:0,days:[{unusedMinutes:30,won:0}]});
+  });
+ });
  test('not before the day has closed',()=>{
   const d=consumed(earnOn(base(),MON,45),{[MON]:10});
   expect(reconcileCommitments(d,t(10,3,59))).toBe(d);
