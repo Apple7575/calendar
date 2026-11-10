@@ -43,7 +43,7 @@ console.log(md);
 if(!dry){
  fs.mkdirSync(out,{recursive:true});
  fs.writeFileSync(path.join(out,`digest-${date}.md`),md);
- const shown=picked.fresh.slice(0,cfg.maxRows||40).map(j=>j.key);
+ const shown=core.showRows(picked,cfg).map(j=>j.key);
  fs.writeFileSync(seenFile,JSON.stringify({seen:[...new Set([...seen,...shown])]},null,1));
  console.log(`저장: ${path.join(out,`digest-${date}.md`)}`);
 }

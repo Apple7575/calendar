@@ -43,3 +43,29 @@ test('digest names the empty day, the failed company, and keeps pipes out of cel
  const md=core.digestMarkdown('2026-11-11',picked,cfg,['Ramp(HTTP 500)']);
  expect(md).toContain('Software Engineer / Core');expect(md).toContain('읽지 못한 회사: Ramp(HTTP 500)');expect(md).toContain('공고에 지원 문구');
 });
+
+test('sponsor wording: refusals read as no, even "without" and "do not require"; "know" is not "no"',()=>{
+ expect(core.sponsor('Must be authorized to work in the US without visa sponsorship')).toBe('no');
+ expect(core.sponsor('Candidates who do not require sponsorship are preferred')).toBe('no');
+ expect(core.sponsor('Applicants who require sponsorship now or in the future will not be considered')).toBe('no');
+ expect(core.sponsor('We know visa sponsorship matters. Visa sponsorship is available.')).toBe('yes');
+});
+test('title exclusion matches whole words only',()=>{
+ expect(core.judge(job({title:'Software Engineer, International Payments'}),cfg).ok).toBe(true);
+ expect(core.judge(job({title:'Software Engineer, Studios'}),cfg).ok).toBe(true);
+ expect(core.judge(job({title:'Software Engineer, iOS'}),cfg).ok).toBe(false);
+ expect(core.judge(job({title:'Software Engineer Intern'}),cfg).ok).toBe(false);
+ expect(core.judge(job({title:'Software Engineer Internship'}),cfg).ok).toBe(false);
+ expect(core.judge(job({title:'Technical Recruiter'}),cfg).ok).toBe(false);
+});
+test('remote counts only when nothing else is named; short place words match whole words',()=>{
+ for(const p of ['Remote','Remote - US','Remote (United States)','US-Remote','San Francisco / Remote'])expect(core.judge(job({place:p}),cfg).ok).toBe(true);
+ for(const p of ['Remote - Germany','Austria','Russia'])expect(core.judge(job({place:p}),cfg)).toMatchObject({ok:false,why:'지역 밖'});
+});
+test('rows shown and rows marked seen are the same list, also without maxRows',()=>{
+ const jobs=Array.from({length:20},(_,i)=>job({key:'k'+i,title:'Software Engineer '+i}));
+ const picked=core.pickNew(jobs,cfg,[]);
+ expect(core.showRows(picked,{}).length).toBe(15);
+ expect(core.showRows(picked,{maxRows:3}).length).toBe(3);
+ expect(core.digestMarkdown('2026-11-11',picked,{}).split('\n').filter((l:string)=>l.startsWith('| X |')).length).toBe(15);
+});

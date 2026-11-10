@@ -34,21 +34,34 @@ function minYears(text) {
 // 스폰서: 'no' = 불가 문구, 'yes' = 지원 문구, 'unknown'
 function sponsor(text) {
   const t = text.toLowerCase();
-  if (/(unable|not (?:able|eligible|willing)|cannot|can't|won't|will not|do not|does not|don't|no)\s+(?:to\s+)?(?:\w+\s+){0,3}?(?:sponsor|sponsorship)/.test(t)
-    || /sponsorship (?:is )?not (?:available|offered|provided)/.test(t)) return 'no';
+  // 앞에 부정·"without" 이 붙은 스폰서(단어 경계). "do not require sponsorship"·"without visa sponsorship"도 지원자에겐 '불가'다.
+  if (/\b(?:unable|not (?:able|eligible|willing)|cannot|can't|won't|will not|do not|does not|don't|not|no|without)\s+(?:to\s+)?(?:\w+\s+){0,3}?(?:sponsor|sponsorship)\b/.test(t)
+    || /sponsorship (?:is )?not (?:available|offered|provided)/.test(t)
+    || /\b(?:require|need)s?\s+(?:\w+\s+){0,2}?sponsorship[^.]{0,80}(?:not be considered|ineligible|not eligible)/.test(t)) return 'no';
   if (/(we (?:do )?sponsor|sponsor(?:s|ship)? (?:is )?(?:available|offered|provided)|visa sponsorship|sponsor (?:visas?|work))/.test(t)) return 'yes';
   return 'unknown';
 }
+
+// 낱말 단위로 맞춘다: "intern" 은 International 에, "ios" 는 Studios 에 맞지 않는다.
+const esc = (w) => w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const hasWord = (text, w) => new RegExp(`(^|[^a-z0-9])${esc(w)}($|[^a-z0-9])`).test(text.toLowerCase());
+// 지역: 허용 지역 낱말이 있거나, "Remote" 뿐일 때만. "Remote - Germany" 는 지역 밖.
+function placeOk(place, list) {
+  if (!place) return true;
+  const terms = list.filter((w) => w.toLowerCase() !== 'remote');
+  if (terms.some((w) => hasWord(place, w))) return true;
+  return list.some((w) => w.toLowerCase() === 'remote') && /^[\s\/,;|\-–]*remote[\s\/,;|\-–]*$/i.test(place);
+}
+const showRows = (picked, cfg) => picked.fresh.slice(0, cfg.maxRows || 15);
 
 // 한 공고를 판정한다. {ok, why, ...표시값}
 function judge(job, cfg) {
   const title = job.title.toLowerCase();
   if (!(cfg.titleInclude || []).some((w) => title.includes(w.toLowerCase()))) return { ok: false, why: '직무 아님' };
-  const bad = (cfg.titleExclude || []).find((w) => title.includes(w.toLowerCase()));
+  const bad = (cfg.titleExclude || []).find((w) => hasWord(title, w));
   if (bad) return { ok: false, why: `제외 직무(${bad})` };
   if (cfg.rejectSeniorTitle && /\b(senior|sr\.?|lead)\b/.test(title)) return { ok: false, why: '시니어 직함' };
-  const place = job.place.toLowerCase();
-  if (place && !(cfg.places || []).some((w) => place.includes(w.toLowerCase()))) return { ok: false, why: '지역 밖' };
+  if (!placeOk(job.place, cfg.places || [])) return { ok: false, why: '지역 밖' };
   const spon = sponsor(job.text);
   if (spon === 'no') return { ok: false, why: '스폰서 불가 문구' };
   const years = minYears(job.text);
@@ -75,7 +88,7 @@ function pickNew(jobs, cfg, seen) {
 
 const cell = (s) => String(s || '').replace(/\|/g, '/').replace(/\s+/g, ' ');
 function digestMarkdown(date, picked, cfg, failed) {
-  const rows = picked.fresh.slice(0, cfg.maxRows || 15);
+  const rows = showRows(picked, cfg);
   const spon = { yes: '공고에 지원 문구', unknown: '문구 없음(직접 확인)' };
   const L = [`# 새 공고 ${date} — ${picked.fresh.length}개`, '',
     '공개 채용 데이터만 읽음(가입·로그인·개인정보 없음). 스폰서 "문구 없음"은 해 준다는 뜻이 아닙니다. 지원 전에 직접 물어보세요.', ''];
@@ -92,4 +105,4 @@ function digestMarkdown(date, picked, cfg, failed) {
   return L.join('\n');
 }
 
-module.exports = { plain, fromGreenhouse, fromAshby, NORMALIZE, minYears, sponsor, judge, pickNew, digestMarkdown };
+module.exports = { plain, fromGreenhouse, fromAshby, NORMALIZE, minYears, sponsor, judge, showRows, pickNew, digestMarkdown };
