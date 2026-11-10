@@ -155,7 +155,7 @@ export function morningWordTarget(data: RoutineData, key: string, level?: Level)
 export function completedStudyIds(day: Day): string[] { return [...new Set([...day.complete, ...(day.additional?.completedIds ?? []), ...Object.values(day.additionalByDeck ?? {}).flatMap(p => p.completedIds)])]; }
 /** 오늘 끝낸 카드 수와 필요한 장수. 학습할 카드가 모자라면 필요한 장수를 줄여서, 카드가 없어도 아침 루틴이 막히지 않는다. */
 export function morningWords(data: RoutineData, key: string, level?: Level) {
-  const finished = new Set(completedStudyIds(getDay(data, key))), active = new Set(data.decks.filter(d => d.active).map(d => d.id));
+  const finished = new Set(completedStudyIds(getDay(data, key)).filter(id => !isMyWordId(id))), active = new Set(data.decks.filter(d => d.active && d.id !== MY_DECK_ID).map(d => d.id)); // BL-91: own words are study-only
   const available = data.words.filter(w => active.has(w.deckId) && canStudyWord(w, key) && !finished.has(w.id)).length;
   const target = morningWordTarget(data, key, level), done = finished.size, required = Math.min(target, done + available);
   return { target, done, required, available, met: done >= required, reduced: required < target };

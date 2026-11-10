@@ -1,5 +1,5 @@
 import { Rating } from 'ts-fsrs';
-import { addDeck, answerAdditionalWord, emptyData, getDay, nextAdditionalWord, planStudy, routineDay, startAdditionalStudy, earned } from '../lib/routineModel';
+import { addDeck, answerAdditionalWord, emptyData, getDay, nextAdditionalWord, planStudy, routineDay, startAdditionalStudy, earned, morningWords } from '../lib/routineModel';
 import { addMyWord, startMyWordsStudy } from '../lib/myWords';
 import { isMyWordId, MY_DECK_ID } from '../lib/myWordsId';
 import { additionalRewardStatus } from '../lib/studyRewards';
@@ -71,4 +71,23 @@ test('start-study keeps the no-reward rule: finishing a batch earns nothing', ()
   for (let i = 0; i < 12; i++) data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Easy, now, 1, MY_DECK_ID);
   expect(earned(getDay(data, key))).toBe(before);
   expect(additionalRewardStatus(data, key)).toMatchObject({ pending: 0, earned: 0 });
+});
+
+test('own words do not count toward the morning words condition', () => {
+  let data = base();
+  for (let i = 0; i < 12; i++) data = addMyWord(data, `z${i}`, 'm', now);
+  const before = morningWords(data, key, 'full');
+  data = startMyWordsStudy(data, key, now);
+  for (let i = 0; i < 12; i++) data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Easy, now, 1, MY_DECK_ID);
+  const after = morningWords(data, key, 'full');
+  expect(after.done).toBe(before.done);
+  expect(after.available).toBe(before.available);
+  expect(after.required).toBe(before.required);
+  expect(after.met).toBe(before.met);
+});
+test('with only own words, the morning words condition is not met by studying them', () => {
+  let data = addMyWord(emptyData(), '猫', 'cat', now);
+  data = startMyWordsStudy(data, key, now);
+  data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Easy, now, 1, MY_DECK_ID);
+  expect(morningWords(data, key, 'full')).toMatchObject({ done: 0, available: 0 });
 });
