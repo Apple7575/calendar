@@ -112,8 +112,8 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  return <View testID="earned-reward-page"style={{flex:1,backgroundColor:c.background}}>
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
-   {/* 친구는 카드·버튼 뒤에 크게, 잘려도 된다(결정 #54 A). 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
-   <Animated.View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:'hidden',opacity:fade}}>
+   {/* 친구는 카드·버튼 뒤에 크게, 아래쪽은 카드 뒤로 잘려도 된다(결정 #54 A). 세로에서는 뛰어오른 머리가 잘리지 않게 위를 열어 둔다. 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
+   <Animated.View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:land?'hidden':'visible',opacity:fade}}>
     <View style={{position:'absolute',left:stage.mascotLeft,top:stage.mascotTop}}><Mascot character="C03" action={action} size={stage.mascotSize} interactive={false}/></View>
    </Animated.View>
    <View style={{height:HEADER,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:2,...(land?{position:'absolute' as const,top:0,left:0,width:stage.columnWidth}:null)}}>

@@ -4,12 +4,13 @@ import { ActivityIndicator, Animated, Keyboard, Platform, Pressable, RefreshCont
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import { useTheme } from "../../theme/ThemeContext";
-import { motion, MotionEnter, usePressMotion, useReducedMotion } from "./motion";
+import { ActionSheen, motion, MotionEnter, useRaisedPress, useReducedMotion } from "./motion";
 import {useNavigation,useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {tapLight} from '../../lib/haptics';
 import {colorRoles} from '../../theme/roles';
+import {raisedDepth,raisedFaceColor,shineAlpha} from '../../lib/raisedButton';
 import {keyboardScrollDelta} from '../../lib/keyboardScroll';
 import {scrollTopOnTabPress} from '../../lib/tabScrollTop';
 import {BoriMascot as Mascot} from './BoriMascot';
@@ -60,28 +61,38 @@ export function Copy({ children, muted = false, size, variant, weight,numberOfLi
   return <Text numberOfLines={numberOfLines} style={[base,{ color: muted ? c.textMuted : c.text },weight?{fontWeight:weight}:null,style]}>{children}</Text>;
 }
 export type ActionVariant="primary"|"secondary"|"danger";
-/** 버튼. 입체감 없이 납작하게, 채운 색으로 위계를 나눈다. primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
-export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false }: {
+/** 버튼. 윗면 아래에 두께가 있는 입체로 두고, 채운 색으로 위계를 나눈다(BL-106). primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
+export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false, shine }: {
   label: string; onPress: () => void; variant?:ActionVariant; secondary?: boolean; disabled?: boolean; compact?: boolean; loading?:boolean; icon?:React.ComponentProps<typeof Ionicons>["name"]; accessibilityLabel?:string;
   /** "이상해요" 발자국에 남길 고정 이름(BL-31). 버튼 글자는 사용자 글이 섞일 수 있어 남기지 않는다. */
   trail?:string;
   /** 글자 왼쪽 작은 빨간 점(8px, danger). 녹음 중처럼 지금 켜져 있는 것을 알린다(BL-64, Diana). */
   dot?:boolean;
+  /** 화면 이름을 주면 이 버튼에 빛 띠가 하루 한 번 지나간다. 화면의 다음 행동 하나에만 쓰고, 집중·문제 풀이 중에는 쓰지 않는다. */
+  shine?:string;
 }) {
   const theme = useTheme(), role=colorRoles(theme);
   const kind=role[variant??(secondary?"secondary":"primary")];
   const inactive=disabled||loading;
-  const press = usePressMotion(inactive);
+  const height = compact ? control.compact : control.large, depth = raisedDepth(compact,inactive);
+  const press = useRaisedPress(depth);
   const reduced = useReducedMotion();
-  return <Animated.View style={{ transform: [{ scale: press.scale }] }}><Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}
-    onPressIn={press.pressIn} onPressOut={press.pressOut}
-    style={({ pressed }) => [u.action, { minHeight: compact ? control.compact : control.large, backgroundColor: kind.fill,borderColor:kind.edge,borderWidth:1,
-      opacity: disabled ? 0.5 : pressed&&!reduced ? 0.85 : 1 }]}>
-    {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
-    {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
-    <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>
-    {icon&&!loading?<Ionicons name={icon} size={18} color={kind.on}/>:null}
-  </Pressable></Animated.View>;
+  const faceColor = (pressed:boolean) => raisedFaceColor(kind.fill,kind.edge,pressed,reduced,depth);
+  /** 테두리는 보조 버튼에만 보인다. 나머지는 크기만 같게 윗면과 같은 색으로 둔다. */
+  const faceLine = (pressed:boolean) => kind===role.secondary ? theme.colors.border : faceColor(pressed);
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}
+    onPressIn={press.pressIn} onPressOut={press.pressOut} style={{ opacity: disabled ? 0.5 : 1 }}>
+    {({pressed})=><>
+      {depth?<View testID="action-edge" style={{ position:"absolute",left:0,right:0,top:depth,bottom:0,borderRadius:radii.control,backgroundColor:kind.edge }}/>:null}
+      <Animated.View testID="action-face" style={[u.action, { minHeight: height-depth, marginBottom: depth, paddingVertical: depth?space.xs:space.sm, overflow:"hidden", backgroundColor: faceColor(pressed),borderColor:faceLine(pressed),borderWidth:1, transform:[{translateY:press.offset}] }]}>
+        {shine&&depth?<ActionSheen screen={shine} color={`rgba(255,255,255,${shineAlpha(theme)})`}/>:null}
+        {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
+        {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
+        <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>
+        {icon&&!loading?<Ionicons name={icon} size={18} color={kind.on}/>:null}
+      </Animated.View>
+    </>}
+  </Pressable>;
 }
 /** 아이콘 버튼. 재생·멈춤처럼 아이콘이 더 빠른 조작에 쓴다. 글자가 필요하면 caption을 함께 준다. 라벨은 스크린리더가 읽는다. */
 export function IconAction({icon,label,onPress,caption,large=false,disabled=false,boxSize,trail}:{icon:React.ComponentProps<typeof Ionicons>["name"];label:string;onPress:()=>void;caption?:string;large?:boolean;disabled?:boolean;boxSize?:number;trail?:string}){
