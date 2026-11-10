@@ -1,5 +1,5 @@
 import React from 'react';
-import {pressReleaseDelay,raisedDepth,raisedFaceColor,shineAlpha} from '../lib/raisedButton';
+import {nudgeDepth,pressReleaseDelay,raisedDepth,raisedFaceColor,sheenColors,SHEEN_LOCATIONS} from '../lib/raisedButton';
 import {colorRoles,mixColor} from '../theme/roles';
 import {getTheme,nightTheme} from '../theme/themes';
 
@@ -67,8 +67,14 @@ describe('raised button rules',()=>{
   expect(raisedFaceColor('#111111','#222222',false,true,6)).toBe('#111111');
   expect(raisedFaceColor('#111111','#222222',true,true,0)).toBe('#111111');
  });
- test('shine strength follows the three themes',()=>{
-  expect(THEMES.map(t=>shineAlpha(t))).toEqual([.42,.72,.6]);
+ test('the light has five stops, and its ends are the side colour at alpha 0 in all three themes',()=>{
+  expect(THEMES.map(t=>sheenColors(t)[2])).toEqual(['rgba(255,255,255,.72)','rgba(255,255,255,1)','rgba(255,255,255,.95)']);
+  expect(THEMES.map(t=>sheenColors(t)[1])).toEqual(['rgba(255,255,255,.16)','rgba(72,112,24,.34)','rgba(58,78,24,.34)']);
+  for(const t of THEMES){const c=sheenColors(t);expect(c).toHaveLength(5);expect(c[0]).toBe(c[1].replace(/,\.\d+\)$/,',0)'));expect(c[4]).toBe(c[0]);expect(c[3]).toBe(c[1]);}
+  expect(SHEEN_LOCATIONS).toEqual([0,.22,.5,.78,1]);
+ });
+ test('the button presses itself less deep than a finger does',()=>{
+  expect(nudgeDepth(6)).toBe(4);expect(nudgeDepth(5)).toBe(3);
  });
  test('secondary depth is visibly different from the card border in every theme',()=>{
   for(const t of THEMES){

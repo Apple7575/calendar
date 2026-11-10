@@ -10,19 +10,20 @@ const {ActionNudge,MotionProvider}=require('../features/routine/motion');
 const {act,create}=require('react-test-renderer');
 
 const stop=jest.fn();
-let sequence:jest.SpyInstance;
+let sequence:jest.SpyInstance,timing:jest.SpyInstance;
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;(AppState as any).currentState='active'});
 beforeEach(()=>{
  mockFocused=true;mockMotion=true;stop.mockClear();resetButtonNudge();
  jest.useFakeTimers({doNotFake:['nextTick','setImmediate']});jest.setSystemTime(new Date(2026,10,10,9));
  jest.spyOn(AccessibilityInfo,'isReduceMotionEnabled').mockResolvedValue(false);
+ timing=jest.spyOn(Animated,'timing');
  sequence=jest.spyOn(Animated,'sequence').mockReturnValue({start:jest.fn(),stop,reset:jest.fn()} as any);
 });
 afterEach(()=>{jest.useRealTimers();jest.restoreAllMocks()});
 
 async function show(){
  const offset=new Animated.Value(0);let tree:any;
- await act(async()=>{tree=create(React.createElement(MotionProvider,null,React.createElement(ActionNudge,{offset,depth:6,color:'#fff'})))});
+ await act(async()=>{tree=create(React.createElement(MotionProvider,null,React.createElement(ActionNudge,{offset,depth:6,colors:['#0000','#fff','#fff','#fff','#0000']})))});
  await act(async()=>{tree.root.findByProps({testID:'action-sheen'}).props.onLayout({nativeEvent:{layout:{width:300}}})});
  return tree;
 }
@@ -34,6 +35,7 @@ test('two presses then one light, repeating every 3 seconds with no daily limit'
  await pass(NUDGE.firstMs);
  expect(sequence).toHaveBeenCalledTimes(1);
  expect(sequence.mock.calls[0][0]).toHaveLength(6);// down, up, gap, down, up, light
+ expect(timing.mock.calls.filter(([,c]:any)=>c.toValue===4)).toHaveLength(2);expect(timing.mock.calls.some(([,c]:any)=>c.toValue===6)).toBe(false);
  await pass(NUDGE.cycleMs);expect(sequence).toHaveBeenCalledTimes(2);
  await pass(NUDGE.cycleMs*10);expect(sequence).toHaveBeenCalledTimes(12);
  expect((NUDGE.downMs+NUDGE.upMs)*2+NUDGE.gapMs+NUDGE.sheenMs).toBeLessThan(NUDGE.cycleMs);
@@ -81,7 +83,7 @@ test('nothing runs on a screen that is behind another one',async()=>{
 test('nothing runs with reduced motion',async()=>{
  mockMotion=false;
  const offset=new Animated.Value(0);let tree:any;
- await act(async()=>{tree=create(React.createElement(MotionProvider,null,React.createElement(ActionNudge,{offset,depth:6,color:'#fff'})))});
+ await act(async()=>{tree=create(React.createElement(MotionProvider,null,React.createElement(ActionNudge,{offset,depth:6,colors:['#0000','#fff','#fff','#fff','#0000']})))});
  expect(tree.root.findAllByProps({testID:'action-sheen'})).toHaveLength(0);
  await pass(NUDGE.cycleMs*3);
  expect(sequence).not.toHaveBeenCalled();

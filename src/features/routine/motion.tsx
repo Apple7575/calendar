@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, AppState, Easing, Platform, StyleProp, Tex
 import {LinearGradient} from 'expo-linear-gradient';
 import {useExperiencePreferences} from '../../lib/experiencePreferences';
 import {useIsFocused} from '@react-navigation/native';
-import {blockButtonNudge,holdButtonNudge,NUDGE,nudgeWait,pressReleaseDelay,subscribeNudgeHold} from '../../lib/raisedButton';
+import {blockButtonNudge,holdButtonNudge,NUDGE,nudgeDepth,nudgeWait,pressReleaseDelay,SHEEN_LOCATIONS,sheenColors,subscribeNudgeHold} from '../../lib/raisedButton';
 
 export const motion = { quick: 140, step: 240, reveal: 180, reward: 420, ease: Easing.bezier(0.22, 1, 0.36, 1) };
 const ReducedMotion = createContext(true);
@@ -118,7 +118,7 @@ export function useRaisedPress(depth:number){
 }
 
 /** 화면의 다음 행동 버튼 하나를 3초마다 두 번 눌렀다가 빛 띠를 한 번 보낸다(BL-129). 윗면(offset)은 실제 누를 때와 같은 값을 쓴다. */
-export function ActionNudge({offset,depth,color}:{offset:Animated.Value;depth:number;color:string}){
+export function ActionNudge({offset,depth,colors}:{offset:Animated.Value;depth:number;colors:ReturnType<typeof sheenColors>}){
   const reduced=useReducedMotion(),focused=useIsFocused(),[foreground,setForeground]=useState(AppState.currentState==='active'),[width,setWidth]=useState(0);
   const progress=useRef(new Animated.Value(0)).current,on=!reduced&&focused&&foreground&&width>0&&depth>0;
   useEffect(()=>{const listener=AppState.addEventListener('change',next=>setForeground(next==='active'));return()=>listener.remove();},[]);
@@ -127,7 +127,7 @@ export function ActionNudge({offset,depth,color}:{offset:Animated.Value;depth:nu
     let running:Animated.CompositeAnimation|null=null,timer:ReturnType<typeof setTimeout>;
     const halt=()=>{if(!running)return;running.stop();running=null;offset.setValue(0);progress.setValue(0);};
     const press=()=>[
-      Animated.timing(offset,{toValue:depth,duration:NUDGE.downMs,easing:Easing.out(Easing.quad),useNativeDriver:true}),
+      Animated.timing(offset,{toValue:nudgeDepth(depth),duration:NUDGE.downMs,easing:Easing.out(Easing.quad),useNativeDriver:true}),
       Animated.timing(offset,{toValue:0,duration:NUDGE.upMs,easing:PRESS_SETTLE,useNativeDriver:true}),
     ];
     const tick=()=>{
@@ -143,10 +143,10 @@ export function ActionNudge({offset,depth,color}:{offset:Animated.Value;depth:nu
     return()=>{clearTimeout(timer);unsubscribe();halt();};
   },[on,depth,offset,progress]);
   if(reduced)return null;
-  const band=width*.34;
+  const band=width*.46;
   return <View testID="action-sheen" pointerEvents="none" onLayout={e=>setWidth(e.nativeEvent.layout.width)} style={{position:"absolute",top:0,bottom:0,left:0,right:0}}>
-    {width?<Animated.View style={{position:"absolute",top:"-30%",bottom:"-30%",left:0,width:band,transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-1.6*band,4.2*band]})},{skewX:"-18deg"}]}}>
-      <LinearGradient start={{x:0,y:.5}} end={{x:1,y:.5}} colors={["rgba(255,255,255,0)",color,"rgba(255,255,255,0)"]} style={{flex:1}}/>
+    {width?<Animated.View style={{position:"absolute",top:"-30%",bottom:"-30%",left:0,width:band,transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-1.4*band,2.7*band]})},{skewX:"-18deg"}]}}>
+      <LinearGradient start={{x:0,y:.5}} end={{x:1,y:.5}} colors={colors} locations={SHEEN_LOCATIONS} style={{flex:1}}/>
     </Animated.View>:null}
   </View>;
 }

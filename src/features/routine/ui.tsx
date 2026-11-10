@@ -10,7 +10,7 @@ import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {tapLight} from '../../lib/haptics';
 import {colorRoles} from '../../theme/roles';
-import {holdButtonNudge,raisedDepth,raisedFaceColor,shineAlpha} from '../../lib/raisedButton';
+import {holdButtonNudge,raisedDepth,raisedFaceColor,sheenColors} from '../../lib/raisedButton';
 import {keyboardScrollDelta} from '../../lib/keyboardScroll';
 import {scrollTopOnTabPress} from '../../lib/tabScrollTop';
 import {BoriMascot as Mascot} from './BoriMascot';
@@ -85,7 +85,7 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
     {({pressed})=><>
       {depth?<View testID="action-edge" style={{ position:"absolute",left:0,right:0,top:depth,bottom:0,borderRadius:radii.control,backgroundColor:kind.edge }}/>:null}
       <Animated.View testID="action-face" style={[u.action, { minHeight: height-depth, marginBottom: depth, paddingVertical: depth?space.xs:space.sm, overflow:"hidden", backgroundColor: faceColor(pressed),borderColor:faceLine(pressed),borderWidth:1, transform:[{translateY:press.offset}] }]}>
-        {nudge&&depth?<ActionNudge offset={press.offset} depth={depth} color={`rgba(255,255,255,${shineAlpha(theme)})`}/>:null}
+        {nudge&&depth?<ActionNudge offset={press.offset} depth={depth} colors={sheenColors(theme)}/>:null}
         {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
         {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
         <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>

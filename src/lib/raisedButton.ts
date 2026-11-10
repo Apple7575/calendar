@@ -14,9 +14,14 @@ export function pressReleaseDelay(elapsedMs:number):number{
 export function raisedFaceColor(fill:string,edge:string,pressed:boolean,reduced:boolean,depth:number):string{
  return pressed&&reduced&&depth>0?edge:fill;
 }
-export function shineAlpha(theme:{isDark:boolean;name:string}):number{
- return !theme.isDark?.42:theme.name==='밤'?.6:.72;
+/** 빛 띠의 다섯 색과 자리(Diana BL-129). 다크·밤은 흰 빛 양옆을 어두운 초록으로 깔아 연두 버튼 위에서 보이게 한다. 양 끝은 옆색의 알파 0이라 가장자리가 뿌옇게 뜨지 않는다. */
+export function sheenColors(theme:{isDark:boolean;name:string}){
+ const [light,side,clear]=!theme.isDark?['rgba(255,255,255,.72)','rgba(255,255,255,.16)','rgba(255,255,255,0)'] as const:theme.name==='밤'?['rgba(255,255,255,.95)','rgba(58,78,24,.34)','rgba(58,78,24,0)'] as const:['rgba(255,255,255,1)','rgba(72,112,24,.34)','rgba(72,112,24,0)'] as const;
+ return [clear,side,light,side,clear] as const;
 }
+export const SHEEN_LOCATIONS=[0,.22,.5,.78,1] as const;
+/** 저절로 눌릴 때의 깊이. 두께의 2/3이라 사람이 누를 때(6·5)보다 살짝 내려간다(4·3). */
+export const nudgeDepth=(depth:number)=>Math.round(depth*2/3);
 
 /**
  * BL-129: 화면의 다음 행동 버튼 하나가 3초마다 저절로 두 번 눌렸다가 빛이 한 번 지나간다. 표시 전용이고 저장하는 것은 없다.
