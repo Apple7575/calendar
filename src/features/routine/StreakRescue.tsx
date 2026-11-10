@@ -96,7 +96,7 @@ function RaisedButton({label,onPress}:{label:string;onPress:()=>void}){
  const press=useRaisedPress(BUTTON_DEPTH);
  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={press.pressIn} onPressOut={press.pressOut} style={{alignSelf:'stretch',paddingBottom:BUTTON_DEPTH}}>
   <View style={{position:'absolute',left:0,right:0,top:BUTTON_DEPTH,bottom:0,borderRadius:16,backgroundColor:INK.accentEdge}}/>
-  <Animated.View style={{minHeight:56,borderRadius:16,backgroundColor:INK.accent,alignItems:'center',justifyContent:'center',paddingHorizontal:16,transform:[{translateY:press.offset}]}}>
+  <Animated.View style={{minHeight:50,borderRadius:16,backgroundColor:INK.accent,alignItems:'center',justifyContent:'center',paddingHorizontal:16,transform:[{translateY:press.offset}]}}>
    <Text style={{color:'#111111',fontSize:18,fontWeight:'800'}}>{label}</Text>
   </Animated.View>
  </Pressable>;
