@@ -1,5 +1,7 @@
 import {routineAnimalAction} from './animalScene';
 import {sceneFriend} from './animalCast';
+import {recordAlbumScene} from '../../lib/friendAlbum';
+import {useAlbumScene} from './useAlbumScene';
 ﻿import React,{useEffect,useRef,useState} from 'react';
 import {Modal,Pressable,ScrollView,Text,useWindowDimensions,View} from 'react-native';
 import {completeGuidedStep,guidedNextLabel,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
@@ -57,7 +59,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const finish=()=>{
   if(current===undefined||busy||Date.now()-finishedAt.current<400)return;setError('');let added=0,finished=false;
   let paidAfter=0,saved:Promise<void>;const at=Date.now();
-  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);return following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at)});}
+  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);const started=following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at);return recordAlbumScene(started,{friend:slot==='morning'?'C01':'C04',action:routineAnimalAction(steps[current].id,steps[current].title),place:slot},dayKey)});}
   catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.');return;}
   finishedAt.current=at;tapSuccess();
   if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
@@ -75,6 +77,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const levelChoice=<Segments value={level} onChange={choose} items={[{id:'full',label:'전체 목표'},{id:'min',label:isReturnDay(data,dayKey)?'다시 시작 · 작게':'오늘은 작게'}]}/>;
  const focused=useIsFocused();
  const words=slot==='morning'?morningWords(data,dayKey,level):null,settling=useRef(false),owedReward=useRef(false);
+ useAlbumScene(celebrate?{friend:slot==='morning'?'C01':'C04',action:doneAction,place:slot}:null);
  const complete=current===undefined,waitingWords=slot==='morning'&&complete&&!day.paid.morning&&!!words&&!words.met,wordsReady=slot==='morning'&&complete&&!day.paid.morning&&!!words?.met;
  // 지급은 데이터 쪽(settleMorningWords)이 한다. 이 화면은 단어를 기다리는 모습을 보여 줬다면, 지급된 뒤 다시 보일 때 보상 화면을 한 번 띄운다.
  useEffect(()=>{if(waitingWords)owedReward.current=true;},[waitingWords]);

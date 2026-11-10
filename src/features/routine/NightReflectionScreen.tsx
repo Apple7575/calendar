@@ -1,4 +1,5 @@
 import React,{useEffect,useState} from 'react';
+import {AlbumSundayNotice} from './AlbumSundayNotice';
 import {View,useWindowDimensions} from 'react-native';
 import {addDays} from '../../lib/dateUtils';
 import {dailyTimeline,durationLabel} from '../../lib/dailyTimeline';
@@ -51,6 +52,7 @@ function Today(){
    {promise.status==='kept'?<Notice tone="success">{`${promise.startAt} 약속을 지켰어요.`}</Notice>
    :promise.status==='missed'?<><Notice tone="warning">{`${promise.startAt} 약속을 놓쳤어요. 내일 다시 정해요.`}</Notice><ReasonChips/></>:null}
   </CardView>
+  <FeatureBoundary name="album-notice" fallback={null}><AlbumSundayNotice/></FeatureBoundary>
   {goals.length?<CardView>
    <Copy variant="section">목표 진행</Copy>
    {goals.map(goal=>{const week=goalWeek(data,goal,dayKey);return <View key={goal.id} style={{gap:space.xxs}}>

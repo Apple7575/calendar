@@ -24,6 +24,7 @@ import {streakSummary} from './StreakDetailScreen';
 import {rewardCardFit,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 import {koreanTitle} from '../../theme/tokens';
 import {StudyRecapButton} from './StudyRecapButton';
+import {useAlbumScene} from './useAlbumScene';
 
 const c=focusTheme.colors,HEADER=56;
 const card={width:'100%' as const,maxWidth:500,alignSelf:'center' as const,borderRadius:24,borderWidth:1,borderColor:c.border,backgroundColor:c.card,padding:16,gap:8,alignItems:'center' as const};
@@ -79,7 +80,10 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const scrollAfterGrow=React.useRef(false);
  const recapOpenChange=(open:boolean)=>{scrollAfterGrow.current=open;if(!open)secondScroll.current?.scrollTo({y:0,animated:!reduced});};
  // 친구는 같은 자리에서 자세만 바뀐다(둘째 장 A24).
- const action=page===1?'A24':pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
+ const firstPageAction=pending?'A21':p.kind==='plan'?dailyPick(['A24','A23','A22'] as const,routineDay(),'plan'):dailyPick(['A26','A23','A27'] as const,routineDay(),p.kind);
+ const action=page===1?'A24':firstPageAction;
+ // BL-79: only the first page counts, so swiping to the second page does not add a scene.
+ useAlbumScene({friend:'C03',action:firstPageAction,place:'study'});
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
  const land=stage.landscape,fit=rewardCardFit(land),cardFit={padding:fit.padding,gap:fit.gap},side=land?{paddingLeft:stage.columnWidth,paddingRight:16}:{paddingHorizontal:16};
  const middle={flexGrow:1,...side,paddingTop:land?HEADER/2:stage.stageHeight-stage.overlap,paddingBottom:8,justifyContent:(land?'center':'flex-start') as 'center'|'flex-start'};

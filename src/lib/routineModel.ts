@@ -71,6 +71,7 @@ export type Day = {
 };
 export type RoutineData = {
   primaryGoal?:import('./primaryGoal').PrimaryGoal;goals?:import('./routineGoals').Goal[];
+  album?:Record<string,import('./friendAlbum').AlbumWeek>;
   priorityPolicy?:import('./priorityPlan').PriorityPolicy;priorityDays?:Record<string,import('./priorityPlan').PriorityDay>;
   focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
   goalHalfway?:Record<string,import('./goalHalfway').GoalHalfwayRow>;
