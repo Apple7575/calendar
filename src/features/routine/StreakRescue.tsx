@@ -15,6 +15,7 @@ import {useRaisedPress,useReducedMotion} from './motion';
 import {useRoutine} from './RoutineProvider';
 import {koreanTitle} from '../../theme/tokens';
 import {STREAK_ART} from './streakArt';
+import {BLACK_CAT_FIT} from './animalCast';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 
 const SHOWN_KEY='celebration.streakRescue.v1';
@@ -71,7 +72,7 @@ function Cat({mode,size,at,reduced}:{mode:RescueMode;size:number;at:number;reduc
  return <View style={{width:disc,height:disc,alignItems:'center',justifyContent:'center'}}>
   <View style={{position:'absolute'}}><Glow size={disc} color={INK.ice} id="rescue-ice"/></View>
   {mode==='fire'?<Animated.View style={{position:'absolute',opacity:warm}}><Glow size={disc} color={INK.fire} id="rescue-fire"/></Animated.View>:null}
-  <View pointerEvents="none" style={{transform:[{scale:CAT_SCALE}]}}><Mascot character={CAT.character} size={size} action={cheer?CAT.fire:CAT.ice} interactive={false}/></View>
+  <View pointerEvents="none" style={{transform:[{translateY:-size*BLACK_CAT_FIT.moveDown*CAT_SCALE},{scale:CAT_SCALE}]}}><Mascot character={CAT.character} size={size} action={cheer?CAT.fire:CAT.ice} interactive={false}/></View>
   {mode==='ice'?<Snow size={disc} reduced={reduced}/>:null}
  </View>;
 }
