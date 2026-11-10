@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import {SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,type SpeakingRecord} from '../../lib/speaking';
 import {speakingPace} from '../../lib/speakingReview';
 import {speakingTopic} from '../../lib/speakingTopics';
+import {SPEAKING_IMPORT_LANGUAGE_NAME,speakingImports,type SpeakingImport} from '../../lib/speakingImport';
 import type {RoutineData} from '../../lib/routineModel';
 import {CardView,Copy,Link} from './ui';
 
@@ -25,9 +26,15 @@ function Row({record:r}:{record:SpeakingRecord}){
   <Link label={open?'접기':'말한 내용 보기'} onPress={()=>setOpen(v=>!v)}/>
  </CardView>;
 }
+/** A pasted GPT conversation: only its counts exist, so there is nothing to open. */
+function ImportRow({record:r}:{record:SpeakingImport}){
+ const credited=r.creditedChars??0,minutes=r.minutes??0;
+ return <CardView><Copy variant="caption" muted>{'GPT 대화 · '+SPEAKING_IMPORT_LANGUAGE_NAME[r.language]+' · '+credited.toLocaleString('ko-KR')+'자 인정'+(minutes?' · '+minutes+'분':'')}</Copy></CardView>;
+}
 /** What was said on a day, by the day it was said. The most recent 100 are kept. */
 export function SpeakingDayRecords({data,day}:{data:RoutineData;day:string}){
  const rows=speakingRecords(data).filter(r=>r.day===day);
- if(!rows.length)return null;
- return <>{rows.map(r=><Row key={r.id} record={r}/>)}</>;
+ const imports=speakingImports(data).filter(r=>r.day===day);
+ if(!rows.length&&!imports.length)return null;
+ return <>{rows.map(r=><Row key={r.id} record={r}/>)}{imports.map(r=><ImportRow key={r.id} record={r}/>)}</>;
 }

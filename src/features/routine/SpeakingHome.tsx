@@ -82,6 +82,7 @@ export function SpeakingHome(){
    {packsBroken?<Copy variant="caption" muted>저장된 묶음을 읽지 못해 빈 목록으로 열었어요.</Copy>:null}
    <Link label={packs.length?'내 질문 묶음 관리':'+ 내 질문 묶음 만들기'} onPress={()=>nav.navigate('SpeakingPack')}/>
   </CardView>:null}
+  {canStart?<Action secondary label="GPT에서 대화했어요" icon="chatbubbles-outline" disabled={!ready} onPress={()=>nav.navigate('SpeakingImport')}/>:null}
   </>:null}
  </View>;
 }

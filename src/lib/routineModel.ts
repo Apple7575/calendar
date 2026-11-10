@@ -72,6 +72,8 @@ export type RoutineData = {
   focusRamp?:import('./focusRamp').FocusRamp;focusPlans?:import('./focusRamp').FocusPlan[];focusPenalties?:import('./focusPenalty').FocusPenalty[];threeMore?:import('./threeMore').ThreeMore;ruleOff?:import('./ruleSwitches').RuleOffPeriod[];
   goalHalfway?:Record<string,import('./goalHalfway').GoalHalfwayRow>;
   speakingRecords?:import('./speaking').SpeakingRecord[];speakingConsentAt?:string;
+  /** BL-101: GPT conversations pasted in. Counts and marks only, kept apart from the capped speaking records. */
+  speakingImports?:import('./speakingImport').SpeakingImport[];
   emergencyUnlocks?:import('./emergencyUnlock').EmergencyUnlock[];emergencyPending?:import('./emergencyUnlock').EmergencyPending;
   weeklyStakes?:Record<string,import('./commitments').WeeklyStakeRow>;dayPromises?:Record<string,import('./commitments').DayPromiseRow>;promiseReasons?:Record<string,import('./missedPromiseReason').PromiseReasonRow>;promiseLater?:Record<string,import('./missedPromiseReason').PromiseLaterRow>;
   studyReservations?:import('./studyReservation').StudyReservation[];interestDays?:Record<string,import('./commitments').InterestDay>;interestSince?:string;weeklyReviews?:Record<string,import('./commitments').WeeklyReview>;weeklyNotes?:Record<string,import('./commitments').WeeklyNote>;
