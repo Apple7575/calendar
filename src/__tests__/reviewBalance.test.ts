@@ -27,7 +27,11 @@ describe('balanceWindow follows Anki fuzz ranges', () => {
   });
   it('never comes back sooner than the last interval after a pass', () => {
     expect(balanceWindow(12, 11).lower).toBe(12);
-    expect(balanceWindow(9, 9).lower).toBe(9);
+    expect(balanceWindow(9, 9)).toEqual({ lower: 9, upper: 9 });
+  });
+  it('never lands later than FSRS when the interval shrank', () => {
+    expect(balanceWindow(10, 12)).toEqual({ lower: 8, upper: 10 });
+    expect(balanceWindow(3, 20)).toEqual({ lower: 2, upper: 3 });
   });
 });
 
@@ -44,6 +48,15 @@ describe('balanceAnswer', () => {
     expect(routineDay(out.due)).toBe(quiet);
     expect(out.scheduled_days).toBe(11);
     expect(out.due.getHours()).toBe(12);
+  });
+  it('a Hard answer that shortened the interval stays shortened, even with later days empty', () => {
+    const last = review('last', today, 12);
+    const crowded = [8, 9, 10].flatMap(n => dueOn(30, addDays(today, n), 10));
+    for (const words of [[last], [last, ...crowded]]) {
+      const out = balanceAnswer(dataOf(words), last, graduating(10));
+      expect(out.scheduled_days).toBeLessThanOrEqual(10);
+      expect(routineDay(out.due) <= addDays(today, 10)).toBe(true);
+    }
   });
   it('never drifts later when the days are equally quiet', () => {
     const { lower } = balanceWindow(10, 8);

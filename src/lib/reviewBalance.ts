@@ -13,12 +13,12 @@ export const BALANCE_MIN_INTERVAL = 3;
 /** Same bands as Anki's fuzz.rs: [from, to, share of the days in that band]. */
 const FUZZ_BANDS = [[2.5, 7, 0.15], [7, 20, 0.1], [20, Infinity, 0.05]] as const;
 
-/** Days a card may land on. A passed card never comes back sooner than its last interval allowed, as in Anki. */
+/** Days a card may land on. A longer interval never falls back to the last one. When FSRS keeps or shortens it (usually Hard), the card never lands later than FSRS said, so the answer always counts. */
 export function balanceWindow(interval: number, previous: number): { lower: number; upper: number } {
   const delta = 1 + FUZZ_BANDS.reduce((sum, [from, to, share]) => sum + share * Math.max(0, Math.min(interval, to) - from), 0);
-  const upper = Math.round(interval + delta), last = Number.isFinite(previous) && previous > 0 ? previous : 0;
-  const minimum = interval > last ? last + 1 : last <= upper ? last : 0;
-  return { lower: Math.max(Math.round(interval - delta), minimum), upper };
+  const last = Number.isFinite(previous) && previous > 0 ? previous : 0, lower = Math.round(interval - delta);
+  if (interval > last) return { lower: Math.max(lower, last + 1), upper: Math.round(interval + delta) };
+  return { lower: interval === last ? interval : lower, upper: interval };
 }
 
 const counted = (w: Word, active: Set<string>) => active.has(w.deckId) && w.active !== false && !w.suspended && !w.issue && w.card.state !== State.New;
