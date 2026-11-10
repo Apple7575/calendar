@@ -3,6 +3,8 @@ import {emptyData} from '../lib/routineModel';
 import {claimFocusPlan} from '../lib/focusRamp';
 import {pauseBookTimer,startBookBreak,startBookTimer} from '../lib/bookStudy';
 import {focusFlowStage,opensTimer} from '../lib/focusFlow';
+import {holdAppLink} from '../lib/appLink';
+import {takeScreenLink} from '../lib/screenLink';
 import {FOCUS_LINK_MAX_AGE_MS,focusLinkMove,focusLinkTarget,holdFocusLink,isFocusLink,openPendingFocusLink,takeFocusLink} from '../lib/focusLink';
 
 const at=new Date(2026,10,1,9).getTime(),subject='수능',LINK='calendarapp://focus';
@@ -53,6 +55,32 @@ describe('never stacking a second copy (Felix review ②)',()=>{
   expect(top.navigate).not.toHaveBeenCalled();expect(top.popTo).not.toHaveBeenCalled();
   expect(under.popTo).toHaveBeenCalledWith('FocusTimer');expect(under.navigate).not.toHaveBeenCalled();
   expect(none.navigate).toHaveBeenCalledWith('FocusTimer');expect(none.popTo).not.toHaveBeenCalled();
+ });
+});
+
+describe('decision #81: the desk tag opens what the focus button opens',()=>{
+ const DESK='calendarapp://place?name=desk';
+ test.each([DESK,'calendarapp://place/?from=nfc&name=DESK','calendarapp://place?name=desk#x'])('%s is ours',url=>expect(isFocusLink(url)).toBe(true));
+ test.each(['calendarapp://place','calendarapp://place?name=bed','calendarapp://place?name=desk&name=bed','calendarapp://place/desk','calendarapp://placex?name=desk'])('%s is not',url=>expect(isFocusLink(url)).toBe(false));
+ test('while studying: the big timer',()=>expect(focusLinkTarget(studying(),DESK,at+1000)).toBe('FocusTimer'));
+ test('not studying: the study screen, where the start button is. Nothing starts by itself',()=>{
+  const n=nav();holdFocusLink(DESK,at);
+  expect(openPendingFocusLink(ok(),n,at+1000)).toBe('opened');
+  expect(n.navigate.mock.calls).toEqual([['BookStudy']]);
+ });
+ test('the big timer on top is never covered, even when study has just ended',()=>{
+  const n=nav({routes:['Main','FocusTimer']});holdFocusLink(DESK,at);
+  expect(openPendingFocusLink(ok(emptyData()),n,at+1000)).toBe('opened');
+  expect(n.navigate).not.toHaveBeenCalled();expect(n.popTo).not.toHaveBeenCalled();
+ });
+ test('the focus button itself keeps its old move',()=>expect(focusLinkMove(stack('Main','FocusTimer'),'BookStudy')).toBe('navigate'));
+ test('older than 60 seconds it is dropped',()=>{
+  const n=nav();holdFocusLink(DESK,at);
+  expect(openPendingFocusLink(ok(studying()),n,at+FOCUS_LINK_MAX_AGE_MS+1)).toBe('none');
+  expect(n.navigate).not.toHaveBeenCalled();
+ });
+ test('it goes through the same one-at-a-time hold as every app link',()=>{
+  expect(holdAppLink(DESK)).toBe(true);expect(takeScreenLink()).toBeNull();expect(takeFocusLink()).toBe(DESK);
  });
 });
 
