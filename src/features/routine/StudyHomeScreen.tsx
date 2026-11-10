@@ -26,6 +26,7 @@ import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {FeatureBoundary} from './FeatureBoundary';
 import {StreetWordSearch} from './StreetWordSearch';
 import {CommuteRadioHomeLine} from './CommuteRadioScreen';
+import {LongRadioHomeLine} from './LongRadioScreen';
 type Section='word'|'focus'|'speak'|'content';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
@@ -64,6 +65,7 @@ export function StudyHomeScreen(){
    </>}
    {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
    {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
+   {switches.longRadio?<FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>:null}
    <NavCard title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
    {switches.japaneseQuiz?<FeatureBoundary name="japanese-quiz-row" fallback={null}><MenuRow title={`문장 문제 ${QUIZ_SIZE}개`} subtitle={quizToday(data).answered?`오늘 ${quizToday(data).answered}개 풀었어요 · 우리가 만든 문장`:'우리가 만든 일본어 문장으로 뜻 고르기·빈칸'} icon="reader-outline" onPress={()=>nav.navigate('JapaneseQuiz')}/></FeatureBoundary>:null}
    <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음{gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:''}</Copy>{error?<Copy muted>{error}</Copy>:null}
