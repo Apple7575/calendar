@@ -19,6 +19,7 @@ export function strangeDevice():StrangeDevice{
   const playing:string[]=[];
   if((require('./focusNoisePlayer') as typeof import('./focusNoisePlayer')).focusNoiseState().playing)playing.push('집중 소리');
   if((require('./commuteRadioPlayer') as typeof import('./commuteRadioPlayer')).radioState().status==='playing')playing.push('라디오');
+  if((require('./longRadioPlayer') as typeof import('./longRadioPlayer')).longRadioState().status==='playing')playing.push('긴 라디오');
   if(playing.length)sound=playing.join('·')+' 재생 중';
  }catch{sound='알 수 없음';}
  return {orientation,keyboard,sound};

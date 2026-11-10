@@ -9,7 +9,7 @@ const NAMES:Record<string,string>={
  TimeWallet:'시간 보관함',MoneyWallet:'돈 보상 지갑',StreakDetail:'연속 실천',WeekCheck:'주간 확인',
  EmergencyUnlock:'긴급 해제',SpeakingSession:'말하기',SpeakingPack:'내 질문 묶음',DiaryDetail:'일기',DailyTimeline:'하루 기록',
  GuidedRoutine:'루틴 따라 하기',RoutineSetup:'아침·저녁 루틴',RoutineScreenTime:'제한 앱과 권한',RoutineBackup:'백업·복구',
- StudySettings:'내 단어장',DeckCards:'단어 카드',SavedStudy:'모아둔 단어',Recall:'다시 꺼내기',CommuteRadio:'통근 라디오',StudyPreferences:'보상·학습 규칙',
+ StudySettings:'내 단어장',DeckCards:'단어 카드',SavedStudy:'모아둔 단어',Recall:'다시 꺼내기',CommuteRadio:'통근 라디오',LongRadio:'긴 라디오',StudyPreferences:'보상·학습 규칙',
  PriorityPlan:'중요한 공부·첫 행동',GoalDetail:'목표 자세히',RecallWrite:'3줄 쓰기',StrangeList:'내가 남긴 이상해요',StrangeDetail:'이상해요',
  RoutineStudySession:'단어 공부',DiaryEdit:'일기 쓰기',DiaryListen:'일기 듣기',RoutineWorkout:'운동 루틴',RoutineMorning:'아침 루틴',
  EarnedReward:'보상 받기',Camera:'카메라',PhotoViewer:'사진 보기',Gallery:'사진첩',PriorityPause:'잠깐 멈춤',DayDetail:'하루 자세히',

@@ -68,6 +68,7 @@ export type RootStackParamList = {
   SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
   Recall: undefined;
   CommuteRadio: undefined;
+  LongRadio: undefined;
   JapaneseQuiz: undefined;
   RoutineBackup: undefined;
   AnimalPreview: undefined;
