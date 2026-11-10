@@ -9,7 +9,7 @@ import {featureSwitches,type FeatureSwitches} from './featureSwitches';
  * - 잠금(차단)은 건드리지 않는다(결정 #32 A). lockPenalty는 긴급 해제의 돈 벌점만 멈춘다.
  * 저장된 값은 믿지 않는다: 모양이 틀린 줄은 없는 것으로 읽고, 불러오기를 막지 않는다.
  */
-export const RULE_KEYS=['quitPenalty','lockPenalty','promise','stake','interest','reservation'] as const;
+export const RULE_KEYS=['quitPenalty','lockPenalty','promise','stake','interest','reservation','smallGoal'] as const;
 export type RuleKey=typeof RULE_KEYS[number];
 export type RuleOffPeriod={rule:RuleKey;from:number;to?:number};
 const MAX_PERIODS=100;

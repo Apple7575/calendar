@@ -30,6 +30,7 @@ export const SWITCHES={
  stake:{kind:'rule',title:'주간 예치금 정산',description:'끈 날이 낀 주의 예치금은 보너스 없이 건 만큼만 돌려받아요.',row:true},
  interest:{kind:'rule',title:'안 쓴 시간 이자',description:'끈 날에는 이자가 붙지 않아요.',row:true},
  reservation:{kind:'rule',title:'예약대로 시작 +5분',description:'끈 동안 예약대로 시작해도 +5분을 받지 않아요.',row:true},
+ smallGoal:{kind:'rule',title:'작은 목표 시간 보상·차감',description:'끈 동안에는 작은 목표를 끝내도 놓쳐도 시간이 오가지 않아요. 면제권도 쓰지 않아요.',row:true},
 } as const satisfies Record<string,SwitchInfo>;
 export type SwitchKey=keyof typeof SWITCHES;
 export type FeatureSwitches=Record<SwitchKey,boolean>;

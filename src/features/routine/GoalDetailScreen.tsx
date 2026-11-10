@@ -19,6 +19,8 @@ import {goalWeekTime} from '../../lib/goalTime';
 import {goalWrapUp,startNextGoal} from '../../lib/goalWrap';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {GoalWrapStep} from './GoalWrap';
+import {SmallGoalsCard} from './SmallGoalsCard';
+import {openSmallGoals} from '../../lib/smallGoals';
 import {deleteGoalVoice} from '../../lib/goalVoice';
 import {Action,CardView,Copy,Icon,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
@@ -106,6 +108,7 @@ function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit
   {!finished&&due?.passed?(wrapOn?<Notice tone="warning" actionLabel="돌아보고 정하기" onAction={()=>setWrapping(true)}>정한 날짜가 지났어요. 한 장으로 돌아보고 끝맺거나 날짜를 다시 정해요.</Notice>:<Notice tone="warning" actionLabel="날짜 고치기" onAction={onEdit}>정한 날짜가 지났어요. 날짜를 고치거나 목표를 끝내 보세요.</Notice>):null}
   {!finished&&linked?<WeekCard goal={goal} today={today}/>:null}
   {finished?null:<NextStepCard goal={goal} today={today} onLink={onLink}/>}
+  <SmallGoalsCard goal={goal}/>
   {finished?null:<LinksCard goal={goal} onLink={onLink}/>}
   <CardView>
    <Fact label="목표 날짜" value={goal.dueDate?readableGoalDate(goal.dueDate):'정하지 않음'}/>
@@ -118,7 +121,7 @@ function Detail({goal,today,onEdit,onLink,onNext}:{goal:Goal;today:string;onEdit
    <Action secondary label="목표 고치기" onPress={onEdit}/>
    <Action secondary label="목표 끝내기" onPress={()=>wrapOn?setWrapping(true):void run(current=>completeGoal(current,goal.id),true)}/>
   </>}
-  {confirming?<Notice tone="warning" actionLabel="삭제하기" onAction={()=>void run(current=>deleteGoal(current,goal.id),true).then(ok=>{if(ok)deleteGoalVoice(goal.id);})}>이 목표를 지울까요? 공부 기록은 그대로 남아요.</Notice>:<Link muted label="목표 삭제" onPress={()=>setConfirming(true)}/>}
+  {confirming?<Notice tone="warning" actionLabel="삭제하기" onAction={()=>void run(current=>deleteGoal(current,goal.id),true).then(ok=>{if(ok)deleteGoalVoice(goal.id);})}>{`이 목표를 지울까요? 공부 기록은 그대로 남아요.${openSmallGoals(data,goal.id)?` 마감 전인 작은 목표 ${openSmallGoals(data,goal.id)}개는 지워도 마감이 지나면 놓친 것으로 계산해요.`:''}`}</Notice>:<Link muted label="목표 삭제" onPress={()=>setConfirming(true)}/>}
  </>;
 }
 

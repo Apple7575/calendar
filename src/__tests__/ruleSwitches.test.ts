@@ -33,7 +33,7 @@ afterEach(()=>setSwitchesForTest(null));
 describe('the switch list and the off record',()=>{
  test('six rules, each with words; the lock rule says the block stays and how to lift it',()=>{
   const rules=Object.entries(SWITCHES).filter(([,s])=>s.kind==='rule').map(([k])=>k);
-  expect(rules).toEqual(['quitPenalty','lockPenalty','promise','stake','interest','reservation']);
+  expect(rules).toEqual(['quitPenalty','lockPenalty','promise','stake','interest','reservation','smallGoal']);
   expect(SWITCHES.lockPenalty.description).toContain('설정 > 제한 앱과 권한 > 중단');
  });
  test('all on and no record: nothing is added, the same object comes back',()=>{

@@ -7,6 +7,7 @@ import {Goal,MAX_ACTIVE_GOALS,activeGoals,goalBrokenLinks,goalWeek,hasGoalLinks,
 import {goalDueInfo,readableGoalDate} from '../../lib/primaryGoal';
 import {durationLabel} from '../../lib/dailyTimeline';
 import {goalWeekTime} from '../../lib/goalTime';
+import {goalDueLine,smallGoalNews} from '../../lib/smallGoals';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {koreanTitle,space} from '../../theme/tokens';
@@ -19,7 +20,7 @@ import {Action,CardView,CharacterPeek,Copy,EmptyState,Icon,LoadingState,Notice,P
 type Nav=NativeStackNavigationProp<RootStackParamList>;
 
 function GoalCard({goal,today}:{goal:Goal;today:string}){
- const {data}=useRoutine(),theme=useTheme(),nav=useNavigation<Nav>(),due=goalDueInfo(goal,today),linked=hasGoalLinks(goal),week=goalWeek(data,goal,today),time=linked?goalWeekTime(data,goal,today):undefined,broken=goalBrokenLinks(data,goal);
+ const {data,now}=useRoutine(),theme=useTheme(),nav=useNavigation<Nav>(),smallDue=goalDueLine(data,goal.id,now.getTime()),due=goalDueInfo(goal,today),linked=hasGoalLinks(goal),week=goalWeek(data,goal,today),time=linked?goalWeekTime(data,goal,today):undefined,broken=goalBrokenLinks(data,goal);
  return <CardView>
   <Pressable accessibilityRole="button" accessibilityLabel={`${goal.title} 목표 자세히 보기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id})} style={({pressed})=>({gap:space.sm,opacity:pressed?.6:1})}>
    <View style={[u.between,{gap:space.sm}]}>
@@ -30,6 +31,7 @@ function GoalCard({goal,today}:{goal:Goal;today:string}){
     </View>
     <Icon name="chevron-forward" size={18}/>
    </View>
+   {smallDue?<Copy variant="body" muted={!smallDue.soon} style={smallDue.soon?{color:colorRoles(theme).warning.ink}:undefined}>{smallDue.text}</Copy>:null}
    {linked?<View style={{gap:space.xxs}}>
     <View style={u.between}><Copy variant="caption" muted>이번 주 공부한 날</Copy><Copy variant="label" muted>{`${week.count}일 / 주 ${week.target}일`}</Copy></View>
     <Progress value={week.count/week.target} label={`${goal.title} 이번 주 공부한 날 ${week.count}일, 목표 ${week.target}일`}/>
@@ -65,12 +67,14 @@ function ReviewLinks(){
 
 export function GoalHomeScreen(){
  const {data,dayKey,ready,error}=useRoutine(),{goals,unreadable,canReplaceUnreadable}=readGoals(data),[adding,setAdding]=useState(false);
- const active=activeGoals(goals),finished=goals.filter(goal=>goal.completedAt);
+ const active=activeGoals(goals),finished=goals.filter(goal=>goal.completedAt),goalIds=new Set(goals.map(goal=>goal.id)),orphanNews=ready?smallGoalNews(data,dayKey,row=>!goalIds.has(row.goalId)):[];
  return <Page title="목표">
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못해 목표를 표시할 수 없어요. ${error}`}</Notice>:<LoadingState label="목표를 불러오는 중…"/>
   :adding?<GoalForm today={dayKey} canCancel onDone={()=>setAdding(false)}/>
   :<>
    {unreadable?<Notice tone="warning" actionLabel={canReplaceUnreadable?'목표 다시 정하기':undefined} onAction={canReplaceUnreadable?()=>setAdding(true):undefined}>{canReplaceUnreadable?'저장된 목표를 읽지 못했어요. 다른 기록은 그대로예요. 목표를 다시 정해 주세요.':`읽지 못한 목표가 ${unreadable}개 있어요. 다른 기록은 그대로예요.`}</Notice>:null}
+   {/* BL-131: 큰 목표를 지운 뒤에 정산된 작은 목표는 이 줄로만 알 수 있다. */}
+   {orphanNews.map(item=><Notice key={item.text} tone={item.tone}>{item.text}</Notice>)}
    {active.length?<View testID="goal-summary" style={{gap:space.sm}}>
     <View><CharacterPeek mood="cheer"/><GoalCard goal={active[0]} today={dayKey}/></View>
     <GoalHalfwayCard goal={active[0]} today={dayKey}/>
