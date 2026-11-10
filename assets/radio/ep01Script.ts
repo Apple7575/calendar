@@ -1,9 +1,935 @@
-// BL-124: ep01 script (author: Haruka). Generated from team-reports/assets/japanese-radio/ep01.json. ja has spaces between words; reading is all hiragana.
+// BL-124: ep01 script and word list (author: Haruka). Generated from team-reports/assets/japanese-radio/ep01.json (words: dictionary form, reading, meaning, id of the first sentence it appears in; forms are not needed in the app).
 export const ep01Script = {
  "id": "ep01",
  "title": "朝の 散歩",
  "titleKo": "아침 산책",
  "level": "N3 やさしい日本語",
+ "words": [
+  {
+   "word": "皆さん",
+   "reading": "みなさん",
+   "meaning": "여러분",
+   "firstSentence": 1
+  },
+  {
+   "word": "おはようございます",
+   "reading": "おはようございます",
+   "meaning": "좋은 아침이에요",
+   "firstSentence": 1
+  },
+  {
+   "word": "日本語",
+   "reading": "にほんご",
+   "meaning": "일본어",
+   "firstSentence": 2
+  },
+  {
+   "word": "ラジオ",
+   "reading": "ラジオ",
+   "meaning": "라디오",
+   "firstSentence": 2
+  },
+  {
+   "word": "ゆっくり",
+   "reading": "ゆっくり",
+   "meaning": "천천히",
+   "firstSentence": 2
+  },
+  {
+   "word": "朝",
+   "reading": "あさ",
+   "meaning": "아침",
+   "firstSentence": 2
+  },
+  {
+   "word": "一言",
+   "reading": "ひとこと",
+   "meaning": "한마디",
+   "firstSentence": 2
+  },
+  {
+   "word": "時間",
+   "reading": "じかん",
+   "meaning": "시간",
+   "firstSentence": 2
+  },
+  {
+   "word": "今日",
+   "reading": "きょう",
+   "meaning": "오늘",
+   "firstSentence": 3
+  },
+  {
+   "word": "散歩",
+   "reading": "さんぽ",
+   "meaning": "산책",
+   "firstSentence": 3
+  },
+  {
+   "word": "話",
+   "reading": "はなし",
+   "meaning": "이야기",
+   "firstSentence": 3
+  },
+  {
+   "word": "する",
+   "reading": "する",
+   "meaning": "하다",
+   "firstSentence": 3
+  },
+  {
+   "word": "話す",
+   "reading": "はなす",
+   "meaning": "말하다",
+   "firstSentence": 4
+  },
+  {
+   "word": "一緒に",
+   "reading": "いっしょに",
+   "meaning": "함께",
+   "firstSentence": 4
+  },
+  {
+   "word": "聞く",
+   "reading": "きく",
+   "meaning": "듣다",
+   "firstSentence": 4
+  },
+  {
+   "word": "私",
+   "reading": "わたし",
+   "meaning": "나, 저",
+   "firstSentence": 5
+  },
+  {
+   "word": "毎朝",
+   "reading": "まいあさ",
+   "meaning": "매일 아침",
+   "firstSentence": 5
+  },
+  {
+   "word": "六時",
+   "reading": "ろくじ",
+   "meaning": "여섯 시",
+   "firstSentence": 5
+  },
+  {
+   "word": "起きる",
+   "reading": "おきる",
+   "meaning": "일어나다",
+   "firstSentence": 5
+  },
+  {
+   "word": "まず",
+   "reading": "まず",
+   "meaning": "먼저, 우선",
+   "firstSentence": 6
+  },
+  {
+   "word": "窓",
+   "reading": "まど",
+   "meaning": "창문",
+   "firstSentence": 6
+  },
+  {
+   "word": "開ける",
+   "reading": "あける",
+   "meaning": "열다",
+   "firstSentence": 6
+  },
+  {
+   "word": "空",
+   "reading": "そら",
+   "meaning": "하늘",
+   "firstSentence": 6
+  },
+  {
+   "word": "見る",
+   "reading": "みる",
+   "meaning": "보다",
+   "firstSentence": 6
+  },
+  {
+   "word": "晴れる",
+   "reading": "はれる",
+   "meaning": "맑다, 개다",
+   "firstSentence": 7
+  },
+  {
+   "word": "日",
+   "reading": "ひ",
+   "meaning": "날",
+   "firstSentence": 7
+  },
+  {
+   "word": "気持ち",
+   "reading": "きもち",
+   "meaning": "기분, 마음",
+   "firstSentence": 7
+  },
+  {
+   "word": "いい",
+   "reading": "いい",
+   "meaning": "좋다",
+   "firstSentence": 7
+  },
+  {
+   "word": "雨",
+   "reading": "あめ",
+   "meaning": "비",
+   "firstSentence": 8
+  },
+  {
+   "word": "少し",
+   "reading": "すこし",
+   "meaning": "조금",
+   "firstSentence": 8
+  },
+  {
+   "word": "残念",
+   "reading": "ざんねん",
+   "meaning": "아쉬움",
+   "firstSentence": 8
+  },
+  {
+   "word": "音",
+   "reading": "おと",
+   "meaning": "소리",
+   "firstSentence": 8
+  },
+  {
+   "word": "好き",
+   "reading": "すき",
+   "meaning": "좋아함",
+   "firstSentence": 8
+  },
+  {
+   "word": "次",
+   "reading": "つぎ",
+   "meaning": "다음",
+   "firstSentence": 9
+  },
+  {
+   "word": "水",
+   "reading": "みず",
+   "meaning": "물",
+   "firstSentence": 9
+  },
+  {
+   "word": "一杯",
+   "reading": "いっぱい",
+   "meaning": "한 잔",
+   "firstSentence": 9
+  },
+  {
+   "word": "飲む",
+   "reading": "のむ",
+   "meaning": "마시다",
+   "firstSentence": 9
+  },
+  {
+   "word": "体",
+   "reading": "からだ",
+   "meaning": "몸",
+   "firstSentence": 10
+  },
+  {
+   "word": "顔",
+   "reading": "かお",
+   "meaning": "얼굴",
+   "firstSentence": 11
+  },
+  {
+   "word": "洗う",
+   "reading": "あらう",
+   "meaning": "씻다",
+   "firstSentence": 11
+  },
+  {
+   "word": "服",
+   "reading": "ふく",
+   "meaning": "옷",
+   "firstSentence": 11
+  },
+  {
+   "word": "着替える",
+   "reading": "きがえる",
+   "meaning": "갈아입다",
+   "firstSentence": 11
+  },
+  {
+   "word": "軽い",
+   "reading": "かるい",
+   "meaning": "가볍다",
+   "firstSentence": 12
+  },
+  {
+   "word": "靴",
+   "reading": "くつ",
+   "meaning": "신발",
+   "firstSentence": 12
+  },
+  {
+   "word": "履く",
+   "reading": "はく",
+   "meaning": "신다",
+   "firstSentence": 12
+  },
+  {
+   "word": "外",
+   "reading": "そと",
+   "meaning": "밖",
+   "firstSentence": 12
+  },
+  {
+   "word": "出る",
+   "reading": "でる",
+   "meaning": "나가다",
+   "firstSentence": 12
+  },
+  {
+   "word": "家",
+   "reading": "いえ",
+   "meaning": "집",
+   "firstSentence": 13
+  },
+  {
+   "word": "近く",
+   "reading": "ちかく",
+   "meaning": "근처",
+   "firstSentence": 13
+  },
+  {
+   "word": "小さい",
+   "reading": "ちいさい",
+   "meaning": "작다",
+   "firstSentence": 13
+  },
+  {
+   "word": "公園",
+   "reading": "こうえん",
+   "meaning": "공원",
+   "firstSentence": 13
+  },
+  {
+   "word": "ある",
+   "reading": "ある",
+   "meaning": "있다",
+   "firstSentence": 13
+  },
+  {
+   "word": "歩く",
+   "reading": "あるく",
+   "meaning": "걷다",
+   "firstSentence": 14
+  },
+  {
+   "word": "十分",
+   "reading": "じゅっぷん",
+   "meaning": "10분",
+   "firstSentence": 14
+  },
+  {
+   "word": "とても",
+   "reading": "とても",
+   "meaning": "아주",
+   "firstSentence": 15
+  },
+  {
+   "word": "静か",
+   "reading": "しずか",
+   "meaning": "조용함",
+   "firstSentence": 15
+  },
+  {
+   "word": "犬",
+   "reading": "いぬ",
+   "meaning": "개",
+   "firstSentence": 16
+  },
+  {
+   "word": "人",
+   "reading": "ひと",
+   "meaning": "사람",
+   "firstSentence": 16
+  },
+  {
+   "word": "走る",
+   "reading": "はしる",
+   "meaning": "달리다",
+   "firstSentence": 16
+  },
+  {
+   "word": "いる",
+   "reading": "いる",
+   "meaning": "있다",
+   "firstSentence": 16
+  },
+  {
+   "word": "会う",
+   "reading": "あう",
+   "meaning": "만나다",
+   "firstSentence": 17
+  },
+  {
+   "word": "みんな",
+   "reading": "みんな",
+   "meaning": "모두",
+   "firstSentence": 17
+  },
+  {
+   "word": "言う",
+   "reading": "いう",
+   "meaning": "말하다",
+   "firstSentence": 17
+  },
+  {
+   "word": "知る",
+   "reading": "しる",
+   "meaning": "알다",
+   "firstSentence": 18
+  },
+  {
+   "word": "挨拶",
+   "reading": "あいさつ",
+   "meaning": "인사",
+   "firstSentence": 18
+  },
+  {
+   "word": "嬉しい",
+   "reading": "うれしい",
+   "meaning": "기쁘다",
+   "firstSentence": 18
+  },
+  {
+   "word": "なる",
+   "reading": "なる",
+   "meaning": "되다",
+   "firstSentence": 18
+  },
+  {
+   "word": "木",
+   "reading": "き",
+   "meaning": "나무",
+   "firstSentence": 19
+  },
+  {
+   "word": "季節",
+   "reading": "きせつ",
+   "meaning": "계절",
+   "firstSentence": 19
+  },
+  {
+   "word": "色",
+   "reading": "いろ",
+   "meaning": "색",
+   "firstSentence": 19
+  },
+  {
+   "word": "変わる",
+   "reading": "かわる",
+   "meaning": "변하다",
+   "firstSentence": 19
+  },
+  {
+   "word": "今",
+   "reading": "いま",
+   "meaning": "지금",
+   "firstSentence": 20
+  },
+  {
+   "word": "秋",
+   "reading": "あき",
+   "meaning": "가을",
+   "firstSentence": 20
+  },
+  {
+   "word": "葉",
+   "reading": "は",
+   "meaning": "잎",
+   "firstSentence": 20
+  },
+  {
+   "word": "赤",
+   "reading": "あか",
+   "meaning": "빨강",
+   "firstSentence": 20
+  },
+  {
+   "word": "黄色",
+   "reading": "きいろ",
+   "meaning": "노랑",
+   "firstSentence": 20
+  },
+  {
+   "word": "間",
+   "reading": "あいだ",
+   "meaning": "동안",
+   "firstSentence": 21
+  },
+  {
+   "word": "携帯電話",
+   "reading": "けいたいでんわ",
+   "meaning": "휴대폰",
+   "firstSentence": 21
+  },
+  {
+   "word": "ほとんど",
+   "reading": "ほとんど",
+   "meaning": "거의",
+   "firstSentence": 21
+  },
+  {
+   "word": "音楽",
+   "reading": "おんがく",
+   "meaning": "음악",
+   "firstSentence": 22
+  },
+  {
+   "word": "周り",
+   "reading": "まわり",
+   "meaning": "주변",
+   "firstSentence": 22
+  },
+  {
+   "word": "鳥",
+   "reading": "とり",
+   "meaning": "새",
+   "firstSentence": 23
+  },
+  {
+   "word": "声",
+   "reading": "こえ",
+   "meaning": "목소리, 소리",
+   "firstSentence": 23
+  },
+  {
+   "word": "風",
+   "reading": "かぜ",
+   "meaning": "바람",
+   "firstSentence": 23
+  },
+  {
+   "word": "聞こえる",
+   "reading": "きこえる",
+   "meaning": "들리다",
+   "firstSentence": 23
+  },
+  {
+   "word": "三十分",
+   "reading": "さんじゅっぷん",
+   "meaning": "30분",
+   "firstSentence": 24
+  },
+  {
+   "word": "温かい",
+   "reading": "あたたかい",
+   "meaning": "따뜻하다",
+   "firstSentence": 24
+  },
+  {
+   "word": "帰る",
+   "reading": "かえる",
+   "meaning": "돌아가다",
+   "firstSentence": 25
+  },
+  {
+   "word": "朝ご飯",
+   "reading": "あさごはん",
+   "meaning": "아침밥",
+   "firstSentence": 25
+  },
+  {
+   "word": "作る",
+   "reading": "つくる",
+   "meaning": "만들다",
+   "firstSentence": 25
+  },
+  {
+   "word": "ご飯",
+   "reading": "ごはん",
+   "meaning": "밥",
+   "firstSentence": 26
+  },
+  {
+   "word": "みそ汁",
+   "reading": "みそしる",
+   "meaning": "된장국",
+   "firstSentence": 26
+  },
+  {
+   "word": "卵焼き",
+   "reading": "たまごやき",
+   "meaning": "계란말이",
+   "firstSentence": 26
+  },
+  {
+   "word": "自分",
+   "reading": "じぶん",
+   "meaning": "자기, 직접",
+   "firstSentence": 27
+  },
+  {
+   "word": "美味しい",
+   "reading": "おいしい",
+   "meaning": "맛있다",
+   "firstSentence": 27
+  },
+  {
+   "word": "食べる",
+   "reading": "たべる",
+   "meaning": "먹다",
+   "firstSentence": 28
+  },
+  {
+   "word": "予定",
+   "reading": "よてい",
+   "meaning": "일정",
+   "firstSentence": 28
+  },
+  {
+   "word": "考える",
+   "reading": "かんがえる",
+   "meaning": "생각하다",
+   "firstSentence": 28
+  },
+  {
+   "word": "一日",
+   "reading": "いちにち",
+   "meaning": "하루",
+   "firstSentence": 29
+  },
+  {
+   "word": "気持ちいい",
+   "reading": "きもちいい",
+   "meaning": "상쾌하다, 기분 좋다",
+   "firstSentence": 29
+  },
+  {
+   "word": "始まる",
+   "reading": "はじまる",
+   "meaning": "시작되다",
+   "firstSentence": 29
+  },
+  {
+   "word": "ない",
+   "reading": "ない",
+   "meaning": "없다",
+   "firstSentence": 30
+  },
+  {
+   "word": "五分",
+   "reading": "ごふん",
+   "meaning": "5분",
+   "firstSentence": 30
+  },
+  {
+   "word": "前",
+   "reading": "まえ",
+   "meaning": "앞, 전",
+   "firstSentence": 31
+  },
+  {
+   "word": "一回り",
+   "reading": "ひとまわり",
+   "meaning": "한 바퀴",
+   "firstSentence": 31
+  },
+  {
+   "word": "頭",
+   "reading": "あたま",
+   "meaning": "머리",
+   "firstSentence": 31
+  },
+  {
+   "word": "すっきりする",
+   "reading": "すっきりする",
+   "meaning": "개운해지다",
+   "firstSentence": 31
+  },
+  {
+   "word": "道",
+   "reading": "みち",
+   "meaning": "길",
+   "firstSentence": 32
+  },
+  {
+   "word": "パン屋",
+   "reading": "パンや",
+   "meaning": "빵집",
+   "firstSentence": 32
+  },
+  {
+   "word": "匂い",
+   "reading": "におい",
+   "meaning": "냄새",
+   "firstSentence": 33
+  },
+  {
+   "word": "つい",
+   "reading": "つい",
+   "meaning": "그만, 무심코",
+   "firstSentence": 33
+  },
+  {
+   "word": "お腹",
+   "reading": "おなか",
+   "meaning": "배",
+   "firstSentence": 33
+  },
+  {
+   "word": "空く",
+   "reading": "すく",
+   "meaning": "(배가) 고프다",
+   "firstSentence": 33
+  },
+  {
+   "word": "終わる",
+   "reading": "おわる",
+   "meaning": "끝나다",
+   "firstSentence": 34
+  },
+  {
+   "word": "パン",
+   "reading": "パン",
+   "meaning": "빵",
+   "firstSentence": 34
+  },
+  {
+   "word": "買う",
+   "reading": "かう",
+   "meaning": "사다",
+   "firstSentence": 34
+  },
+  {
+   "word": "ベンチ",
+   "reading": "ベンチ",
+   "meaning": "벤치",
+   "firstSentence": 35
+  },
+  {
+   "word": "座る",
+   "reading": "すわる",
+   "meaning": "앉다",
+   "firstSentence": 35
+  },
+  {
+   "word": "休む",
+   "reading": "やすむ",
+   "meaning": "쉬다",
+   "firstSentence": 35
+  },
+  {
+   "word": "隣",
+   "reading": "となり",
+   "meaning": "옆",
+   "firstSentence": 36
+  },
+  {
+   "word": "お婆さん",
+   "reading": "おばあさん",
+   "meaning": "할머니",
+   "firstSentence": 36
+  },
+  {
+   "word": "天気",
+   "reading": "てんき",
+   "meaning": "날씨",
+   "firstSentence": 36
+  },
+  {
+   "word": "今朝",
+   "reading": "けさ",
+   "meaning": "오늘 아침",
+   "firstSentence": 37
+  },
+  {
+   "word": "寒い",
+   "reading": "さむい",
+   "meaning": "춥다",
+   "firstSentence": 37
+  },
+  {
+   "word": "もう",
+   "reading": "もう",
+   "meaning": "벌써, 이제",
+   "firstSentence": 38
+  },
+  {
+   "word": "答える",
+   "reading": "こたえる",
+   "meaning": "대답하다",
+   "firstSentence": 38
+  },
+  {
+   "word": "短い",
+   "reading": "みじかい",
+   "meaning": "짧다",
+   "firstSentence": 39
+  },
+  {
+   "word": "会話",
+   "reading": "かいわ",
+   "meaning": "대화",
+   "firstSentence": 39
+  },
+  {
+   "word": "始まり",
+   "reading": "はじまり",
+   "meaning": "시작",
+   "firstSentence": 39
+  },
+  {
+   "word": "ちょうどいい",
+   "reading": "ちょうどいい",
+   "meaning": "딱 좋다",
+   "firstSentence": 39
+  },
+  {
+   "word": "始める",
+   "reading": "はじめる",
+   "meaning": "시작하다",
+   "firstSentence": 40
+  },
+  {
+   "word": "苦手",
+   "reading": "にがて",
+   "meaning": "잘 못함, 힘들어함",
+   "firstSentence": 40
+  },
+  {
+   "word": "眠い",
+   "reading": "ねむい",
+   "meaning": "졸리다",
+   "firstSentence": 41
+  },
+  {
+   "word": "何",
+   "reading": "なに",
+   "meaning": "무엇",
+   "firstSentence": 41
+  },
+  {
+   "word": "気",
+   "reading": "き",
+   "meaning": "마음, 생각",
+   "firstSentence": 41
+  },
+  {
+   "word": "二週間",
+   "reading": "にしゅうかん",
+   "meaning": "2주",
+   "firstSentence": 42
+  },
+  {
+   "word": "続ける",
+   "reading": "つづける",
+   "meaning": "계속하다",
+   "firstSentence": 42
+  },
+  {
+   "word": "楽しみ",
+   "reading": "たのしみ",
+   "meaning": "기대, 즐거움",
+   "firstSentence": 42
+  },
+  {
+   "word": "大きな",
+   "reading": "おおきな",
+   "meaning": "큰",
+   "firstSentence": 43
+  },
+  {
+   "word": "事",
+   "reading": "こと",
+   "meaning": "일",
+   "firstSentence": 43
+  },
+  {
+   "word": "習慣",
+   "reading": "しゅうかん",
+   "meaning": "습관",
+   "firstSentence": 43
+  },
+  {
+   "word": "毎日",
+   "reading": "まいにち",
+   "meaning": "매일",
+   "firstSentence": 43
+  },
+  {
+   "word": "難しい",
+   "reading": "むずかしい",
+   "meaning": "어렵다",
+   "firstSentence": 44
+  },
+  {
+   "word": "一歩",
+   "reading": "いっぽ",
+   "meaning": "한 걸음",
+   "firstSentence": 44
+  },
+  {
+   "word": "ドア",
+   "reading": "ドア",
+   "meaning": "문",
+   "firstSentence": 45
+  },
+  {
+   "word": "言葉",
+   "reading": "ことば",
+   "meaning": "말, 단어",
+   "firstSentence": 46
+  },
+  {
+   "word": "一度",
+   "reading": "いちど",
+   "meaning": "한 번",
+   "firstSentence": 47
+  },
+  {
+   "word": "明日",
+   "reading": "あした",
+   "meaning": "내일",
+   "firstSentence": 49
+  },
+  {
+   "word": "いつも",
+   "reading": "いつも",
+   "meaning": "평소, 늘",
+   "firstSentence": 49
+  },
+  {
+   "word": "早い",
+   "reading": "はやい",
+   "meaning": "이르다",
+   "firstSentence": 49
+  },
+  {
+   "word": "空気",
+   "reading": "くうき",
+   "meaning": "공기",
+   "firstSentence": 49
+  },
+  {
+   "word": "吸う",
+   "reading": "すう",
+   "meaning": "들이마시다",
+   "firstSentence": 49
+  },
+  {
+   "word": "ありがとうございます",
+   "reading": "ありがとうございます",
+   "meaning": "감사합니다",
+   "firstSentence": 50
+  },
+  {
+   "word": "また",
+   "reading": "また",
+   "meaning": "또",
+   "firstSentence": 51
+  }
+ ],
  "sentences": [
   {
    "id": 1,

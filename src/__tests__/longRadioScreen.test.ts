@@ -45,6 +45,7 @@ test('before listening: unfamiliar words (not learned yet) are listed with a tap
  expect(t).toMatch(/낯선 단어 \d+개만 먼저 볼게요/);
  expect(t).toContain('처음 봐요');
  expect(t).toContain('기록·보상에 들어가지 않아요');
+ expect(tree.root.findAll((n:any)=>/ 뜻 보기$/.test(n.props.accessibilityLabel??'')&&typeof n.props.onPress==='function')).toHaveLength(8); // 8 rows at most
  const row=tree.root.findAll((n:any)=>/ 뜻 보기$/.test(n.props.accessibilityLabel??'')&&typeof n.props.onPress==='function')[0];
  await press(row);
  expect(texts(tree).join(' ')).toContain('이 이야기에서');
