@@ -111,6 +111,16 @@ describe('목록·한 건 화면',()=>{
   expect(texts(tree)).toContain('이상해요 2개를 고쳤어요 (빌드 57·58)');
   await renderer.act(async()=>tree.unmount());
  });
+ it('BL-104: 목록이 비어 있어도 마지막 검사 시각과 오류 횟수 한 줄이 보인다',async()=>{
+  const empty=await openList();
+  expect(texts(empty)).toContain('숫자 맞춰 보기: 아직 검사 전이에요 · 오류 0번');
+  await renderer.act(async()=>empty.unmount());
+  await AsyncStorage.setItem('strange.reconcile.status.v1',JSON.stringify({at:new Date().setHours(5,0,0,0),errors:2}));
+  await addStrange(entry(3));
+  const filled=await openList();
+  expect(texts(filled)).toContain('숫자 맞춰 보기: 마지막 검사 오늘 05:00 · 오류 2번');
+  await renderer.act(async()=>filled.unmount());
+ });
  it('고친 게 없으면 알림이 없다',async()=>{
   await addStrange(entry(3));
   const tree=await openList();
