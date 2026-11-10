@@ -106,7 +106,7 @@ export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
       <Copy muted size={12}>같은 카드를 여러 번 학습하면 횟수마다 세요.</Copy>
     </CardView>
     <CardView style={{ gap: space.xs }}>
-      <View style={u.between}><Copy muted>이번 주 실천한 날 · 최소 목표 포함</Copy><Copy weight="800">{records.filter(r => routineActivities(data,r.key).some(isActivityComplete)).length}일</Copy></View>
+      <View style={u.between}><Copy muted>이번 주 실천한 날 · 최소 목표도 인정</Copy><Copy weight="800">{records.filter(r => routineActivities(data,r.key).some(isActivityComplete)).length}일</Copy></View>
       <View style={u.between}><Copy muted>누적 실천일</Copy><Copy weight="800">{activityDays(data).filter(key=>routineActivities(data,key).some(isActivityComplete)).length}일</Copy></View>
       <View style={u.between}><Copy muted>이번 주 학습 시간</Copy><Copy weight="800">{Math.round(records.reduce((n, r) => n + r.day.studySeconds, 0) / 60)}분</Copy></View>
       <View style={u.between}><Copy muted>이번 주 적립 시간</Copy><Copy weight="800">{records.reduce((n, r) => n + earned(r.day), 0)}분</Copy></View>
