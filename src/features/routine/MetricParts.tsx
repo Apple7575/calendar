@@ -6,7 +6,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {space,type} from '../../theme/tokens';
 import {usePriorityVisuals} from './PriorityUI';
 import {Action,CardView,Copy,Icon,Link,u} from './ui';
-import {useReducedMotion} from './motion';
+import {useHoldButtonNudge,useReducedMotion} from './motion';
 import type {WeekDay} from '../../lib/metricWeek';
 
 export type MetricKind='streak'|'time'|'money';
@@ -33,7 +33,7 @@ export function MetricHero({kind,label,value,unit,children}:{kind:MetricKind;lab
 export function WeekDots({days,title='이번 주 실천한 날',bare=false}:{days:(WeekDay&{done:boolean})[];title?:string;/** 다른 카드 안에 넣을 때 카드 틀 없이(BL-69 보상 둘째 장). */bare?:boolean}){
  const {colors:c}=useTheme(),count=days.filter(d=>d.done).length,Frame=bare?View:CardView;
  return <Frame style={{gap:space.sm}}>
-  <View style={u.between}><Copy weight="800">{title}</Copy><Copy muted size={13}>{count}일 · 최소 목표 포함</Copy></View>
+  <View style={u.between}><Copy weight="800">{title}</Copy><Copy muted size={13}>{count}일 · 최소 목표도 인정</Copy></View>
   <View testID="metric-week-dots" style={{flexDirection:'row',justifyContent:'space-between'}}>{days.map(d=><View key={d.key} accessible accessibilityLabel={`${d.label}요일 ${d.done?'실천함':d.future?'아직':'안 함'}`} style={{alignItems:'center',gap:6}}>
    <View style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:d.done?(d.today?c.primary:c.primarySoft):c.inputBg,borderWidth:d.today&&!d.done?1.5:0,borderColor:c.primary}}>{d.done?<Icon name="checkmark" size={17} color={d.today?c.background:c.primary}/>:null}</View>
    <Copy size={12} muted={!d.today} weight={d.today?'800':'500'}>{d.label}</Copy>
@@ -57,6 +57,7 @@ export function WeekBars({days,title,total,format}:{days:(WeekDay&{value:number}
 /** 홈에서 숫자를 누르면 뜨는 요약 시트. 바꾸는 행동은 없고 '자세히 보기'로 공통 틀 화면을 연다. */
 export function MetricSheet({visible,title,onClose,onDetail,children}:{visible:boolean;title:string;onClose:()=>void;onDetail:()=>void;children:ReactNode}){
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
+ useHoldButtonNudge(visible);
  return <Modal supportedOrientations={['portrait','landscape']} visible={visible} transparent animationType={reduced?'none':'slide'} onRequestClose={onClose}>
   <View style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel={`${title} 닫기`} onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>

@@ -32,7 +32,7 @@ test('morning half done says which step, for the step action',()=>{
 });
 test('after morning: the next focus subject; with a plan for it the priority card, without one the plan card',()=>{
  expect(homeNowCard(morningDone(base()),key,at(9))).toMatchObject({kind:'planFocus',subject:'전기공사기사 실기',target:{screen:'PriorityPlan'}});
- expect(homeNowCard(planned(morningDone(base())),key,at(9))).toMatchObject({kind:'priority',subject:'전기공사기사 실기',character:'C04'});
+ expect(homeNowCard(planned(morningDone(base())),key,at(9))).toMatchObject({kind:'priority',subject:'전기공사기사 실기',character:'C05'});
 });
 test('a custom order is followed: words first',()=>{
  const d={...base(),habitOrderPolicy:{enabled:true,sequence:['words','morning','focus:수능']}} as RoutineData;

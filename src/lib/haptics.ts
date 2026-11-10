@@ -9,6 +9,12 @@ export function tapLight(): void {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
 
+/** 중간 톡 — 얼음이 깨지는 순간 */
+export function tapMedium(): void {
+  if(!experiencePreferences().haptics)return;
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+}
+
 /** 성공 — 전부 완료, 저장 */
 export function tapSuccess(): void {
   if(!experiencePreferences().haptics)return;

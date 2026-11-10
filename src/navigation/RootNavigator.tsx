@@ -10,6 +10,7 @@ import {AiUsageAlertGate,AiUsageScreen} from '../features/routine/AiUsageScreen'
 import {CommitmentGate} from '../features/routine/CommitmentGate';
 import {NextStudyGate} from '../features/routine/NextStudyGate';
 import {CommuteRadioGuard,CommuteRadioScreen} from '../features/routine/CommuteRadioScreen';
+import {LongRadioGuard,LongRadioScreen} from '../features/routine/LongRadioScreen';
 import {NextStudyScreen} from '../features/routine/NextStudyScreen';
 import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
@@ -40,9 +41,11 @@ import { GuidedRoutineScreen } from "../features/routine/GuidedRoutineScreen";
 import { BookStudyScreen } from "../features/routine/BookStudyScreen";
 import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen";
 import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
+import { SpeakingImportScreen } from "../features/routine/SpeakingImportScreen";
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
+import { FriendAlbumScreen } from "../features/routine/FriendAlbumScreen";
 import { RecallScreen } from "../features/routine/RecallScreen";
 import { JapaneseQuizScreen } from "../features/routine/JapaneseQuizScreen";
 import { RecallWriteScreen } from "../features/routine/RecallWriteScreen";
@@ -184,11 +187,14 @@ export function RootNavigator() {
             <Stack.Screen name="BookStudy" component={Guarded.BookStudy} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="FriendAlbum" component={FriendAlbumScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Recall" component={RecallScreen} options={{headerShown:false}}/>
             <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="LongRadio" component={LongRadioScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
@@ -347,6 +353,7 @@ export function RootNavigator() {
     <CommitmentGate/>
     <NextStudyGate/>
     <FeatureBoundary name="commute-radio-guard" fallback={null}><CommuteRadioGuard/></FeatureBoundary>
+    <FeatureBoundary name="long-radio-guard" fallback={null}><LongRadioGuard/></FeatureBoundary>
     <RestAlarmGate/>
     <FocusActivityGate/>
     <RoutineStepActivityGate/>

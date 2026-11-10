@@ -54,11 +54,12 @@ test('the celebration is a medium card with its own line and no reward line',()=
 });
 
 describe('the row',()=>{
- beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+ let PersonalBestRow:any;
+ // The screen's first load took 20 seconds on a busy machine. It belongs here, under the long limit, not inside the first test's 5 seconds.
+ beforeAll(async()=>{PersonalBestRow=require('../features/routine/PersonalBestRow').PersonalBestRow;await warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm')));},WARM_TIMEOUT);
  beforeEach(async()=>{mockCelebrate.mockClear();mockFocused=true;mockShowcase=false;await AsyncStorage.clear();});
  async function show(d:RoutineData){
   mockRoutine={data:d,dayKey:KEY,now:NOW};
-  const {PersonalBestRow}=require('../features/routine/PersonalBestRow');
   let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(PersonalBestRow));await new Promise(r=>setTimeout(r,0));});
   return tree;
  }

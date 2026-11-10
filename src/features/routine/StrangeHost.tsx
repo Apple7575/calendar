@@ -9,7 +9,7 @@ import {createTwoFingerHold,pointsOf} from '../../lib/twoFingerHold';
 import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
 import {BoriAnimation} from './BoriAnimation';
-import {useReducedMotion} from './motion';
+import {useHoldButtonNudge,useReducedMotion} from './motion';
 import {StrangeSheet,type StrangeDone} from './StrangeSheet';
 import {Action,Copy} from './ui';
 
@@ -30,6 +30,7 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
  const [open,setOpen]=useState<{where:string;screen:string|null;shot:string|null}|null>(null);
  const [corner,setCorner]=useState(false),[hiding,setHiding]=useState(false),[toast,setToast]=useState<StrangeDone|null>(null),[hint,setHint]=useState(false);
+ useHoldButtonNudge(hint||!!open);
  const busy=useRef(false);
  const show=useCallback(async(where:string)=>{
   if(busy.current)return;busy.current=true;

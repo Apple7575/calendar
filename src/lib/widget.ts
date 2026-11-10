@@ -18,6 +18,8 @@ import { addDays } from "./dateUtils";
 import { listDiaryEntriesInRange } from "./diary";
 import { listCheckedRoutineIds, listChecksInRange, listRoutines, routinesForDate } from "./routines";
 import { computeStreakWithRecovery } from "./streaks";
+import { routineDay } from "./routineModel";
+import { calendarWidgetStreak } from "./streakWidget";
 import { supabase } from "./supabase";
 
 const APP_GROUP = "group.com.newblueday.mycalendar";
@@ -101,6 +103,8 @@ export async function updateWidget(): Promise<void> {
       }
     }
 
+    const storage = new ExtensionStorage(APP_GROUP);
+    const now = new Date();
     const d = parseDateKey(dateKey);
     const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
     const payload = {
@@ -129,12 +133,11 @@ export async function updateWidget(): Promise<void> {
           .filter((k) => k.startsWith(monthKey))
           .map((k) => Number(k.slice(8))),
       },
-      // 스트릭 (하루 빠짐 복구 허용)
-      routineStreak: computeStreakWithRecovery(routineFullDays, dateKey),
+      // 연속 실천은 앱이 저장한 값을 그대로 쓴다 (BL-126). 일기는 따로 하루 빠짐을 허용한다.
+      routineStreak: calendarWidgetStreak(storage.get("streakWidget"), routineDay(now), now.getHours()),
       diaryStreak: computeStreakWithRecovery(diaryDates, dateKey),
     };
 
-    const storage = new ExtensionStorage(APP_GROUP);
     storage.set("widgetData", JSON.stringify(payload));
     ExtensionStorage.reloadWidget();
   } catch {

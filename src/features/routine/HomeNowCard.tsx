@@ -3,7 +3,7 @@ import {Text,View,useWindowDimensions} from 'react-native';
 import {useIsFocused,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
-import {FRIEND_TOP_CROP,homeNowCard,type NowCard,type NowStep,type NowTarget} from '../../lib/homeNowCard';
+import {FRIEND_TOP_CROP,HOME_CAT,homeNowCard,type NowCard,type NowStep,type NowTarget} from '../../lib/homeNowCard';
 import {friendNudge} from '../../lib/friendNudge';
 import {studiedToday} from '../../lib/routineActivity';
 import {useRoutine} from './RoutineProvider';
@@ -56,17 +56,17 @@ function go(nav:NativeStackNavigationProp<RootStackParamList>,t:NowTarget){
 function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
  const p=usePriorityVisuals(),{height}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
  const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:studiedToday(data,dayKey),closed}); // S2-22: 공부했는지(PriorityMissionCard와 같음)
- const friend=useFriendMotion(card),isDark=useTheme().isDark,who=card.character===null?null:nudge?'C04' as const:friend.character,small=height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
+ const friend=useFriendMotion(card),isDark=useTheme().isDark,who=card.character===null?null:nudge?HOME_CAT:friend.character,small=height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
  return <View testID="now-card">
   {nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={open?{label:card.button,onPress:open}:undefined}/>:null}
   {/* #37: 지금 홈 고양이와 같은 크기·자르기(잘려도 됨). 친구마다 옅은 바탕(friendTile)을 보이는 띠 뒤에 깐다. 말풍선 시각(18:00·20:30)은 고양이가 말한다. */}
-  {who?<View testID="now-friend" style={{backgroundColor:friendTile[isDark?'dark':'light'][who],borderTopLeftRadius:radii.stage,borderTopRightRadius:radii.stage,overflow:'hidden'}}><CharacterPeek character={who} action={(nudge?.action??friend.action) as AnimalActionId} topCrop={nudge?FRIEND_TOP_CROP.C04:friend.character===card.character?card.topCrop:FRIEND_TOP_CROP[who]} maxSize={nudge?220:small?300:undefined}/></View>:null}
+  {who?<View testID="now-friend" style={{backgroundColor:friendTile[isDark?'dark':'light'][who],borderTopLeftRadius:radii.stage,borderTopRightRadius:radii.stage,overflow:'hidden'}}><CharacterPeek character={who} action={(nudge?.action??friend.action) as AnimalActionId} topCrop={nudge?FRIEND_TOP_CROP[HOME_CAT]:friend.character===card.character?card.topCrop:FRIEND_TOP_CROP[who]} maxSize={nudge?220:small?300:undefined}/></View>:null}
   {/* 친구 띠 아래가 각져 있으니 카드 위 모서리도 각지게(이음매 홈 없음, June 리뷰 2·peek.html). */}
   <View style={{backgroundColor:p.paper,borderRadius:radii.stage,...(who?{borderTopLeftRadius:0,borderTopRightRadius:0}:null),padding:small?space.md:space.lg,gap:small?space.sm:space.md}}>
    <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?card.title:'지금 할 일'}</Text></View>
    <Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text>
    <Text style={[type.body,{color:p.muted}]}>{card.detail}</Text>
-   {open?<PriorityButton shine={card.kind==='done'?undefined:'todayNow'} icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
+   {open?<PriorityButton nudge={card.kind!=='done'&&card.kind!=='rest'&&card.kind!=='focusRun'} icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
   </View>
  </View>;
 }

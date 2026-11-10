@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useSyncExternalStore} from 'react';
 import {View} from 'react-native';
 import {radioCanStart,radioHomeLine,radioNotes,radioQueue} from '../../lib/commuteRadio';
 import {pauseRadio,radioState,resumeRadio,startRadio,stopRadio,subscribeRadio} from '../../lib/commuteRadioPlayer';
+import {stopLongRadio} from '../../lib/longRadioPlayer';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {RootScreenProps} from '../../navigation/types';
 import {useRoutine} from './RoutineProvider';
@@ -40,7 +41,7 @@ export function CommuteRadioScreen(props:RootScreenProps<'CommuteRadio'>){
 function CommuteRadioBody({close}:{close:React.ReactNode}){
  const {data,dayKey}=useRoutine(),radio=useRadio();
  const steps=useMemo(()=>radioQueue(data,dayKey),[data,dayKey]),cards=new Set(steps.map(s=>s.noteId)).size,canStart=radioCanStart(data);
- const start=()=>void startRadio(steps,radioNotes(data,steps));
+ const start=()=>void stopLongRadio().then(()=>startRadio(steps,radioNotes(data,steps))); // 긴 라디오와 한 번에 하나만
  const kind=radio.step?.kind==='sentence'?'예문':'단어';
  return <Page title="통근 라디오" right={close}>
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중 소리와 겹치지 않게, 집중이 끝나면 들을 수 있어요.</Notice>:null}

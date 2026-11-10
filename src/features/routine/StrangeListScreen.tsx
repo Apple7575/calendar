@@ -4,6 +4,7 @@ import * as Clipboard from 'expo-clipboard';
 import {captureUri} from '../../lib/strangeCapture';
 import {entryFixedBuild,entryText,fixedNotice,loadCorner,loadInbox,markCopied,markFixedSeen,removeStrange,setCorner,subscribeInbox,unseenFixed,unsentEntries,unsentText,type StrangeEntry} from '../../lib/strangeInbox';
 import {strangeCode} from '../../lib/strangeFixed';
+import {loadReconcileStatus,reconcileStatusLine,type ReconcileStatus} from '../../lib/nightReconcile';
 import {screenLabel} from '../../lib/screenNames';
 import {RootScreenProps} from '../../navigation/types';
 import {colorRoles} from '../../theme/roles';
@@ -37,6 +38,9 @@ function StateChip({e}:{e:StrangeEntry}){
 export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
  const {colors:c}=useTheme(),list=useInbox(),[corner,setCornerOn]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{void loadCorner().then(setCornerOn);},[]);
+ // BL-104: 숫자 맞춰 보기가 언제 마지막으로 돌았고 몇 번 오류였는지. 목록이 비어 있어도 "검사가 안 도는 것"과 "문제가 없는 것"이 구분되게 늘 보여요.
+ const [status,setStatus]=useState<ReconcileStatus|null>(null);
+ useEffect(()=>{let live=true;void loadReconcileStatus().then(s=>{if(live)setStatus(s);});return()=>{live=false;};},[]);
  // BL-90: 고친 소식은 이 화면을 처음 열 때 한 번만. 표시는 바로 저장하고, 글은 이번 방문 동안 state에 남겨요.
  const [fixedNews,setFixedNews]=useState(''),announced=useRef(false);
  useEffect(()=>{
@@ -69,6 +73,7 @@ export function StrangeListScreen({navigation}:RootScreenProps<'StrangeList'>){
    </CardView>
    <Copy variant="caption" muted>백업에는 들어가지 않아요. 지우면 캡처 파일도 함께 지워져요.</Copy>
   </>}
+  {status?<Copy variant="caption" muted>{reconcileStatusLine(status)}</Copy>:null}
   <CardView>
    <View style={[u.between,{gap:space.md}]}>
     <View style={{flex:1}}><Copy weight="700">구석 🐞 버튼</Copy><Copy variant="caption" muted>화면 오른쪽 아래에 작게 보여요. 꺼 둬도 두 손가락·제목 길게 누르기로 열 수 있어요.</Copy></View>

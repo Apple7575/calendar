@@ -31,7 +31,7 @@ export function nextNightChange(now:number):number{
 /** 지금 그릴 테마. 밤이면 고른 테마와 상관없이 밤 화면. */
 export const screenTheme=(saved:ThemeId,night:boolean):Theme=>night?nightTheme:getTheme(saved);
 
-/** 오늘 탭 친구(고양이 C04)의 동작. 말 걸기가 있으면 그 동작, 밤이면 저녁 동작, 낮이면 지금처럼. */
+/** 오늘 탭 친구(HOME_CAT)의 동작. 말 걸기가 있으면 그 동작, 밤이면 저녁 동작, 낮이면 지금처럼. */
 export function todayFriendAction(now:number,complete:boolean,nudgeAction?:AnimalActionId):AnimalActionId{
  if(nudgeAction)return nudgeAction;
  if(isNightScreen(now))return 'A30';
