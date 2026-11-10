@@ -20,7 +20,7 @@ export function AnimalPreviewScreen(){
  };
  const choose=(id:AnimalActionId)=>{setAction(id);setFrame(undefined);setReplay(n=>n+1)};
  return <Page title="동물 친구 동작 검수" right={<Link label="닫기" onPress={()=>{if(navigation.canGoBack())navigation.goBack();else if(Platform.OS==='web'&&typeof window!=='undefined')window.location.href='/'}}/>}>
-  <Copy muted size={12}>제공된 manifest 기준 · 4캐릭터 × 60동작 · 공통 자산 30개</Copy>
+  <Copy muted size={12}>제공된 manifest 기준 · 5캐릭터 × 60동작 · 공통 자산 30개</Copy>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{animalCharacters.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.name+' 미리보기'} accessibilityState={{selected:character===item.id}} onPress={()=>{setCharacter(item.id);setReplay(n=>n+1)}} style={{padding:12,borderRadius:14,backgroundColor:character===item.id?c.primarySoft:c.card,borderWidth:1,borderColor:c.border}}><Copy>{item.name}</Copy></Pressable>)}</View>
   <View style={{backgroundColor:night?'#272C48':'#FFF4DF',borderRadius:26,overflow:'hidden',alignItems:'center',padding:12}}>
    <AnimalSharedScene tone={night?'evening':'garden'}/>

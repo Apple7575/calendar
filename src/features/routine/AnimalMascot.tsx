@@ -1,4 +1,4 @@
-import {characterForAction} from './animalCast';
+import {BLACK_CAT_FIT,characterForAction} from './animalCast';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {MascotVisible} from './mascotVisibility';
 import {AppState,Pressable,Text,View} from 'react-native';
@@ -27,19 +27,21 @@ export function BoriMascot({size=85,happy=false,mood,state,frame,action,characte
  const celebration=/^A(2[4-9]|30)$/.test(requested);
  // Play the big celebration once, then stay alive with the manifest's idle loop.
  const settledAction=!animalClip(id,requested).loop&&completed===id+':'+requested+':'+retry;
- const current=transient??(settledAction?'A01':requested),clip=animalClip(id,current),source=loadAnimalClip(id,current),key=id+':'+current+':'+retry;
+ const current=transient??(settledAction?'A01':requested),shown=transient?characterForAction(transient,id):id,clip=animalClip(shown,current),source=loadAnimalClip(shown,current),key=shown+':'+current+':'+retry;
  const still=frame??(staticPose||reduced?clip.poster_frame:undefined);
+ // A held clip (the black cat at rest) is a picture, but it stays tappable: only `still` makes the friend a plain image.
+ const drawnFrame=still??(clip.hold_first_frame?clip.poster_frame:undefined);
  const visible=React.useContext(MascotVisible);
- const active=visible&&focused&&foreground&&still===undefined&&completed!==key&&failed!==key;
+ const active=visible&&focused&&foreground&&drawnFrame===undefined&&completed!==key&&failed!==key;
  const finish=useCallback(()=>{setCompleted(key);if(transient)setTransient(null)},[key,transient]);
  const fail=useCallback(()=>setFailed(key),[key]);
- const name=animalCharacters.find(c=>c.id===id)!.name;
- return <Pressable pointerEvents={interactive?'auto':'none'} testID={'animal-'+id+'-'+current} accessibilityRole={!interactive||celebration||still!==undefined?'image':'button'}
+ const name=animalCharacters.find(c=>c.id===shown)!.name;
+ return <Pressable pointerEvents={interactive?'auto':'none'} testID={'animal-'+shown+'-'+current} accessibilityRole={!interactive||celebration||still!==undefined?'image':'button'}
   accessibilityLabel={name+' · '+clip.name+(still!==undefined?' · 대표 정지 프레임':'')} accessibilityHint={celebration||still!==undefined?undefined:'누르면 터치에 반응해요'}
   disabled={!interactive||celebration||still!==undefined||!focused||!foreground} onPress={()=>{setRetry(n=>n+1);if(failed===key)return;tapLight();setTransient(transient==='A06'?'A07':'A06')}}
   style={{width:size,height:size,overflow:'hidden'}}>
-  <View pointerEvents="none" style={{width:'100%',height:'100%'}}>
-   {failed===key?<Text style={{textAlign:'center',padding:8,fontSize:12}}>친구를 불러오지 못했어요.</Text>:<BoriAnimation key={key} source={source} loop={clip.loop} active={active} stillFrame={still} onFinish={finish} onFailure={fail}/>}
+  <View pointerEvents="none" style={{width:'100%',height:'100%',...(shown==='C05'?{transform:[{translateY:size*BLACK_CAT_FIT.moveDown},{scale:BLACK_CAT_FIT.scale}]}:null)}}>
+   {failed===key?<Text style={{textAlign:'center',padding:8,fontSize:12}}>친구를 불러오지 못했어요.</Text>:<BoriAnimation key={key} source={source} loop={clip.loop} active={active} stillFrame={drawnFrame} onFinish={finish} onFailure={fail}/>}
   </View>
  </Pressable>;
 }

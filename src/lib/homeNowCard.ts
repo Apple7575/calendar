@@ -18,18 +18,20 @@ export type NowKind='focusRun'|'rest'|'morning'|'priority'|'planFocus'|'focus'|'
 export type NowTarget={screen:'FocusTimer'|'GuidedRoutine'|'PriorityPlan'|'BookStudy'|'Study'|'RoutineWorkout';slot?:'morning'|'evening';day?:string};
 export type NowScene='normal'|'firstDay'|'longBreak';
 export type NowStep={goal:HabitGoal|'evening';label:string;done:boolean;current:boolean};
-export type CharacterId='C01'|'C02'|'C03'|'C04';
+export type CharacterId='C01'|'C02'|'C03'|'C04'|'C05';
+/** 홈에서 고양이가 나오는 자리의 친구(대표님 BL-107: 노란 고양이 자리에 검은 고양이). 홈 밖의 활동 장면은 노란 고양이 그대로. */
+export const HOME_CAT='C05' as const;
 /** character가 null이면 친구를 그리지 않는다(집중 타이머 중, 대표님 #37). topCrop은 June 구현 값(친구 머리 위 여백을 지금 고양이와 같게). */
 export type NowCard={kind:NowKind;title:string;detail:string;button:string;target?:NowTarget;subject?:string;steps:NowStep[];morningStep?:number;scene:NowScene;character:CharacterId|null;intro:string;loop:string;topCrop:number};
 
 /** 시간 기준은 Ian의 routineTimes와 하나(BL-27): 04~12시 아침, 21~04시 저녁. */
 export const NOW_CARD_TIMES=ROUTINE_TIMES;
 /** 친구별 머리 위 자르기(June 11/8, character-scenes/README.md). 한 장면 안에서는 바꾸지 않는다. */
-export const FRIEND_TOP_CROP:Record<CharacterId,number>={C01:.31,C02:.31,C03:.33,C04:.30};
+export const FRIEND_TOP_CROP:Record<CharacterId,number>={C01:.31,C02:.31,C03:.33,C04:.30,C05:.30};
 const NIGHT_TOP_CROP=.37;
 /** 마지막 실천 뒤 이만큼 지나 열면 '오래 쉼' 인사(Diana 질문 2, Felix 제안). 끊긴 날 수는 말하지 않는다. */
 export const LONG_BREAK_DAYS=3;
-const ROTATION:CharacterId[]=['C01','C02','C03','C04'];
+const ROTATION:CharacterId[]=['C01','C02','C03',HOME_CAT];
 
 const shortLabel=(goal:HabitGoal|'evening')=>goal==='morning'?'아침':goal==='evening'?'저녁':goal==='words'?'단어':goal==='gym'?'운동':goal==='book'?'손글씨':focusSubject(goal)??goal;
 const hourOf=(now:number)=>new Date(now).getHours();
@@ -58,8 +60,8 @@ export function homeNowCard(data:RoutineData,dayKey:string,now=Date.now()):NowCa
  const rotate=rotatingCharacter(dayKey);
  // 카드 내용을 고른다. 위에서부터 처음 맞는 줄.
  let card:Omit<NowCard,'steps'|'scene'|'topCrop'>;
- const priority=():typeof card=>({kind:'priority',title:pending!.subject,detail:pending!.nextAction||pending!.action,button:'지금 시작',subject:pending!.subject,character:'C04',intro:'A31',loop:'A01'});
- const planFocus=(subject?:string):typeof card=>({kind:'planFocus',title:subject?`${subject} · 첫 공부 준비하기`:'첫 공부 준비하기',detail:'무엇을 할지 한 줄만 정하면 시작 버튼만 누르면 돼요.',button:'준비하기',target:{screen:'PriorityPlan',day:dayKey},subject,character:'C04',intro:'A32',loop:'A32'});
+ const priority=():typeof card=>({kind:'priority',title:pending!.subject,detail:pending!.nextAction||pending!.action,button:'지금 시작',subject:pending!.subject,character:HOME_CAT,intro:'A31',loop:'A01'});
+ const planFocus=(subject?:string):typeof card=>({kind:'planFocus',title:subject?`${subject} · 첫 공부 준비하기`:'첫 공부 준비하기',detail:'무엇을 할지 한 줄만 정하면 시작 버튼만 누르면 돼요.',button:'준비하기',target:{screen:'PriorityPlan',day:dayKey},subject,character:HOME_CAT,intro:'A32',loop:'A32'});
  const morning=():typeof card=>({kind:'morning',title:'아침 루틴',detail:morningCount?`${morningCount}/${morningTotal} · 이어서 해요`:'작게 시작해도 좋아요',button:morningCount?'이어하기':'아침 루틴 시작',target:{screen:'GuidedRoutine',slot:'morning'},character:'C01',intro:morningCount?(['A11','A12','A13'][Math.min(2,morningCount-1)]):'A04',loop:morningCount?(['A11','A12','A13'][Math.min(2,morningCount-1)]):'A01'});
  // 저녁 루틴까지 마친 밤은 남은 칸을 더 내밀지 않는다.
  // W2-6 (BL-51): at night after the evening routine, steps of my order still left → only the routine is done.
@@ -69,17 +71,17 @@ export function homeNowCard(data:RoutineData,dayKey:string,now=Date.now()):NowCa
   if(g==='morning')return morning();
   if(g==='words')return {kind:'words',title:'단어 학습',detail:'오늘 단어부터 넘겨요',button:'단어 학습',target:{screen:'Study'},character:'C02',intro:'A17',loop:'A17'};
   if(g==='gym')return {kind:'gym',title:'운동',detail:'헬스장 또는 집에서',button:'운동 기록',target:{screen:'RoutineWorkout'},character:'C03',intro:'A15',loop:'A01'};
-  if(g==='book')return {kind:'book',title:'손글씨 공부',detail:'책을 펴고 첫 줄부터',button:'공부 시작',target:{screen:'BookStudy'},character:'C04',intro:'A31',loop:'A01'};
+  if(g==='book')return {kind:'book',title:'손글씨 공부',detail:'책을 펴고 첫 줄부터',button:'공부 시작',target:{screen:'BookStudy'},character:HOME_CAT,intro:'A31',loop:'A01'};
   const subject=focusSubject(g)!;
   if(pending&&pending.subject===subject)return priority();
   if(!plan)return planFocus(subject);
-  return {kind:'focus',title:`${subject} 집중`,detail:'오늘 계획 밖의 과목이에요 · 공부 화면에서 시작해요',button:'공부 화면',target:{screen:'BookStudy'},subject,character:'C04',intro:'A31',loop:'A01'};
+  return {kind:'focus',title:`${subject} 집중`,detail:'오늘 계획 밖의 과목이에요 · 공부 화면에서 시작해요',button:'공부 화면',target:{screen:'BookStudy'},subject,character:HOME_CAT,intro:'A31',loop:'A01'};
  };
  // 단계 끝 대기(awaitingChoice, 앱은 잠겨 있음)는 집중 중, 저절로 끝난 휴식(restEndedAt)은 쉬는 중으로 본다.
  // 공부 화면·집중 링크와 같은 규칙(focusFlowStage, Grace 리뷰 1).
  const waiting=timer?.awaitingChoice===true,restOver=!!timer&&!waiting&&bookRestOvertime(timer,now)!==null;
  if(timer&&(timer.phase!=='idle'||waiting||restOver)){
-  card=timer.phase==='break'||restOver?{kind:'rest',title:'쉬는 중',detail:`${timer.subject} · 쉬고 이어서 해요`,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:'C04',intro:'A39',loop:'A01'}
+  card=timer.phase==='break'||restOver?{kind:'rest',title:'쉬는 중',detail:`${timer.subject} · 쉬고 이어서 해요`,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:HOME_CAT,intro:'A39',loop:'A01'}
    // #37: 집중 중에는 카드에 친구를 넣지 않는다(집중 화면에 FocusMascot이 따로 있다).
    :{kind:'focusRun',title:'집중 이어 가기',detail:timer.subject,button:'타이머로',target:{screen:'FocusTimer'},subject:timer.subject,character:null,intro:'',loop:''};
  }else if(isEvening(now)&&!eveningDone){
