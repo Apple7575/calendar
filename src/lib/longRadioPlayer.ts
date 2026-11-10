@@ -157,3 +157,12 @@ export async function setLongRate(value: number) {
   rate = value; changed();
   await clip?.setRateAsync(value, true).catch(() => {});
 }
+
+/** One word recording from the deck (already bundled), played once from the word sheet. Not part of the radio; the sheet only offers it while the radio is idle. */
+export async function playWordSound(source: Source) {
+  try {
+    await av().setAudioModeAsync(playbackAudioMode()).catch(() => {});
+    const {sound} = await av().Sound.createAsync(source, {shouldPlay: true});
+    sound.setOnPlaybackStatusUpdate(s => { if (s.isLoaded ? s.didJustFinish : !!s.error) { sound.setOnPlaybackStatusUpdate(null); void sound.unloadAsync().catch(() => {}); } });
+  } catch { /* a word that will not play is just silent */ }
+}

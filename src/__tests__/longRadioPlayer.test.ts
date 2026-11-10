@@ -161,3 +161,13 @@ test('speed: new clips start at the chosen rate with pitch kept, and the playing
   expect(realLongResolver({id: 'x', ja: 'x'})).toBeNull();
   await setLongRate(1);
 });
+
+test('a word recording plays once and is unloaded when it ends', async () => {
+  const {playWordSound} = require('../lib/longRadioPlayer');
+  await playWordSound(7 as any);
+  const word = mockSounds[mockSounds.length - 1];
+  expect(word.source).toBe(7);
+  expect(word.status).toMatchObject({shouldPlay: true});
+  word.listener({isLoaded: true, didJustFinish: true});
+  expect(word.unloadAsync).toHaveBeenCalled();
+});

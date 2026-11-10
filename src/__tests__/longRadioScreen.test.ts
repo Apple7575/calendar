@@ -16,9 +16,9 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,...o});
-const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{})};
+const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),sound:jest.fn(async(..._a:any[])=>{})};
 jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[0.8,1,1.2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
- setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
+ setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:async()=>{},playWordSound:(...a:any[])=>mockPlayer.sound(...a),resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
 const {n3Deck}=require('../lib/n3Deck');
@@ -49,8 +49,14 @@ test('before listening: unfamiliar words (not learned yet) are listed with a tap
  const row=tree.root.findAll((n:any)=>/ 뜻 보기$/.test(n.props.accessibilityLabel??'')&&typeof n.props.onPress==='function')[0];
  await press(row);
  expect(texts(tree).join(' ')).toContain('이 이야기에서');
+ const listen=tree.root.findAllByProps({testID:'action'}).find((a:any)=>a.props.children==='소리 듣기'); // the deck already bundles this word's recording
+ expect(listen).toBeTruthy();
+ await press(listen);
+ expect(mockPlayer.sound).toHaveBeenCalledTimes(1);
+ expect(typeof mockPlayer.sound.mock.calls[0][0]).toBe('number');
  await press(tree.root.findAllByProps({testID:'action'}).find((a:any)=>a.props.children==='닫기'));
  await press(tree.root.findAllByProps({testID:'action'}).find((a:any)=>a.props.children==='듣기 시작'));
+ expect(tree.root.findAllByProps({testID:'link'}).some((a:any)=>a.props.children==='단어 안 보고 바로 듣기')).toBe(false); // Diana: "듣기 시작" is always there, no skip link
  expect(mockPlayer.start.mock.calls[0][0]).toHaveLength(51);
  expect(mockPlayer.start.mock.calls[0][2]).toBe(0);
  await renderer.act(async()=>tree.unmount());

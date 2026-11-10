@@ -1,10 +1,11 @@
 import React,{useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {Modal,Pressable,ScrollView,Switch,Text,View} from 'react-native';
+import {resolveStudyAudio} from '../../lib/studyAudio';
 import {radioCanStart} from '../../lib/commuteRadio';
 import {stopRadio} from '../../lib/commuteRadioPlayer';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {LONG_RADIO_FAKE,longRadioHomeLine,longRadioPlace,longRadioPrograms,previewWords,type LongProgram,type PreviewWord} from '../../lib/longRadio';
-import {fakeLongResolver,LONG_RATES,longRadioState,pauseLongRadio,realLongResolver,resumeLongRadio,seekLongRadio,setLongRate,startLongRadio,stopLongRadio,subscribeLongRadio} from '../../lib/longRadioPlayer';
+import {fakeLongResolver,LONG_RATES,longRadioState,pauseLongRadio,playWordSound,realLongResolver,resumeLongRadio,seekLongRadio,setLongRate,startLongRadio,stopLongRadio,subscribeLongRadio} from '../../lib/longRadioPlayer';
 import {RootScreenProps} from '../../navigation/types';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
@@ -52,7 +53,9 @@ function LongRadioBody({close}:{close:React.ReactNode}){
  const words=useMemo(()=>program?previewWords(data,program):[],[data,program]);
  if(!program)return <Page title="긴 라디오" right={close}><CardView><Copy>아직 들을 긴 글이 없어요.</Copy></CardView></Page>;
  const start=async(from:number)=>{await stopRadio();await startLongRadio(program.sentences,resolver,from);}; // 통근 라디오와 한 번에 하나만
- const sheetEl=<WordSheet program={program} words={words} state={sheet} onChange={setSheet}/>;
+ // 단어 '소리 듣기': 덱에 이미 번들된 단어 음성이 있을 때만(새로 만들지 않음). 라디오가 도는 동안은 겹치지 않게 뺀다.
+ const wordSound=(w:PreviewWord)=>radio.status!=='idle'?null:resolveStudyAudio(data.words.find(x=>x.fields?.Word===w.word&&resolveStudyAudio(x.fields,'word')!==null)?.fields,'word');
+ const sheetEl=<WordSheet program={program} words={words} state={sheet} onChange={setSheet} soundFor={wordSound}/>;
  if(radio.status==='idle')return <>{<Preview program={program} words={words} canStart={canStart} close={close} onStart={()=>void start(0)} onWord={w=>setSheet({list:false,word:w})}/>}{sheetEl}</>;
  return <>{<Player program={program} words={words} canStart={canStart} close={close} onList={()=>setSheet({list:true,word:null})}/>}{sheetEl}</>;
 }
@@ -75,8 +78,8 @@ function Preview({program,words,canStart,close,onStart,onWord}:{program:LongProg
    <Notice tone="info">이 이야기에서 낯선 단어 {words.length}개만 먼저 볼게요. 안 배운 단어 {fresh}개{weak?` · 많이 틀린 단어 ${weak}개`:''}</Notice>
    {words.map(w=><Pressable key={w.word} accessibilityRole="button" accessibilityLabel={`${w.word} 뜻 보기`} onPress={()=>onWord(w)} style={{padding:12,borderRadius:12,borderWidth:1,borderColor:c.border,backgroundColor:c.card,gap:2}}>
     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8}}>
-     <Text style={{color:c.text,fontSize:20,fontWeight:'800',flexShrink:1}}>{w.word} <Text style={{fontSize:13,fontWeight:'400',color:c.textMuted}}>{w.reading}</Text></Text>
-     <Text style={{color:w.why==='weak'?c.text:c.primary,fontSize:12,fontWeight:'700'}}>{whyLabel(w)}</Text>
+     <Text style={{color:c.text,fontSize:20,fontWeight:'800',flexShrink:1,minWidth:0}}>{w.word} <Text style={{fontSize:13,fontWeight:'400',color:c.textMuted}}>{w.reading}</Text></Text>
+     <Text numberOfLines={1} style={{color:w.why==='weak'?c.text:c.primary,fontSize:12,fontWeight:'700',flexShrink:0}}>{whyLabel(w)}</Text> {/* 한 줄로 두고 줄어들지 않게: '자주 틀려/요'로 끊기던 것(June) */}
     </View>
     <Text style={{color:c.textMuted,fontSize:14}}>{w.meaning}{w.why==='weak'?` · ${w.lapses}번 틀렸어요`:''}</Text>
    </Pressable>)}
@@ -85,7 +88,7 @@ function Preview({program,words,canStart,close,onStart,onWord}:{program:LongProg
 }
 
 /** 단어 시트 (시안 05): 읽기·뜻·이 이야기 속 문장. 목록(낯선 단어 다시 보기)에서도 같은 시트로 간다. */
-function WordSheet({program,words,state,onChange}:{program:LongProgram;words:PreviewWord[];state:{list:boolean;word:PreviewWord|null}|null;onChange:(s:{list:boolean;word:PreviewWord|null}|null)=>void}){
+function WordSheet({program,words,state,onChange,soundFor}:{soundFor:(w:PreviewWord)=>number|null;program:LongProgram;words:PreviewWord[];state:{list:boolean;word:PreviewWord|null}|null;onChange:(s:{list:boolean;word:PreviewWord|null}|null)=>void}){
  const {colors:c}=useTheme();
  if(!state)return null;
  const w=state.word,line=w?program.sentences[w.sentence]?.ja:undefined;
@@ -96,6 +99,7 @@ function WordSheet({program,words,state,onChange}:{program:LongProgram;words:Pre
      <Text style={{color:c.text,fontSize:30,fontWeight:'800'}}>{w.word} <Text style={{fontSize:15,fontWeight:'400',color:c.textMuted}}>{w.reading}</Text></Text>
      <Text style={{color:c.text,fontSize:17}}>{w.meaning}</Text>
      {line?<View style={{padding:12,borderRadius:12,backgroundColor:c.card,gap:4}}><Text style={{color:c.textMuted,fontSize:12}}>이 이야기에서</Text><Text style={{color:c.text,fontSize:17}}>{line}</Text></View>:null}
+     {soundFor(w)!==null?<Action label="소리 듣기" icon="volume-high" secondary onPress={()=>void playWordSound(soundFor(w)!)}/>:null}
      {state.list?<Link label="목록으로" onPress={()=>onChange({list:true,word:null})}/>:null}
     </>:<ScrollView contentContainerStyle={{gap:8}}>
      <Text style={{color:c.text,fontSize:18,fontWeight:'800'}}>낯선 단어 {words.length}개</Text>
