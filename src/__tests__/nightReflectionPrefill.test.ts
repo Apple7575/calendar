@@ -5,7 +5,7 @@ import {emptyData,type RoutineData} from '../lib/routineModel';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 const mockRoutine:{data:RoutineData;update:jest.Mock;ready:boolean}={data:emptyData(),update:jest.fn(async()=>{}),ready:true};
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-06',ready:mockRoutine.ready,error:null,update:mockRoutine.update,native:null,now:new Date(2026,10,6,21)})}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-06',ready:mockRoutine.ready,error:null,update:mockRoutine.update,updateNow:mockRoutine.update,native:null,now:new Date(2026,10,6,21)})}));
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
 jest.mock('../features/routine/StartTimeMap',()=>({StartTimeMap:()=>null}));
 jest.mock('../features/routine/DeskPhoto',()=>({DeskPhotoNightCard:()=>null}));

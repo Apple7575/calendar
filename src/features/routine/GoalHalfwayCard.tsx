@@ -1,4 +1,4 @@
-import React,{useState} from 'react';
+import React from 'react';
 import {Text,View,useWindowDimensions} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -10,7 +10,8 @@ import {useTheme} from '../../theme/ThemeContext';
 import {koreanTitle,radii,space} from '../../theme/tokens';
 import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
-import {Action,CardView,Copy,Notice,u} from './ui';
+import {saveBehind} from './saveBehind';
+import {Action,CardView,Copy,u} from './ui';
 
 const BAR_UNIT=8,BAR_AREA=56;
 
@@ -40,16 +41,11 @@ function Bars({weeks,target}:{weeks:{n:number;days:number}[];target:number}){
 }
 
 function Card({goal,today}:{goal:Goal;today:string}){
- const {data,update}=useRoutine(),theme=useTheme(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{fontScale}=useWindowDimensions(),big=fontScale>=1.3,[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const {data,updateNow}=useRoutine(),theme=useTheme(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{fontScale}=useWindowDimensions(),big=fontScale>=1.3;
  const half=goalHalfway(data,goal,today);
  if(!half)return null;
- const answer=async(choice:GoalHalfwayChoice)=>{
-  setBusy(true);setError('');
-  try{
-   await update(current=>setGoalHalfwayChoice(current,goal.id,choice));
-   if(choice!=='keep')nav.navigate('GoalDetail',{goalId:goal.id,open:'edit'});
-  }catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');}
-  finally{setBusy(false);}
+ const answer=(choice:GoalHalfwayChoice)=>{
+  if(saveBehind(updateNow,current=>setGoalHalfwayChoice(current,goal.id,choice),'고른 답을')&&choice!=='keep')nav.navigate('GoalDetail',{goalId:goal.id,open:'edit'});
  };
  const cell=big?undefined:{flex:1};
  return <CardView>
@@ -61,12 +57,11 @@ function Card({goal,today}:{goal:Goal;today:string}){
    <Cell big={big} title={`주 ${half.targetDays}일이면`} value={`${half.targetProjected}일`} note="처음 정한 주 목표"/>
   </View>
   <Bars weeks={half.weeks} target={half.targetDays}/>
-  <Action label="그대로 가기" disabled={busy} onPress={()=>void answer('keep')}/>
+  <Action label="그대로 가기" onPress={()=>answer('keep')}/>
   <View testID="goal-halfway-more" style={{flexDirection:big?'column':'row',gap:space.xs}}>
-   <View style={cell}><Action secondary compact label="주 목표 바꾸기" accessibilityLabel="주 목표 일수 바꾸기" disabled={busy} onPress={()=>void answer('week')}/></View>
-   <View style={cell}><Action secondary compact label="날짜 다시 정하기" disabled={busy} onPress={()=>void answer('date')}/></View>
+   <View style={cell}><Action secondary compact label="주 목표 바꾸기" accessibilityLabel="주 목표 일수 바꾸기" onPress={()=>answer('week')}/></View>
+   <View style={cell}><Action secondary compact label="날짜 다시 정하기" onPress={()=>answer('date')}/></View>
   </View>
-  {error?<Notice tone="error">{error}</Notice>:null}
  </CardView>;
 }
 
