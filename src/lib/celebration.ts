@@ -23,7 +23,8 @@ export type CelebrationKind=
  |'priorityAll'      // 오늘 우선 과제 전부 작은 시작 (G14)
  |'growth'           // 성장 단계 (G18)
  |'routineStep'      // 루틴 한 단계 (G1)
- |'planSaved';       // 내일 약속·계획 저장 (G16)
+ |'planSaved'        // 내일 약속·계획 저장 (G16)
+ |'personalBest';    // 최근 8주 내 최고를 넘음 (BL-87)
 
 /** 연속 실천 기념일. 팀장 결정: 3·7·14·30일. */
 export const STREAK_MILESTONES=[3,7,14,30] as const;
@@ -38,7 +39,7 @@ export type CelebrationSound='planSaved'|'routineStep'|'wordStep'|'interest'|'pr
 const OWN_SOUND:Record<CelebrationKind,(n?:number)=>CelebrationSound|null>={
  dayComplete:()=>'dayComplete',streak:n=>(n??0)>=14?'streak14':'streak3',stakeWon:()=>'stakeWon',comeback:()=>'comeback',
  promiseKept:()=>'promiseKept',interest:()=>'interest',wordStep:()=>'wordStep',speakingStep:()=>null,weekCheck:()=>'weekCheck',priorityAll:()=>'priorityAll',growth:()=>'priorityAll',
- routineStep:()=>'routineStep',planSaved:()=>'planSaved',
+ routineStep:()=>'routineStep',planSaved:()=>'planSaved',personalBest:()=>'promiseKept',
 };
 /** 하루 한도로 큰 축하가 중간으로 내려오면 1초 안팎의 중간 소리로. 돈이 들어온 예치금은 코인 소리. */
 const LOWERED_SOUND:Partial<Record<CelebrationKind,CelebrationSound>>={stakeWon:'interest'};
@@ -67,11 +68,12 @@ const SPECS:Record<CelebrationKind,Spec>={
  growth:{tier:'medium',effect:'effect_petal',actions:['A47','A48'],lines:['친구가 한 뼘 자랐어요!','함께 자라고 있어요.']},
  routineStep:{tier:'small',actions:['A21','A22','A33'],lines:['좋아요!','하나 끝!','잘했어요.']},
  planSaved:{tier:'small',actions:['A21'],lines:['준비 완료!']},
+ personalBest:{tier:'medium',effect:'effect_star',actions:['A22','A33'],lines:['최근 8주 내 최고를 넘었어요']},
 };
 
-export type CelebrationRequest={kind:CelebrationKind;n?:number;minutes?:number;won?:number;title?:string;character?:string};
+export type CelebrationRequest={kind:CelebrationKind;n?:number;minutes?:number;won?:number;title?:string;character?:string;note?:string};
 export type CelebrationLog={day:string;big:CelebrationKind[];last:Partial<Record<CelebrationKind,number>>;lines:string[];action?:string}|null;
-export type PlannedCelebration={kind:CelebrationKind;tier:CelebrationTier;effect?:CelebrationEffect;action:string;title:string;detail?:string;sound:CelebrationSound|null;haptic:'success'|'light';minutes?:number;won?:number;character?:string};
+export type PlannedCelebration={kind:CelebrationKind;tier:CelebrationTier;effect?:CelebrationEffect;action:string;title:string;detail?:string;sound:CelebrationSound|null;haptic:'success'|'light';minutes?:number;won?:number;character?:string;note?:string};
 
 const pick=<T,>(list:T[],seed:number,avoid?:(item:T)=>boolean)=>{const order=list.map((_,i)=>list[(seed+i)%list.length]);return order.find(item=>!avoid?.(item))??order[0];};
 const fill=(text:string,n?:number)=>text.replace('{n}',n===undefined?'':n.toLocaleString('ko-KR'));
@@ -93,7 +95,7 @@ export function planCelebration(request:CelebrationRequest,log:CelebrationLog,da
  const title=request.title??fill(line,request.n??request.minutes);
  const detail=spec.detail?fill(pick(spec.detail,seed),request.n):undefined;
  const plan:PlannedCelebration={kind:request.kind,tier,effect:tier==='small'?undefined:spec.effect,action,title,detail:tier==='big'?detail:undefined,
-  sound:celebrationSound(request.kind,tier,!!options.night,request.n),haptic:tier==='small'&&!nightQuiet?'light':'success',minutes:request.minutes,won:request.won,character:request.character};
+  sound:celebrationSound(request.kind,tier,!!options.night,request.n),haptic:tier==='small'&&!nightQuiet?'light':'success',minutes:request.minutes,won:request.won,character:request.character,...(request.note?{note:request.note}:{})};
  const next={day,big:tier==='big'?[...today.big,request.kind]:today.big,last:{...today.last,[request.kind]:now},lines:[...today.lines,title].slice(-20),action};
  return {plan,log:next};
 }

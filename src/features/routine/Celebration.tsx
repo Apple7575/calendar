@@ -72,7 +72,7 @@ function Money({plan}:{plan:PlannedCelebration}){
 }
 function Toast({plan}:{plan:PlannedCelebration}){
  const theme=useTheme(),c=theme.colors,role=colorRoles(theme),insets=useSafeAreaInsets();
- const parts=rewardParts(plan).join(' · ');
+ const parts=[...rewardParts(plan),...(plan.note?[plan.note]:[])].join(' · ');
  return <View pointerEvents="none" testID={'celebration-toast-'+plan.kind} accessibilityLiveRegion="polite" accessibilityLabel={plan.title+(parts?' '+parts:'')}
   style={{position:'absolute',left:space.md,right:space.md,top:insets.top+space.xs,flexDirection:'row',alignItems:'center',gap:space.sm,padding:space.sm,borderRadius:radii.card,backgroundColor:c.card,borderWidth:1,borderColor:role.primary.soft,overflow:'hidden'}}>
   <View style={{width:56,height:56,alignItems:'center',justifyContent:'center'}}><Mascot character={(plan.character as AnimalCharacterId|undefined)??'C03'} size={56} action={plan.action as AnimalActionId}/></View>
