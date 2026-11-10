@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Image,Modal,Pressable,Switch,View} from 'react-native';
+import {Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Switch,View,useWindowDimensions} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {saveCapture} from '../../lib/strangeCapture';
@@ -22,7 +22,8 @@ export function StrangeSheet({visible,where,screen,shot,onClose,onDone,onList}:{
  visible:boolean;where:string;screen:string|null;shot:string|null;
  onClose:()=>void;onDone:(done:StrangeDone)=>void;onList:()=>void;
 }){
- const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
+ const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion(),win=useWindowDimensions();
+ const landscape=win.width>win.height;
  const [note,setNote]=useState(''),[withShot,setWithShot]=useState(false),[busy,setBusy]=useState(false);
  // 새로 열 때마다 비운다. 캡처 켜기는 늘 꺼진 채로 시작한다.
  useEffect(()=>{if(visible){setNote('');setWithShot(false);setBusy(false);}},[visible]);
@@ -42,11 +43,13 @@ export function StrangeSheet({visible,where,screen,shot,onClose,onDone,onList}:{
   catch{onDone({kind:'failed',text:'복사하지 못했어요. 다시 해 주세요.'});}
  };
  return <Modal supportedOrientations={['portrait','landscape']} visible={visible} transparent animationType={reduced?'none':'slide'} onRequestClose={onClose}>
-  <View style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
+  <KeyboardAvoidingView testID="strange-avoid" behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="이상해요 닫기" onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
-   <View testID="strange-sheet" style={{width:'100%',maxWidth:480,borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingHorizontal:16,paddingTop:12,paddingBottom:Math.max(insets.bottom,16),gap:space.sm}}>
+   {/* 키보드가 올라오면 시트가 위로 밀리고, 세로가 모자란 가로 화면에서는 안쪽이 스크롤된다(BL-108·BL-113). */}
+   <View testID="strange-sheet" style={{width:'100%',maxWidth:landscape?640:480,maxHeight:Math.max(win.height-insets.top-8,200),borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingLeft:Math.max(insets.left,16),paddingRight:Math.max(insets.right,16),paddingTop:12}}>
+    <ScrollView testID="strange-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{gap:space.sm,paddingBottom:Math.max(insets.bottom,16)}}>
     <View accessibilityElementsHidden style={{alignSelf:'center',width:36,height:4,borderRadius:2,backgroundColor:c.border}}/>
-    <View style={u.between}><Copy size={19} weight="800">이상해요 남기기</Copy><Link label="닫기" onPress={onClose}/></View>
+    <View style={u.between}><Copy size={19} weight="800">이상해요 남기기</Copy><Link label="닫기" trail="strange-close" onPress={onClose}/></View>
     <View style={{padding:space.sm,borderRadius:16,backgroundColor:c.card,gap:2}}>
      <Copy variant="caption" muted>지금 화면</Copy><Copy weight="700">{screenLabel(screen)}</Copy>
     </View>
@@ -63,9 +66,10 @@ export function StrangeSheet({visible,where,screen,shot,onClose,onDone,onList}:{
      </View>
     </View>:null}
     <Copy variant="caption" muted>자동으로 붙어요: 빌드 · 최근 이동 20개 · 자동 확인</Copy>
-    <Action label={busy?'남기는 중…':'남기기'} loading={busy} onPress={()=>void leave()}/>
-    <View style={u.between}><Link label="복사만" onPress={()=>void copyOnly()}/><Link label="목록 보기" onPress={onList}/></View>
+    <Action label={busy?'남기는 중…':'남기기'} trail="strange-leave" loading={busy} onPress={()=>void leave()}/>
+    <View style={u.between}><Link label="복사만" trail="strange-copy" onPress={()=>void copyOnly()}/><Link label="목록 보기" trail="strange-list" onPress={onList}/></View>
+    </ScrollView>
    </View>
-  </View>
+  </KeyboardAvoidingView>
  </Modal>;
 }
