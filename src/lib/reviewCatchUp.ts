@@ -1,4 +1,4 @@
-// BL-92: spreads overdue reviews over a few days after a break. Calculation only: planStudy does not call this yet.
+// BL-92: spreads overdue reviews over a few days after a break. planStudy calls this (3 days, new cards untouched).
 // The share and the new-card numbers wait for the lead's decision, so every value is an argument with no default here.
 import { addDays } from './dateUtils';
 import { dayEnd } from './routineModel';
@@ -22,7 +22,7 @@ export function planReviewCatchUp(reviews: { id: string; due: string }[], dayKey
     .sort((a, b) => a.time - b.time || a.id.localeCompare(b.id));
   const overdue = due.filter(r => r.time < start), today = due.filter(r => r.time >= start);
   // A bad value means today's behavior: everything due stays in the plan and nothing is reduced.
-  const usable = positive(daysLeft) && positive(minDailyShare) && Number.isInteger(reducedNewLimit) && reducedNewLimit >= 0;
+  const usable = positive(daysLeft) && positive(minDailyShare) && Number.isInteger(reducedNewLimit) && reducedNewLimit >= 0 && Number.isInteger(normalNewLimit);
   const dailyShare = usable ? Math.min(overdue.length, Math.max(Math.ceil(overdue.length / daysLeft), minDailyShare)) : overdue.length;
   return {
     todayIds: [...overdue.slice(0, dailyShare), ...today].map(r => r.id),

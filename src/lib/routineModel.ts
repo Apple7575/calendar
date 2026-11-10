@@ -4,6 +4,8 @@ import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './s
 import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
 import { recallBonus } from './recallReward';
 import { recordStudyAnswer } from './studyHistory';
+import { planReviewCatchUp } from './reviewCatchUp';
+import { dateKeysBetween } from './dateUtils';
 
 export type Unit = "morning" | "words" | "gym";
 export type Level = "min" | "full";
@@ -49,7 +51,7 @@ export type AdditionalPlan={kind:'new'|'review'|'quick';ids:string[];complete:st
 export type Day = {
   paid: Record<Unit, number>; morning: boolean[];
   morningPlan?: MorningStep[];
-  plan?: { ids: string[]; reviewIds: string[]; newLimit: number };
+  plan?: { ids: string[]; reviewIds: string[]; newLimit: number; /** BL-92: the routine day the overdue-review split began; later days count the days left from it. */ catchUpStart?: string };
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
@@ -189,15 +191,31 @@ export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.lea
 /** A mark takes effect from the routine day after it was made, so 'tomorrow first' never changes today. */
 const readyMark = (w:Word,key:string) => { const mark=learnFirstMark(w); return mark&&routineDay(new Date(mark))<key?mark:''; };
 const firstMarkedOn = (key:string) => (a:Word,b:Word) => { const x=readyMark(a,key),y=readyMark(b,key); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
+/** BL-92: overdue reviews are paid back over this many days (lead's decision). New cards and rewards are not touched. */
+export const CATCH_UP_DAYS = 3;
+function catchUpWindow(data: RoutineData, key: string, hasBacklog: boolean): { start: string; daysLeft: number } | undefined {
+  const prev = Object.keys(data.days).filter(k => k < key && typeof data.days[k].plan?.catchUpStart === 'string').sort().pop();
+  const start = prev ? data.days[prev].plan!.catchUpStart! : '';
+  const used = start && /^\d{4}-\d{2}-\d{2}$/.test(start) && start <= key ? dateKeysBetween(start, key).length - 1 : CATCH_UP_DAYS;
+  if (used < CATCH_UP_DAYS) return { start, daysLeft: CATCH_UP_DAYS - used };
+  return hasBacklog ? { start: key, daysLeft: CATCH_UP_DAYS } : undefined;
+}
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
   const active = new Set(data.decks.filter(d => d.active).map(d => d.id));
   const pool = data.words.filter(w => active.has(w.deckId) && canStudyWord(w,key));
-  const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
+  const due = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
+  // BL-92: only Review cards can wait; Learning and Relearning cards always stay on today's plan.
+  const reviewCards = due.filter(w => w.card.state === State.Review);
+  const probe = planReviewCatchUp(reviewCards.map(w => ({ id: w.id, due: w.card.due })), key, { daysLeft: 1, minDailyShare: 1, reducedNewLimit: data.newLimit, normalNewLimit: data.newLimit });
+  const window = catchUpWindow(data, key, probe.backlog > 0);
+  const split = window ? planReviewCatchUp(reviewCards.map(w => ({ id: w.id, due: w.card.due })), key, { daysLeft: window.daysLeft, minDailyShare: 1, reducedNewLimit: data.newLimit, normalNewLimit: data.newLimit }) : probe;
+  const later = new Set(split.laterIds);
+  const review = due.filter(w => !later.has(w.id));
   // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
   const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
-  return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
+  return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit, ...(window ? { catchUpStart: window.start } : {}) } }));
 }
 export function studyProgress(day: Day) {
   const excludedIds=new Set(day.excludedStudyIds??[]),ids=day.plan?.ids.filter(id=>!excludedIds.has(id))??[],reviewIds=day.plan?.reviewIds.filter(id=>!excludedIds.has(id))??[];
