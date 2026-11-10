@@ -1,4 +1,4 @@
-import {addSmallGoal,completeSmallGoal,deleteSmallGoal,dueAtFrom,editSmallGoal,goalDueLine,hasSoonSmallGoal,wrapsAsKorean,readSmallGoals,settleSmallGoals,SMALL_GOAL_POLICY as P,smallGoalNews,smallGoalPenaltyMinutes,smallGoalViews,waiversLeft} from '../lib/smallGoals';
+import {addSmallGoal,completeSmallGoal,defaultDue,deleteSmallGoal,dueAtFrom,editSmallGoal,goalDueLine,hasSoonSmallGoal,wrapsAsKorean,readSmallGoals,settleSmallGoals,SMALL_GOAL_POLICY as P,smallGoalNews,smallGoalPenaltyMinutes,smallGoalViews,waiversLeft} from '../lib/smallGoals';
 import {emptyData,earned,getDay,RoutineData} from '../lib/routineModel';
 import {saveGoal,deleteGoal,readGoals} from '../lib/routineGoals';
 import {penaltyMinutesOnDay,rewardSyncExtras} from '../lib/focusPenalty';
@@ -31,18 +31,23 @@ describe('the numbers live in one place',()=>{
 });
 
 describe('adding',()=>{
- test('needs a real, active big goal, a title and a deadline at least 30 minutes away',()=>{
+ test('needs a real, active big goal, a title and a deadline at least an hour away',()=>{
   const {d,goalId}=base(),now=t(2);
   expect(()=>addSmallGoal(d,'nope',{title:'a',dueAt:iso(now+3600000)},now)).toThrow();
   expect(()=>addSmallGoal(d,goalId,{title:'  ',dueAt:iso(now+3600000)},now)).toThrow();
   expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:'tomorrow'},now)).toThrow();
-  expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:iso(now+29*60000)},now)).toThrow();
-  expect(readSmallGoals(addSmallGoal(d,goalId,{title:' 5쪽 읽기 ',dueAt:iso(now+30*60000)},now))[0]).toMatchObject({goalId,title:'5쪽 읽기'});
+  expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:iso(now+59*60000)},now)).toThrow('마감은 1시간 뒤부터 정할 수 있어요.');
+  expect(readSmallGoals(addSmallGoal(d,goalId,{title:' 5쪽 읽기 ',dueAt:iso(now+60*60000)},now))[0]).toMatchObject({goalId,title:'5쪽 읽기'});
  });
  test(`keeps at most ${P.perGoalLimit} for one big goal`,()=>{
   let {d,goalId}=base();
   for(let i=0;i<P.perGoalLimit;i++)d=addSmallGoal(d,goalId,{title:'x',dueAt:iso(t(20))},t(2,12,0,i));
   expect(()=>addSmallGoal(d,goalId,{title:'x',dueAt:iso(t(20))},t(2,13))).toThrow();
+ });
+ test('the shortest deadline still leaves 30 minutes to earn the reward',()=>expect(P.minLeadMinutes-P.rewardMinAgeMinutes).toBeGreaterThanOrEqual(30));
+ test('the default deadline is still valid some minutes after the form opens',()=>{
+  const {d,goalId}=base(),opened=t(2,12,0),{date,clock}=defaultDue(opened);
+  expect(readSmallGoals(addSmallGoal(d,goalId,{title:'a',dueAt:dueAtFrom(date,clock)!},opened+5*60000))).toHaveLength(1);
  });
  test('two added in the same millisecond get different ids',()=>{
   let {d,goalId}=base();
@@ -335,7 +340,7 @@ describe('what the screens say',()=>{
  });
  test('the deadline message',()=>{
   const {d,goalId}=base();
-  expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:iso(t(2,12,10))},t(2))).toThrow('마감은 30분 뒤부터 정할 수 있어요.');
+  expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:iso(t(2,12,10))},t(2))).toThrow('마감은 1시간 뒤부터 정할 수 있어요.');
  });
  test('the goal card line',()=>{
   const {d,goalId}=withDue(t(10,18),t(10,20),t(13,18));

@@ -17,7 +17,7 @@ export const SMALL_GOAL_POLICY={
  dailyRewardCapMinutes:30 as number|null,
  rewardMinAgeMinutes:30,
  waiversPerWeek:1,
- minLeadMinutes:30,
+ minLeadMinutes:60,
  soonMinutes:120,
  freeEdits:1,
  perGoalLimit:100,
@@ -44,12 +44,13 @@ function requireRow(data:RoutineData,id:string){
  if(!row)throw new Error('작은 목표를 찾지 못했어요.');
  return row;
 }
+const minutesLabel=(n:number)=>n%60?`${n}분`:`${n/60}시간`;
 function clean(input:SmallGoalInput,now:number,dueChanged=true){
  const title=input.title.trim();
  if(!title)throw new Error('작은 목표 이름을 적어 주세요.');
  if([...title].length>P.titleLimit)throw new Error(`작은 목표 이름은 ${P.titleLimit}자까지 적을 수 있어요.`);
  if(!time(input.dueAt))throw new Error('마감 날짜와 시각을 확인해 주세요.');
- if(dueChanged&&Date.parse(input.dueAt)-now<P.minLeadMinutes*MIN)throw new Error(`마감은 ${P.minLeadMinutes}분 뒤부터 정할 수 있어요.`);
+ if(dueChanged&&Date.parse(input.dueAt)-now<P.minLeadMinutes*MIN)throw new Error(`마감은 ${minutesLabel(P.minLeadMinutes)} 뒤부터 정할 수 있어요.`);
  return {title,dueAt:new Date(input.dueAt).toISOString()};
 }
 /** 날짜("YYYY-MM-DD")와 시각("HH:MM")을 이 기기 시간대의 한 순간으로 읽는다. 읽지 못하면 null. */
@@ -197,5 +198,5 @@ export function dueParts(at:number|string){
  const d=new Date(at);
  return {date:`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,clock:`${pad(d.getHours())}:${pad(d.getMinutes())}`};
 }
-/** 추가 폼의 처음 값: 한 시간 뒤를 10분 단위로 올린 시각. */
-export const defaultDue=(now=Date.now())=>dueParts(Math.ceil((now+60*MIN)/(10*MIN))*10*MIN);
+/** 추가 폼의 처음 값: 최소 여유에 30분을 더한 뒤 10분 단위로 올린 시각. 폼을 열어 둔 사이에 최소 여유 안으로 들어오지 않게 한다. */
+export const defaultDue=(now=Date.now())=>dueParts(Math.ceil((now+(P.minLeadMinutes+30)*MIN)/(10*MIN))*10*MIN);
