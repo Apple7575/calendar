@@ -3,7 +3,9 @@ import { getDay, learnFirstMark, planStudy, RoutineData, routineDay, Word } from
 
 /** BL-93: a word seen on the street, looked up in the decks the app already has. No AI call. */
 export type StreetWordStatus = 'new' | 'first' | 'today' | 'learned' | 'paused';
-export type StreetWordResult = { word: Word; status: StreetWordStatus };
+/** via: set only when the plain search found nothing and the word was found another way (BL-103). */
+export type StreetWordVia = 'inside' | 'okurigana';
+export type StreetWordResult = { word: Word; status: StreetWordStatus; via?: StreetWordVia };
 
 /** Same text for any way of typing Japanese: width, katakana/hiragana, spaces and Latin case do not matter. */
 function normalize(text: string): string {
@@ -36,16 +38,37 @@ function matchRank(word: Word, query: string): number | null {
   return targets.some(t => t.includes(query)) ? 2 : null;
 }
 
+const KANJI = /[㐀-鿿々〆]/g;
+const kanjiCount = (text: string) => (text.match(KANJI) ?? []).length;
+/** Width-normalized text with every hiragana removed, so 売切れ and 売り切れ both become 売切. */
+const withoutHiragana = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[ぁ-ゖ]/g, '');
+
+/** BL-103, only when the plain search found nothing: the same word written without its hiragana (2+ kanji), then deck words written inside the input (2+ letters, with a kanji; longest first). */
+function widerMatches(words: Word[], query: string): { word: Word; via: StreetWordVia }[] {
+  const bare = withoutHiragana(query);
+  if (kanjiCount(bare) >= 2) {
+    const same = words.filter(w => withoutHiragana(w.front) === bare);
+    if (same.length) return same.map(word => ({ word, via: 'okurigana' as const }));
+  }
+  const q = normalize(query);
+  return words
+    .map(word => ({ word, front: normalize(word.front) }))
+    .filter(({ front }) => front.length >= 2 && kanjiCount(front) >= 1 && q.includes(front))
+    .sort((a, b) => b.front.length - a.front.length)
+    .map(({ word }) => ({ word, via: 'inside' as const }));
+}
+
 export function searchStreetWords(data: RoutineData, query: string, key: string, limit = 20): StreetWordResult[] {
   const q = normalize(query);
   if (!q) return [];
-  const found = data.words
-    .filter(w => w.active !== false && w.kind !== 'sentence')
+  const words = data.words.filter(w => w.active !== false && w.kind !== 'sentence');
+  const found: { word: Word; via?: StreetWordVia }[] = words
     .flatMap(word => { const rank = matchRank(word, q); return rank === null ? [] : [{ word, rank }]; })
     .sort((a, b) => a.rank - b.rank)
-    .slice(0, limit);
+    .map(({ word }) => ({ word }));
+  const shown = (found.length ? found : widerMatches(words, query)).slice(0, limit);
   const context = statusContext(data, key);
-  return found.map(({ word }) => ({ word, status: statusOf(word, context) }));
+  return shown.map(({ word, via }) => ({ word, status: statusOf(word, context), ...(via ? { via } : {}) }));
 }
 
 /** Only a word that tomorrow can actually bring gets the mark; anything else returns the same data. */

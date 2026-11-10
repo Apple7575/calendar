@@ -16,6 +16,7 @@ export function StreetWordSearch(){
  const action=({word,status}:StreetWordResult)=>status==='new'?<Link label="내일 먼저" disabled={busy} onPress={()=>void mark(word.id,true)}/>:status==='first'?<Link label="내일 먼저 취소" disabled={busy} onPress={()=>void mark(word.id,false)}/>:<View style={{paddingHorizontal:space.xs}}><Copy muted size={12}>{STATUS_TEXT[status]}</Copy></View>;
  return <View style={{gap:8}}>
   <Field clearable accessibilityLabel="길에서 만난 단어 찾기" value={query} onChangeText={setQuery} placeholder="길에서 만난 단어 찾기 · 한자 · 읽기 · 뜻"/>
+  {results.some(r=>r.via)?<View style={{paddingHorizontal:4}}><Copy muted size={12}>똑같은 단어는 없어서, 비슷한 단어를 보여 드려요.</Copy></View>:null}
   {results.map(result=><View key={result.word.id} style={[u.between,{paddingHorizontal:4}]}>
    <View style={{flexShrink:1}}><Copy weight="700">{result.word.front}</Copy><Copy muted size={12}>{[result.word.fields?.Word_Reading,result.word.back].filter(Boolean).join(' · ')}</Copy></View>
    {action(result)}
