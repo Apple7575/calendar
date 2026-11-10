@@ -5,6 +5,7 @@ import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
 import { recallBonus } from './recallReward';
 import { recordStudyAnswer } from './studyHistory';
 import { balanceAnswer, deferredIdsOf, splitReviewLoad } from './reviewBalance';
+import { arrangeReviewOrder, inPlannedOrder } from './reviewOrder';
 
 export type Unit = "morning" | "words" | "gym";
 export type Level = "min" | "full";
@@ -197,7 +198,7 @@ export function planStudy(data: RoutineData, key: string): RoutineData {
   const due = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
   // BL-127: a heavy day keeps part of its Review cards for the next days.
-  const deferred = splitReviewLoad(data, key, due), review = due.filter(w => !deferred.has(w.id));
+  const deferred = splitReviewLoad(data, key, due), review = arrangeReviewOrder(due.filter(w => !deferred.has(w.id)), key);
   // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
   const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
   return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit, ...(deferred.size ? { deferredIds: [...deferred] } : {}) } }));
@@ -219,8 +220,9 @@ export function studyDeckProgress(data:RoutineData,key:string,deckId?:string){
 export function pendingWords(data: RoutineData, key: string, level: Level,deckId?:string): Word[] {
   const day = getDay(data, key);
   const ids = new Set(level === "min" ? day.plan?.reviewIds : day.plan?.ids);
-  const sorted = data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
-    .sort((a, b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id));
+  // BL-128: review cards follow the mixed order saved in the plan.
+  const sorted = inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
+    .sort((a, b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id)), day.plan?.ids ?? []);
   // BL-93: marked words lead among the new cards only; each review card keeps its place.
   const fresh = sorted.filter(w => w.card.state === State.New).sort(firstMarkedOn(key));
   let next = 0;
@@ -253,8 +255,8 @@ function extraDay(day:Day,plan:AdditionalPlan,deckId?:string):Day{return deckId?
 export function pendingAdditionalWords(data: RoutineData, key: string,deckId?:string): Word[] {
   const plan = additionalPlan(data,key,deckId);
   const ids = new Set(plan?.ids ?? []), done = new Set(plan?.complete ?? []);
-  return data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !done.has(w.id))
-    .sort((a,b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id));
+  return inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !done.has(w.id))
+    .sort((a,b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id)), plan?.ids ?? []);
 }
 export function nextAdditionalWord(data: RoutineData, key: string, now: Date,deckId?:string): Word | undefined {
   const pending = pendingAdditionalWords(data,key,deckId);
@@ -276,7 +278,7 @@ export function startAdditionalStudy(data: RoutineData, key: string, kind: 'new'
   const candidates=additionalCandidates(data,key,kind,deckId).slice(0,count);
   if(kind==='quick'&&candidates.length<3)throw new Error('오늘 아직 보상받지 않은 복습 카드가 3장 필요해요.');
   if(!candidates.length)throw new Error(kind==='new'?'남은 새 단어가 없어요. 복습 더 하기를 선택해 주세요.':'복습할 카드가 아직 없어요. 새 단어 더 하기를 선택해 주세요.');
-  return withDay(data,key,day=>extraDay(day,{kind,ids:candidates.map(w=>w.id),complete:[],reward:{granted:0,withheld:0},
+  return withDay(data,key,day=>extraDay(day,{kind,ids:arrangeReviewOrder(candidates,key).map(w=>w.id),complete:[],reward:{granted:0,withheld:0},
     completedIds:additionalPlan(data,key,deckId)?.completedIds??[],responses:additionalPlan(data,key,deckId)?.responses??0},deckId));
 }
 export function answerAdditionalWord(data: RoutineData,key: string,id: string,grade: Grade,now: Date,seconds: number,deckId?:string,presentedReps?:number): RoutineData {
