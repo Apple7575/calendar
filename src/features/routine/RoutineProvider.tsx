@@ -52,7 +52,7 @@ export type RoutineValue = {
   syncingDecks: boolean; deckError: string | null; syncDecks: () => Promise<number>;
   backupState: {busy:boolean;lastAt:string|null;error:string|null}; backupNow:()=>Promise<void>; restoreBackup:()=>Promise<void>; restoreSetAside:()=>Promise<{back:number;stay:number}>;
   update: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
-  /** Word grading only: shows the change at once and saves behind it. Throws if it cannot start; the promise rejects if the save failed and the change was taken back. */
+  /** Shows the change at once and saves behind it; the phone is paid only from what reached the disk. Throws if it cannot start; the promise rejects if the save failed and the change was taken back. */
   updateNow: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
   /** What is on the disk now. Anything paid to the phone must come from this, not from data, which can be ahead of the disk. */
   readSaved:()=>RoutineData;

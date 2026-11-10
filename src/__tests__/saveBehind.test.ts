@@ -91,7 +91,7 @@ test('nothing goes to the phone from a change that is not on the disk yet',async
  await renderer.act(async()=>tree.unmount());
 });
 
-// A new caller here is a decision: anything touching money or rewards stays on update, which waits for the disk.
+// A new caller here is a decision: anything touching money or rewards needs its own review (decision #78 did, for two buttons, with updateNow directly).
 test('only the screens that pay nothing use it, and none of those lines touches a reward',()=>{
  const fs=require('fs'),path=require('path'),dir=path.join(__dirname,'../features/routine');
  const allowed=['FixedNotice','GoalHalfwayCard','GoalLinksForm','GuidedRoutineScreen','JapaneseQuizScreen','NextStudyScreen','NightReflectionScreen','SavedStudyScreen','StreetWordSearch','StudyCardMenu','StudyRecapButton','WordMemoEditor'];

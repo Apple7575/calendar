@@ -41,7 +41,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const pending=receipt?receipt.rewardStatus==='pending':!!p.pending,minutes=batch?.minutes??p.minutes;
  const cash=p.pending&&!pending?Math.max(0,(data.money?.entries??[]).filter(e=>e.source==='output').reduce((n,e)=>n+e.amount,0)-(p.cashBaseline??0)):p.cash;
  const wallet=timeWallet(getDay(data,dayKey),dayKey,native);
- const close=()=>p.continueTo?navigation.replace(p.continueTo):navigation.canGoBack()?navigation.goBack():navigation.navigate('Main',{screen:'Study'});
+ const close=()=>p.continueTo?navigation.popTo(p.continueTo):navigation.canGoBack()?navigation.goBack():navigation.navigate('Main',{screen:'Study'});
  const nextLabel=p.kind==='reservation'?'공부 이어가기':p.continueTo==='FocusTimer'?'공부 시작하기':p.kind==='handwriting'?'이어서 공부하기':'다음 공부 준비하기';
  const asking=data.bookTimer?.awaitingChoice===true&&!pending,second=rewardSecondPage({asking});
  const continueStudy=()=>p.kind==='handwriting'&&(data.bookTimer?.phase==='focus'||asking)?navigation.popTo('FocusTimer'):close();

@@ -52,7 +52,7 @@ beforeAll(()=>warmRender(()=>React.createElement('View')),WARM_TIMEOUT);
 beforeEach(()=>{jest.clearAllMocks();jest.spyOn(Alert,'alert').mockImplementation(()=>{});});
 
 describe('guided routine',()=>{
- const element=()=>React.createElement(GuidedRoutineScreen,{route:{params:{slot:'morning'}},navigation:{goBack:jest.fn(),replace:jest.fn(),popTo:jest.fn(),navigate:jest.fn()}} as any);
+ const element=()=>React.createElement(GuidedRoutineScreen,{route:{params:{slot:'morning'}},navigation:{goBack:jest.fn(),replace:jest.fn(),popTo:jest.fn(),navigate:jest.fn(),isFocused:()=>true}} as any);
  async function open(){let tree:any;await renderer.act(async()=>{tree=renderer.create(element());});return tree;}
  const startLabel=(tree:any)=>tree.root.findAll((n:any)=>n.props.testID==='press'&&/루틴 시작/.test(String(n.props.press)))[0].props.press;
 
@@ -68,14 +68,9 @@ describe('guided routine',()=>{
   await renderer.act(async()=>tree.unmount());
  });
 
- test('finishing a step still waits for the disk, because it can pay',async()=>{
-  const r=routine(emptyData());const tree=await open();
-  await tap(tree,element,startLabel(tree));
-  r.updateNow.mockClear();
-  await tap(tree,element,'이 행동 마쳤어요');
-  expect(r.update).toHaveBeenCalledTimes(1);
-  expect(r.updateNow).not.toHaveBeenCalled();
-  await renderer.act(async()=>tree.unmount());
+ test('choosing a level still waits for the disk, because it can pay',()=>{
+  const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/GuidedRoutineScreen.tsx'),'utf8');
+  expect(src).toContain('const saved=await runSaved(s=>{let next=withDay');
  });
 });
 

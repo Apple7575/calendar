@@ -16,7 +16,7 @@ import {useTimerScreenHold} from './useTimerScreenHold';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useIsFocused} from '@react-navigation/native';
 import {useRoutine} from './RoutineProvider';
-import {saveBehind} from './saveBehind';
+import {saveBehind,tellNotSaved} from './saveBehind';
 import {Action,CardView,CharacterPeek,Copy,IconAction,Link,Notice,Page,Progress,u} from './ui';
 import {Segments} from './experience';
 import {control,space,type} from '../../theme/tokens';
@@ -49,13 +49,19 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const run=(fn:Parameters<typeof update>[0],undo?:()=>void)=>{saveBehind(updateNow,fn,'방금 누른 타이머 변경을',undo);};
  const runSaved=async(fn:Parameters<typeof update>[0])=>{if(busy)return false;setBusy(true);setError('');try{await update(fn);return true}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.');return false}finally{setBusy(false)}};
  const choose=async(value:Level)=>{if(busy)return;let added=0;const saved=await runSaved(s=>{let next=withDay(s,dayKey,d=>({...d,guidedLevels:{...d.guidedLevels,[slot]:value}}));if(slot==='morning'){next=checkMorning(next,dayKey,value);added=getDay(next,dayKey).paid.morning-getDay(s,dayKey).paid.morning;}return next;});if(saved&&added>0)navigation.replace('RoutineReward',{unit:'morning',level:value,added});};
- const finish=async()=>{
-  if(current===undefined||busy)return;setBusy(true);setError('');let added=0,finished=false;
-  let paidAfter=0;
-  try{await update(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);return following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id)});tapSuccess();
-   if(finished&&slot==='morning'&&added>0)navigation.replace('RoutineReward',{unit:'morning',level,added});else if(finished&&(slot!=='morning'||paidAfter>0)){setCelebrate(true);tapSuccess();}
-   else if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
-  }catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.')}finally{setBusy(false)}
+ // Decision #78: the next step shows on the press. The phone is paid only from the disk, and the reward screen waits for the save.
+ const finishedAt=useRef(0);
+ const finish=()=>{
+  if(current===undefined||busy||Date.now()-finishedAt.current<400)return;setError('');let added=0,finished=false;
+  let paidAfter=0,saved:Promise<void>;const at=Date.now();
+  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);return following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at)});}
+  catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.');return;}
+  finishedAt.current=at;tapSuccess();
+  if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
+  void saved.then(()=>{
+   if(!finished||!navigation.isFocused())return;
+   if(slot==='morning'&&added>0)navigation.replace('RoutineReward',{unit:'morning',level,added});else if(slot!=='morning'||paidAfter>0){setCelebrate(true);tapSuccess();}
+  },()=>{finishedAt.current=0;tellNotSaved('방금 마친 행동을 저장하지 못해 되돌렸어요. 다시 눌러 주세요.');});
  };
  const passed=required.map((_,n)=>n).reduce<boolean[]>((flags,n)=>{const i=required[n];flags[i]=!!done[i]||skipped.includes(stepIds[i]);return flags},[]),previous=previousGuidedIndex(required,passed,current??steps.length),others=required.filter(i=>!done[i]&&i!==current);
  const goBack=()=>{if(previous===undefined)return;const wasDone=!!done[previous];setSkipped(list=>list.filter(id=>id!==steps[previous].id));void runSaved(s=>startGuidedStep(wasDone?undoGuidedStep(s,dayKey,slot,previous):s,dayKey,slot,steps[previous].id));};
