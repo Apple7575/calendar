@@ -61,6 +61,8 @@ export function addSpeakingChars(rewards:SpeakingDayRewards,credited:number){
 }
 /** BL-101: steps earned today by a pasted conversation, which give time and, for now, no money. */
 const externalSteps=(data:RoutineData,key:string)=>Array.isArray(data.speakingImports)?data.speakingImports.reduce((n,r)=>n+(r?.rewardDay===key?whole(r.stepsPaid):0),0):0;
+/** The same steps as minutes, which the interest on unused time leaves out. */
+export const externalSpeakingMinutes=(data:RoutineData,key:string)=>externalSteps(data,key)*SPEAKING_POLICY.stepMinutes;
 /** Today's state, and how much more earns the next 5 minutes. `saying` is what is being said now, not yet counted. */
 export function speakingToday(data:RoutineData,key:string,saying=0){
  const {chars,steps}=dayRewards(data.days[key]);

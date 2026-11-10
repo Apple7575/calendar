@@ -5,6 +5,7 @@ import {validateStudyState} from '../lib/studyHistory';
 import {penaltyMinutesOnDay,rewardSyncExtras} from '../lib/focusPenalty';
 import {dailyTimeline} from '../lib/dailyTimeline';
 import {pauseBookTimer,resumeBookTimer,startBookTimer,stopBookTimer} from '../lib/bookStudy';
+import {registerSpeakingImport} from '../lib/speakingImport';
 import {
  activeWeeklyRules,COMMITMENT_POLICY,dayPromise,repairSavedData,promiseOutcomesOn,placeWeeklyStake,reconcileCommitments,saveWeeklyReview,setTomorrowPromise,
  STUDY_DAY_FOCUS_MINUTES,studyDayKeys,weekKeyOf,weeklyInterest,weeklyStake,saveWeeklyNote,weeklyNote,
@@ -287,6 +288,30 @@ describe('interest on unused time',()=>{
  test('without the money wallet the days are kept with 0원',()=>{
   const d=reconcileCommitments(consumed(earnOn(emptyData(),MON,45),{[MON]:0}),t(10,5));
   expect(weeklyInterest(d,MON)).toMatchObject({won:0,days:[{unusedMinutes:45,won:0}]});
+ });
+ describe('BL-101: time earned by a pasted conversation pays no interest',()=>{
+  // 500 + 1,000 + 1,500 Japanese characters are three steps, 15 minutes.
+  const pasted=(d:RoutineData)=>registerSpeakingImport(d,{id:'gpt',language:'ja',mode:'own',lines:[{fingerprint:'a',chars:3000}]},t(9,12));
+  const settled=(d:RoutineData,used:number)=>reconcileCommitments(consumed(d,{[MON]:used}),t(10,5));
+  test('the time stays usable and stays in the unused count, only the money leaves it out',()=>{
+   const d=settled(pasted(earnOn(base(),MON,45)),0);
+   expect(earned(getDay(d,MON))).toBe(60);
+   expect(weeklyInterest(d,MON).days).toEqual([{dayKey:MON,unusedMinutes:60,won:1200,emergency:false}]);
+   expect(moneySummary(d).balance).toBe(1200);
+  });
+  test('time played comes out of app-earned time first, so what is left over is not paid on',()=>{
+   const d=settled(pasted(earnOn(base(),MON,20)),15);
+   expect(weeklyInterest(d,MON).days[0]).toMatchObject({unusedMinutes:20,won:0});
+  });
+  test('app speaking on the same day still earns interest',()=>{
+   let d=withDay(base(),MON,day=>({...day,bonus:{...day.bonus,speaking:20}}));
+   d={...d,speakingImports:[{id:'x',source:'chatgpt',language:'en',mode:'own',at:new Date(t(9,12)).toISOString(),day:MON,confirmedChars:2000,fingerprints:[],rewardDay:MON,creditedChars:1000,stepsPaid:2,minutes:10}]};
+   expect(weeklyInterest(settled(d,0),MON).days[0]).toMatchObject({unusedMinutes:20,won:300});
+  });
+  test('a conversation credited to another day takes nothing from this one',()=>{
+   const d={...earnOn(base(),MON,30),speakingImports:[{id:'x',source:'chatgpt' as const,language:'en' as const,mode:'own' as const,at:new Date(t(8,12)).toISOString(),day:key(8),confirmedChars:2000,fingerprints:[],rewardDay:key(8),creditedChars:1000,stepsPaid:2,minutes:10}]};
+   expect(weeklyInterest(settled(d,0),MON).days[0]).toMatchObject({unusedMinutes:30,won:900});
+  });
  });
 });
 

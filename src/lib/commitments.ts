@@ -6,6 +6,7 @@ import {emergencyUnlocksOn} from './emergencyUnlock';
 import {focusSecondsOnDay,isActivityComplete,routineActivities} from './routineActivity';
 import {repairDeckFinishBy} from './deckFinish';
 import {ruleOffAt,ruleOffDuring} from './ruleSwitches';
+import {externalSpeakingMinutes} from './speaking';
 
 /**
  * Promises made ahead of time (planning meeting 2026-11-06, user: "추천대로"; docs/plan-2026-11-06-ideas.md): a weekly stake,
@@ -255,7 +256,9 @@ function settleInterest(data:RoutineData,now:number):RoutineData{
   const used=consumedOn(next,key);if(used===undefined)continue;
   const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used),emergency=emergencyUnlocksOn(next,key).length>0;
   const room=Math.max(0,P.interest.weeklyCapWon-weeklyInterest(next,weekKeyOf(key)).won);
-  const won=next.money&&!emergency?Math.min(room,Math.floor(unusedMinutes/P.interest.perMinutes)*P.interest.won):0;
+  // BL-101: 외부 대화로 번 시간은 쓸 수는 있어도 이자는 없다. unusedMinutes는 실제 남은 시간 그대로 둔다.
+  const payable=Math.max(0,unusedMinutes-externalSpeakingMinutes(next,key));
+  const won=next.money&&!emergency?Math.min(room,Math.floor(payable/P.interest.perMinutes)*P.interest.won):0;
   next={...next,interestDays:{...interestDays(next),[key]:{unusedMinutes,won,emergency}}};
   next=addMoney(next,'interest:'+key,won,dayEnd(key).getTime(),'안 쓴 시간 이자');
  }
