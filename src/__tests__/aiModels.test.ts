@@ -8,7 +8,12 @@ const noEnv=()=>undefined;
 
 describe('defaults: production models, except reports moved to gpt-5.6-sol (decision #42)',()=>{
  test('mini for photos, speaking and helper (decided after the photo test); sol for both report kinds',()=>{
-  expect(DEFAULT_MODELS).toEqual({handwriting:'gpt-5-mini',speaking:'gpt-5-mini',helper:'gpt-5-mini',reportLight:'gpt-5.6-sol',reportDeep:'gpt-5.6-sol'});
+  expect(DEFAULT_MODELS).toEqual({handwriting:'gpt-5-mini',speaking:'gpt-5-mini',helper:'gpt-5-mini',reportLight:'gpt-5.6-sol',reportDeep:'gpt-5.6-sol',recall:'gpt-5.4-mini-2026-03-17'});
+ });
+ test('morning recall has its own env name, so it can change without the photo model (BL-96)',()=>{
+  expect(MODEL_ENV.recall).toBe('RECALL_MODEL');
+  expect(RETIRES[DEFAULT_MODELS.recall]).toBeUndefined();
+  expect(modelFor('recall',k=>k==='HANDWRITING_MODEL'?'gpt-5':undefined)).toBe('gpt-5.4-mini-2026-03-17');
  });
  test('no default is a model that retires on 2026-12-11, except the mini jobs still waiting for the photo test',()=>{
   const retiring=Object.entries(DEFAULT_MODELS).filter(([,m])=>RETIRES[m]).map(([f])=>f).sort();

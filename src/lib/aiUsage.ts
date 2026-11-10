@@ -11,7 +11,7 @@ export const KRW_PER_USD=1500;      // 추정(운영비 챌린지와 같은 가�
 export const MONTHLY_ALERT_KRW=10000; // 제안: 이번 달 알림선
 export const ALERT_RATIO=.8;
 
-const FEATURES:[string,string][]=[['speaking-coach','말하기 AI'],['handwriting-study','필기 사진 인식'],['transcribe','받아쓰기'],['ai-helper','AI 도우미'],['ai-report','AI 리포트'],['concept-lab','개념 학습 AI']];
+const FEATURES:[string,string][]=[['speaking-coach','말하기 AI'],['handwriting-study','필기 사진 인식'],['handwriting-recall','아침 회상 AI'],['transcribe','받아쓰기'],['ai-helper','AI 도우미'],['ai-report','AI 리포트'],['concept-lab','개념 학습 AI']];
 
 export const kstDayKey=(ms=Date.now())=>new Date(ms+9*3600e3).toISOString().slice(0,10);
 export const monthStartKey=(day:string)=>day.slice(0,8)+'01';

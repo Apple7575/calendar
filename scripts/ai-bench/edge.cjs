@@ -20,15 +20,16 @@ const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: asy
 const fakeSupabase = {createClient: () => ({auth: {getUser: async () => ({data: {user: {id: 'bench'}}, error: null})}, from: fakeDb})};
 
 /** 함수 하나를 불러온다. env(): 함수가 읽는 환경값. call(url, options): OpenAI fetch 자리. onRecord(model, body): meter.record 자리. */
-function loadFunction(name, {env, call, onRecord = () => {}}) {
+function loadFunction(name, {env, call, onRecord = () => {}, meterFor}) {
   let handler;
   loadTs(`supabase/functions/${name}/index.ts`, {
     Deno: {env: {get: k => env()[k]}, serve: h => { handler = h; }},
     fetch: (url, options) => call(url, options),
     require: id => {
       if (id.startsWith('npm:@supabase/supabase-js')) return fakeSupabase;
-      if (id === '../_shared/aiUsageClient.ts') return {meterFor: async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async () => {}})};
+      if (id === '../_shared/aiUsageClient.ts') return {meterFor: meterFor || (async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async () => {}}))};
       if (id === '../_shared/models.ts') return models;
+      if (id === '../_shared/recall.ts') return loadTs('supabase/functions/_shared/recall.ts').exports;   // BL-96
       if (id === '../_shared/speakingFeedback.ts') return speakingFeedback;
       throw Error('모르는 import: ' + id);
     },

@@ -1,5 +1,6 @@
 import {emptyData} from '../lib/routineModel';
-import type {HandwritingReceipt} from '../lib/handwriting';
+import {normalizeHandwriting,type HandwritingReceipt} from '../lib/handwriting';
+import {normalizeRecallText,validateRecallQuestions as serverValidate} from '../../supabase/functions/_shared/recall';
 import {localRecallQuestions,recallWords,morningRecallInput,morningRecallQuestions,MORNING_RECALL_AI_DEFAULT,validateRecallQuestions} from '../lib/morningRecall';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
@@ -11,8 +12,8 @@ const data=(...r:HandwritingReceipt[])=>({...emptyData(),handwritingReceipts:r})
 const L=['적분은 넓이를 구하는 계산','부분적분은 순서가 중요하다','치환하면 범위도 바뀐다','로그의 미분은 역수이다'];
 
 describe('morningRecallInput',()=>{
- it('is off by default and takes only yesterday',()=>{
-  expect(MORNING_RECALL_AI_DEFAULT).toBe(false);
+ it('is on (decision #83) and takes only yesterday',()=>{
+  expect(MORNING_RECALL_AI_DEFAULT).toBe(true);
   const d=data(rec('a','2026-11-09','수학',L),rec('b','2026-11-08','영어',['old line here']));
   expect(morningRecallInput(d,now)).toEqual({day:'2026-11-09',subject:'수학',lines:L});
  });
@@ -47,6 +48,14 @@ describe('validateRecallQuestions',()=>{
  it('rejects an answer that is not in the line (a new fact)',()=>{
   const q={questions:[...ok.questions.slice(0,2),{q:'?',answer:'지수',lineIndex:2}]};
   expect(()=>validateRecallQuestions(q,L)).toThrow();
+ });
+ it('rejects a question that already shows its answer',()=>{
+  const q={questions:[...ok.questions.slice(0,2),{q:'치환하면 범위도 바뀌나?',answer:'범위',lineIndex:2}]};
+  expect(()=>validateRecallQuestions(q,L)).toThrow();
+ });
+ it('is the same check the server runs',()=>{expect(validateRecallQuestions).toBe(serverValidate);});
+ it('reads text the same way as the handwriting check',()=>{
+  for(const s of ['Ａ１ b-c','적분 은!','微分は 計算。'])expect(normalizeRecallText(s)).toBe(normalizeHandwriting(s));
  });
  it('rejects wrong count, bad index and junk',()=>{
   expect(()=>validateRecallQuestions({questions:ok.questions.slice(0,2)},L)).toThrow();

@@ -1,9 +1,23 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.110.1';
 import {meterFor} from '../_shared/aiUsageClient.ts';
 import {effortFor,modelFor} from '../_shared/models.ts';
+import {RECALL_FN,RECALL_MAX_OUTPUT_TOKENS,readRecallRequest,recallMessages,recallSchema,validateRecallQuestions,type RecallRequest} from '../_shared/recall.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 const schema={type:'object',additionalProperties:false,properties:{lines:{type:'array',items:{type:'string'}},languages:{type:'array',items:{type:'string',enum:['ko','en','ja','math']}},quality:{type:'string',enum:['readable','retake']},message:{type:'string'}},required:['lines','languages','quality','message']};
+// BL-96 아침 회상. 재시도 없음(실패하면 앱이 로컬 질문을 쓴다). 필기 글·응답은 로그에도 오류 응답에도 넣지 않는다.
+async function recall(input:RecallRequest,userId:string,key:string){
+ const failed=(status:number)=>reply({message:'회상 질문을 만들지 못했어요.'},status);
+ try{
+  const meter=await meterFor(userId,RECALL_FN);if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
+  const model=modelFor('recall',k=>Deno.env.get(k));
+  const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(25000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,max_completion_tokens:RECALL_MAX_OUTPUT_TOKENS,reasoning_effort:effortFor(model,'lightest'),response_format:{type:'json_schema',json_schema:{name:'morning_recall',strict:true,schema:recallSchema}},messages:recallMessages(input)})});
+  const body=await response.json();await meter.record(model,body);
+  if(!response.ok)return failed(502);
+  const choice=body.choices?.[0];if(choice?.finish_reason!=='stop'||!choice.message?.content)return failed(422);
+  try{return reply({questions:validateRecallQuestions(JSON.parse(choice.message.content),input.lines)});}catch{return failed(422);}
+ }catch{return failed(502);}
+}
 Deno.serve(async(req:Request)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});
  if(req.method!=='POST')return reply({message:'지원하지 않는 요청이에요.'},405);
@@ -15,7 +29,9 @@ Deno.serve(async(req:Request)=>{
  try{
   if(Number(req.headers.get('Content-Length')??0)>6500000)return reply({message:'한 번에 노트 한 쪽씩 찍어 주세요.'},413);
   const raw=await req.text();if(raw.length>6500000)return reply({message:'사진이 커요. 한 쪽씩 찍어 주세요.'},413);
-  const {image}=JSON.parse(raw);
+  const parsed=JSON.parse(raw);
+  if(parsed?.mode==='recall'){const input=readRecallRequest(parsed);return input?await recall(input,user.id,key):reply({message:'회상할 필기를 확인하지 못했어요.'},400);}
+  const {image}=parsed;
   if(typeof image!=='string'||image.length<100||image.length>6000000||!/^[A-Za-z0-9+/]+={0,2}$/.test(image))return reply({message:'사진 파일을 다시 선택해 주세요.'},400);
   const meter=await meterFor(user.id,'handwriting-study');if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
   const model=modelFor('handwriting',k=>Deno.env.get(k));

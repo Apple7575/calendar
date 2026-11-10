@@ -1,17 +1,16 @@
 import type {RoutineData} from './routineModel';
 import {routineDay} from './routineModel';
-import {normalizeHandwriting} from './handwriting';
+import {RECALL_CHARS_MAX,RECALL_QUESTIONS,validateRecallQuestions,type RecallQuestion} from '../../supabase/functions/_shared/recall';
 
 /**
  * BL-96 (#43) 다음 날 아침 1분 회상. 어제 필기 영수증의 글(handwritingReceipts[].lines)로 질문 3개를 만든다.
  * 이 파일은 기기 안 계산만 한다: 돈·스크린타임·지갑·영수증은 읽기만 하고 바꾸지 않는다.
- * AI 질문은 기본 꺼짐(MORNING_RECALL_AI_DEFAULT=false, 비용 승인 전). 꺼져 있으면 아래 localRecallQuestions(AI 없음, 비용 0)만 쓴다.
+ * AI 질문은 결정 #83으로 켰다. 호출은 morningRecallApi.ts가 하고, 실패하면 아래 localRecallQuestions(AI 없음, 비용 0)를 쓴다.
  */
-export const MORNING_RECALL_AI_DEFAULT=false;
-export const MORNING_RECALL_QUESTIONS=3;
-/** handwriting-study 서버 검사와 같은 상한(validateHandwritingAnalysis). */
-export const MORNING_RECALL_CHARS_MAX=16000;
-export type RecallQuestion={q:string;answer:string;lineIndex:number};
+export const MORNING_RECALL_AI_DEFAULT:boolean=true;
+export const MORNING_RECALL_QUESTIONS=RECALL_QUESTIONS;
+export const MORNING_RECALL_CHARS_MAX=RECALL_CHARS_MAX;
+export {validateRecallQuestions,type RecallQuestion};
 export type MorningRecallInput={day:string;subject:string;lines:string[]};
 
 const addDays=(day:string,n:number)=>{const d=new Date(`${day}T00:00:00Z`);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
@@ -30,26 +29,6 @@ export function morningRecallInput(data:Pick<RoutineData,'handwritingReceipts'>,
   lines.push(line);total+=line.length;
  }
  return lines.length?{day:yesterday,subject:pick,lines}:null;
-}
-
-/**
- * 서버(또는 로컬)가 준 질문을 믿기 전에 검사. 질문 3개, 답은 근거 줄(lineIndex)에 실제로 들어 있어야 하고(새 사실 금지),
- * 질문에 원문 줄을 통째로 싣지 않는다. 하나라도 틀리면 통째로 버린다(일부만 쓰면 3개가 안 됨).
- */
-export function validateRecallQuestions(input:unknown,lines:string[]):RecallQuestion[]{
- const bad=()=>new Error('회상 질문을 확인하지 못했어요.');
- const list=(input as {questions?:unknown})?.questions;
- if(!Array.isArray(list)||list.length!==MORNING_RECALL_QUESTIONS)throw bad();
- return list.map(item=>{
-  const v=item as RecallQuestion;
-  if(!v||typeof v.q!=='string'||typeof v.answer!=='string'||!Number.isSafeInteger(v.lineIndex))throw bad();
-  const q=v.q.trim(),answer=v.answer.trim();
-  if(!q||!answer||q.length>200||answer.length>200||v.lineIndex<0||v.lineIndex>=lines.length)throw bad();
-  const src=normalizeHandwriting(lines[v.lineIndex]),ans=normalizeHandwriting(answer);
-  if(!ans||!src.includes(ans))throw bad();
-  if(normalizeHandwriting(q).includes(src)&&src.length>20)throw bad();
-  return {q,answer,lineIndex:v.lineIndex};
- });
 }
 
 /**

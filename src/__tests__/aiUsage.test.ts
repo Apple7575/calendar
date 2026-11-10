@@ -19,7 +19,7 @@ describe('summarizeAiUsage',()=>{
  });
  it('기능별 오늘 횟수/상한을 보여 주고, 구글 연결(횟수만)은 빼고, 다른 날은 오늘 횟수에 넣지 않는다',()=>{
   const s=summarizeAiUsage([row(TODAY,'speaking-coach',12),row('2026-11-07','speaking-coach',90),row(TODAY,'google-token-refresh',4)],limits,TODAY)!;
-  expect(s.features.map(f=>f.fn)).toEqual(['speaking-coach','handwriting-study','transcribe','ai-helper','ai-report','concept-lab']);
+  expect(s.features.map(f=>f.fn)).toEqual(['speaking-coach','handwriting-study','handwriting-recall','transcribe','ai-helper','ai-report','concept-lab']);
   expect(s.features[0]).toMatchObject({label:'말하기 AI',today:12,limit:100,warn:false});
  });
  it('이번 달 비용을 원으로 더한다(지난달은 빼고, 1달러=1,500원 가정)',()=>{

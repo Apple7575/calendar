@@ -21,7 +21,7 @@ export const PRICES:Record<string,{in:number;out:number}>={
 };
 const MAX_PRICE={in:Math.max(...Object.values(PRICES).map(p=>p.in)),out:Math.max(...Object.values(PRICES).map(p=>p.out))};
 
-const LABEL:Record<string,string>={'speaking-coach':'말하기 AI','handwriting-study':'필기 사진 인식','transcribe':'받아쓰기','ai-helper':'AI 도우미','ai-report':'AI 리포트','concept-lab':'개념 학습 AI','google-token-refresh':'구글 연결'};
+const LABEL:Record<string,string>={'speaking-coach':'말하기 AI','handwriting-study':'필기 사진 인식','handwriting-recall':'아침 회상 AI','transcribe':'받아쓰기','ai-helper':'AI 도우미','ai-report':'AI 리포트','concept-lab':'개념 학습 AI','google-token-refresh':'구글 연결'};
 
 export const METER_TIMEOUT_MS=2500;
 const within=<T>(p:PromiseLike<T>,ms:number):Promise<T>=>new Promise((ok,bad)=>{const id=setTimeout(()=>bad(new Error('meter_timeout')),ms);Promise.resolve(p).then(v=>{clearTimeout(id);ok(v);},e=>{clearTimeout(id);bad(e);});});

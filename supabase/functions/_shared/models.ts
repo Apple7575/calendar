@@ -4,7 +4,7 @@
 // 지금: 리포트 두 자리는 gpt-5.6-sol(결정 #42, 배포 전). 필기·말하기·도우미는 아직 운영 값(gpt-5-mini) — 필기 사진 시험 뒤 정한다.
 // Deno 기능을 쓰지 않아 jest(src/__tests__/aiModels.test.ts)와 시험대(scripts/ai-bench)가 그대로 읽는다.
 
-export type Feature='handwriting'|'speaking'|'helper'|'reportLight'|'reportDeep';
+export type Feature='handwriting'|'speaking'|'helper'|'reportLight'|'reportDeep'|'recall';
 
 /** 지금 운영 모델(코드 기본값). 환경값이 있으면 환경값이 이긴다. */
 export const DEFAULT_MODELS:Record<Feature,string>={
@@ -13,6 +13,7 @@ export const DEFAULT_MODELS:Record<Feature,string>={
  helper:'gpt-5-mini',        // ai-helper 11가지 작업
  reportLight:'gpt-5.6-sol',  // ai-report 일·주 — 대표님 결정 #42(11/8): 블라인드 비교 1등(BL-42 results-2026-11-08.md)
  reportDeep:'gpt-5.6-sol',   // ai-report 월·분기·연·기분·코치 — 같은 결정
+ recall:'gpt-5.4-mini-2026-03-17', // 아침 회상(BL-96, 결정 #83) — gpt-5-mini는 2026-12-11 종료라 처음부터 쓰지 않는다
 };
 
 /** 함수마다 모델을 바꾸는 환경값 이름. 앞의 두 개는 원래 있던 이름이다(배포된 값은 확인 못 함). */
@@ -22,6 +23,7 @@ export const MODEL_ENV:Record<Feature,string>={
  helper:'HELPER_MODEL',
  reportLight:'REPORT_LIGHT_MODEL',
  reportDeep:'REPORT_DEEP_MODEL',
+ recall:'RECALL_MODEL',
 };
 
 export function modelFor(feature:Feature,env:(name:string)=>string|undefined):string{
