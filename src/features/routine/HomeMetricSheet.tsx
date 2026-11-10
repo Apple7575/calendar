@@ -21,7 +21,7 @@ export function HomeMetricSheet({kind,onClose,onDetail}:{kind?:MetricKind;onClos
 
 function StreakBody(){
  const {data,dayKey}=useRoutine(),s=streakSummary(data,dayKey);
- return <><MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak.todayDone)}</Copy></MetricHero><WeekDots days={s.week}/></>;
+ return <><MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak)}</Copy></MetricHero><WeekDots days={s.week}/></>;
 }
 function TimeBody(){
  const {data,dayKey,native}=useRoutine(),wallet=timeWallet(getDay(data,dayKey),dayKey,native),week=timeWeek(data,dayKey);
