@@ -39,6 +39,7 @@ import {JapaneseSampleScreen} from '../features/conceptLab/JapaneseSampleScreen'
 import { GuidedRoutineScreen } from "../features/routine/GuidedRoutineScreen";
 import { BookStudyScreen } from "../features/routine/BookStudyScreen";
 import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen";
+import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
@@ -182,6 +183,7 @@ export function RootNavigator() {
             <Stack.Screen name="FocusTimer" component={Guarded.FocusTimer} options={{headerShown:false}}/>
             <Stack.Screen name="BookStudy" component={Guarded.BookStudy} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />
