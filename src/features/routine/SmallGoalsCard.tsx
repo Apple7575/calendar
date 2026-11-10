@@ -3,7 +3,7 @@ import {Pressable,useWindowDimensions,View} from 'react-native';
 import {tapSuccess} from '../../lib/haptics';
 import type {Goal} from '../../lib/routineGoals';
 import type {RoutineData} from '../../lib/routineModel';
-import {addSmallGoal,completeSmallGoal,defaultDue,deleteSmallGoal,dueAtFrom,dueParts,editSmallGoal,readSmallGoals,SMALL_GOAL_POLICY,smallGoalNews,smallGoalProgress,smallGoalViews,waiversLeft,type SmallGoal,type SmallGoalTone,type SmallGoalView} from '../../lib/smallGoals';
+import {addSmallGoal,completeSmallGoal,defaultDue,deleteSmallGoal,dueAtFrom,dueParts,editSmallGoal,readSmallGoals,SMALL_GOAL_POLICY,smallGoalNews,smallGoalProgress,smallGoalViews,waiversLeft,wrapsAsKorean,type SmallGoal,type SmallGoalTone,type SmallGoalView} from '../../lib/smallGoals';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {space} from '../../theme/tokens';
@@ -54,10 +54,10 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   return <View key={row.id} style={{gap:space.xs}}>
    <View style={{flexDirection:fontScale>1.3?'column':'row',alignItems:fontScale>1.3?'stretch':'center',gap:space.sm}}>
     <Pressable accessibilityRole="button" accessibilityLabel={`${row.title}, ${view.line}`} accessibilityState={{expanded:open}} onPress={()=>{setSelected(open?'':row.id);setDeleting('');}} style={{flex:fontScale>1.3?undefined:1,gap:space.xxs}}>
-     <Copy variant="label" muted={status==='onTime'}>{row.title}</Copy>
+     <Copy variant="label" korean={wrapsAsKorean(row.title)} muted={status==='onTime'}>{row.title}</Copy>
      <View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}>
       {mark?<Icon name={mark} size={16} color={toneColor[view.tone]}/>:null}
-      <View style={{flexShrink:1}}><Copy variant="body" style={{color:toneColor[view.tone]}}>{view.line}</Copy></View>
+      <View style={{flexShrink:1}}><Copy variant="body" korean style={{color:toneColor[view.tone]}}>{view.line}</Copy></View>
      </View>
     </Pressable>
     {view.canComplete?<Action compact secondary={row.id!==firstSoon} label="완료" accessibilityLabel={`${row.title} 완료`} disabled={busy} onPress={()=>void finish(row)}/>:null}
@@ -72,8 +72,8 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
  return <CardView>
   <View style={{flexDirection:'row',justifyContent:'space-between',gap:space.sm}}><Copy variant="section">작은 목표</Copy>{progress.total?<Copy variant="label" muted>{`완료 ${progress.done}/${progress.total}`}</Copy>:null}</View>
   {progress.total?<Progress value={progress.done/progress.total} label={`작은 목표 완료 ${progress.done}개, 전체 ${progress.total}개`}/>:null}
-  {news.filter(item=>!justEarned||item.tone!=='success').map(item=><Notice key={item.text} tone={item.tone}>{item.text}</Notice>)}
-  {justEarned?<Notice tone="success">기한 안에 끝냈어요. <CountUp value={justEarned} prefix="+" suffix="분" animateInitial delay={150} style={{fontWeight:'800'}}/> 받았어요</Notice>:null}
+  {news.filter(item=>!justEarned||item.tone!=='success').map(item=><Notice key={item.text} tone={item.tone} korean={wrapsAsKorean(item.text)}>{item.text}</Notice>)}
+  {justEarned?<Notice tone="success" korean>기한 안에 끝냈어요. <CountUp value={justEarned} prefix="+" suffix="분" animateInitial delay={150} style={{fontWeight:'800'}}/> 받았어요</Notice>:null}
   <Copy variant="caption" muted>{`이번 주 면제 ${waiversLeft(data,dayKey)}장`}</Copy>
   {views.length?<View style={{gap:12}}>{views.slice(0,count).map(line)}</View>:null}
   {views.length>count?<Link muted label="더 보기" onPress={()=>setCount(value=>value+PAGE)}/>:null}

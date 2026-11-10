@@ -1,4 +1,4 @@
-import {addSmallGoal,completeSmallGoal,deleteSmallGoal,dueAtFrom,editSmallGoal,goalDueLine,readSmallGoals,settleSmallGoals,SMALL_GOAL_POLICY as P,smallGoalNews,smallGoalPenaltyMinutes,smallGoalViews,waiversLeft} from '../lib/smallGoals';
+import {addSmallGoal,completeSmallGoal,deleteSmallGoal,dueAtFrom,editSmallGoal,goalDueLine,hasSoonSmallGoal,wrapsAsKorean,readSmallGoals,settleSmallGoals,SMALL_GOAL_POLICY as P,smallGoalNews,smallGoalPenaltyMinutes,smallGoalViews,waiversLeft} from '../lib/smallGoals';
 import {emptyData,earned,getDay,RoutineData} from '../lib/routineModel';
 import {saveGoal,deleteGoal,readGoals} from '../lib/routineGoals';
 import {penaltyMinutesOnDay,rewardSyncExtras} from '../lib/focusPenalty';
@@ -276,6 +276,17 @@ describe('what the screens say',()=>{
   expect(smallGoalNews(s,key(10),r=>r.id===ids[2])).toEqual([{tone:'success',text:'기한 안에 끝냈어요. +5분 받았어요'}]);
   expect(smallGoalNews(s,key(11),r=>r.id===ids[1])).toEqual([{tone:'info',text:"어제 '할 일 2' 마감을 놓쳐서 오늘 5분이 줄었어요"}]);
   expect(smallGoalNews(s,key(11),r=>r.id===ids[0])).toEqual([{tone:'info',text:"어제 놓친 '할 일 1'에 이번 주 면제권을 썼어요. 시간은 그대로예요"}]);
+ });
+ test('the finish takes over as the main action only while a deadline is near',()=>{
+  const {d,goalId,ids}=withDue(t(10,14));
+  expect(hasSoonSmallGoal(d,goalId,t(10,11))).toBe(false);
+  expect(hasSoonSmallGoal(d,goalId,t(10,12))).toBe(true);
+  expect(hasSoonSmallGoal(completeSmallGoal(d,ids[0],t(10,12)),goalId,t(10,12))).toBe(false);
+ });
+ test('word-wrapping is for Korean only: typed Japanese must still be able to break',()=>{
+  expect(wrapsAsKorean('단어 10개 정리')).toBe(true);
+  expect(wrapsAsKorean('日本語の本を読む')).toBe(false);
+  expect(wrapsAsKorean('かな 5쪽 읽기')).toBe(false);
  });
  test('the goal card line',()=>{
   const {d,goalId}=withDue(t(10,18),t(10,20),t(13,18));

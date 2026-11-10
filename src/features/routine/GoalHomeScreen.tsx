@@ -7,7 +7,7 @@ import {Goal,MAX_ACTIVE_GOALS,activeGoals,goalBrokenLinks,goalWeek,hasGoalLinks,
 import {goalDueInfo,readableGoalDate} from '../../lib/primaryGoal';
 import {durationLabel} from '../../lib/dailyTimeline';
 import {goalWeekTime} from '../../lib/goalTime';
-import {goalDueLine,smallGoalNews} from '../../lib/smallGoals';
+import {goalDueLine,smallGoalNews,wrapsAsKorean} from '../../lib/smallGoals';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {koreanTitle,space} from '../../theme/tokens';
@@ -31,7 +31,7 @@ function GoalCard({goal,today}:{goal:Goal;today:string}){
     </View>
     <Icon name="chevron-forward" size={18}/>
    </View>
-   {smallDue?<Copy variant="body" muted={!smallDue.soon} style={smallDue.soon?{color:colorRoles(theme).warning.ink}:undefined}>{smallDue.text}</Copy>:null}
+   {smallDue?<Copy variant="body" korean={wrapsAsKorean(smallDue.text)} muted={!smallDue.soon} style={smallDue.soon?{color:colorRoles(theme).warning.ink}:undefined}>{smallDue.text}</Copy>:null}
    {linked?<View style={{gap:space.xxs}}>
     <View style={u.between}><Copy variant="caption" muted>이번 주 공부한 날</Copy><Copy variant="label" muted>{`${week.count}일 / 주 ${week.target}일`}</Copy></View>
     <Progress value={week.count/week.target} label={`${goal.title} 이번 주 공부한 날 ${week.count}일, 목표 ${week.target}일`}/>
@@ -74,7 +74,7 @@ export function GoalHomeScreen(){
   :<>
    {unreadable?<Notice tone="warning" actionLabel={canReplaceUnreadable?'목표 다시 정하기':undefined} onAction={canReplaceUnreadable?()=>setAdding(true):undefined}>{canReplaceUnreadable?'저장된 목표를 읽지 못했어요. 다른 기록은 그대로예요. 목표를 다시 정해 주세요.':`읽지 못한 목표가 ${unreadable}개 있어요. 다른 기록은 그대로예요.`}</Notice>:null}
    {/* BL-131: 큰 목표를 지운 뒤에 정산된 작은 목표는 이 줄로만 알 수 있다. */}
-   {orphanNews.map(item=><Notice key={item.text} tone={item.tone}>{item.text}</Notice>)}
+   {orphanNews.map(item=><Notice key={item.text} tone={item.tone} korean={wrapsAsKorean(item.text)}>{item.text}</Notice>)}
    {active.length?<View testID="goal-summary" style={{gap:space.sm}}>
     <View><CharacterPeek mood="cheer"/><GoalCard goal={active[0]} today={dayKey}/></View>
     <GoalHalfwayCard goal={active[0]} today={dayKey}/>

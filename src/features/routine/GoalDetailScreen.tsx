@@ -20,7 +20,7 @@ import {goalWrapUp,startNextGoal} from '../../lib/goalWrap';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {GoalWrapStep} from './GoalWrap';
 import {SmallGoalsCard} from './SmallGoalsCard';
-import {openSmallGoals} from '../../lib/smallGoals';
+import {hasSoonSmallGoal,openSmallGoals} from '../../lib/smallGoals';
 import {deleteGoalVoice} from '../../lib/goalVoice';
 import {Action,CardView,Copy,Icon,Link,LoadingState,Notice,Page,Progress,u} from './ui';
 
@@ -59,10 +59,10 @@ function WeekCard({goal,today}:{goal:Goal;today:string}){
 }
 
 function NextStepCard({goal,today,onLink}:{goal:Goal;today:string;onLink:()=>void}){
- const {data}=useRoutine(),nav=useNavigation<Nav>(),step=goalNextStep(data,goal,today);
+ const {data,now}=useRoutine(),nav=useNavigation<Nav>(),step=goalNextStep(data,goal,today),deadlineFirst=hasSoonSmallGoal(data,goal.id,now.getTime());
  return <CardView>
   <Copy variant="section">다음 한 걸음</Copy>
-  {step.kind==='link'?<><Copy>이 목표에 이어진 공부가 없어요.</Copy><Action label="공부 연결하기" onPress={onLink}/></>
+  {step.kind==='link'?<><Copy>이 목표에 이어진 공부가 없어요.</Copy><Action secondary={deadlineFirst} label="공부 연결하기" onPress={onLink}/></>
   :step.kind==='plan'?<><Copy>오늘 계획에 이 목표의 공부가 없어요.</Copy><Action label="오늘 계획 정하기" onPress={()=>nav.navigate('PriorityPlan',{day:today})}/></>
   :step.kind==='words'?<><Copy>연결한 단어장을 오늘 공부해 보세요.</Copy><Action label="학습 탭으로 가기" onPress={()=>nav.navigate('Main',{screen:'Study'})}/></>
   :step.kind==='task'?<><View style={{gap:space.xxs}}><Copy variant="caption" muted>{step.subject}</Copy><Copy variant="label">{step.action}</Copy></View><Action label="오늘 탭에서 이어 가기" onPress={()=>nav.navigate('Main',{screen:'Today'})}/></>

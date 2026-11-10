@@ -16,7 +16,7 @@ import {scrollTopOnTabPress} from '../../lib/tabScrollTop';
 import {BoriMascot as Mascot} from './BoriMascot';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import type {MascotMood} from './boriAssets';
-import {character as characterSize,control,gutter,radii,space,type,TypeRole,typeStep} from '../../theme/tokens';
+import {character as characterSize,control,gutter,koreanTitle,radii,space,type,TypeRole,typeStep} from '../../theme/tokens';
 import {noteTap,tapName} from '../../lib/trail';
 import {openStrange} from '../../lib/strangeHub';
 
@@ -55,10 +55,12 @@ export function CardView({ children, style }: { children: ReactNode; style?: Sty
   return <View style={[u.card, { backgroundColor: c.card }, style]}>{children}</View>;
 }
 /** 글자. 새 코드는 variant로 역할을 고른다. size는 가까운 글자 단계로 맞춰진다. */
-export function Copy({ children, muted = false, size, variant, weight,numberOfLines,style }: { children: ReactNode; muted?: boolean; size?: number; variant?:TypeRole; numberOfLines?:number;style?:StyleProp<TextStyle>;weight?: "400" | "500" | "600" | "700" | "800" }) {
+export function Copy({ children, muted = false, size, variant, weight,numberOfLines,style,korean=false }: { children: ReactNode; muted?: boolean; size?: number; variant?:TypeRole; numberOfLines?:number;style?:StyleProp<TextStyle>;weight?: "400" | "500" | "600" | "700" | "800";
+  /** 한글 문장이 낱말 중간에서 끊기지 않게 한다. 공백 없는 일본어 문장에는 쓰지 않는다. */
+  korean?:boolean }) {
   const { colors: c } = useTheme();
   const base=variant?type[variant]:size!==undefined?{...typeStep(size),fontWeight:"500" as const}:type.body;
-  return <Text numberOfLines={numberOfLines} style={[base,{ color: muted ? c.textMuted : c.text },weight?{fontWeight:weight}:null,style]}>{children}</Text>;
+  return <Text {...(korean?koreanTitle.props:null)} numberOfLines={numberOfLines} style={[base,{ color: muted ? c.textMuted : c.text },weight?{fontWeight:weight}:null,korean?koreanTitle.style:null,style]}>{children}</Text>;
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 윗면 아래에 두께가 있는 입체로 두고, 채운 색으로 위계를 나눈다(BL-106). primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
@@ -148,12 +150,12 @@ export function Field({label,accessibilityLabel,value,onChangeText,placeholder,h
 }
 export type NoticeTone="info"|"success"|"warning"|"error";
 /** 상태 안내 한 줄. 오류는 일어난 자리에서 무슨 일이 있었는지와 다음 행동을 함께 말한다. */
-export function Notice({tone="info",children,actionLabel,onAction}:{tone?:NoticeTone;children:ReactNode;actionLabel?:string;onAction?:()=>void}){
+export function Notice({tone="info",children,actionLabel,onAction,korean=false}:{tone?:NoticeTone;children:ReactNode;actionLabel?:string;onAction?:()=>void;korean?:boolean}){
   const role=colorRoles(useTheme()),kind=tone==="error"?role.danger:role[tone];
   const icon=({info:'information-circle',success:'checkmark-circle',warning:'alert-circle',error:'alert-circle'} as const)[tone];
   return <View accessibilityRole={tone==="error"?"alert":undefined} style={{flexDirection:'row',gap:space.xs,alignItems:'flex-start',padding:space.sm,borderRadius:radii.chip,backgroundColor:kind.soft}}>
     <Icon name={icon} size={18} color={kind.ink}/>
-    <View style={{flex:1,alignItems:'flex-start'}}><Copy variant="caption">{children}</Copy>{actionLabel&&onAction?<Link label={actionLabel} onPress={onAction} muted={false}/>:null}</View>
+    <View style={{flex:1,alignItems:'flex-start'}}><Copy variant="caption" korean={korean}>{children}</Copy>{actionLabel&&onAction?<Link label={actionLabel} onPress={onAction} muted={false}/>:null}</View>
   </View>;
 }
 /** 빈 상태. 왜 비어 있는지와 첫 행동을 내용이 나타날 자리에 둔다. */

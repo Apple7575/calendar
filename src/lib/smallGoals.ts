@@ -147,6 +147,10 @@ const ORDER:Record<SmallGoalStatus,number>={soon:0,open:1,missed:2,waived:2,free
 export function smallGoalViews(data:RoutineData,goalId:string,now=Date.now()):SmallGoalView[]{
  return readSmallGoals(data).filter(r=>r.goalId===goalId&&!r.deletedAt).map(r=>viewOf(r,now)).sort((a,b)=>ORDER[a.status]-ORDER[b.status]||byDue(a.row,b.row));
 }
+/** 마감 임박이 있으면 그 완료가 이 화면의 주요 행동이다. */
+export const hasSoonSmallGoal=(data:RoutineData,goalId:string,now=Date.now())=>smallGoalViews(data,goalId,now).some(view=>view.status==='soon');
+/** 직접 쓴 글에 일본어·한자가 있으면 낱말 단위 줄바꿈을 쓰지 않는다(공백이 없으면 줄이 안 바뀌어 넘친다). */
+export const wrapsAsKorean=(text:string)=>!/[぀-ヿ㐀-鿿]/.test(text);
 /** 끝낸 수 / 지우지 않은 전체. 면제는 끝낸 것에 넣지 않는다. */
 export function smallGoalProgress(data:RoutineData,goalId:string){
  const rows=readSmallGoals(data).filter(r=>r.goalId===goalId&&!r.deletedAt);
