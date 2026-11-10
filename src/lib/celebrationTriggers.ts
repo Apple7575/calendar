@@ -17,9 +17,12 @@ export function achievements(data:RoutineData,dayKey:string,now=Date.now()):Achi
  const streak=routineStreak(data,dayKey),day=getDay(data,dayKey),evening=eveningSteps(data,dayKey);
  const dayComplete=day.paid.morning>0&&studyProgress(day).full&&day.paid.gym>0&&evening.length>0&&eveningRequiredDone(data,dayKey);
  const yesterday=previous(dayKey),hadBefore=streak.completedDays.some(k=>k<yesterday);
- const comeback=streak.todayDone&&(penaltyMinutesOnDay(data,yesterday)>0||(hadBefore&&!streak.completedDays.includes(yesterday)));
+ // 얼음이 걸린 날은 얼음·불 화면이 말해 준다(시안: 1배만 끝낸 날은 축하 없음).
+ const comeback=streak.todayDone&&streak.rescue==='none'&&(penaltyMinutesOnDay(data,yesterday)>0||(hadBefore&&!streak.completedDays.includes(yesterday)));
  const plan=priorityPlan(data,dayKey),priorityAll=!!plan&&plan.tasks.length>0&&plan.tasks.every(t=>priorityTaskProgress(data,t,now).complete);
- return {streak:streakMilestone(streak.current,streak.todayDone&&streak.rescue!=='open'),dayComplete,comeback,priorityAll,stage:data.boriStage??'sprout'};
+ // 2배로 이틀 치가 늘면 기념일을 건너뛸 수 있어(6→8) 하나 아래도 본다.
+ const milestone=streakMilestone(streak.current,streak.todayDone&&streak.rescue!=='open')??(streak.rescue==='done'?streakMilestone(streak.current-1,true):null);
+ return {streak:milestone,dayComplete,comeback,priorityAll,stage:data.boriStage??'sprout'};
 }
 
 export type AchievedShown={day:string;kinds:string[];stage?:BoriGrowthStage}|null;

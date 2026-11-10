@@ -16,6 +16,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {useRoutine} from './RoutineProvider';
 import {CelebrationSurface} from './CelebrationSurface';
+import {StreakRescueModal,useStreakRescueScreen} from './StreakRescue';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import {Action,Mascot} from './ui';
 
@@ -99,11 +100,11 @@ export function CelebrationHost(){
  })},[]);
  useEffect(()=>{listener=accept;early.splice(0).forEach(accept);return()=>{if(listener===accept)listener=null}},[accept]);
  useEffect(()=>{if(!pill)return;const t=setTimeout(()=>setPill(null),1300);return()=>clearTimeout(t)},[pill]);
- const current=queue[0],next=useCallback(()=>setQueue(q=>q.slice(1)),[]);
+ const current=queue[0],next=useCallback(()=>setQueue(q=>q.slice(1)),[]),rescue=useStreakRescueScreen();
  useEffect(()=>{if(current?.tier!=='medium')return;const t=setTimeout(next,2800);return()=>clearTimeout(t)},[current,next]);
  return <>
   <SettlementWatcher/>
-  {current?.tier==='big'?<Big plan={current} onClose={next}/>:current?.tier==='medium'?<Toast plan={current}/>:pill?<Pill text={pill}/>:null}
+  {rescue.mode?<StreakRescueModal mode={rescue.mode} onClose={rescue.close} onGo={rescue.go}/>:current?.tier==='big'?<Big plan={current} onClose={next}/>:current?.tier==='medium'?<Toast plan={current}/>:pill?<Pill text={pill}/>:null}
  </>;
 }
 /** 04시 기준 날짜. routineDay와 같은 기준이다. */

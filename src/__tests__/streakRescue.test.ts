@@ -14,15 +14,15 @@ const history=(...keys:string[])=>keys.reduce(small,emptyData());
 
 describe('streakWithRescue',()=>{
  const run=(done:string[],rescued:string[]=[])=>streakWithRescue(done,rescued,D);
- test('plain days count and the missed day itself is never counted',()=>{
+ test('plain days count, and a double counts the missed day too',()=>{
   expect(run([ago(2),ago(1),D])).toEqual({current:3,rescue:'none'});
-  expect(run([ago(2),D],[D])).toEqual({current:2,rescue:'done'});
+  expect(run([ago(2),D],[D])).toEqual({current:3,rescue:'done'});
  });
  test('a missed day with no double the next day cuts the older days once that day is over',()=>{
   expect(run([ago(3),ago(1),D])).toEqual({current:2,rescue:'none'});
  });
  test('every other day holds with no limit on how many times',()=>{
-  expect(run([ago(6),ago(4),ago(2),D],[ago(4),ago(2),D])).toEqual({current:4,rescue:'done'});
+  expect(run([ago(6),ago(4),ago(2),D],[ago(4),ago(2),D])).toEqual({current:7,rescue:'done'});
  });
  test('two missed days in a row break it even with a double',()=>{
   expect(run([ago(3),D],[D])).toEqual({current:1,rescue:'none'});
@@ -69,7 +69,7 @@ describe('the double day',()=>{
 describe('routineStreak',()=>{
  test('a double the day after a miss joins the older days',()=>{
   const data=doubled(history(ago(3),ago(2)),D);
-  expect(routineStreak(data,D)).toMatchObject({current:3,todayDone:true,rescue:'done'});
+  expect(routineStreak(data,D)).toMatchObject({current:4,todayDone:true,rescue:'done',bridgedDays:[ago(1)]});
  });
  test('a normal day after a miss holds the number while the double can still happen',()=>{
   const data=small(history(ago(3),ago(2)),D);
@@ -78,6 +78,15 @@ describe('routineStreak',()=>{
  test('the next day that normal day starts over from itself',()=>{
   const data=small(history(ago(3),ago(2)),ago(0));
   expect(routineStreak(data,addDays(D,1))).toMatchObject({current:1,rescue:'none'});
+ });
+ test('a double that jumps over a milestone still celebrates it',()=>{
+  const data=doubled(history(ago(7),ago(6),ago(5),ago(4),ago(3),ago(2)),D);
+  expect(routineStreak(data,D).current).toBe(8);
+  expect(achievements(data,D).streak).toBe(7);
+ });
+ test('neither a held day nor a double day is also a comeback',()=>{
+  expect(achievements(small(history(ago(3),ago(2)),D),D).comeback).toBe(false);
+  expect(achievements(doubled(history(ago(3),ago(2)),D),D).comeback).toBe(false);
  });
  test('a double on an ordinary day changes nothing',()=>{
   const data=doubled(history(ago(1)),D);

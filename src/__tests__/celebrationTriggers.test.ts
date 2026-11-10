@@ -13,7 +13,7 @@ describe('축하 판정 (읽기만 한다)',()=>{
   expect(achievements(practiced(emptyData(),range(T,7)),T).streak).toBe(7);
  });
  test('다시 돌아온 날: 어제 실천을 놓쳤다가 오늘 처음 실천',()=>{
-  const back=practiced(emptyData(),['2026-11-03','2026-11-04',T]);
+  const back=practiced(emptyData(),['2026-11-02','2026-11-03',T]);
   expect(achievements(back,T).comeback).toBe(true);
   expect(achievements(practiced(emptyData(),range(T,3)),T).comeback).toBe(false);
   expect(achievements(practiced(emptyData(),[T]),T).comeback).toBe(false); // 첫날은 돌아온 날이 아니다

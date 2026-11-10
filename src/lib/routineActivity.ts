@@ -36,16 +36,23 @@ export function activityDays(data:RoutineData):string[]{return [...new Set([...O
 export function focusSecondsOnDay(data:RoutineData,dayKey:string){
  return (Array.isArray(data.bookSessions)?data.bookSessions:[]).filter(s=>s&&Number.isSafeInteger(s.seconds)&&s.seconds>=0&&Number.isFinite(Date.parse(s.completedAt))&&routineDay(new Date(s.completedAt))===dayKey).reduce((n,s)=>n+s.seconds,0);
 }
-/** BL-126: what "twice the day" means. The only place these numbers live. Proposed values, waiting on the decision box answer. */
+/** BL-126, decision #75: what "twice the day" means. The only place these numbers live. */
 export const STREAK_RESCUE={morningWordsTimes:2,focusMinutes:50} as const;
 /** Full morning, twice its words (or every word left, as the morning itself allows), and the doubled focus time. Nothing is saved: it is read from the day's records. */
-export function isStreakRescueDay(data:RoutineData,key:string):boolean{
- if(getDay(data,key).paid.morning<FULL.morning||focusSecondsOnDay(data,key)<STREAK_RESCUE.focusMinutes*60)return false;
- const {done,available}=morningWords(data,key,'full');
- return done>=Math.min(morningWordTarget(data,key,'full')*STREAK_RESCUE.morningWordsTimes,done+available);
+export function streakRescueNeeds(data:RoutineData,key:string){
+ const {done,available}=morningWords(data,key,'full'),words=Math.min(morningWordTarget(data,key,'full')*STREAK_RESCUE.morningWordsTimes,done+available);
+ const morning=getDay(data,key).paid.morning>=FULL.morning,minutes=Math.floor(focusSecondsOnDay(data,key)/60);
+ return [
+  {id:'morning' as const,done:morning?1:0,target:1,met:morning},
+  {id:'words' as const,done,target:words,met:done>=words},
+  {id:'focus' as const,done:minutes,target:STREAK_RESCUE.focusMinutes,met:minutes>=STREAK_RESCUE.focusMinutes},
+ ];
 }
+export const isStreakRescueDay=(data:RoutineData,key:string)=>streakRescueNeeds(data,key).every(need=>need.met);
 export function routineStreak(data:RoutineData,today:string){
  const completedDays=activityDays(data).filter(key=>key<=today&&routineActivities(data,key).some(isActivityComplete));
  const done=new Set(completedDays),rescueDays=completedDays.filter(key=>!done.has(addDays(key,-1))&&isStreakRescueDay(data,key));
- return {...streakWithRescue(completedDays,rescueDays,today),todayDone:done.has(today),completedDays};
+ // Days a double brought back. They count and show as lit, but completedDays stays the days really done.
+ const bridgedDays=rescueDays.filter(key=>done.has(addDays(key,-2))).map(key=>addDays(key,-1));
+ return {...streakWithRescue(completedDays,rescueDays,today),todayDone:done.has(today),completedDays,bridgedDays};
 }

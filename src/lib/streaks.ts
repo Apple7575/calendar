@@ -30,7 +30,8 @@ export type StreakRescue = "none" | "open" | "done";
 
 /**
  * 연속 실천 숫자 (BL-126, 결정 #74). 앱과 위젯이 함께 쓰는 유일한 계산이다.
- * 하루 빠진 다음 날 2배를 끝내면(rescueDays) 이어지고 횟수 제한은 없다. 이틀 연속 빠지면 끊긴다. 빠진 날 자체는 세지 않는다.
+ * 하루 빠진 다음 날 2배를 끝내면(rescueDays) 이어지고 횟수 제한은 없다. 이틀 연속 빠지면 끊긴다.
+ * 이어지면 빠진 날도 함께 센다(결정 #76: 12일이 14일이 된다).
  * 어제 빠졌고 오늘 아직 2배 전이면 rescue는 "open"이고, 오늘이 끝날 때까지 그 전 날들의 숫자를 그대로 둔다.
  */
 export function streakWithRescue(
@@ -47,7 +48,12 @@ export function streakWithRescue(
     while (done.has(cursor)) {
       count++;
       const before = addDays(cursor, -1);
-      cursor = done.has(before) || !joins(cursor) ? before : addDays(cursor, -2);
+      if (done.has(before) || !joins(cursor)) {
+        cursor = before;
+      } else {
+        count++;
+        cursor = addDays(cursor, -2);
+      }
     }
     return count;
   };

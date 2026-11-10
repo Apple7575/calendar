@@ -14,7 +14,7 @@ export function weekDays(dayKey:string):WeekDay[]{
 }
 /** 이번 주 실천한 날(연속 실천과 같은 기준: 최소 목표 포함). */
 export function streakWeek(data:RoutineData,dayKey:string){
- const done=new Set(routineStreak(data,dayKey).completedDays);
+ const streak=routineStreak(data,dayKey),done=new Set([...streak.completedDays,...streak.bridgedDays]);
  return weekDays(dayKey).map(d=>({...d,done:done.has(d.key)}));
 }
 /** 이번 주 날마다 실천으로 모은 시간(분). 시간 보관함의 '실천으로 모은 합계'와 같은 계산(earned)이다. */

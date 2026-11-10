@@ -6,6 +6,7 @@ import {RootStackParamList} from '../../navigation/types';
 import {getDay,morningSteps,studyProgress} from '../../lib/routineModel';
 import {eveningRequiredDone,eveningSteps} from '../../lib/dailyPlan';
 import {routineStreak} from '../../lib/routineActivity';
+import {rescueNeeds,rescueProgressLine} from '../../lib/streakRescueView';
 import {priorityPlan} from '../../lib/priorityPlan';
 import {timeWallet} from '../../lib/timeWallet';
 import {moneySummary} from '../../lib/moneyRewards';
@@ -51,10 +52,11 @@ export function PriorityHomeScreen(){
  return <Page title="오늘" showHeader={false} scrollRef={scroll} onRefresh={pull.onRefresh} refreshing={pull.refreshing}>
   <OffRulesNotice onOpen={()=>nav.navigate('ExperienceSettings')}/>
   <View testID="home-metrics" style={{flexDirection:'row',alignItems:'stretch',borderRadius:radii.card,backgroundColor:p.paper,paddingVertical:space.xs}}>{[
-   {kind:'streak' as const,label:HOME_METRIC_LABELS.streak,value:streak.current.toLocaleString('ko-KR'),unit:'일',icon:'flame' as const,color:'#DF7436'},
+   {kind:'streak' as const,label:HOME_METRIC_LABELS.streak,value:streak.current.toLocaleString('ko-KR'),unit:'일',icon:streak.rescue==='open'?'snow' as const:'flame' as const,color:streak.rescue==='open'?'#3E8FC0':'#DF7436'},
    {kind:'time' as const,label:HOME_METRIC_LABELS.time,value:timeWallet(day,dayKey,native).available.toLocaleString('ko-KR'),unit:'분',icon:'timer-outline' as const,color:p.brandInk},
    {kind:'money' as const,label:HOME_METRIC_LABELS.money,value:moneySummary(data).available.toLocaleString('ko-KR'),unit:'원',icon:'cash-outline' as const,color:p.success},
   ].map((metric,i)=><Pressable key={metric.label} accessibilityRole="button" accessibilityLabel={metric.label+' '+metric.value+metric.unit} accessibilityHint="요약을 열어요" onPress={()=>setSheet(metric.kind)} style={({pressed})=>({flex:1,minWidth:0,minHeight:control.compact,justifyContent:'center',alignItems:'center',gap:space.xxs,paddingHorizontal:space.xxs,borderLeftWidth:i?1:0,borderColor:p.line,backgroundColor:pressed?p.brandSoft:'transparent'})}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,flexWrap:'wrap'}}><Icon name={metric.icon} size={20} color={metric.color}/><Text style={[type.section,{color:p.ink,flexShrink:1,textAlign:'center'}]}>{metric.value}<Text style={[type.caption,{fontWeight:'600'}]}> {metric.unit}</Text></Text></View><Text numberOfLines={1} style={[type.caption,{color:p.muted,fontSize:12,lineHeight:16}]}>{metric.label}</Text></Pressable>)}</View>
+  {streak.rescue==='open'?<Notice actionLabel="자세히" onAction={()=>nav.navigate('StreakDetail')}>{`어제 불이 얼었어요. 오늘 2배로 이어져요.\n${rescueProgressLine(rescueNeeds(data,dayKey))}`}</Notice>:null}
   {(()=>{const concept=firstLookConcept(data,dayKey);return concept?<Text testID="home-concept" style={[type.caption,{color:p.muted,paddingHorizontal:space.xxs}]}>{concept}</Text>:null})()}
   <HomeMetricSheet kind={sheet} onClose={()=>setSheet(undefined)} onDetail={kind=>{setSheet(undefined);nav.navigate(kind==='streak'?'StreakDetail':kind==='time'?'TimeWallet':'MoneyWallet')}}/>
   <RewardUseToggle toolbar/>
