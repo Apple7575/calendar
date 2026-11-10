@@ -4,6 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {canStartSpeaking,speakingToday,unsettledSpeaking} from '../../lib/speaking';
+import {yesterdayFix} from '../../lib/speakingReview';
 import {SPEAKING_TOPICS,type SpeakingTopic} from '../../lib/speakingTopics';
 import {RootStackParamList} from '../../navigation/types';
 import {control,space} from '../../theme/tokens';
@@ -39,7 +40,7 @@ export function SpeakingHome(){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready,update}=useRoutine();
  // BL-52: 첫 안내 카드의 '확인했어요'가 탭 막대에 가리지 않게, 카드 아래에 탭 막대 높이만큼 비운다(탭 밖에서는 0).
  const tabBarHeight=React.useContext(BottomTabBarHeightContext)??0;
- const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt;
+ const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt,fix=agreed?yesterdayFix(data,dayKey):null;
  return <View style={{gap:space.md}}>
   {/* BL-61 (Diana: consent first): on the first day the notice comes before the reward card, so 확인했어요 is on the first screen. */}
   {!agreed?<CardView>
@@ -59,6 +60,13 @@ export function SpeakingHome(){
   </View>
   {agreed?<>
   {!canStart?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
+  {fix?<CardView>
+   <Copy variant="caption" muted>어제 코치가 짚어 준 것</Copy>
+   <Copy variant="label" numberOfLines={2}>{fix.question}</Copy>
+   <Copy variant="caption" muted>{fix.label}</Copy><Copy>{fix.missed}</Copy>
+   {fix.missedKo?<Copy variant="caption" muted>{fix.missedKo}</Copy>:null}
+   <Copy variant="caption" muted>오늘 말할 때 이 점을 넣어 보세요. 복습은 보상과 상관없어요.</Copy>
+  </CardView>:null}
   {open?<CardView>
    <Copy variant="section">마치지 않은 말하기가 있어요</Copy>
    <Copy numberOfLines={3}>{open.question}</Copy>
