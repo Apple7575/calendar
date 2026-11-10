@@ -1,0 +1,21 @@
+{
+  "_설명": "고치는 곳은 이 파일 하나. 회사 목록은 career/03-job-scan.md 표(Theo 2026-11-07) 기준. 개인정보·로그인 없음.",
+  "sources": [
+    {"kind": "greenhouse", "token": "stripe", "name": "Stripe"},
+    {"kind": "greenhouse", "token": "robinhood", "name": "Robinhood"},
+    {"kind": "greenhouse", "token": "databricks", "name": "Databricks"},
+    {"kind": "greenhouse", "token": "scaleai", "name": "Scale AI"},
+    {"kind": "greenhouse", "token": "datadog", "name": "Datadog"},
+    {"kind": "greenhouse", "token": "anthropic", "name": "Anthropic"},
+    {"kind": "ashby", "token": "ramp", "name": "Ramp"},
+    {"kind": "ashby", "token": "openai", "name": "OpenAI"},
+    {"kind": "ashby", "token": "notion", "name": "Notion"},
+    {"kind": "ashby", "token": "airwallex", "name": "Airwallex"}
+  ],
+  "titleInclude": ["software engineer", "backend", "back-end", "ai engineer", "applied ai", "machine learning", "product manager", "forward deployed", "electrical"],
+  "titleExclude": ["frontend", "front-end", "front end", "ios", "android", "mobile", "staff", "principal", "director", "manager, engineering", "engineering manager", "intern", "security", "sales", "recruit", "architect", "manager, applied"],
+  "places": ["united states", "usa", "us-", "remote", "san francisco", "new york", "seattle", "menlo park", "mountain view", "australia", "sydney", "melbourne", "japan", "tokyo"],
+  "maxYears": 5,
+  "rejectSeniorTitle": true,
+  "maxRows": 15
+}
