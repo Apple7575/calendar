@@ -123,7 +123,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
    <Animated.View style={{flex:1,opacity:fade}}><ScrollView ref={pager} horizontal pagingEnabled bounces={false} showsHorizontalScrollIndicator={false} style={{flex:1}} onLayout={e=>setPageWidth(e.nativeEvent.layout.width)} scrollEventThrottle={32} onScroll={e=>{const n=Math.round(e.nativeEvent.contentOffset.x/Math.max(1,pageWidth));if(moving.current!==null){if(n===moving.current)moving.current=null;return;}if(n!==page)setPage(n);}}>
     <View testID="reward-page-earned" accessibilityElementsHidden={page!==0} importantForAccessibility={page!==0?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView contentContainerStyle={middle}>{first}</ScrollView>
-     <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action label="다음" onPress={()=>goTo(1)}/></View>
+     <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending?'기록 저장 완료 · 보상은 시간 충족 후 적립돼요':'보상 적립 완료'}</Text><Action nudge={page===0} label="다음" onPress={()=>goTo(1)}/></View>
     </View>
     <View testID="reward-page-next" accessibilityElementsHidden={page!==1} importantForAccessibility={page!==1?'no-hide-descendants':'auto'} style={{width:pageWidth}}>
      <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
