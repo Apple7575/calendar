@@ -52,14 +52,33 @@ export function validateRecallQuestions(input:unknown,lines:string[]):RecallQues
  });
 }
 
-/** AI 없이(비용 0) 만드는 빈칸 문제. 가장 긴 낱말을 가리고, 줄이 겹치지 않게 앞쪽에서 고르게 3개를 뽑는다. 줄이 3개보다 적으면 있는 만큼. */
+/**
+ * 빈칸으로 삼을 낱말들. 공백으로 나누되, 일본어·중국어처럼 공백이 없는 글(한자·가나가 든 덩어리)은 글자 종류가 바뀌는 곳에서 더 나눈다.
+ * 가나(히라가나) 덩어리는 조사·어미라서 뺀다. 한글·영어는 예전 그대로.
+ */
+const CJK=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const RUNS=/[\p{Script=Han}]+|[\p{Script=Katakana}ー]+|[\p{Script=Hiragana}]+|[^\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]+/gu;
+const trimEdge=(w:string)=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+export function recallWords(line:string):string[]{
+ const out:string[]=[];
+ for(const chunk of line.split(/\s+/)){
+  if(!CJK.test(chunk)){out.push(trimEdge(chunk));continue;}
+  for(const run of chunk.match(RUNS)??[]){
+   if(/^[\p{Script=Hiragana}]+$/u.test(run))continue;
+   out.push(trimEdge(run));
+  }
+ }
+ return out.filter(w=>Array.from(w).length>=2);
+}
+
+/** AI 없이(비용 0) 만드는 빈칸 문제. 가장 긴 낱말을 가리고(줄 안의 같은 글자는 모두), 줄이 겹치지 않게 앞쪽에서 고르게 3개를 뽑는다. 줄이 3개보다 적으면 있는 만큼. */
 export function localRecallQuestions(lines:string[]):RecallQuestion[]{
  const cands:RecallQuestion[]=[];
  lines.forEach((line,lineIndex)=>{
-  const words=line.split(/\s+/).map(w=>w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'')).filter(w=>Array.from(w).length>=2);
+  const words=recallWords(line);
   if(words.length<2)return;
   const word=words.reduce((a,b)=>Array.from(b).length>Array.from(a).length?b:a);
-  cands.push({q:line.replace(word,'＿＿＿＿'),answer:word,lineIndex});
+  cands.push({q:line.split(word).join('＿＿＿＿'),answer:word,lineIndex});
  });
  if(cands.length<=MORNING_RECALL_QUESTIONS)return cands;
  const step=cands.length/MORNING_RECALL_QUESTIONS;

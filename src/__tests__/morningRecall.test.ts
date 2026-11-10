@@ -1,6 +1,6 @@
 import {emptyData} from '../lib/routineModel';
 import type {HandwritingReceipt} from '../lib/handwriting';
-import {localRecallQuestions,morningRecallInput,morningRecallQuestions,MORNING_RECALL_AI_DEFAULT,validateRecallQuestions} from '../lib/morningRecall';
+import {localRecallQuestions,recallWords,morningRecallInput,morningRecallQuestions,MORNING_RECALL_AI_DEFAULT,validateRecallQuestions} from '../lib/morningRecall';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 
@@ -70,5 +70,24 @@ describe('local questions (no AI, no cost)',()=>{
   expect(morningRecallQuestions(input,ai)[0].q).toBe('a?');
   expect(morningRecallQuestions(input,{questions:[]})).toEqual(localRecallQuestions(L));
   expect(morningRecallQuestions(input)).toEqual(localRecallQuestions(L));
+ });
+ it('masks every copy of the word in the line, not only the first',()=>{
+  const qs=localRecallQuestions(['미분은 미분계수를 구하는 일이다 미분','치환 적분']);
+  const a=qs.find(x=>x.lineIndex===0)!;
+  expect(a.q).not.toContain(a.answer);
+  expect(qs.every(x=>!x.q.includes(x.answer))).toBe(true);
+ });
+ it('makes questions from Japanese lines that have no spaces',()=>{
+  const J=['微分は接線の傾きを求める計算','積分は面積を求める計算','コンピュータは電気で動く装置'];
+  const qs=localRecallQuestions(J);
+  expect(qs).toHaveLength(3);
+  for(const x of qs){expect(J[x.lineIndex]).toContain(x.answer);expect(x.q).toContain('＿＿＿＿');expect(x.q).not.toContain(x.answer);}
+  expect(recallWords('微分は接線の傾きを求める計算')).toEqual(['微分','接線','計算']);
+  expect(recallWords('コンピュータは電気で動く装置')).toEqual(['コンピュータ','電気','装置']);
+  expect(recallWords('それは')).toEqual([]);
+ });
+ it('keeps Korean and English splitting as before',()=>{
+  expect(recallWords('적분은 넓이를 구하는 계산')).toEqual(['적분은','넓이를','구하는','계산']);
+  expect(recallWords('Integrals measure area, nicely.')).toEqual(['Integrals','measure','area','nicely']);
  });
 });
