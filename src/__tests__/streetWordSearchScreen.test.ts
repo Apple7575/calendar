@@ -48,3 +48,12 @@ test('a word the decks do not have is only reported',async()=>{
  expect(texts(tree)).toBe('단어장에 없는 단어예요.');
  expect(mockContext.updateNow).not.toHaveBeenCalled();
 });
+test('when only a wider match exists, it says the word is not the same',async()=>{
+ const tree=await open('改札口');
+ expect(texts(tree)).toContain('똑같은 단어는 없어서, 비슷한 단어를 보여 드려요.');
+ expect(texts(tree)).toContain('改札');
+ expect(texts(tree)).not.toContain('단어장에 없는 단어예요.');
+});
+test('a plain match does not show that line',async()=>{
+ expect(texts(await open('きっぷ'))).not.toContain('비슷한 단어');
+});
