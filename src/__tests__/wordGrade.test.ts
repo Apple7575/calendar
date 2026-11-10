@@ -2,7 +2,7 @@ import {Grade,Rating} from 'ts-fsrs';
 import {addDeck,answerAdditionalWord,answerWord,earned,emptyData,getDay,nextAdditionalWord,nextStudyWord,planStudy,routineDay,startAdditionalStudy} from '../lib/routineModel';
 import {wordRewardStatus} from '../lib/studyRewards';
 import {undoStudyAnswer,validateStudyState} from '../lib/studyHistory';
-import {connectGradeSwitch,GRADE_SECONDS,gradeBonusMinutes,gradeBonusSeconds,wordHonesty} from '../lib/wordGrade';
+import {connectGradeSwitch,GRADE_SECONDS,gradeRewardSeconds,gradeBonusMinutes,gradeBonusSeconds,wordHonesty} from '../lib/wordGrade';
 const setGradeSwitchForTest=(on:boolean)=>connectGradeSwitch(()=>on);
 import {rewardSyncExtras} from '../lib/focusPenalty';
 import {validateRoutineData} from '../lib/safeLoad';
@@ -92,4 +92,14 @@ test('with the switch off no new seconds are given; seconds already given stay',
  setGradeSwitchForTest(false);
  try{d=answer(d,Rating.Easy);expect(gradeBonusSeconds(getDay(d,key))).toBe(2);}finally{setGradeSwitchForTest(true);}
  d=answer(d,Rating.Good);expect(gradeBonusSeconds(getDay(d,key))).toBe(3);
+});
+
+test('BL-115: the button text (gradeRewardSeconds) is exactly what the answer then pays, and 0 once a card was counted or the switch is off',()=>{
+ let d=seed(6);
+ for(const grade of [Rating.Again,Rating.Hard,Rating.Good,Rating.Easy] as Grade[]){
+  const id=next(d),shown=gradeRewardSeconds(getDay(d,key),id,grade),before=gradeBonusSeconds(getDay(d,key));
+  d=answerWord(d,key,id,grade,now,1);expect(gradeBonusSeconds(getDay(d,key))-before).toBe(shown);
+ }
+ const counted=getDay(d,key).gradeBonus!.ids[0];expect(gradeRewardSeconds(getDay(d,key),counted,Rating.Easy)).toBe(0);
+ setGradeSwitchForTest(false);try{expect(gradeRewardSeconds(getDay(d,key),'other',Rating.Easy)).toBe(0);}finally{setGradeSwitchForTest(true);}
 });
