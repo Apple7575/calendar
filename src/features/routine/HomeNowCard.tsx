@@ -66,7 +66,7 @@ function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
    <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?card.title:'지금 할 일'}</Text></View>
    <Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text>
    <Text style={[type.body,{color:p.muted}]}>{card.detail}</Text>
-   {open?<PriorityButton icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
+   {open?<PriorityButton shine={card.kind==='done'?undefined:'todayNow'} icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
   </View>
  </View>;
 }

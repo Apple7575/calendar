@@ -37,8 +37,8 @@ describe('한도로 단계가 낮아지면 소리도 낮아진다',()=>{
   expect(planCelebration({kind:'stakeWon'},won.log,DAY,T+11*60_000).plan).toMatchObject({tier:'medium',sound:'interest'});
  });
  test('중간 축하가 10분 안에 또 오면 작은 축하로 내려가고 소리는 없다',()=>{
-  const first=planCelebration({kind:'wordStep',minutes:5},null,DAY,T);
-  expect(planCelebration({kind:'wordStep',minutes:5},first.log,DAY,T+60_000).plan).toMatchObject({tier:'small',sound:null});
+  const first=planCelebration({kind:'promiseKept'},null,DAY,T);
+  expect(planCelebration({kind:'promiseKept'},first.log,DAY,T+60_000).plan).toMatchObject({tier:'small',sound:null});
  });
  test('루틴 한 단계는 몇 번이 와도 같은 짧은 소리',()=>{
   let log=planCelebration({kind:'routineStep'},null,DAY,T).log;

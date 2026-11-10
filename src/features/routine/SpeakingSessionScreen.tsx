@@ -6,7 +6,8 @@ import {askSpeakingQuestion,checkSpeakingFollowUp,coachSpeakingAnswer} from '../
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
 import {answerForAi,attachSpeakingFeedback,canStartSpeaking,nextSpeakingQuestion,saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,speakingToday,spokenChars,type SpeakingRecord} from '../../lib/speaking';
-import {speakingCharWeight,speakingTopic} from '../../lib/speakingTopics';
+import {speakingCharWeight} from '../../lib/speakingTopics';
+import {anySpeakingTopic} from '../../lib/speakingPacks';
 import {rewardChange} from '../../lib/rewardChange';
 import {clockLabel} from '../../lib/focusJourney';
 import {RootScreenProps} from '../../navigation/types';
@@ -34,7 +35,7 @@ function useKeepAwakeWhile(on:boolean){
 }
 export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'SpeakingSession'>){
  const {data,dayKey,update,ready}=useRoutine(),{colors:c}=useTheme();
- const topic=route.params?.topicId?speakingTopic(route.params.topicId):undefined;
+ const topic=route.params?.topicId?anySpeakingTopic(route.params.topicId):undefined;
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const [question,setQuestion]=useState<string|undefined>(topic?nextSpeakingQuestion(data,topic,dayKey):undefined);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState('');
@@ -52,7 +53,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   try{setQuestion(await askSpeakingQuestion(dayKey,about,topic.aiBrief,avoid))}catch(e){setError(e instanceof Error?e.message:'질문을 받지 못했어요.')}finally{setBusy(false)}
  },[topic,dayKey,customTopic]);
  useEffect(()=>{if(ready&&topic&&topic.aiBrief&&!topic.questions?.length&&!question&&!recordId&&!asked.current){asked.current=true;void fetchQuestion()}},[ready,topic,question,recordId,fetchQuestion]);
- const shownTopic=topic??(record?speakingTopic(record.topicId):undefined),language=shownTopic?.language??'ko-KR',style={language:shownTopic?.language,coach:shownTopic?.coach},weight=speakingCharWeight(shownTopic?.id??'');
+ const shownTopic=topic??(record?anySpeakingTopic(record.topicId):undefined),language=shownTopic?.language??'ko-KR',style={language:shownTopic?.language,coach:shownTopic?.coach},weight=speakingCharWeight(shownTopic?.id??'');
 
  /** Stops listening and keeps it all on screen to carry on or finish. Nothing is sent, so nothing can be lost here. */
  const hold=useCallback(async(message?:string)=>{
@@ -139,7 +140,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
 
  if(record?.status==='settled'){
   const earned=record.minutes??0,credited=record.creditedChars??0;
-  const again=speakingTopic(record.topicId);
+  const again=anySpeakingTopic(record.topicId);
   return <Page title="말하기 결과" right={close} footer={again?<Action label="한 번 더 말하기" icon="mic-outline" onPress={()=>navigation.replace('SpeakingSession',{topicId:again.id})}/>:undefined}>
    {questionCard}
    <CardView>

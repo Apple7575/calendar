@@ -6,7 +6,7 @@ import { Grade,Rating } from 'ts-fsrs';
 import { useTheme } from '../../theme/ThemeContext';
 import { Action } from './ui';
 
-export function StudyRatingBar({revealed,busy,onReveal,onAnswer,interval,revealLabel='정답 보기'}:{revealed:boolean;busy:boolean;onReveal:()=>void;onAnswer:(grade:Grade)=>void;interval:(grade:Grade)=>string;revealLabel?:string}) {
+export function StudyRatingBar({revealed,busy,onReveal,onAnswer,interval,reward,revealLabel='정답 보기'}:{revealed:boolean;busy:boolean;onReveal:()=>void;onAnswer:(grade:Grade)=>void;interval:(grade:Grade)=>string;reward?:(grade:Grade)=>number;revealLabel?:string}) {
   const {colors:c,isDark}=useTheme(),insets=useSafeAreaInsets();const [opaque,setOpaque]=useState(false);
   useEffect(()=>{let live=true;if(Platform.OS==='ios')void AccessibilityInfo.isReduceTransparencyEnabled().then(value=>{if(live)setOpaque(value)}).catch(()=>{});
     const listener=AccessibilityInfo.addEventListener('reduceTransparencyChanged',setOpaque);return()=>{live=false;listener.remove()};},[]);
@@ -15,7 +15,7 @@ export function StudyRatingBar({revealed,busy,onReveal,onAnswer,interval,revealL
     <BlurView intensity={opaque?100:18} tint={isDark?'systemUltraThinMaterialDark':'systemUltraThinMaterialLight'} style={{borderRadius:26,overflow:'hidden',padding:6,borderWidth:1,borderColor:isDark?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.75)',backgroundColor:opaque?c.card:isDark?'rgba(20,25,34,0.16)':'rgba(255,255,255,0.12)'}}>
       <View style={{flexDirection:'row',gap:4}}>{([[Rating.Again,'다시'],[Rating.Hard,'어려움'],[Rating.Good,'좋음'],[Rating.Easy,'쉬움']]as const).map(([grade,label])=><Pressable key={grade} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:busy}} disabled={busy} onPress={()=>onAnswer(grade)}
         style={({pressed})=>({flex:1,minHeight:66,borderRadius:20,alignItems:'center',justifyContent:'center',gap:5,opacity:busy?0.45:1,backgroundColor:pressed?c.primarySoft:isDark?'rgba(255,255,255,0.045)':'rgba(255,255,255,0.2)'})}>
-        <Text style={{color:c.text,fontSize:15,fontWeight:'700'}}>{label}</Text><Text style={{color:c.textMuted,fontSize:12}}>{interval(grade)}</Text>
+        <Text style={{color:c.text,fontSize:15,fontWeight:'700'}}>{label}</Text><Text style={{color:c.textMuted,fontSize:12}}>{interval(grade)}</Text>{reward?.(grade)?<Text testID={`grade-reward-${grade}`} style={{color:c.primary,fontSize:12,fontWeight:'700'}}>+{reward(grade)}초</Text>:null}
       </Pressable>)}</View>
     </BlurView>
   </View>;

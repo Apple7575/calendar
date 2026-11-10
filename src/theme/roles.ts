@@ -16,7 +16,7 @@ export function colorRoles(theme:Theme){
   /** 화면의 다음 행동. 한 영역에 하나만 쓴다. */
   primary:{fill:c.primary,edge:mixColor(c.primary,black,.24),on:onFill,ink:dark?c.primary:mixColor(c.primary,black,.1),soft:c.primarySoft},
   /** 함께 있어도 되는 다른 선택. 채우지 않는다. */
-  secondary:{fill:c.card,edge:c.border,on:c.text},
+  secondary:{fill:c.card,edge:mixColor(c.border,dark?'#FFFFFF':black,dark?.08:.12),on:c.text},
   /** 삭제·초기화처럼 되돌리기 어려운 행동과 오류. */
   danger:{fill:danger,edge:mixColor(danger,black,.24),on:onFill,ink:danger,soft:mixColor(c.danger,c.card,.88)},
   /** 완료. */

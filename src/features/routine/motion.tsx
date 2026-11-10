@@ -1,6 +1,9 @@
 import React, { createContext, ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Platform, StyleProp, Text, TextStyle, View, ViewStyle } from "react-native";
+import {LinearGradient} from 'expo-linear-gradient';
 import {useExperiencePreferences} from '../../lib/experiencePreferences';
+import {claimActionShine,pressReleaseDelay} from '../../lib/raisedButton';
+import {routineDay} from '../../lib/routineModel';
 
 export const motion = { quick: 140, step: 240, reveal: 180, reward: 420, ease: Easing.bezier(0.22, 1, 0.36, 1) };
 const ReducedMotion = createContext(true);
@@ -87,18 +90,46 @@ export function CountUp({ value, prefix = "", suffix = "", style, animateInitial
   return <Text accessible accessibilityLabel={`${prefix}${value}${suffix}`} style={style}>{prefix}{display}{suffix}</Text>;
 }
 
-export function usePressMotion(disabled = false) {
-  const reduced = useReducedMotion();
-  const scale = useRef(new Animated.Value(1)).current;
-  useEffect(() => { if (disabled || reduced) { scale.stopAnimation(); scale.setValue(1); } }, [disabled, reduced, scale]);
-  useEffect(() => () => scale.stopAnimation(), [scale]);
-  const pressIn = () => {
-    if (disabled || reduced) return;
-    Animated.timing(scale, { toValue: 0.97, duration: 90, easing: motion.ease, useNativeDriver: true }).start();
+const PRESS_SETTLE=Easing.bezier(.3,1.45,.6,1);
+/** 입체 버튼의 윗면 이동. 동작 줄이기면 움직이지 않는다. */
+export function useRaisedPress(depth:number){
+  const reduced=useReducedMotion();
+  const offset=useRef(new Animated.Value(0)).current,downAt=useRef(0),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const clear=()=>{if(timer.current){clearTimeout(timer.current);timer.current=null;}};
+  useEffect(()=>{if(!depth||reduced){clear();offset.stopAnimation();offset.setValue(0);}},[depth,reduced,offset]);
+  useEffect(()=>()=>{clear();offset.stopAnimation();},[offset]);
+  const pressIn=()=>{
+    if(!depth||reduced)return;
+    clear();downAt.current=Date.now();
+    Animated.timing(offset,{toValue:depth,duration:60,easing:Easing.out(Easing.quad),useNativeDriver:true}).start();
   };
-  const pressOut = () => {
-    if (reduced) return;
-    Animated.spring(scale, { toValue: 1, stiffness: 420, damping: 28, mass: 0.7, useNativeDriver: true }).start();
+  const pressOut=()=>{
+    if(!depth||reduced)return;
+    clear();
+    timer.current=setTimeout(()=>{timer.current=null;Animated.timing(offset,{toValue:0,duration:170,easing:PRESS_SETTLE,useNativeDriver:true}).start();},pressReleaseDelay(Date.now()-downAt.current));
   };
-  return { scale, pressIn, pressOut };
+  return {offset,pressIn,pressOut};
+}
+
+/** 다음 행동 버튼 위를 한 번 지나가는 빛 띠. 글자 뒤에 깔리고, 화면당 하루 한 번만 지나간다. */
+export function ActionSheen({screen,color}:{screen:string;color:string}){
+  const reduced=useReducedMotion(),[width,setWidth]=useState(0),[done,setDone]=useState(false);
+  const progress=useRef(new Animated.Value(0)).current,started=useRef(false),alive=useRef(true);
+  useEffect(()=>{
+    if(reduced||!width||started.current)return;
+    started.current=true;
+    void claimActionShine(screen,routineDay()).then(claimed=>{
+      if(!alive.current)return;
+      if(!claimed){setDone(true);return;}
+      Animated.timing(progress,{toValue:1,delay:500,duration:720,easing:Easing.bezier(.45,0,.3,1),useNativeDriver:true}).start(({finished})=>{if(finished)setDone(true);});
+    });
+  },[reduced,width,screen,progress]);
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;progress.stopAnimation();};},[progress]);
+  if(reduced||done)return null;
+  const band=width*.34;
+  return <View testID="action-sheen" pointerEvents="none" onLayout={e=>setWidth(e.nativeEvent.layout.width)} style={{position:"absolute",top:0,bottom:0,left:0,right:0}}>
+    {width?<Animated.View style={{position:"absolute",top:"-30%",bottom:"-30%",left:0,width:band,transform:[{translateX:progress.interpolate({inputRange:[0,1],outputRange:[-1.6*band,4.2*band]})},{skewX:"-18deg"}]}}>
+      <LinearGradient start={{x:0,y:.5}} end={{x:1,y:.5}} colors={["rgba(255,255,255,0)",color,"rgba(255,255,255,0)"]} style={{flex:1}}/>
+    </Animated.View>:null}
+  </View>;
 }
