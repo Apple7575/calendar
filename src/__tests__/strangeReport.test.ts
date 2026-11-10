@@ -155,7 +155,7 @@ describe('큰 타이머 ⋯ 메뉴의 "이상해요" 줄 (Felix #33 B 메뉴)',(
   expect(close).not.toHaveBeenCalled();
   const text=mockSetString.mock.calls[0][0] as string;
   expect(text).toContain('누른 곳: 큰 타이머 ⋯ 메뉴');
-  expect(text).toContain('버튼 FocusMenu·bug-outline @FocusTimer');
+  expect(text).not.toContain('FocusMenu·bug-outline');// BL-118: 복사를 시작한 버튼 자신(−0초)은 뺀다
   expect(text).not.toMatch(/전기|실기|12회차/);
   expect(text).not.toContain('저장된 기록 불러오기');
   const t=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
@@ -197,5 +197,23 @@ describe('"잠시 쉬어요" 화면의 이상해요 (BL-25 뒤)',()=>{
   expect(text).not.toMatch(/일기|50,000/);
   expect(text).not.toContain('저장된 기록 불러오기');
   await renderer.act(async()=>tree.unmount());
+ });
+});
+
+describe('BL-118: 보고서 형식',()=>{
+ it('끝의 "무엇이 이상했나요" 줄이 없다',()=>{
+  expect(buildStrangeReport(base())).not.toContain('무엇이 이상했나요');
+ });
+ it('복사를 시작한 버튼(1초 안 마지막 버튼)은 빼고, 그 앞 발자국은 남긴다',()=>{
+  const now=T0+120000;
+  const text=buildStrangeReport(base({now:new Date(now),trail:[{at:now-30000,kind:'tap',name:'Action·strange-leave'},{at:now-5,kind:'tap',name:'Link·strange-copy'}]}));
+  expect(text).toContain('최근 이동·버튼 1개');
+  expect(text).toContain('−30초 버튼 Action·strange-leave');
+  expect(text).not.toContain('−0초');
+ });
+ it('화면 방향·키보드·소리 줄은 고정 낱말만 담는다',()=>{
+  expect(buildStrangeReport(base({device:{orientation:'가로',keyboard:true,sound:'집중 소리 재생 중'}}))).toContain('화면: 가로 · 키보드 열림 · 소리 집중 소리 재생 중');
+  expect(buildStrangeReport(base({device:{orientation:'세로',keyboard:false,sound:'없음'}}))).toContain('화면: 세로 · 키보드 닫힘 · 소리 없음');
+  expect(buildStrangeReport(base())).not.toContain('키보드');
  });
 });

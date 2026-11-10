@@ -1,6 +1,6 @@
-import {Platform} from 'react-native';
+import {Dimensions,Keyboard,Platform} from 'react-native';
 import type {ScreenTimeStatus} from './screenTime';
-import {buildStrangeReport,recentStrangeErrors} from './strangeReport';
+import {buildStrangeReport,recentStrangeErrors,type StrangeDevice} from './strangeReport';
 import {currentTrailScreen,recentTrail} from './trail';
 
 /**
@@ -10,6 +10,20 @@ import {currentTrailScreen,recentTrail} from './trail';
  */
 export type StrangeRoutine={native:ScreenTimeStatus|null;ready:boolean;error:string|null};
 
+/** 방향·키보드·소리. 어느 하나가 실패해도 복사는 된다. */
+export function strangeDevice():StrangeDevice{
+ let orientation:StrangeDevice['orientation']='세로',keyboard=false,sound='없음';
+ try{const w=Dimensions.get('window');orientation=w.width>w.height?'가로':'세로';}catch{/* 모르면 세로 */}
+ try{keyboard=!!Keyboard.isVisible?.();}catch{/* 모르면 닫힘 */}
+ try{
+  const playing:string[]=[];
+  if((require('./focusNoisePlayer') as typeof import('./focusNoisePlayer')).focusNoiseState().playing)playing.push('집중 소리');
+  if((require('./commuteRadioPlayer') as typeof import('./commuteRadioPlayer')).radioState().status==='playing')playing.push('라디오');
+  if(playing.length)sound=playing.join('·')+' 재생 중';
+ }catch{sound='알 수 없음';}
+ return {orientation,keyboard,sound};
+}
+
 export function strangeReportText(where:string,routine:StrangeRoutine|null,now=new Date()):string{
  const {latestBuild}=require('./buildChecklist') as typeof import('./buildChecklist');
  const {evaluateSelfCheck}=require('./selfCheck') as typeof import('./selfCheck');
@@ -18,7 +32,7 @@ export function strangeReportText(where:string,routine:StrangeRoutine|null,now=n
  const probe=collectSelfCheckProbe({checklistBuild,native:routine?.native??null,ready:routine?.ready??false,error:routine?.error??null});
  const selfCheck=evaluateSelfCheck(probe).filter(r=>routine||r.id!=='records');
  return buildStrangeReport({now,where,installedBuild:probe.installedBuild,checklistBuild,platform:Platform.OS,osVersion:Platform.Version??null,
-  screen:currentTrailScreen(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors()});
+  screen:currentTrailScreen(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors(),device:strangeDevice()});
 }
 
 export const STRANGE_COPIED='지금 상황을 복사했어요. 개인 기록(일기·사진·금액·입력 글)은 담지 않았어요. PM에게 붙여 넣고, 무엇이 이상했는지 한 줄 적어 주세요.';
