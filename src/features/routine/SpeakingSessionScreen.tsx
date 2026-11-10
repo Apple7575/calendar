@@ -38,7 +38,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const topic=route.params?.topicId?anySpeakingTopic(route.params.topicId):undefined;
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const [question,setQuestion]=useState<string|undefined>(topic?nextSpeakingQuestion(data,topic,dayKey):undefined);
- const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState('');
+ const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<(()=>Promise<string>)|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
  const listening=!!speaking&&!speaking.held;
@@ -103,8 +103,12 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(now.kind==='answer'){
    if(!question||!topic)return;
    const id=Crypto.randomUUID(),asking=question,about=topic;
-   await update(s=>saveSpeakingAnswer(s,{id,topicId:about.id,topicTitle:about.askTopic&&customTopic.trim()?about.title+' · '+customTopic.trim():about.title,question:asking,answer:said,seconds}));
-   setRecordId(id);await askCoach(id,asking,said);
+   // BL-130: the wait shows the moment the learner stops talking, not after the save.
+   setAnswering(true);
+   try{
+    await update(s=>saveSpeakingAnswer(s,{id,topicId:about.id,topicTitle:about.askTopic&&customTopic.trim()?about.title+' · '+customTopic.trim():about.title,question:asking,answer:said,seconds}));
+    setRecordId(id);await askCoach(id,asking,said);
+   }finally{setAnswering(false)}
   }else if(record){
    const r=record;
    await update(s=>saveSpeakingFollowUp(s,r.id,said));
@@ -167,9 +171,10 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   </Page>;
  }
  const blocked=!canStartSpeaking(data);
- const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!topic.askTopic&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
+ const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||answering||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!topic.askTopic&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
  return <Page title="말하기" right={close} footer={start||another?<View style={{gap:space.xxs}}>{start}{another}</View>:undefined}>
   {questionCard}
+  {answering?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
   {!question&&busy?<LoadingState label="질문을 받고 있어요"/>:null}
   <CardView>
    <SpeakingProgress data={data} dayKey={dayKey}/>

@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Modal,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {useHoldButtonNudge} from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {planCelebration,rewardParts,streakFriends,type CelebrationLog,type CelebrationRequest,type CelebrationSound,type PlannedCelebration} from '../../lib/celebration';
@@ -18,6 +19,7 @@ import {useRoutine} from './RoutineProvider';
 import {CelebrationSurface} from './CelebrationSurface';
 import {StreakRescueModal,useStreakRescueScreen} from './StreakRescue';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
+import {sceneFriend} from './animalCast';
 import {Action,Mascot} from './ui';
 
 /*
@@ -51,8 +53,9 @@ async function playSound(kind:CelebrationSound){
 const CAST:AnimalCharacterId[]=['C03','C04','C01','C02'];
 
 function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
+ useHoldButtonNudge(true);
  const friends=plan.kind==='streak'?streakFriends(Number(plan.title.match(/\d+/)?.[0]??0)):1;
- const character=(plan.character as AnimalCharacterId|undefined)??'C03';
+ const character=sceneFriend((plan.character as AnimalCharacterId|undefined)??'C03',plan.action as AnimalActionId);
  return <Modal supportedOrientations={['portrait','landscape']} visible animationType={Platform.OS==='web'?'none':'fade'} onRequestClose={onClose} statusBarTranslucent>
   <View style={{flex:1}}>
    <CelebrationSurface hero={friends>1?<Friends lead={character} count={friends} action={plan.action as AnimalActionId}/>:undefined} effect={plan.effect} testID={'celebration-big-'+plan.kind} title={plan.title} subtitle={plan.detail} onClose={onClose} action={plan.action as AnimalActionId} character={character}
@@ -64,7 +67,7 @@ function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
 }
 /** 연속 기념일에 함께 나오는 친구들. 2마리는 나란히, 4마리는 2×2. 그날의 동물이 맨 앞이다. */
 function Friends({lead,count,action}:{lead:AnimalCharacterId;count:number;action:AnimalActionId}){
- const {width}=useWindowDimensions(),list=[lead,...CAST.filter(c=>c!==lead)].slice(0,count),size=Math.min(count===2?260:220,(width-24)/2*1.35),overlap=-size*.16;
+ const {width}=useWindowDimensions(),list=[...new Set([lead,...CAST].map(c=>sceneFriend(c,action)))].slice(0,count),size=Math.min(count===2?260:220,(width-24)/2*1.35),overlap=-size*.16;
  return <View testID="celebration-friends" style={{flexDirection:'row',flexWrap:count>2?'wrap':'nowrap',justifyContent:'center',width:(size+overlap*2)*2+2,rowGap:-size*.3}}>{list.map(c=><View key={c} style={{marginHorizontal:overlap}}><Mascot character={c} size={size} action={action}/></View>)}</View>;
 }
 function Money({plan}:{plan:PlannedCelebration}){
@@ -76,7 +79,7 @@ function Toast({plan}:{plan:PlannedCelebration}){
  const parts=[...rewardParts(plan),...(plan.note?[plan.note]:[])].join(' · ');
  return <View pointerEvents="none" testID={'celebration-toast-'+plan.kind} accessibilityLiveRegion="polite" accessibilityLabel={plan.title+(parts?' '+parts:'')}
   style={{position:'absolute',left:space.md,right:space.md,top:insets.top+space.xs,flexDirection:'row',alignItems:'center',gap:space.sm,padding:space.sm,borderRadius:radii.card,backgroundColor:c.card,borderWidth:1,borderColor:role.primary.soft,overflow:'hidden'}}>
-  <View style={{width:56,height:56,alignItems:'center',justifyContent:'center'}}><Mascot character={(plan.character as AnimalCharacterId|undefined)??'C03'} size={56} action={plan.action as AnimalActionId}/></View>
+  <View style={{width:56,height:56,alignItems:'center',justifyContent:'center'}}><Mascot character={sceneFriend((plan.character as AnimalCharacterId|undefined)??'C03',plan.action as AnimalActionId)} size={56} action={plan.action as AnimalActionId}/></View>
   <View style={{flex:1,minWidth:0}}><Text style={[type.label,{color:c.text}]}>{plan.title}</Text>{parts?<Text style={[type.body,{color:role.primary.ink,fontVariant:['tabular-nums']}]}>{parts}</Text>:null}</View>
  </View>;
 }

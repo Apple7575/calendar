@@ -1,4 +1,5 @@
 import {priorityDemoData} from './src/features/routine/priorityDemo.web';
+import {albumDemoData} from './src/features/routine/albumDemo.web';
 import {PriorityPauseScreen} from './src/features/routine/PriorityPauseScreen';
 import {PriorityPlanScreen} from './src/features/routine/PriorityPlanScreen';
 import {GoalDetailScreen} from './src/features/routine/GoalDetailScreen';
@@ -34,6 +35,7 @@ import { DiaryListenScreen } from "./src/screens/DiaryListenScreen";
 import { DiaryEditScreen } from "./src/screens/DiaryEditScreen";
 import { DeckCardsScreen } from "./src/features/routine/DeckCardsScreen";
 import {CommuteRadioScreen} from './src/features/routine/CommuteRadioScreen';
+import {LongRadioScreen} from './src/features/routine/LongRadioScreen';
 import { StudyPreferencesScreen } from "./src/features/routine/StudySettingsScreens";
 import {JapaneseSampleScreen} from './src/features/conceptLab/JapaneseSampleScreen';
 import {JapaneseQuizScreen} from './src/features/routine/JapaneseQuizScreen';
@@ -43,9 +45,11 @@ import { GuidedRoutineScreen } from "./src/features/routine/GuidedRoutineScreen"
 import { BookStudyScreen } from "./src/features/routine/BookStudyScreen";
 import {SpeakingSessionScreen} from './src/features/routine/SpeakingSessionScreen';
 import {SpeakingPackScreen} from './src/features/routine/SpeakingPackScreen';
+import {SpeakingImportScreen} from './src/features/routine/SpeakingImportScreen';
 import {EmergencyUnlockScreen} from './src/features/routine/EmergencyUnlockScreen';
 import { BackupScreen } from "./src/features/routine/BackupScreen";
 import { SavedStudyScreen } from "./src/features/routine/SavedStudyScreen";
+import { FriendAlbumScreen } from "./src/features/routine/FriendAlbumScreen";
 import n3Deck from './assets/decks/n3-vocabulary.json';
 import n2Deck from './assets/decks/n2-vocabulary.json';
 import { emptyData,mergePublishedDeck } from './src/lib/routineModel';
@@ -87,7 +91,8 @@ function Preview() {
   const n2Demo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('n2Demo')==='1';
   const conceptDemo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('conceptDemo')==='1';
   const japaneseDemo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('japaneseDemo')==='1';
-  const [demoData]=useState(()=>priorityDemo?priorityDemoData():n2Demo?mergePublishedDeck(emptyData(),{...n2Deck,schema:'routine.japanese-deck.v1'}):demo?mergePublishedDeck(emptyData(),{...n3Deck,schema:'routine.japanese-deck.v1'}):undefined);
+  const albumDemo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('albumDemo')==='1';
+  const [demoData]=useState(()=>albumDemo?albumDemoData():priorityDemo?priorityDemoData():n2Demo?mergePublishedDeck(emptyData(),{...n2Deck,schema:'routine.japanese-deck.v1'}):demo?mergePublishedDeck(emptyData(),{...n3Deck,schema:'routine.japanese-deck.v1'}):undefined);
   const { colors: c } = useTheme();
   const navigation = useNavigationContainerRef<RootStackParamList>();
   const [wide,setWide]=useState(false);
@@ -100,7 +105,7 @@ function Preview() {
       <View style={{ paddingVertical: 9, paddingHorizontal: 16, backgroundColor: c.primarySoft }}><Text style={{ color: c.text, fontSize: 12, textAlign: "center" }}>{priorityDemo?'중요한 공부 실험 · 예시 데이터 · 앱 차단 미지원':demo?'단어 학습 실험 · 예시 데이터 · 앱 차단 미지원':'웹 미리보기 · 이 브라우저에만 기록 저장 · 앱 차단 미지원'}</Text>{priorityDemo||demo?<Text accessibilityRole="button" onPress={()=>{localStorage.removeItem(priorityDemo?'routine.v1.web-priority-demo':'routine.v1.web-study-demo');window.location.reload()}} style={{textAlign:'center',fontSize:12,color:c.primary,paddingTop:5}}>예시 초기화</Text>:null}
       </View>
       {((content:React.ReactNode)=>showcase?<ShowcaseRoutineProvider key="showcase">{content}<ShowcaseBadge/></ShowcaseRoutineProvider>:<RoutineProvider key={japaneseDemo?'japanese-demo':conceptDemo?'concept-demo':priorityDemo?'priority-demo':n2Demo?'n2-demo':demo?'study-demo':session?.user.id??'preview'} userId={japaneseDemo?'web-japanese-demo':conceptDemo?'web-concept-demo':priorityDemo?'web-priority-demo':n2Demo?'web-n2-demo':demo?'web-study-demo':session?`web-preview:${session.user.id}`:'web-preview'} cloudUserId={priorityDemo||n2Demo||demo||conceptDemo||japaneseDemo?undefined:session?.user.id} initialData={demoData}>{content}</RoutineProvider>)(<>
-        <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
+        <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(albumDemo)navigation.navigate('FriendAlbum');else if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
           <StrangeHost screen={screen} navigate={(route)=>{if(navigation.isReady())navigation.navigate(route);}}>
           <Stack.Navigator screenOptions={{ headerShown: false }} screenLayout={showcase?showcaseLayout:undefined}>
             <Stack.Screen name="Main" component={MainTabs} />
@@ -137,14 +142,17 @@ function Preview() {
             <Stack.Screen name="BookStudy" component={BookStudyScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={BackupScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} />
+            <Stack.Screen name="FriendAlbum" component={FriendAlbumScreen} />
             <Stack.Screen name="DeckCards" component={DeckCardsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseQuiz" component={JapaneseQuizScreen} options={{headerShown:false}}/>
             <Stack.Screen name="JapaneseSample" component={JapaneseSampleScreen} options={{headerShown:false}}/>
             <Stack.Screen name="StudyPreferences" component={StudyPreferencesScreen} options={{headerShown:false}}/>
             <Stack.Screen name="CommuteRadio" component={CommuteRadioScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="LongRadio" component={LongRadioScreen} options={{headerShown:false}}/>
             <Stack.Screen name="DayDetail" component={DayDetailScreen} options={{headerShown:false}}/>
             <Stack.Screen name="PhotoViewer" component={PhotoViewerScreen} options={{headerShown:false}}/>
             <Stack.Screen name="DiaryListen" component={DiaryListenScreen} options={{headerShown:false}}/>

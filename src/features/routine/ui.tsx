@@ -4,13 +4,13 @@ import { ActivityIndicator, Animated, Keyboard, Platform, Pressable, RefreshCont
 import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import { useTheme } from "../../theme/ThemeContext";
-import { ActionSheen, motion, MotionEnter, useRaisedPress, useReducedMotion } from "./motion";
+import { ActionNudge, motion, MotionEnter, useRaisedPress, useReducedMotion } from "./motion";
 import {useNavigation,useRoute} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {tapLight} from '../../lib/haptics';
 import {colorRoles} from '../../theme/roles';
-import {raisedDepth,raisedFaceColor,shineAlpha} from '../../lib/raisedButton';
+import {holdButtonNudge,raisedDepth,raisedFaceColor,sheenColors} from '../../lib/raisedButton';
 import {keyboardScrollDelta} from '../../lib/keyboardScroll';
 import {scrollTopOnTabPress} from '../../lib/tabScrollTop';
 import {BoriMascot as Mascot} from './BoriMascot';
@@ -42,7 +42,7 @@ export function Page({ title, right, children, footer, scrollable = true, floati
   if(embedded)return <View style={{gap:space.md}}>{children}</View>;
   const content = <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.surface }}>
     {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={()=>nav.goBack()} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Pressable testID="page-title" accessible={false} onLongPress={()=>openStrange('title')} delayLongPress={600} style={{flex:1}}><Text accessibilityRole="header" accessibilityHint="길게 누르면 이상해요를 남겨요" style={[type.title, { color: c.text }]}>{title}</Text></Pressable>{right??(pushed?null:<ProfileButton/>)}</View>:null}
-    {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
+    {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y;holdButtonNudge()}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
       : <View style={{ flex: 1, minHeight: 0, paddingHorizontal: gutter, paddingBottom: space.sm }}>{children}</View>}
     {footer ? floatingFooter ? <View style={{position:'absolute',left:gutter,right:gutter,bottom:0}}>{footer}</View> : <SafeAreaView edges={["bottom"]} style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, padding: gutter }}>{footer}</SafeAreaView> : null}
   </SafeAreaView>;
@@ -62,14 +62,14 @@ export function Copy({ children, muted = false, size, variant, weight,numberOfLi
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 윗면 아래에 두께가 있는 입체로 두고, 채운 색으로 위계를 나눈다(BL-106). primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */
-export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false, shine }: {
+export function Action({ label, onPress, variant, secondary = false, disabled = false, compact = false, loading = false, icon, accessibilityLabel, trail, dot = false, nudge = false }: {
   label: string; onPress: () => void; variant?:ActionVariant; secondary?: boolean; disabled?: boolean; compact?: boolean; loading?:boolean; icon?:React.ComponentProps<typeof Ionicons>["name"]; accessibilityLabel?:string;
   /** "이상해요" 발자국에 남길 고정 이름(BL-31). 버튼 글자는 사용자 글이 섞일 수 있어 남기지 않는다. */
   trail?:string;
   /** 글자 왼쪽 작은 빨간 점(8px, danger). 녹음 중처럼 지금 켜져 있는 것을 알린다(BL-64, Diana). */
   dot?:boolean;
-  /** 화면 이름을 주면 이 버튼에 빛 띠가 하루 한 번 지나간다. 화면의 다음 행동 하나에만 쓰고, 집중·문제 풀이 중에는 쓰지 않는다. */
-  shine?:string;
+  /** 이 버튼이 3초마다 저절로 눌리고 빛 띠가 지나간다(BL-129). 화면의 다음 행동 하나에만 쓰고, 집중·문제 풀이 중에는 쓰지 않는다. */
+  nudge?:boolean;
 }) {
   const theme = useTheme(), role=colorRoles(theme);
   const kind=role[variant??(secondary?"secondary":"primary")];
@@ -85,7 +85,7 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
     {({pressed})=><>
       {depth?<View testID="action-edge" style={{ position:"absolute",left:0,right:0,top:depth,bottom:0,borderRadius:radii.control,backgroundColor:kind.edge }}/>:null}
       <Animated.View testID="action-face" style={[u.action, { minHeight: height-depth, marginBottom: depth, paddingVertical: depth?space.xs:space.sm, overflow:"hidden", backgroundColor: faceColor(pressed),borderColor:faceLine(pressed),borderWidth:1, transform:[{translateY:press.offset}] }]}>
-        {shine&&depth?<ActionSheen screen={shine} color={`rgba(255,255,255,${shineAlpha(theme)})`}/>:null}
+        {nudge&&depth?<ActionNudge offset={press.offset} depth={depth} colors={sheenColors(theme)}/>:null}
         {loading?<ActivityIndicator size="small" color={kind.on}/>:null}
         {dot?<View testID="action-dot" style={{width:8,height:8,borderRadius:4,backgroundColor:theme.colors.danger}}/>:null}
         <Text style={[compact?type.label:type.section,{ color: kind.on, textAlign: "center",flexShrink:1 }]}>{label}</Text>
@@ -157,8 +157,8 @@ export function Notice({tone="info",children,actionLabel,onAction}:{tone?:Notice
   </View>;
 }
 /** 빈 상태. 왜 비어 있는지와 첫 행동을 내용이 나타날 자리에 둔다. */
-export function EmptyState({title,description,actionLabel,onAction,peek=false,character,mood='cheer'}:{title:string;description?:string;actionLabel?:string;onAction?:()=>void;peek?:boolean;character?:AnimalCharacterId;mood?:MascotMood}){
-  const content=<><Copy variant="section">{title}</Copy>{description?<Copy variant="body" muted>{description}</Copy>:null}{actionLabel&&onAction?<View style={{paddingTop:space.xs}}><Action label={actionLabel} onPress={onAction}/></View>:null}</>;
+export function EmptyState({title,description,actionLabel,onAction,peek=false,character,mood='cheer',nudge=false}:{nudge?:boolean;title:string;description?:string;actionLabel?:string;onAction?:()=>void;peek?:boolean;character?:AnimalCharacterId;mood?:MascotMood}){
+  const content=<><Copy variant="section">{title}</Copy>{description?<Copy variant="body" muted>{description}</Copy>:null}{actionLabel&&onAction?<View style={{paddingTop:space.xs}}><Action nudge={nudge} label={actionLabel} onPress={onAction}/></View>:null}</>;
   return peek||character?<View><CharacterPeek character={character} mood={mood}/><CardView>{content}</CardView></View>:<View style={{gap:space.xs,paddingVertical:space.lg}}>{content}</View>;
 }
 /** 화면의 주인공 친구. 누르면 반응한다. 배경 없이 크게 그리고 몸 아래쪽이 잘리므로, 같은 View 안에서 바로 다음에 카드를 놓아 카드 뒤에서 내다보게 한다. */

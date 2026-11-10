@@ -7,6 +7,7 @@ import {RootScreenProps} from '../../navigation/types';
 import {useTheme} from '../../theme/ThemeContext';
 import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
+import {saveBehind} from './saveBehind';
 import {useStudyAudio} from './StudyAudio';
 import {Action,CardView,Choice,Copy,Link,Page} from './ui';
 
@@ -27,17 +28,21 @@ function Sentence({q,answered}:{q:QuizQuestion;answered:boolean}){
 }
 
 function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
- const {data,update}=useRoutine(),{colors:c}=useTheme();
+ const {data,updateNow}=useRoutine(),{colors:c}=useTheme();
  const questions=useMemo(()=>pickQuiz(data),[]);// eslint-disable-line react-hooks/exhaustive-deps -- one set per visit
- const [index,setIndex]=useState(0),[picked,setPicked]=useState<string|null>(null),[score,setScore]=useState(0),[error,setError]=useState(''),busy=useRef(false);
+ const [index,setIndex]=useState(0),[picked,setPicked]=useState<string|null>(null),[score,setScore]=useState(0),shownIndex=useRef(0);
+ shownIndex.current=index;
  const q=questions[index];
  const note=useMemo(()=>q?(data.words.find(w=>w.fields?.ID===q.wordId&&w.kind!=='sentence')?.fields??n3Deck.notes.find(n=>n.ID===q.wordId)):undefined,[q,data.words]);
  const audio=useStudyAudio(note,'word',!!picked,false);
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
  if(!questions.length||!q)return <Page title="문장 문제" right={close}><CardView><Copy weight="700">{index?`${questions.length}개 중 ${score}개 맞혔어요.`:'오늘은 더 풀 문제가 없어요.'}</Copy><Action label="학습으로 돌아가기" onPress={()=>navigation.goBack()}/></CardView></Page>;
  const choose=(choice:string)=>{
-  if(picked||busy.current)return;busy.current=true;setError('');
-  void update(s=>recordQuizAnswer(s,q.id,choice)).then(()=>{setPicked(choice);if(choice===q.answer)setScore(n=>n+1);}).catch(e=>setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 눌러 주세요.')).finally(()=>{busy.current=false;});
+  if(picked)return;
+  const asked=index,correct=choice===q.answer,at=new Date();
+  // The answer shows at once. If the save fails, the score comes back, and so does this question if it is still open.
+  if(!saveBehind(updateNow,s=>recordQuizAnswer(s,q.id,choice,at),'방금 고른 답을',()=>{if(correct)setScore(n=>n-1);if(shownIndex.current===asked)setPicked(null);}))return;
+  setPicked(choice);if(correct)setScore(n=>n+1);
  };
  const next=()=>{setPicked(null);setIndex(i=>i+1);};
  const right=picked===q.answer;
@@ -56,6 +61,5 @@ function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
    {audio.wordSource!==null?<Link label={`${q.word} 듣기`} onPress={()=>void audio.play('word')}/>:null}
    <Action label={index+1<questions.length?'다음':'끝내기'} onPress={next}/>
   </CardView>:null}
-  {error?<Text style={{color:c.text}}>{error}</Text>:null}
  </Page>;
 }

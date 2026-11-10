@@ -18,7 +18,7 @@ import {Action,CardView,CharacterPeek,Copy,EmptyState,Icon,LoadingState,Notice,P
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
 
-function GoalCard({goal,today}:{goal:Goal;today:string}){
+function GoalCard({goal,today,nudge=false}:{goal:Goal;today:string;nudge?:boolean}){
  const {data}=useRoutine(),theme=useTheme(),nav=useNavigation<Nav>(),due=goalDueInfo(goal,today),linked=hasGoalLinks(goal),week=goalWeek(data,goal,today),time=linked?goalWeekTime(data,goal,today):undefined,broken=goalBrokenLinks(data,goal);
  return <CardView>
   <Pressable accessibilityRole="button" accessibilityLabel={`${goal.title} 목표 자세히 보기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id})} style={({pressed})=>({gap:space.sm,opacity:pressed?.6:1})}>
@@ -40,7 +40,7 @@ function GoalCard({goal,today}:{goal:Goal;today:string}){
   </Pressable>
   {linked?null:<View style={{gap:space.xs}}>
    <Copy variant="caption" muted>공부를 연결하면 이번 주에 얼마나 했는지 볼 수 있어요.</Copy>
-   <Action secondary compact label="공부 연결하기" accessibilityLabel={`${goal.title} 공부 연결하기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id,open:'links'})}/>
+   <Action nudge={nudge} secondary compact label="공부 연결하기" accessibilityLabel={`${goal.title} 공부 연결하기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id,open:'links'})}/>
   </View>}
  </CardView>;
 }
@@ -72,11 +72,11 @@ export function GoalHomeScreen(){
   :<>
    {unreadable?<Notice tone="warning" actionLabel={canReplaceUnreadable?'목표 다시 정하기':undefined} onAction={canReplaceUnreadable?()=>setAdding(true):undefined}>{canReplaceUnreadable?'저장된 목표를 읽지 못했어요. 다른 기록은 그대로예요. 목표를 다시 정해 주세요.':`읽지 못한 목표가 ${unreadable}개 있어요. 다른 기록은 그대로예요.`}</Notice>:null}
    {active.length?<View testID="goal-summary" style={{gap:space.sm}}>
-    <View><CharacterPeek mood="cheer"/><GoalCard goal={active[0]} today={dayKey}/></View>
+    <View><CharacterPeek mood="cheer"/><GoalCard nudge goal={active[0]} today={dayKey}/></View>
     <GoalHalfwayCard goal={active[0]} today={dayKey}/>
     {active.slice(1).map(goal=><React.Fragment key={goal.id}><GoalCard goal={goal} today={dayKey}/><GoalHalfwayCard goal={goal} today={dayKey}/></React.Fragment>)}
    </View>:canReplaceUnreadable?null:<View testID="goal-empty" style={{gap:space.xs}}>
-    <EmptyState peek title="아직 목표가 없어요" description="목표를 정하고 공부를 연결하면 이번 주에 얼마나 다가갔는지와 다음에 할 일을 볼 수 있어요." actionLabel="목표 정하기" onAction={()=>setAdding(true)}/>
+    <EmptyState nudge peek title="아직 목표가 없어요" description="목표를 정하고 공부를 연결하면 이번 주에 얼마나 다가갔는지와 다음에 할 일을 볼 수 있어요." actionLabel="목표 정하기" onAction={()=>setAdding(true)}/>
    </View>}
    {active.length?active.length<MAX_ACTIVE_GOALS?<Action secondary label="목표 추가" onPress={()=>setAdding(true)}/>:<Copy variant="caption" muted>{`진행 중인 목표는 ${MAX_ACTIVE_GOALS}개까지 둘 수 있어요.`}</Copy>:null}
    <FinishedGoals goals={finished}/>

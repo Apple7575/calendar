@@ -6,7 +6,8 @@ import { Copy, Icon } from './ui';
 import { useStudyAudio } from './StudyAudio';
 import { StudyCardMenu } from './StudyCardMenu';
 import {StudyCardSurface} from './StudyCardSurface';
-import {LAPSE_MIN,lapseCount,wordMemoText} from '../../lib/lapseWords';
+import {LAPSE_MIN,lapseCount,MemoryPictureId,wordMemoImage,wordMemoText} from '../../lib/lapseWords';
+import {MemoryPicture} from './MemoryPicture';
 import {FixedNotice} from './FixedNotice';
 import {VerbPairLine} from './VerbPairLine';
 
@@ -42,7 +43,7 @@ export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo
         <Text testID="study-sentence" style={{color:c.text,fontSize:compact?18:19,lineHeight:compact?26:28,fontWeight:'500'}}>{word.fields.Sentence}</Text>
         <Text testID="study-sentence-meaning" style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{word.fields.Sentence_Meaning}</Text>
       </Pressable>:word.kind==='sentence'?<View style={{alignItems:'center'}}>{audioButton('sentence')}</View>:null}
-      {wordMemoText(word)?<View testID="study-word-memo" style={{borderRadius:14,paddingHorizontal:14,paddingVertical:10,backgroundColor:c.primarySoft,gap:2}}><Copy muted size={11}>내 메모</Copy><Copy size={14}>{wordMemoText(word)}</Copy></View>:null}
+      {wordMemoText(word)||wordMemoImage(word)?<View testID="study-word-memo" style={{borderRadius:14,paddingHorizontal:14,paddingVertical:10,backgroundColor:c.primarySoft,flexDirection:'row',gap:12,alignItems:'center'}}>{wordMemoImage(word)?<MemoryPicture testID="study-word-memo-picture" id={wordMemoImage(word) as MemoryPictureId} size={64}/>:null}<View style={{flex:1,gap:2}}><Copy muted size={11}>{wordMemoText(word)?'내 메모':'내 기억 그림'}</Copy>{wordMemoText(word)?<Copy size={14}>{wordMemoText(word)}</Copy>:null}</View></View>:null}
       <VerbPairLine word={word} paused={paused}/>
       <FixedNotice word={word}/>
       {word.fields?.Sentence_Reading||word.fields?.Grammar_Note||word.fields?.Hint?<Pressable accessibilityRole="button" accessibilityLabel="읽기·학습 메모" onPress={e=>{e.stopPropagation();setExtra(!extra)}} style={{minHeight:44,justifyContent:'center'}}><Copy muted size={12}>{extra?'학습 메모 접기':'읽기·학습 메모'}</Copy></Pressable>:null}

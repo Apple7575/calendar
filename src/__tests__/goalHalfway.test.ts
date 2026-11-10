@@ -11,7 +11,7 @@ const mockRoutine:{data:RoutineData;update:jest.Mock}={data:emptyData(),update:j
 const mockNavigate=jest.fn();
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavigate})}));
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,update:mockRoutine.update})}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,update:mockRoutine.update,updateNow:mockRoutine.update})}));
 jest.mock('../features/routine/FeatureBoundary',()=>({FeatureBoundary:({children}:{children:React.ReactNode})=>children}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#000',textMuted:'#666',inputBg:'#eee',primary:'#080',primarySoft:'#cfc'}})}));
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');
@@ -151,12 +151,14 @@ describe('the card',()=>{
   expect(mockNavigate).toHaveBeenCalledWith('GoalDetail',{goalId:'g1',open:'edit'});
   await s.close();
  });
- test('a failed save shows the error and does not navigate',async()=>{
+ test('BL-130: a save refused at once stays here and says why',async()=>{
+  const alert=jest.spyOn(require('react-native').Alert,'alert').mockImplementation(()=>{});
   const s=await open(data([3]));
-  mockRoutine.update.mockRejectedValueOnce(new Error('저장 실패'));
+  mockRoutine.update.mockImplementationOnce(()=>{throw new Error('저장 실패');});
   await s.press('주 목표 일수 바꾸기');
-  expect(s.texts()).toContain('저장 실패');
+  expect(alert.mock.calls[0][1]).toBe('저장 실패');
   expect(mockNavigate).not.toHaveBeenCalled();
+  alert.mockRestore();
   await s.close();
  });
 });

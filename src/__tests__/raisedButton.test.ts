@@ -1,18 +1,17 @@
 import React from 'react';
-import {claimActionShine,pressReleaseDelay,raisedDepth,raisedFaceColor,resetActionShine,shineAlpha} from '../lib/raisedButton';
+import {nudgeDepth,pressReleaseDelay,raisedDepth,raisedFaceColor,sheenColors,SHEEN_LOCATIONS} from '../lib/raisedButton';
 import {colorRoles,mixColor} from '../theme/roles';
 import {getTheme,nightTheme} from '../theme/themes';
 
 const THEMES=[getTheme('routine'),getTheme('dark'),nightTheme];
 
 const {act,create}=require('react-test-renderer');
-const AsyncStorage=require('@react-native-async-storage/async-storage/jest/async-storage-mock');
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('@expo/vector-icons',()=>({Ionicons:'Ionicons'}));
 jest.mock('../lib/haptics',()=>({tapLight:jest.fn()}));
 jest.mock('../lib/trail',()=>({noteTap:jest.fn(),tapName:()=>'x'}));
 jest.mock('../lib/strangeHub',()=>({openStrange:jest.fn()}));
-jest.mock('@react-navigation/native',()=>({useNavigation:()=>({}),useRoute:()=>({})}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({}),useRoute:()=>({}),useIsFocused:()=>true}));
 jest.mock('../features/routine/BoriMascot',()=>({BoriMascot:'Mascot'}));
 jest.mock('../theme/ThemeContext',()=>{const {getTheme:g}=jest.requireActual('../theme/themes');return {useTheme:()=>g('routine')}});
 const {Action}=require('../features/routine/ui') as typeof import('../features/routine/ui');
@@ -49,11 +48,11 @@ describe('raised Action',()=>{
   expect(flat(r.findByProps({testID:'action-face'}).props.style).minHeight).toBe(56);
  });
 });
-test('the Today button passes its shine through to Action',()=>{
+test('the Today button passes its nudge through to Action',()=>{
  const {PriorityButton}=require('../features/routine/PriorityUI');
  let tree:{root:any};
- act(()=>{tree=create(React.createElement(PriorityButton,{label:'시작',onPress:()=>{},shine:'todayNow'}))});
- expect(tree!.root.findAll((n:{props:{screen?:string}})=>n.props.screen==='todayNow').length).toBeGreaterThan(0);
+ act(()=>{tree=create(React.createElement(PriorityButton,{label:'시작',onPress:()=>{},nudge:true}))});
+ expect(tree!.root.findAll((n:{props:{depth?:number}})=>n.props.depth===6).length).toBeGreaterThan(0);
 });
 describe('raised button rules',()=>{
  test('depth is 6 large, 5 compact, 0 when it cannot be pressed',()=>{
@@ -68,28 +67,14 @@ describe('raised button rules',()=>{
   expect(raisedFaceColor('#111111','#222222',false,true,6)).toBe('#111111');
   expect(raisedFaceColor('#111111','#222222',true,true,0)).toBe('#111111');
  });
- test('a screen shines once a day and again the next day, even after the app restarts',async()=>{
-  await AsyncStorage.clear();resetActionShine();
-  expect(await claimActionShine('study','2026-11-09')).toBe(true);
-  expect(await claimActionShine('study','2026-11-09')).toBe(false);
-  expect(await claimActionShine('home','2026-11-09')).toBe(true);
-  resetActionShine();
-  expect(await claimActionShine('study','2026-11-09')).toBe(false);
-  expect(await claimActionShine('home','2026-11-09')).toBe(false);
-  expect(await claimActionShine('study','2026-11-10')).toBe(true);
+ test('the light has five stops, and its ends are the side colour at alpha 0 in all three themes',()=>{
+  expect(THEMES.map(t=>sheenColors(t)[2])).toEqual(['rgba(255,255,255,.72)','rgba(255,255,255,1)','rgba(255,255,255,.95)']);
+  expect(THEMES.map(t=>sheenColors(t)[1])).toEqual(['rgba(255,255,255,.16)','rgba(72,112,24,.34)','rgba(58,78,24,.34)']);
+  for(const t of THEMES){const c=sheenColors(t);expect(c).toHaveLength(5);expect(c[0]).toBe(c[1].replace(/,\.\d+\)$/,',0)'));expect(c[4]).toBe(c[0]);expect(c[3]).toBe(c[1]);}
+  expect(SHEEN_LOCATIONS).toEqual([0,.22,.5,.78,1]);
  });
- test('no shine when the record cannot be read',async()=>{
-  await AsyncStorage.clear();resetActionShine();
-  (AsyncStorage.getItem as jest.Mock).mockRejectedValueOnce(new Error('read failed'));
-  expect(await claimActionShine('study','2026-11-09')).toBe(false);
-  expect(await claimActionShine('study','2026-11-09')).toBe(true);
- });
- test('a damaged record does not stop the shine for good',async()=>{
-  await AsyncStorage.setItem('routine.actionShine.v1','{broken');resetActionShine();
-  expect(await claimActionShine('study','2026-11-09')).toBe(true);
- });
- test('shine strength follows the three themes',()=>{
-  expect(THEMES.map(t=>shineAlpha(t))).toEqual([.42,.72,.6]);
+ test('the button presses itself less deep than a finger does',()=>{
+  expect(nudgeDepth(6)).toBe(4);expect(nudgeDepth(5)).toBe(3);
  });
  test('secondary depth is visibly different from the card border in every theme',()=>{
   for(const t of THEMES){
