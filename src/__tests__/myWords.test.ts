@@ -3,6 +3,8 @@ import { addDeck, answerAdditionalWord, emptyData, getDay, nextAdditionalWord, p
 import { addMyWord, startMyWordsStudy } from '../lib/myWords';
 import { isMyWordId, MY_DECK_ID } from '../lib/myWordsId';
 import { additionalRewardStatus } from '../lib/studyRewards';
+import { gradeRewardSeconds } from '../lib/wordGrade';
+import { additionalCandidates } from '../lib/routineModel';
 
 const now = new Date(2026, 9, 30, 9), key = routineDay(now);
 const base = () => addDeck(emptyData(), 'd', Array.from({ length: 3 }, (_, i) => ({ front: `w${i}`, back: 'm' })), 'd', now);
@@ -90,4 +92,36 @@ test('with only own words, the morning words condition is not met by studying th
   data = startMyWordsStudy(data, key, now);
   data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Easy, now, 1, MY_DECK_ID);
   expect(morningWords(data, key, 'full')).toMatchObject({ done: 0, available: 0 });
+});
+
+test('the grade button shows 0 seconds for an own word (it pays nothing), but still shows them for other decks', () => {
+  const data = addMyWord(base(), '猫', 'cat', now);
+  const mine = data.words.find(w => w.deckId === MY_DECK_ID)!, other = data.words.find(w => w.deckId === 'd')!;
+  expect(gradeRewardSeconds(getDay(data, key), mine.id, Rating.Easy)).toBe(0);
+  expect(gradeRewardSeconds(getDay(data, key), other.id, Rating.Easy)).toBeGreaterThan(0);
+});
+test('general extra study (no deck chosen) never mixes in own words; choosing my deck still finds them', () => {
+  let data = addMyWord(base(), '猫', 'cat', now);
+  for (const kind of ['new', 'review', 'quick'] as const)
+    expect(additionalCandidates(data, key, kind).some(w => isMyWordId(w.id))).toBe(false);
+  expect(additionalCandidates(data, key, 'new', MY_DECK_ID)).toHaveLength(1);
+  data = startMyWordsStudy(data, key, now);
+  data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Good, now, 1, MY_DECK_ID);
+  expect(additionalCandidates(data, key, 'review').some(w => isMyWordId(w.id))).toBe(false);
+});
+test('start-study review batch holds only words that are due, not ones scheduled for later', () => {
+  let data = base();
+  data = addMyWord(addMyWord(data, '猫', 'cat', now), '犬', 'dog', now);
+  data = startMyWordsStudy(data, key, now);
+  for (let i = 0; i < 2; i++) data = answerAdditionalWord(data, key, nextAdditionalWord(data, key, now, MY_DECK_ID)!.id, Rating.Good, now, 1, MY_DECK_ID);
+  // both are now scheduled for after today: nothing is due
+  const later = new Date(2026, 9, 31, 9), laterKey = routineDay(later);
+  const farWord = data.words.find(w => w.deckId === MY_DECK_ID)!;
+  const far = { ...data, words: data.words.map(w => w.id === farWord.id ? { ...w, card: { ...w.card, due: new Date(2027, 5, 1).toISOString() } } : w) };
+  const again = startMyWordsStudy(far, laterKey, later);
+  const ids = getDay(again, laterKey).additionalByDeck![MY_DECK_ID].ids;
+  expect(ids).not.toContain(farWord.id);
+  expect(ids.length).toBeGreaterThan(0);
+  const allFar = { ...far, words: far.words.map(w => w.deckId === MY_DECK_ID ? { ...w, card: { ...w.card, due: new Date(2027, 5, 1).toISOString() } } : w) };
+  expect(() => startMyWordsStudy(allFar, laterKey, later)).toThrow('복습');
 });

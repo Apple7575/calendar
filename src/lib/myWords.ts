@@ -1,5 +1,5 @@
 import { createEmptyCard } from 'ts-fsrs';
-import { additionalCandidates, encodeCard, RoutineData, startAdditionalStudy } from './routineModel';
+import { additionalCandidates, dayEnd, encodeCard, RoutineData, startAdditionalStudy } from './routineModel';
 import { MY_DECK_ID, MY_DECK_NAME } from './myWordsId';
 
 /**
@@ -24,6 +24,9 @@ export function addMyWord(data: RoutineData, front: string, back: string, now = 
  */
 export function startMyWordsStudy(data: RoutineData, key: string, now = new Date(), count = 20): RoutineData {
   if (!data.words.some(w => w.deckId === MY_DECK_ID && w.active !== false)) throw new Error('먼저 내 단어를 하나 이상 적어 주세요.');
-  const kind = additionalCandidates(data, key, 'new', MY_DECK_ID).length ? 'new' : 'review';
-  return startAdditionalStudy(data, key, kind, count, now, MY_DECK_ID);
+  if (additionalCandidates(data, key, 'new', MY_DECK_ID).length) return startAdditionalStudy(data, key, 'new', count, now, MY_DECK_ID);
+  // Review candidates come sorted by due date, so taking as many as are due keeps later-scheduled words out.
+  const end = dayEnd(key), due = additionalCandidates(data, key, 'review', MY_DECK_ID).filter(w => new Date(w.card.due) < end).length;
+  if (!due) throw new Error('오늘 복습할 내 단어가 아직 없어요.');
+  return startAdditionalStudy(data, key, 'review', Math.min(count, due), now, MY_DECK_ID);
 }

@@ -22,7 +22,8 @@ export function StudySettingsScreen({navigation}:RootScreenProps<'StudySettings'
  const {colors:c}=useTheme(),[myFront,setMyFront]=useState(''),[myBack,setMyBack]=useState(''),[myMsg,setMyMsg]=useState('');
  const myCount=data.words.filter(w=>w.deckId===MY_DECK_ID&&w.active!==false).length;
  const studyMine=()=>void update(s=>startMyWordsStudy(s,dayKey,new Date())).then(()=>navigation.navigate('RoutineStudySession',{level:'full',mode:'additional',deckId:MY_DECK_ID})).catch(e=>setMyMsg(e instanceof Error?e.message:'공부를 시작하지 못했어요.'));
- const saveMine=()=>void update(s=>addMyWord(s,myFront,myBack)).then(()=>{setMyFront('');setMyBack('');setMyMsg('내 단어로 저장했어요. 공부만 하고 보상에는 넣지 않아요.');}).catch(e=>setMyMsg(e instanceof Error?e.message:'저장하지 못했어요.'));
+ const savingMine=React.useRef(false);
+ const saveMine=()=>{if(savingMine.current)return;savingMine.current=true;void update(s=>addMyWord(s,myFront,myBack)).then(()=>{setMyFront('');setMyBack('');setMyMsg('내 단어로 저장했어요. 공부만 하고 보상에는 넣지 않아요.');}).catch(e=>setMyMsg(e instanceof Error?e.message:'저장하지 못했어요.')).finally(()=>{savingMine.current=false;});};
  const available=preparedDecks.filter(deck=>!data.decks.some(existing=>existing.id===`pc:${deck.id}`));
  const addDeck=async(deck:PublishedDeck)=>{
   if(addingRef.current)return;

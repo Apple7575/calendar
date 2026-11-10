@@ -27,6 +27,7 @@ import {StudyFinishedCelebration} from './StudyFinishedCelebration';
 import {usePresentedStudyWord} from './usePresentedStudyWord';
 import {WordRewardProgress} from './WordRewardProgress';
 import {gradeRewardSeconds} from '../../lib/wordGrade';
+import {MY_DECK_ID} from '../../lib/myWordsId';
 
 
 export { StudySettingsScreen,StudyPreferencesScreen } from './StudySettingsScreens';
@@ -139,8 +140,8 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     {encouragement?<View style={u.row}><Mascot size={30} character="C02" mood="cheer"/><View style={{flex:1}}><Copy muted size={12}>{encouragement}</Copy></View></View>:null}
     {error ? <Copy>{error}</Copy> : null}
     {data.pendingStudyAdjustment?<CardView><Copy>채점을 취소했어요. 기기의 학습 보상을 되돌리는 중이에요.</Copy><Link label="보상 복원 다시 시도" onPress={retryStudyAdjustment}/></CardView>:null}
-    <Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
-    <Copy muted size={12}>다음 구간은 {reward.required+5}장에 +5분 · 오늘 단어 적립 합계 {reward.earned}분</Copy>
+    {deckId===MY_DECK_ID?<Copy muted size={12}>내 단어는 공부만 해요 · 보상 구간에는 들어가지 않아요</Copy>:<><Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
+    <Copy muted size={12}>다음 구간은 {reward.required+5}장에 +5분 · 오늘 단어 적립 합계 {reward.earned}분</Copy></>}
     <StudyFinishedCelebration visible={finishedCelebration} granted={additional?extra?.reward?.granted:addedMinutes} excluded={progress.excluded} additional={additional} plan={additional?extra:undefined} count={progress.total} onClose={()=>{setFinishedCelebration(false);setFeedback(null)}}/>
     {sessionDay.current !== dayKey ? <CardView><Copy>새 하루가 시작됐어요. 기록은 저장했어요.</Copy><Action label="오늘 학습으로 돌아가기" onPress={() => navigation.goBack()} /></CardView> : word ? <StudyCard fill key={wordKey} word={word} revealed={revealed} onReveal={reveal} onUndo={canUndoStudy(data,dayKey)&&!busy?()=>void undo():undefined}/> : <CardView>
       <Copy size={23} weight="800">{!ready || !day.plan ? "오늘 카드를 준비하고 있어요" : additional ? "추가 분량을 마쳤어요" : progress.full ? "오늘 분량을 마쳤어요" : "계속 공부할 수 있어요"}</Copy>

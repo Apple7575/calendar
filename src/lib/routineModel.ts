@@ -235,7 +235,7 @@ export function nextStudyWord(data: RoutineData, key: string, level: Level, now:
   return ahead.find(w => w.id !== getDay(data, key).lastStudyWordId) ?? ahead[0];
 }
 export function additionalCandidates(data: RoutineData, key: string, kind: 'new' | 'review' | 'quick',deckId?:string): Word[] {
-  const decks = new Set(data.decks.filter(d => d.active).map(d => d.id));
+  const decks = new Set(data.decks.filter(d => d.active && (deckId === MY_DECK_ID || d.id !== MY_DECK_ID)).map(d => d.id)); // BL-91: own deck only when asked for by id
   const daily = new Set(getDay(data, key).plan?.ids ?? []);
   const day=getDay(data,key),used=new Set([...daily,...(day.rewardedStudyIds??[]),...(day.extraPendingIds??[]),...(day.wordRewards?.countedIds??[])]);
   return data.words.filter(w => decks.has(w.deckId) && canStudyWord(w,key)&&(!deckId||w.deckId===deckId) &&
