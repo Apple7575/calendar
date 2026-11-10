@@ -3,6 +3,7 @@ import { DeckRow, JapaneseNote, parseNoteText, PublishedDeck } from "./japaneseD
 import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './studyRewards';
 import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
 import { recallBonus } from './recallReward';
+import { isMyWordId, MY_DECK_ID } from './myWordsId';
 import { recordStudyAnswer } from './studyHistory';
 
 export type Unit = "morning" | "words" | "gym";
@@ -191,12 +192,12 @@ const readyMark = (w:Word,key:string) => { const mark=learnFirstMark(w); return 
 const firstMarkedOn = (key:string) => (a:Word,b:Word) => { const x=readyMark(a,key),y=readyMark(b,key); return x&&y?x.localeCompare(y):Number(!x)-Number(!y); };
 export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
-  const active = new Set(data.decks.filter(d => d.active).map(d => d.id));
+  const active = new Set(data.decks.filter(d => d.active && d.id !== MY_DECK_ID).map(d => d.id)); // BL-91: own words are study-only
   const pool = data.words.filter(w => active.has(w.deckId) && canStudyWord(w,key));
   const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
   // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
-  const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
+  const fresh = data.decks.filter(d=>d.active&&d.id!==MY_DECK_ID).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
   return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
 }
 export function studyProgress(day: Day) {
@@ -282,7 +283,7 @@ export function answerAdditionalWord(data: RoutineData,key: string,id: string,gr
   data=initializeWordRewards(data,key);
   const result=scheduler.next(decodeCard(word.card),now,grade),done=grade!==Rating.Again&&result.card.due>=dayEnd(key);
   const next={...data,words:data.words.map(w=>w.id===id?{...w,card:encodeCard(result.card)}:w)};
-  const saved=withDay(next,key,d=>extraDay({...applyGradeBonus(d,id,grade),responses:d.responses+1,studySeconds:d.studySeconds+Math.max(0,Math.min(seconds,120))},
+  const saved=withDay(next,key,d=>extraDay({...(isMyWordId(id)?d:applyGradeBonus(d,id,grade)),responses:d.responses+1,studySeconds:d.studySeconds+Math.max(0,Math.min(seconds,120))},
     {...plan,responses:plan.responses+1,lastWordId:id,complete:done?[...plan.complete,id]:plan.complete,
       completedIds:done?[...new Set([...plan.completedIds,id])]:plan.completedIds},deckId));
   return recordStudyAnswer(data,done?applyAdditionalReward(saved,key,id,additionalPlan(saved,key,deckId)):saved,key,id,grade,now,seconds,'additional');
@@ -304,7 +305,7 @@ export function answerWord(data: RoutineData, key: string, id: string, grade: Gr
   const result = scheduler.next(decodeCard(word.card), now, grade);
   const complete = grade !== Rating.Again && result.card.due >= dayEnd(key);
   let next = { ...data, words: data.words.map(w => w.id === id ? { ...w, card: encodeCard(result.card) } : w) };
-  next = withDay(next, key, d => ({ ...applyGradeBonus(d,id,grade), complete: complete ? [...d.complete, id] : d.complete,
+  next = withDay(next, key, d => ({ ...(isMyWordId(id)?d:applyGradeBonus(d,id,grade)), complete: complete ? [...d.complete, id] : d.complete,
     responses: d.responses + 1, studySeconds: d.studySeconds + Math.max(0, Math.min(seconds, 120)), lastStudyWordId: id }));
   if(complete)next=applyWordReward(next,key,id);
   return recordStudyAnswer(data,next,key,id,grade,now,seconds,'daily',level);
