@@ -1,5 +1,5 @@
 import { createEmptyCard } from 'ts-fsrs';
-import { encodeCard, RoutineData } from './routineModel';
+import { additionalCandidates, encodeCard, RoutineData, startAdditionalStudy } from './routineModel';
 import { MY_DECK_ID, MY_DECK_NAME } from './myWordsId';
 
 /**
@@ -16,4 +16,14 @@ export function addMyWord(data: RoutineData, front: string, back: string, now = 
   return { ...data,
     decks: deck ? data.decks : [...data.decks, { id: MY_DECK_ID, name: MY_DECK_NAME, active: true }],
     words: [...data.words, { id, deckId: MY_DECK_ID, front: f, back: b, card: encodeCard(createEmptyCard(now)) }] };
+}
+
+/**
+ * BL-91 stage 2: study my own deck right away. New words first; once none are left, words due for review.
+ * Uses the per-deck extra batch, so the daily plan, its new-card count and every reward stay untouched.
+ */
+export function startMyWordsStudy(data: RoutineData, key: string, now = new Date(), count = 20): RoutineData {
+  if (!data.words.some(w => w.deckId === MY_DECK_ID && w.active !== false)) throw new Error('먼저 내 단어를 하나 이상 적어 주세요.');
+  const kind = additionalCandidates(data, key, 'new', MY_DECK_ID).length ? 'new' : 'review';
+  return startAdditionalStudy(data, key, kind, count, now, MY_DECK_ID);
 }
