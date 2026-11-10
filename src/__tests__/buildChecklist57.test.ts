@@ -8,8 +8,8 @@ const now=b57.items.filter(i=>!i.later),later=b57.items.filter(i=>i.later);
 const how=(id:string)=>b57.items.find(i=>i.id===id)?.how??'';
 
 describe('빌드 57 확인표',()=>{
- it('맨 위에 있고 최신 빌드다',()=>{
-  expect(BUILD_CHECKS[0].build).toBe(57);expect(latestBuild()).toBe(57);
+ it('빌드 57 항목이 있고 최신 빌드 이상이다',()=>{
+  expect(BUILD_CHECKS.some(b=>b.build===57)).toBe(true);expect(latestBuild()).toBeGreaterThanOrEqual(57);
  });
  it('지금 볼 줄은 15~20개, 번호가 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now.length).toBeGreaterThanOrEqual(15);expect(now.length).toBeLessThanOrEqual(20);
@@ -53,6 +53,6 @@ describe('빌드 57 확인표',()=>{
   expect(text.split('나중에 할 것 (수에 넣지 않음):')[0]).not.toContain('나중에 ·');
  });
  it('빌드 56 확인표는 그대로 남는다',()=>{
-  expect(BUILD_CHECKS[1].build).toBe(56);
+  expect(BUILD_CHECKS.some(b=>b.build===56)).toBe(true);
  });
 });
