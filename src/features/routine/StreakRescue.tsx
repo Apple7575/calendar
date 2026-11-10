@@ -8,19 +8,21 @@ import {NavigationContainerRefContext,useIsFocused} from '@react-navigation/nati
 import Svg,{Circle,Defs,RadialGradient,Stop} from 'react-native-svg';
 import {tapLight,tapMedium,tapSuccess} from '../../lib/haptics';
 import {routineStreak} from '../../lib/routineActivity';
-import {parseRescueShown,RESCUE_TIMES,rescueCellArt,rescueScreenDue,rescueScreenView,rescueTicks,type RescueCell,type RescueMode} from '../../lib/streakRescueView';
+import {parseRescueShown,RESCUE_TIMES,rescueCellArt,rescueCellShowsDouble,rescueScreenDue,rescueScreenView,rescueTicks,type RescueCell,type RescueMode} from '../../lib/streakRescueView';
 import {BoriAnimation} from './BoriAnimation';
 import {Icon,Mascot} from './ui';
-import {useReducedMotion} from './motion';
+import {useRaisedPress,useReducedMotion} from './motion';
 import {useRoutine} from './RoutineProvider';
 import {koreanTitle} from '../../theme/tokens';
 import {STREAK_ART} from './streakArt';
 import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 
 const SHOWN_KEY='celebration.streakRescue.v1';
-/** 검은 고양이(BL-107)가 develop에 들어오면 C05, A11(sit), A23(cheer)로 바꾼다. 그때까지는 고양이 친구로 둔다. */
-const CAT:{character:AnimalCharacterId;ice:AnimalActionId;fire:AnimalActionId}={character:'C04',ice:'A01',fire:'A23'};
-const INK={ground:'#000000',cell:'#161616',text:'#FFFFFF',soft:'#E8E8E8',muted:'#A0A0A0',accent:'#C8EA89',accentEdge:'#9DB866',ice:'#BFE6FA',fire:'#FFB765'};
+/** 검은 고양이(BL-107)가 develop에 들어오면 character만 C05로 바꾼다. C05에서 A21은 sit, A23은 cheer다. */
+const CAT:{character:AnimalCharacterId;ice:AnimalActionId;fire:AnimalActionId}={character:'C04',ice:'A21',fire:'A23'};
+/** Lottie 안의 몸이 상자의 절반쯤이라 시안 크기(약 280pt)로 키운다(Diana). */
+const CAT_SCALE=1.8;
+const INK={ground:'#000000',cell:'#161616',text:'#FFFFFF',soft:'#E8E8E8',muted:'#A0A0A0',accent:'#C4EA89',accentEdge:'#95B268',ice:'#BFE6FA',fire:'#FFB765'};
 const SNOW=[[.14,.05],[.22,.2],[.42,.1],[.61,.32],[.66,.02],[.83,.14],[.87,.42],[.3,.5]] as const;
 const CELL_GAP=10;
 
@@ -44,11 +46,11 @@ function Art({id,loop,still}:{id:keyof typeof STREAK_ART;loop:boolean;still:bool
  return <BoriAnimation source={STREAK_ART[id] as never} loop={loop} active onFinish={()=>{}} onFailure={()=>{}} stillFrame={still?0:undefined}/>;
 }
 function Cell({cell,size,mode,at,reduced}:{cell:RescueCell;size:number;mode:RescueMode;at:number;reduced:boolean}){
- const layers=rescueCellArt(mode,cell,at),near=cell.role!=='past';
+ const layers=rescueCellArt(mode,cell,at),near=cell.role!=='past',double=rescueCellShowsDouble(mode,cell,at);
  return <View accessible accessibilityLabel={cell.spoken} style={{alignItems:'center',gap:6}}>
-  <View style={{width:size,height:size,borderRadius:18,backgroundColor:INK.cell,alignItems:'center',justifyContent:'center',borderWidth:cell.state==='double'?2:0,borderColor:INK.accent}}>
+  <View style={{width:size,height:size,borderRadius:18,backgroundColor:INK.cell,alignItems:'center',justifyContent:'center',borderWidth:double?2:0,borderColor:INK.accent}}>
    {layers.map(l=><View key={l.id} style={{position:'absolute',width:size*.74,height:size*.74}}><Art id={l.id} loop={l.loop} still={reduced||cell.role==='past'||!!l.still}/></View>)}
-   {cell.state==='double'?<Text style={{color:INK.accent,fontSize:20,fontWeight:'900'}}>×2</Text>:null}
+   {double?<Text style={{color:INK.accent,fontSize:20,fontWeight:'900'}}>×2</Text>:null}
   </View>
   <Text style={{color:near?INK.text:INK.muted,fontSize:14,fontWeight:near?'800':'500'}}>{cell.label}</Text>
  </View>;
@@ -69,7 +71,7 @@ function Cat({mode,size,at,reduced}:{mode:RescueMode;size:number;at:number;reduc
  return <View style={{width:disc,height:disc,alignItems:'center',justifyContent:'center'}}>
   <View style={{position:'absolute'}}><Glow size={disc} color={INK.ice} id="rescue-ice"/></View>
   {mode==='fire'?<Animated.View style={{position:'absolute',opacity:warm}}><Glow size={disc} color={INK.fire} id="rescue-fire"/></Animated.View>:null}
-  <Mascot character={CAT.character} size={size} action={cheer?CAT.fire:CAT.ice} interactive={false}/>
+  <View pointerEvents="none" style={{transform:[{scale:CAT_SCALE}]}}><Mascot character={CAT.character} size={size} action={cheer?CAT.fire:CAT.ice} interactive={false}/></View>
   {mode==='ice'?<Snow size={disc} reduced={reduced}/>:null}
  </View>;
 }
@@ -87,6 +89,17 @@ function useRescueHaptics(mode:RescueMode,reduced:boolean){
   const timers=steps.map(([t,run])=>setTimeout(run,t));
   return()=>timers.forEach(clearTimeout);
  },[mode,reduced]);
+}
+
+const BUTTON_DEPTH=6;
+function RaisedButton({label,onPress}:{label:string;onPress:()=>void}){
+ const press=useRaisedPress(BUTTON_DEPTH);
+ return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} onPressIn={press.pressIn} onPressOut={press.pressOut} style={{alignSelf:'stretch',paddingBottom:BUTTON_DEPTH}}>
+  <View style={{position:'absolute',left:0,right:0,top:BUTTON_DEPTH,bottom:0,borderRadius:16,backgroundColor:INK.accentEdge}}/>
+  <Animated.View style={{minHeight:56,borderRadius:16,backgroundColor:INK.accent,alignItems:'center',justifyContent:'center',paddingHorizontal:16,transform:[{translateY:press.offset}]}}>
+   <Text style={{color:'#111111',fontSize:18,fontWeight:'800'}}>{label}</Text>
+  </Animated.View>
+ </Pressable>;
 }
 
 /** Full black screen like the reward screen. Closing changes nothing but the once-a-day display note. */
@@ -111,12 +124,10 @@ export function StreakRescueScreen({mode,onClose,onGo}:{mode:RescueMode;onClose:
  const words=<Animated.View style={{opacity:title,alignItems:'center',gap:6}}>
   <Text {...koreanTitle.props} style={{...koreanTitle.style,color:INK.text,fontSize:26,fontWeight:'900',textAlign:'center'}}>{view.title}</Text>
   <Text {...koreanTitle.props} style={{...koreanTitle.style,color:INK.soft,fontSize:17,lineHeight:25,textAlign:'center'}}>{view.body}</Text>
-  {mode==='ice'?<Text testID="streak-rescue-needs" style={{color:INK.accent,fontSize:14,lineHeight:20,fontWeight:'700',textAlign:'center'}}>{view.needs}</Text>:null}
+  {mode==='ice'?<Text testID="streak-rescue-needs" {...koreanTitle.props} style={{...koreanTitle.style,color:INK.accent,fontSize:15,lineHeight:23,fontWeight:'700',textAlign:'center'}}>{view.needs}</Text>:null}
  </Animated.View>;
  const actions=<Animated.View style={{opacity:button,alignSelf:'stretch',gap:4}}>
-  <Pressable accessibilityRole="button" onPress={mode==='ice'?onGo:onClose} style={({pressed})=>({minHeight:56,borderRadius:18,backgroundColor:INK.accent,borderBottomWidth:pressed?1:5,borderBottomColor:INK.accentEdge,alignItems:'center',justifyContent:'center',paddingHorizontal:16})}>
-   <Text style={{color:'#111111',fontSize:18,fontWeight:'800'}}>{mode==='ice'?'2배 하러 가기':'계속하기'}</Text>
-  </Pressable>
+  <RaisedButton label={mode==='ice'?'2배 하러 가기':'계속하기'} onPress={mode==='ice'?onGo:onClose}/>
   {mode==='ice'?<Pressable accessibilityRole="button" onPress={onClose} style={{minHeight:48,alignItems:'center',justifyContent:'center'}}><Text style={{color:INK.muted,fontSize:16}}>나중에 할게요</Text></Pressable>:null}
  </Animated.View>;
  return <View testID={'streak-rescue-'+mode} style={{flex:1,backgroundColor:INK.ground}}>

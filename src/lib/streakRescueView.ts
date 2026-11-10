@@ -59,6 +59,9 @@ export const RESCUE_TIMES={
 } as const;
 export const rescueTicks=(mode:RescueMode)=>[...new Set(Object.values(RESCUE_TIMES[mode]) as number[])].sort((a,b)=>a-b);
 
+/** 오늘 칸의 ×2와 연두 테두리. 불 화면에서는 오늘 불이 켜질 때까지 남는다(Diana). */
+export const rescueCellShowsDouble=(mode:RescueMode,cell:Pick<RescueCell,'role'|'state'>,at:number)=>cell.state==='double'||(mode==='fire'&&cell.role==='today'&&at<RESCUE_TIMES.fire.todayOn);
+
 /**
  * 그 시각에 칸 안에서 재생할 그림. 뒤에 오는 것이 위에 그려진다(Rey: 얼음 조각이 앞, 솟는 불이 뒤).
  * 다음 파일로 넘어가는 그림은 첫 프레임에 멈춰 둔다. Rey 파일은 첫 프레임끼리만 이음새가 맞는다.

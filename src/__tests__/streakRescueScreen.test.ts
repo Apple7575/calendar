@@ -3,7 +3,7 @@ import React from 'react';
 import {Text} from 'react-native';
 import {addDays} from '../lib/dateUtils';
 import {checkMorning,emptyData,RoutineData} from '../lib/routineModel';
-import {rescueCellArt,rescueCells,rescueNeeds,rescueNeedsLine,rescueProgressLine,rescueScreenDue,rescueScreenView,rescueTicks,RESCUE_TIMES} from '../lib/streakRescueView';
+import {rescueCellArt,rescueCellShowsDouble,rescueCells,rescueNeeds,rescueNeedsLine,rescueProgressLine,rescueScreenDue,rescueScreenView,rescueTicks,RESCUE_TIMES} from '../lib/streakRescueView';
 import {STREAK_RESCUE} from '../lib/routineActivity';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
@@ -16,7 +16,7 @@ jest.mock('react-native-svg',()=>{const R=require('react'),none=()=>R.createElem
 jest.mock('@react-navigation/native',()=>{const R=require('react');return {NavigationContainerRefContext:R.createContext(undefined),useIsFocused:()=>true};});
 jest.mock('expo-status-bar',()=>({StatusBar:()=>null}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
-jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true}));
+jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true,useRaisedPress:()=>({offset:0,pressIn:()=>{},pressOut:()=>{}})}));
 jest.mock('../features/routine/BoriAnimation',()=>({BoriAnimation:()=>null}));
 jest.mock('../features/routine/ui',()=>({Icon:()=>null,Mascot:()=>null}));
 const renderer=require('react-test-renderer');
@@ -98,6 +98,15 @@ describe('움직임 순서',()=>{
   expect(rescueCellArt('fire',today,t.burst)).toEqual([]);
   expect(rescueCellArt('fire',today,t.todayOn).map(a=>a.id)).toEqual(['flameIgnite']);
   expect(rescueCellArt('fire',today,Infinity)).toEqual([{id:'flameLoop',loop:true}]);
+ });
+ test('불 화면의 오늘 칸은 불이 켜질 때까지 ×2를 남긴다',()=>{
+  const t=RESCUE_TIMES.fire,past={role:'yesterday',state:'fire'} as const;
+  expect(rescueCellShowsDouble('fire',today,0)).toBe(true);
+  expect(rescueCellShowsDouble('fire',today,t.todayOn-1)).toBe(true);
+  expect(rescueCellShowsDouble('fire',today,t.todayOn)).toBe(false);
+  expect(rescueCellShowsDouble('fire',today,Infinity)).toBe(false);
+  expect(rescueCellShowsDouble('fire',past,0)).toBe(false);
+  expect(rescueCellShowsDouble('ice',{role:'today',state:'double'},Infinity)).toBe(true);
  });
  test('시각은 정렬되어 있다',()=>{
   expect(rescueTicks('fire')).toEqual([...rescueTicks('fire')].sort((a,b)=>a-b));
