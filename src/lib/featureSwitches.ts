@@ -22,6 +22,7 @@ export const SWITCHES={
  japaneseQuiz:{kind:'feature',title:'문장 문제',description:'학습 > 단어에 일본어 문장 문제 5개 줄이 생겨요. 끄면 줄과 화면을 숨기고 푼 기록은 그대로예요.',row:true},
  useGate:{kind:'feature',title:'앱 열기 전 관문',description:'시간 사용을 켜도 제한 앱은 관문(두 손가락 30초 또는 단어 10장 보기)을 지나야 정한 분만큼 열려요. 끄면 예전처럼 바로 열려요.',row:true},
  commuteRadio:{kind:'feature',title:'통근 라디오',description:'학습 > 단어에서 오늘 복습 카드의 일본어 녹음을 단어 → 예문 순서로 이어 들어요. 화면을 꺼도 계속 나요.',row:true},
+ reviewBalance:{kind:'feature',title:'복습 분량 고르게',description:'복습이 한 날에 몰리지 않게 다음 복습일을 조금 조정하고, 많이 쌓인 날은 일부를 1~3일 뒤로 나눠요. 끄면 예전처럼 계산해요.',row:true},
  wordGrade:{kind:'feature',title:'단어 버튼별 초 보상',description:'좋음 1초 · 쉬움 2초. 끄면 새 초만 멈추고 10장 보상은 그대로예요.',row:true},
  // 규칙 (결정 #27): 끄면 그때부터 새 보상·벌점만 멈춘다. 계산은 ruleSwitches.ts.
  quitPenalty:{kind:'rule',title:'공부 중간에 마치면 벌점',description:'끄면 단계 전에 마쳐도 벌점(분·원)이 붙지 않아요.',row:true},

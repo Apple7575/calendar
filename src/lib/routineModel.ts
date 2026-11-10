@@ -4,6 +4,7 @@ import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './s
 import { applyGradeBonus,gradeBonusMinutes } from './wordGrade';
 import { recallBonus } from './recallReward';
 import { recordStudyAnswer } from './studyHistory';
+import { balanceAnswer, deferredIdsOf, splitReviewLoad } from './reviewBalance';
 
 export type Unit = "morning" | "words" | "gym";
 export type Level = "min" | "full";
@@ -49,7 +50,7 @@ export type AdditionalPlan={kind:'new'|'review'|'quick';ids:string[];complete:st
 export type Day = {
   paid: Record<Unit, number>; morning: boolean[];
   morningPlan?: MorningStep[];
-  plan?: { ids: string[]; reviewIds: string[]; newLimit: number };
+  plan?: { ids: string[]; reviewIds: string[]; newLimit: number; /** BL-127: due Review cards held back for a later day. */ deferredIds?: string[] };
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
@@ -193,11 +194,13 @@ export function planStudy(data: RoutineData, key: string): RoutineData {
   if (getDay(data, key).plan) return data;
   const active = new Set(data.decks.filter(d => d.active).map(d => d.id));
   const pool = data.words.filter(w => active.has(w.deckId) && canStudyWord(w,key));
-  const review = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
+  const due = pool.filter(w => w.card.state !== State.New && new Date(w.card.due) < dayEnd(key))
     .sort((a, b) => a.card.due.localeCompare(b.card.due));
+  // BL-127: a heavy day keeps part of its Review cards for the next days.
+  const deferred = splitReviewLoad(data, key, due), review = due.filter(w => !deferred.has(w.id));
   // BL-93: marked words go first inside the same daily count, so the reward pace does not change.
   const fresh = data.decks.filter(d=>d.active).flatMap(deck=>pool.filter(w=>w.deckId===deck.id&&w.card.state===State.New).sort(firstMarkedOn(key)).slice(0,deck.newLimit??data.newLimit));
-  return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit } }));
+  return withDay(data, key, day => ({ ...day, plan: { ids: [...review, ...fresh].map(w => w.id), reviewIds: review.map(w => w.id), newLimit: data.newLimit, ...(deferred.size ? { deferredIds: [...deferred] } : {}) } }));
 }
 export function studyProgress(day: Day) {
   const excludedIds=new Set(day.excludedStudyIds??[]),ids=day.plan?.ids.filter(id=>!excludedIds.has(id))??[],reviewIds=day.plan?.reviewIds.filter(id=>!excludedIds.has(id))??[];
@@ -237,11 +240,14 @@ export function additionalCandidates(data: RoutineData, key: string, kind: 'new'
   const decks = new Set(data.decks.filter(d => d.active).map(d => d.id));
   const daily = new Set(getDay(data, key).plan?.ids ?? []);
   const day=getDay(data,key),used=new Set([...daily,...(day.rewardedStudyIds??[]),...(day.extraPendingIds??[]),...(day.wordRewards?.countedIds??[])]);
+  const deferred=new Set(deferredIdsOf(day)); // Decision #67: a held-back card earns no extra reward, so a paid quick round never picks it.
   return data.words.filter(w => decks.has(w.deckId) && canStudyWord(w,key)&&(!deckId||w.deckId===deckId) &&
     (kind === 'new' ? w.card.state === State.New && !daily.has(w.id) : w.card.state !== State.New) &&
-    (kind!=='quick'||!used.has(w.id)))
+    (kind!=='quick'||(!used.has(w.id)&&!deferred.has(w.id))))
     .sort((a,b) => Number(used.has(a.id))-Number(used.has(b.id))||a.card.due.localeCompare(b.card.due)||a.id.localeCompare(b.id));
 }
+/** BL-127: held-back cards still waiting today, for the note above extra review. */
+export function deferredReviewCount(data:RoutineData,key:string,deckId?:string):number{const deferred=new Set(deferredIdsOf(getDay(data,key))),end=dayEnd(key);return additionalCandidates(data,key,'review',deckId).filter(w=>deferred.has(w.id)&&new Date(w.card.due)<end).length;}
 export function additionalPlan(data:RoutineData,key:string,deckId?:string){return deckId?getDay(data,key).additionalByDeck?.[deckId]:getDay(data,key).additional;}
 function extraDay(day:Day,plan:AdditionalPlan,deckId?:string):Day{return deckId?{...day,additionalByDeck:{...day.additionalByDeck,[deckId]:plan}}:{...day,additional:plan};}
 export function pendingAdditionalWords(data: RoutineData, key: string,deckId?:string): Word[] {
@@ -280,12 +286,14 @@ export function answerAdditionalWord(data: RoutineData,key: string,id: string,gr
   if(!plan||!word||!canStudyWord(word,key)||!plan.ids.includes(id)||plan.complete.includes(id)||deckId&&word.deckId!==deckId)return data;
   if(presentedReps!==undefined?word.card.reps!==presentedReps:nextAdditionalWord(data,key,now,deckId)?.id!==id)return data;
   data=initializeWordRewards(data,key);
-  const result=scheduler.next(decodeCard(word.card),now,grade),done=grade!==Rating.Again&&result.card.due>=dayEnd(key);
-  const next={...data,words:data.words.map(w=>w.id===id?{...w,card:encodeCard(result.card)}:w)};
+  const card=balanceAnswer(data,word,scheduler.next(decodeCard(word.card),now,grade).card),done=grade!==Rating.Again&&card.due>=dayEnd(key);
+  const next={...data,words:data.words.map(w=>w.id===id?{...w,card:encodeCard(card)}:w)};
   const saved=withDay(next,key,d=>extraDay({...applyGradeBonus(d,id,grade),responses:d.responses+1,studySeconds:d.studySeconds+Math.max(0,Math.min(seconds,120))},
     {...plan,responses:plan.responses+1,lastWordId:id,complete:done?[...plan.complete,id]:plan.complete,
       completedIds:done?[...new Set([...plan.completedIds,id])]:plan.completedIds},deckId));
-  return recordStudyAnswer(data,done?applyAdditionalReward(saved,key,id,additionalPlan(saved,key,deckId)):saved,key,id,grade,now,seconds,'additional');
+  // Decision #67: a held-back card was today's review anyway, so finishing it here pays no extra reward.
+  const rewarded=done&&!deferredIdsOf(day).includes(id);
+  return recordStudyAnswer(data,rewarded?applyAdditionalReward(saved,key,id,additionalPlan(saved,key,deckId)):saved,key,id,grade,now,seconds,'additional');
 }
 export function answerWord(data: RoutineData, key: string, id: string, grade: Grade, now: Date, seconds: number, level: Level = 'full',deckId?:string,presentedReps?:number): RoutineData {
   if(data.pendingStudyAdjustment)throw new Error('이전 채점의 보상을 되돌리는 중이에요. 잠시 후 다시 시도해 주세요.');
@@ -301,9 +309,9 @@ export function answerWord(data: RoutineData, key: string, id: string, grade: Gr
     if (!sameDayReview && !learnAhead) return data;
   }
   data=initializeWordRewards(data,key);
-  const result = scheduler.next(decodeCard(word.card), now, grade);
-  const complete = grade !== Rating.Again && result.card.due >= dayEnd(key);
-  let next = { ...data, words: data.words.map(w => w.id === id ? { ...w, card: encodeCard(result.card) } : w) };
+  const card = balanceAnswer(data, word, scheduler.next(decodeCard(word.card), now, grade).card);
+  const complete = grade !== Rating.Again && card.due >= dayEnd(key);
+  let next = { ...data, words: data.words.map(w => w.id === id ? { ...w, card: encodeCard(card) } : w) };
   next = withDay(next, key, d => ({ ...applyGradeBonus(d,id,grade), complete: complete ? [...d.complete, id] : d.complete,
     responses: d.responses + 1, studySeconds: d.studySeconds + Math.max(0, Math.min(seconds, 120)), lastStudyWordId: id }));
   if(complete)next=applyWordReward(next,key,id);
