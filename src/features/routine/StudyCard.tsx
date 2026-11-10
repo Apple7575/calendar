@@ -10,7 +10,7 @@ import {LAPSE_MIN,lapseCount,wordMemoText} from '../../lib/lapseWords';
 import {FixedNotice} from './FixedNotice';
 import {VerbPairLine} from './VerbPairLine';
 
-export function StudyCard({word,revealed,onReveal,fill=false,paused=false}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean}) {
+export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean;onUndo?:()=>void}) {
   const {colors:c}=useTheme(),{height}=useWindowDimensions();const compact=height<760;
   const [extra,setExtra]=useState(false);
   const [details,setDetails]=useState(false),[hint,setHint]=useState(false);
@@ -25,7 +25,7 @@ export function StudyCard({word,revealed,onReveal,fill=false,paused=false}:{word
       <Icon name={active?'pause-outline':'volume-medium-outline'} color={c.primary} size={22}/>
     </Pressable>;
   };
-  return <StudyCardSurface fill={fill} revealed={revealed} onReveal={onReveal} canReveal={!details} overlay={<StudyCardMenu word={word} visible={details} onClose={()=>setDetails(false)} auto={audio.auto} sentenceAuto={audio.sentenceAuto} toggleAuto={audio.toggleAuto} toggleSentenceAuto={audio.toggleSentenceAuto} rates={audio.rates} setRate={audio.setRate}/>}>
+  return <StudyCardSurface animate={false} fill={fill} revealed={revealed} onReveal={onReveal} canReveal={!details} overlay={<StudyCardMenu onUndo={onUndo} word={word} visible={details} onClose={()=>setDetails(false)} auto={audio.auto} sentenceAuto={audio.sentenceAuto} toggleAuto={audio.toggleAuto} toggleSentenceAuto={audio.toggleSentenceAuto} rates={audio.rates} setRate={audio.setRate}/>}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:24}}>
       <Copy muted size={12}>{word.kind==='sentence'?'문장':'단어'} · {word.card.reps===0?'새 카드':'복습 카드'}{word.favorite?' · ★':''}{word.issue?' · 확인 필요':''}{lapseCount(word)>=LAPSE_MIN?' · 자꾸 잊는 단어':''}</Copy>
       <Pressable accessibilityRole="button" accessibilityLabel="학습 카드 옵션" onPress={e=>{e.stopPropagation();setDetails(true)}} style={{width:44,height:44,justifyContent:'center',alignItems:'center'}}><Icon name="ellipsis-horizontal" size={20}/></Pressable>

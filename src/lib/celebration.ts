@@ -86,7 +86,8 @@ export function planCelebration(request:CelebrationRequest,log:CelebrationLog,da
  if(options.night)tier='small';
  if(tier==='big'&&(today.big.includes(request.kind)||today.big.length>=CELEBRATION_LIMITS.bigPerDay))tier='medium';
  const lastAt=today.last[request.kind];
- if(tier==='medium'&&lastAt!==undefined&&now-lastAt<CELEBRATION_LIMITS.mediumGapMs)tier='small';
+ // +5분 보상(wordStep)은 실제로 시간이 들어온 순간이라 10분 간격으로 낮추지 않는다(BL-112): 낮추면 같은 +5분이 어떤 때는 소리·친구, 어떤 때는 글자만 나왔다.
+ if(tier==='medium'&&request.kind!=='wordStep'&&lastAt!==undefined&&now-lastAt<CELEBRATION_LIMITS.mediumGapMs)tier='small';
  const count=Object.keys(today.last).length+today.lines.length,seed=daySeed(day)+count;
  const action=pick(spec.actions,seed,a=>a===today.action);
  const line=pick(spec.lines,seed,l=>today.lines.includes(fill(l,request.n??request.minutes)));

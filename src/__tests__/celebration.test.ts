@@ -19,10 +19,15 @@ describe('축하 단계와 한도 (팀장 결정 2026-11-06)',()=>{
   expect(planCelebration({kind:'dayComplete'},a.log,'2026-11-07',T+86_400_000).plan.tier).toBe('big');
  });
  test('같은 중간 축하는 10분에 1번, 그 안이면 작은 축하로 낮춘다',()=>{
-  const a=planCelebration({kind:'wordStep',minutes:5},null,DAY,T);
+  const a=planCelebration({kind:'promiseKept'},null,DAY,T);
   expect(a.plan.tier).toBe('medium');
-  expect(planCelebration({kind:'wordStep',minutes:5},a.log,DAY,T+5*60_000).plan.tier).toBe('small');
-  expect(planCelebration({kind:'wordStep',minutes:5},a.log,DAY,T+11*60_000).plan.tier).toBe('medium');
+  expect(planCelebration({kind:'promiseKept'},a.log,DAY,T+5*60_000).plan.tier).toBe('small');
+  expect(planCelebration({kind:'promiseKept'},a.log,DAY,T+11*60_000).plan.tier).toBe('medium');
+ });
+ test('단어 +5분 보상은 몇 분 간격이든 같은 중간 축하(소리·친구)로 나온다 — BL-112',()=>{
+  const a=planCelebration({kind:'wordStep',minutes:5},null,DAY,T);
+  for(const gap of [1000,60_000,5*60_000,11*60_000])expect(planCelebration({kind:'wordStep',minutes:5},a.log,DAY,T+gap).plan).toMatchObject({tier:'medium',sound:'wordStep',effect:'effect_bookmark'});
+  expect(planCelebration({kind:'wordStep',minutes:5},a.log,DAY,T+60_000,{night:true}).plan.tier).toBe('small');
  });
  test('바로 전과 같은 동작·같은 문구를 되도록 다시 쓰지 않는다',()=>{
   let log:CelebrationLog=null;const seen:{action:string;title:string}[]=[];

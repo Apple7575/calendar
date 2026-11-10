@@ -22,11 +22,18 @@ export const gradeBonusSeconds=(day:Day|undefined)=>day?.gradeBonus?.seconds??0;
 /** 지갑에 들어가는 분. day.gradeBonus를 직접 읽는다(timeWalletRows 테스트가 earned()가 읽는 칸을 소스에서 찾는다). */
 export const gradeBonusMinutes=(day:Day|undefined)=>Math.floor((day?.gradeBonus?.seconds??0)/60);
 
+/** 이 카드를 이 버튼으로 답하면 지금 실제로 붙는 초. 0초 버튼·오늘 이미 센 카드·스위치 꺼짐이면 0. 버튼 글자(BL-115)와 지급(applyGradeBonus)이 같은 값을 쓴다. */
+export function gradeRewardSeconds(day:Day,id:string,grade:Grade):number{
+ const seconds=GRADE_SECONDS[grade]??0;
+ if(!seconds||day.gradeBonus?.ids.includes(id))return 0;
+ try{if(!gradeOn())return 0;}catch{return 0;}
+ return seconds;
+}
+
 /** 답 하나에 붙는 초. 0초 버튼이거나 오늘 이미 센 카드면 그대로 둔다. */
 export function applyGradeBonus(day:Day,id:string,grade:Grade):Day{
- const seconds=GRADE_SECONDS[grade]??0,bonus=day.gradeBonus;
- if(!seconds||bonus?.ids.includes(id))return day;
- try{if(!gradeOn())return day;}catch{return day;}
+ const seconds=gradeRewardSeconds(day,id,grade),bonus=day.gradeBonus;
+ if(!seconds)return day;
  return {...day,gradeBonus:{seconds:(bonus?.seconds??0)+seconds,ids:[...(bonus?.ids??[]),id]}};
 }
 
