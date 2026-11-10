@@ -1,4 +1,5 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useSyncExternalStore} from 'react';
+import {focusTimerInFront, subscribeFocusTimerInFront} from '../../lib/focusNoiseScreen';
 import {Modal, Pressable, Text, useWindowDimensions, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FOCUS_NOISE_LABEL, FOCUS_NOISES, FocusNoise, shouldPlayFocusNoise} from '../../lib/focusNoise';
@@ -17,10 +18,10 @@ export function useFocusNoiseChoice(): FocusNoise {
   return value;
 }
 
-/** Mounted once at the root: plays the chosen noise only while a focus run is running, anywhere in the app. */
+/** Mounted once at the root: plays the chosen noise only while a focus run is running and the focus timer screen is in front (BL-114). */
 export function FocusNoiseHost() {
-  const {data} = useRoutine(), choice = useFocusNoiseChoice();
-  const kind: FocusNoise = shouldPlayFocusNoise(choice, data.bookTimer) ? choice : 'off';
+  const {data} = useRoutine(), choice = useFocusNoiseChoice(), inFront = useSyncExternalStore(subscribeFocusTimerInFront, focusTimerInFront);
+  const kind: FocusNoise = inFront && shouldPlayFocusNoise(choice, data.bookTimer) ? choice : 'off';
   useEffect(() => { void setFocusNoise(kind); }, [kind]);
   useEffect(() => () => { void setFocusNoise('off'); }, []);
   return null;
