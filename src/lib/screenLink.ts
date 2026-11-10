@@ -7,19 +7,21 @@ import {routineSlotAt,type RoutineSlot} from './routineTimes';
  *   calendarapp://today                 → 오늘 탭
  *   calendarapp://goal                  → 목표 탭 (BL-65 잠금 화면 목표 위젯)
  *   calendarapp://routine?slot=morning  → 아침 루틴 (slot=evening → 저녁 루틴)
+ *   calendarapp://place?name=desk|bed|door → BL-119 태그 자리마다 다른 화면: desk=오늘 탭, bed=저녁 루틴(시간 상관없이), door=시간에 맞는 루틴(routine과 같음)
  *   calendarapp://routine               → 04~12시 아침, 21~04시 저녁, 그 사이는 오늘 탭(지금 할 일 카드가 고른다)
  * calendarapp://는 어느 앱·웹페이지나 열 수 있다. 그래서 focusLink.ts와 같은 규칙을 지킨다(screenLinkSafety.test.ts):
  * 화면만 옮긴다. 기록·보상·잠금을 바꾸지 않는다. 링크에 붙은 다른 값은 쓰지 않는다. 60초 지난 링크는 버린다.
  */
 export const SCREEN_LINK_MAX_AGE_MS=60000;
 
-export type ScreenLink={kind:'diary'}|{kind:'today'}|{kind:'goal'}|{kind:'routine';slot?:RoutineSlot};
+export type TagPlace='desk'|'bed'|'door';
+export type ScreenLink={kind:'diary'}|{kind:'today'}|{kind:'goal'}|{kind:'routine';slot?:RoutineSlot}|{kind:'place';place:TagPlace};
 export type ScreenLinkTarget=
  |{name:'DiaryEdit';params:{date:string}}
  |{name:'Main';params:{screen:'Today'|'GoalTab'}}
  |{name:'GuidedRoutine';params:{slot:RoutineSlot}};
 
-const LINK=/^calendarapp:\/\/(diary|today|goal|routine)\/?(?:\?([^#]*))?(?:#.*)?$/i;
+const LINK=/^calendarapp:\/\/(diary|today|goal|routine|place)\/?(?:\?([^#]*))?(?:#.*)?$/i;
 
 /** 우리 링크면 종류를, 아니면 null. routine의 slot은 morning·evening만 받고, 다른 값이면 링크 전체를 버린다. */
 export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
@@ -30,6 +32,10 @@ export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
  if(kind==='diary')return {kind:'diary'};
  if(kind==='today')return {kind:'today'};
  if(kind==='goal')return {kind:'goal'};
+ if(kind==='place'){
+  const names=(m[2]??'').split('&').filter(p=>/^name=/i.test(p)).map(p=>p.slice(5).toLowerCase());
+  return names.length===1&&(names[0]==='desk'||names[0]==='bed'||names[0]==='door')?{kind:'place',place:names[0]}:null;
+ }
  const slots=(m[2]??'').split('&').filter(p=>/^slot=/i.test(p)).map(p=>p.slice(5).toLowerCase());
  if(!slots.length)return {kind:'routine'};
  if(slots.length===1&&(slots[0]==='morning'||slots[0]==='evening'))return {kind:'routine',slot:slots[0]};
@@ -40,7 +46,9 @@ export function parseScreenLink(url:string|null|undefined):ScreenLink|null{
 export function screenLinkTarget(link:ScreenLink,now=Date.now()):ScreenLinkTarget{
  if(link.kind==='diary')return {name:'DiaryEdit',params:{date:routineDay(new Date(now))}};
  if(link.kind==='goal')return {name:'Main',params:{screen:'GoalTab'}};
- const slot=link.kind==='routine'?link.slot??routineSlotAt(now):null;
+ if(link.kind==='place'&&link.place==='bed')return {name:'GuidedRoutine',params:{slot:'evening'}};
+ if(link.kind==='place'&&link.place==='desk')return {name:'Main',params:{screen:'Today'}};
+ const slot=link.kind==='routine'?link.slot??routineSlotAt(now):link.kind==='place'?routineSlotAt(now):null;
  return slot?{name:'GuidedRoutine',params:{slot}}:{name:'Main',params:{screen:'Today'}};
 }
 

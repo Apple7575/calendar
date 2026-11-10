@@ -150,3 +150,24 @@ describe('a link that arrives before the app is ready waits once',()=>{
   expect(n.navigate).toHaveBeenCalledTimes(1);
  });
 });
+
+describe('BL-119: one tag place, one routine',()=>{
+ test.each([['calendarapp://place?name=desk','desk'],['calendarapp://place/?from=nfc&name=BED','bed'],['calendarapp://place?name=door#x','door']] as const)
+ ('%s',(url,place)=>expect(parseScreenLink(url)).toEqual({kind:'place',place}));
+ test.each(['calendarapp://place','calendarapp://place?name=kitchen','calendarapp://place?name=bed&name=door','calendarapp://place/bed','calendarapp://placex?name=bed'])
+ ('%s is not',url=>expect(parseScreenLink(url)).toBeNull());
+ test('bed: the evening routine at any hour',()=>{
+  expect(screenLinkTarget({kind:'place',place:'bed'},at(9))).toEqual({name:'GuidedRoutine',params:{slot:'evening'}});
+  expect(screenLinkTarget({kind:'place',place:'bed'},at(22))).toEqual({name:'GuidedRoutine',params:{slot:'evening'}});
+ });
+ test('door: the same as routine without a slot',()=>{
+  for(const h of [2,7,14,22])expect(screenLinkTarget({kind:'place',place:'door'},at(h))).toEqual(screenLinkTarget({kind:'routine'},at(h)));
+ });
+ test('desk: the Today tab',()=>expect(screenLinkTarget({kind:'place',place:'desk'},at(9))).toEqual({name:'Main',params:{screen:'Today'}}));
+ test('extra values on the link change nothing',()=>{
+  holdScreenLink('calendarapp://place?name=bed&reward=50&slot=morning',at(8));
+  const n=nav();
+  expect(openPendingScreenLink(ok,n,at(8))).toBe('opened');
+  expect(n.navigate.mock.calls).toEqual([['GuidedRoutine',{slot:'evening'}]]);
+ });
+});

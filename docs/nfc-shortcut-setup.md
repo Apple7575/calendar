@@ -12,6 +12,7 @@
 | 책상 | `calendarapp://focus` | 집중 중이면 큰 타이머, 아니면 공부 화면 | 지금 앱(S2-08) |
 | 침대 옆 | `calendarapp://diary` | 오늘 일기 쓰기(새벽 4시 전이면 어제 날짜) | 빌드 55(BL-27) |
 | 현관 | `calendarapp://routine` | 4~12시 아침 루틴, 21시~4시 저녁 루틴, 그 사이는 오늘 탭 | 빌드 55(BL-27) |
+| 자리 이름으로 (BL-119) | `calendarapp://place?name=desk` · `name=bed` · `name=door` | desk=오늘 탭, bed=시간과 상관없이 저녁 루틴, door=현관 링크와 같음(시간에 맞는 루틴) | 다음 빌드 |
 | (다른 곳) | `calendarapp://today` | 오늘 탭 | 빌드 55(BL-27) |
 | (다른 곳) | `calendarapp://routine?slot=morning` 또는 `?slot=evening` | 시간과 상관없이 그 루틴 | 빌드 55(BL-27) |
 
