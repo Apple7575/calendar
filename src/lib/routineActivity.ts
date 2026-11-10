@@ -1,6 +1,7 @@
-import {getDay,routineDay,RoutineData,studyProgress} from './routineModel';
+import {FULL,getDay,morningWords,morningWordTarget,routineDay,RoutineData,studyProgress} from './routineModel';
+import {addDays} from './dateUtils';
 import {eveningSteps} from './dailyPlan';
-import {computeStreak} from './streaks';
+import {streakWithRescue} from './streaks';
 import {outputUnitsOnDay,OUTPUT_POLICY} from './handwriting';
 export type ActivityStatus='none'|'progress'|'min'|'full';
 export type RoutineActivity={id:string;title:string;status:ActivityStatus};
@@ -31,7 +32,20 @@ export function studiedToday(data:RoutineData,key:string):boolean{
 }
 export const isActivityComplete=(activity:RoutineActivity)=>activity.status==='min'||activity.status==='full';
 export function activityDays(data:RoutineData):string[]{return [...new Set([...Object.keys(data.days),...(data.bookSessions??[]).map(s=>routineDay(new Date(s.completedAt)))])].sort();}
+/** Seconds of finished focus sessions on a day, by the 04:00 day of when each ended, in any study mode. */
+export function focusSecondsOnDay(data:RoutineData,dayKey:string){
+ return (Array.isArray(data.bookSessions)?data.bookSessions:[]).filter(s=>s&&Number.isSafeInteger(s.seconds)&&s.seconds>=0&&Number.isFinite(Date.parse(s.completedAt))&&routineDay(new Date(s.completedAt))===dayKey).reduce((n,s)=>n+s.seconds,0);
+}
+/** BL-126: what "twice the day" means. The only place these numbers live. Proposed values, waiting on the decision box answer. */
+export const STREAK_RESCUE={morningWordsTimes:2,focusMinutes:50} as const;
+/** Full morning, twice its words (or every word left, as the morning itself allows), and the doubled focus time. Nothing is saved: it is read from the day's records. */
+export function isStreakRescueDay(data:RoutineData,key:string):boolean{
+ if(getDay(data,key).paid.morning<FULL.morning||focusSecondsOnDay(data,key)<STREAK_RESCUE.focusMinutes*60)return false;
+ const {done,available}=morningWords(data,key,'full');
+ return done>=Math.min(morningWordTarget(data,key,'full')*STREAK_RESCUE.morningWordsTimes,done+available);
+}
 export function routineStreak(data:RoutineData,today:string){
  const completedDays=activityDays(data).filter(key=>key<=today&&routineActivities(data,key).some(isActivityComplete));
- return {current:computeStreak(completedDays,today),todayDone:completedDays.includes(today),completedDays};
+ const done=new Set(completedDays),rescueDays=completedDays.filter(key=>!done.has(addDays(key,-1))&&isStreakRescueDay(data,key));
+ return {...streakWithRescue(completedDays,rescueDays,today),todayDone:done.has(today),completedDays};
 }

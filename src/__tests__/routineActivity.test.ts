@@ -15,10 +15,11 @@ test('evening-only minimum completion counts for the calendar and streak without
  expect(routineActivities(data,key).filter(isActivityComplete).map(a=>a.id)).toEqual(['evening']);
  expect(routineStreak(data,key).current).toBe(1);
 });
-test('today remains open until the routine-day boundary, while missing a full day breaks the streak',()=>{
+test('today remains open until the routine-day boundary, one missed day stays open for a double, and two break the streak',()=>{
  let data=emptyData();const yesterday=previousDay(key);data=checkMorning(checkMorning(data,yesterday,'min',0),yesterday,'min',1);
  expect(routineStreak(data,key)).toMatchObject({current:1,todayDone:false});
- expect(routineStreak(data,'2026-11-01').current).toBe(0);
+ expect(routineStreak(data,'2026-11-01')).toMatchObject({current:1,rescue:'open'});
+ expect(routineStreak(data,'2026-11-02').current).toBe(0);
  expect(routineStreak(data,'2026-10-29').current).toBe(0);
 });
 test('mere partial actions and unfinished study notes do not complete a routine',()=>{

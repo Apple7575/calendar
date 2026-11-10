@@ -19,7 +19,7 @@ export function achievements(data:RoutineData,dayKey:string,now=Date.now()):Achi
  const yesterday=previous(dayKey),hadBefore=streak.completedDays.some(k=>k<yesterday);
  const comeback=streak.todayDone&&(penaltyMinutesOnDay(data,yesterday)>0||(hadBefore&&!streak.completedDays.includes(yesterday)));
  const plan=priorityPlan(data,dayKey),priorityAll=!!plan&&plan.tasks.length>0&&plan.tasks.every(t=>priorityTaskProgress(data,t,now).complete);
- return {streak:streakMilestone(streak.current,streak.todayDone),dayComplete,comeback,priorityAll,stage:data.boriStage??'sprout'};
+ return {streak:streakMilestone(streak.current,streak.todayDone&&streak.rescue!=='open'),dayComplete,comeback,priorityAll,stage:data.boriStage??'sprout'};
 }
 
 export type AchievedShown={day:string;kinds:string[];stage?:BoriGrowthStage}|null;

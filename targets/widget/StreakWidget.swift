@@ -8,11 +8,17 @@ private let streakAnimals = ["otter", "cat", "bear", "hedgehog"]
 
 // MARK: - 데이터 (앱의 src/lib/streakWidget.ts가 저장)
 
+struct StreakLaterDay: Codable {
+  let day: String
+  let current: Int
+}
+
 struct StreakWidgetData: Codable {
   let current: Int
   let todayDone: Bool
   let day: String
   let nextDay: String
+  var later: [StreakLaterDay]? = nil
 }
 
 enum StreakState: String {
@@ -83,6 +89,9 @@ func streakView(_ data: StreakWidgetData?, dayKey: String, hour: Int) -> StreakV
   if key == data.day {
     if data.todayDone { return make(key, .done, data.current) }
     return data.current > 0 ? make(key, streakHourState(hour), data.current) : make(key, .zero, 0)
+  }
+  if let ahead = data.later?.first(where: { $0.day == key }) {
+    return ahead.current > 0 ? make(key, streakHourState(hour), ahead.current) : make(key, .zero, 0)
   }
   if key == data.nextDay && data.todayDone && data.current > 0 {
     return make(key, streakHourState(hour), data.current)
