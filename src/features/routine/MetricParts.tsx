@@ -6,7 +6,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {space,type} from '../../theme/tokens';
 import {usePriorityVisuals} from './PriorityUI';
 import {Action,CardView,Copy,Icon,Link,u} from './ui';
-import {useReducedMotion} from './motion';
+import {useHoldButtonNudge,useReducedMotion} from './motion';
 import type {WeekDay} from '../../lib/metricWeek';
 
 export type MetricKind='streak'|'time'|'money';
@@ -57,6 +57,7 @@ export function WeekBars({days,title,total,format}:{days:(WeekDay&{value:number}
 /** 홈에서 숫자를 누르면 뜨는 요약 시트. 바꾸는 행동은 없고 '자세히 보기'로 공통 틀 화면을 연다. */
 export function MetricSheet({visible,title,onClose,onDetail,children}:{visible:boolean;title:string;onClose:()=>void;onDetail:()=>void;children:ReactNode}){
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
+ useHoldButtonNudge(visible);
  return <Modal supportedOrientations={['portrait','landscape']} visible={visible} transparent animationType={reduced?'none':'slide'} onRequestClose={onClose}>
   <View style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel={`${title} 닫기`} onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>

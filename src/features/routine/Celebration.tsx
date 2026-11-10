@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,Modal,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {useHoldButtonNudge} from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {planCelebration,rewardParts,streakFriends,type CelebrationLog,type CelebrationRequest,type CelebrationSound,type PlannedCelebration} from '../../lib/celebration';
@@ -51,6 +52,7 @@ async function playSound(kind:CelebrationSound){
 const CAST:AnimalCharacterId[]=['C03','C04','C01','C02'];
 
 function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
+ useHoldButtonNudge(true);
  const friends=plan.kind==='streak'?streakFriends(Number(plan.title.match(/\d+/)?.[0]??0)):1;
  const character=sceneFriend((plan.character as AnimalCharacterId|undefined)??'C03',plan.action as AnimalActionId);
  return <Modal supportedOrientations={['portrait','landscape']} visible animationType={Platform.OS==='web'?'none':'fade'} onRequestClose={onClose} statusBarTranslucent>
