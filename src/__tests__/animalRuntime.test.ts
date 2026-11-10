@@ -1,7 +1,7 @@
 import {animalCharacters,animalClip,loadAnimalClip,sharedClips} from '../features/routine/animalAssets';
 import {routineAnimalAction,legacyAnimalActions} from '../features/routine/animalScene';
 test('all supplied character and action IDs resolve with exact duration, loop and representative frame metadata',()=>{
- expect(animalCharacters.map(c=>c.id)).toEqual(['C01','C02','C03','C04']);
+ expect(animalCharacters.map(c=>c.id)).toEqual(['C01','C02','C03','C04','C05']);
  for(const character of animalCharacters){
   expect(Object.keys(character.actions)).toHaveLength(60);
   for(const action of Object.keys(character.actions) as (keyof typeof character.actions)[]){
