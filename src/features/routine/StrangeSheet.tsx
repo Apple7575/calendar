@@ -46,8 +46,8 @@ export function StrangeSheet({visible,where,screen,shot,onClose,onDone,onList}:{
   <KeyboardAvoidingView testID="strange-avoid" behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1,justifyContent:'flex-end',alignItems:'center',backgroundColor:'rgba(20,30,25,0.35)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="이상해요 닫기" onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
    {/* 키보드가 올라오면 시트가 위로 밀리고, 세로가 모자란 가로 화면에서는 안쪽이 스크롤된다(BL-108·BL-113). */}
-   <View testID="strange-sheet" style={{width:'100%',maxWidth:landscape?640:480,maxHeight:Math.max(win.height-insets.top-8,200),borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingLeft:Math.max(insets.left,16),paddingRight:Math.max(insets.right,16),paddingTop:12}}>
-    <ScrollView testID="strange-scroll" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{gap:space.sm,paddingBottom:Math.max(insets.bottom,16)}}>
+   <View testID="strange-sheet" style={{width:'100%',maxWidth:landscape?640:480,maxHeight:Math.max(win.height-insets.top-8,200),flexShrink:1,minHeight:0,borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingLeft:Math.max(insets.left,16),paddingRight:Math.max(insets.right,16),paddingTop:12}}>
+    <ScrollView testID="strange-scroll" style={{flexShrink:1}} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{gap:space.sm,paddingBottom:Math.max(insets.bottom,16)}}>
     <View accessibilityElementsHidden style={{alignSelf:'center',width:36,height:4,borderRadius:2,backgroundColor:c.border}}/>
     <View style={u.between}><Copy size={19} weight="800">이상해요 남기기</Copy><Link label="닫기" trail="strange-close" onPress={onClose}/></View>
     <View style={{padding:space.sm,borderRadius:16,backgroundColor:c.card,gap:2}}>

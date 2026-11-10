@@ -244,3 +244,10 @@ describe('쉬운 화면 이름 (June 리뷰 3)',()=>{
   expect(routes.filter(r=>screenLabel(r)===r)).toEqual([]);
  });
 });
+
+// BL-108 (June 가로+키보드): 키보드가 칸을 줄이면 시트도 같이 줄어야 위쪽이 밀리지 않는다.
+it('the strange sheet shrinks with the keyboard-avoiding area', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../features/routine/StrangeSheet.tsx'), 'utf8');
+  expect(src).toMatch(/testID="strange-sheet"[^\n]*flexShrink:1,minHeight:0/);
+  expect(src).toMatch(/testID="strange-scroll" style=\{\{flexShrink:1\}\}/);
+});
