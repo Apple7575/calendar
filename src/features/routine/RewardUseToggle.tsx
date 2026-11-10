@@ -17,7 +17,7 @@ import {gateView,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useG
 import {Copy,Link,u} from './ui';
 /** The on/off rules of reward use, shared by the switch and the rest screen's button. */
 export function useRewardUse(onConnect?:()=>void){
- const {data,dayKey,native,refreshNative,ready}=useRoutine(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+ const {data,dayKey,native,refreshNative,ready,readSaved}=useRoutine(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),inFlight=useRef(false);
  const gate=priorityGate(data,dayKey),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native),on=wallet.connected&&!!native?.usingRewards&&!gate.blocked;
  const focus=!!native?.focusUntil&&native.focusUntil>Date.now();
@@ -47,7 +47,7 @@ export function useRewardUse(onConnect?:()=>void){
   }
   inFlight.current=true;setBusy(true);setError('');
   try{
-   if(value)await syncRoutineRewards(dayKey,{...day.paid,book:day.bonus?.book??0,extra:day.bonus?.words??0,quick:day.bonus?.quick??0,wordDailyCap:wordDailyCap(data,dayKey),...(native?.supportsOrderBonus?{order:day.bonus?.order??0}:{}),...(native?.supportsFreeStudyRewards?{freeStudy:day.bonus?.freeStudy??0}:{}),...rewardSyncExtras(data,dayKey,native)});
+   if(value){const record=readSaved(),saved=getDay(record,dayKey);await syncRoutineRewards(dayKey,{...saved.paid,book:saved.bonus?.book??0,extra:saved.bonus?.words??0,quick:saved.bonus?.quick??0,wordDailyCap:wordDailyCap(record,dayKey),...(native?.supportsOrderBonus?{order:saved.bonus?.order??0}:{}),...(native?.supportsFreeStudyRewards?{freeStudy:saved.bonus?.freeStudy??0}:{}),...rewardSyncExtras(record,dayKey,native)});}
    await runScreenTimeAction(value?'startRewardUse':'pauseRewardUse');
   }catch(e){explain('시간 사용을 변경하지 못했어요',e instanceof Error?e.message:'기기 상태를 확인하고 다시 시도해 주세요.','상태 다시 확인',()=>void refreshNative());}
   finally{await refreshNative();inFlight.current=false;setBusy(false);}

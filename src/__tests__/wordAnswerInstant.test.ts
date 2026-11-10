@@ -191,3 +191,43 @@ test('extra study cards move on at once too',async()=>{
  await settle();expect(additionalPlan(await disk(),key)?.responses).toBe(1);
  await renderer.act(async()=>tree.unmount());
 });
+
+test('a card brought back by undo can be graded again on the same screen',async()=>{
+ const tree=await mount(),key=value.dayKey,first=g.shownWord;
+ await press();await settle();expect(g.shownWord).not.toBe(first);
+ await renderer.act(async()=>{g.studyUndo();});await settle();await settle();
+ expect(g.shownWord).toBe(first);expect(getDay(await disk(),key).responses).toBe(0);
+ await press();await settle();
+ expect(getDay(await disk(),key).responses).toBe(1);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('readSaved gives what is on the disk while the screen is ahead of it',async()=>{
+ const tree=await mount(),key=value.dayKey;
+ for(let i=0;i<9;i++){await press();await settle();}
+ gate.held=true;await press();
+ expect(getDay(value.data,key).paid.words).toBe(5);expect(getDay(value.readSaved(),key).paid.words).toBe(0);
+ await settle();expect(getDay(value.readSaved(),key).paid.words).toBe(5);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('the morning routine button pays from the saved record, not the screen',()=>{
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/GuidedRoutineScreen.tsx'),'utf8') as string;
+ const call=src.slice(src.indexOf('syncRoutineRewards(dayKey,'),src.indexOf("runScreenTimeAction('startRewardUse')"));
+ expect(call).toContain('...saved.paid');expect(call).not.toContain('day.paid');expect(call).not.toContain('day.bonus');
+ expect(src).toContain('const saved=getDay(readSaved(),dayKey)');
+});
+
+test('a save finishing for one account never marks the next account answer as saved',async()=>{
+ await realSetItem('routine.v1.other',JSON.stringify(bigRecord()));
+ const rename=(name:string)=>(s:any)=>({...s,decks:s.decks.map((d:any)=>({...d,name}))});
+ const el=(id:string)=>React.createElement(RoutineProvider,{userId:id,children:React.createElement(Probe)});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(el(uid));});gate.held=true;
+ await renderer.act(async()=>{void value.updateNow(rename('A')).catch(()=>{});});await tick();expect(gate.waiting).toHaveLength(1);
+ await renderer.act(async()=>tree.update(el('other')));await tick();await tick();
+ expect(value.accountId).toBe('other');
+ let b='';await renderer.act(async()=>{void value.updateNow(rename('B')).then(()=>{b='saved';},()=>{b='rejected';});});
+ await tick();await settle();await settle();
+ expect(b).toBe('saved');expect(JSON.parse((await AsyncStorage.getItem('routine.v1.other'))!).decks[0].name).toBe('B');expect(value.data.decks[0].name).toBe('B');
+ await renderer.act(async()=>tree.unmount());
+});

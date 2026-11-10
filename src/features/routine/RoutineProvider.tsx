@@ -54,6 +54,8 @@ export type RoutineValue = {
   update: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
   /** Word grading only: shows the change at once and saves behind it. Throws if it cannot start; the promise rejects if the save failed and the change was taken back. */
   updateNow: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
+  /** What is on the disk now. Anything paid to the phone must come from this, not from data, which can be ahead of the disk. */
+  readSaved:()=>RoutineData;
   undoStudy:()=>Promise<void>;retryStudyAdjustment:()=>void;
 };
 export const RoutineContext = createContext<RoutineValue | null>(null);
@@ -148,18 +150,19 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     // Let the next card reach the screen before the big JSON.stringify.
     await new Promise(resolve=>setTimeout(resolve,0));
     const waiting=unsaved.current;waiting.scheduled=false;
-    const snapshot=waiting.head,count=waiting.answers.length;
-    if(!snapshot||!count)return;
+    const snapshot=waiting.head,batch=[...waiting.answers];
+    if(!snapshot||!batch.length)return;
     const owner=waiting.answers[0].owner;
     try{
       if(identity.current!==owner||loadedIdentity.current!==owner||!alive.current)throw new Error("데이터를 불러온 뒤 다시 시도해 주세요.");
       await AsyncStorage.setItem(`routine.v1.${owner}`,JSON.stringify(snapshot));
-      const done=waiting.answers.splice(0,count);
+      // Only what this write carried: a failure or account change may have replaced the list meanwhile.
+      waiting.answers=waiting.answers.filter(a=>!batch.includes(a));
       if(alive.current&&identity.current===owner){
         current.current=snapshot;setData(snapshot);setError(null);
         if(!waiting.answers.length){waiting.head=null;setAhead(null);}
       }
-      done.forEach(a=>a.resolve());
+      batch.forEach(a=>a.resolve());
     }catch(e){dropUnsaved(e);}
   },[dropUnsaved]);
   const updateNow=useCallback((fn:(current:RoutineData)=>RoutineData)=>{
@@ -309,9 +312,10 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     return () => { active = false; };
     }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
   const retryStudyAdjustment=useCallback(()=>setAdjustmentAttempt(n=>n+1),[]);
+  const readSaved=useCallback(()=>current.current,[]);
   const shown=ahead??data;
   // When a save only catches up with what is already on screen, nothing here changes and no screen redraws.
-  const value=useMemo(()=>({accountId:userId, data:shown, ready, error, native, refreshNative, dayKey, now, update,updateNow,undoStudy,retryStudyAdjustment, syncingDecks, deckError, syncDecks,backupState,backupNow,restoreBackup,restoreSetAside }),[userId,shown,ready,error,native,refreshNative,dayKey,now,update,updateNow,undoStudy,retryStudyAdjustment,syncingDecks,deckError,syncDecks,backupState,backupNow,restoreBackup,restoreSetAside]);
+  const value=useMemo(()=>({accountId:userId, data:shown, ready, error, native, refreshNative, dayKey, now, update,updateNow,readSaved,undoStudy,retryStudyAdjustment, syncingDecks, deckError, syncDecks,backupState,backupNow,restoreBackup,restoreSetAside }),[userId,shown,ready,error,native,refreshNative,dayKey,now,update,updateNow,readSaved,undoStudy,retryStudyAdjustment,syncingDecks,deckError,syncDecks,backupState,backupNow,restoreBackup,restoreSetAside]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useRoutine() {
