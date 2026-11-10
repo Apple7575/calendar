@@ -1,4 +1,4 @@
-import {characterForAction,animalRoles} from '../features/routine/animalCast';
+import {characterForAction,animalRoles,sceneFriend} from '../features/routine/animalCast';
 import {animalCharacters,animalClip} from '../features/routine/animalAssets';
 import type {AnimalActionId,AnimalCharacterId} from '../features/routine/animalAssets';
 test('activity roles remain stable when the chosen home companion changes',()=>{
@@ -7,7 +7,7 @@ test('activity roles remain stable when the chosen home companion changes',()=>{
   expect(characterForAction('A26',companion)).toBe('C02');
   expect(characterForAction('A36',companion)).toBe('C03');
   expect(characterForAction('A29',companion)).toBe('C03');
-  expect(characterForAction('A30',companion)).toBe('C04');
+  expect(characterForAction('A30',companion)).toBe('C05');
   expect(characterForAction('A51',companion)).toBe('C04');
   expect(characterForAction('A02',companion)).toBe(companion);
  }
@@ -26,4 +26,11 @@ test('Diana clip table: the motions she named, one play each, resting on the fir
  for(const [action,slug] of Object.entries(table))expect(animalClip('C05',action as AnimalActionId).slug).toBe(slug);
  for(const clip of Object.values(animalCharacters.find(c=>c.id==='C05')!.actions)){expect(clip.loop).toBe(false);expect(clip.poster_frame).toBe(0);}
  expect(animalClip('C05','A01').hold_first_frame).toBe(true);expect(animalClip('C05','A02').hold_first_frame).toBeUndefined();
+});
+test('decision #80: yellow cat scenes use the black cat when it has the motion, and other friends are untouched',()=>{
+ for(const action of ['A05','A23','A27','A30','A45'] as AnimalActionId[])expect(sceneFriend('C04',action)).toBe('C05');
+ for(const action of ['A12','A20','A39','A40','A44','A51','A52','A53'] as AnimalActionId[])expect(sceneFriend('C04',action)).toBe('C04');
+ expect(sceneFriend('C01','A27')).toBe('C01');expect(sceneFriend('C03','A30')).toBe('C03');
+ expect(characterForAction('A45','C01')).toBe('C05');expect(characterForAction('A51','C01')).toBe('C04');
+ expect(animalClip('C05','A45').slug).toBe('lie_down');
 });
