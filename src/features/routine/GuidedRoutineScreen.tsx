@@ -23,6 +23,8 @@ import {control,space,type} from '../../theme/tokens';
 import {CelebrationHero} from './CelebrationHero';
 import {CelebrationSurface} from './CelebrationSurface';
 import {useStudyFeedback} from './useStudyFeedback';
+import {stepHowTo} from '../../lib/stepHowTo';
+import {StepHowToSheet} from './StepHowToSheet';
 
 export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRoutine'>){
  const slot=route.params.slot,{data,dayKey,update,ready,native,refreshNative,readSaved}=useRoutine(),day=getDay(data,dayKey),baseTheme=useTheme();
@@ -31,7 +33,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const [skipped,setSkipped]=useState<string[]>([]);
  const required=steps.map((s,i)=>level==='full'||s.minimum?i:-1).filter(i=>i>=0),stepIds=steps.map(s=>s.id),current=currentGuidedIndex(required,done,skipped,stepIds),step=current===undefined?null:steps[current];
  const timer=day.guidedTimer?.slot===slot&&day.guidedTimer.stepId===step?.id?day.guidedTimer:null;
- const [clock,setClock]=useState(Date.now()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[order,setOrder]=useState(false),[started,setStarted]=useState(done.some(Boolean)||!!timer),[celebrate,setCelebrate]=useState(false);
+ const [clock,setClock]=useState(Date.now()),[busy,setBusy]=useState(false),[error,setError]=useState(''),[order,setOrder]=useState(false),[started,setStarted]=useState(done.some(Boolean)||!!timer),[celebrate,setCelebrate]=useState(false),[howTo,setHowTo]=useState(false);
  const identity=useRef(dayKey);
  useStudyFeedback(celebrate?{kind:'complete',id:`${dayKey}:${slot}:${level}`}:null);
  useEffect(()=>{const id=setInterval(()=>setClock(Date.now()),500);return()=>clearInterval(id)},[]);
@@ -91,7 +93,9 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const backButton=<IconAction icon="play-skip-back" label="이전 행동으로 돌아가기" caption="이전" disabled={previous===undefined||busy} onPress={goBack}/>;
  const skipButton=<IconAction icon="play-skip-forward" label="이 행동 건너뛰기" caption="건너뛰기" disabled={!others.length||busy} onPress={skip}/>;
  const finishAction=<Action compact label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
+ const cuts=started?stepHowTo(step):null;
  const modals=<>
+  {cuts&&step?<StepHowToSheet visible={howTo} title={step.title} cuts={cuts} colors={c} onClose={()=>setHowTo(false)}/>:null}
   <Modal supportedOrientations={["portrait","landscape"]} visible={celebrate} presentationStyle="fullScreen" animationType="fade" onRequestClose={()=>setCelebrate(false)}><CelebrationSurface character={slot==='morning'?'C01':'C04'} action={doneAction} title={level==='min'?'작게 해도,\n해냈어요!':slot==='evening'?'포근하게\n하루 마무리!':'아침 루틴\n완료!'} subtitle="실천 기록을 캘린더에 남겼어요" onClose={()=>setCelebrate(false)} footer={<Action label="오늘로 돌아가기" onPress={()=>{setCelebrate(false);hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}}/>}><View style={{alignSelf:'stretch',backgroundColor:c.card,borderRadius:26,padding:18,alignItems:'center',gap:8}}><Copy size={18} weight="800">{slot==='evening'?'저녁 루틴 완료':`오늘 아침 보상 합계 ${day.paid.morning}분`}</Copy><Copy muted size={13}>{slot==='evening'?'저녁은 별도 시간 보상 없이 실천 기록을 남겨요.':'이미 받은 시간은 중복 지급하지 않아요.'}</Copy></View></CelebrationSurface></Modal>
   <Modal supportedOrientations={["portrait","landscape"]} visible={order} transparent animationType="fade" onRequestClose={()=>setOrder(false)}><View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(20,30,30,0.4)'}}><View style={{backgroundColor:c.card,borderTopLeftRadius:30,borderTopRightRadius:30,padding:24,maxHeight:'80%',gap:14}}><View style={u.between}><Copy size={21} weight="800">오늘의 순서</Copy><Link label="닫기" onPress={()=>setOrder(false)}/></View>{levelChoice}<ScrollView contentContainerStyle={{gap:16}}>{required.map((i,n)=><View key={steps[i].id} style={u.between}><Copy>{done[i]?'✓':`${n+1}.`} {steps[i].title}</Copy><Copy muted size={12}>{steps[i].minutes??5}분</Copy></View>)}<Link label="루틴 구성 편집" onPress={()=>{setOrder(false);navigation.navigate('RoutineSetup',{slot})}}/></ScrollView></View></View></Modal>
  </>;
@@ -102,6 +106,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Link label="닫기" onPress={()=>hold.leave(()=>navigation.goBack())}/>{rotateButton}</View>
    <Text accessibilityRole="header" numberOfLines={2} style={[type.heading,{color:c.text}]}>{step.title}</Text>
    {step.detail?<Copy variant="caption" muted numberOfLines={2}>{shownStepDetail(step)}</Copy>:null}
+   {cuts?<Link label="방법 보기" onPress={()=>setHowTo(true)}/>:null}
    <View style={{flexDirection:'row',justifyContent:'space-around'}}>{backButton}{skipButton}</View>
    {finishAction}
    {error||hold.error?<Notice tone="error">{error||hold.error}</Notice>:null}
@@ -120,6 +125,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   </CardView></View>:complete?<><CelebrationHero character={slot==='morning'?'C01':'C04'} action={doneAction} title={level==='min'?'작게 해도, 해냈어요!':slot==='evening'?'포근하게 하루 마무리!':'아침 루틴 완료!'} subtitle="실천 기록을 캘린더에 남겼어요"/>{slot==='evening'?<Copy muted size={13}>저녁 루틴은 별도 사용 시간 보상 없이 실천 기록을 남겨요.</Copy>:<Copy muted size={13}>오늘 아침 루틴에서 받은 합계 {day.paid.morning}분 · 이미 받은 시간은 중복 지급되지 않아요.</Copy>}</>:<View><CharacterPeek character={slot==='morning'?'C01':'C04'} action={started&&step?routineAnimalAction(step.id,step.title):slot==='morning'?'A04':'A05'}/><CardView>
    <View style={[u.between,{gap:space.xs}]}><Text accessibilityRole="header" style={[type.heading,{color:c.text,flex:1}]}>{!started?`${required.length}개의 작은 행동을 함께해요`:step?.title??''}</Text>{started&&step?rotateButton:null}</View>
    <Copy muted>{!started?`약 ${totalMinutes}분 · ${routineIntro(slot,Date.now())}`:step?shownStepDetail(step):''}</Copy>
+   {started&&cuts?<Link label="방법 보기" onPress={()=>setHowTo(true)}/>:null}
    {started&&step?<View style={{gap:space.sm,paddingTop:space.xs}}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
      {backButton}{timerFace}{skipButton}
