@@ -81,6 +81,8 @@ export function albumWeekLabel(week: string, thisWeek: string): string {
   const a = monthDay(week), b = monthDay(addDays(week, 6));
   return `${a.month}월 ${a.day}일 – ${a.month === b.month ? '' : `${b.month}월 `}${b.day}일${week === thisWeek ? ' · 이번 주' : ''}`;
 }
-export const albumSummary = (v: AlbumCounts) => `이번 주에 만난 장면 ${v.scenes.length}개${v.firstCount ? ` · 처음 만난 장면 ${v.firstCount}개` : ''}`;
+// The heading follows the week on screen: this week, last week, or an older one.
+const weekWord = (week: string, thisWeek: string) => week === thisWeek ? '이번 주' : week === addDays(thisWeek, -7) ? '지난주' : '이 주';
+export const albumSummary = (v: AlbumCounts & { week: string }, thisWeek: string) => `${weekWord(v.week, thisWeek)}에 만난 장면 ${v.scenes.length}개${v.firstCount ? ` · 처음 만난 장면 ${v.firstCount}개` : ''}`;
 export const albumCardLine = (v: AlbumCounts) => `만난 장면 ${v.scenes.length}개${v.firstCount ? ` · 처음 ${v.firstCount}개` : ''}`;
 export const isAlbumSunday = (dayKey: string) => weekDays(dayKey)[6].key === dayKey;

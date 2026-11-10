@@ -65,7 +65,7 @@ export function FriendAlbumScreen(){
    <WeekArrow label="다음 주" icon="chevron-forward" week={nav.next} onPick={setPicked}/>
   </View>
   {view.scenes.length?<>
-   <Copy muted size={13}>{albumSummary(view)}</Copy>
+   <Copy muted size={13}>{albumSummary(view,thisWeek)}</Copy>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:GAP}}>{view.scenes.map(s=><Tile key={`${s.friend}:${s.action}`} scene={s} size={size} onOpen={()=>setOpened(`${s.friend}:${s.action}`)}/>)}</View>
   </>:<View style={{padding:space.lg,borderRadius:radii.card,borderWidth:1,borderStyle:'dashed',borderColor:c.border}}><Copy muted style={{textAlign:'center'}}>이번 주는 아직 만난 장면이 없어요. 루틴이나 공부를 마치면 친구가 여기 모여요.</Copy></View>}
   {scene?<SceneSheet scene={scene} onClose={()=>setOpened(null)}/>:null}

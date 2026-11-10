@@ -127,10 +127,17 @@ describe('album headings', () => {
     expect(albumWeekLabel('2026-11-09', '2026-11-09')).toBe('11월 9일 – 15일 · 이번 주');
   });
   it('leaves out the first count when it is zero', () => {
-    expect(albumSummary({ scenes: [1, 2], firstCount: 1 })).toBe('이번 주에 만난 장면 2개 · 처음 만난 장면 1개');
-    expect(albumSummary({ scenes: [1, 2], firstCount: 0 })).toBe('이번 주에 만난 장면 2개');
+    expect(albumSummary({ week: '2026-11-09', scenes: [1, 2], firstCount: 1 }, '2026-11-09')).toBe('이번 주에 만난 장면 2개 · 처음 만난 장면 1개');
+    expect(albumSummary({ week: '2026-11-09', scenes: [1, 2], firstCount: 0 }, '2026-11-09')).toBe('이번 주에 만난 장면 2개');
     expect(albumCardLine({ scenes: [1, 2], firstCount: 1 })).toBe('만난 장면 2개 · 처음 1개');
     expect(albumCardLine({ scenes: [1, 2], firstCount: 0 })).toBe('만난 장면 2개');
+  });
+  it('names the week on screen in the summary, not always this week', () => {
+    const v = { scenes: Array(9).fill(1), firstCount: 0 };
+    expect(albumSummary({ ...v, week: '2026-11-02' }, '2026-11-09')).toBe('지난주에 만난 장면 9개');
+    expect(albumSummary({ ...v, week: '2026-10-26' }, '2026-11-09')).toBe('이 주에 만난 장면 9개');
+    expect(albumSummary({ ...v, week: '2026-10-26', firstCount: 2 }, '2026-11-09')).toBe('이 주에 만난 장면 9개 · 처음 만난 장면 2개');
+    expect(albumSummary({ ...v, week: '2026-11-09' }, '2026-11-09')).toBe('이번 주에 만난 장면 9개');
   });
   it('knows Sunday', () => {
     expect(isAlbumSunday('2026-11-08')).toBe(true);
