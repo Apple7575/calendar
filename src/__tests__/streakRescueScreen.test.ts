@@ -91,7 +91,9 @@ describe('움직임 순서',()=>{
  test('불: 얼음이 깨지고 겹쳐서 불이 솟고, 오늘 불은 그 뒤',()=>{
   const t=RESCUE_TIMES.fire;
   expect(rescueCellArt('fire',yesterday,t.crack).map(a=>a.id)).toEqual(['iceShatter']);
-  expect(rescueCellArt('fire',yesterday,t.burst).map(a=>a.id)).toEqual(['iceShatter','flameIgnite']);
+  expect(rescueCellArt('fire',yesterday,t.burst).map(a=>a.id)).toEqual(['flameIgnite','iceShatter']);
+  expect(rescueCellArt('fire',yesterday,0)).toEqual([{id:'iceIdle',loop:true,still:true}]);
+  expect(rescueCellArt('ice',yesterday,0)).toEqual([{id:'flameLoop',loop:true,still:true}]);
   expect(rescueCellArt('fire',yesterday,Infinity)).toEqual([{id:'flameLoop',loop:true}]);
   expect(rescueCellArt('fire',today,t.burst)).toEqual([]);
   expect(rescueCellArt('fire',today,t.todayOn).map(a=>a.id)).toEqual(['flameIgnite']);
@@ -100,6 +102,14 @@ describe('움직임 순서',()=>{
  test('시각은 정렬되어 있다',()=>{
   expect(rescueTicks('fire')).toEqual([...rescueTicks('fire')].sort((a,b)=>a-b));
   expect(rescueTicks('fire').at(-1)).toBe(RESCUE_TIMES.fire.button);
+ });
+});
+
+describe('Rey 파일',()=>{
+ const manifest:Record<string,{f:number}>={flameLoop:{f:36},flameIgnite:{f:15},iceFreeze:{f:18},iceIdle:{f:60},iceShatter:{f:27}};
+ test('이름마다 정해진 길이의 파일이 있다',()=>{
+  const {STREAK_ART}=require('../features/routine/streakArt');
+  for(const [id,{f}] of Object.entries(manifest))expect(STREAK_ART[id]).toMatchObject({op:f,w:256,h:256,fr:30});
  });
 });
 

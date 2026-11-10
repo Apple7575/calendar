@@ -59,17 +59,20 @@ export const RESCUE_TIMES={
 } as const;
 export const rescueTicks=(mode:RescueMode)=>[...new Set(Object.values(RESCUE_TIMES[mode]) as number[])].sort((a,b)=>a-b);
 
-/** 그 시각에 칸 안에서 재생할 그림. 앞이 아래 칸이고, 깨지는 얼음과 솟는 불은 잠깐 겹친다. */
-export function rescueCellArt(mode:RescueMode,cell:Pick<RescueCell,'role'|'state'>,at:number):{id:RescueArtId;loop:boolean}[]{
+/**
+ * 그 시각에 칸 안에서 재생할 그림. 뒤에 오는 것이 위에 그려진다(Rey: 얼음 조각이 앞, 솟는 불이 뒤).
+ * 다음 파일로 넘어가는 그림은 첫 프레임에 멈춰 둔다. Rey 파일은 첫 프레임끼리만 이음새가 맞는다.
+ */
+export function rescueCellArt(mode:RescueMode,cell:Pick<RescueCell,'role'|'state'>,at:number):{id:RescueArtId;loop:boolean;still?:boolean}[]{
  const flame={id:'flameLoop' as const,loop:true},idle={id:'iceIdle' as const,loop:true};
  if(cell.role==='past')return cell.state==='fire'?[flame]:[];
  if(mode==='ice'){
   if(cell.role==='today')return [];
   const t=RESCUE_TIMES.ice;
-  return at<t.freeze?[flame]:at<t.idle?[{id:'iceFreeze',loop:false}]:[idle];
+  return at<t.freeze?[{...flame,still:true}]:at<t.idle?[{id:'iceFreeze',loop:false}]:[idle];
  }
  const t=RESCUE_TIMES.fire,ignite={id:'flameIgnite' as const,loop:false};
  if(cell.role==='today')return at<t.todayOn?[]:at<t.todayLoop?[ignite]:[flame];
  const shatter={id:'iceShatter' as const,loop:false};
- return at<t.crack?[idle]:at<t.burst?[shatter]:at<t.flameIn?[shatter,ignite]:[flame];
+ return at<t.crack?[{...idle,still:true}]:at<t.burst?[shatter]:at<t.flameIn?[ignite,shatter]:[flame];
 }

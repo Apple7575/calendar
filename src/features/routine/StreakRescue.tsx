@@ -47,7 +47,7 @@ function Cell({cell,size,mode,at,reduced}:{cell:RescueCell;size:number;mode:Resc
  const layers=rescueCellArt(mode,cell,at),near=cell.role!=='past';
  return <View accessible accessibilityLabel={cell.spoken} style={{alignItems:'center',gap:6}}>
   <View style={{width:size,height:size,borderRadius:18,backgroundColor:INK.cell,alignItems:'center',justifyContent:'center',borderWidth:cell.state==='double'?2:0,borderColor:INK.accent}}>
-   {layers.map(l=><View key={l.id} style={{position:'absolute',width:size*.74,height:size*.74}}><Art id={l.id} loop={l.loop} still={reduced||cell.role==='past'}/></View>)}
+   {layers.map(l=><View key={l.id} style={{position:'absolute',width:size*.74,height:size*.74}}><Art id={l.id} loop={l.loop} still={reduced||cell.role==='past'||!!l.still}/></View>)}
    {cell.state==='double'?<Text style={{color:INK.accent,fontSize:20,fontWeight:'900'}}>×2</Text>:null}
   </View>
   <Text style={{color:near?INK.text:INK.muted,fontSize:14,fontWeight:near?'800':'500'}}>{cell.label}</Text>
