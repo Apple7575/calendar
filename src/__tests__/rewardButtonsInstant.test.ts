@@ -31,6 +31,7 @@ jest.mock('../features/routine/CelebrationSurface',()=>({CelebrationSurface:()=>
 jest.mock('../features/routine/useStudyFeedback',()=>({useStudyFeedback:()=>{}}));
 jest.mock('../features/routine/useTimerScreenHold',()=>({useTimerScreenHold:()=>({leave:(fn:any)=>fn(),rotate:()=>{}})}));
 jest.mock('../features/routine/experience',()=>({Segments:()=>null}));
+jest.mock('../features/routine/StepHowToSheet',()=>({StepHowToSheet:()=>null}));
 jest.mock('../features/routine/TimerFace',()=>({TimerFace:({children}:any)=>children}));
 jest.mock('../features/routine/FriendNudgeBubble',()=>({FriendNudgeBubble:()=>null,useNudgeClosed:()=>({closed:[],close:()=>{}})}));
 jest.mock('../features/routine/QuitAsk',()=>({QuitAsk:()=>null,useQuitQuestion:()=>null}));
