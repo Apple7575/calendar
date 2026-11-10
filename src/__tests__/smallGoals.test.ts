@@ -82,7 +82,7 @@ describe('finishing',()=>{
   expect(getDay(s,key(10)).bonus?.smallGoal).toBe(30);
   expect(earned(getDay(s,key(10)))).toBe(40);
   expect(ids.map(id=>row(s,id).rewardMinutes)).toEqual([5,5,5,5,5,5,0]);
-  expect(smallGoalViews(s,row(s,ids[6]).goalId,t(10)).filter(v=>v.row.id===ids[6])[0].line).toBe('기한 안에 완료 · 오늘 보상은 다 받았어요');
+  expect(smallGoalViews(s,row(s,ids[6]).goalId,t(10)).filter(v=>v.row.id===ids[6])[0].line).toBe('기한 안에 완료 · 그날 보상 상한을 채웠어요');
  });
  test('reaches the phone with the photo minutes: no new native key',()=>{
   const {d,ids}=withDue(t(10,18));
@@ -213,6 +213,8 @@ describe('the off switch (BL-25 rule)',()=>{
   const s=completeSmallGoal(d,ids[0],t(10,12));
   expect(earned(getDay(s,key(10)))).toBe(0);
   expect(row(s,ids[0]).rewardMinutes).toBe(0);
+  expect(smallGoalViews(s,row(s,ids[0]).goalId,t(10,12))[0].line).toBe('기한 안에 완료');
+  expect(smallGoalNews(s,key(10),()=>true)).toEqual([{tone:'success',text:'기한 안에 끝냈어요'}]);
  });
 });
 
@@ -252,7 +254,7 @@ describe('what the screens say',()=>{
   let s=completeSmallGoal(d,ids[2],t(10,12));
   const v=views(s,goalId,t(10,12));
   expect(v.map(x=>x.status)).toEqual(['soon','open','onTime']);
-  expect(v[0].line).toBe('1시간 0분 남음');
+  expect(v[0].line).toBe('1시간 남음');
   expect(v[1].line).toBe('3일 6시간 남음 · 11/13 18:00');
   expect(v[2].line).toBe('기한 안에 완료 · +5분');
   s=settleSmallGoals(s,t(10,14));
@@ -261,9 +263,9 @@ describe('what the screens say',()=>{
  test('a miss waiting for tomorrow, and one past the cap',()=>{
   const {d,goalId}=withDue(...[10,11,12,13,14].map(h=>t(10,h)));
   const s=settleSmallGoals(d,t(10,16));
-  expect(views(s,goalId,t(10,16)).filter(v=>v.status==='missed')[0].line).toBe('놓침 · 내일 5분 줄어요');
+  expect(views(s,goalId,t(10,16)).filter(v=>v.status==='missed')[0].line).toBe('놓침 · 내일 이후 앱을 열면 최대 5분 줄어요');
   const charged=settleSmallGoals(s,t(11,5));
-  expect(views(charged,goalId,t(11,5)).filter(v=>v.status==='missed').map(v=>v.line)).toEqual(['놓침 · 5분 줄었어요','놓침 · 5분 줄었어요','놓침 · 5분 줄었어요','놓침 · 오늘은 더 줄지 않아요']);
+  expect(views(charged,goalId,t(11,5)).filter(v=>v.status==='missed').map(v=>v.line)).toEqual(['놓침 · 5분 줄었어요','놓침 · 5분 줄었어요','놓침 · 5분 줄었어요','놓침 · 시간은 더 줄지 않았어요']);
  });
  test('news: one line, then grouped',()=>{
   const {d,goalId}=withDue(t(10,10),t(10,11),t(10,12));
@@ -288,6 +290,14 @@ describe('what the screens say',()=>{
   expect(wrapsAsKorean('단어 10개 정리')).toBe(true);
   expect(wrapsAsKorean('日本語の本を読む')).toBe(false);
   expect(wrapsAsKorean('かな 5쪽 읽기')).toBe(false);
+ });
+ test('time left drops a zero unit',()=>{
+  const {d,goalId}=withDue(t(12,12),t(10,13),t(10,13,30));
+  expect(smallGoalViews(d,goalId,t(10,12)).map(v=>v.line)).toEqual(['1시간 남음','1시간 30분 남음','2일 남음 · 11/12 12:00']);
+ });
+ test('the deadline message',()=>{
+  const {d,goalId}=base();
+  expect(()=>addSmallGoal(d,goalId,{title:'a',dueAt:iso(t(2,12,10))},t(2))).toThrow('마감은 30분 뒤부터 정할 수 있어요.');
  });
  test('the goal card line',()=>{
   const {d,goalId}=withDue(t(10,18),t(10,20),t(13,18));

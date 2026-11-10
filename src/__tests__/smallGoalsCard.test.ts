@@ -43,7 +43,7 @@ beforeEach(()=>{jest.spyOn(Date,'now').mockReturnValue(NOW);});
 afterEach(()=>{jest.restoreAllMocks();});
 test('with none yet the form is open, and an empty name is said at the field',async()=>{
  const {data,goal}=setup(),s=await open(data,goal);
- expect(s.texts()).toContain('이번 주 면제 1장');
+ expect(s.texts()).toContain('이번 주 면제권 1장');
  await s.press('추가');
  expect(s.texts()).toContain('작은 목표 이름을 적어 주세요.');
  expect(readSmallGoals(mockRoutine.data)).toHaveLength(0);
@@ -56,7 +56,7 @@ test('adds what was typed, with the default deadline',async()=>{
 });
 test('shows each row with its line, and finishing pays into the day',async()=>{
  const {data,goal}=setup([NOW+3600000,NOW+3*86400000]),s=await open(data,goal);
- expect(s.texts()).toEqual(expect.arrayContaining(['완료 0/2','할 일 1','1시간 0분 남음']));
+ expect(s.texts()).toEqual(expect.arrayContaining(['완료 0/2','할 일 1','1시간 남음']));
  await s.press('할 일 1 완료');
  expect(earned(getDay(mockRoutine.data,DAY))).toBe(5);
  expect(readSmallGoals(mockRoutine.data)[0].rewardMinutes).toBe(5);
@@ -69,7 +69,7 @@ test('shows each row with its line, and finishing pays into the day',async()=>{
 test('a missed row offers a late finish that pays nothing and counts nothing up',async()=>{
  const {data,goal}=setup([NOW-7200000,NOW-3600000]);
  const settled=settleSmallGoals(data,NOW),s=await open(settled,goal);
- expect(s.texts()).toEqual(expect.arrayContaining(['면제권을 썼어요 · 시간은 그대로예요','놓침 · 내일 5분 줄어요','이번 주 면제 0장']));
+ expect(s.texts()).toEqual(expect.arrayContaining(['면제권을 썼어요 · 시간은 그대로예요','놓침 · 내일 이후 앱을 열면 최대 5분 줄어요','이번 주 면제권 0장']));
  await s.press('할 일 2 완료');
  expect(earned(getDay(mockRoutine.data,DAY))).toBe(0);
  expect(readSmallGoals(mockRoutine.data)[1].doneAt).toBeTruthy();
@@ -87,7 +87,7 @@ test('at large text the finish button drops below the row text',async()=>{
 });
 test('deleting an open one warns that the deadline still counts',async()=>{
  const {data,goal}=setup([NOW+3600000]),s=await open(data,goal);
- await s.press('할 일 1, 1시간 0분 남음');
+ await s.press('할 일 1, 1시간 남음');
  await s.press('지우기');
  expect(s.texts()).toContain('지워도 마감이 지나면 놓친 것으로 계산해요.');
 });

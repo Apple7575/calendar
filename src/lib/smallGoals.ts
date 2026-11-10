@@ -47,7 +47,7 @@ function clean(input:SmallGoalInput,now:number,dueChanged=true){
  if(!title)throw new Error('작은 목표 이름을 적어 주세요.');
  if([...title].length>P.titleLimit)throw new Error(`작은 목표 이름은 ${P.titleLimit}자까지 적을 수 있어요.`);
  if(!time(input.dueAt))throw new Error('마감 날짜와 시각을 확인해 주세요.');
- if(dueChanged&&Date.parse(input.dueAt)-now<P.minLeadMinutes*MIN)throw new Error(`마감은 지금부터 ${P.minLeadMinutes}분 뒤부터 정할 수 있어요.`);
+ if(dueChanged&&Date.parse(input.dueAt)-now<P.minLeadMinutes*MIN)throw new Error(`마감은 ${P.minLeadMinutes}분 뒤부터 정할 수 있어요.`);
  return {title,dueAt:new Date(input.dueAt).toISOString()};
 }
 /** 날짜("YYYY-MM-DD")와 시각("HH:MM")을 이 기기 시간대의 한 순간으로 읽는다. 읽지 못하면 null. */
@@ -127,16 +127,18 @@ const dateLabel=(at:string)=>{const d=new Date(at);return `${d.getMonth()+1}/${d
 const clockLabel=(at:string)=>{const d=new Date(at);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
 function leftLabel(ms:number){
  const minutes=Math.max(1,Math.ceil(ms/MIN)),days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60);
- return days?`${days}일 ${hours}시간 남음`:hours?`${hours}시간 ${minutes%60}분 남음`:`${minutes}분 남음`;
+ const rest=minutes%60;
+ return days?`${days}일${hours?` ${hours}시간`:''} 남음`:hours?`${hours}시간${rest?` ${rest}분`:''} 남음`:`${minutes}분 남음`;
 }
-function viewOf(row:SmallGoal,now:number):SmallGoalView{
+const finishNote=(data:RoutineData,row:SmallGoal)=>ruleOffAt(data,'smallGoal',Date.parse(row.doneAt!))?'':'그날 보상 상한을 채웠어요';
+function viewOf(data:RoutineData,row:SmallGoal,now:number):SmallGoalView{
  const left=Date.parse(row.dueAt)-now,miss=row.missed;
- if(row.doneAt&&Date.parse(row.doneAt)<=Date.parse(row.dueAt))return {row,status:'onTime',tone:'success',canComplete:false,line:row.rewardMinutes?`기한 안에 완료 · +${row.rewardMinutes}분`:'기한 안에 완료 · 오늘 보상은 다 받았어요'};
+ if(row.doneAt&&Date.parse(row.doneAt)<=Date.parse(row.dueAt))return {row,status:'onTime',tone:'success',canComplete:false,line:row.rewardMinutes?`기한 안에 완료 · +${row.rewardMinutes}분`:['기한 안에 완료',finishNote(data,row)].filter(Boolean).join(' · ')};
  if(row.doneAt)return {row,status:'late',tone:'muted',canComplete:false,line:'늦게 완료 · 시간 보상은 없어요'};
  if(miss?.kind==='waived')return {row,status:'waived',tone:'info',canComplete:true,line:'면제권을 썼어요 · 시간은 그대로예요'};
  if(miss?.kind==='free')return {row,status:'free',tone:'info',canComplete:true,line:'놓침 · 규칙이 꺼져 있어 시간은 그대로예요'};
  if(miss||left<0){
-  const charged=miss?.chargeDay,line=!charged?`놓침 · 내일 ${P.missMinutes}분 줄어요`:miss?.minutes?`놓침 · ${miss.minutes}분 줄었어요`:'놓침 · 오늘은 더 줄지 않아요';
+  const charged=miss?.chargeDay,line=!charged?`놓침 · 내일 이후 앱을 열면 최대 ${P.missMinutes}분 줄어요`:miss?.minutes?`놓침 · ${miss.minutes}분 줄었어요`:'놓침 · 시간은 더 줄지 않았어요';
   return {row,status:'missed',tone:'text',canComplete:true,line};
  }
  if(left<=P.soonMinutes*MIN)return {row,status:'soon',tone:'warning',canComplete:true,line:leftLabel(left)};
@@ -145,7 +147,7 @@ function viewOf(row:SmallGoal,now:number):SmallGoalView{
 const ORDER:Record<SmallGoalStatus,number>={soon:0,open:1,missed:2,waived:2,free:2,late:2,onTime:3};
 /** 화면 순서: 임박 → 진행 중 → 놓침·면제·늦은 완료 → 기한 내 완료. 지운 줄은 보이지 않는다. */
 export function smallGoalViews(data:RoutineData,goalId:string,now=Date.now()):SmallGoalView[]{
- return readSmallGoals(data).filter(r=>r.goalId===goalId&&!r.deletedAt).map(r=>viewOf(r,now)).sort((a,b)=>ORDER[a.status]-ORDER[b.status]||byDue(a.row,b.row));
+ return readSmallGoals(data).filter(r=>r.goalId===goalId&&!r.deletedAt).map(r=>viewOf(data,r,now)).sort((a,b)=>ORDER[a.status]-ORDER[b.status]||byDue(a.row,b.row));
 }
 /** 마감 임박이 있으면 그 완료가 이 화면의 주요 행동이다. */
 export const hasSoonSmallGoal=(data:RoutineData,goalId:string,now=Date.now())=>smallGoalViews(data,goalId,now).some(view=>view.status==='soon');
@@ -175,12 +177,12 @@ export function smallGoalNews(data:RoutineData,today:string,keep:(row:SmallGoal)
   const when=settled.every(r=>r.missed!.dueDay===addDays(today,-1))?'어제':'지난번에',minutes=minutesOf(settled),waived=settled.filter(r=>r.missed!.kind==='waived').length;
   if(settled.length===1){
    const row=settled[0];
-   out.push({tone:'info',text:waived?`${when} 놓친 '${row.title}'에 이번 주 면제권을 썼어요. 시간은 그대로예요`:minutes?`${when} '${row.title}' 마감을 놓쳐서 오늘 ${minutes}분이 줄었어요`:`${when} '${row.title}' 마감을 놓쳤어요. 오늘 시간은 더 줄지 않아요`});
-  }else out.push({tone:'info',text:`${when} ${settled.length}개를 놓쳤어요. `+(waived&&minutes?`${waived}개는 면제권이 막았고 오늘 ${minutes}분이 줄었어요`:waived?`${waived}개는 면제권이 막았어요. 시간은 그대로예요`:minutes?`오늘 ${minutes}분이 줄었어요`:'오늘 시간은 더 줄지 않아요')});
+   out.push({tone:'info',text:waived?`${when} 놓친 '${row.title}'에 이번 주 면제권을 썼어요. 시간은 그대로예요`:minutes?`${when} '${row.title}' 마감을 놓쳐서 오늘 ${minutes}분이 줄었어요`:`${when} '${row.title}' 마감을 놓쳤어요. 시간은 더 줄지 않았어요`});
+  }else out.push({tone:'info',text:`${when} ${settled.length}개를 놓쳤어요. `+(waived&&minutes?`${waived}개는 면제권이 막았고 오늘 ${minutes}분이 줄었어요`:waived?`${waived}개는 면제권이 막았어요. 시간은 그대로예요`:minutes?`오늘 ${minutes}분이 줄었어요`:'시간은 더 줄지 않았어요')});
  }
  const finished=rows.filter(r=>r.doneAt&&routineDay(new Date(r.doneAt))===today).sort((a,b)=>Date.parse(b.doneAt!)-Date.parse(a.doneAt!))[0];
  if(finished)out.push(Date.parse(finished.doneAt!)<=Date.parse(finished.dueAt)
-  ?{tone:'success',text:finished.rewardMinutes?`기한 안에 끝냈어요. +${finished.rewardMinutes}분 받았어요`:'기한 안에 끝냈어요. 오늘 보상은 다 받았어요'}
+  ?{tone:'success',text:finished.rewardMinutes?`기한 안에 끝냈어요. +${finished.rewardMinutes}분 받았어요`:['기한 안에 끝냈어요',finishNote(data,finished)].filter(Boolean).join('. ')}
   :{tone:'info',text:'끝냈어요. 마감이 지나 시간 보상은 없어요'});
  return out;
 }

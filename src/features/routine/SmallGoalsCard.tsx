@@ -74,7 +74,7 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   {progress.total?<Progress value={progress.done/progress.total} label={`작은 목표 완료 ${progress.done}개, 전체 ${progress.total}개`}/>:null}
   {news.filter(item=>!justEarned||item.tone!=='success').map(item=><Notice key={item.text} tone={item.tone} korean={wrapsAsKorean(item.text)}>{item.text}</Notice>)}
   {justEarned?<Notice tone="success" korean>기한 안에 끝냈어요. <CountUp value={justEarned} prefix="+" suffix="분" animateInitial delay={150} style={{fontWeight:'800'}}/> 받았어요</Notice>:null}
-  <Copy variant="caption" muted>{`이번 주 면제 ${waiversLeft(data,dayKey)}장`}</Copy>
+  <Copy variant="caption" muted>{`이번 주 면제권 ${waiversLeft(data,dayKey)}장`}</Copy>
   {views.length?<View style={{gap:12}}>{views.slice(0,count).map(line)}</View>:null}
   {views.length>count?<Link muted label="더 보기" onPress={()=>setCount(value=>value+PAGE)}/>:null}
   {error?<Notice tone="error">{error}</Notice>:null}
