@@ -1,0 +1,129 @@
+{
+  "observed_at": "2026-11-11T02:29:38.984Z",
+  "renderer": "local preview / lottie-web SVG / isolated Chrome",
+  "native_iphone_verified": false,
+  "june": {
+    "path": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/rey-inbox/animals-11-june-review/nora-highlight-r2-pass.md",
+    "sha256": "a2267ec94841f4ffad3babe7befc76ea48b0033ab11d27991138720953f04da2"
+  },
+  "assets": [
+    {
+      "animal": "alpaca",
+      "action": "idle",
+      "file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\base\\alpaca_idle.json",
+      "sha256": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+      "bytes": 25756,
+      "width": 512,
+      "height": 512,
+      "fps": 30,
+      "frames": 60,
+      "sampled_frames": [
+        0,
+        15,
+        30,
+        44,
+        59
+      ],
+      "start_end_svg_equal": false,
+      "start_end_png_equal": true,
+      "playback_frame_observations": [
+        13.745999999999999,
+        27.753000000000004,
+        41.501999999999995,
+        55.24799999999996
+      ],
+      "preview_data_matches_json": true,
+      "unchanged_during_review": true,
+      "pass": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\base\\alpaca_wave.json",
+      "sha256": "407b174c3c4d24bc7d8582923e90afcb9f236be8cddb60c406365f6599922176",
+      "bytes": 24211,
+      "width": 512,
+      "height": 512,
+      "fps": 30,
+      "frames": 60,
+      "sampled_frames": [
+        0,
+        15,
+        30,
+        44,
+        59
+      ],
+      "start_end_svg_equal": true,
+      "start_end_png_equal": true,
+      "playback_frame_observations": [
+        13.745999999999993,
+        27.49799999999998,
+        41.24999999999997,
+        55.00499999999996
+      ],
+      "preview_data_matches_json": true,
+      "unchanged_during_review": true,
+      "pass": true
+    },
+    {
+      "animal": "koala",
+      "action": "idle",
+      "file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\base\\koala_idle.json",
+      "sha256": "0ab826fd33c9c8ca00b5fffc6d77de6af80a515b4932f38b5edda784e8924020",
+      "bytes": 22765,
+      "width": 512,
+      "height": 512,
+      "fps": 30,
+      "frames": 60,
+      "sampled_frames": [
+        0,
+        15,
+        30,
+        44,
+        59
+      ],
+      "start_end_svg_equal": false,
+      "start_end_png_equal": true,
+      "playback_frame_observations": [
+        13.758,
+        27.749999999999993,
+        41.49899999999996,
+        55.00199999999992
+      ],
+      "preview_data_matches_json": true,
+      "unchanged_during_review": true,
+      "pass": true
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\base\\koala_wave.json",
+      "sha256": "ea22ea806f26317278f6cbdcef8d91653eff8ea3409bb67d743b431eeb6260c8",
+      "bytes": 21220,
+      "width": 512,
+      "height": 512,
+      "fps": 30,
+      "frames": 60,
+      "sampled_frames": [
+        0,
+        15,
+        30,
+        44,
+        59
+      ],
+      "start_end_svg_equal": true,
+      "start_end_png_equal": true,
+      "playback_frame_observations": [
+        13.494000000000007,
+        27.242999999999988,
+        40.991999999999976,
+        54.98999999999991
+      ],
+      "preview_data_matches_json": true,
+      "unchanged_during_review": true,
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "all_passed": true
+}

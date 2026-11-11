@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "animal": "alpaca",
+      "action": "idle",
+      "only_four_catchlight_groups_added": true,
+      "all_other_json_exactly_equals_R1": true,
+      "pupil_layers": [
+        30,
+        25
+      ],
+      "endpoint_rgba_max_delta": 0,
+      "closed_frame_44_identical_to_R1": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "only_four_catchlight_groups_added": true,
+      "all_other_json_exactly_equals_R1": true,
+      "pupil_layers": [
+        30,
+        25
+      ],
+      "endpoint_rgba_max_delta": 0
+    },
+    {
+      "animal": "koala",
+      "action": "idle",
+      "only_four_catchlight_groups_added": true,
+      "all_other_json_exactly_equals_R1": true,
+      "pupil_layers": [
+        20,
+        15
+      ],
+      "endpoint_rgba_max_delta": 0,
+      "closed_frame_44_identical_to_R1": true
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "only_four_catchlight_groups_added": true,
+      "all_other_json_exactly_equals_R1": true,
+      "pupil_layers": [
+        20,
+        15
+      ],
+      "endpoint_rgba_max_delta": 0
+    }
+  ],
+  "native_iphone_verified": false
+}

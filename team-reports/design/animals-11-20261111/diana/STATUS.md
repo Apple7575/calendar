@@ -1,23 +1,23 @@
-# Diana 기본형 검수 접수 현황
+# Diana 기본형·파일럿 검수 현황
 
-관측 시각 UTC: 2026-11-11T02:23:41.060664+00:00
+관측 시각 UTC: 2026-11-11T02:35:19.082809+00:00
 
-**알파카·코알라는 대표님 기본형 품질 승인 완료예요. 재승인 질문 없이 Nora 눈 하이라이트 수정→June→Diana 확인 후 두 종만 제작해요. 다른 신규9종+강아지는 대표님 확인 대기예요. 기존 idle/wave는 보존해요.**
+**최신: 알파카·코알라 하이라이트 최종 확인 통과, 각 wave/lie_down/look_back 3개 파일럿만 우선 진행해요. 다른 담당 동물도 최대3개 착수 범위이며 Nora6개가 우선이에요. 전 종30개 양산은 보류해요. 파일럿 실물 최종 통과는 아직0/6이에요.**
 
-| 동물 | 담당 | 기본형 JSON | 내부 검수 | 대표님/진행 상태 |
+| 동물 | 담당 | 기본형 JSON | 내부 검수 | 현재 허용 범위/검수 |
 |---|---|---:|---|---|
-| fox | rey | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| owl | grace | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| alpaca | nora | 2 | passed | 대표님 품질 승인 · 눈 하이라이트 검수 대기 |
-| ferret | mason | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| turtle | grace | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| deer | kai | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| wolf | rey | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| lion | kai | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| koala | nora | 2 | passed | 대표님 품질 승인 · 눈 하이라이트 검수 대기 |
-| raccoon | mason | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| elephant | rey | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
-| dog | grace | 2 | awaiting_june | 대표님 확인 대기 · 새 확장 중단 |
+| fox | rey | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| owl | grace | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| alpaca | nora | 2 | passed | 하이라이트 최종통과 · 파일럿3개만 / 양산보류 |
+| ferret | mason | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| turtle | grace | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| deer | kai | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| wolf | rey | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| lion | kai | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| koala | nora | 2 | passed | 하이라이트 최종통과 · 파일럿3개만 / 양산보류 |
+| raccoon | mason | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| elephant | rey | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
+| dog | grace | 2 | awaiting_june | 최대3개 파일럿 착수 범위 · 품질 미통과 / 양산보류 |
 | black_cat | existing_preserved | 0 | existing_preserved_awaiting_june | 기존 맡은 작업만 허용 |
 
 원본 부엉이 중복 SHA256 일치: True

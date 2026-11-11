@@ -1,12 +1,11 @@
 {
   "passed": true,
-  "representative_quality_approved": [
-    "alpaca",
-    "koala"
-  ],
-  "production_authorized_count": 0,
-  "no_repeat_representative_question": true,
-  "other_animals_not_approved": true,
-  "black_cat_existing_scope_only": true,
-  "retired_recorders_cannot_restore_old_permission": true
+  "highlight_final_passed": 2,
+  "nora_pilots_final_passed": 0,
+  "pilot_limit_per_assigned_animal": 3,
+  "nora_six_priority": true,
+  "pilot_scope_animals": 12,
+  "mass_production_authorized": 0,
+  "old_recorders_do_not_restore_old_permission": true,
+  "native_iphone_verified": false
 }

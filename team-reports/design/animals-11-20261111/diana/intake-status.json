@@ -1,15 +1,47 @@
 {
-  "observed_at_utc": "2026-11-11T02:23:41.060664+00:00",
-  "scope": "Internal review is not production permission. New11+dog require representative approval per animal. Black cat existing assigned scope only.",
+  "observed_at_utc": "2026-11-11T02:35:19.082809+00:00",
+  "scope": "Latest instruction: max3 pilots per assigned animal, Nora6 priority. Mass30 on hold; black cat existing assigned scope only. Pilot scope permission is not visual acceptance.",
   "contract": {
     "path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\contract.md",
-    "bytes": 13356,
-    "sha256": "f2df44a3d2b1b3705f18bedcac89817fe8395b55129310149e2854d9bb4b80c6"
+    "bytes": 15740,
+    "sha256": "e38fbfc18ac3944ef5b2b0c156db89137cfb16b9a269a020788a52a5e8cef8b1"
   },
   "instruction": {
     "path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\2026-11-11-animals-11.md",
-    "bytes": 7599,
-    "sha256": "5eceae7b7b96fef1e3be183241e1d8c2ed365bf27d019425c69ac9c3e6ac71c0"
+    "bytes": 10880,
+    "sha256": "0e59ec630db10e24a0175b92364c65189576b6bf889cd9d46ac62992e523dca7"
+  },
+  "pilot_policy": {
+    "status": "representative_authorized_pilot_scope",
+    "verified_by": "diana",
+    "animals": [
+      "fox",
+      "owl",
+      "alpaca",
+      "ferret",
+      "turtle",
+      "deer",
+      "wolf",
+      "lion",
+      "koala",
+      "raccoon",
+      "elephant",
+      "dog"
+    ],
+    "max_actions_per_animal": 3,
+    "allowed_actions": [
+      "wave",
+      "lie_down",
+      "look_back"
+    ],
+    "priority": [
+      "alpaca",
+      "koala"
+    ],
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\pilot-only-order.md",
+    "evidence_sha256": "53cda1f4fddec8056045dfb879a9f0d3d68c18277a260473ca706f53273905d7",
+    "mass_production_authorized": false,
+    "black_cat": "existing_assigned_scope_only"
   },
   "expected_animals": 13,
   "expected_action_mappings": 390,
@@ -19,6 +51,8 @@
     "same_file_content": true
   },
   "internal_base_passed_count": 2,
+  "highlight_final_passed_count": 2,
+  "nora_pilot_final_passed_count": 0,
   "approved_for_30_expansion_count": 0,
   "animals": [
     {
@@ -46,12 +80,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -81,12 +125,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -104,24 +158,34 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\base\\alpaca_idle.json",
-          "bytes": 24482,
-          "sha256": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda"
+          "bytes": 25756,
+          "sha256": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\base\\alpaca_wave.json",
-          "bytes": 22937,
-          "sha256": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d"
+          "bytes": 24211,
+          "sha256": "407b174c3c4d24bc7d8582923e90afcb9f236be8cddb60c406365f6599922176"
         }
       ],
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "passed",
-      "status": "representative_quality_approved_eye_highlight_pending",
+      "status": "highlight_passed_pilot_3_only",
       "requires_representative_approval": false,
       "representative_quality_approved": true,
-      "representative_approval": "approved_quality_eye_condition_pending",
+      "representative_approval": "base_quality_and_pilot_scope_only",
+      "highlight_final_passed": true,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\decisions\\alpaca.json",
       "native_iphone_verified": false
@@ -151,12 +215,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -186,12 +260,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -221,12 +305,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -256,12 +350,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -291,12 +395,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -314,24 +428,34 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\base\\koala_idle.json",
-          "bytes": 21491,
-          "sha256": "d116c058b2b7d70b3860c1dbbda4796234f014098e64942f8b44b9fa031c8c27"
+          "bytes": 22765,
+          "sha256": "0ab826fd33c9c8ca00b5fffc6d77de6af80a515b4932f38b5edda784e8924020"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\base\\koala_wave.json",
-          "bytes": 19946,
-          "sha256": "71be5018f38113212845707d733968b35a552c401c165dea4e953842a7c616de"
+          "bytes": 21220,
+          "sha256": "ea22ea806f26317278f6cbdcef8d91653eff8ea3409bb67d743b431eeb6260c8"
         }
       ],
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "passed",
-      "status": "representative_quality_approved_eye_highlight_pending",
+      "status": "highlight_passed_pilot_3_only",
       "requires_representative_approval": false,
       "representative_quality_approved": true,
-      "representative_approval": "approved_quality_eye_condition_pending",
+      "representative_approval": "base_quality_and_pilot_scope_only",
+      "highlight_final_passed": true,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\decisions\\koala.json",
       "native_iphone_verified": false
@@ -361,12 +485,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -396,12 +530,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -431,12 +575,22 @@
       "base_layout_contract_met": true,
       "manifest_present": true,
       "internal_review_status": "awaiting_june",
-      "status": "awaiting_representative_approval",
-      "requires_representative_approval": true,
+      "status": "pilot_scope_max3_quality_review_pending",
+      "requires_representative_approval": false,
       "representative_quality_approved": false,
-      "representative_approval": "pending",
+      "representative_approval": "pilot_scope_only_base_quality_not_claimed",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": true,
+      "pilot_max_actions": 3,
+      "pilot_allowed_actions": [
+        "wave",
+        "lie_down",
+        "look_back"
+      ],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": false,
       "decision_path": null,
       "native_iphone_verified": false
@@ -459,8 +613,14 @@
       "requires_representative_approval": false,
       "representative_quality_approved": false,
       "representative_approval": "existing_quality_accepted",
+      "highlight_final_passed": false,
+      "pilot_creation_authorized": false,
+      "pilot_max_actions": 0,
+      "pilot_allowed_actions": [],
+      "pilot_final_review_status": "not_reviewed",
       "approved_for_30_expansion": false,
       "production_authorized": false,
+      "mass_production_authorized": false,
       "existing_assigned_scope_work_allowed": true,
       "decision_path": null,
       "native_iphone_verified": false

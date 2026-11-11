@@ -1,0 +1,32 @@
+{
+  "status": "representative_authorized_pilot_scope",
+  "verified_by": "diana",
+  "animals": [
+    "fox",
+    "owl",
+    "alpaca",
+    "ferret",
+    "turtle",
+    "deer",
+    "wolf",
+    "lion",
+    "koala",
+    "raccoon",
+    "elephant",
+    "dog"
+  ],
+  "max_actions_per_animal": 3,
+  "allowed_actions": [
+    "wave",
+    "lie_down",
+    "look_back"
+  ],
+  "priority": [
+    "alpaca",
+    "koala"
+  ],
+  "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\pilot-only-order.md",
+  "evidence_sha256": "53cda1f4fddec8056045dfb879a9f0d3d68c18277a260473ca706f53273905d7",
+  "mass_production_authorized": false,
+  "black_cat": "existing_assigned_scope_only"
+}

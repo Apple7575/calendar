@@ -1,4 +1,5 @@
 """Record the representative's two-animal approval; do not authorize production yet."""
+raise SystemExit('Historical condition recorder retired: R2 passed and latest scope is max-three pilots, mass30 on hold.')
 from pathlib import Path
 from datetime import datetime,timezone
 import json,hashlib
@@ -9,7 +10,7 @@ heading='## 대표님 승인: 알파카·코알라 기본형 + 눈 하이라이�
 assert heading in text
 section=text[text.index(heading):].split('\n## ',1)[0]
 record=HERE/'representative/alpaca-koala-eye-condition.md';record.parent.mkdir(exist_ok=True)
-record.write_text('# 대표님 승인 근거 스냅샷\n\n출처: '+str(order)+'\n\n'+section+'\n',encoding='utf-8')
+record.write_text(('# 대표님 승인 근거 스냅샷\n\n출처: '+str(order)+'\n\n'+section).rstrip()+'\n',encoding='utf-8')
 archive=HERE/'history/before-eye-condition';archive.mkdir(parents=True,exist_ok=True)
 for animal in ['alpaca','koala']:
  p=HERE/'decisions'/(animal+'.json');raw=p.read_bytes()
