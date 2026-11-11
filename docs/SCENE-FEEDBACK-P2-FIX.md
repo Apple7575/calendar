@@ -27,3 +27,9 @@ iOS와 설치된 react-native-web의 실제 onDismiss를 사용해요. Android�
 중단 전 좁은6묶음33개와 tsc0을 읽었고, 마지막 미표시 취소 보완 뒤 영향2묶음17개를 --runInBand로 한 번 실행해 통과했어요. 최종 tsc/커밋 해시는 외부 Felix 보고서에 기록해요. 전체354/406 반복, 새 Metro/빌드/merge/push는 하지 않아요. 기존 preview/학습/타팀 프로세스는 유지해요.
 
 이번 후속에서 PriorityMissionCard는 변경하지 않아요. home compact prop의 원래 onStart/confirm/updateNow/벌점 옵션/원래 props는 모두 보존해야 해요. 729의 onFinish/onBreak 양쪽 연결도 그대로예요. 공용 API의 dismiss/active 수명 변경은 contracts/scene-feedback-v1.md 추가 항목을 사용해요. 실제 iPhone13Pro/VoiceOver/Native-stack 전환/OS sheet와 독립 재검수는 별도예요.
+
+## 실제 account-key 루트 배치 후속
+
+실제 native/web 루트의 RoutineProvider는 계정 key로 remount돼요. 따라서 native host를 그 바깥에 놓고, 내부 ExperienceFeedbackProvider는 이미 존재하는 host를 재사용해요. 계정/예시 모드 전환에도 host 자체가 남아 이전 native onDismiss를 받을 수 있어야 해요. root 밖으로 옮긴 Modal 내용에는 RoutineContext와 NavigationContainerRefContext도 명시 bridge해요.
+
+이 실제 keyed-container와 같은 회귀를 먼저 실패로 확인했고, 배치를 보완한 뒤 Modal 수명 파일7개를 --runInBand 한 번 실행해 모두 통과했어요. 현재 실제 루트 JSX의 host 위치도 읽었어요. 최종 tsc를 순차 확인하며 새 Metro/전체 suite는 실행하지 않아요. cb3194a만이 아니라 이 루트 배치 후속까지 포함한 최종 tip을 재검수해야 해요.

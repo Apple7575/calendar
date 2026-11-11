@@ -7,7 +7,7 @@ let mockAppState:(value:string)=>void=()=>{};
 jest.mock('react-native',()=>({Platform:{OS:'ios'},Modal:'native-modal',View:'view',Text:'text',ScrollView:'scroll',useWindowDimensions:()=>({height:844,fontScale:1}),AccessibilityInfo:{announceForAccessibility:jest.fn()},AppState:{currentState:'active',addEventListener:(_name:string,fn:any)=>{mockAppState=fn;return {remove:jest.fn()}}}}));
 jest.mock('react-native-svg',()=>({__esModule:true,default:'svg',Path:'path'}));
 jest.mock('@react-navigation/native',()=>({NavigationContainerRefContext:require('react').createContext(null),NavigationContext:require('react').createContext(null),NavigationRouteContext:require('react').createContext(null)}));
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({accountId:'a'})}));
+jest.mock('../features/routine/RoutineProvider',()=>({RoutineContext:require('react').createContext(null),useRoutine:()=>({accountId:'a'})}));
 jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=>'C05'}));
 jest.mock('../features/routine/AnimalMascot',()=>({BoriMascot:()=>null}));
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>false}));
@@ -51,18 +51,20 @@ test('queued receipts cannot replace a closing raw overlay without native acknow
  await renderer.act(async()=>first.props.onDismiss());await flush();expect(feedback().props.visible).toBe(true);expect(tree.root.findAllByType('text').some((n:any)=>typeof n.props.children==='string'&&n.props.children.startsWith('two'))).toBe(true);
 });
 test('account replacement preserves the closing native lease but drops the old next callback',async()=>{
- await mount();const next=jest.fn();await renderer.act(async()=>api.show(scene('old',next)));await renderer.act(async()=>feedback().props.onShow({nativeEvent:{}}));
+ const {ExperienceNativeModalHost}=require('../features/routine/ExperienceNativeModal');
+ const rootView=(owner:string)=><ExperienceNativeModalHost scope={owner}><ExperienceFeedbackProvider key={owner} owner={owner}><Probe/></ExperienceFeedbackProvider></ExperienceNativeModalHost>;
+ await renderer.act(async()=>{tree=renderer.create(rootView('a'))});const next=jest.fn();await renderer.act(async()=>api.show(scene('old',next)));await renderer.act(async()=>feedback().props.onShow({nativeEvent:{}}));
  await renderer.act(async()=>tree.root.findByType('action').props.onPress());const oldAck=feedback().props.onDismiss;
- await renderer.act(async()=>tree.update(view(false,'b')));expect(api.show(scene('new'))).toBe(false);expect(feedback().props.visible).toBe(false);
+ await renderer.act(async()=>tree.update(rootView('b')));expect(api.show(scene('new'))).toBe(false);expect(feedback().props.visible).toBe(false);
  await renderer.act(async()=>oldAck());await flush();expect(next).not.toHaveBeenCalled();let accepted=false;await renderer.act(async()=>{accepted=api.show(scene('new'))});expect(accepted).toBe(true);
 });
 
 test('lifting a legacy modal preserves its local theme, navigation, route and page-scroll contexts',async()=>{
- const {NavigationContext,NavigationRouteContext}=require('@react-navigation/native'),{ThemeOverride,useTheme}=require('../theme/ThemeContext'),{PageScroll}=require('../features/routine/ui');
- const nav={navigate:jest.fn()},route={key:'local'},scroll={scrollBy:jest.fn()};let seen:any;
- function Content(){seen={theme:useTheme(),nav:React.useContext(NavigationContext),route:React.useContext(NavigationRouteContext),scroll:React.useContext(PageScroll)};return null}
- await renderer.act(async()=>{tree=renderer.create(<ExperienceFeedbackProvider owner="a"><Probe/><NavigationContext.Provider value={nav}><NavigationRouteContext.Provider value={route}><ThemeOverride theme={{isDark:true,colors:{text:'local'}}}><PageScroll.Provider value={scroll}><ExperienceModal visible><Content/></ExperienceModal></PageScroll.Provider></ThemeOverride></NavigationRouteContext.Provider></NavigationContext.Provider></ExperienceFeedbackProvider>)});
- expect(seen).toEqual({theme:{isDark:true,colors:{text:'local'}},nav,route,scroll});
+ const {NavigationContainerRefContext,NavigationContext,NavigationRouteContext}=require('@react-navigation/native'),{ThemeOverride,useTheme}=require('../theme/ThemeContext'),{PageScroll}=require('../features/routine/ui'),{RoutineContext}=require('../features/routine/RoutineProvider');
+ const nav={navigate:jest.fn()},route={key:'local'},scroll={scrollBy:jest.fn()},routine={accountId:'local-account'},navigationRef={isReady:()=>true};let seen:any;
+ function Content(){seen={theme:useTheme(),nav:React.useContext(NavigationContext),route:React.useContext(NavigationRouteContext),scroll:React.useContext(PageScroll),routine:React.useContext(RoutineContext),navigationRef:React.useContext(NavigationContainerRefContext)};return null}
+ await renderer.act(async()=>{tree=renderer.create(<ExperienceFeedbackProvider owner="a"><Probe/><RoutineContext.Provider value={routine}><NavigationContainerRefContext.Provider value={navigationRef}><NavigationContext.Provider value={nav}><NavigationRouteContext.Provider value={route}><ThemeOverride theme={{isDark:true,colors:{text:'local'}}}><PageScroll.Provider value={scroll}><ExperienceModal visible><Content/></ExperienceModal></PageScroll.Provider></ThemeOverride></NavigationRouteContext.Provider></NavigationContext.Provider></NavigationContainerRefContext.Provider></RoutineContext.Provider></ExperienceFeedbackProvider>)});
+ expect(seen).toEqual({theme:{isDark:true,colors:{text:'local'}},nav,route,scroll,routine,navigationRef});
 });
 
 test('a never-presented feedback request cancels without a fabricated native dismissal or next callback',async()=>{

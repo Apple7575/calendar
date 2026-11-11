@@ -1,10 +1,11 @@
 import React,{createContext,useContext,useLayoutEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {Modal as NativeModal,Platform,type ModalProps} from 'react-native';
-import {NavigationContext,NavigationRouteContext} from '@react-navigation/native';
+import {NavigationContainerRefContext,NavigationContext,NavigationRouteContext} from '@react-navigation/native';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {ExperienceFeedbackContext} from './ExperienceFeedbackContext';
 import {MascotAutoMoves,MascotVisible} from './mascotVisibility';
 import {PageScroll} from './ui';
+import {RoutineContext} from './RoutineProvider';
 
 type Kind='legacy'|'feedback';
 type ModalRef=React.ForwardedRef<React.ElementRef<typeof NativeModal>>;
@@ -59,6 +60,7 @@ class NativeModalStore{
  };
 }
 const Host=createContext<{store:NativeModalStore;scope:string}|null>(null);
+export const useExperienceNativeModalHost=()=>useContext(Host)!==null;
 const nothing=()=>()=>{};const noBusy=()=>false;
 export function useNativeModalOccupancy(){
  const host=useContext(Host);const busy=useSyncExternalStore(host?.store.subscribe??nothing,host?.store.busySnapshot??noBusy,noBusy);
@@ -82,9 +84,9 @@ function bridge<T,>(context:React.Context<T>|undefined,value:T,children:React.Re
 /** Capture the caller's visual/navigation/feedback contexts before lifting its modal to the stable root. */
 export const ExperienceNativeModal=React.forwardRef<React.ElementRef<typeof NativeModal>,ModalProps&{kind:Kind;onUnpresentedClose?:()=>void}>(function ExperienceNativeModal({kind,onUnpresentedClose,...props},ref){
  const host=useContext(Host),theme=useTheme(),feedback=useContext(ExperienceFeedbackContext),mascot=useContext(MascotVisible),moves=useContext(MascotAutoMoves);
- const navigation=useContext(NavigationContext??emptyNavigation),route=useContext(NavigationRouteContext??emptyNavigation),pageScroll=useContext(PageScroll??emptyNavigation);
+ const navigation=useContext(NavigationContext??emptyNavigation),route=useContext(NavigationRouteContext??emptyNavigation),pageScroll=useContext(PageScroll??emptyNavigation),routine=useContext(RoutineContext??emptyNavigation),navigationRef=useContext(NavigationContainerRefContext??emptyNavigation);
  const id=useRef<symbol|null>(null);if(!id.current)id.current=Symbol('experience-native');
- const content=bridge(NavigationContext,navigation,bridge(NavigationRouteContext,route,bridge(PageScroll,pageScroll,<ThemeOverride theme={theme}><ExperienceFeedbackContext.Provider value={feedback}><MascotAutoMoves.Provider value={moves}>{props.children}</MascotAutoMoves.Provider></ExperienceFeedbackContext.Provider></ThemeOverride>)));
+ const content=bridge(RoutineContext,routine,bridge(NavigationContainerRefContext,navigationRef,bridge(NavigationContext,navigation,bridge(NavigationRouteContext,route,bridge(PageScroll,pageScroll,<ThemeOverride theme={theme}><ExperienceFeedbackContext.Provider value={feedback}><MascotAutoMoves.Provider value={moves}>{props.children}</MascotAutoMoves.Provider></ExperienceFeedbackContext.Provider></ThemeOverride>)))));
  useLayoutEffect(()=>{if(host&&supported())host.store.put(id.current!,{kind,scope:host.scope,props:{...props,children:content},ref,mascot,onUnpresentedClose});});
  useLayoutEffect(()=>()=>{if(host&&supported())host.store.detach(id.current!)},[host?.store]);
  return host&&supported()?null:<NativeModal {...props} ref={ref}/>;

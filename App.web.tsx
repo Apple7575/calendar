@@ -1,5 +1,6 @@
 import {ExperienceFeedbackPreview} from './src/features/routine/ExperienceFeedbackPreview';
 import {ExperienceFeedbackRoot} from './src/features/routine/ExperienceFeedbackProvider';
+import {ExperienceNativeModalHost} from './src/features/routine/ExperienceNativeModal';
 import {priorityDemoData} from './src/features/routine/priorityDemo.web';
 import {albumDemoData} from './src/features/routine/albumDemo.web';
 import {PriorityPauseScreen} from './src/features/routine/PriorityPauseScreen';
@@ -99,6 +100,7 @@ function Preview() {
   const navigation = useNavigationContainerRef<RootStackParamList>();
   const [wide,setWide]=useState(false);
   const showcase=useShowcase();
+  const feedbackScope=showcase?'showcase':japaneseDemo?'web-japanese-demo':conceptDemo?'web-concept-demo':priorityDemo?'web-priority-demo':n2Demo?'web-n2-demo':demo?'web-study-demo':session?`web-preview:${session.user.id}`:'web-preview';
   // BL-41: 앱(App.tsx)과 같게 지금 화면을 발자국과 이상해요 안내에 넘긴다
   const [screen,setScreen]=useState<string|null>(null);
   const seeScreen=()=>{const name=navigation.getCurrentRoute()?.name??null;noteScreen(name);setScreen(name);return name;};
@@ -106,6 +108,7 @@ function Preview() {
     <View style={{ width: "100%", maxWidth: wide?undefined:460, flex: 1, backgroundColor: c.surface }}>
       <View style={{ paddingVertical: 9, paddingHorizontal: 16, backgroundColor: c.primarySoft }}><Text style={{ color: c.text, fontSize: 12, textAlign: "center" }}>{priorityDemo?'중요한 공부 실험 · 예시 데이터 · 앱 차단 미지원':demo?'단어 학습 실험 · 예시 데이터 · 앱 차단 미지원':'웹 미리보기 · 이 브라우저에만 기록 저장 · 앱 차단 미지원'}</Text>{priorityDemo||demo?<Text accessibilityRole="button" onPress={()=>{localStorage.removeItem(priorityDemo?'routine.v1.web-priority-demo':'routine.v1.web-study-demo');window.location.reload()}} style={{textAlign:'center',fontSize:12,color:c.primary,paddingTop:5}}>예시 초기화</Text>:null}
       </View>
+      <ExperienceNativeModalHost scope={feedbackScope}>
       {((content:React.ReactNode)=>showcase?<ShowcaseRoutineProvider key="showcase">{content}<ShowcaseBadge/></ShowcaseRoutineProvider>:<RoutineProvider key={japaneseDemo?'japanese-demo':conceptDemo?'concept-demo':priorityDemo?'priority-demo':n2Demo?'n2-demo':demo?'study-demo':session?.user.id??'preview'} userId={japaneseDemo?'web-japanese-demo':conceptDemo?'web-concept-demo':priorityDemo?'web-priority-demo':n2Demo?'web-n2-demo':demo?'web-study-demo':session?`web-preview:${session.user.id}`:'web-preview'} cloudUserId={priorityDemo||n2Demo||demo||conceptDemo||japaneseDemo?undefined:session?.user.id} initialData={demoData}>{content}</RoutineProvider>)(<>
         <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(albumDemo)navigation.navigate('FriendAlbum');else if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
         <ExperienceFeedbackRoot>
@@ -175,6 +178,7 @@ function Preview() {
         </ExperienceFeedbackRoot>
         </NavigationContainer>
       </>)}
+      </ExperienceNativeModalHost>
     </View>
   </View>;
 }

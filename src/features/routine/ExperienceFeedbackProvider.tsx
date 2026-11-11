@@ -4,7 +4,7 @@ import {NavigationContainerRefContext} from '@react-navigation/native';
 import {FeedbackController,holdExperienceVisibility,subscribePenaltyFeedback} from '../../lib/experienceFeedback';
 import {useRoutine} from './RoutineProvider';
 import {MascotVisible} from './mascotVisibility';
-import {ExperienceNativeModalHost,experienceNativeModalSupported,useNativeModalOccupancy} from './ExperienceNativeModal';
+import {ExperienceNativeModalHost,experienceNativeModalSupported,useExperienceNativeModalHost,useNativeModalOccupancy} from './ExperienceNativeModal';
 
 import {ExperienceFeedbackContext as Context,useExperienceFeedback} from './ExperienceFeedbackContext';
 export {useExperienceFeedback,useExperienceBlock,type ExperienceFeedbackValue} from './ExperienceFeedbackContext';
@@ -29,6 +29,8 @@ function FeedbackNavigationBlocker(){
 }
 /** Mount once inside NavigationContainer. The account scope resets; its native closing leases survive until acknowledged. */
 export function ExperienceFeedbackProvider({children,owner}:{children:React.ReactNode;owner:string}){
+ const hosted=useExperienceNativeModalHost();
+ if(hosted)return <ScopedFeedbackProvider key={owner} owner={owner}>{children}</ScopedFeedbackProvider>;
  return <ExperienceNativeModalHost scope={owner}><ScopedFeedbackProvider key={owner} owner={owner}>{children}</ScopedFeedbackProvider></ExperienceNativeModalHost>;
 }
 function ScopedFeedbackProvider({children,owner}:{children:React.ReactNode;owner:string}){

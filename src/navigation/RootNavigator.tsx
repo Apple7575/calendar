@@ -1,4 +1,5 @@
 import {ExperienceFeedbackRoot} from '../features/routine/ExperienceFeedbackProvider';
+import {ExperienceNativeModalHost} from '../features/routine/ExperienceNativeModal';
 import {PriorityPauseScreen} from '../features/routine/PriorityPauseScreen';
 import {PriorityPlanScreen} from '../features/routine/PriorityPlanScreen';
 import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
@@ -345,8 +346,9 @@ export function RootNavigator() {
       )}
     </Stack.Navigator>
   );
-  if (showcase) return <ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider>;
+  if (showcase) return <ExperienceNativeModalHost scope="showcase"><ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider></ExperienceNativeModalHost>;
   return (
+    <ExperienceNativeModalHost scope={session?.user.id??'signed-out'}>
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <ExperienceFeedbackRoot>
     <FocusLinkOpener signedIn={!!session} />
@@ -366,5 +368,6 @@ export function RootNavigator() {
     <FocusNoiseHost/>
     </ExperienceFeedbackRoot>
     </RoutineProvider>
+    </ExperienceNativeModalHost>
   );
 }
