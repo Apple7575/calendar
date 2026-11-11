@@ -43,3 +43,14 @@ test('optimistic updateNow announces only after its real save promise, never fro
  expect(value.data.focusPenalties).toHaveLength(1);expect(received).not.toHaveBeenCalled();await renderer.act(async()=>{release();await save});expect(received).toHaveBeenCalledTimes(1);
  await renderer.act(async()=>tree.unmount());off();
 });
+test('a rejected restore does not silence the next genuinely new missed-promise settlement',async()=>{
+ jest.useFakeTimers();jest.setSystemTime(new Date(2026,10,11,9,14,59));
+ try{
+  await original(key,JSON.stringify({...emptyData(),dayPromises:{'2026-11-11':{startAt:'09:00',setAt:new Date(2026,10,10,22).toISOString()}}}));
+  const received=jest.fn(),off=listen(received),tree=await open();expect(received).not.toHaveBeenCalled();
+  await expect(value.restoreBackup()).rejects.toThrow();
+  await renderer.act(async()=>{await jest.advanceTimersByTimeAsync(15000)});
+  expect(received).toHaveBeenCalledTimes(1);expect(received.mock.calls[0][1][0]).toMatchObject({source:'promise',minutes:10,won:0});
+  await renderer.act(async()=>tree.unmount());off();
+ }finally{jest.useRealTimers()}
+});

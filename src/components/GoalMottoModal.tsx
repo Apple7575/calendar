@@ -4,7 +4,8 @@
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity } from "react-native";
+import {Pressable,StyleSheet,Text,TouchableOpacity} from 'react-native';
+import {ExperienceModal as Modal} from '../features/routine/ExperienceModal';
 import { tapLight } from "../lib/haptics";
 import { getMotto, randomCloseLabel } from "../lib/mottos";
 import { RootStackParamList } from "../navigation/types";

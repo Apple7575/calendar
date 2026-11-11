@@ -1,3 +1,4 @@
+import {ExperienceFeedbackPreview} from './src/features/routine/ExperienceFeedbackPreview';
 import {ExperienceFeedbackRoot} from './src/features/routine/ExperienceFeedbackProvider';
 import {priorityDemoData} from './src/features/routine/priorityDemo.web';
 import {albumDemoData} from './src/features/routine/albumDemo.web';
@@ -180,7 +181,8 @@ function Preview() {
 export default function App() {
   const manager = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("manage") === "1";
   const bori = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("bori") === "1" || typeof window !== "undefined" && new URLSearchParams(window.location.search).get("animals") === "1";
+  const feedbackPreview=__DEV__&&typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('feedbackPreview')==='1';
   const focusDesign=typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('focusDesign')==='1';
-  return <SafeAreaProvider><ThemeProvider><MotionProvider>{focusDesign?<FocusDesignGallery/>:bori ? <NavigationContainer><Stack.Navigator screenOptions={{ headerShown: false }}><Stack.Screen name="Main" component={BoriPreviewScreen} /></Stack.Navigator></NavigationContainer> : manager ? <DesktopDeckManager /> : <Preview />}</MotionProvider></ThemeProvider></SafeAreaProvider>;
+  return <SafeAreaProvider><ThemeProvider><MotionProvider>{feedbackPreview?<NavigationContainer><Stack.Navigator screenOptions={{headerShown:false}}><Stack.Screen name="Main" component={ExperienceFeedbackPreview}/></Stack.Navigator></NavigationContainer>:focusDesign?<FocusDesignGallery/>:bori ? <NavigationContainer><Stack.Navigator screenOptions={{ headerShown: false }}><Stack.Screen name="Main" component={BoriPreviewScreen} /></Stack.Navigator></NavigationContainer> : manager ? <DesktopDeckManager /> : <Preview />}</MotionProvider></ThemeProvider></SafeAreaProvider>;
 }
 

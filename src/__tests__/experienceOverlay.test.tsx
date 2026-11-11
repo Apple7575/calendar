@@ -17,7 +17,7 @@ beforeAll(()=>warmRender(()=><ExperienceOverlay event={event} onClose={()=>{}} o
 test('reduced motion uses the real role poster, an explicit zero dimension and immediate close/back',async()=>{
  const close=jest.fn(),next=jest.fn();let tree:any;await renderer.act(async()=>{tree=renderer.create(<ExperienceOverlay event={event} onClose={close} onNext={next}/>)});
  expect(tree.root.findByType(Modal).props.animationType).toBe('none');expect(tree.root.findByType('mascot').props).toMatchObject({character:'C17',action:'A01',staticPose:true});
- const texts=tree.root.findAllByType(Text).map((n:any)=>n.props.children);expect(texts).toContain('시간 차감 없음 (0분) · 돈 −500원');
+ const texts=tree.root.findAllByType(Text).map((n:any)=>n.props.children);expect(texts).toEqual(expect.arrayContaining(['시간 차감 없음 (0분)','돈 −500원']));
  expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.accessibilityRole==='header')).toHaveLength(1);
  await renderer.act(async()=>tree.root.findByType(Modal).props.onRequestClose());expect(close).toHaveBeenCalledTimes(1);expect(next).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
 });

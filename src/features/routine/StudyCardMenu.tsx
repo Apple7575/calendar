@@ -1,5 +1,6 @@
-﻿import React,{useEffect,useRef,useState} from 'react';
-import {KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Switch,TextInput,View} from 'react-native';
+import React,{useEffect,useRef,useState} from 'react';
+import {KeyboardAvoidingView,Platform,Pressable,ScrollView,Switch,TextInput,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {favoriteWord,flagWord,setWordStudyStatus,STUDY_ISSUES,StudyIssue,Word} from '../../lib/routineModel';
 import {useTheme} from '../../theme/ThemeContext';

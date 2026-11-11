@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
-import {Image,KeyboardAvoidingView,Modal,Platform,Pressable,ScrollView,Switch,View,useWindowDimensions} from 'react-native';
+import {Image,KeyboardAvoidingView,Platform,Pressable,ScrollView,Switch,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {saveCapture} from '../../lib/strangeCapture';

@@ -25,6 +25,11 @@ test('missed promise only, not kept or lost stake, and restore is silent without
  expect(newPenaltyReceipts(d,d,'옛 기록')).toEqual([]);
  expect(newPenaltyReceipts(emptyData(),{...emptyData(),weeklyStakes:{week:{status:'lost'}}} as any,'예치금')).toEqual([]);
 });
+test('unreconstructable legacy ledger data cannot turn an already saved action into a UI extraction failure',()=>{
+ const broken={...emptyData(),focusPenalties:[null]} as any;
+ expect(()=>newPenaltyReceipts(broken,focus(),'기록 확인')).not.toThrow();
+ expect(newPenaltyReceipts(broken,focus(),'기록 확인')).toEqual([]);
+});
 const event=(key='start'):ExperienceEvent=>({key,kind:'focus-start',title:'집중 시작',result:'계획 한 가지',detail:'함께 시작해요'});
 test('one overlay, deduplication and blockers; dismiss never runs a domain write',()=>{
  const c=new FeedbackController();expect(c.show(event())).toBe(true);expect(c.show(event('second'))).toBe(false);

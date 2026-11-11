@@ -218,19 +218,19 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     finally{backupBusy.current=false;}
   },[userId,ready]);
   const restoreBackup=useCallback(async()=>{
-    settlementFeedbackArmed.current=false;
     if(!isCloudAccount(userId))throw new Error('백업한 계정으로 로그인해 주세요.');
     const backup=await latestRoutineBackup(userId!);if(!backup)throw new Error('아직 저장된 백업이 없어요.');
     await AsyncStorage.setItem(`${key}.before-restore`,JSON.stringify(current.current));
+    settlementFeedbackArmed.current=false;
     await update(s=>{void s;return migrateN3Deck(backup.data);});
     cloudChecked.current=true;
     setBackupState({busy:false,lastAt:backup.createdAt,error:null});
   },[userId,update,key]);
   // Idea #67: the record as it was is kept once more first, then the plan is made from the latest saved state.
   const restoreSetAside=useCallback(async()=>{
-    settlementFeedbackArmed.current=false;
     await AsyncStorage.setItem(`${key}.before-restore-aside`,JSON.stringify(current.current));
     let result={back:0,stay:0};
+    settlementFeedbackArmed.current=false;
     await update(s=>{const plan=planRestore(s);result={back:plan.back,stay:plan.stay};return plan.next;});
     return result;
   },[update,key]);

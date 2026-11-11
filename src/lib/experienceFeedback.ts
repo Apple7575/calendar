@@ -9,6 +9,7 @@ const whole=(n:unknown):n is number=>typeof n==='number'&&Number.isSafeInteger(n
 
 /** Copies actual new debit rows, never the preview or the net wallet balance. Caller must await persistence first. */
 export function newPenaltyReceipts(before:RoutineData,after:RoutineData,reason:string,nativeConfirmed=false):PenaltyReceipt[]{
+ try{
  const oldMoney=new Set((before.money?.entries??[]).map(e=>e.id));
  const money=(id:string)=>{
   if(oldMoney.has(id))return 0;
@@ -27,6 +28,10 @@ export function newPenaltyReceipts(before:RoutineData,after:RoutineData,reason:s
  for(const r of after.emergencyUnlocks??[])if(r&&!emergency.has(r.id))add('emergency:'+r.id,'emergency',r,'emergency:'+r.id);
  for(const [day,row] of Object.entries(after.dayPromises??{}))if(row?.outcome?.status==='missed'&&!before.dayPromises?.[day]?.outcome)add('promise:'+day,'promise',row.outcome,'promise:'+day);
  return out;
+ }catch{
+  // A malformed legacy ledger cannot undo a successful save or justify a guessed receipt.
+  return [];
+ }
 }
 
 type PenaltyListener=(owner:string,receipts:PenaltyReceipt[])=>void;

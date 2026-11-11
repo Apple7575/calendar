@@ -1,7 +1,8 @@
 import {experienceOverlayVisible} from '../../lib/experienceFeedback';
 import {useExperienceFeedback,useExperienceBlock} from './ExperienceFeedbackProvider';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,Modal,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {AppState,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useHoldButtonNudge} from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';

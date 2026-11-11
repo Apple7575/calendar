@@ -1,6 +1,7 @@
 // BL-126 (결정 #74·#75·#76): 어제 빠진 날의 얼음 화면과 2배를 끝낸 날의 불 축하. 화면 표시만 하고 기록과 보상은 바꾸지 않는다.
 import React,{useCallback,useContext,useEffect,useMemo,useRef,useState} from 'react';
-import {Animated,AppState,Modal,Platform,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
+import {Animated,AppState,Platform,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {StatusBar} from 'expo-status-bar';

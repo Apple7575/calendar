@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {Modal,Pressable,ScrollView,Switch,Text,View} from 'react-native';
+import {Pressable,ScrollView,Switch,Text,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {resolveStudyAudio} from '../../lib/studyAudio';
 import {radioCanStart} from '../../lib/commuteRadio';
 import {stopRadio} from '../../lib/commuteRadioPlayer';

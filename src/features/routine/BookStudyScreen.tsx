@@ -44,7 +44,7 @@ function BookStudyPage({navigation,route}:RootScreenProps<'BookStudy'>){
  useEffect(()=>{if(timer?.phase==='break'&&timer.running&&clock>=timer.endsAt)void update(s=>settleBookTimer(s,Date.now())).catch(e=>setError(e.message))},[clock,timer?.running,timer?.endsAt,update]);
  useEffect(()=>{if(focused&&ready&&toTimer&&!switchTo)navigation.replace('FocusTimer')},[focused,ready,toTimer,switchTo,navigation]);
  useStudyFeedback(timer?.running&&clock>=timer.endsAt?{kind:timerCueKind(timer.phase,data,clock),id:timer.id+':'+timer.phase}:null);
- const run=(fn:Parameters<typeof update>[0])=>{void update(fn).catch(e=>setError(e.message))};
+ const run=(fn:Parameters<typeof update>[0])=>{void update(fn,{penaltyReason:'공부 마침 또는 과목 전환'}).catch(e=>setError(e.message))};
  const canFinish=!!draft&&!data.handwritingPending&&!working,penalty=penaltyLabel(focusQuitPenalty(data,clock)),askQuit=useQuitQuestion(dayKey),finishConfirm=useQuitConfirm(penalty,askQuit),switchConfirm=useQuitConfirm(penalty,askQuit);
  // BL-21: 타이머 화면과 같은 "3분만 더". 고르면 이어서 공부하도록 큰 타이머로 돌아간다.
  const switches=useFeatureSwitches(),moreLeft=threeMoreLeft(data,clock),moreOffer=canOfferThreeMore(data,focusQuitPenalty(data,clock),clock,switches.threeMore);

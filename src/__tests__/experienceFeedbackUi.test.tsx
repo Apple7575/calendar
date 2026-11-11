@@ -1,10 +1,12 @@
 import React from 'react';
 import {ExperienceFeedbackProvider,useExperienceFeedback,useExperienceBlock} from '../features/routine/ExperienceFeedbackProvider';
 import {publishPenaltyFeedback,type ExperienceEvent,type PenaltyReceipt} from '../lib/experienceFeedback';
+import {ExperienceModal} from '../features/routine/ExperienceModal';
 const renderer=require('react-test-renderer');
 let mockBackground:(state:string)=>void=()=>{};
-jest.mock('react-native',()=>({AppState:{currentState:'active',addEventListener:(_name:string,fn:any)=>{mockBackground=fn;return {remove:jest.fn()}}}}));
+jest.mock('react-native',()=>({Platform:{OS:'ios'},Modal:'native-modal',AppState:{currentState:'active',addEventListener:(_name:string,fn:any)=>{mockBackground=fn;return {remove:jest.fn()}}}}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({accountId:'a'})}));
+jest.mock('@react-navigation/native',()=>({NavigationContainerRefContext:require('react').createContext(null)}));
 jest.mock('../features/routine/ExperienceOverlay',()=>({ExperienceOverlay:(props:any)=>require('react').createElement('overlay',props)}));
 let api:ReturnType<typeof useExperienceFeedback>;
 function Probe({blocked=false}:{blocked?:boolean}){api=useExperienceFeedback();useExperienceBlock(blocked,'legacy');return null}
@@ -31,4 +33,19 @@ test('other accounts and re-mounting do not replay receipts',async()=>{
  const tree=await open();await renderer.act(async()=>{publishPenaltyFeedback('other',[receipt])});await flush();expect(overlays(tree)).toHaveLength(0);
  await renderer.act(async()=>{publishPenaltyFeedback('a',[receipt])});await flush();await renderer.act(async()=>tree.unmount());
  const reopened=await open();await flush();expect(overlays(reopened)).toHaveLength(0);
+});
+test('an existing native modal owns the screen; a newly requested one waits for active feedback',async()=>{
+ let tree:any;const render=(visible:boolean)=><ExperienceFeedbackProvider owner="a"><Probe/><ExperienceModal visible={visible}/></ExperienceFeedbackProvider>;
+ await renderer.act(async()=>{tree=renderer.create(render(true))});trees.push(tree);expect(api.show(event())).toBe(false);
+ await renderer.act(async()=>tree.update(render(false)));await renderer.act(async()=>{api.show(event())});expect(overlays(tree)).toHaveLength(1);
+ await renderer.act(async()=>tree.update(render(true)));expect(tree.root.findByType('native-modal').props.visible).toBe(false);expect(overlays(tree)).toHaveLength(1);
+ await renderer.act(async()=>api.dismiss());expect(tree.root.findByType('native-modal').props.visible).toBe(true);expect(overlays(tree)).toHaveLength(0);
+});
+test('an iOS modal retains ownership until its actual dismissal callback, preserving caller callbacks',async()=>{
+ const shown=jest.fn(),dismissed=jest.fn();let tree:any;
+ const render=(visible:boolean)=><ExperienceFeedbackProvider owner="a"><Probe/><ExperienceModal visible={visible} onShow={shown} onDismiss={dismissed}/></ExperienceFeedbackProvider>;
+ await renderer.act(async()=>{tree=renderer.create(render(true))});trees.push(tree);
+ await renderer.act(async()=>tree.root.findByType('native-modal').props.onShow({nativeEvent:{}}));
+ await renderer.act(async()=>{publishPenaltyFeedback('a',[receipt]);tree.update(render(false))});await flush();expect(overlays(tree)).toHaveLength(0);
+ await renderer.act(async()=>tree.root.findByType('native-modal').props.onDismiss());await flush();expect(overlays(tree)).toHaveLength(1);expect(shown).toHaveBeenCalledTimes(1);expect(dismissed).toHaveBeenCalledTimes(1);
 });
