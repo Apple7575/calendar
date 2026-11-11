@@ -67,7 +67,7 @@ export type RootStackParamList = {
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
   FriendAlbum: undefined;
-  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
+  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'|'slow'}|undefined;
   Recall: undefined;
   CommuteRadio: undefined;
   LongRadio: undefined;
