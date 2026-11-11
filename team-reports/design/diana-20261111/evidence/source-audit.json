@@ -1,0 +1,175 @@
+{
+  "native_iphone_verified": false,
+  "dog": [
+    {
+      "file": "dog_wave.json",
+      "bytes": 33055,
+      "sha256": "b4502628338fe8a1e89e3b79da83c2c36a534478eb27435c6c9a6f61d3a57087",
+      "checks": {
+        "canvas": true,
+        "fps": true,
+        "duration": true,
+        "size": true,
+        "assets": true,
+        "forbidden": true,
+        "parent_refs": true,
+        "finite": true,
+        "matches_rey_validation": true
+      },
+      "pass": true,
+      "prior_render_evidence": "Rey validation-all.json (hash-matched), not newly rendered in this task"
+    },
+    {
+      "file": "dog_cheer.json",
+      "bytes": 48231,
+      "sha256": "211806d5d9e7f205498c85bf6868ec2e270032b9229eead5953bfadf5aa7c181",
+      "checks": {
+        "canvas": true,
+        "fps": true,
+        "duration": true,
+        "size": true,
+        "assets": true,
+        "forbidden": true,
+        "parent_refs": true,
+        "finite": true,
+        "matches_rey_validation": true
+      },
+      "pass": true,
+      "prior_render_evidence": "Rey validation-all.json (hash-matched), not newly rendered in this task"
+    },
+    {
+      "file": "dog_read_book.json",
+      "bytes": 32318,
+      "sha256": "a986ae311401a7114134fb31668a52ecc552784d976982153c78af9318d28055",
+      "checks": {
+        "canvas": true,
+        "fps": true,
+        "duration": true,
+        "size": true,
+        "assets": true,
+        "forbidden": true,
+        "parent_refs": true,
+        "finite": true,
+        "matches_rey_validation": true
+      },
+      "pass": true,
+      "prior_render_evidence": "Rey validation-all.json (hash-matched), not newly rendered in this task"
+    }
+  ],
+  "contrast": [
+    {
+      "theme": "light",
+      "selected": 5.43,
+      "inactive_worst_black_white": 5.06,
+      "pass": true,
+      "scope": "CSS compositing arithmetic only; native glass contrast unverified"
+    },
+    {
+      "theme": "dark",
+      "selected": 9.83,
+      "inactive_worst_black_white": 7.5,
+      "pass": true,
+      "scope": "CSS compositing arithmetic only; native glass contrast unverified"
+    },
+    {
+      "theme": "night",
+      "selected": 7.53,
+      "inactive_worst_black_white": 7.97,
+      "pass": true,
+      "scope": "CSS compositing arithmetic only; native glass contrast unverified"
+    }
+  ],
+  "html": [
+    {
+      "file": "bl-02-dark.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "bl-02-light.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "bl-02-night.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "idea-103.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "idea-105.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "idea-84.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "idea-87.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "idea-94.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "index.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    },
+    {
+      "file": "review-sheet.html",
+      "checks": {
+        "lang": true,
+        "no_remote_asset": true,
+        "korean": true
+      },
+      "pass": true
+    }
+  ],
+  "all_passed": true
+}

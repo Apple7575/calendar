@@ -1,0 +1,39 @@
+// Offline mockup checks only; local HTTP, isolated headless Chrome, no app runtime.
+const {chromium}=require('C:/Users/SSAFY/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
+const root=__dirname,out=path.join(root,'evidence');fs.mkdirSync(out,{recursive:true});
+const files=['bl-02-light','bl-02-dark','bl-02-night','idea-84','idea-87','idea-94','idea-103','idea-105'];
+const report={date:new Date().toISOString(),environment:'Windows / headless Chrome / HTML mockups',native_iphone_verified:false,cases:[],interactions:[],failures:[]};
+const server=http.createServer((req,res)=>{const f=path.join(root,path.basename(new URL(req.url,'http://localhost').pathname));if(!fs.existsSync(f)||!fs.statSync(f).isFile()){res.writeHead(404);return res.end()}res.setHeader('Content-Type',f.endsWith('.html')?'text/html; charset=utf-8':'application/octet-stream');res.end(fs.readFileSync(f))});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;const browser=await chromium.launch({channel:'chrome',headless:true});
+try{
+ const ctx=await browser.newContext({viewport:{width:1100,height:1080},deviceScaleFactor:1});const p=await ctx.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));
+ for(const f of files){
+  await p.goto(`${base}/${f}.html`);await p.locator('.phone img').evaluateAll(imgs=>Promise.all(imgs.map(i=>i.decode())));
+  await p.locator('.phone').evaluate(e=>{e.scrollTop=0;e.querySelector('.screen').scrollTop=0});
+  await p.locator('.phone').screenshot({path:path.join(out,f+'.png')});
+  const themes=f.startsWith('bl-02')?[f.split('-').pop()]:['light','dark','night'];
+  for(const theme of themes){await p.selectOption('#theme',theme);
+   for(const large of [false,true]){await p.locator('#large').setChecked(large);
+    for(const state of ['normal','empty','loading','error']){
+     await p.selectOption('#state',state);
+     const metrics=await p.evaluate(()=>{const s=document.querySelector('.screen'),ph=document.querySelector('.phone'),nav=document.querySelector('.tabs');const rect=s.getBoundingClientRect();const tiny=[...document.querySelectorAll('button,select,input')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&!e.closest('[hidden]')&&e.tagName!=='INPUT'&&(r.height<44||r.width<44)}).map(e=>e.textContent.trim());return {screenOverflow:s.scrollWidth-s.clientWidth,pageOverflow:document.documentElement.scrollWidth-innerWidth,phoneWidth:ph.clientWidth,phoneHeight:ph.clientHeight,navBottom:ph.getBoundingClientRect().bottom-nav.getBoundingClientRect().bottom,tiny,brokenImages:[...document.images].filter(i=>!i.complete||i.naturalWidth===0).length}});
+     const pass=metrics.screenOverflow<=1&&metrics.pageOverflow<=1&&!metrics.tiny.length&&!metrics.brokenImages&&metrics.navBottom>=34;
+     report.cases.push({file:f,theme,large,state,pass,...metrics});if(!pass)report.failures.push({file:f,theme,large,state,...metrics});
+    }
+   }
+  }
+ }
+ await p.goto(`${base}/idea-87.html`);await p.getByRole('button',{name:'막힘',exact:true}).click();assert.equal(await p.locator('.chip[aria-pressed=true]').count(),1);assert.equal(await p.locator('#reason-save').isEnabled(),true);await p.locator('#reason-save').click();assert.match(await p.locator('#reason-result').textContent(),/실제로 저장하지/);await p.locator('.phone').screenshot({path:path.join(out,'reason-selected.png')});report.interactions.push('reason: single selection, enabled save, demo result');
+ await p.goto(`${base}/idea-87.html`);await p.locator('#skip').click();assert.equal(await p.locator('#reason-save').count(),0);report.interactions.push('reason: skip closes prompt');
+ await p.goto(`${base}/idea-103.html`);await p.locator('#tools-toggle').click();assert.equal(await p.locator('#tools-toggle').getAttribute('aria-expanded'),'true');await p.locator('.screen').evaluate(s=>s.scrollTop=s.scrollHeight);await p.locator('.phone').screenshot({path:path.join(out,'settings-tools-open.png')});await p.locator('#tools-toggle').click();assert.equal(await p.locator('#tools').isVisible(),false);report.interactions.push('settings: expand and collapse tools');
+ await p.goto(`${base}/idea-94.html`);await p.locator('.week').nth(1).click();assert.match(await p.locator('#week-scenes').textContent(),/남긴 장면이 없어요/);report.interactions.push('album: zero week has no invented scene');
+ await p.goto(`${base}/idea-105.html`);await p.locator('#bookmark').click();assert.match(await p.locator('#bookmark-detail').textContent(),/공부 시간은 시작하지/);report.interactions.push('bookmark: read-only detail');
+ await p.goto(`${base}/bl-02-light.html`);await p.locator('#opaque').check();assert.equal(await p.locator('.tabs').evaluate(e=>getComputedStyle(e).backdropFilter),'none');await p.locator('.phone').screenshot({path:path.join(out,'glass-opaque.png')});await p.locator('#reduce').check();await p.getByRole('tab',{name:'학습',exact:true}).click();assert.equal(await p.getByRole('tab',{selected:true}).textContent(),'학습');assert.equal(await p.locator('.tabs button').first().evaluate(e=>getComputedStyle(e).transitionDuration),'0s');report.interactions.push('glass: opaque fallback, reduced motion, selection');
+ await p.getByRole('tab',{name:'학습',exact:true}).focus();await p.keyboard.press('ArrowRight');assert.equal(await p.getByRole('tab',{selected:true}).textContent(),'목표');assert.equal(await p.locator('[role=tab][tabindex="0"]').count(),1);await p.selectOption('#state','empty');assert.equal(await p.getByRole('tab',{selected:true}).textContent(),'오늘');report.interactions.push('tabs: arrow-key selection, roving focus, preview state restores original tab');
+ await p.goto(`${base}/bl-02-light.html`);await p.locator('.screen').evaluate(s=>s.scrollTop=s.scrollHeight);const lastVisible=await p.evaluate(()=>{const s=document.querySelector('.screen'),last=s.lastElementChild,nav=document.querySelector('.tabs');return last.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top});assert.equal(lastVisible,true);report.interactions.push('scroll: last content reaches above floating tab bar');
+ for(const width of [390,320,844]){await p.setViewportSize({width,height:width===844?390:1100});for(const f of files){await p.goto(`${base}/${f}.html`);await p.locator('#large').check();const r=await p.evaluate(()=>({page:document.documentElement.scrollWidth-innerWidth,content:document.querySelector('.screen').scrollWidth-document.querySelector('.screen').clientWidth}));const pass=r.page<=1&&r.content<=1;report.cases.push({file:f,viewport:width,large:true,...r,pass});if(!pass)report.failures.push({file:f,viewport:width,...r});if(f==='bl-02-light'&&width===390)await p.locator('.phone').screenshot({path:path.join(out,'glass-large-390.png')});}}
+ await p.emulateMedia({reducedMotion:'reduce'});await p.goto(`${base}/bl-02-light.html`);assert.equal(await p.locator('#reduce').isChecked(),true);await p.locator('#reduce').uncheck();assert.equal(await p.locator('.phone').evaluate(e=>e.classList.contains('reduced')),true);report.interactions.push('system reduced motion overrides unchecked preview control');
+ report.consoleErrors=errors;if(errors.length)report.failures.push({errors});report.all_passed=report.failures.length===0;
+}catch(e){report.all_passed=false;report.failures.push({error:e.stack})}finally{await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'browser-check.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({all_passed:report.all_passed,cases:report.cases.length,interactions:report.interactions.length,failures:report.failures},null,2));process.exitCode=report.all_passed?0:1}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1});

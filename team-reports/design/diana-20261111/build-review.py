@@ -1,0 +1,19 @@
+"""Add a portable comparison sheet from verified screenshots, without changing assets."""
+from pathlib import Path
+import base64, json
+ROOT=Path(__file__).resolve().parent
+def img(p): return 'data:image/png;base64,'+base64.b64encode(p.read_bytes()).decode()
+items=[('bl-02-light','BL-02 · 라이트'),('bl-02-dark','BL-02 · 다크'),('bl-02-night','BL-02 · 밤'),('idea-84','#84 · 과목별 시간'),('idea-87','#87 · 중단 이유'),('idea-94','#94 · 앨범 4주'),('idea-103','#103 · 설정 묶기'),('idea-105','#105 · 이어보기')]
+tiles=''.join(f'<article><h2><a href="{f}.html">{t}</a></h2><img src="{img(ROOT/"evidence"/(f+".png"))}" width="390" height="844" alt="{t} 첫 화면"><p><a href="{f}.html">시안 눌러 보기</a></p></article>' for f,t in items)
+dog=img(Path('C:/Users/SSAFY/orca/projects/routine/team-reports/assets/rey-inbox/dog-lottie/frames-review-r2/dog_read_book-transparent.png'))
+dogrows=''.join(f'<div class="dogrow {theme}"><h3>{label}</h3>'+''.join(f'<figure><img src="{dog}" width="{s}" height="{s}" alt="{s}pt 크기의 R2 강아지 정지 프레임"><figcaption>{s}pt</figcaption></figure>' for s in [72,120,240])+'</div>' for theme,label in [('light','라이트'),('dark','다크'),('night','밤')])
+checks=json.loads((ROOT/'evidence/browser-check.json').read_text())
+text=f'''<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diana · 비교 검수표</title><style>*{{box-sizing:border-box}}body{{margin:0;background:#08090a;color:#f7f8f8;font:16px/1.6 system-ui}}main{{max-width:1200px;margin:auto;padding:24px}}a{{color:#a9c3ff;display:inline-flex;min-height:44px;align-items:center}}a:focus-visible{{outline:3px solid #6b95ff;outline-offset:4px}}h1{{font-size:28px}}h2{{font-size:17px}}p{{color:#b4bac2}}.grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}article{{min-width:0}}article>img{{width:100%;height:auto;display:block;border-radius:24px}}.dogrow{{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px;border-radius:20px;margin:16px 0}}.light{{background:#f8f5ee;color:#29261d}}.dark{{background:#000;color:#f5f5f2;border:1px solid #2c2c2c}}.night{{background:#0e0c09;color:#e8decc;border:1px solid #2e2820}}figure{{margin:0;text-align:center}}figure img{{display:block;max-width:100%;object-fit:contain}}h3{{width:100%;margin:0}}table{{width:100%;border-collapse:collapse}}th,td{{padding:12px;text-align:left;border-bottom:1px solid #2e3137}}@media(max-width:800px){{.grid{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}@media(max-width:500px){{main{{padding:16px}}.grid{{grid-template-columns:1fr}}.dogrow{{gap:12px}}h1{{font-size:24px}}table{{font-size:13px}}}}</style></head><body><main><a href="index.html">← 시안 목록</a><h1>첫 시안 비교 검수표</h1><p>2026-11-11 · Diana · 가상 자료예요. 캡처는 390×844pt HTML 시안이고 실제 iPhone 화면이 아니에요.</p><p>브라우저 {len(checks['cases'])}조건 / {len(checks['interactions'])}조작 통과예요. 앱 연결·보상·설정 저장은 없어요.</p><section><h2>BL-02와 아이디어 5개</h2><div class="grid">{tiles}</div></section><section><h2>강아지 작은 크기 비교</h2><p>Rey R2 원본 정지 PNG예요. 그림은 고치지 않았어요. 72pt에서 책과 앞발이 구분되는지 먼저 봐 주세요. 실제 앱 타일 크기 결정이나 동작 검증은 아니에요.</p>{dogrows}</section><section><h2>대표님 확인 필요</h2><table><thead><tr><th>대상</th><th>볼 것</th></tr></thead><tbody><tr><td>BL-02</td><td>막대가 떠 있는 정도 · 선택 면 · 밤의 밝기</td></tr><tr><td>아이디어 5개</td><td>첫 행동이 보이는지 · 문구가 편한지</td></tr><tr><td>강아지</td><td>작은 크기의 책 접촉 · P1 비교본 우선 진행 여부</td></tr></tbody></table><p>채택 결정은 남겨 두었어요. 실기기 유리 재질·VoiceOver·가로·진동·발열은 별도 확인이 필요해요.</p></section></main></body></html>'''
+# Keep report prose Korean and avoid adding any runtime dependency.
+(ROOT/'review-sheet.html').write_text(text,encoding='utf-8')
+index=ROOT/'index.html'
+s=index.read_text(encoding='utf-8')
+if 'review-sheet.html' not in s:
+    s=s.replace('<ul>','<ul><li><a href="review-sheet.html">시안·강아지 크기 비교 검수표</a></li>',1)
+    index.write_text(s,encoding='utf-8')
+print('Built offline comparison sheet from checked screenshots and original R2 PNG.')
