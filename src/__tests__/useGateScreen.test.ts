@@ -1,6 +1,6 @@
-// BL-55: the gate screen gives a pass after two fingers for 30 s or a look at the cards, and never grades or pays.
+// A ten-second hold or a look at ten cards. No grading, review record or reward.
 import React from 'react';
-import {Text,View} from 'react-native';
+import {AppState,Text,View,type AppStateStatus} from 'react-native';
 import fs from 'fs';
 import path from 'path';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
@@ -22,31 +22,131 @@ const word=(i:number)=>({id:'w'+i,deckId:'d',front:'単語'+i,back:'뜻'+i,card:
 const mockRoutine:any={data:{words:Array.from({length:12},(_,i)=>word(i))},native:{supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0},refreshNative:jest.fn(async()=>{})};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const {UseGateScreen}=require('../features/routine/UseGateScreen');
+const {HOLD_SECONDS}=require('../lib/useGate');
 const renderer=require('react-test-renderer');
+let appStateChange:(state:AppStateStatus)=>void,blur:()=>void;
 
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
-beforeEach(()=>{mockPass.mockClear();jest.useRealTimers()});
+beforeEach(()=>{
+ mockPass.mockReset().mockResolvedValue(undefined);mockRoutine.refreshNative.mockReset().mockResolvedValue(undefined);
+ mockRoutine.data={words:Array.from({length:12},(_,i)=>word(i))};
+ mockRoutine.native={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
+ jest.useRealTimers();
+ jest.spyOn(AppState,'addEventListener').mockImplementation((_,listener)=>{appStateChange=listener;return {remove:jest.fn()}});
+});
+afterEach(()=>{jest.restoreAllMocks();jest.useRealTimers()});
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join('')).join(' | ');
-const nav={goBack:jest.fn()};
+const nav={goBack:jest.fn(),addListener:jest.fn((name:string,callback:()=>void)=>{if(name==='blur')blur=callback;return jest.fn()})};
 const mount=async()=>{let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(UseGateScreen,{navigation:nav,route:{}}))});return tree;};
 const press=async(tree:any,label:RegExp)=>{const b=tree.root.findAll((n:any)=>typeof n.props.accessibilityLabel==='string'&&label.test(n.props.accessibilityLabel)&&n.props.onPress)[0];await renderer.act(async()=>{await b.props.onPress()})};
 
-test('two fingers for 30 seconds: a pass of the chosen minutes; lifting a finger starts over',async()=>{
+test('9.9 seconds does not pass, 10 seconds passes once; lifting a finger starts over',async()=>{
+ expect(HOLD_SECONDS).toBe(10);
  jest.useFakeTimers({now:1_000_000});
  const tree=await mount();
  const area=tree.root.findByProps({testID:'gate-hold-area'});
  const touch=(n:number)=>({nativeEvent:{touches:Array.from({length:n})}});
  await renderer.act(async()=>{area.props.onTouchStart(touch(2))});
- await renderer.act(async()=>{jest.advanceTimersByTime(20_000)});
+ await renderer.act(async()=>{jest.advanceTimersByTime(6_000)});
  await renderer.act(async()=>{area.props.onTouchEnd(touch(1))});
- await renderer.act(async()=>{jest.advanceTimersByTime(15_000)});
+ await renderer.act(async()=>{jest.advanceTimersByTime(5_000)});
  expect(mockPass).not.toHaveBeenCalled();
  await renderer.act(async()=>{area.props.onTouchStart(touch(2))});
- await renderer.act(async()=>{jest.advanceTimersByTime(30_500)});
- jest.useRealTimers();
- await renderer.act(async()=>{await new Promise(r=>setTimeout(r,0))});
+ await renderer.act(async()=>{jest.advanceTimersByTime(9_900)});
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>{jest.advanceTimersByTime(100)});
  expect(mockPass).toHaveBeenCalledWith(10);
+ await renderer.act(async()=>{jest.advanceTimersByTime(20_000)});
+ expect(mockPass).toHaveBeenCalledTimes(1);
  expect(texts(tree)).toContain('10분 열렸어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test.each(['background','inactive'] as const)('%s discards hold time and returning cannot complete it',async state=>{
+ jest.useFakeTimers({now:1_000_000});const tree=await mount(),area=tree.root.findByProps({testID:'gate-hold-area'});
+ const touch={nativeEvent:{touches:[{},{}]}};
+ await renderer.act(async()=>{area.props.onTouchStart(touch);jest.advanceTimersByTime(6_000)});
+ await renderer.act(async()=>appStateChange(state));
+ await renderer.act(async()=>{jest.advanceTimersByTime(20_000);appStateChange('active')});
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>area.props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('touch cancellation, leaving the screen and changing mode each discard hold time',async()=>{
+ jest.useFakeTimers({now:1_000_000});const tree=await mount();const area=()=>tree.root.findByProps({testID:'gate-hold-area'}),touch={nativeEvent:{touches:[{},{}]}};
+ await renderer.act(async()=>area().props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(6_000)});
+ await renderer.act(async()=>area().props.onTouchCancel());
+ await renderer.act(async()=>{jest.advanceTimersByTime(5_000)});
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>area().props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(6_000)});
+ await renderer.act(async()=>mockSetMode!('words'));
+ await renderer.act(async()=>mockSetMode!('hold'));
+ await renderer.act(async()=>{jest.advanceTimersByTime(5_000)});
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>area().props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(6_000)});
+ await renderer.act(async()=>blur());
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('hold failure waits for a fresh touch instead of repeatedly calling pass',async()=>{
+ jest.useFakeTimers({now:1_000_000});mockPass.mockRejectedValueOnce(new Error('일시 실패'));
+ const tree=await mount(),area=()=>tree.root.findByProps({testID:'gate-hold-area'}),touch={nativeEvent:{touches:[{},{}]}};
+ await renderer.act(async()=>area().props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('일시 실패');
+ await renderer.act(async()=>{jest.advanceTimersByTime(30_000);area().props.onTouchMove(touch)});
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>area().props.onTouchStart(touch));
+ await renderer.act(async()=>{jest.advanceTimersByTime(10_000)});
+ expect(mockPass).toHaveBeenCalledTimes(2);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('Korean meaning is absent until its button is pressed, and hides on next word or mode change',async()=>{
+ mockRoutine.data={words:[word(0),word(1)]};const tree=await mount();
+ await renderer.act(async()=>mockSetMode!('words'));
+ const containsMeaning=()=>/뜻[01]/.test(JSON.stringify(tree.toJSON()));
+ expect(containsMeaning()).toBe(false);
+ await press(tree,/^한국어 뜻 보기$/);expect(containsMeaning()).toBe(true);
+ await press(tree,/^다음/);expect(containsMeaning()).toBe(false);
+ await press(tree,/^한국어 뜻 보기$/);expect(containsMeaning()).toBe(true);
+ await renderer.act(async()=>mockSetMode!('hold'));
+ await renderer.act(async()=>mockSetMode!('words'));
+ expect(containsMeaning()).toBe(false);
+ expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('last word keeps one in-flight pass and a failed attempt can be explicitly retried',async()=>{
+ mockRoutine.data={words:[word(0)]};let rejectPass:(error:Error)=>void=()=>{};
+ mockPass.mockImplementationOnce(()=>new Promise<void>((_,reject)=>{rejectPass=reject}));
+ const tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
+ const last=()=>tree.root.findAll((n:any)=>n.props.onPress&&typeof n.props.accessibilityLabel==='string'&&/다 봤어요|다시 시도/.test(n.props.accessibilityLabel))[0];
+ await renderer.act(async()=>{void last().props.onPress();void last().props.onPress()});
+ expect(mockPass).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>rejectPass(new Error('다시 열어 주세요')));
+ expect(texts(tree)).toContain('다시 열어 주세요');
+ await press(tree,/다시 시도/);
+ expect(mockPass).toHaveBeenCalledTimes(2);
+ expect(texts(tree)).toContain('10분 열렸어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('refresh failure after a successful pass never issues a second pass',async()=>{
+ mockRoutine.data={words:[word(0)]};mockRoutine.refreshNative.mockRejectedValueOnce(new Error('조회 실패'));
+ const tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
+ await press(tree,/다 봤어요/);
+ expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('10분 열렸어요');
  await renderer.act(async()=>tree.unmount());
 });
 
