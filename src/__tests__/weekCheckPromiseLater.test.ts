@@ -7,11 +7,13 @@ import {warmRender,WARM_TIMEOUT} from './warmRender';
 const mockRoutine:{data:RoutineData;update:jest.Mock}={data:emptyData(),update:jest.fn(async()=>{})};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-09',ready:true,error:null,update:mockRoutine.update})}));
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
+jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true}));
+jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:{primary:'#3E6A2A'}})}));
 jest.mock('../lib/weeklyTrends',()=>({clockLabel:()=>'',weekTrends:()=>({studyDays4w:[1,2,3,4],firstStartMedian:null,firstStartDays:0,savedKnownDays:0,savedTenDays:0})}));
 jest.mock('../lib/weeklyReview',()=>({RULE_OPTIONS:[],ruleLabel:()=>'',weeklyReviews:()=>({}),wonLabel:(n:number)=>`${n}원`,weeklySummary:()=>({empty:false,studySeconds:0,studyDays:1,earnedMinutes:0,earnedWon:0,penaltyMinutes:0,penaltyWon:0,emergencies:[],interestWon:0,stake:null})}));
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');const box=({children}:{children?:React.ReactNode})=>R.createElement(V,null,children);
  return {Page:({children}:{children?:React.ReactNode})=>R.createElement(V,null,children),CardView:box,Notice:({children}:{children?:React.ReactNode})=>R.createElement(T,null,children),LoadingState:()=>null,Field:()=>null,u:{between:{}},
-  Copy:({children}:{children?:React.ReactNode})=>R.createElement(T,null,children),Link:()=>null,
+  Copy:({children}:{children?:React.ReactNode})=>R.createElement(T,null,children),Icon:()=>null,Link:()=>null,
   Action:({label,onPress}:{label:string;onPress:()=>void})=>R.createElement(P,{onPress,accessibilityLabel:label},R.createElement(T,null,label)),Choice:()=>null};});
 const renderer=require('react-test-renderer');
 const nav={canGoBack:()=>true,goBack:()=>{},navigate:()=>{}};
@@ -52,6 +54,30 @@ test('answered "keep": the card is gone and not asked again',async()=>{
  expect(s.texts()).not.toContain('30분 늦추기');
  expect(s.texts()).not.toContain('다음 주 밤 돌아보기에 미리 골라 둘 시각을 30분 늦췄어요.');
  await s.close();
+});
+
+test('actual pending update reveals a task notice, then failure clears it and allows retry',async()=>{
+ const s=await open(week(twoOversleeps));
+ jest.useFakeTimers();
+ let fail!:(error:Error)=>void;
+ mockRoutine.update.mockImplementation(()=>new Promise<void>((_resolve,reject)=>{fail=reject;}));
+ try{
+  await s.press('30분 늦추기');
+  await renderer.act(async()=>jest.advanceTimersByTime(199));
+  expect(s.texts()).not.toContain('다음 주 약속 시각을 저장하고 있어요');
+  await renderer.act(async()=>jest.advanceTimersByTime(1));
+  expect(s.texts()).toContain('다음 주 약속 시각을 저장하고 있어요');
+  await renderer.act(async()=>{fail(new Error('검수용 저장 실패'));});
+  expect(s.texts()).not.toContain('다음 주 약속 시각을 저장하고 있어요');
+  expect(s.texts()).toContain('검수용 저장 실패');
+  mockRoutine.update.mockResolvedValue(undefined);
+  await s.press('그대로 두기');
+  expect(mockRoutine.update).toHaveBeenCalledTimes(2);
+  expect(s.texts()).not.toContain('다음 주 약속 시각을 저장하고 있어요');
+ }finally{
+  // Native renderer also schedules animation timers; leaf-owned cleanup is covered separately.
+  try{await s.close();}finally{jest.clearAllTimers();jest.useRealTimers();}
+ }
 });
 
 test('no reasons chosen: the count only and no card; no missed promise: no row',async()=>{

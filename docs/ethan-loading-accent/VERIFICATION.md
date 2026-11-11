@@ -1,5 +1,7 @@
 # 검사 증거 · 2026-11-11
 
+아래는 초기 공용 helper 커밋 `990caea0`의 검사 기록이에요. 이후 Paul 확정으로 실제 두 화면에 적용한 최신 결과는 [SCREEN-FOLLOWUP.md](SCREEN-FOLLOWUP.md)를 봐요.
+
 - 기준: develop `764abe0aeeb26c80462f9013bfee126b0502a1ed`
 - 브랜치: `feature/ethan-loading-accent-20261111`
 - 변경: 새 공용 leaf/helper, 각 테스트, 본 문서 폴더만이에요. 기존 앱파일 수정·화면 적용은 0개예요.

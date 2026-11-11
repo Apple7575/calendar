@@ -16,6 +16,9 @@ jest.mock('../features/routine/ui',()=>{
  return {CardView:box,Page:box,Copy:({children}:any)=>R.createElement(Text,null,children),Notice:box,LoadingState:box,Action:box,Choice:box,Field:box,Link:box,u:{between:{}}};
 });
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
+// This suite renders WeekNumbers only; isolate the screen's theme/focus integrations.
+jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:{primary:'#3E6A2A'}})}));
+jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true}));
 let mockData:any;
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockData})}));
 const renderer=require('react-test-renderer');

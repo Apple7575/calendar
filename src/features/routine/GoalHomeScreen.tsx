@@ -9,6 +9,7 @@ import {durationLabel} from '../../lib/dailyTimeline';
 import {goalWeekTime} from '../../lib/goalTime';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
+import {accentRoles} from '../../theme/accentRoles';
 import {koreanTitle,space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {GoalForm} from './GoalForm';
@@ -65,11 +66,15 @@ function ReviewLinks(){
 
 export function GoalHomeScreen(){
  const {data,dayKey,ready,error}=useRoutine(),{goals,unreadable,canReplaceUnreadable}=readGoals(data),[adding,setAdding]=useState(false);
+ const learning=accentRoles(useTheme()).learning;
  const active=activeGoals(goals),finished=goals.filter(goal=>goal.completedAt);
  return <Page title="목표">
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못해 목표를 표시할 수 없어요. ${error}`}</Notice>:<LoadingState label="목표를 불러오는 중…"/>
   :adding?<GoalForm today={dayKey} canCancel onDone={()=>setAdding(false)}/>
   :<>
+   <View testID="goal-learning-accent" accessible accessibilityLabel="학습 목표" style={{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:space.xs,backgroundColor:learning.soft,borderRadius:12,paddingHorizontal:space.sm,paddingVertical:space.xxs}}>
+    <Icon name="book-outline" size={16} color={learning.icon}/><Copy variant="caption" style={{color:learning.ink}}>학습 목표</Copy>
+   </View>
    {unreadable?<Notice tone="warning" actionLabel={canReplaceUnreadable?'목표 다시 정하기':undefined} onAction={canReplaceUnreadable?()=>setAdding(true):undefined}>{canReplaceUnreadable?'저장된 목표를 읽지 못했어요. 다른 기록은 그대로예요. 목표를 다시 정해 주세요.':`읽지 못한 목표가 ${unreadable}개 있어요. 다른 기록은 그대로예요.`}</Notice>:null}
    {active.length?<View testID="goal-summary" style={{gap:space.sm}}>
     <View><CharacterPeek mood="cheer"/><GoalCard nudge goal={active[0]} today={dayKey}/></View>

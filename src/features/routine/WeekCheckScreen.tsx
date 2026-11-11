@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {View,useWindowDimensions} from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
 import {addDays,parseDateKey} from '../../lib/dateUtils';
 import {durationLabel} from '../../lib/dailyTimeline';
 import {COMMITMENT_POLICY,WEEKLY_NOTE_CHARS,activeWeeklyRules,placeWeeklyStake,saveWeeklyNote,saveWeeklyReview,weekKeyOf,weeklyNote,weeklyStake,type StakeAmount,type WeeklyRule} from '../../lib/weeklyCommitments';
@@ -10,9 +11,12 @@ import {reservationKeepRate} from '../../lib/reservationKeepRate';
 import {promiseLaterChoice,setPromiseLater,weeklyMissedReasons,type PromiseLaterChoice} from '../../lib/missedPromiseReason';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
+import {useTheme} from '../../theme/ThemeContext';
+import {accentRoles} from '../../theme/accentRoles';
 import {celebrate} from './Celebration';
 import {useRoutine} from './RoutineProvider';
-import {Action,CardView,Choice,Copy,Field,Link,LoadingState,Notice,Page,u} from './ui';
+import {Action,CardView,Choice,Copy,Field,Icon,Link,LoadingState,Notice,Page,u} from './ui';
+import {LoadingNotice} from './LoadingNotice';
 
 const shortDate=(key:string)=>{const d=parseDateKey(key);return `${d.getMonth()+1}월 ${d.getDate()}일`;};
 
@@ -82,9 +86,11 @@ function LastWeek({weekKey}:{weekKey:string}){
 /** BL-82: two oversleeps last week offer a later prefilled time. Asked once for that week. */
 function PromiseLaterCard({weekKey}:{weekKey:string}){
  const {data,update}=useRoutine(),{fontScale}=useWindowDimensions(),big=fontScale>=1.3,missed=weeklyMissedReasons(data,weekKey),choice=promiseLaterChoice(data,weekKey),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const focused=useIsFocused();
  if(choice==='later')return <Notice tone="success">다음 주 밤 돌아보기에 미리 골라 둘 시각을 30분 늦췄어요.</Notice>;
  if(choice==='keep'||!missed.suggestLater)return null;
  const answer=async(value:PromiseLaterChoice)=>{
+  if(busy)return;
   setBusy(true);setError('');
   try{await update(current=>setPromiseLater(current,weekKey,value));}
   catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');}
@@ -99,22 +105,29 @@ function PromiseLaterCard({weekKey}:{weekKey:string}){
    <View style={cell}><Action secondary compact label="30분 늦추기" disabled={busy} onPress={()=>void answer('later')}/></View>
    <View style={cell}><Action secondary compact label="그대로 두기" disabled={busy} onPress={()=>void answer('keep')}/></View>
   </View>
+  <LoadingNotice status={busy?'loading':'idle'} label="다음 주 약속 시각을 저장하고 있어요" active={focused}/>
   {error?<Notice tone="error">{error}</Notice>:null}
  </CardView>;
 }
 
 export function WeekCheckScreen({navigation}:RootScreenProps<'WeekCheck'>){
  const {data,dayKey,ready,error,update}=useRoutine(),week=weekKeyOf(dayKey),lastWeek=addDays(week,-7);
+ const record=accentRoles(useTheme()).record;
  const [amount,setAmount]=useState<StakeAmount|0>(0),[rule,setRule]=useState<WeeklyRule|null>(null),[busy,setBusy]=useState(false),[saveError,setSaveError]=useState(''),[note,setNote]=useState(()=>weeklyNote(data,addDays(weekKeyOf(dayKey),-7))?.text??'');
  const done=weeklyReviews(data)[week],stake=weeklyStake(data,dayKey),rules=activeWeeklyRules(data,dayKey),targetDays=rules.stakeDays;
  const close=()=>navigation.canGoBack()?navigation.goBack():navigation.navigate('Main');
  const save=async()=>{
+  if(busy)return;
   setBusy(true);setSaveError('');
   try{await update(current=>saveWeeklyReview(saveWeeklyNote(amount?placeWeeklyStake(current,dayKey,amount):current,lastWeek,note),week,rule??undefined));celebrate({kind:'weekCheck'});close();}
-  catch(e){setSaveError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');setBusy(false);}
+  catch(e){setSaveError(e instanceof Error?e.message:'저장하지 못했어요. 다시 시도해 주세요.');}
+  finally{setBusy(false);}
  };
- return <Page title="주간 점검" right={<Link label="닫기" onPress={close}/>} footer={ready&&!done?<Action label="이번 주 시작하기" loading={busy} onPress={()=>void save()}/>:undefined}>
+ return <Page title="주간 점검" right={<Link label="닫기" onPress={close}/>} footer={ready&&!done?<Action label={busy?'주간 점검을 저장하고 있어요':'이번 주 시작하기'} loading={busy} onPress={()=>void save()}/>:undefined}>
   {!ready?error?<Notice tone="error">{`저장된 기록을 불러오지 못했어요. ${error}`}</Notice>:<LoadingState label="지난주 기록을 모으는 중…"/>:<>
+   <View testID="week-record-accent" accessible accessibilityLabel="기록 돌아보기" style={{alignSelf:'flex-start',flexDirection:'row',alignItems:'center',gap:space.xs,backgroundColor:record.soft,borderRadius:12,paddingHorizontal:space.sm,paddingVertical:space.xxs}}>
+    <Icon name="journal-outline" size={16} color={record.icon}/><Copy variant="caption" style={{color:record.ink}}>기록 돌아보기</Copy>
+   </View>
    <WeekNumbers weekKey={lastWeek}/>
    <LastWeek weekKey={lastWeek}/>
    <PromiseLaterCard weekKey={lastWeek}/>

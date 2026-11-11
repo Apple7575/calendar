@@ -1,6 +1,6 @@
 # Ethan 공용 leaf 인계 · 2026-11-11
 
-기준 develop `764abe0aeeb26c80462f9013bfee126b0502a1ed`, 브랜치 `feature/ethan-loading-accent-20261111`이에요. 신규 파일만 추가하며 기존 화면 적용은 0개예요. root/nav/provider는 Felix, 탭 loader는 performance, radio/audiofocus는 Sophie/해당 agent 소유로 유지해요.
+기준 develop `764abe0aeeb26c80462f9013bfee126b0502a1ed`, 브랜치 `feature/ethan-loading-accent-20261111`이에요. 공용 helper `990caea0` 후 Paul의 추가 소유권 확정으로 GoalHomeScreen·WeekCheckScreen 두 화면에 실제 적용했어요. root/nav/provider는 Felix, 탭 loader는 performance, radio/audiofocus는 Sophie/해당 agent 소유로 유지해요.
 
 ## 탭 밖 비동기 작업
 
@@ -30,8 +30,14 @@ const accent = accentRoles(theme).learning; // learning | rest | record
 
 한 화면 한 역할색, 작은 라벨/아이콘/짧은 선 최대2곳이에요. 라벨과 아이콘으로 의미를 함께 표시해요. 오류·벌점위험 > 실제 성공 > 주CTA > 보조색 우선순위를 유지해요. 대표녹색/주CTA/성공/위험색, 본문/큰 배경/큰 숫자/캐릭터는 바꾸지 않아요. soft 위 흰글자·solid 보조CTA·투명도 혼합은 금지예요. 다른 배경에서는 대비를 재계산해요.
 
-적용 예약은 0개예요. Leo 관문 learning, Vera 집중/복습 learning·휴식 rest, 기록 leaf record는 해당 오너가 명시 적용해요. GoalHome/WeekCheck도 수정하지 않았어요.
+Ethan 적용은 GoalHome의 learning ‘학습 목표’ 칩, WeekCheck의 record ‘기록 돌아보기’ 칩으로 각 한 곳이에요. 아이콘과 라벨을 함께 표시해요. GoalHome 자체는 await가 없어 기존 초기 LoadingState를 보존하고 동기 계산에 loader를 추가하지 않았어요. WeekCheck의 실제 PromiseLater 선택 저장에는 focus를 받는 LoadingNotice를 연결했고, 주간 저장은 기존 Action loading과 짧은 저장 문구를 사용해요. 주간 저장 성공/실패 모두 finally에서 busy를 정리해요. update에 전달하는 계산/보상/저장 함수와 값은 그대로예요.
+
+Leo 관문 learning, Vera 집중/복습 learning·휴식 rest, 나머지 기록 leaf record는 해당 오너가 명시 적용해요.
 
 ## 검수와 한계
 
-누락표는 [LOADING-GAPS.md](LOADING-GAPS.md)에 있어요. 독립 코드리뷰와 June 1차→Diana 최종 검수를 별도로 요청해요. 단위검사는 타이머/상태/접근성 props/팔레트/36개 대비쌍을 확인해요. 실제 앱 연결·화면 재생·iPhone13Pro·VoiceOver·큰글자 검수는 아직 하지 않았어요. 단위검사를 시각 PASS로 확대하지 않아요. 빌드/merge/push/외부 API 호출은 없어요.
+누락표는 [LOADING-GAPS.md](LOADING-GAPS.md)에 있어요. 독립 읽기 코드리뷰에서 중간/치명 결함을 발견하지 못했고 June 1차→Diana 최종 검수를 요청해요. 실제 두 화면 컴포넌트를 메모리 fixture로 렌더한 390×844 light/dark 웹 검사와 PNG10장·Base64 내장 HTML을 준비했어요. 계정/디스크/클라우드는 연결하지 않았고 실제 update Promise는 검수자가 완료/실패를 주입했어요. iPhone13Pro·VoiceOver·큰글자·실제 사용자 저장 세션은 미검증이에요. 웹/단위검사를 최종 시각 PASS로 확대하지 않아요. 빌드/merge/push/외부 API 호출은 없어요.
+
+재현: `EXPO_NO_DOTENV=1 EXPO_OFFLINE=1` 환경에서 이 tree의 Expo dev server 8131을 띄우고 `node scripts/check-ethan-goal-week-web.cjs`, `node scripts/package-ethan-goal-week-review.cjs`를 실행해요. 검수 URL은 `http://127.0.0.1:8131/ethan-goal-week-review.html?screen=goals&theme=light`이며 screen=week, theme=dark를 바꿀 수 있어요. 격리 entry는 앱에서 import하지 않아요. 자체 요청은 localhost만 허용해요.
+
+실물 경로: `C:/Users/SSAFY/Desktop/routine-portfolio/team-reports/review/ethan-loading-accent/screen-followup/index.html`. 원본 PNG10장과 source SHA256·체크 결과는 같은 폴더 `web-result.json`에 있어요.
