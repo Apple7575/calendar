@@ -1,0 +1,106 @@
+{
+  "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_theo-validation\\runs\\20261111T020814422268Z\\acceptance.json",
+  "sha256": "b00324ba84e87d6ed4dd6acd8232ec13de87e63ca48a13b217f7418d2420a441",
+  "records": [
+    {
+      "animal": "alpaca",
+      "file": "base/alpaca_idle.json",
+      "sha256": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda",
+      "technical_pass": true,
+      "failed_checks": [],
+      "manifest_match": true,
+      "all_frames_geometry": {
+        "scanned_frames": 60,
+        "union": [
+          118.48307037353516,
+          39.86428451538086,
+          421.2699890136719,
+          461
+        ],
+        "outside_frames": [],
+        "blank_frames": []
+      },
+      "loop_comparison": {
+        "changed_pixels": 0,
+        "maximum_channel_difference": 0,
+        "exact_pixel_loop": true
+      },
+      "continuous_playback_pass": true
+    },
+    {
+      "animal": "alpaca",
+      "file": "base/alpaca_wave.json",
+      "sha256": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d",
+      "technical_pass": true,
+      "failed_checks": [],
+      "manifest_match": true,
+      "all_frames_geometry": {
+        "scanned_frames": 60,
+        "union": [
+          82.5127944946289,
+          39.86428451538086,
+          421.2699890136719,
+          461
+        ],
+        "outside_frames": [],
+        "blank_frames": []
+      },
+      "loop_comparison": {
+        "changed_pixels": 0,
+        "maximum_channel_difference": 0,
+        "exact_pixel_loop": true
+      },
+      "continuous_playback_pass": true
+    },
+    {
+      "animal": "koala",
+      "file": "base/koala_idle.json",
+      "sha256": "d116c058b2b7d70b3860c1dbbda4796234f014098e64942f8b44b9fa031c8c27",
+      "technical_pass": true,
+      "failed_checks": [],
+      "manifest_match": true,
+      "all_frames_geometry": {
+        "scanned_frames": 60,
+        "union": [
+          98.82966613769531,
+          71.46723937988281,
+          431.195556640625,
+          461
+        ],
+        "outside_frames": [],
+        "blank_frames": []
+      },
+      "loop_comparison": {
+        "changed_pixels": 0,
+        "maximum_channel_difference": 0,
+        "exact_pixel_loop": true
+      },
+      "continuous_playback_pass": true
+    },
+    {
+      "animal": "koala",
+      "file": "base/koala_wave.json",
+      "sha256": "71be5018f38113212845707d733968b35a552c401c165dea4e953842a7c616de",
+      "technical_pass": true,
+      "failed_checks": [],
+      "manifest_match": true,
+      "all_frames_geometry": {
+        "scanned_frames": 60,
+        "union": [
+          82.5127944946289,
+          71.46723937988281,
+          431.195556640625,
+          461
+        ],
+        "outside_frames": [],
+        "blank_frames": []
+      },
+      "loop_comparison": {
+        "changed_pixels": 0,
+        "maximum_channel_difference": 0,
+        "exact_pixel_loop": true
+      },
+      "continuous_playback_pass": true
+    }
+  ]
+}

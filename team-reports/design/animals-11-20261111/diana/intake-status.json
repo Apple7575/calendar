@@ -1,10 +1,10 @@
 {
-  "observed_at_utc": "2026-11-11T01:59:58.757165+00:00",
+  "observed_at_utc": "2026-11-11T02:13:42.320310+00:00",
   "scope": "Diana intake only. Theo owns complete 13x30 automated verification.",
   "contract": {
     "path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\contract.md",
-    "bytes": 9508,
-    "sha256": "2d689cd656e51b10d7d24f42d6c6b1f4ef1cc8772a69efd75b4fd49e52d53fd8"
+    "bytes": 11382,
+    "sha256": "b147fe143330b12a434f3a9e3de97212a07407b822ca51b8c342e1d6b55cdbfa"
   },
   "instruction": {
     "path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\2026-11-11-animals-11.md",
@@ -18,7 +18,7 @@
     "owl_duplicate": "dadcba19b6fd5aafda47cb92d99485911a06db3a0b41b886ab80eeebc8e86392",
     "same_file_content": true
   },
-  "approved_for_30_expansion_count": 0,
+  "approved_for_30_expansion_count": 2,
   "animals": [
     {
       "animal": "fox",
@@ -33,13 +33,13 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\base\\fox_idle.json",
-          "bytes": 17171,
-          "sha256": "56372f4227d9a10fa05c2d44b7c97dd240b4e3e5e207d91f6d4c4aa5040e5e79"
+          "bytes": 17928,
+          "sha256": "d1335894e7e258c59d3cf73537d70e01104b9dfca55e7daea4b82dfe83c2e8a9"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\base\\fox_wave.json",
-          "bytes": 17617,
-          "sha256": "41a2279251721ecd0a86d56b02dbf66aaf11ca3635e27bedb2ec24d162d5982a"
+          "bytes": 19479,
+          "sha256": "cec83800f93f0e2e4d4544dafba9030dee73977e9cb9242792c5776249f4e78f"
         }
       ],
       "base_layout_contract_met": true,
@@ -68,7 +68,7 @@
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\base\\owl_wave.json",
           "bytes": 15527,
-          "sha256": "6c5358f7220b9e595c8824e14fa39f945e9785b6f17bf0f6880e68baf03a68c5"
+          "sha256": "30e13322a0221a08dcc511378695202aac858f48e486e76e30af178a58716ece"
         }
       ],
       "base_layout_contract_met": true,
@@ -96,15 +96,15 @@
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\base\\alpaca_wave.json",
-          "bytes": 22878,
-          "sha256": "4f0ff84475160e8df254e513a42f808691187ca8c1cc7c5051885cf37afa01d9"
+          "bytes": 22937,
+          "sha256": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d"
         }
       ],
       "base_layout_contract_met": true,
       "manifest_present": true,
-      "status": "awaiting_june",
-      "approved_for_30_expansion": false,
-      "decision_path": null,
+      "status": "base_approved_for_expansion",
+      "approved_for_30_expansion": true,
+      "decision_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\decisions\\alpaca.json",
       "native_iphone_verified": false
     },
     {
@@ -154,8 +154,8 @@
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\base\\turtle_wave.json",
-          "bytes": 16212,
-          "sha256": "6f442aba9a9b0c24ec4567120ea1b65d954afbd3ef7bfade92f54e27b8cf5b72"
+          "bytes": 16214,
+          "sha256": "3e7a6ad18ff333a88d33b364eb7e3b7d5f55fc90844f94b1e8c2ebea78b4e454"
         }
       ],
       "base_layout_contract_met": true,
@@ -178,13 +178,13 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\base\\deer_idle.json",
-          "bytes": 22533,
-          "sha256": "6ffd075b5485021b2401de861a072038be81a6c78ab98584e8c0b4e7165ec869"
+          "bytes": 22972,
+          "sha256": "a575bff59e3f1ef2c45d3e04621a516660bcf0fbce3ab99285484d973136d33b"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\base\\deer_wave.json",
-          "bytes": 22973,
-          "sha256": "9be6cdbe1745db85c33af217e0dcc02a67363fd9af9c3eee2f7dae6fbc7b3cc5"
+          "bytes": 28666,
+          "sha256": "ac349e96b29228ca5934f3fd080c758e6e36f74432cbb99ceb6d5e437eb64bf4"
         }
       ],
       "base_layout_contract_met": true,
@@ -207,13 +207,13 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\base\\wolf_idle.json",
-          "bytes": 17190,
-          "sha256": "6bff83024a51e3a65dcfe1243703b4b4ec48c7f503ad7f84237111062fe97630"
+          "bytes": 17947,
+          "sha256": "2bcf8e595899f29d395c3689dc05e9e47abb8a93bd3a8c7872feda847bbb9972"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\base\\wolf_wave.json",
-          "bytes": 17636,
-          "sha256": "f952509a7f23127264232527bb58bdda386b3730d45fa1ee81cc911ffd47f0dd"
+          "bytes": 19497,
+          "sha256": "172cbeb8af322197a9b64d6dd74630225588858a6245732428fd6a21a028f5a5"
         }
       ],
       "base_layout_contract_met": true,
@@ -236,13 +236,13 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\base\\lion_idle.json",
-          "bytes": 17473,
-          "sha256": "3efe4cbfdad3cd5df569d4ce93653892c9e1df8054b80de1ec043f3c8c4aa8fe"
+          "bytes": 17912,
+          "sha256": "89ecad2e835c99e595997955939d093a51253a78adbe077c09db4c3e35939333"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\base\\lion_wave.json",
-          "bytes": 17913,
-          "sha256": "7295f542199dfe42f67050ae4949bb30a6580e0d2d52bd74ac0345e055c9f845"
+          "bytes": 27826,
+          "sha256": "af595faaeafb22eb31b4ba7cbf0bd33bd9e9405ef1bb9bfcbbe952c8b176a868"
         }
       ],
       "base_layout_contract_met": true,
@@ -270,15 +270,15 @@
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\base\\koala_wave.json",
-          "bytes": 19887,
-          "sha256": "e07ba2023c62464621b840b91330639dcb9d94b475d1bce13c9a9abf029378ab"
+          "bytes": 19946,
+          "sha256": "71be5018f38113212845707d733968b35a552c401c165dea4e953842a7c616de"
         }
       ],
       "base_layout_contract_met": true,
       "manifest_present": true,
-      "status": "awaiting_june",
-      "approved_for_30_expansion": false,
-      "decision_path": null,
+      "status": "base_approved_for_expansion",
+      "approved_for_30_expansion": true,
+      "decision_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\decisions\\koala.json",
       "native_iphone_verified": false
     },
     {
@@ -323,13 +323,13 @@
       "base_outputs": [
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\base\\elephant_idle.json",
-          "bytes": 19816,
-          "sha256": "aaa010013cb465919a220cdca07d482f4b2df0b1950da8f0dc7eb40aa4464910"
+          "bytes": 20972,
+          "sha256": "1da0f8d3b92e65287192b46e5c8cfcea3dd445a2d812a7ac0330cce8bcc71b48"
         },
         {
           "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\base\\elephant_wave.json",
-          "bytes": 20262,
-          "sha256": "718e39732ad912e59a52d439cb8d82148074fe279f97fb8a4d2aa7e839765bc8"
+          "bytes": 22523,
+          "sha256": "8abe772c43adf654d2580b32b703cc23829fdd0950d188fd90b033dcc310c869"
         }
       ],
       "base_layout_contract_met": true,

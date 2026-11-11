@@ -1,6 +1,6 @@
 # Diana 기본형 검수 접수 현황
 
-관측 시각 UTC: 2026-11-11T01:59:58.757165+00:00
+관측 시각 UTC: 2026-11-11T02:13:42.320310+00:00
 
 신규11종+기존2종이에요. 접수 파일 유무와 최종 승인을 구분해요. 제작자 manifest의 통과 문자열은 승인으로 읽지 않아요.
 
@@ -8,13 +8,13 @@
 |---|---|---:|---|---|
 | fox | rey | 2 | awaiting_june | 미승인 |
 | owl | grace | 2 | awaiting_june | 미승인 |
-| alpaca | nora | 2 | awaiting_june | 미승인 |
+| alpaca | nora | 2 | base_approved_for_expansion | 승인 |
 | ferret | mason | 2 | awaiting_june | 미승인 |
 | turtle | grace | 2 | awaiting_june | 미승인 |
 | deer | kai | 2 | awaiting_june | 미승인 |
 | wolf | rey | 2 | awaiting_june | 미승인 |
 | lion | kai | 2 | awaiting_june | 미승인 |
-| koala | nora | 2 | awaiting_june | 미승인 |
+| koala | nora | 2 | base_approved_for_expansion | 승인 |
 | raccoon | mason | 2 | awaiting_june | 미승인 |
 | elephant | rey | 2 | awaiting_june | 미승인 |
 | dog | grace | 2 | awaiting_june | 미승인 |
