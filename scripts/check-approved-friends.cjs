@@ -2,6 +2,7 @@ const fs=require('fs'),path=require('path'),crypto=require('crypto'),assert=requ
 const root=path.resolve(__dirname,'../assets/animals/runtime');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
 const provenance=JSON.parse(fs.readFileSync(path.join(root,'approved-friends-provenance.json'),'utf8'));
+const baseAllowlist=require('../assets/animals/runtime/approved-base-allowlist.json');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(manifest.length,17);
 assert.equal(sha(JSON.stringify(manifest.slice(0,5))),'7135ab0bffa1c9c6d8803707785227c21ab0bff2aee600ec4806c907d50286a1','Legacy identities or action metadata changed');
@@ -20,7 +21,14 @@ for(const character of manifest)for(const [action,clip]of Object.entries(charact
   const record=provenance.files.find(file=>file.runtime===clip.json);assert(record,'Missing approval/source snapshot');
   assert.equal(record.sha256,sha(bytes));assert.equal(record.bytes,bytes.length);
   assert.equal(record.approval,action==='A01'?'CEO_BASE_APPROVED':'JUNE_DIANA_PASS_VISUAL');
-  if(action==='A01')assert.equal(clip.hold_first_frame,true);
+  if(action==='A01'){
+   assert.equal(clip.hold_first_frame,true);
+   const approved=baseAllowlist.bases.find(item=>item.character===character.id);
+   assert(approved,'Missing fixed base approval');
+   assert.equal(record.animal,approved.animal);assert.equal(record.source,approved.source);
+   assert.equal(sha(bytes),approved.sha256,'Base differs from fixed visual approval');
+   assert.equal(bytes.length,approved.bytes);
+  }
   allFiles.set(clip.json,record.sha256);
  }
 }

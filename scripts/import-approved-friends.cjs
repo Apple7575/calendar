@@ -9,6 +9,7 @@ const legacy=JSON.parse(fs.readFileSync(manifestPath,'utf8')).filter(c=>['C01','
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 if(sha(JSON.stringify(legacy))!=='7135ab0bffa1c9c6d8803707785227c21ab0bff2aee600ec4806c907d50286a1')throw Error('Legacy identities/actions changed; review before importing');
 const review=JSON.parse(fs.readFileSync(reviewFile,'utf8'));
+const baseAllowlist=require('../assets/animals/runtime/approved-base-allowlist.json');
 const species=[['C06','dog','강아지'],['C07','fox','여우'],['C08','owl','부엉이'],['C09','alpaca','알파카'],['C10','ferret','페럿'],['C11','turtle','거북이'],['C12','deer','사슴'],['C13','wolf','늑대'],['C14','lion','사자'],['C15','koala','코알라'],['C16','raccoon','라쿤'],['C17','elephant','코끼리']];
 const approvedActions={lie_down:{id:'A45',name:'\uc5ce\ub4dc\ub824 \uc26c\uae30'},wave:{id:'A02',name:'반가운 인사'},cheer:{id:'A23',name:'응원'},clap:{id:'A22',name:'손뼉 치기'},yawn:{id:'A05',name:'하품하고 쉬기'}};
 const provenance=[];
@@ -16,7 +17,8 @@ function loadCopy(id,animal,relative,action,approval,expectedSha){
  const absolute=path.resolve(sourceRoot,animal,relative);
  if(!absolute.startsWith(path.resolve(sourceRoot,animal)+path.sep))throw Error('Source escaped species folder');
  const bytes=fs.readFileSync(absolute),hash=sha(bytes),json=JSON.parse(bytes.toString('utf8'));
- if(expectedSha&&hash!==expectedSha)throw Error(`${animal}/${action}: changed since visual approval`);
+ if(!/^[a-f0-9]{64}$/.test(expectedSha??''))throw Error(`${animal}/${action}: missing fixed approval SHA`);
+ if(hash!==expectedSha)throw Error(`${animal}/${action}: changed since visual approval`);
  const walk=value=>{
   if(Array.isArray(value)){value.forEach(walk);return;}
   if(value&&typeof value==='object'){
@@ -34,7 +36,9 @@ function loadCopy(id,animal,relative,action,approval,expectedSha){
 }
 const additions=species.map(([id,animal,name])=>{
  const idle=animal==='elephant'?'revisions/mouth-face-r1/elephant_after.json':`base/${animal}_idle.json`;
- const actions={A01:loadCopy(id,animal,idle,'idle','CEO_BASE_APPROVED')};
+ const base=baseAllowlist.bases.find(item=>item.character===id&&item.animal===animal);
+ if(!base||base.source!==`${animal}/${idle}`)throw Error(`${animal}: missing fixed base approval`);
+ const actions={A01:loadCopy(id,animal,idle,'idle','CEO_BASE_APPROVED',base.sha256)};
  for(const decision of review.motion_final_passes??[]){
   if(decision.animal!==animal||decision.june!=='PASS_VISUAL'||decision.diana!=='PASS_VISUAL'||decision.visual_pass!==true)continue;
   const action=approvedActions[decision.action];
