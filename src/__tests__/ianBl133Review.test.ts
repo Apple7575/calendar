@@ -97,4 +97,3 @@ test('independent review: dropping a failed second photo preserves the first pen
  expect(text()).not.toContain('Synthetic second-page failure');
  expect(photoChange).toHaveBeenLastCalledWith(false);
 });
-
