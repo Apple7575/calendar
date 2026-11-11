@@ -1,5 +1,7 @@
 // BL-124: sentence audio bundled with the app (ep01, 51 sentences, ~4 MB). Generated from team-reports/assets/japanese-radio/ep01; one static require per file (Metro needs literals).
+import {n2RadioAudio} from './n2RadioAudio';
 export const longRadioAudio: Record<string, number> = {
+  ...n2RadioAudio,
   "ep01/001": require("./ep01/001.mp3"),
   "ep01/002": require("./ep01/002.mp3"),
   "ep01/003": require("./ep01/003.mp3"),

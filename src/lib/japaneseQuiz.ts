@@ -1,4 +1,5 @@
 import raw from '../../assets/japanese-quiz/q-01.json';
+import n2 from '../../assets/japanese-quiz/n2-100.json';
 import {routineDay,type RoutineData} from './routineModel';
 
 /**
@@ -9,9 +10,9 @@ import {routineDay,type RoutineData} from './routineModel';
  * - 틀려도 정답을 보여 주고 넘어간다(다시 풀기 반복 없음). 보상 없음(대표님 결정 전).
  * - japaneseQuizAnswers(맨 위 목록, 최근 500개)만 쓴다. 단어 카드·FSRS·단어 보상과 섞지 않는다.
  */
-export type QuizQuestion={id:string;type:'meaning'|'blank';wordId:string;word:string;sentence:string;target:string;meaning:string;choices:string[];answer:string;reading:string;note?:string};
+export type QuizQuestion={id:string;type:'meaning'|'blank';level?:'N2'|'N3';wordId:string;word:string;sentence:string;target:string;meaning:string;choices:string[];answer:string;reading:string;note?:string};
 export type QuizAnswer={id:string;day:string;at:string;picked:string;correct:boolean};
-export const QUIZ_QUESTIONS:QuizQuestion[]=(raw as {questions:QuizQuestion[]}).questions;
+export const QUIZ_QUESTIONS:QuizQuestion[]=[...(raw as {questions:QuizQuestion[]}).questions,...(n2 as {questions:QuizQuestion[]}).questions];
 export const QUIZ_SIZE=5;
 const KEEP=500;
 const byId=new Map(QUIZ_QUESTIONS.map(q=>[q.id,q]));
@@ -26,11 +27,11 @@ export function validateQuizAnswers(list:unknown):void{
 const answers=(data:RoutineData):QuizAnswer[]=>Array.isArray(data.japaneseQuizAnswers)?data.japaneseQuizAnswers:[];
 
 /** 5문제를 고른다. */
-export function pickQuiz(data:RoutineData,now:Date=new Date(),size=QUIZ_SIZE):QuizQuestion[]{
+export function pickQuiz(data:RoutineData,now:Date=new Date(),size=QUIZ_SIZE,level?:'N2'|'N3'):QuizQuestion[]{
  const today=routineDay(now),seenWords=new Set(data.words.filter(w=>w.fields&&w.kind!=='sentence'&&w.card.reps>0).map(w=>w.fields!.ID));
  const last=new Map<string,QuizAnswer>();for(const a of answers(data))last.set(a.id,a);
  const rank=(q:QuizQuestion)=>{const a=last.get(q.id),state=!a?1:a.correct?2:0;return (seenWords.has(q.wordId)?0:3)+state;};
- return QUIZ_QUESTIONS.filter(q=>last.get(q.id)?.day!==today)
+ return QUIZ_QUESTIONS.filter(q=>(!level||(q.level??'N3')===level)&&last.get(q.id)?.day!==today)
   .map((q,i)=>({q,i,r:rank(q),t:last.get(q.id)?.at??''}))
   .sort((a,b)=>a.r-b.r||a.t.localeCompare(b.t)||a.i-b.i)
   .slice(0,size).map(x=>x.q);
