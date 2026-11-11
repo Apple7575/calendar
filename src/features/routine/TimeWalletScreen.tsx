@@ -13,6 +13,7 @@ import {timeWeek} from '../../lib/metricWeek';
 import {RewardUseToggle} from './RewardUseToggle';
 import {RewardSourcesCard} from './RewardSourcesCard';
 import {EmergencyUnlockLink} from './EmergencyUnlockScreen';
+import {WalletPenaltyDetails} from './WalletPenaltyDetails';
 export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  const {data,dayKey,native}=useRoutine(),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native);
  const rows=walletRows(day,native),use=timeUseStatus(wallet,dayKey,native,Date.now(),priorityGate(data,dayKey).blocked);
@@ -22,12 +23,14 @@ export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  return <Page title="시간 보관함">
   <MetricHero kind="time" label="남은 총 시간" value={wallet.balance}>
    <Copy muted size={13}>{use.access}</Copy>
+   <View style={u.between}><Copy muted>지금 바로 사용 가능</Copy><Copy>{wallet.available}분</Copy></View>
    <Copy muted size={12}>시간 사용 설정을 켜도 관문이나 다른 잠금이 남으면 앱은 열리지 않아요.</Copy>
    {use.gateActive?<View style={u.between}><Copy muted>이번 통행권 남은 시간</Copy><Copy>{use.passLeft}분</Copy></View>:null}
    <View style={u.between}><Copy muted>사용 조건 대기</Copy><Copy>{wallet.held}분</Copy></View><View style={u.between}><Copy muted>{wallet.connected?'기기 반영 대기':'연결 전 실천 적립'}</Copy><Copy>{wallet.pending}분</Copy></View>
    {!day.paid.morning?<Action label="아침 루틴 하러 가기" onPress={()=>navigation.navigate('GuidedRoutine',{slot:'morning'})}/>:null}
   </MetricHero>
   <RewardUseToggle onConnect={()=>navigation.navigate('RoutineScreenTime')}/>
+  <WalletPenaltyDetails data={data} dayKey={dayKey} native={native}/>
   <WeekBars days={week} title="이번 주 적립" total={`${week.reduce((n,d)=>n+d.value,0)}분`} format={n=>String(n)}/>
   <CardView><Copy size={19} weight="800">오늘의 적립 내역</Copy>{rows.filter(([,amount])=>amount!==0).map(([title,amount])=><View key={title} style={u.between}><Copy>{title}</Copy><Copy weight="700">{amount>0?'+':''}{amount}분</Copy></View>)}{!wallet.localEarned?<Copy muted>아직 적립한 시간이 없어요. 기본 이용 시간은 0분이에요.</Copy>:null}<View style={u.between}><Copy weight="700">실천으로 모은 합계</Copy><Copy weight="800">{wallet.localEarned}분</Copy></View></CardView>
   <CardView><Copy weight="700">기기에 반영된 잔액</Copy><Copy muted>오늘 반영 {wallet.credited}분 − 실제 사용 {wallet.used}분 = 잔액 {wallet.balance}분</Copy><Copy muted size={12}>개별 앱별 사용 기록은 수집하지 않아요. 모든 제한 앱이 이 잔액을 함께 써요.</Copy><Copy size={13}>다음 초기화: {next.toLocaleString('ko-KR')} · 잔여 시간만 0분이 돼요. 학습 진도와 과거 기록은 남아요.</Copy></CardView>
