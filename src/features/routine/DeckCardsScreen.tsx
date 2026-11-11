@@ -1,5 +1,6 @@
-﻿import React,{useMemo,useState} from 'react';
-import {FlatList,Modal,Pressable,ScrollView,Switch,View} from 'react-native';
+import React,{useMemo,useState} from 'react';
+import {FlatList,Pressable,ScrollView,Switch,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {JapaneseNote} from '../../lib/japaneseDeck';
 import {Word,canStudyWord,setWordStudyStatus} from '../../lib/routineModel';
 import {RootScreenProps} from '../../navigation/types';

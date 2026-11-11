@@ -1,6 +1,7 @@
 import React, {useEffect, useState, useSyncExternalStore} from 'react';
 import {focusTimerInFront, subscribeFocusTimerInFront} from '../../lib/focusNoiseScreen';
-import {Modal, Pressable, Text, useWindowDimensions, View} from 'react-native';
+import {Pressable,Text,useWindowDimensions,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {FOCUS_NOISE_LABEL, FOCUS_NOISES, FocusNoise, shouldPlayFocusNoise} from '../../lib/focusNoise';
 import {focusNoiseChoice, loadFocusNoise, saveFocusNoise, subscribeFocusNoise} from '../../lib/focusNoisePrefs';

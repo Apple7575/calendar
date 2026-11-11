@@ -1,5 +1,6 @@
-﻿import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Alert,Animated,Modal,PanResponder,Platform,Pressable,ScrollView,Switch,TextInput,View} from 'react-native';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {Alert,Animated,PanResponder,Platform,Pressable,ScrollView,Switch,TextInput,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import * as Crypto from 'expo-crypto';
 import {RootScreenProps} from '../../navigation/types';
 import {DEFAULT_MORNING,MorningStep,saveMorningSteps} from '../../lib/routineModel';

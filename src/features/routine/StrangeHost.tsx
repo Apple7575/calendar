@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {Modal,Pressable,Text,View} from 'react-native';
+import {Pressable,Text,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {grabScreen} from '../../lib/strangeCapture';
 import {onStrangeOpen,openStrange} from '../../lib/strangeHub';

@@ -1,5 +1,6 @@
 import React,{useCallback,useEffect,useState} from 'react';
-import {Image,Linking,Modal,Platform,Pressable,Text,View} from 'react-native';
+import {Image,Linking,Platform,Pressable,Text,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useIsFocused} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {deleteDeskPhoto,deskPhotoDay,deskPhotoStage,discardDeskTake,keepDeskPhoto,readDeskPhoto,type DeskPhoto} from '../../lib/deskPhoto';
