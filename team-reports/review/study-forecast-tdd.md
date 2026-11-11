@@ -8,3 +8,5 @@
 - 명령: `npm.cmd test -- --runInBand src/__tests__/studyForecast.test.ts src/__tests__/reviewBalance.test.ts src/__tests__/routineModel.test.ts src/__tests__/studyExclusion.test.ts --coverage --collectCoverageFrom=src/lib/studyForecast.ts`
 - 못 본 것: iPhone 13 Pro와 브라우저 화면은 확인하지 않았어요. 계산 경로만 바꿨고 빌드·배포·전체 Jest는 실행하지 않았어요.
 - 대표님 확인 필요: 내일의 실제 분산 계획은 아직 없어 내일을 가장 이른 예상일로 표시해요. 미래 재분산·응답은 예측하지 않아요.
+
+후속 검증: 손상된 deferredIds(문자열·숫자/null 혼합)와 어제 미룸 만료·조회 시 계획을 만들지 않는 검사 2개를 보강했어요. 예측 테스트 7개가 통과했어요. 전체 관련 검사의 고유 테스트는 52개이고, 시뮬레이션은 별도 1개예요. 앞의 커버리지 수치는 보강 전 5개 예측 테스트로 측정한 결과예요.

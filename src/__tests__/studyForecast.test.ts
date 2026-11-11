@@ -45,3 +45,22 @@ test('forecast follows a real heavy-day plan, including deck filter and early ma
  expect(studyForecast(d,key,7).days[1].total).toBe(0);
  expect(studyForecast(d,key,7,'unknown').total).toBe(0);
 });
+
+test('broken saved deferrals cannot hide a card or stop the forecast',()=>{
+ const d=seed();
+ d.words=d.words.map(w=>({...w,card:{...w.card,state:State.Review}}));
+ d.days[key]={...getDay(d,key),plan:{ids:[],reviewIds:[],newLimit:10,deferredIds:'d:0' as unknown as string[]}};
+ expect(studyForecast(d,key).days[0].total).toBe(9);
+ d.days[key].plan!.deferredIds=[null,1,'d:0'] as unknown as string[];
+ expect(studyForecast(d,key).days.slice(0,2).map(day=>day.total)).toEqual([8,1]);
+});
+
+test('yesterday deferrals expire and forecasting never creates a new daily plan',()=>{
+ const d=seed(),yesterday=addDays(key,-1);
+ d.words=d.words.map(w=>({...w,card:{...w.card,state:State.Review}}));
+ d.days[yesterday]={...getDay(d,yesterday),plan:{ids:[],reviewIds:[],newLimit:10,deferredIds:d.words.map(w=>w.id)}};
+ const before=JSON.stringify(d);
+ expect(studyForecast(d,key).days[0].total).toBe(9);
+ expect(d.days[key]).toBeUndefined();
+ expect(JSON.stringify(d)).toBe(before);
+});
