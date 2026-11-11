@@ -1,3 +1,5 @@
+const mockExperience={show:jest.fn(()=>true),dismiss:jest.fn(),active:false,block:()=>()=>{}};
+jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceFeedback:()=>mockExperience}));
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {Rating} from 'ts-fsrs';
@@ -9,7 +11,7 @@ import {getScreenTimeStatus,syncRoutineRewards} from '../lib/screenTime';
 // BL-109 second round: the next card must not wait for the whole record to reach the disk.
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('react-native',()=>({AppState:{currentState:'active',addEventListener:()=>({remove:jest.fn()})},Platform:{OS:'ios'},Alert:{alert:jest.fn()},View:'View',Text:'Text',Switch:'Switch'}));
-jest.mock('@react-navigation/native',()=>({useNavigation:()=>({})}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({}),useIsFocused:()=>true}));
 jest.mock('expo-crypto',()=>({}));jest.mock('expo-document-picker',()=>({}));jest.mock('expo-file-system',()=>({File:class{}}));
 jest.mock('../lib/breakAlarm',()=>({breakAlarmAt:()=>null,syncBreakAlarm:async()=>true,prepareBreakAlarm:async()=>null}));
 jest.mock('../lib/screenTime',()=>({getScreenTimeStatus:jest.fn(),syncRoutineRewards:jest.fn(async()=>{}),syncFocusWindow:jest.fn(async()=>{}),adjustStudyRewards:jest.fn(async()=>{})}));
@@ -230,4 +232,23 @@ test('a save finishing for one account never marks the next account answer as sa
  await tick();await settle();await settle();
  expect(b).toBe('saved');expect(JSON.parse((await AsyncStorage.getItem('routine.v1.other'))!).decks[0].name).toBe('B');expect(value.data.decks[0].name).toBe('B');
  await renderer.act(async()=>tree.unmount());
+});
+
+
+test('review completion waits for confirmed persistence, replaces old celebration, and closes without writes',async()=>{
+ const now=new Date(),key=routineDay(now);await realSetItem(storage,JSON.stringify(planStudy(addDeck(emptyData(),'d',[{front:'朝',back:'아침'}],'d',now),key)));
+ const tree=await mount();gate.held=true;await press();await tick();
+ expect(mockExperience.show).not.toHaveBeenCalled();await release();await settle();
+ expect(mockExperience.show).toHaveBeenCalledTimes(1);
+ const event=(mockExperience.show.mock.calls as any)[0][0];expect(event).toMatchObject({kind:'review-complete',result:'1장 학습 완료',detail:expect.stringContaining('朝')});
+ expect(require('../features/routine/Celebration').celebrate).not.toHaveBeenCalled();
+ const saved=JSON.stringify(await disk()),writes=gate.writes.length;
+ event.next.onPress();expect(mockExperience.dismiss).toHaveBeenCalled();expect(gate.writes.length).toBe(writes);expect(JSON.stringify(await disk())).toBe(saved);
+ expect(tree.root.findAll((n:any)=>n.props.testID==='study-finished-celebration')).toHaveLength(0);
+ await renderer.act(async()=>tree.unmount());
+});
+test('failed final answer and leaving before saved completion show no result',async()=>{
+ const now=new Date(),key=routineDay(now),one=()=>planStudy(addDeck(emptyData(),'d',[{front:'朝',back:'아침'}],'d',now),key);
+ await realSetItem(storage,JSON.stringify(one()));let tree=await mount();gate.fail=true;await press();await settle();expect(mockExperience.show).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+ gate.fail=false;await realSetItem(storage,JSON.stringify(one()));tree=await mount();gate.held=true;await press();await tick();await renderer.act(async()=>tree.unmount());await release();await settle();expect(mockExperience.show).not.toHaveBeenCalled();
 });
