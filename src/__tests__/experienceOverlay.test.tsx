@@ -5,6 +5,7 @@ import {warmRender,WARM_TIMEOUT} from './warmRender';
 jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C05'}));
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true}));
 jest.mock('../features/routine/AnimalMascot',()=>({BoriMascot:(props:any)=>require('react').createElement('mascot',props)}));
+jest.mock('../features/routine/RoutineProvider',()=>({RoutineContext:require('react').createContext(null)}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{background:'#111111',text:'#ffffff'}})}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})}));
 jest.mock('../features/routine/ui',()=>{
@@ -18,6 +19,11 @@ test('reduced motion uses the real role poster, an explicit zero dimension and i
  const close=jest.fn(),next=jest.fn();let tree:any;await renderer.act(async()=>{tree=renderer.create(<ExperienceOverlay event={event} onClose={close} onNext={next}/>)});
  expect(tree.root.findByType(Modal).props.animationType).toBe('none');expect(tree.root.findByType('mascot').props).toMatchObject({character:'C17',action:'A01',staticPose:true});
  const texts=tree.root.findAllByType(Text).map((n:any)=>n.props.children);expect(texts).toEqual(expect.arrayContaining(['시간 차감 없음 (0분)','돈 −500원']));
+ expect(texts).not.toContain('기본 대기');expect(texts).not.toContain('기본 대기 동작');
  expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.accessibilityRole==='header')).toHaveLength(1);
- await renderer.act(async()=>tree.root.findByType(Modal).props.onRequestClose());expect(close).toHaveBeenCalledTimes(1);expect(next).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+ await renderer.act(async()=>tree.root.findByType(Modal).props.onRequestClose());expect(close).toHaveBeenCalledTimes(1);expect(next).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.update(<ExperienceOverlay event={{key:'rest:t',kind:'focus-rest',title:'집중 뒤에 잠깐 쉬어요',result:'기록된 휴식',detail:'잠깐 쉬어요'}} onClose={close} onNext={next}/>));
+ expect(tree.root.findByType('mascot').props).toMatchObject({character:'C15',action:'A45',frame:0,staticPose:true});
+ const restTexts=tree.root.findAllByType(Text).map((n:any)=>n.props.children);expect(restTexts).toContain('집중 후 휴식');expect(restTexts).not.toContain('엎드려 쉬기');expect(restTexts).not.toContain('기본 대기 동작');
+ await renderer.act(async()=>tree.unmount());
 });

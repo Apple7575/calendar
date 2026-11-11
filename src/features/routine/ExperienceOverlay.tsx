@@ -24,7 +24,7 @@ export function ExperienceOverlay({event,onClose,onNext,onDismiss,onUnpresentedC
  const accent=penalty?null:accentRoles(theme)[event.kind==='focus-rest'?'rest':'learning'];
  const backdrop=c.background;
  const heading=<Text accessibilityRole="header" {...koreanTitle.props} style={[type.heading,koreanTitle.style,{color:c.text,textAlign:'center',maxWidth:'100%',flexShrink:1}]}>{title}</Text>;
- const friend=<><BoriMascot character={role.character} action={role.action} frame={role.render==='still'?role.frame:undefined} size={fontScale>=1.4?120:Math.max(120,Math.min(220,height*.28))} interactive={false} autoMove={false} staticPose={reduced}/><Copy muted variant="caption">{role.usedIdleFallback?'기본 대기 동작':role.actionName}</Copy></>;
+ const friend=<BoriMascot character={role.character} action={role.action} frame={role.render==='still'?role.frame:undefined} size={fontScale>=1.4?120:Math.max(120,Math.min(220,height*.28))} interactive={false} autoMove={false} staticPose={reduced}/>;
  useEffect(()=>{AccessibilityInfo.announceForAccessibility(`${title}. ${result}. ${detail}`)},[event.key,title,result,detail]);
  return <ExperienceNativeModal kind="feedback" visible={visible} onDismiss={onDismiss} onUnpresentedClose={onUnpresentedClose} supportedOrientations={['portrait','landscape']} animationType={reduced||Platform.OS==='web'?'none':'fade'} onRequestClose={onClose}>
   <View testID="experience-overlay" accessibilityViewIsModal style={{flex:1,backgroundColor:backdrop,paddingTop:insets.top,paddingBottom:insets.bottom,paddingLeft:Math.max(insets.left,space.md),paddingRight:Math.max(insets.right,space.md)}}>
