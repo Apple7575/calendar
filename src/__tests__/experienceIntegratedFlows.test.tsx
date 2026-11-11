@@ -73,7 +73,7 @@ beforeEach(async()=>{
  setItem.mockImplementation((k:string,v:string)=>k!==key?write(k,v):failed?Promise.reject(new Error('disk full')):held?new Promise<void>((resolve)=>pending.push(()=>{void write(k,v).then(()=>resolve())})):write(k,v));
 });
 afterEach(async()=>{await renderer.act(async()=>trees.splice(0).forEach(t=>t.unmount()));setItem.mockImplementation(write);jest.useRealTimers()});
-async function closeUnchanged(tree:any){const saved=JSON.stringify(await disk()),writes=setItem.mock.calls.length;await renderer.act(async()=>overlays(tree)[0].props.onClose());await flush();expect(overlays(tree)).toHaveLength(0);expect(JSON.stringify(await disk())).toBe(saved);expect(setItem.mock.calls.length).toBe(writes)}
+async function closeUnchanged(tree:any){const saved=JSON.stringify(await disk()),writes=setItem.mock.calls.length;await renderer.act(async()=>overlays(tree)[0].props.onClose());expect(overlays(tree)[0].props.visible).toBe(false);await renderer.act(async()=>overlays(tree)[0].props.onDismiss());await flush();expect(overlays(tree)).toHaveLength(0);expect(JSON.stringify(await disk())).toBe(saved);expect(setItem.mock.calls.length).toBe(writes)}
 
 test('focus start button reaches the real host only after the timer is on disk, and closes without writes',async()=>{
  const tree=await mount(<FocusStart/>,plan());held=true;

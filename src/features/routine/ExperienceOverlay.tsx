@@ -1,5 +1,6 @@
 import React,{useEffect} from 'react';
-import {AccessibilityInfo,Modal,Platform,ScrollView,Text,useWindowDimensions,View} from 'react-native';
+import {AccessibilityInfo,Platform,ScrollView,Text,useWindowDimensions,View} from 'react-native';
+import {ExperienceNativeModal} from './ExperienceNativeModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg,{Path} from 'react-native-svg';
 import type {FeedbackOverlay} from '../../lib/experienceFeedback';
@@ -13,7 +14,7 @@ import {BoriMascot} from './AnimalMascot';
 import {Action,Copy,Link} from './ui';
 
 /** Ian's immutable role contract supplies only available new friends/actions; preference IDs are never rewritten. */
-export function ExperienceOverlay({event,onClose,onNext,preview=false}:{event:FeedbackOverlay;onClose:()=>void;onNext:()=>void;preview?:boolean}){
+export function ExperienceOverlay({event,onClose,onNext,onDismiss,onUnpresentedClose,visible=true,preview=false}:{event:FeedbackOverlay;onClose:()=>void;onNext:()=>void;onDismiss?:()=>void;onUnpresentedClose?:()=>void;visible?:boolean;preview?:boolean}){
  const theme=useTheme(),{colors:c}=theme,insets=useSafeAreaInsets(),reduced=useReducedMotion(),{height,fontScale}=useWindowDimensions(),selected=useAnimalCharacter();
  const role=resolveFeedbackAnimal(event.kind,selected,{mode:'scene',reducedMotion:reduced}),penalty=event.kind==='penalty';
  const title=penalty?preview?'벌점 안내 예시':'벌점 기록을 저장했어요':event.title;
@@ -25,7 +26,7 @@ export function ExperienceOverlay({event,onClose,onNext,preview=false}:{event:Fe
  const heading=<Text accessibilityRole="header" {...koreanTitle.props} style={[type.heading,koreanTitle.style,{color:c.text,textAlign:'center',maxWidth:'100%',flexShrink:1}]}>{title}</Text>;
  const friend=<><BoriMascot character={role.character} action={role.action} frame={role.render==='still'?role.frame:undefined} size={fontScale>=1.4?120:Math.max(120,Math.min(220,height*.28))} interactive={false} autoMove={false} staticPose={reduced}/><Copy muted variant="caption">{role.usedIdleFallback?'기본 대기 동작':role.actionName}</Copy></>;
  useEffect(()=>{AccessibilityInfo.announceForAccessibility(`${title}. ${result}. ${detail}`)},[event.key,title,result,detail]);
- return <Modal visible supportedOrientations={['portrait','landscape']} animationType={reduced||Platform.OS==='web'?'none':'fade'} onRequestClose={onClose}>
+ return <ExperienceNativeModal kind="feedback" visible={visible} onDismiss={onDismiss} onUnpresentedClose={onUnpresentedClose} supportedOrientations={['portrait','landscape']} animationType={reduced||Platform.OS==='web'?'none':'fade'} onRequestClose={onClose}>
   <View testID="experience-overlay" accessibilityViewIsModal style={{flex:1,backgroundColor:backdrop,paddingTop:insets.top,paddingBottom:insets.bottom,paddingLeft:Math.max(insets.left,space.md),paddingRight:Math.max(insets.right,space.md)}}>
    <View style={{alignItems:'flex-end'}}><Link label="닫기" onPress={onClose}/></View>
    <ScrollView contentContainerStyle={{flexGrow:1,alignItems:'center',justifyContent:'center',gap:space.md,paddingVertical:space.md}}>
@@ -42,5 +43,5 @@ export function ExperienceOverlay({event,onClose,onNext,preview=false}:{event:Fe
    </ScrollView>
    <View style={{gap:space.xs,paddingVertical:space.sm}}><Action label={penalty?'확인하고 계속하기':event.next?.label??'계속하기'} onPress={onNext}/></View>
   </View>
- </Modal>;
+ </ExperienceNativeModal>;
 }

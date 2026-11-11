@@ -45,6 +45,8 @@ export function holdExperienceVisibility(){visibleOverlays++;let released=false;
 /** Memory-only UI state. No storage, ledger writes, automatic delays or restart replay. */
 export class FeedbackController{
  current:FeedbackOverlay|null=null;
+ closing=false;
+ constructor(private readonly awaitNativeDismiss=false){}
  private pending:FeedbackOverlay[]=[];
  private seen=new Set<string>();
  private blockers=new Set<symbol>();
@@ -63,7 +65,8 @@ export class FeedbackController{
   this.seen.add(receipt.key);this.pending.push({key:receipt.key,kind:'penalty',receipt});this.changed();
  };
  flush=()=>{if(this.foreground&&!this.current&&!this.blockers.size&&this.pending.length){this.current=this.pending.shift()!;this.changed()}};
- dismiss=()=>{this.current=null;this.changed()};
+ dismiss=()=>{if(!this.current||this.closing)return;if(this.awaitNativeDismiss)this.closing=true;else this.current=null;this.changed()};
+ completeDismiss=(key:string)=>{if(!this.closing||this.current?.key!==key)return false;this.current=null;this.closing=false;this.changed();return true};
  block=(_owner:string)=>{const token=Symbol(_owner);this.blockers.add(token);this.changed();let released=false;return()=>{if(!released){released=true;this.blockers.delete(token);this.changed()}}};
- setForeground=(value:boolean)=>{this.foreground=value;if(!value){this.current=null;this.pending=[]}this.changed()};
+ setForeground=(value:boolean)=>{this.foreground=value;if(!value){if(this.current&&this.awaitNativeDismiss)this.closing=true;else this.current=null;this.pending=[]}this.changed()};
 }
