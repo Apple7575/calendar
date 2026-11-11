@@ -1,4 +1,7 @@
-﻿import { useNavigation } from "@react-navigation/native";
+import {MascotVisible} from './mascotVisibility';
+import {useExperienceFeedback} from './ExperienceFeedbackProvider';
+import {reviewCompleteScene} from './nonPenaltyScenes';
+import { useIsFocused,useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import * as Crypto from "expo-crypto";
 import * as DocumentPicker from "expo-document-picker";
@@ -24,7 +27,6 @@ import { celebrate } from './Celebration';
 import { tapSuccess } from '../../lib/haptics';
 import {StudyFeedback,useStudyFeedback} from './useStudyFeedback';
 import {AdditionalCompletionCard} from './AdditionalCompletionCard';
-import {StudyFinishedCelebration} from './StudyFinishedCelebration';
 import {usePresentedStudyWord} from './usePresentedStudyWord';
 import {WordRewardProgress} from './WordRewardProgress';
 import {gradeRewardSeconds} from '../../lib/wordGrade';
@@ -35,7 +37,9 @@ export { StudySettingsScreen,StudyPreferencesScreen } from './StudySettingsScree
 export { StudyHomeScreen } from './StudyHomeScreen';
 
 export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps<"RoutineStudySession">) {
-  const { data, ready, dayKey, update,updateNow,undoStudy,retryStudyAdjustment } = useRoutine();
+  const { data, ready, dayKey, update,updateNow,readSaved,undoStudy,retryStudyAdjustment } = useRoutine();
+  const sceneFeedback=useExperienceFeedback(),focused=useIsFocused(),sceneVisible=useRef(focused);
+  useEffect(()=>{sceneVisible.current=focused;return()=>{sceneVisible.current=false;};},[focused]);
   const deckId=route.params.deckId;
   const additional = route.params.mode === "additional";
   const level: Level = route.params.level;
@@ -44,7 +48,6 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
   const [error, setError] = useState<string | null>(null);
   const [addedMinutes,setAddedMinutes]=useState(0);
   const [encouragement,setEncouragement]=useState('');
-  const [finishedCelebration,setFinishedCelebration]=useState(false);
   const [feedback,setFeedback]=useState<StudyFeedback|null>(null);
   useStudyFeedback(feedback);
   const celebrated=useRef(new Set<string>());
@@ -117,7 +120,12 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
         setAddedMinutes(value=>value+gained);
         const celebrationKey=`${dayKey}:${additional}:${deckId??'all'}:${batch}:${completed}`;
         if(completed>previousDone&&completed===total&&!celebrated.current.has(celebrationKey)){
-          celebrated.current.add(celebrationKey);setFeedback({kind:'complete',id:celebrationKey});tapSuccess();setFinishedCelebration(true);
+          celebrated.current.add(celebrationKey);
+          if(sceneVisible.current){
+            const saved=readSaved(),ids=new Set(batch.split('|')),samples=saved.words.filter(w=>ids.has(w.id)).map(w=>w.fields?.Word??w.front);
+            const accepted=sceneFeedback.show({...reviewCompleteScene(celebrationKey,completed,samples,gained),next:{label:'학습 화면으로',onPress:sceneFeedback.dismiss}});
+            if(accepted){setFeedback({kind:'complete',id:celebrationKey});tapSuccess();}
+          }
         }else if(gained>0){
           // 저장이 끝난 뒤, 단어 보상 구간이 실제로 올라간 만큼만 보여 준다(G4). 분량 완료와 겹치면 큰 축하가 +분을 이미 보여 주므로 생략한다.
           celebrate({kind:'wordStep',minutes:gained,character:'C02'});
@@ -133,8 +141,8 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     return minutes < 60 ? `${minutes}분 후` : minutes < 1440 ? `${Math.round(minutes / 60)}시간 후` : `${Math.round(minutes / 1440)}일 후`;
   };
   const grading = !word || sessionDay.current !== dayKey ? undefined : <StudyRatingBar revealed={revealed} busy={busy||!!data.pendingStudyAdjustment} onReveal={reveal} onAnswer={answer} interval={grade=>previews?intervalLabel(balanceAnswer(data,word,previews[grade].card).due):''} reward={grade=>word?gradeRewardSeconds(day,word.id,grade):0}/>;
-  const undo=async()=>{if(busy)return;const event=data.reviewHistory?.find(e=>e.id===data.studyUndo?.eventId);setBusy(true);setFeedback(null);try{await undoStudy();answeredKey.current=null;if(event)navigation.setParams({level:event.level??'full',deckId:event.deckId,mode:event.mode==='additional'?'additional':undefined});setRevealedKey(null);setAddedMinutes(0);setFinishedCelebration(false);setClock(new Date());}catch(e){setError(e instanceof Error?e.message:'채점을 취소하지 못했어요.');}finally{setBusy(false);}};
-  return <Page title={additional ? "추가 학습" : level === "min" ? "작게 복습하기" : "오늘의 학습"} right={<View style={u.row}>{!word&&canUndoStudy(data,dayKey)?<Link label="채점 취소" onPress={()=>void undo()}/>:null}<Link label="닫기" onPress={() => navigation.goBack()} /></View>} footer={grading} floatingFooter fillContent={!!word}>
+  const undo=async()=>{if(busy)return;const event=data.reviewHistory?.find(e=>e.id===data.studyUndo?.eventId);setBusy(true);setFeedback(null);try{await undoStudy();answeredKey.current=null;if(event)navigation.setParams({level:event.level??'full',deckId:event.deckId,mode:event.mode==='additional'?'additional':undefined});setRevealedKey(null);setAddedMinutes(0);setClock(new Date());}catch(e){setError(e instanceof Error?e.message:'채점을 취소하지 못했어요.');}finally{setBusy(false);}};
+  return <MascotVisible.Provider value={!sceneFeedback.active}><Page title={additional ? "추가 학습" : level === "min" ? "작게 복습하기" : "오늘의 학습"} right={<View style={u.row}>{!word&&canUndoStudy(data,dayKey)?<Link label="채점 취소" onPress={()=>void undo()}/>:null}<Link label="닫기" onPress={() => navigation.goBack()} /></View>} footer={grading} floatingFooter fillContent={!!word}>
     {deckId?<Copy muted size={12}>{data.decks.find(d=>d.id===deckId)?.name} · 이 덱만 학습 중</Copy>:null}
     <Progress value={progress.total ? progress.done / progress.total : 0} label="학습 진행률" />
     <View style={u.between}><Copy muted>{progress.done}/{progress.total}장 완료{progress.excluded?` · ${progress.excluded}장 제외`:''}</Copy><Copy muted>응답 {additional?extra?.responses??0:day.responses}회</Copy></View>
@@ -143,7 +151,6 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     {data.pendingStudyAdjustment?<CardView><Copy>채점을 취소했어요. 기기의 학습 보상을 되돌리는 중이에요.</Copy><Link label="보상 복원 다시 시도" onPress={retryStudyAdjustment}/></CardView>:null}
     {deckId===MY_DECK_ID?<Copy muted size={12}>내 단어는 공부만 해요 · 보상 구간에는 들어가지 않아요</Copy>:<><Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
     <Copy muted size={12}>다음 구간은 {reward.required+5}장에 +5분 · 오늘 단어 적립 합계 {reward.earned}분</Copy></>}
-    <StudyFinishedCelebration visible={finishedCelebration} granted={additional?extra?.reward?.granted:addedMinutes} excluded={progress.excluded} additional={additional} plan={additional?extra:undefined} count={progress.total} onClose={()=>{setFinishedCelebration(false);setFeedback(null)}}/>
     {sessionDay.current !== dayKey ? <CardView><Copy>새 하루가 시작됐어요. 기록은 저장했어요.</Copy><Action label="오늘 학습으로 돌아가기" onPress={() => navigation.goBack()} /></CardView> : word ? <StudyCard fill key={wordKey} word={word} revealed={revealed} onReveal={reveal} onUndo={canUndoStudy(data,dayKey)&&!busy?()=>void undo():undefined}/> : <CardView>
       <Copy size={23} weight="800">{!ready || !day.plan ? "오늘 카드를 준비하고 있어요" : additional ? "추가 분량을 마쳤어요" : progress.full ? "오늘 분량을 마쳤어요" : "계속 공부할 수 있어요"}</Copy>
       {!additional&&pendingAdditionalWords(data,dayKey,deckId).length?<Action label="하던 추가 학습 이어하기" disabled={busy} onPress={()=>navigation.setParams({mode:'additional',level:'full'})}/>:<AdditionalStudyChooser deferredCount={deferredReviewCount(data,dayKey,deckId)} newCount={additionalCandidates(data,dayKey,'new',deckId).length} reviewCount={additionalCandidates(data,dayKey,'review',deckId).length} busy={busy||!ready} onStart={(kind,count)=>void startMore(kind,count)}/>}
@@ -153,7 +160,7 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
       {deckId?<Link label="다른 덱의 오늘 학습 이어가기" onPress={()=>navigation.setParams({deckId:undefined,mode:undefined})}/>:null}
       <Copy muted size={12}>다음 복습이 내일 이후로 넘어가야 1장 완료예요. ‘다시’와 당일 재학습은 응답 횟수에만 기록돼요. 기본·추가 학습을 합쳐 10장, 그다음 15장, 20장처럼 5장씩 늘어난 분량마다 5분이에요. 하루 상한 없이 새벽 4시에 10장부터 다시 시작해요.</Copy>
     </CardView>}
-  </Page>;
+  </Page></MascotVisible.Provider>;
 }
 
 
