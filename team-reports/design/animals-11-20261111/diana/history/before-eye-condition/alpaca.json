@@ -1,0 +1,97 @@
+{
+  "animal": "alpaca",
+  "reviewer": "diana",
+  "reviewed_at_utc": "2026-11-11T02:13:42.139793+00:00",
+  "status": "internal_base_passed_awaiting_representative",
+  "scope": "internal_base_quality_only_no_production_permission",
+  "reference_sha256": {
+    "alpaca.png": "560b8e00278e844808ddadf5ffdcc4e95d057240e541fe5202d17319d9c8678b"
+  },
+  "output_sha256": {
+    "alpaca_idle.json": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda",
+    "alpaca_wave.json": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d"
+  },
+  "contract_revision": "v1.1",
+  "contract_sha256": "b147fe143330b12a434f3a9e3de97212a07407b822ca51b8c342e1d6b55cdbfa",
+  "june": {
+    "status": "passed",
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\nora-base-r1\\june-nora-base-r1.md",
+    "evidence_sha256": "6e7c6d8c65c83cb23e7738b07bd8b05d20e3e5042244ebd621bfb32513a3c364",
+    "original_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\nora-base-r1.md",
+    "original_sha256": "6e7c6d8c65c83cb23e7738b07bd8b05d20e3e5042244ebd621bfb32513a3c364",
+    "reviewed_output_sha256": {
+      "alpaca_idle.json": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda",
+      "alpaca_wave.json": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d"
+    }
+  },
+  "visual_evidence": [
+    "NORA-BASE-R1.md",
+    "evidence/nora-base-r1/browser-evidence.json",
+    "evidence/nora-base-r1/theo-nora-base.json"
+  ],
+  "identity_checks": {
+    "species_features_preserved": true,
+    "proportions_accepted_as_vector_approximation": true,
+    "flat_shading_simplification_accepted": true,
+    "sampled_open_closed_eyes_and_wave_readable": true,
+    "web_64_96px_samples_accepted": true
+  },
+  "anatomical_substitutions": [
+    {
+      "id": "14",
+      "slug": "loaf",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "fold forelegs and crouch",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    },
+    {
+      "id": "20",
+      "slug": "lick_paw",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "inspect foreleg fur",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    },
+    {
+      "id": "23",
+      "slug": "chase_tail",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "turn body and gaze toward short tail; distinguish from head-only look_back; do not add a long tail",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    }
+  ],
+  "size_target_exceptions": [],
+  "approved_for_30_expansion": false,
+  "actions_30_approved": false,
+  "native_iphone_verified": false,
+  "limitations": [
+    "Human inspection sampled frames; full-frame technical evidence is separate.",
+    "New 30-action files have not been rendered or reviewed.",
+    "No native iPhone test."
+  ],
+  "internal_review_status": "passed",
+  "production_authorized": false,
+  "representative_approval": {
+    "status": "pending",
+    "animal": "alpaca",
+    "evidence_path": null,
+    "evidence_sha256": null,
+    "verified_by": null
+  },
+  "policy_update": {
+    "at_utc": "2026-11-11T02:18:46.828158+00:00",
+    "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\2026-11-11-animals-11.md",
+    "source_sha256": "4c4dbcdaaf935da85e2882fc09a87ec2319b4d506cd96f541dd408e3a2714980",
+    "previous_internal_expansion_permission": "superseded_by_representative_approval_required",
+    "preserve_existing_idle_wave": true,
+    "new_expansion_must_stop": true
+  }
+}

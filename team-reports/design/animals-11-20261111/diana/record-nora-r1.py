@@ -1,4 +1,5 @@
-"""Record Diana's completed human review for these exact four hashes only."""
+"""Historical recorder, retired after the representative approval gate changed."""
+raise SystemExit('Retired: internal review cannot authorize production. Use the current representative-review workflow.')
 from pathlib import Path
 from datetime import datetime,timezone
 import hashlib,json

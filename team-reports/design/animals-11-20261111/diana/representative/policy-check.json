@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "representative_quality_approved": [
+    "alpaca",
+    "koala"
+  ],
+  "production_authorized_count": 0,
+  "no_repeat_representative_question": true,
+  "other_animals_not_approved": true,
+  "black_cat_existing_scope_only": true,
+  "retired_recorders_cannot_restore_old_permission": true
+}

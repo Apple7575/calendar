@@ -26,7 +26,7 @@ for animal,owner in ANIMALS.items():
     decision_path=HERE/'decisions'/(animal+'.json')
     decision=read_json(decision_path) if decision_path.exists() else None
     # An explicit Diana decision must bind current outputs and separate June evidence.
-    approved=False;status='awaiting_submission' if not candidates else 'awaiting_june'
+    approved=False;internal_passed=False;quality_approved=False;status='awaiting_submission' if not candidates else 'awaiting_june'
     layout_met=bool(candidate) and all(p.parent.name=='base' for p in candidate)
     if candidates and not layout_met:status='awaiting_contract_layout_and_june'
     if animal=='black_cat':status='existing_preserved_awaiting_june'
@@ -37,15 +37,24 @@ for animal,owner in ANIMALS.items():
         june=decision.get('june',{})
         june_path=Path(june.get('evidence_path') or '__missing__')
         evidence_bound=june_path.is_file() and sha(june_path)==june.get('evidence_sha256')
-        approved=(decision.get('reviewer')=='diana' and status=='base_approved_for_expansion' and decision.get('approved_for_30_expansion') is True and bool(current) and current==bound and june.get('reviewed_output_sha256')==current and june.get('status')=='passed' and evidence_bound and decision.get('contract_sha256')==sha(PORTFOLIO/'orders/contract.md'))
-        if status=='base_approved_for_expansion' and not approved:status='stale_or_incomplete_approval'
-    rows.append({'animal':animal,'owner':owner,'reference':source,'base_outputs':candidates,'base_layout_contract_met':layout_met,'manifest_present':(folder/'manifest.json').is_file(),'status':status,'approved_for_30_expansion':approved,'decision_path':str(decision_path) if decision else None,'native_iphone_verified':False})
+        internal_passed=(decision.get('reviewer')=='diana' and decision.get('internal_review_status')=='passed' and bool(current) and current==bound and june.get('reviewed_output_sha256')==current and june.get('status')=='passed' and evidence_bound)
+        rep=decision.get('representative_approval',{})
+        rep_path=Path(rep.get('evidence_path') or '__missing__')
+        rep_bound=(rep.get('animal')==animal and rep.get('verified_by')=='diana' and rep_path.is_file() and sha(rep_path)==rep.get('evidence_sha256'))
+        quality_approved=rep_bound and rep.get('quality_approved') is True
+        highlight=decision.get('highlight_review',{})
+        condition_passed=(rep.get('status')=='approved' or (rep.get('status')=='approved_with_conditions' and highlight.get('production_gate_passed') is True and highlight.get('reviewed_output_sha256')==current))
+        approved=(internal_passed and decision.get('production_authorized') is True and condition_passed and rep_bound)
+    internal_status='passed' if internal_passed else status
+    if animal=='black_cat':status='representative_quality_accepted_existing_scope_only'
+    else:status='representative_approved_for_production' if approved else ('representative_quality_approved_eye_highlight_pending' if quality_approved else ('awaiting_representative_approval' if candidates else 'awaiting_base_submission'))
+    rows.append({'animal':animal,'owner':owner,'reference':source,'base_outputs':candidates,'base_layout_contract_met':layout_met,'manifest_present':(folder/'manifest.json').is_file(),'internal_review_status':internal_status,'status':status,'requires_representative_approval':animal!='black_cat' and not quality_approved,'representative_quality_approved':quality_approved,'representative_approval':'approved_exact_animal' if approved else ('existing_quality_accepted' if animal=='black_cat' else ('approved_quality_eye_condition_pending' if quality_approved else 'pending')),'approved_for_30_expansion':approved,'production_authorized':approved,'existing_assigned_scope_work_allowed':animal=='black_cat','decision_path':str(decision_path) if decision else None,'native_iphone_verified':False})
 duplicate={'owl':sha(REFS/'owl.png'),'owl_duplicate':sha(REFS/'owl-duplicate.png')}
 duplicate['same_file_content']=duplicate['owl']==duplicate['owl_duplicate']
-result={'observed_at_utc':datetime.now(timezone.utc).isoformat(),'scope':'Diana intake only. Theo owns complete 13x30 automated verification.','contract':item(PORTFOLIO/'orders/contract.md'),'instruction':item(PORTFOLIO/'orders/2026-11-11-animals-11.md'),'expected_animals':13,'expected_action_mappings':390,'duplicate_reference':duplicate,'approved_for_30_expansion_count':sum(x['approved_for_30_expansion'] for x in rows),'animals':rows,'native_iphone_verified':False}
+result={'observed_at_utc':datetime.now(timezone.utc).isoformat(),'scope':'Internal review is not production permission. New11+dog require representative approval per animal. Black cat existing assigned scope only.','contract':item(PORTFOLIO/'orders/contract.md'),'instruction':item(PORTFOLIO/'orders/2026-11-11-animals-11.md'),'expected_animals':13,'expected_action_mappings':390,'duplicate_reference':duplicate,'internal_base_passed_count':sum(x['internal_review_status']=='passed' for x in rows),'approved_for_30_expansion_count':sum(x['approved_for_30_expansion'] for x in rows),'animals':rows,'native_iphone_verified':False}
 (HERE/'intake-status.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
-md=['# Diana 기본형 검수 접수 현황','',f"관측 시각 UTC: {result['observed_at_utc']}",'','신규11종+기존2종이에요. 접수 파일 유무와 최종 승인을 구분해요. 제작자 manifest의 통과 문자열은 승인으로 읽지 않아요.','', '| 동물 | 제작 담당 | 현재 기본형 JSON | Diana 단계 | 30개 확장 승인 |','|---|---|---:|---|---|']
-for r in rows:md.append(f"| {r['animal']} | {r['owner']} | {len(r['base_outputs'])} | {r['status']} | {'승인' if r['approved_for_30_expansion'] else '미승인'} |")
+md=['# Diana 기본형 검수 접수 현황','',f"관측 시각 UTC: {result['observed_at_utc']}",'','**알파카·코알라는 대표님 기본형 품질 승인 완료예요. 재승인 질문 없이 Nora 눈 하이라이트 수정→June→Diana 확인 후 두 종만 제작해요. 다른 신규9종+강아지는 대표님 확인 대기예요. 기존 idle/wave는 보존해요.**','', '| 동물 | 담당 | 기본형 JSON | 내부 검수 | 대표님/진행 상태 |','|---|---|---:|---|---|']
+for r in rows:md.append(f"| {r['animal']} | {r['owner']} | {len(r['base_outputs'])} | {r['internal_review_status']} | {'기존 맡은 작업만 허용' if r['animal']=='black_cat' else ('해당 종 제작 진행 가능' if r['approved_for_30_expansion'] else ('대표님 품질 승인 · 눈 하이라이트 검수 대기' if r['representative_quality_approved'] else '대표님 확인 대기 · 새 확장 중단'))} |")
 md+=['','원본 부엉이 중복 SHA256 일치: '+str(duplicate['same_file_content']),'','black_cat의 0은 신규 base 폴더 수예요. 기존 R2 30동작은 별도 원본 폴더에 보존돼 있고 제작 미완성 0개라는 뜻이 아니에요. Theo가 기존/신규 390개 대응을 따로 집계해요.','', '기본형 없는 상태를 반려나 실패로 세지 않아요. June 1차 문서와 동일 출력 해시를 받은 뒤 직접 판단해요. `FIDELITY.md`가 종별 기준이에요. `native_iphone_verified:false`예요.']
 (HERE/'STATUS.md').write_text('\n'.join(md)+'\n',encoding='utf-8')
 # Original files are displayed, not redrawn. Full PNG bytes stay unchanged.

@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "width": 1100,
+      "overflow": 0,
+      "images": 8,
+      "broken": 0,
+      "scripts": 0,
+      "forms": 0
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "images": 8,
+      "broken": 0,
+      "scripts": 0,
+      "forms": 0
+    },
+    {
+      "width": 320,
+      "overflow": 0,
+      "images": 8,
+      "broken": 0,
+      "scripts": 0,
+      "forms": 0
+    }
+  ]
+}

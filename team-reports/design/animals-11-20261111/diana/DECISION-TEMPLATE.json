@@ -2,7 +2,7 @@
   "animal": "replace_with_animal",
   "reviewer": "diana",
   "status": "awaiting_june",
-  "scope": "base_only",
+  "scope": "internal_base_review_only_requires_representative_approval",
   "reference_sha256": {},
   "output_sha256": {},
   "contract_sha256": null,
@@ -18,6 +18,14 @@
   "size_target_exceptions": [],
   "notes": ["This is a template, not an approval. Diana must inspect June-passed output hashes."],
   "approved_for_30_expansion": false,
+  "representative_approval": {
+    "status": "pending",
+    "animal": null,
+    "evidence_path": null,
+    "evidence_sha256": null,
+    "verified_by": null
+  },
+  "production_authorized": false,
   "actions_30_approved": false,
   "native_iphone_verified": false
 }

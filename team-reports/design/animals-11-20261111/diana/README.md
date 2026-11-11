@@ -1,6 +1,8 @@
 # Diana · 13종 최종 검수
 
-2026-11-11. 원본 충실도 기준은 `FIDELITY.md`, 접수 상태는 `STATUS.md`·`intake-status.json`이에요. `DECISION-TEMPLATE.json`은 승인서가 아닌 양식이에요.
+최신 예외: 알파카·코알라는 대표님 기본형 품질 승인 완료예요. 대표님께 재승인을 묻지 않고 Nora 눈 하이라이트 수정→June→Diana 최종 확인 뒤 두 종만 30동작을 진행해요. 그 전에는 제작 가능으로 표시하지 않아요. `EYE-HIGHLIGHT.md`와 `STATUS.md`가 현재 조건이에요. 아래 일반 대표님 대기 안내는 나머지 신규9종+강아지에 적용해요.
+
+2026-11-11 최신 절차: **신규11종+강아지는 내부 통과와 별개로 대표님 기본형 품질 확인/동물별 제작 진행 승인을 기다려요. 새 확장은 중단해요.** 검은고양이는 기존 맡은 범위만 계속해요. 원본 충실도 기준은 `FIDELITY.md`, 접수 상태는 `STATUS.md`·`intake-status.json`, 대표님 기본형 전달은 `REPRESENTATIVE-QUEUE.md`예요. `DECISION-TEMPLATE.json`은 내부 판정 양식이며 대표님 승인서가 아니에요.
 
 - 원본11종과 기존 dog/black_cat의 기준 프레임을 직접 봤어요. `reference-board.html`은 이를 그대로 포함한 참고 보드예요. 원본을 새 캐릭터로 그리거나 출력 후보로 보이게 만들지 않았어요.
 - 보드는 Desktop 전달본에 있어요. 원본 PNG 중복 커밋을 피하려고 Git에는 생성기만 보관해요. `python .../diana/snapshot.py`로 재생성해요. source/map와 계약 해시·13종 상태도 함께 갱신해요.

@@ -1,0 +1,54 @@
+{
+  "static_front_only": true,
+  "production_permission_count": 0,
+  "animals": [
+    {
+      "animal": "alpaca",
+      "shown_revision": "R1 before eye-highlight addition",
+      "internal_quality_review": "R1 passed",
+      "representative_quality": "R1 quality approved",
+      "representative_production_permission": "eye_highlight_followup_required",
+      "idle_json_sha256": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda",
+      "source_png_sha256": "560b8e00278e844808ddadf5ffdcc4e95d057240e541fe5202d17319d9c8678b",
+      "images": [
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\alpaca-light.png",
+          "sha256": "3cf1669efc746c524dd2dc7d4532c46c50d0b0e1a261ac0bdb0527f3bbb0aee3"
+        },
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\alpaca-dark.png",
+          "sha256": "a71b8493ee7f917e34127cd7d1eddec6d0899ff6dd3b8454ecf817e53260c3f2"
+        },
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\alpaca-transparent.png",
+          "sha256": "8a35fef75edf0d2d86d6cce7b9757e1a566dd53b0703b19c10fcf24827e2ca5a"
+        }
+      ],
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "koala",
+      "shown_revision": "R1 before eye-highlight addition",
+      "internal_quality_review": "R1 passed",
+      "representative_quality": "R1 quality approved",
+      "representative_production_permission": "eye_highlight_followup_required",
+      "idle_json_sha256": "d116c058b2b7d70b3860c1dbbda4796234f014098e64942f8b44b9fa031c8c27",
+      "source_png_sha256": "aa0a7f8425ddf13972786d94efa5d40da6d642e24725e13506c8d63a157ff0fa",
+      "images": [
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\koala-light.png",
+          "sha256": "950ddc1ec9be77668a71384b1580648a6227d3b5c4aa8781d604869b9ce09cd2"
+        },
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\koala-dark.png",
+          "sha256": "d8ff5bc3e19ded57d7372807078fb9eefbc35cbf2bf6f7a1342197d8c1a557e9"
+        },
+        {
+          "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\koala-transparent.png",
+          "sha256": "57b7f028a1992da721fb77919d565bb2eefea9b620144a8bb132888d429f7050"
+        }
+      ],
+      "native_iphone_verified": false
+    }
+  ]
+}
