@@ -34,7 +34,7 @@ describe('앨범 화면',()=>{
   const t=texts(await create(FriendAlbumScreen));
   expect(t).toContain('11월 9일 – 15일 · 이번 주');
   expect(t).toContain('이번 주에 만난 장면 2개 · 처음 만난 장면 1개');
-  expect(t.indexOf('pic:C01:A25')).toBeLessThan(t.indexOf('pic:C04:A30'));
+  expect(t.indexOf('pic:C05:A25')).toBeLessThan(t.indexOf('pic:C05:A30'));
   expect(t).toContain('1일 · 저녁 루틴');
  });
  test('처음 만난 장면에만 배지',async()=>{
@@ -45,7 +45,7 @@ describe('앨범 화면',()=>{
   expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='다음 주'&&n.props.onPress&&!n.props.disabled)).toHaveLength(0);
   await press(tree,'지난주');
   expect(texts(tree)).toContain('11월 2일 – 8일');
-  expect(texts(tree)).not.toContain('pic:C04:A30');
+  expect(texts(tree)).not.toContain('pic:C05:A30');
  });
  test('빈 주는 안내만',async()=>{
   context(emptyData());

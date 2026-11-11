@@ -13,10 +13,11 @@ import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import {useReducedMotion} from './motion';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Icon,Mascot,Page,u} from './ui';
+import {displayAnimalId} from './animalPresentation';
 
 const GAP=8,BIG_TEXT=1.3,PAGE_GUTTER=32,PAGE_MAX=460;
 type Nav=NativeStackNavigationProp<RootStackParamList>;
-const friend=(s:AlbumSceneView)=>s.friend as AnimalCharacterId,action=(s:AlbumSceneView)=>s.action as AnimalActionId;
+const friend=(s:AlbumSceneView)=>displayAnimalId(s.friend as AnimalCharacterId),action=(s:AlbumSceneView)=>s.action as AnimalActionId;
 const tileColor=(dark:boolean,id:AnimalCharacterId)=>(friendTile[dark?'dark':'light'] as Partial<Record<AnimalCharacterId,string>>)[id]??friendTile[dark?'dark':'light'].C04;
 
 /** BL-79: 친구 색 바탕 위 정지 그림. 칸이 많아 움직이지 않는다. */

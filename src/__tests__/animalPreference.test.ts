@@ -15,7 +15,7 @@ test('the black cat can be chosen and comes back after a restart',async()=>{
 test('an unknown saved value keeps the default friend, and is refused when set',async()=>{
  mockStore.set(KEY,'C99');
  const p=fresh();await p.loadAnimalPreference();
- expect(shown(p)).toBe('C01');
+ expect(shown(p)).toBe('C05');
  await expect(p.setAnimalCharacter('C99' as never)).rejects.toThrow();
  expect(mockStore.get(KEY)).toBe('C99');
 });
@@ -24,4 +24,9 @@ test('a new companion can be saved and restored without changing the preference 
  await fresh().setAnimalCharacter('C17');
  expect(mockStore.get(KEY)).toBe('C17');
  const next=fresh();await next.loadAnimalPreference();expect(shown(next)).toBe('C17');
+});
+
+test.each(['C01','C02','C03','C04'])('retired preference %s displays C05 without rewriting its saved ID',async id=>{
+ mockStore.set(KEY,id);const p=fresh();await p.loadAnimalPreference();expect(shown(p)).toBe('C05');expect(mockStore.get(KEY)).toBe(id);
+ await expect(p.setAnimalCharacter(id as never)).rejects.toThrow();expect(mockStore.get(KEY)).toBe(id);
 });
