@@ -1,7 +1,7 @@
 import React,{useCallback,useLayoutEffect,useRef} from 'react';
 import {AppState,Platform,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
-import {finishTabMeasurement,pendingTabMeasurement,type TabName} from '../lib/tabPerformance';
+import {cancelTabMeasurement,finishTabMeasurement,pendingTabMeasurement,type TabName} from '../lib/tabPerformance';
 
 /** Existing tabs may not emit onLayout again, so also sample on focus after their first layout. */
 export function MeasuredTabScreen({name,children}:{name:TabName;children:React.ReactNode}){
@@ -11,12 +11,19 @@ export function MeasuredTabScreen({name,children}:{name:TabName;children:React.R
   cancel();
   const id=pendingTabMeasurement(name);
   if(Platform.OS==='web'||!focused||!laidOut.current||id===null)return;
+  if(AppState.currentState!=='active'){cancelTabMeasurement(name);return;}
   frames.current.push(requestAnimationFrame(()=>{
    frames.current.push(requestAnimationFrame(()=>{
     if(AppState.currentState==='active')finishTabMeasurement(name,id);
    }));
   }));
  },[focused,name,cancel]);
+ useLayoutEffect(()=>{
+  const listener=AppState.addEventListener('change',state=>{
+   if(state!=='active'){cancel();cancelTabMeasurement(name);}
+  });
+  return()=>listener.remove();
+ },[cancel,name]);
  useLayoutEffect(()=>{measure();return cancel},[measure,cancel]);
  return <View style={{flex:1}} onLayout={()=>{laidOut.current=true;measure()}}>{children}</View>;
 }

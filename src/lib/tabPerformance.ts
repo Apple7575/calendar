@@ -11,6 +11,7 @@ export function beginTabMeasurement(from:string,to:string,start=clock()){
  pending={from:from as TabName,to:to as TabName,start,id:++serial};
 }
 export function pendingTabMeasurement(to:TabName){return pending?.to===to?pending.id:null;}
+export function cancelTabMeasurement(to:TabName){if(pending?.to===to)pending=null;}
 export function finishTabMeasurement(to:TabName,id:number){
  if(!pending||pending.id!==id||pending.to!==to)return;
  const ms=clock()-pending.start;

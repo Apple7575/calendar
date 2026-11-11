@@ -1,8 +1,10 @@
 import React from 'react';
 import {beginTabMeasurement,finishTabMeasurement,pendingTabMeasurement,tabPerformanceLines} from '../lib/tabPerformance';
 const mockFocus={value:true};
+const mockLifecycle={listeners:new Set<(state:string)=>void>()};
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>mockFocus.value}));
-jest.mock('react-native',()=>({Platform:{OS:'ios'},AppState:{currentState:'active'},View:'View'}));
+jest.mock('react-native',()=>({Platform:{OS:'ios'},AppState:{currentState:'active',addEventListener:(_event:string,listener:(state:string)=>void)=>{mockLifecycle.listeners.add(listener);return {remove:()=>mockLifecycle.listeners.delete(listener)}}},View:'View'}));
+import {AppState} from 'react-native';
 import {MeasuredTabScreen} from '../navigation/MeasuredTabScreen';
 const renderer=require('react-test-renderer');
 
@@ -42,4 +44,38 @@ test('cold tab waits for layout; warm tab samples again on focus, blur cancels f
  mockFocus.value=false;renderer.act(()=>tree.update(React.createElement(MeasuredTabScreen,{name:'Study',children:null})));
  expect(frames.size).toBe(0);
  renderer.act(()=>tree.unmount());request.mockRestore();cancel.mockRestore();
+});
+
+test.each([
+ ['inactive',false],['inactive',true],['background',false],['background',true],
+] as const)('discards a measurement interrupted by %s after first frame=%s, then measures a fresh tap', (state,afterFirstFrame)=>{
+ let now=100,serial=0;mockFocus.value=true;(AppState as any).currentState='active';
+ const frames=new Map<number,FrameRequestCallback>();
+ const clock=jest.spyOn(performance,'now').mockImplementation(()=>now);
+ const request=jest.spyOn(globalThis,'requestAnimationFrame').mockImplementation(cb=>{frames.set(++serial,cb);return serial});
+ const cancel=jest.spyOn(globalThis,'cancelAnimationFrame').mockImplementation(id=>{frames.delete(id)});
+ const tick=()=>{const work=[...frames.values()];frames.clear();renderer.act(()=>work.forEach(cb=>cb(now)))};
+ const change=(next:string)=>renderer.act(()=>{(AppState as any).currentState=next;mockLifecycle.listeners.forEach(listener=>listener(next))});
+ const before=tabPerformanceLines();let tree:any;
+ try{
+  beginTabMeasurement('Today','Study');
+  renderer.act(()=>{tree=renderer.create(React.createElement(MeasuredTabScreen,{name:'Study',children:null}))});
+  renderer.act(()=>tree.root.findByType('View').props.onLayout());
+  if(afterFirstFrame)tick();
+  now=120;change(state);
+  // Native animation frames can stop while the application is inactive/backgrounded.
+  now=5100;change('active');tick();tick();
+  expect(tabPerformanceLines()).toEqual(before);
+  expect(pendingTabMeasurement('Study')).toBeNull();
+  expect(frames.size).toBe(0);
+  mockFocus.value=false;renderer.act(()=>tree.update(React.createElement(MeasuredTabScreen,{name:'Study',children:null})));
+  beginTabMeasurement('Records','Study');mockFocus.value=true;
+  renderer.act(()=>tree.update(React.createElement(MeasuredTabScreen,{name:'Study',children:null})));
+  now+=32;tick();tick();
+  expect(tabPerformanceLines().at(-1)).toContain('Records→Study: 32ms');
+ }finally{
+  if(tree)renderer.act(()=>tree.unmount());
+  clock.mockRestore();request.mockRestore();cancel.mockRestore();
+ }
+ expect(mockLifecycle.listeners.size).toBe(0);
 });
