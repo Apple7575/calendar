@@ -19,6 +19,16 @@ jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>{throw new 
 const renderer=require('react-test-renderer');
 
 const T0=new Date(2026,10,8,14,0,0).getTime();
+
+test('BL-134 tab timing is included in the same report used by copy and the saved sheet',()=>{
+ const {beginTabMeasurement,finishTabMeasurement,pendingTabMeasurement}=require('../lib/tabPerformance');
+ const {strangeReportText}=require('../lib/strangeCopy');
+ beginTabMeasurement('Today','Study');
+ finishTabMeasurement('Study',pendingTabMeasurement('Study'));
+ const text=strangeReportText('settings',null);
+ expect(text).toMatch(/Today→Study: \d+ms/);
+ expect(text).toContain('네이티브 표시 보장 아님');
+});
 const selfCheck:SelfCheckResult[]=[{id:'build',title:'설치된 빌드 번호',state:'ok',detail:'빌드 55'}];
 const base=(over:Partial<StrangeReportInput>={}):StrangeReportInput=>({now:new Date(T0),where:'settings',installedBuild:'55',checklistBuild:55,platform:'ios',osVersion:'26.1',
  screen:'SettingsHub',trail:[],selfCheck,errors:[],...over});

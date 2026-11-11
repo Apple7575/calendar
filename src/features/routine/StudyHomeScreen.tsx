@@ -1,5 +1,5 @@
 import {priorityGate} from '../../lib/priorityPlan';
-﻿import React,{useState} from 'react';
+﻿import React,{useMemo,useState} from 'react';
 import {Text,View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -29,9 +29,10 @@ import {CommuteRadioHomeLine} from './CommuteRadioScreen';
 import {LongRadioHomeLine} from './LongRadioScreen';
 type Section='word'|'focus'|'speak'|'content';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
-function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
+const SectionPane=React.memo(function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
  return opened.includes(id)?<View style={{display:id===section?'flex':'none',gap:space.md}}><MascotVisible.Provider value={id===section}>{children()}</MascotVisible.Provider></View>:null;
-}
+// Render once on blur to stop native animations, then retain the hidden subtree until selected again.
+},(before,after)=>before.id!==before.section&&after.id!==after.section);
 /** 결정 #25: 학습 홈의 한 줄로만 알린다. 그리다 실패하면 이 줄만 사라진다(FeatureBoundary). */
 function RecallHomeLine({onOpen}:{onOpen:()=>void}){
  const {data}=useRoutine(),line=recallHomeLine(data);
@@ -41,11 +42,14 @@ export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
- const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
+ const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
+  const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
  const deckId=decks.some(d=>d.id===selected)?selected:undefined,progress=studyDeckProgress(planned,dayKey,deckId),started=!!getDay(data,dayKey).plan;
  const budget=wordRewardStatus(data,dayKey),pending=data.words.filter(w=>canStudyWord(w,dayKey)&&day.plan?.ids.includes(w.id)&&!day.complete.includes(w.id)&&(!deckId||w.deckId===deckId));
  const fresh=pending.filter(w=>w.card.state===State.New).length,learning=pending.filter(w=>w.card.state===State.Learning||w.card.state===State.Relearning).length,review=pending.length-fresh-learning;
  const label=deckId?decks.find(d=>d.id===deckId)!.name:decks.length===1?decks[0].name:'전체 단어장';
+  return {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites:data.words.filter(w=>w.favorite).length,issues:data.words.filter(w=>w.issue).length,lapses:lapseWords(data).length};
+ },[data,dayKey,selected]);
  const page=<Page title="학습" right={<SettingsButton/>}>
   <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'}]}/>
   {priorityGate(data,dayKey).blocked&&(section==='speak'||section==='content')?<Notice tone="warning" actionLabel="준비한 첫 행동으로 이동" onAction={()=>nav.navigate('Main',{screen:'Today'})}>{'오늘 먼저 시작하기로 한 공부가 있어요. '+priorityGate(data,dayKey).reason+' 보상은 적립하고 첫 공부 뒤 사용할 수 있어요.'}</Notice>
@@ -71,11 +75,10 @@ export function StudyHomeScreen(){
    <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음{gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:''}</Copy>{error?<Copy muted>{error}</Copy>:null}
    <FeatureBoundary name="street-word" fallback={null}><StreetWordSearch/></FeatureBoundary>
    <MenuRow title="복습 예정" subtitle="오늘·내일·날짜별 복습할 카드" icon="calendar-outline" onPress={()=>nav.navigate('StudyForecast',{deckId})}/>
-   <View style={{paddingHorizontal:4}}><MenuRow title="모아둔 단어" subtitle={`즐겨찾기 ${data.words.filter(w=>w.favorite).length} · 확인 필요 ${data.words.filter(w=>w.issue).length} · 자꾸 잊는 ${lapseWords(data).length}`} icon="star-outline" onPress={()=>nav.navigate('SavedStudy')}/><MenuRow title="내 단어장" subtitle={`${data.decks.length}개 단어장 · 카드 관리·컴퓨터에서 받기`} icon="albums-outline" onPress={()=>nav.navigate('StudySettings')}/><MenuRow title="학습 통계" subtitle="완료와 응답, 복습의 발자국" icon="stats-chart-outline" onPress={()=>nav.navigate('StudyHistory')}/></View>
+   <View style={{paddingHorizontal:4}}><MenuRow title="모아둔 단어" subtitle={`즐겨찾기 ${favorites} · 확인 필요 ${issues} · 자꾸 잊는 ${lapses}`} icon="star-outline" onPress={()=>nav.navigate('SavedStudy')}/><MenuRow title="내 단어장" subtitle={`${data.decks.length}개 단어장 · 카드 관리·컴퓨터에서 받기`} icon="albums-outline" onPress={()=>nav.navigate('StudySettings')}/><MenuRow title="학습 통계" subtitle="완료와 응답, 복습의 발자국" icon="stats-chart-outline" onPress={()=>nav.navigate('StudyHistory')}/></View>
   </>}</SectionPane>
  </Page>;
  // BL-48 (Diana (나), 주간 점검 W2-3): 학습 탭 안은 집중 칸도 앱 테마다. 집중 테마(검정)는 타이머 전체 화면부터라 탭 막대와 한 화면에 테마가 둘이 되지 않는다.
  // 감싸는 컴포넌트는 늘 같게 둔다. 탭을 바꿔도 Page(상단 안전 영역)를 다시 만들지 않는다. 다시 만들면 첫 프레임에 위 여백이 0이 되어 깜빡인다.
  return <ThemeOverride theme={undefined}>{page}</ThemeOverride>;
 }
-

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import LottieView from "lottie-react-native";
 
 export type BoriAnimationProps = {
@@ -14,7 +14,10 @@ export function BoriAnimation({ source, loop, active, onFinish, onFailure,stillF
   const animation = useRef<LottieView>(null),playing=active&&stillFrame===undefined;
   const total=typeof source==='object'&&source!==null&&'op' in source?Number(source.op):120;
   const first=typeof source==='object'&&source!==null&&'ip' in source?Number(source.ip):0;
-  useEffect(() => {if(!playing)animation.current?.pause();}, [playing]);
+  useLayoutEffect(() => {
+    if(playing)animation.current?.resume();else animation.current?.pause();
+    return ()=>animation.current?.pause();
+  }, [playing]);
   return <LottieView ref={animation} source={source} autoPlay={playing} loop={loop} speed={speed} progress={stillFrame===undefined?undefined:Math.max(0,Math.min(1,(stillFrame-first)/Math.max(1,total-first)))}
     resizeMode={resizeMode} style={{ width: "100%", height: "100%" }}
     onAnimationFinish={canceled => { if (!canceled) onFinish(); }}

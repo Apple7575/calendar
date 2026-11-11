@@ -14,6 +14,16 @@ const {BoriMascot}=require('../features/routine/AnimalMascot');
 const {MascotAutoMoves,MascotVisible}=require('../features/routine/mascotVisibility');
 const renderer=require('react-test-renderer');
 
+test('shared native layers also stop inside a hidden study section',()=>{
+ const {AnimalSharedLayer}=require('../features/routine/AnimalSharedScene');
+ const node=(visible:boolean)=>React.createElement(MascotVisible.Provider,{value:visible},React.createElement(AnimalSharedLayer,{id:'morning_back',animated:true}));
+ let tree:any;
+ renderer.act(()=>{tree=renderer.create(node(true))});expect(mockState.animation.active).toBe(true);
+ renderer.act(()=>tree.update(node(false)));expect(mockState.animation.active).toBe(false);
+ renderer.act(()=>tree.update(node(true)));expect(mockState.animation.active).toBe(true);
+ renderer.act(()=>tree.unmount());
+});
+
 const P=IDLE_MOTION.periodMs;
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;(AppState as any).currentState='active'});
 beforeEach(()=>{Object.assign(mockState,{focused:true,reduced:false,timer:null,animation:null});jest.useFakeTimers({doNotFake:['nextTick','setImmediate']});jest.setSystemTime(new Date(2026,10,10,9))});
