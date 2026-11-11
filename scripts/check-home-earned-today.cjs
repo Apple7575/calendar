@@ -16,6 +16,14 @@ const out='.expo/home-earned-today';fs.mkdirSync(out,{recursive:true});
   await page.getByTestId('home-earned-today').waitFor();
   assert.equal(await page.getByTestId('home-earned-today').innerText(),`오늘 번 시간 +${minutes}분`);
   await page.screenshot({path:`${out}/earned-${minutes}-390.png`});
+  await page.getByTestId('home-metrics').evaluate(root=>{
+   for(const e of root.querySelectorAll('div,span'))if(Array.from(e.childNodes).some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim())){
+    const s=getComputedStyle(e);e.style.fontSize=parseFloat(s.fontSize)*2+'px';if(s.lineHeight!=='normal')e.style.lineHeight=parseFloat(s.lineHeight)*2+'px';
+   }
+  });
+  const metrics=await page.getByTestId('home-metrics').boundingBox(),earned=await page.getByTestId('home-earned-today').boundingBox();
+  assert.ok(earned.x>=metrics.x&&earned.x+earned.width<=metrics.x+metrics.width+1,'earned label stays inside metrics');
+  await page.screenshot({path:`${out}/earned-${minutes}-large-390.png`});
   await page.getByRole('button',{name:`쓸 수 있는 시간 0분. 오늘 번 시간 +${minutes}분`,exact:true}).click();
   await page.getByText('지금 사용 가능',{exact:true}).waitFor();assert.deepEqual(errors,[]);
   console.log('PASS',minutes,'earned shown beside available, summary opens');await context.close();
