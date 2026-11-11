@@ -6,7 +6,7 @@ import type {RoutineData} from '../../lib/routineModel';
 import {addSmallGoal,completeSmallGoal,defaultDue,deleteSmallGoal,dueAtFrom,dueParts,editSmallGoal,readSmallGoals,SMALL_GOAL_POLICY,smallGoalNews,smallGoalProgress,smallGoalViews,waiversLeft,wrapsAsKorean,type SmallGoal,type SmallGoalTone,type SmallGoalView} from '../../lib/smallGoals';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
-import {space} from '../../theme/tokens';
+import {control,space} from '../../theme/tokens';
 import {CountUp} from './motion';
 import {useRoutine} from './RoutineProvider';
 import {SmallGoalDueInput} from './SmallGoalDueInput';
@@ -53,7 +53,7 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   const {row,status}=view,open=selected===row.id,canEdit=(status==='open'||status==='soon')&&(row.editCount??0)<SMALL_GOAL_POLICY.freeEdits,mark=status==='soon'?'time-outline':status==='onTime'?'checkmark':null;
   return <View key={row.id} style={{gap:space.xs}}>
    <View style={{flexDirection:fontScale>1.3?'column':'row',alignItems:fontScale>1.3?'stretch':'center',gap:space.sm}}>
-    <Pressable accessibilityRole="button" accessibilityLabel={[`${row.title}, ${view.line}`,view.hint].filter(Boolean).join('. ')} accessibilityState={{expanded:open}} onPress={()=>{setSelected(open?'':row.id);setDeleting('');}} style={{flex:fontScale>1.3?undefined:1,gap:space.xxs}}>
+    <Pressable accessibilityRole="button" accessibilityLabel={[`${row.title}, ${view.line}`,view.hint].filter(Boolean).join('. ')} accessibilityState={{expanded:open}} onPress={()=>{setSelected(open?'':row.id);setDeleting('');}} style={{flex:fontScale>1.3?undefined:1,minWidth:0,minHeight:control.touch,justifyContent:'center',gap:space.xxs}}>
      <Copy variant="label" korean={wrapsAsKorean(row.title)} muted={status==='onTime'}>{row.title}</Copy>
      <View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}>
       {mark?<Icon name={mark} size={16} color={toneColor[view.tone]}/>:null}
@@ -63,7 +63,7 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
     </Pressable>
     {view.canComplete?<Action compact secondary={row.id!==firstSoon} label="완료" accessibilityLabel={`${row.title} 완료`} disabled={busy} onPress={()=>void finish(row)}/>:null}
    </View>
-   {open?<View style={{flexDirection:'row',gap:space.md}}>
+   {open?<View style={{flexDirection:fontScale>1.3?'column':'row',alignItems:fontScale>1.3?'stretch':'center',flexWrap:'wrap',gap:space.sm}}>
     {canEdit?<Link muted label="한 번 고치기" onPress={()=>{setEditing({id:row.id,title:row.title,...dueParts(row.dueAt)});setSelected('');}}/>:null}
     <Link muted label="지우기" onPress={()=>setDeleting(row.id)}/>
    </View>:null}
@@ -71,7 +71,7 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   </View>;
  };
  return <CardView>
-  <View style={{flexDirection:'row',justifyContent:'space-between',gap:space.sm}}><Copy variant="section">작은 목표</Copy>{progress.total?<Copy variant="label" muted>{`완료 ${progress.done}/${progress.total}`}</Copy>:null}</View>
+  <View style={{flexDirection:fontScale>1.3?'column':'row',flexWrap:'wrap',justifyContent:'space-between',gap:space.sm}}><Copy variant="section">작은 목표</Copy>{progress.total?<Copy variant="label" muted>{`완료 ${progress.done}/${progress.total}`}</Copy>:null}</View>
   {progress.total?<Progress value={progress.done/progress.total} label={`작은 목표 완료 ${progress.done}개, 전체 ${progress.total}개`}/>:null}
   {news.filter(item=>!justEarned||item.tone!=='success').map(item=><Notice key={item.text} tone={item.tone} korean={wrapsAsKorean(item.text)}>{item.text}</Notice>)}
   {justEarned?<Notice tone="success" korean>기한 안에 끝냈어요. <CountUp value={justEarned} prefix="+" suffix="분" animateInitial delay={150} style={{fontWeight:'800'}}/> 받았어요</Notice>:null}
@@ -82,7 +82,7 @@ export function SmallGoalsCard({goal}:{goal:Goal}){
   {form?<View style={{gap:space.sm}}>
    <Field label={form.id?'작은 목표 고치기':'작은 목표'} value={form.title} onChangeText={title=>{setTitleError('');setEditing({...form,title});}} placeholder="예: 1장 5쪽 읽기" maxLength={SMALL_GOAL_POLICY.titleLimit} error={titleError||undefined}/>
    <SmallGoalDueInput date={form.date} clock={form.clock} today={dayKey} onDate={date=>setEditing({...form,date})} onClock={clock=>setEditing({...form,clock})}/>
-   <View style={{flexDirection:'row',alignItems:'center',gap:space.md}}>
+   <View style={{flexDirection:fontScale>1.3?'column':'row',alignItems:fontScale>1.3?'stretch':'center',flexWrap:'wrap',gap:space.sm}}>
     <Action compact label={form.id?'고치기':'추가'} loading={busy} onPress={()=>void save()}/>
     {editing&&views.length?<Link muted label="취소" onPress={()=>{setEditing(null);setTitleError('');setError('');}}/>:null}
    </View>
