@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-11",
+  "originalCommit": "0ef647a0b4387fb5c67362daf38ec669151f8656",
+  "files": [
+    {
+      "file": "ep02.json",
+      "workingAndDeliveredSha256": "5a451a8ae6c5aa03f79c98fed606b37637a4dc8bc6fe0a712bf6c8dfb7dbf0c8",
+      "gitBlobSha256": "356769c4ca5b062facca9fdb168ea048154cb5d8ba95eeb9121558605ca470c4",
+      "workingNewline": "CRLF",
+      "gitNewline": "LF",
+      "workingAndDeliveredByteEqual": true,
+      "gitEqualAfterNewlineNormalization": true,
+      "gitJsonEqual": true,
+      "utf8StrictDecode": true
+    },
+    {
+      "file": "ep03.json",
+      "workingAndDeliveredSha256": "1b20fa6a50d22bc63e8a76568f3ba2e07bf85739343c84bb6e5b0f431445bd92",
+      "gitBlobSha256": "16c376e14208ab2d065daaf40e1f13f7c28f6d66df84da30aa6da0cf9b226888",
+      "workingNewline": "CRLF",
+      "gitNewline": "LF",
+      "workingAndDeliveredByteEqual": true,
+      "gitEqualAfterNewlineNormalization": true,
+      "gitJsonEqual": true,
+      "utf8StrictDecode": true
+    },
+    {
+      "file": "ep04.json",
+      "workingAndDeliveredSha256": "2b1bfb84d4e536cfc73bda870c76c255ae878657a1e1c7d0ce4f6c858448adfd",
+      "gitBlobSha256": "ae0ec080578d683be18c4dfbeeb519c1bb069543ced90179d6ab71e097eadfa9",
+      "workingNewline": "CRLF",
+      "gitNewline": "LF",
+      "workingAndDeliveredByteEqual": true,
+      "gitEqualAfterNewlineNormalization": true,
+      "gitJsonEqual": true,
+      "utf8StrictDecode": true
+    },
+    {
+      "file": "ep05.json",
+      "workingAndDeliveredSha256": "b0b284a897ede44973ca050a2ba7b1388d2f16b8782c5477f6e50765eee45b4e",
+      "gitBlobSha256": "bbc1976c883c62e57829946e01f1f297044bfc8e6d05d3e25e91c6e8e60ab590",
+      "workingNewline": "CRLF",
+      "gitNewline": "LF",
+      "workingAndDeliveredByteEqual": true,
+      "gitEqualAfterNewlineNormalization": true,
+      "gitJsonEqual": true,
+      "utf8StrictDecode": true
+    },
+    {
+      "file": "ep06.json",
+      "workingAndDeliveredSha256": "9dff064606f6d51dc1d819326b454fa41e847cd1b1793a9e3e955d6f08eb0f40",
+      "gitBlobSha256": "c4f9f3e206096c201ad12ce71f39e8b1de43912f4e628e440f319b3ac3eb0ee6",
+      "workingNewline": "CRLF",
+      "gitNewline": "LF",
+      "workingAndDeliveredByteEqual": true,
+      "gitEqualAfterNewlineNormalization": true,
+      "gitJsonEqual": true,
+      "utf8StrictDecode": true
+    }
+  ]
+}
