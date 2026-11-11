@@ -1,0 +1,23 @@
+{
+  "animal": "replace_with_animal",
+  "reviewer": "diana",
+  "status": "awaiting_june",
+  "scope": "base_only",
+  "reference_sha256": {},
+  "output_sha256": {},
+  "contract_sha256": null,
+  "june": {
+    "status": "pending",
+    "evidence_path": null,
+    "evidence_sha256": null,
+    "reviewed_output_sha256": {}
+  },
+  "visual_evidence": [],
+  "identity_checks": {},
+  "anatomical_substitutions": [],
+  "size_target_exceptions": [],
+  "notes": ["This is a template, not an approval. Diana must inspect June-passed output hashes."],
+  "approved_for_30_expansion": false,
+  "actions_30_approved": false,
+  "native_iphone_verified": false
+}

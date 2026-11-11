@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "native_iphone_verified": false,
+  "cases": [
+    {
+      "width": 1100,
+      "overflow": 0,
+      "animals": 13,
+      "broken": 0
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "animals": 13,
+      "broken": 0
+    },
+    {
+      "width": 320,
+      "overflow": 0,
+      "animals": 13,
+      "broken": 0
+    }
+  ]
+}

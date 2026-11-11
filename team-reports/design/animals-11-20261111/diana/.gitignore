@@ -1,0 +1,4 @@
+# Generated board embeds original reference PNGs. Delivered in the portfolio;
+# regenerate locally with snapshot.py rather than duplicating source images in Git.
+reference-board.html
+__pycache__/
