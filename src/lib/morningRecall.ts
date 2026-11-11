@@ -5,9 +5,9 @@ import {RECALL_CHARS_MAX,RECALL_QUESTIONS,validateRecallQuestions,type RecallQue
 /**
  * BL-96 (#43) 다음 날 아침 1분 회상. 어제 필기 영수증의 글(handwritingReceipts[].lines)로 질문 3개를 만든다.
  * 이 파일은 기기 안 계산만 한다: 돈·스크린타임·지갑·영수증은 읽기만 하고 바꾸지 않는다.
- * AI 질문은 결정 #83으로 켰다. 호출은 morningRecallApi.ts가 하고, 실패하면 아래 localRecallQuestions(AI 없음, 비용 0)를 쓴다.
+ * AI는 기본 꺼짐이다. 아침 카드는 localRecallQuestions(AI 없음, 비용 0)만 쓴다.
  */
-export const MORNING_RECALL_AI_DEFAULT:boolean=true;
+export const MORNING_RECALL_AI_DEFAULT:boolean=false;
 export const MORNING_RECALL_QUESTIONS=RECALL_QUESTIONS;
 export const MORNING_RECALL_CHARS_MAX=RECALL_CHARS_MAX;
 export {validateRecallQuestions,type RecallQuestion};

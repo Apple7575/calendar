@@ -14,6 +14,7 @@ import {MenuRow,Segments,SettingsButton} from './experience';
 import {space,type} from '../../theme/tokens';
 import {FocusStart} from './FocusStart';
 import {SpeakingHome} from './SpeakingHome';
+import {MorningRecallHome} from './MorningRecallCard';
 import {ContentHome} from './ContentHome';
 import {MascotVisible} from './mascotVisibility';
 import {lapseWords} from '../../lib/lapseWords';
@@ -46,6 +47,7 @@ export function StudyHomeScreen(){
  const label=deckId?decks.find(d=>d.id===deckId)!.name:decks.length===1?decks[0].name:'전체 단어장';
  const page=<Page title="학습" right={<SettingsButton/>}>
   <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'}]}/>
+  <FeatureBoundary name="morning-recall" fallback={null}><MorningRecallHome/></FeatureBoundary>
   {priorityGate(data,dayKey).blocked&&(section==='speak'||section==='content')?<Notice tone="warning" actionLabel="준비한 첫 행동으로 이동" onAction={()=>nav.navigate('Main',{screen:'Today'})}>{'오늘 먼저 시작하기로 한 공부가 있어요. '+priorityGate(data,dayKey).reason+' 보상은 적립하고 첫 공부 뒤 사용할 수 있어요.'}</Notice>
   :priorityGate(data,dayKey).blocked?<CardView><Copy weight="800">오늘 먼저 시작하기로 한 공부</Copy><Copy size={13}>{priorityGate(data,dayKey).reason}</Copy><Link label="준비한 첫 행동으로 이동" onPress={()=>nav.navigate('Main',{screen:'Today'})}/><Copy muted size={12}>단어도 자유롭게 공부할 수 있어요. 보상은 적립하고 첫 공부 뒤 사용할 수 있어요.</Copy></CardView>:null}
   <SectionPane id="focus" section={section} opened={opened}>{()=><FocusStart/>}</SectionPane>

@@ -1,0 +1,51 @@
+import React from 'react';
+import {Text,View} from 'react-native';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
+jest.mock('../features/routine/ui',()=>{
+ const R=require('react'),{Text,View}=require('react-native');
+ return {CardView:({children}:any)=>R.createElement(View,null,children),Copy:({children}:any)=>R.createElement(Text,null,children),Action:({label,...props}:any)=>R.createElement(Text,{...props,testID:label},label)};
+});
+jest.mock('../lib/supabase',()=>({supabase:{}}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:jest.fn()}));
+import {MorningRecallCard,MorningRecallHome} from '../features/routine/MorningRecallCard';
+const renderer=require('react-test-renderer');
+const input={day:'2026-11-09',subject:'수학',lines:['적분은 넓이를 구하는 계산','부분적분은 순서가 중요하다']};
+beforeAll(()=>warmRender(()=> <View><Text>warm</Text></View>),WARM_TIMEOUT);
+test('can recall, reveal each answer and finish without changing the source',async()=>{
+ const before=JSON.stringify(input);let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(<MorningRecallCard input={input}/>)});
+ const text=()=>JSON.stringify(tree.toJSON());
+ expect(text()).toContain('아침에 1분 시험');expect(text()).not.toContain('정답 ·');
+ await renderer.act(async()=>tree.root.findByProps({testID:'시험 시작하기'}).props.onPress());
+ expect(text()).toContain('1 / 2');expect(text()).toContain('＿＿＿＿');
+ await renderer.act(async()=>tree.root.findByProps({testID:'정답 보기'}).props.onPress());
+ expect(text()).toContain('정답 ·');
+ await renderer.act(async()=>tree.root.findByProps({testID:'다음 문제'}).props.onPress());
+ expect(text()).toContain('2 / 2');expect(text()).not.toContain('정답 ·');
+ await renderer.act(async()=>tree.root.findByProps({testID:'정답 보기'}).props.onPress());
+ await renderer.act(async()=>tree.root.findByProps({testID:'시험 마치기'}).props.onPress());
+ expect(text()).toContain('아침 회상을 마쳤어요');expect(JSON.stringify(input)).toBe(before);
+ await renderer.act(async()=>tree.unmount());
+});
+test.each([null,{...input,lines:['하나']}])('explains missing or insufficient notes without a start action',async(value)=>{
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(<MorningRecallCard input={value}/>)});
+ expect(tree.root.findAllByProps({testID:'시험 시작하기'})).toHaveLength(0);
+ expect(JSON.stringify(tree.toJSON())).toContain(value?'빈칸 문제를 만들기':'어제 읽힌 필기');
+ await renderer.act(async()=>tree.unmount());
+});
+test('home hides before loading and clears revealed answers when the routine day changes',async()=>{
+ const useRoutine=require('../features/routine/RoutineProvider').useRoutine;
+ const state={ready:false,accountId:'owner',dayKey:'2026-11-10',now:new Date('2026-11-10T08:00:00+09:00'),data:{handwritingReceipts:[{day:input.day,subject:input.subject,lines:input.lines}]}};
+ useRoutine.mockImplementation(()=>state);let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(<MorningRecallHome/>)});
+ expect(tree.toJSON()).toBeNull();
+ state.ready=true;await renderer.act(async()=>tree.update(<MorningRecallHome/>));
+ await renderer.act(async()=>tree.root.findByProps({testID:'시험 시작하기'}).props.onPress());
+ await renderer.act(async()=>tree.root.findByProps({testID:'정답 보기'}).props.onPress());
+ expect(JSON.stringify(tree.toJSON())).toContain('정답 ·');
+ state.dayKey='2026-11-11';state.now=new Date('2026-11-11T08:00:00+09:00');
+ await renderer.act(async()=>tree.update(<MorningRecallHome/>));
+ expect(JSON.stringify(tree.toJSON())).not.toContain('정답 ·');
+ expect(JSON.stringify(tree.toJSON())).toContain('어제 읽힌 필기');
+ await renderer.act(async()=>tree.unmount());
+});

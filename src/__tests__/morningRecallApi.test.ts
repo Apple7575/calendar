@@ -3,6 +3,9 @@ import {kstDay} from '../../supabase/functions/_shared/aiUsage';
 import {localRecallQuestions} from '../lib/morningRecall';
 import {loadMorningRecall} from '../lib/morningRecallApi';
 
+// 서버 경로 회귀 검사는 명시적으로 켠 환경에서만 실행한다. 제품 기본 꺼짐은 별도 검사한다.
+jest.mock('../lib/morningRecall',()=>({...jest.requireActual('../lib/morningRecall'),MORNING_RECALL_AI_DEFAULT:true}));
+
 const mockStore=new Map<string,string>();
 const mockOrder:string[]=[];
 const mockInvoke=jest.fn();

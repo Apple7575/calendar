@@ -12,8 +12,8 @@ const data=(...r:HandwritingReceipt[])=>({...emptyData(),handwritingReceipts:r})
 const L=['적분은 넓이를 구하는 계산','부분적분은 순서가 중요하다','치환하면 범위도 바뀐다','로그의 미분은 역수이다'];
 
 describe('morningRecallInput',()=>{
- it('is on (decision #83) and takes only yesterday',()=>{
-  expect(MORNING_RECALL_AI_DEFAULT).toBe(true);
+ it('is off by default and takes only yesterday',()=>{
+  expect(MORNING_RECALL_AI_DEFAULT).toBe(false);
   const d=data(rec('a','2026-11-09','수학',L),rec('b','2026-11-08','영어',['old line here']));
   expect(morningRecallInput(d,now)).toEqual({day:'2026-11-09',subject:'수학',lines:L});
  });
