@@ -1,5 +1,6 @@
 import React from 'react';
-import {Modal,View} from 'react-native';
+import {View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import type {AdditionalPlan} from '../../lib/routineModel';
 import {extraReceipt} from '../../lib/rewardReceipt';
 import {getDay} from '../../lib/routineModel';

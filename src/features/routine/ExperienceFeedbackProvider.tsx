@@ -1,18 +1,30 @@
-import React,{createContext,useContext,useEffect,useLayoutEffect,useMemo,useState,useSyncExternalStore} from 'react';
+import React,{useContext,useEffect,useLayoutEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {AppState} from 'react-native';
-import {FeedbackController,holdExperienceVisibility,subscribePenaltyFeedback,type ExperienceEvent} from '../../lib/experienceFeedback';
+import {NavigationContainerRefContext} from '@react-navigation/native';
+import {FeedbackController,holdExperienceVisibility,subscribePenaltyFeedback} from '../../lib/experienceFeedback';
 import {useRoutine} from './RoutineProvider';
+import {MascotVisible} from './mascotVisibility';
 
-export type ExperienceFeedbackValue={show:(event:ExperienceEvent)=>boolean;dismiss:()=>void;active:boolean;block:(owner:string)=>()=>void};
-const nothing=()=>{};
-const Context=createContext<ExperienceFeedbackValue>({show:()=>false,dismiss:nothing,active:false,block:()=>nothing});
-export const useExperienceFeedback=()=>useContext(Context);
+import {ExperienceFeedbackContext as Context,useExperienceFeedback} from './ExperienceFeedbackContext';
+export {useExperienceFeedback,useExperienceBlock,type ExperienceFeedbackValue} from './ExperienceFeedbackContext';
 export function ExperienceFeedbackRoot({children}:{children:React.ReactNode}){
- const {accountId}=useRoutine();return <ExperienceFeedbackProvider key={accountId??'signed-out'} owner={accountId??'signed-out'}>{children}</ExperienceFeedbackProvider>;
+ const {accountId}=useRoutine();return <ExperienceFeedbackProvider key={accountId??'signed-out'} owner={accountId??'signed-out'}><FeedbackNavigationBlocker/>{children}</ExperienceFeedbackProvider>;
 }
-export function useExperienceBlock(blocked:boolean,owner:string){
- const {block}=useExperienceFeedback();
- useLayoutEffect(()=>blocked?block(owner):undefined,[blocked,owner,block]);
+const BLOCKING_ROUTES=new Set(['EarnedReward','RoutineReward','NextStudy','RecallWrite','PhotoViewer','QuickAdd','Camera','RoutinePlayer']);
+/** Native-stack modal and existing celebration routes own the screen until they close. */
+function FeedbackNavigationBlocker(){
+ const navigation=useContext(NavigationContainerRefContext),{block,active,dismiss}=useExperienceFeedback();
+ useEffect(()=>{
+  let release:(()=>void)|undefined;
+  const check=()=>{
+   const name=navigation?.isReady()?navigation.getCurrentRoute()?.name:undefined;
+   if(name&&BLOCKING_ROUTES.has(name)){release??=block('navigation-modal');if(active)dismiss()}
+   else{release?.();release=undefined;}
+  };
+  check();const unsubscribe=navigation?.addListener('state',check);
+  return()=>{unsubscribe?.();release?.()};
+ },[navigation,block,active,dismiss]);
+ return null;
 }
 /** Mount once inside NavigationContainer. A user change remounts this component and discards every UI event. */
 export function ExperienceFeedbackProvider({children,owner}:{children:React.ReactNode;owner:string}){
@@ -30,5 +42,5 @@ export function ExperienceFeedbackProvider({children,owner}:{children:React.Reac
  useLayoutEffect(()=>event?holdExperienceVisibility():undefined,[event?.key]);
  const value=useMemo(()=>({show:controller.show,dismiss:controller.dismiss,active:!!event,block:controller.block}),[controller,!!event]);
  const next=()=>{if(!event||controller.current?.key!==event.key)return;controller.dismiss();if(event.kind!=='penalty')event.next?.onPress()};
- return <Context.Provider value={value}>{children}{event&&Overlay?<Overlay event={event} onClose={controller.dismiss} onNext={next}/>:null}</Context.Provider>;
+ return <Context.Provider value={value}><MascotVisible.Provider value={!event}>{children}</MascotVisible.Provider>{event&&Overlay?<Overlay event={event} onClose={controller.dismiss} onNext={next}/>:null}</Context.Provider>;
 }

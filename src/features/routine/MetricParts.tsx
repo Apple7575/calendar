@@ -1,6 +1,7 @@
 // 홈 숫자 3개 공통 틀(BL-20, 결정 #14): 큰 숫자 → 이번 주 → 내역 → 관련 설정. 시트와 상세 화면이 같은 부품을 쓴다.
 import React,{ReactNode} from 'react';
-import {Modal,Pressable,Text,View} from 'react-native';
+import {Pressable,Text,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useTheme} from '../../theme/ThemeContext';
 import {space,type} from '../../theme/tokens';

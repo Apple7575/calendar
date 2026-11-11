@@ -1,3 +1,6 @@
+import {useExperienceBlock} from './ExperienceFeedbackProvider';
+import {useIsFocused} from '@react-navigation/native';
+import {focusQuitPenalty,penaltyLabel} from '../../lib/focusPenalty';
 import React from 'react';
 import {AccessibilityInfo,Animated,Pressable,ScrollView,Text,View,useWindowDimensions} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
@@ -36,6 +39,7 @@ export function EarnedRewardScreen(props:RootScreenProps<'EarnedReward'>){
  return <FocusThemeProvider><EarnedRewardPage {...props}/></FocusThemeProvider>;
 }
 function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
+ useExperienceBlock(useIsFocused(),'earned-reward');
  const p=route.params,{data,dayKey,native,update}=useRoutine(),[busy,setBusy]=React.useState(false),[error,setError]=React.useState(''),{height,width,fontScale}=useWindowDimensions();
  const receipt=p.kind==='handwriting'?data.handwritingReceipts?.find(r=>r.id===p.id):undefined;
  const batch=receipt?.focusBatch?data.handwritingReceipts?.find(r=>r.id===receipt.focusBatch):receipt;
@@ -47,9 +51,9 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const asking=data.bookTimer?.awaitingChoice===true&&!pending,second=rewardSecondPage({asking});
  const continueStudy=()=>p.kind==='handwriting'&&(data.bookTimer?.phase==='focus'||asking)?navigation.popTo('FocusTimer'):close();
  /** Leaving by the close button keeps the choice open: the timer screen asks again, with no penalty and no time passing. */
- const choose=(fn:Parameters<typeof update>[0],next:()=>void)=>{if(busy)return;setBusy(true);setError('');void update(fn).then(next).catch(e=>setError(e instanceof Error?e.message:'다시 시도해 주세요.')).finally(()=>setBusy(false))};
+ const choose=(fn:Parameters<typeof update>[0],next:()=>void,penaltyReason?:string)=>{if(busy)return;setBusy(true);setError('');void update(fn,penaltyReason?{penaltyReason}:undefined).then(next).catch(e=>setError(e instanceof Error?e.message:'다시 시도해 주세요.')).finally(()=>setBusy(false))};
  const keepGoing=()=>choose(s=>s.bookTimer?.awaitingChoice===true?startBookTimer(s,Crypto.randomUUID(),s.bookTimer.subject,Date.now(),focusRampStatus(s).required,'output'):s,()=>navigation.popTo('FocusTimer'));
- const finish=()=>choose(s=>askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now()),()=>navigation.popTo('Main',{screen:'Study'}));
+ const finish=()=>choose(s=>askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now()),()=>navigation.popTo('Main',{screen:'Study'}),'적립 결과에서 공부를 마쳤어요');
  // S1-10: 예약대로 시작한 보상은 작은 축하라 루틴 한 단계 소리(새 소리 없음).
  useStudyFeedback(!pending?{kind:p.kind==='reservation'?'step':'complete',id:p.id}:null);
  // 다른 큰 축하와 같게 성공 진동을 한 번 준다(정리안 4절).
@@ -111,7 +115,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   {second==='choose'?<Text accessibilityRole="header" style={{color:'#FFFFFF',fontSize:20,fontWeight:'900',textAlign:'center',marginTop:4}}>계속 공부할까요?</Text>:null}
  </View>;
 
- const keepAction=<Action label="계속 공부" disabled={busy} onPress={keepGoing}/>,finishAction=<Action secondary label="마치기" disabled={busy} onPress={finish}/>;
+ const keepAction=<Action label="계속 공부" disabled={busy} onPress={keepGoing}/>,finishAction=<Action secondary label={'마치기'+(penaltyLabel(focusQuitPenalty(data))?' · '+penaltyLabel(focusQuitPenalty(data)):'')} disabled={busy} onPress={finish}/>;
 
  return <View testID="earned-reward-page"style={{flex:1,backgroundColor:c.background}}>
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>

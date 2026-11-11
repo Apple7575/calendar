@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Modal,Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
 import * as Crypto from 'expo-crypto';

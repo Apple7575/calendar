@@ -44,3 +44,9 @@ export function useExperienceFeedback(): {
 ## 표시 수명
 
 공용 전체화면은 한 장만 표시해요. 중복 key는 앱 프로세스 내에서 한 번, 백그라운드 전환/계정 전환/뒤로가기 때 정리해요. 강제 대기·무작위 팝업·자동 재표시·앱 재진입 옛 원장 안내는 없어요. 큰 글자·스크롤·명확한 닫기/다음·VoiceOver·reduce-motion을 지원해요.
+
+## v1 유지 · 모달 상호배제 통합 보완
+
+Vera용 show/dismiss/active/block API는 그대로예요. 최신 Provider는 가벼운 `ExperienceFeedbackContext.ts`에서 hook을 재export해요. 기존 RN Modal 소비자는 `ExperienceModal.tsx` 어댑터를 사용해 화면 점유를 등록해요. 기존 모달이 열려 있으면 새 receipt를 기다리게 하고, 공용 전체화면이 먼저 있으면 새 모달은 그 화면이 닫힌 뒤 보여요. UI props/callback은 그대로 전달하고, 원장 동작은 넣지 않아요. 새로운 모달도 이 어댑터 또는 block API를 써야 해요. ExperienceOverlay 자체는 어댑터로 감싸지 않아요.
+
+최신 전체 host 검증에는 Context/Modal 두 파일도 필요해요. e42fa6f8 초기 4파일 스냅샷만 최신 파일로 일부 교체하면 안 돼요. 실제 통합은 Felix 최종 커밋 전체와 Ian 역할 의존성을 사용해요. FocusTimer의 onFinish는 Felix, onBreak는 Vera 구간이에요. 기존 동물 fit 파일은 계속 별도 담당 소유예요.

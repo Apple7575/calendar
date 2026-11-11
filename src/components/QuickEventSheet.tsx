@@ -5,23 +5,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Alert,
-  KeyboardAvoidingView,
-  LayoutAnimation,
-  Modal,
-  PanResponder,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  UIManager,
-  View,
-} from "react-native";
+import {Alert,KeyboardAvoidingView,LayoutAnimation,PanResponder,Platform,Pressable,ScrollView,StyleSheet,Switch,Text,TextInput,TouchableOpacity,UIManager,View,} from 'react-native';
+import {ExperienceModal as Modal} from '../features/routine/ExperienceModal';
 import { formatKoreanDate, parseDateKey, toDateKey } from "../lib/dateUtils";
 import { EVENT_COLOR_KEYS, EVENT_COLORS } from "../lib/eventColors";
 import { createEvent } from "../lib/events";

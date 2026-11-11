@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import {Modal,Pressable,Text,View,useWindowDimensions} from 'react-native';
+import {Pressable,Text,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';

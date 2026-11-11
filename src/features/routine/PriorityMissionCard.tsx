@@ -28,7 +28,7 @@ export function PriorityMissionCard({fallback}:{fallback?:{label:string;onPress:
  const start=(id:string)=>{
   const at=Date.now();if(at-startedAt.current<800)return;
   setError('');let reward:ReturnType<typeof rewardChange>|undefined,saved:Promise<void>;
-  try{saved=updateNow(s=>{const next=beginPriorityTask(s,dayKey,id,at);reward=rewardChange(s,next,dayKey);return next});}
+  try{saved=updateNow(s=>{const next=beginPriorityTask(s,dayKey,id,at);reward=rewardChange(s,next,dayKey);return next},{penaltyReason:'다른 우선 과제로 전환했어요'});}
   catch(e){setError(e instanceof Error?e.message:'공부를 시작하지 못했어요.');return;}
   startedAt.current=at;nav.navigate('FocusTimer');
   void saved.then(()=>{if(reward&&reward.minutes>0)nav.navigate('EarnedReward',{id:'start-'+id+'-'+at,kind:'plan',quantity:1,...reward,continueTo:'FocusTimer'});},()=>{startedAt.current=0;tellNotSaved('공부 시작을 저장하지 못해 되돌렸어요. 다시 눌러 주세요.');nav.popTo('Main',{screen:'Today'});});
@@ -40,7 +40,7 @@ export function PriorityMissionCard({fallback}:{fallback?:{label:string;onPress:
  const penalty=penaltyLabel(focusQuitPenalty(data,clock)),confirm=useQuitConfirm(penalty,useQuitQuestion(dayKey));
  const open=(id:string)=>{const target=plan?.tasks.find(t=>t.id===id);if(!target||!beginWouldEndRun(data,target)){confirm.stay();start(id);return}setStartingId(id);confirm.press(()=>start(id))};
  const asking=confirm.open&&startingId?startingId:undefined;
- return <PriorityMissionView nudge={nudgeView} nudgeAction={nudge?.action} quitNotice={task&&beginWouldEndRun(data,task)?penalty:''} askFor={asking} ask={asking?<QuitAsk question={confirm.question} onStay={confirm.stay} go={{label:(confirm.question?'마치고 시작':'한 번 더 누르면 시작해요')+' · '+penalty,onPress:()=>open(asking)}}/>:null} data={data} plan={plan} task={task} pending={pending} progress={progress} clock={clock} busy={false} ready={ready} error={error} warning={!!data.priorityPolicy?.enabled&&!!native?.supported&&!native.supportsPriorityGate} onStart={open} onEdit={()=>nav.navigate('PriorityPlan',{day:dayKey})} onTomorrow={()=>nav.navigate('PriorityPlan',{day:addDays(dayKey,1)})}/>;
+ return <PriorityMissionView nudge={nudgeView} nudgeAction={nudge?.action} penaltyFor={id=>{const target=plan?.tasks.find(t=>t.id===id);return target&&beginWouldEndRun(data,target)?penalty:''}} quitNotice={task&&beginWouldEndRun(data,task)?penalty:''} askFor={asking} ask={asking?<QuitAsk question={confirm.question} onStay={confirm.stay} go={{label:(confirm.question?'마치고 시작':'한 번 더 누르면 시작해요')+' · '+penalty,onPress:()=>open(asking)}}/>:null} data={data} plan={plan} task={task} pending={pending} progress={progress} clock={clock} busy={false} ready={ready} error={error} warning={!!data.priorityPolicy?.enabled&&!!native?.supported&&!native.supportsPriorityGate} onStart={open} onEdit={()=>nav.navigate('PriorityPlan',{day:dayKey})} onTomorrow={()=>nav.navigate('PriorityPlan',{day:addDays(dayKey,1)})}/>;
 }
 
 export function PriorityContinuationCard(){
