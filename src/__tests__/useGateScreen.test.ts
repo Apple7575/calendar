@@ -4,13 +4,15 @@ import {AccessibilityInfo,AppState,Text,View,type AppStateStatus} from 'react-na
 import fs from 'fs';
 import path from 'path';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
+let mockCommittedCopies:string[]=[];
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View,Pressable}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
  const btn=({label,onPress,disabled}:any)=>R.createElement(Pressable,{accessibilityLabel:label,onPress,disabled},R.createElement(Text,null,label));
- return {CardView:box,Page:({title,children,footer,right}:any)=>R.createElement(View,null,R.createElement(Text,null,title),right,children,footer),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
+ const Copy=({children}:any)=>{R.useLayoutEffect(()=>{if(typeof children==='string')mockCommittedCopies.push(children)});return R.createElement(Text,null,children)};
+ return {CardView:box,Page:({title,children,footer,right}:any)=>R.createElement(View,null,R.createElement(Text,null,title),right,children,footer),Copy,Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
 });
 let mockSetMode:((m:string)=>void)|undefined;
 let mockSegments=0;
@@ -28,6 +30,7 @@ let appStateChange:(state:AppStateStatus)=>void,blur:()=>void;
 
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(()=>{
+ mockCommittedCopies=[];
  mockPass.mockReset().mockResolvedValue(undefined);mockRoutine.refreshNative.mockReset().mockResolvedValue(undefined);
  mockRoutine.data={words:Array.from({length:12},(_,i)=>word(i))};
  mockRoutine.native={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
@@ -171,6 +174,32 @@ test('hidden meanings are absent from rendered accessibility props and announcem
  expect(JSON.stringify((AccessibilityInfo.announceForAccessibility as jest.Mock).mock.calls)).not.toContain('숨겨진-한국어-번역');
  await press(tree,/^한국어 뜻 보기$/);
  expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('한국어 뜻을 공개했어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test.each(['new identity','same id changed meaning','same id changed term','same payload new revision','in-place content revision'])(
+ 'a %s starts hidden in every committed render, before passive resets',async change=>{
+ const old={...word(0),front:'old-term',back:'old-meaning'},previous=[old];
+ mockRoutine.data={words:previous};const tree=await mount();
+ await renderer.act(async()=>mockSetMode!('words'));
+ await press(tree,/^한국어 뜻 보기$/);
+ expect(texts(tree)).toContain('old-meaning');
+ let updated={...old};
+ if(change==='new identity')updated={...word(99),front:'new-term',back:'never-revealed-meaning'};
+ if(change==='same id changed meaning')updated={...old,back:'never-revealed-meaning'};
+ if(change==='same id changed term')updated={...old,front:'new-term'};
+ if(change==='in-place content revision'){old.back='never-revealed-meaning';updated=old;}
+ mockCommittedCopies=[];
+ mockRoutine.data={words:change==='in-place content revision'?previous:[updated]};
+ await renderer.act(async()=>tree.update(React.createElement(UseGateScreen,{navigation:nav,route:{}})));
+ // Layout effects observe each committed Text, including the commit before a passive effect resets flipped.
+ expect(mockCommittedCopies).not.toContain(updated.back);
+ expect(JSON.stringify(tree.toJSON())).not.toContain(updated.back);
+ expect(texts(tree)).toContain('한국어 뜻을 가렸어요');
+ expect(texts(tree)).not.toContain('한국어 뜻 공개됨');
+ await press(tree,/^한국어 뜻 보기$/);
+ expect(texts(tree)).toContain(updated.back);
+ expect(mockPass).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 

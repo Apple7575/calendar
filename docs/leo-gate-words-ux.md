@@ -46,3 +46,9 @@ Metro/검수 proxy는 본인 tree의 8357/8358만 사용해요. 처음 정적 HT
 상태는 **review-ready**이며 June 1차 → Diana 최종 화면 검토, 타인 코드 리뷰와 Ada 돈/정책 리뷰를 요청해요. 자기 기능을 자체 승인하지 않아요. 보호 범위인 RoutineProvider, 실제 navigation root, 공용 ExperienceFeedback, screenTime/Native 모듈은 변경하지 않았어요.
 
 실제 iPhone 13 Pro 두 손가락 터치·background·VoiceOver·Dynamic Type·차단/총시간 소진은 미검증이에요. 대표님 확인 필요는 구현 후 실기기 사용감이며 디자인 재승인 질문은 없어요. push/EAS/배포/유료 호출·키·로그인·실제 백업·삭제는 하지 않았어요.
+
+## 독립 리뷰 P2 후속 수정
+
+c7e3의 데이터 동기화 경로에서 이전 뜻 공개 상태가 새 단어 뜻을 passive effect 전에 한 번 commit하는 결함을 재현했어요. `flipped`에 공개 당시 목록 revision과 단어 ID·front·back snapshot을 저장하고, 현재 값이 전부 일치할 때만 뜻과 공개 상태 문구를 렌더해요. 기존 effect 초기화도 유지하지만 숨김 보장은 render 조건에서 해요. hold 10초·blur·중복 통행권 처리와 정책은 변경하지 않았어요.
+
+Copy의 layout commit을 기록하는 회귀시험 5개를 추가했어요. 새 ID, 같은 ID의 뜻 변경, 같은 ID의 원문 변경, 동일 내용의 새 목록 revision, 같은 객체의 내용 변경 모두 수정 전 실패·수정 후 통과했고, 다시 버튼을 눌러야 뜻이 보여요. 최종 트리뿐 아니라 effect 전 commit의 뜻 노출을 검사해요. 독립 재현 원본은 보존하며 본인 증거 폴더의 복사본으로 동일 로직을 실행해요. 후속 SHA·최종 검사 결과는 Leo 보고서와 P2 증거 manifest에 기록해요. 실제 iPhone/VoiceOver는 계속 미검증이에요.
