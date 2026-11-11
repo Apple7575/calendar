@@ -1,5 +1,5 @@
 import {emptyData,getDay,routineDay,withDay} from '../lib/routineModel';
-import {beginEffortPhoto,settleEffortPhoto,cancelEffortPhoto,effortPhotoMinutes,recoverEffortPhotos} from '../lib/effortPhoto';
+import {beginEffortPhoto,settleEffortPhoto,cancelEffortPhoto,effortPhotoMinutes,recoverEffortPhotos,validateEffortPhotos} from '../lib/effortPhoto';
 import {rewardSyncExtras} from '../lib/focusPenalty';
 import {openSavedData} from '../lib/safeLoad';
 import {walletRows} from '../lib/timeWallet';
@@ -70,4 +70,10 @@ test('an active money wallet gets no cleaning-photo cash entries',()=>{
  const d=startMoneyRewards(emptyData(),day,'wallet',PROPOSED_MONEY_RATES,new Date(now));
  const result=reconcileMoneyRewards(d,settle(start(d),'one','complete'),day,new Date(now));
  expect(result.money!.entries).toEqual(d.money!.entries);
+});
+test('tampered partial payout and a second partial payout are refused on load',()=>{
+ const d=settle(start());
+ const row=d.effortPhotos!.attempts[0];
+ expect(()=>validateEffortPhotos({attempts:[{...row,minutes:10}]})).toThrow();
+ expect(()=>validateEffortPhotos({attempts:[row,{...row,...request('two','c','d')}]})).toThrow();
 });

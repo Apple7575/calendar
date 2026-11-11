@@ -17,7 +17,12 @@ export function validateEffortPhotos(value:unknown):asserts value is EffortPhoto
  const hashes=v.attempts.flatMap(r=>[r.beforeHash,r.afterHash]);
  if(new Set(hashes).size!==hashes.length)throw new Error('이미 쓴 청소 사진이에요.');
  const totals=new Map<string,number>();
- for(const r of v.attempts){const total=(totals.get(r.day)??0)+r.minutes;if(total>10)throw new Error('청소 사진 하루 기록을 확인해 주세요.');totals.set(r.day,total);}
+ for(const r of v.attempts){
+  const before=totals.get(r.day)??0,target=r.stage==='complete'?10:r.stage==='partial'?5:0;
+  const expected=r.status==='settled'?Math.max(0,target-before):0;
+  if(r.minutes!==expected)throw new Error('청소 사진 지급 기록을 확인해 주세요.');
+  const total=before+r.minutes;if(total>10)throw new Error('청소 사진 하루 기록을 확인해 주세요.');totals.set(r.day,total);
+ }
 }
 function attempts(data:RoutineData){
  if(data.setAside?.some(r=>r.where.startsWith('effortPhotos')))throw new Error('청소 사진 기록 확인이 필요해요. 추가 지급은 잠시 멈춰요.');
