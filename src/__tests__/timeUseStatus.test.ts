@@ -27,6 +27,11 @@ test('OFF, disconnected, unknown and stale native states do not claim apps are o
  expect(view({day:'2026-11-10',locked:false})).toMatchObject({on:false,gateReady:false,access:'오늘 기기 상태 확인 중'});
  expect(view({locked:undefined})).toMatchObject({gateReady:false,access:'기기 잠금 상태 확인 중'});
  expect(view({consumedMinutes:30,locked:false})).toMatchObject({gateReady:false,access:'잔액 0분 · 기기 잠금 상태 다시 확인'});
+ expect(view({consumedMinutes:30,locked:undefined})).toMatchObject({gateReady:false,access:'잔액 0분 · 기기 잠금 상태 확인 중'});
+});
+test('an unmet local first-study gate suppresses the pass invitation while native priority is still complete',()=>{
+ const native={...base,priorityRequired:true,priorityComplete:true};
+ expect(timeUseStatus(timeWallet(day,key,native,now),key,native,now,true)).toMatchObject({on:true,gateReady:false,access:'첫 공부 상태 확인 · 제한 앱 잠김'});
 });
 test('emergency access is labelled separately even without earned minutes',()=>{
  expect(view({usingRewards:false,consumedMinutes:30,emergencyUntil:now+60000,locked:false})).toMatchObject({on:false,totalMinutes:0,gateReady:false,access:'긴급 해제로 제한 앱 열림'});

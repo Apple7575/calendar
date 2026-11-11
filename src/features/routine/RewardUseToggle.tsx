@@ -20,7 +20,7 @@ import {Copy,Link,u} from './ui';
 export function useRewardUse(onConnect?:()=>void){
  const {data,dayKey,native,refreshNative,ready,readSaved}=useRoutine(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),inFlight=useRef(false);
- const gate=priorityGate(data,dayKey),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native),status=timeUseStatus(wallet,dayKey,native),on=status.on;
+ const gate=priorityGate(data,dayKey),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native),status=timeUseStatus(wallet,dayKey,native,Date.now(),gate.blocked),on=status.on;
  const focus=!!native?.focusUntil&&native.focusUntil>Date.now();
  const canStart=ready&&!gate.blocked&&(!gate.required||!!native?.supportsPriorityGate)&&wallet.connected&&native?.day===dayKey&&wallet.morning&&wallet.balance>0&&!native?.sleepLocked&&!focus&&!data.pendingStudyAdjustment;
  const connect=onConnect??(()=>navigation.navigate('RoutineScreenTime'));

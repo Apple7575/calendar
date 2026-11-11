@@ -4,6 +4,7 @@ import {RootScreenProps} from '../../navigation/types';
 import {getDay,reservationBonus} from '../../lib/routineModel';
 import {timeWallet,walletRows} from '../../lib/timeWallet';
 import {timeUseStatus} from '../../lib/timeUseStatus';
+import {priorityGate} from '../../lib/priorityPlan';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Page,u} from './ui';
 import {MenuRow} from './experience';
@@ -14,7 +15,7 @@ import {RewardSourcesCard} from './RewardSourcesCard';
 import {EmergencyUnlockLink} from './EmergencyUnlockScreen';
 export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  const {data,dayKey,native}=useRoutine(),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native);
- const rows=walletRows(day,native),use=timeUseStatus(wallet,dayKey,native);
+ const rows=walletRows(day,native),use=timeUseStatus(wallet,dayKey,native,Date.now(),priorityGate(data,dayKey).blocked);
  const week=timeWeek(data,dayKey);
  const next=new Date();next.setHours(4,0,0,0);if(next.getTime()<=Date.now())next.setDate(next.getDate()+1);
  // 공통 틀(BL-20, 결정 #14): ← 하나 · 큰 숫자 → 이번 주 → 내역 → 관련 설정. 줄 이름·계산은 그대로다.
