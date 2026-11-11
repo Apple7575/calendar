@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import {RootScreenProps} from '../../navigation/types';
 import {getDay,reservationBonus} from '../../lib/routineModel';
 import {timeWallet,walletRows} from '../../lib/timeWallet';
+import {timeUseStatus} from '../../lib/timeUseStatus';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Page,u} from './ui';
 import {MenuRow} from './experience';
@@ -13,13 +14,15 @@ import {RewardSourcesCard} from './RewardSourcesCard';
 import {EmergencyUnlockLink} from './EmergencyUnlockScreen';
 export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  const {data,dayKey,native}=useRoutine(),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native);
- const rows=walletRows(day,native);
+ const rows=walletRows(day,native),use=timeUseStatus(wallet,dayKey,native);
  const week=timeWeek(data,dayKey);
  const next=new Date();next.setHours(4,0,0,0);if(next.getTime()<=Date.now())next.setDate(next.getDate()+1);
  // 공통 틀(BL-20, 결정 #14): ← 하나 · 큰 숫자 → 이번 주 → 내역 → 관련 설정. 줄 이름·계산은 그대로다.
  return <Page title="시간 보관함">
-  <MetricHero kind="time" label="지금 사용 가능" value={wallet.available}>
-   <Copy muted size={13}>{`남은 사용 시간 ${wallet.balance}분 · ${wallet.available?`지금 ${wallet.available}분 사용할 수 있어요`:wallet.balance?`모은 ${wallet.balance}분은 보관 중 · 잠금이 풀리면 써요 · ${wallet.reason}`:wallet.reason}`}</Copy>
+  <MetricHero kind="time" label="남은 총 시간" value={wallet.balance}>
+   <Copy muted size={13}>{use.access}</Copy>
+   <Copy muted size={12}>시간 사용 설정을 켜도 관문이나 다른 잠금이 남으면 앱은 열리지 않아요.</Copy>
+   {use.gateActive?<View style={u.between}><Copy muted>이번 통행권 남은 시간</Copy><Copy>{use.passLeft}분</Copy></View>:null}
    <View style={u.between}><Copy muted>사용 조건 대기</Copy><Copy>{wallet.held}분</Copy></View><View style={u.between}><Copy muted>{wallet.connected?'기기 반영 대기':'연결 전 실천 적립'}</Copy><Copy>{wallet.pending}분</Copy></View>
    {!day.paid.morning?<Action label="아침 루틴 하러 가기" onPress={()=>navigation.navigate('GuidedRoutine',{slot:'morning'})}/>:null}
   </MetricHero>
