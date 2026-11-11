@@ -1,0 +1,806 @@
+{
+  "date": "2026-11-11",
+  "owner": "haruka",
+  "base": "6eaf8152bfcd9c0da2dc96e084761953bed197c2",
+  "status": "proposal-only / review-ready",
+  "ideas": 10,
+  "ids": [
+    "F41",
+    "F42",
+    "F43",
+    "F44",
+    "F45",
+    "F46",
+    "F47",
+    "F48",
+    "F49",
+    "F50"
+  ],
+  "slides": 11,
+  "requiredFields": [
+    "id",
+    "title",
+    "problem",
+    "userFlow",
+    "existingEvidence",
+    "novelty",
+    "scope",
+    "firstDeliverable",
+    "effort",
+    "native",
+    "cost",
+    "risks",
+    "priority"
+  ],
+  "japaneseDraft": true,
+  "utf8Checked": true,
+  "standaloneDeckEvaluated": true,
+  "sourceHashes": {
+    "ideas.json": "c9bdd617841ba5519a3aca39a1c6e91a32426e1cecb9ad372a9b6afb0ef6a0b0",
+    "deck.js": "71cfd6127b3210dffd51c8e10b00a0beaa7ad56cb95b706de3961388e3e01e15",
+    "capability.md": "992bc2c503ade60a6220c02008134c64631b14f42279a88343cec18352b2157d"
+  },
+  "currentCodeReferences": [
+    "src/lib/japaneseDeck.ts",
+    "src/lib/japaneseQuiz.ts",
+    "src/lib/longRadio.ts",
+    "src/features/routine/LongRadioScreen.tsx",
+    "src/lib/longRadioPlayer.ts",
+    "src/lib/speakingTopics.ts",
+    "src/lib/speakingReview.ts"
+  ],
+  "pastDecksScanned": 64,
+  "pastTitleCollisions": 0,
+  "semanticReview": "Manual comparison documented in capability.md and each existingEvidence/novelty; exact-title check alone does not prove novelty.",
+  "crossTeamRound6Review": "Pending integrator review; other teams were not modified or awaited.",
+  "audioGenerated": false,
+  "additionalApiCalls": false,
+  "appImplemented": false,
+  "nativeIphoneVerified": false,
+  "pastDeckInventory": [
+    {
+      "file": "design/deck.js",
+      "sha256": "73ac1c627fcaeebe834d0612487eb9ac97f19519275130f61a3315d585f744ce",
+      "titles": [
+        "친구가 먼저 반겨 주는 앱",
+        "앱을 더 자주, 더 즐겁게 열게 하는 세 가지",
+        "기록 달력에 친구 스티커가 쌓여요",
+        "수달이 먼저 말을 걸어요",
+        "잠금 화면에서도 집중 타이머가 보여요",
+        "쉬운 것부터, 효과를 보면서",
+        "세 가지만 정해 주세요"
+      ]
+    },
+    {
+      "file": "electrical/deck.js",
+      "sha256": "503d5ee56732deaae3f286d9eb8b18677f81667a80e886819074487a9dbf4bdd",
+      "titles": [
+        "시험을 앞둔 공부, 앱이 끝까지 챙기기",
+        "전기공사기사 덱을 만들며 본 세 가지 빈칸",
+        "시험 날짜가 있는 임시 덱",
+        "넣고, 공부하고, 시험 뒤 깔끔하게 정리",
+        "카드마다 근거 표시와 확인할 카드 목록",
+        "확인하면 그 카드는 믿고 외우기",
+        "시험일에 맞춘 마지막 사흘 복습",
+        "1번 임시 덱부터, 2번은 함께"
+      ]
+    },
+    {
+      "file": "focus/deck.js",
+      "sha256": "0b871c602a5473dfea37264e694e7fe40decc8dd156f2bea013f3c74afd0ccc4",
+      "titles": [
+        "받은 시간을 덜 쓰게 만드는 세 가지",
+        "버는 장치는 많아요. 이제 쓰는 쪽을 다룰 차례예요",
+        "내일의 나와 미리 약속하기",
+        "안 쓴 시간에 이자 붙이기",
+        "일요일 밤 오 분 정산서",
+        "잘 됐는지는 숫자 세 개로 봐요",
+        "정산서 → 약속 → 이자 순서를 추천해요"
+      ]
+    },
+    {
+      "file": "goal/deck.js",
+      "sha256": "cc28cd9ae1e272acec44a71145109f0d2a3d9f1e0fd149276edad05fc709813d",
+      "titles": [
+        "큰 목표를 오늘 행동으로",
+        "목표는 보이는데, 내일 할 일로 안 이어져요",
+        "목표에서 내일 1순위 정하기",
+        "보상·잠금 영향과 난이도",
+        "자기 전 1분 하루 돌아보기",
+        "월요일 주간 약속 점검",
+        "추천 순위와 결정할 것"
+      ]
+    },
+    {
+      "file": "pm/deck.js",
+      "sha256": "d1fe95bf632d123a2f75b5f27d5f7837f6d9a7bbeac23b255d01d3396fdc5fc3",
+      "titles": [
+        "보상과 잠금을 \"내가 고치는 규칙\"으로",
+        "지금 앱은 규칙이 많고, 돌아보는 시간이 없어요",
+        "일요일 밤 \"이번 주 한 장\"",
+        "월요일에 거는 \"약속 예치금\"",
+        "앱 안의 \"이번 빌드 확인표\"",
+        "세 아이디어 비교",
+        "오늘 정해 주실 것"
+      ]
+    },
+    {
+      "file": "round2/data/deck.js",
+      "sha256": "ac65a77c5b8cfa0f32ecb5a2ee0032d98acbd5d4d96dacb2d350dc839ca38c56",
+      "titles": [
+        "기록이 습관을 비춰 주는 앱",
+        "기록을 거울처럼 쓰는 세 가지",
+        "내가 실제로 시작하는 시각 지도",
+        "흔들리는 시간 알림판",
+        "나만의 실험 카드",
+        "효과를 믿으려면 네 가지만 지켜요",
+        "쉬운 것부터, 숫자로 확인하면서"
+      ]
+    },
+    {
+      "file": "round2/design/deck.js",
+      "sha256": "f81fe19aa41287ebf3cd35edcb0632bf36b0cbc78a7ab11055d3f5da369e2d45",
+      "titles": [
+        "하루의 끝과 한 달의 끝까지 챙기는 화면",
+        "보이는 것만 바꿔서, 더 편하고 더 쌓이게",
+        "밤 9시가 되면 화면도 쉬어요",
+        "공부 글자만 크게 볼 수 있어요",
+        "한 달이 끝나면 앨범 카드 한 장",
+        "추천 순서와 여쭤볼 것",
+        "세 가지 한눈에"
+      ]
+    },
+    {
+      "file": "round2/focus/deck.js",
+      "sha256": "4ccc7e7493c7bf3e42267e9f99f6bf7d687616ec016b48669f32b3c8d3ce9eba",
+      "titles": [
+        "공부를 다시, 쉽게, 끝까지",
+        "한 번 공부는 돼요. 두 번째가 어려워요",
+        "마칠 때 다음 공부를 예약해요",
+        "먼저 알림만, 보상은 숫자를 보고",
+        "사진 대신 말로 마치기",
+        "말로 마쳐도 대충은 막아요",
+        "시험 날짜를 넣으면 시험 모드",
+        "1 다음 공부 예약 → 2 말로 마치기 → 3 시험 모드"
+      ]
+    },
+    {
+      "file": "round2/goal/deck.js",
+      "sha256": "e71f4d9b0cf41fbb913bf5d7026c9f84166b31cc30689bfb9af72c5dfb9ab7e5",
+      "titles": [
+        "목표가 흔들리는 순간을 붙잡는 세 가지",
+        "목표를 세운 다음, 지키는 쪽을 봤어요",
+        "긴급 해제를 누를 때, 목표는 안 보여요",
+        "벌점 위에 내 목표 한 장",
+        "날짜에서 거꾸로 짠 이정표",
+        "하루 10분도 하루, 시간도 같이 보기",
+        "추천 순위와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round2/pm/deck.js",
+      "sha256": "0993f2e9fdb6b150cf55d4148b8b3fa7769c87142c9b352a1cf3911bd20b9c86",
+      "titles": [
+        "아이디어 24개를 세 묶음으로",
+        "8명, 24개 아이디어를 세 묶음으로 정리했어요",
+        "묶음 A · 두 번째 공부를 쉽게 시작해요",
+        "묶음 B · 흔들리는 순간을 버텨요",
+        "묶음 C · 기록과 앱을 스스로 지켜요",
+        "지금은 지켜볼 것",
+        "빌드 53 다음은 A 예약 → B 목표 카드 → C 지킴 화면"
+      ]
+    },
+    {
+      "file": "round2/security/deck.js",
+      "sha256": "90e1c47e2c610dc60c9d97d8b03e3575753657d6a3c2fe82e99ddaafee16b9d1",
+      "titles": [
+        "내 기록은 나만 보게",
+        "팀장님 기록을 지키는 세 가지",
+        "얼굴로 여는 앱 잠금",
+        "비밀번호로 잠근 백업 파일",
+        "내 기록 지킴 화면",
+        "새 부품이 없는 것부터",
+        "세 가지만 정해 주세요"
+      ]
+    },
+    {
+      "file": "round2/trends/deck.js",
+      "sha256": "dbe65a674d4ded9d6decfc5d33b9a461cfc020aede285cad96bc147840108f09",
+      "titles": [
+        "요즘 뜨는 기술로 공부를 더 가볍게",
+        "요즘 뜨는 것 중 우리에게 맞는 세 가지",
+        "제어 센터에서 바로 집중 시작",
+        "iOS 18 이상 · 이미 쓰는 부품으로",
+        "수달과 1분 일본어 말하기",
+        "효과는 크지만, 돈과 부품이 들어요",
+        "AI 앱에서 \"이번 주 공부 어땠어?\"",
+        "앱은 그대로, 서버에 창구 하나",
+        "1 제어 센터 버튼 → 2 AI 앱 연결 → 3 일본어 말하기"
+      ]
+    },
+    {
+      "file": "round2/troubleshooting/deck.js",
+      "sha256": "5135e020b201e4e848fa136de5c023278e02439dc88a65abae9ef70067953fac",
+      "titles": [
+        "사고 기록이 말해 주는 세 가지 기능",
+        "사고 74건, 늦게 안 것이 더 아팠어요",
+        "빌드 확인표에 \"앱이 스스로 확인한 칸\"",
+        "설치하고 10초 안에 초록·빨강",
+        "기록 지킴이: 백업이 멈추면 오늘 탭에서 알려 주기",
+        "알림 한 줄, 누르면 바로 다시 백업",
+        "잠금이 풀린 이유를 보여 주는 하루 잠금 기록",
+        "1 자동 확인 칸 → 2 기록 지킴이 → 3 잠금 기록"
+      ]
+    },
+    {
+      "file": "round2/vocabulary/deck.js",
+      "sha256": "904139fb57cb2eba0687d0afabbae47fef75c3dc8c1348f485137f18010fcc3a",
+      "titles": [
+        "외운 단어를 더 오래, 더 입에 붙게",
+        "1차 다음 단계: 기억과 입",
+        "자꾸 잊는 단어 따로 모으기",
+        "흐름 · 영향 · 재는 방법",
+        "덱 끝낼 날짜 정하기",
+        "예문 따라 말하기",
+        "영향 · 난이도 · 재는 방법",
+        "추천 순위와 팀장님께 묻는 것"
+      ]
+    },
+    {
+      "file": "round3/ada/deck.js",
+      "sha256": "2e5a648eec3f685967ffe1c827d6ebdf944aa330b3a10239c5ebc52cffb9cacf",
+      "titles": [
+        "기록을 지키고, 숫자로 보이게",
+        "오늘 가져온 세 가지",
+        "새 빌드 기록 안전 검사 한 번에",
+        "주간 루틴 숫자 카드",
+        "밤 돌아보기에서 내일 예약 한 번에",
+        "추천 순서와 묻는 것"
+      ]
+    },
+    {
+      "file": "round3/diana/deck.js",
+      "sha256": "466e1788accc2b9aa9662b44f7ccd9429ba0f56946398952584c27df72ceb7a7",
+      "titles": [
+        "보이는 것을 한 얼굴로, 한 번에",
+        "오늘은 세 가지를 말씀드려요",
+        "빌드마다 앱 화면 전후 갤러리",
+        "Prime Graphite 문서·발표 틀",
+        "공부를 마친 뒤 보상 화면을 한 장으로",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/ethan/deck.js",
+      "sha256": "decb397c3b09bbf737655ea9775f73e82940be1ac51b8cdac7aad6e8b0ba62fa",
+      "titles": [
+        "먼저 알려 주는 도구 두 개, 그리고 앱 안 \"이상해요\"",
+        "사고 75건을 읽고 나서 드리는 제안",
+        "쇼츠 일본어 발음 자동 점검",
+        "비슷한 사고 찾기",
+        "어디서든 \"이상해요\": 누르면 상황이 한 번에 복사",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/felix/deck.js",
+      "sha256": "78d7f94054aa8993189cafb752d0b637695c1a683c466e45f94eb10322f0f091",
+      "titles": [
+        "시작을 쉽게, 약속을 지키게, 그만두기 전에 한 번 더",
+        "오늘은 세 가지를 말씀드려요",
+        "같이 2분 시작: 친구와 같은 순간 첫 집중",
+        "예약 지킴률 카드: 내가 잘 지키는 시각 찾기",
+        "그만두기 전에 \"3분만 더\" 한 번",
+        "추천 순서와 묻는 것"
+      ]
+    },
+    {
+      "file": "round3/grace/deck.js",
+      "sha256": "f61598f68d7f917b0999c92043f82abcd5640084d0132c7af0c6ae7c490f068b",
+      "titles": [
+        "흔들리는 순간과 끝나는 순간",
+        "목표가 흔들릴 때, 그리고 끝날 때",
+        "폰을 켤 때마다 보이는 목표",
+        "내 목소리로 듣는 목표 이유",
+        "목표 끝맺음 한 장",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/haruka/deck.js",
+      "sha256": "d9d0cfc2cb7f42e7407a2fa1ac92bf69b1fcac1290957b163818269efd3a64e3",
+      "titles": [
+        "聞く・歩く・ペアで覚える N3",
+        "今日の三つ",
+        "聞き取りカード: 聞いて、ひらがなで書く",
+        "渋谷さんぽ単語: 場所といっしょに覚える",
+        "ペア単語: 割る ↔ 割れる を いっしょに",
+        "おすすめの順番と 三つの質問"
+      ]
+    },
+    {
+      "file": "round3/ian/deck.js",
+      "sha256": "3ba8dac9528f06999c8961d0570d6b951dbda3460a350b30f894258f0d1ab38f",
+      "titles": [
+        "폰을 대면 시작되는 루틴",
+        "앱을 찾지 않아도 루틴이 열리게",
+        "잠금 화면에 남은 집중 시간",
+        "태그마다 다른 루틴: 책상 · 침대 옆 · 현관",
+        "살 스티커와 2주 결과물",
+        "화면만 여는 안전한 링크 3개 더",
+        "추천 순서와 묻는 것"
+      ]
+    },
+    {
+      "file": "round3/kai/deck.js",
+      "sha256": "8090871a8a138a4774057001a3c4d4656cbdbf53340d9bb008f504168bcbb553",
+      "titles": [
+        "되는지 모르는 것을 2주 안에 판정해요",
+        "되는지 모르는 것 세 가지",
+        "브이로그 비밀 자동 가림",
+        "대표님 목소리로 일본어 내레이션",
+        "AI 비용 계기판",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/leo/deck.js",
+      "sha256": "134f73311dfc4b5729e3d14a4581667e98436e54043eedf77631d7e337de7e76",
+      "titles": [
+        "근거 있는 이력서, 숫자로 말하는 AI 앱",
+        "이력서 일에서 나온 두 가지 + 앱 업그레이드 하나",
+        "근거 붙은 이력서 문장 뽑기",
+        "내 이력서로 영어 면접 꼬리 질문 연습",
+        "AI 품질 시험대: 모델을 바꿔도 숫자로 확인",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/mason/deck.js",
+      "sha256": "4cca3fa596f8eb9d5d95f6c1a0dfbf20cbd691ad6e48ed4720d519475f3ba090",
+      "titles": [
+        "Seen from Palo Alto: two ideas and one clear finish",
+        "Two ideas and one clear finish",
+        "3 Korean words a day, English Shorts for K-culture fans",
+        "First-look robot: a new-user check on every build",
+        "One clear way to finish",
+        "My order and my questions"
+      ]
+    },
+    {
+      "file": "round3/nora/deck.js",
+      "sha256": "1d5cc4a084c06da4180f91ffff1577a7298697a84bda28e264241ca33c1448ac",
+      "titles": [
+        "해외 취업을 매일 조금씩",
+        "해외 취업을 매일 조금씩",
+        "조건 맞는 새 공고만 아침에 받기",
+        "영어 면접 10분 루틴",
+        "면접관에게 보여 줄 수 있는 예시 기록 모드",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/paul/deck.js",
+      "sha256": "6297e239d73d91d94c581da6f613d57f547356b478c4e3201bcfdc46940c9b4e",
+      "titles": [
+        "루틴 친구들, 다음 업그레이드 지도",
+        "3차 회의: 아이디어 28개 + 업그레이드 13개",
+        "13개를 다섯 묶음으로",
+        "빌드 55: 새 네이티브 부품 없는 것부터",
+        "정해 주실 것 4가지"
+      ]
+    },
+    {
+      "file": "round3/sophie/deck.js",
+      "sha256": "aea7d4c63d23928711adfcebb14f0ce9aa8683222d1542dd7888644c62f9dae4",
+      "titles": [
+        "누가 무엇을 쓰는지 보이게",
+        "오늘은 \"보이게 하기\" 세 가지",
+        "AI 팀원 권한 지도",
+        "우리 앱으로 배우는 보안 한 입",
+        "오늘 AI를 몇 번 썼는지 보이게",
+        "추천 순서와 묻는 것"
+      ]
+    },
+    {
+      "file": "round3/theo/deck.js",
+      "sha256": "7e2cebff14b07b8ba3ea73a93f2e9d64ecd30cc34bccdcccc1ddfc6fd297197e",
+      "titles": [
+        "바깥 소식을 매주 챙기고, 막힌 순간을 공부로",
+        "아이디어 2개 + 업그레이드 1개",
+        "비자 지원 문구가 있는 새 공고만 매주",
+        "주간 트렌드 레이더: 우리 일을 바꾸는 소식 3줄",
+        "잠긴 앱을 열면, 회색 화면 대신 수달과 오늘 목표",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round3/vera/deck.js",
+      "sha256": "dc1f678600c60992a88f1e83841ff5ec67a119af8418ce60a08d9310cc0094c5",
+      "titles": [
+        "듣고, 읽고, 고친 걸 알기",
+        "아이디어 2개 + 업그레이드 1개",
+        "N3 통근 듣기",
+        "쉬운 일본어 공지 점검기",
+        "\"확인 필요\" 카드, 고쳐지면 알려 주기",
+        "추천 순서와 묻는 것"
+      ]
+    },
+    {
+      "file": "round4/ada/deck.js",
+      "sha256": "9bdc1abfd24b0215226b60a615498d06b6c5c88d3d7850fc94da89276ccbc435",
+      "titles": [
+        "빠진 기록은 보이게, 좋은 기록은 넘어서게",
+        "오늘 가져온 두 가지",
+        "따로 둔 기록 보기·되살리기",
+        "내 최고 기록 깨기",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/diana/deck.js",
+      "sha256": "e847aad4726047bccd9fe82f33896a69496ff60ee5ace9d89211329e67a8d83a",
+      "titles": [
+        "혼자 쓰는 앱을 아침과 주말에 더 다정하게",
+        "오늘은 앱 기능 두 가지예요",
+        "눈 뜬 첫 10분 화면",
+        "친구 앨범: 이번 주에 만난 친구 장면",
+        "추천과 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/ethan/deck.js",
+      "sha256": "d0b0a0b46464e14d4e2b208917a4ebbb48dc4aac015a785af220a2e7f12c4176",
+      "titles": [
+        "앱이 먼저 찾고, 고친 것도 먼저 알려 주기",
+        "숫자가 틀린 날, 대표님이 먼저 알았어요",
+        "앱이 자기 숫자를 밤마다 맞춰 보기",
+        "이상해요가 고쳐지면 알려 주기",
+        "추천 순서와 여쭐 것"
+      ]
+    },
+    {
+      "file": "round4/felix/deck.js",
+      "sha256": "0b172f14103e6065249661c69a484094e0023a2ba68c9d3f00fd23167cc0787c",
+      "titles": [
+        "나가지 않고, 바로 시작하기",
+        "앱 기능 아이디어 2개",
+        "공부 중 떠오른 것 주차장",
+        "내일 첫 공부 장면 사진",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/grace/deck.js",
+      "sha256": "6545424afdce7c94069ed789045f7a25b21eff4a59f2d192e4c95b4b4c432905",
+      "titles": [
+        "놓친 이유와 반환점",
+        "약속과 목표의 중간을 챙겨요",
+        "놓친 약속 이유 한 번 고르기",
+        "목표 반환점 한 장",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/haruka/deck.js",
+      "sha256": "c8728044abeb633d6ad15bb8fa921915f8cd1cb1fcf9a7695749201a86f8df8a",
+      "titles": [
+        "耳と通知で、毎日すこし日本語",
+        "今日の二つ",
+        "数字と時間の聞き取り: 3時45分・1,280円を 耳で",
+        "通知を やさしい日本語に（韓国語つき）",
+        "おすすめの順番と 二つの質問"
+      ]
+    },
+    {
+      "file": "round4/ian/deck.js",
+      "sha256": "60f169d1bf231483c0d13f3466372cada5142a48ab88f8ad22f3d9e9358b8c55",
+      "titles": [
+        "앱을 열지 않아도 아는 루틴",
+        "숫자 하나 보려고 앱을 열지 않게",
+        "\"루틴 친구들, 오늘 몇 분?\"",
+        "집중 모드를 켜면 관문이 더 단단하게",
+        "추천과 묻는 것"
+      ]
+    },
+    {
+      "file": "round4/june/deck.js",
+      "sha256": "e23f956ab5d436ba97241b5761accd48964bee0ad0c3daeb5ceb67b4cce1b73b",
+      "titles": [
+        "이미 만든 두 가지를 한 걸음 더",
+        "빌드 56에 들어간 것을 키우는 두 가지",
+        "처음 1주 길잡이: 하루에 한 단계씩",
+        "루틴 단계도 잠금 화면 카드로",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/kai/deck.js",
+      "sha256": "542f266157188196b316a7074ef5839c3bbc1f6c3604dbaab3afd1f119b6c691",
+      "titles": [
+        "손대지 않은 시간, 다음 날 떠올리기",
+        "공부를 증명하고, 오래 남기기",
+        "엎어 둔 폰 = 집중 증거",
+        "다음 날 아침 1분 회상 시험",
+        "추천과 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/leo/deck.js",
+      "sha256": "33459f0928a8896f838b5512ade33cb2a906950fcb54ca8c70e18374586d02d9",
+      "titles": [
+        "말하기 연습을 면접 준비로",
+        "말하기 탭에서 나온 두 가지",
+        "말하기 속도·군말 카드",
+        "내 질문 묶음",
+        "추천 순서"
+      ]
+    },
+    {
+      "file": "round4/mason/deck.js",
+      "sha256": "72baf75be02bdbfff592a2e614fe766d04ffd71841b30897933cccd25fa0cb42",
+      "titles": [
+        "Catch it now, beat it later",
+        "Two small tools for things you meet outside the app",
+        "Catch a word in 10 seconds",
+        "Mistake comeback: grow 3-line recall with missed problems",
+        "My order and one question"
+      ]
+    },
+    {
+      "file": "round4/nora/deck.js",
+      "sha256": "962a2e2b707d9be4c5d503477efc9e571dc11bceabe89221afdf537c641a96da",
+      "titles": [
+        "공부가 끊겨도 다시 붙는 단어장",
+        "공부가 끊겨도 다시 붙는 단어장",
+        "밀린 복습 나눠 갚기",
+        "길에서 만난 단어 먼저 배우기",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/paul/deck.js",
+      "sha256": "f2617208546a9a2a377f62f14d21529a7168f5cfc543c940c09228248ad42ec0",
+      "titles": [
+        "4차 회의: 앱 아이디어 32개",
+        "오늘은 루틴 친구들 앱 아이디어만",
+        "32개를 여섯 묶음으로"
+      ]
+    },
+    {
+      "file": "round4/rey/deck.js",
+      "sha256": "3db943834b31bb8a4a9354cc04b75b3812cfacd0a349072580dfa610a7d091d8",
+      "titles": [
+        "읽던 도움을, 내가 고른 그림으로",
+        "읽던 도움을, 내가 고른 그림으로",
+        "내 순서 3컷",
+        "단어에 붙이는 내 기억 그림",
+        "한 가지부터, 실제로 편한지 봐 주세요"
+      ]
+    },
+    {
+      "file": "round4/sophie/deck.js",
+      "sha256": "bd1bd8ffb3bdd7b34ce7e53012df98e40e7a2b8601688200387889fd5f0d68d9",
+      "titles": [
+        "공부한 것을 한 번 더 꺼내 보기",
+        "오늘은 \"꺼내 보기\" 두 가지",
+        "공부 끝 30초 말로 정리",
+        "말하기 코치가 고쳐 준 것, 다음 날 복습",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/theo/deck.js",
+      "sha256": "9b6648221b1918c7d7f169769f80d626cd5bf17a5c2b9fd707cc01a17b2f4325",
+      "titles": [
+        "내 기록에 맞추고, 실제 사용을 비추기",
+        "앱 기능 아이디어 2개",
+        "내 복습 기록에 맞춘 단어 간격",
+        "이번 주 실제 폰 사용 한 장",
+        "추천 순서와 여쭤볼 것"
+      ]
+    },
+    {
+      "file": "round4/vera/deck.js",
+      "sha256": "2769ae6c8b1002ec38a75072fec1bdfbdedd2fcffec8f954f2a9ce8a54bd09e4",
+      "titles": [
+        "외운 단어를 잇고, 써 보기",
+        "아이디어 2개",
+        "한자로 이어 보기",
+        "오늘 단어로 일본어 한 줄 쓰기",
+        "추천과 묻는 것"
+      ]
+    },
+    {
+      "file": "round5/ada/deck.js",
+      "sha256": "5a6a96ae61787cac57884f48a0d62d7e10c41b106d2fc5cc894d9752ba107c7c",
+      "titles": [
+        "내 기록을 읽는 두 줄",
+        "읽기만 하는 작은 기능 두 가지예요",
+        "내 기록 크기 한 줄: 용량과 가장 큰 칸 3개",
+        "시간대별 실제 공부 분: 가장 많이 한 때 한 줄"
+      ]
+    },
+    {
+      "file": "round5/diana/deck.js",
+      "sha256": "1a1ade441bc42777817860d21312cacd2b267a834b80bc571ea49af96b4fe161",
+      "titles": [
+        "일본어 카드를 더 알차게",
+        "오늘은 단어 카드 기능 두 가지예요",
+        "가타카나 단어, 뒷면에 영어 원어 한 줄",
+        "조사 빈칸 고르기: 예문에서 は·が·を 하나만 가리기"
+      ]
+    },
+    {
+      "file": "round5/ethan/deck.js",
+      "sha256": "baeecd2a8966d8c3da5f8d3077d529578d9194d9e57d3aa442fa8e8fd6319cc0",
+      "titles": [
+        "복습 시간을 미리 보여 주기",
+        "복습 기록에 이미 있는 시간을 써요",
+        "오늘 복습 예상 시간 한 줄",
+        "느린 단어 따로 모으기: 맞혔지만 오래 걸린 카드"
+      ]
+    },
+    {
+      "file": "round5/felix/deck.js",
+      "sha256": "267274deb8c118eabff35c0c60ed59a1b612cd9c5f8bf7f155d541a1cdae6ac4",
+      "titles": [
+        "집중이 끊기는 자리를 알려 주기",
+        "집중 기록과 틀린 단어를 더 쓰는 두 가지예요",
+        "내가 자주 끊기는 지점 한 줄",
+        "휴식 시간에 자주 틀리는 단어 1장"
+      ]
+    },
+    {
+      "file": "round5/grace/deck.js",
+      "sha256": "e9d5b55d0ac7f03e849287e8ec2b4ca77986c5aa76e949fa390a82205c7298d0",
+      "titles": [
+        "전기 기출 오답을 번호로 남기기",
+        "컨디션에 맞추기와 전기 실기예요",
+        "잠 적게 잔 날은 오늘을 작게: 수면 시간 보고 아침 루틴을 최소판으로",
+        "전기 기출 오답 번호 장부"
+      ]
+    },
+    {
+      "file": "round5/haruka/deck.js",
+      "sha256": "b3fdd76f46ffef72a77e57c969a8bcc5aa05f9921025cbe1eca0f81ab2271f76",
+      "titles": [
+        "耳と通知で、毎日すこし日本語",
+        "今日の二つ",
+        "保存した表現を 1日3まい 思い出す",
+        "文の問題を 30こ から 単語ごとに 1もん へ",
+        "おすすめの順番"
+      ]
+    },
+    {
+      "file": "round5/ian/deck.js",
+      "sha256": "4d3d60eda42608c690dd573897fead2000bc0473b14bb878b2785c0ae5493e1c",
+      "titles": [
+        "잠금화면과 공유 시트",
+        "새 빌드가 필요한 기능 두 가지예요",
+        "잠금화면 원형 위젯: 오늘 공부 분 / 목표",
+        "공유 시트로 ChatGPT 대화를 말하기에 바로 보내기"
+      ]
+    },
+    {
+      "file": "round5/june/deck.js",
+      "sha256": "bc98e1824e5c59ee6b5966a9de66f5a4274eef57e7ac543eaba4e0906088cde1",
+      "titles": [
+        "설정을 줄이고, 화면 잘림을 자동으로 찾기",
+        "보이는 것만 바꾸는 작은 두 가지예요",
+        "설정 18줄을 세 묶음으로: 자주 쓰는 것 · 한 번 정하면 끝 · 점검 도구(접힘)",
+        "큰 글자 1.6배·가로 자동 찍기: 빌드마다 화면 잘림 한 장 점검"
+      ]
+    },
+    {
+      "file": "round5/kai/deck.js",
+      "sha256": "54a4c8aeaa0325ba9290f382a58451c5ed4085f14d645fb5f5aa0e146f4bcc64",
+      "titles": [
+        "그만둔 이유와 손풀이 검산",
+        "원인을 알고, 실수를 찾는 두 가지예요",
+        "공부 중간에 그만둔 이유 한 칩",
+        "손으로 푼 전기 계산 사진 검산"
+      ]
+    },
+    {
+      "file": "round5/leo/deck.js",
+      "sha256": "f7d08fcb26bcf1bfe26a318224b857fb2c9bc53b41989a7f259f07a6c6721c38",
+      "titles": [
+        "전기 계산 연습과 과목별 시간",
+        "전기 실기와 주간 점검을 채우는 두 가지예요",
+        "전기공사기사 계산 연습: 숫자를 바꿔 풀고 바로 채점",
+        "이번 주 과목별 공부 시간 한 줄: 0분 과목 알려 주기"
+      ]
+    },
+    {
+      "file": "round5/mason/deck.js",
+      "sha256": "ea4c55a985d02d4b90874d9d2d0212982b200447b78738de70406607341ff3a6",
+      "titles": [
+        "Resume where you stopped, review what you wrote",
+        "Two small ideas about continuing",
+        "Pick up where you stopped: show last session's 'next' line",
+        "Diary phrases join your review",
+        "My order and one question"
+      ]
+    },
+    {
+      "file": "round5/nora/deck.js",
+      "sha256": "8575f148ee57bdf407e120227fe3310aa50fc5c2b0e94eb972e3d271975c698b",
+      "titles": [
+        "틀린 이유를 남기고, 앨범을 한눈에",
+        "이미 있는 틀을 한 번 더 쓰는 두 가지예요",
+        "틀린 단어 이유 한 칩",
+        "친구 앨범 4주 모아보기"
+      ]
+    },
+    {
+      "file": "round5/paul/deck.js",
+      "sha256": "bcf8c266efad280fa1e852adf7c7fe8ce3185ad3bb152462fec3acb4f9d3b809",
+      "titles": [
+        "5차 회의: 앱 아이디어 종합",
+        "오늘은 아이디어 32개를 골라요",
+        "32개를 여섯 묶음으로",
+        "같은 기능이라 하나로 묶으면 좋은 것",
+        "작고 읽기만 하는 것부터",
+        "작은 목표 약속: 큰 목표를 오늘의 행동으로",
+        "Rey #105·#106 그림 아이디어 + 고양이 시험 결과",
+        "한 번에 여쭐 일곱 가지"
+      ]
+    },
+    {
+      "file": "round5/rey/deck.js",
+      "sha256": "697a0c34863fa8a6bfdc0b4160cac0482bd8aca7f723ca80f726abddd36b48bc",
+      "titles": [
+        "이어서 시작하게, 한 일을 보이게",
+        "그림으로 다시 시작하게 돕는 두 가지예요",
+        "친구의 이어보기 책갈피: 큰 목표마다 다음 한 걸음 하나",
+        "행동으로 남기는 노력 앨범: 실제 활동 하나당 그림 엽서",
+        "검은 고양이 동작 세 개 시험 결과"
+      ]
+    },
+    {
+      "file": "round5/sophie/deck.js",
+      "sha256": "628e72b778be4453794e1cce29247df92ca63a3120351279208af3fd27340139",
+      "titles": [
+        "문제별 시간과 영어 말하기 주제",
+        "전기 실기 시간 재기와 영어 말하기예요",
+        "전기 실기 기출 한 회분, 문제별 시간 재기",
+        "영어 일상 말하기 주제 추가"
+      ]
+    },
+    {
+      "file": "round5/theo/deck.js",
+      "sha256": "31b9130a1cdb8bb0eef0e68aae48798b379b20ab0865178271635a61fc393ab5",
+      "titles": [
+        "같은 날 짝 카드와 전기 오답 번호함",
+        "복습을 더 진짜답게 만드는 두 가지예요",
+        "같은 날 짝 카드 숨기기",
+        "전기 실기 틀린 문제 번호함"
+      ]
+    },
+    {
+      "file": "round5/vera/deck.js",
+      "sha256": "b11a6b16efebbccc1175b51ffb12739f97b368b7c600fb2d6d552481b37a2d6e",
+      "titles": [
+        "읽기 먼저, 문법 한 줄",
+        "카드에 있는 데이터를 더 꺼내 쓰는 두 가지예요",
+        "읽기 먼저 떠올리기: 한자를 보고 히라가나 읽기부터",
+        "문법 한 줄 모아 보기: 학습 홈 \\"
+      ]
+    },
+    {
+      "file": "vocabulary/deck.js",
+      "sha256": "fdd64ba70ada9759f106f76f205f1c6ef115d25809a80c2f7fe10ac33f8103cd",
+      "titles": [
+        "단어·일본어를 매일 하게 만드는 세 가지",
+        "이미 있는 재료를 매일 쓰게 하기",
+        "오늘의 일본어를 진짜 보상에 연결",
+        "흐름 · 보상 · 재는 방법",
+        "아침 잠금 풀기 전에 단어 10장",
+        "화면 없이 듣는 복습",
+        "보상 · 난이도 · 재는 방법",
+        "추천 순서와 여쭤볼 것"
+      ]
+    }
+  ]
+}
