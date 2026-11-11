@@ -171,3 +171,29 @@ test('a word recording plays once and is unloaded when it ends', async () => {
   word.listener({isLoaded: true, didJustFinish: true});
   expect(word.unloadAsync).toHaveBeenCalled();
 });
+
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+const {radioLibrary}=require('../lib/longRadioLibrary');
+test('saves exact sentence position, restores it after stop, and marks only natural completion',async()=>{
+ await startLongRadio(sentences,files,1,'keepalive' as any,{episodeId:'ep01',fromMs:1700});
+ expect(clips()[0].status.positionMillis).toBe(1700);
+ clips()[0].listener({isLoaded:true,positionMillis:3500,didJustFinish:false});
+ await pauseLongRadio();await stopLongRadio();
+ await radioLibrary.save('ep02',{sentence:0,positionMs:0,completed:false}); // drains preceding queued saves
+ expect(radioLibrary.get('ep01')).toMatchObject({sentence:1,positionMs:3500,completed:false});
+ await startLongRadio(sentences,files,0,'keepalive' as any,{episodeId:'ep02'});
+ for(const c of clips().slice(-1))await finish(c);
+ await finish(clips()[clips().length-1]);await finish(clips()[clips().length-1]);
+ await radioLibrary.save('ep03',{sentence:0,positionMs:0,completed:false});
+ expect(radioLibrary.get('ep02').completed).toBe(true);
+});
+test('a missing clip or seek to final sentence does not claim full listening',async()=>{
+ await startLongRadio(sentences,s=>s.id==='b'?null:files(s),0,'keepalive' as any,{episodeId:'ep03'});
+ await finish(clips()[0]);await finish(clips()[1]);
+ await radioLibrary.save('ep04',{sentence:0,positionMs:0,completed:false});
+ expect(radioLibrary.get('ep03').completed).toBe(false);
+ await startLongRadio(sentences,files,0,'keepalive' as any,{episodeId:'ep04'});
+ await seekLongRadio(2);await finish(clips()[clips().length-1]);
+ await radioLibrary.save('ep05',{sentence:0,positionMs:0,completed:false});
+ expect(radioLibrary.get('ep04').completed).toBe(false);
+});

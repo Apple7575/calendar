@@ -1,3 +1,4 @@
+import {radioLibrary} from '../../lib/longRadioLibrary';
 import React,{useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import {Modal,Pressable,ScrollView,Switch,Text,View} from 'react-native';
 import {resolveStudyAudio} from '../../lib/studyAudio';
@@ -48,31 +49,45 @@ export function LongRadioScreen(props:RootScreenProps<'LongRadio'>){
 const whyLabel=(w:PreviewWord)=>w.why==='weak'?'자주 틀려요':'처음 봐요';
 
 function LongRadioBody({close}:{close:React.ReactNode}){
- const {data}=useRoutine(),radio=useLong(),program=firstProgram(),canStart=radioCanStart(data);
+ const {data}=useRoutine(),radio=useLong(),canStart=radioCanStart(data),programs=useMemo(()=>longRadioPrograms(),[]);
+ const [selected,setSelected]=useState(firstProgram()?.id),[picking,setPicking]=useState(false),[ready,setReady]=useState(false);
+ useSyncExternalStore(radioLibrary.subscribe,radioLibrary.snapshot,radioLibrary.snapshot);
+ useEffect(()=>{let mounted=true;void radioLibrary.load().then(()=>{if(mounted)setReady(true);});return()=>{mounted=false;};},[]);
+ const program=programs.find(p=>p.id===(radio.status!=='idle'?radio.episodeId:selected))??programs[0]??null;
+ const saved=program?radioLibrary.get(program.id):{sentence:0,positionMs:0,completed:false};
+ const choose=async()=>{await stopLongRadio();setSheet(null);setPicking(true);};
  const [sheet,setSheet]=useState<{list:boolean;word:PreviewWord|null}|null>(null);
  const words=useMemo(()=>program?previewWords(data,program):[],[data,program]);
+ if(!ready)return <Page title="긴 라디오" right={close}><Copy>이어 듣기 위치를 불러오고 있어요.</Copy></Page>;
+ if(picking)return <Page title="이야기 고르기" right={<Link label="돌아가기" onPress={()=>setPicking(false)}/>}>
+  <Copy muted>이어서 듣거나 다른 편을 골라요.</Copy>
+  {programs.map(p=>{const progress=radioLibrary.get(p.id);return <MenuRow key={p.id} title={`${p.id} · ${p.title}${progress.completed?' · 다 들었어요':''}`} subtitle={p.pending?'30분 · 대본·음성 준비 중':progress.sentence||progress.positionMs?`${progress.sentence+1}번째 문장부터 이어 듣기`:p.subtitle} icon="radio-outline" onPress={()=>{setSelected(p.id);setPicking(false);}}/>;})}
+ </Page>;
  if(!program)return <Page title="긴 라디오" right={close}><CardView><Copy>아직 들을 긴 글이 없어요.</Copy></CardView></Page>;
- const start=async(from:number)=>{await stopRadio();await startLongRadio(program.sentences,resolver,from);}; // 통근 라디오와 한 번에 하나만
+ const start=async(from:number,fromMs=0)=>{if(!ready||program.pending)return;await stopRadio();await startLongRadio(program.sentences,resolver,from,undefined,{episodeId:program.id,fromMs});}; // 통근 라디오와 한 번에 하나만
  // 단어 '소리 듣기': 덱에 이미 번들된 단어 음성이 있을 때만(새로 만들지 않음). 라디오가 도는 동안은 겹치지 않게 뺀다.
  const wordSound=(w:PreviewWord)=>radio.status!=='idle'?null:resolveStudyAudio(data.words.find(x=>x.fields?.Word===w.word&&resolveStudyAudio(x.fields,'word')!==null)?.fields,'word');
  const sheetEl=<WordSheet program={program} words={words} state={sheet} onChange={setSheet} soundFor={wordSound}/>;
- if(radio.status==='idle')return <>{<Preview program={program} words={words} canStart={canStart} close={close} onStart={()=>void start(0)} onWord={w=>setSheet({list:false,word:w})}/>}{sheetEl}</>;
- return <>{<Player program={program} words={words} canStart={canStart} close={close} onList={()=>setSheet({list:true,word:null})}/>}{sheetEl}</>;
+ if(radio.status==='idle')return <>{<Preview program={program} words={words} canStart={canStart&&ready} close={close} onChoose={()=>void choose()} resumeLabel={!saved.completed&&(saved.sentence>0||saved.positionMs>0)?`${saved.sentence+1}번째 문장부터 이어 듣기`:undefined} onResume={()=>void start(Math.min(saved.sentence,program.sentences.length-1),saved.positionMs)} completed={saved.completed} onStart={()=>void start(0)} onWord={w=>setSheet({list:false,word:w})}/>}{sheetEl}</>;
+ return <>{<Player program={program} words={words} canStart={canStart} close={close} onChoose={()=>void choose()} onList={()=>setSheet({list:true,word:null})}/>}{sheetEl}</>;
 }
 
 /** 듣기 전에 단어 보기 (시안 01·05). */
-function Preview({program,words,canStart,close,onStart,onWord}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onStart:()=>void;onWord:(w:PreviewWord)=>void}){
+function Preview({program,words,canStart,close,onStart,onChoose,onResume,resumeLabel,completed,onWord}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onStart:()=>void;onChoose:()=>void;onResume:()=>void;resumeLabel?:string;completed:boolean;onWord:(w:PreviewWord)=>void}){
  const {colors:c}=useTheme(),fresh=words.filter(w=>w.why==='new').length,weak=words.length-fresh;
  const footer=<View style={{gap:8}}>
-  <Action label="듣기 시작" icon="play" disabled={!canStart||!program.sentences.length} onPress={onStart}/>
-  <Copy muted size={12} style={{textAlign:'center'}}>단어 보기와 듣기는 기록·보상에 들어가지 않아요.</Copy>
+  {resumeLabel?<Action label={resumeLabel} icon="play" disabled={!canStart||!program.sentences.length} onPress={onResume}/>:null}
+  <Action label={resumeLabel||completed?"처음부터 듣기":"듣기 시작"} icon="play" disabled={!canStart||!program.sentences.length} onPress={onStart}/>
+  <Copy muted size={12} style={{textAlign:'center'}}>이어 듣기 위치만 이 기기에 저장해요. 학습 기록·보상은 그대로예요.</Copy>
  </View>;
  return <Page title="듣기 전에 단어 보기" right={close} footer={footer}>
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}
   <CardView>
    <Copy weight="800">{program.title}</Copy>
    {program.subtitle?<Copy muted size={13}>{program.subtitle}</Copy>:null}
-   <Copy muted size={13}>{program.sentences.length}문장</Copy>
+   <Copy muted size={13}>{program.pending?'30분 · 준비 중':`${program.sentences.length}문장`}{completed?' · 다 들었어요':''}</Copy>
+   <Link label="이야기 고르기" onPress={onChoose}/>
+   {program.pending?<Notice tone="info">아직 내려받을 수 없어요. 대본과 음성을 준비하고 있어요.</Notice>:null}
   </CardView>
   {words.length?<>
    <Notice tone="info">이 이야기에서 낯선 단어 {words.length}개만 먼저 볼게요. 안 배운 단어 {fresh}개{weak?` · 많이 틀린 단어 ${weak}개`:''}</Notice>
@@ -134,13 +149,14 @@ function Controls({big,canStart,place,total}:{big:boolean;canStart:boolean;place
 }
 
 /** 듣는 중. 소리만(시안 02) · 글 함께 보기(03) · 걷는 중 큰 글자(04). 글 함께 보기는 꺼짐이 기본. */
-function Player({program,words,canStart,close,onList}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onList:()=>void}){
+function Player({program,words,canStart,close,onList,onChoose}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onList:()=>void;onChoose:()=>void}){
  const {colors:c}=useTheme(),radio=useLong(),{place,total}=longRadioPlace(program.sentences.length,radio.index);
  const [view,setView]=useState<View3>('sound'),[showKo,setShowKo]=useState(false),[showReading,setShowReading]=useState(false),[follow,setFollow]=useState(true);
  const scroll=useRef<ScrollView>(null),ys=useRef<Record<number,number>>({});
  useEffect(()=>{if(view==='text'&&follow){const y=ys.current[radio.index];if(y!==undefined)scroll.current?.scrollTo({y:Math.max(0,y-60),animated:true});}},[radio.index,view,follow]);
  const sentence=program.sentences[radio.index],tap=(i:number)=>{if(canStart)void seekLongRadio(i);};
  const notices=<>
+  {radio.saveFailed?<Notice tone="warning">이어 듣기 위치를 저장하지 못했어요. 다음에 열면 이전 위치일 수 있어요.</Notice>:null}
   {radio.stalled?<Notice tone="warning">소리가 끊겨서 멈췄어요(전화·알람 뒤일 수 있어요). 이어 듣기를 누르면 이 문장부터 다시 들려요.</Notice>:null}
   {radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}
@@ -169,7 +185,7 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
   return <Page title="일본어 긴 라디오" right={close} scrollable={false} footer={footer}>
    {notices}
    <View style={{flexDirection:'row',gap:8,flexWrap:'wrap',paddingBottom:8}}>
-    {chip('뜻 보기',showKo,()=>setShowKo(v=>!v))}{chip('읽기 보기',showReading,()=>setShowReading(v=>!v))}{chip('큰 글자',false,()=>setView('big'))}{chip('글 끄기',false,()=>setView('sound'))}{chip('그만 듣기',false,()=>void stopLongRadio())}
+    {chip('이야기 고르기',false,onChoose)}{chip('뜻 보기',showKo,()=>setShowKo(v=>!v))}{chip('읽기 보기',showReading,()=>setShowReading(v=>!v))}{chip('큰 글자',false,()=>setView('big'))}{chip('글 끄기',false,()=>setView('sound'))}{chip('그만 듣기',false,()=>void stopLongRadio())}
    </View>
    <View style={{flex:1}}>
     <ScrollView ref={scroll} onScrollBeginDrag={()=>setFollow(false)} contentContainerStyle={{gap:6,paddingBottom:24}}>
@@ -193,6 +209,7 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
 
  return <Page title="일본어 긴 라디오" right={close} footer={footer}>
   {notices}
+  <Link label="이야기 고르기" onPress={onChoose}/>
   <CardView>
    <Copy weight="800">{program.title}</Copy>
    {program.subtitle?<Copy muted size={13}>{program.subtitle}</Copy>:null}
