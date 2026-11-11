@@ -25,11 +25,18 @@ export type SpeakingImport={id:string;source:'chatgpt';language:ImportLanguage;m
 export const speakingImportTooLong=(text:string)=>text.length>SPEAKING_IMPORT_LIMITS.maxChars;
 
 /** A label is only ever a known name at the start of a line, so a sentence such as "You know: ..." stays a sentence. */
-const LABELLED=/^\s*(나의 말|나|you said|you|user|사용자|chatgpt의 말|chatgpt said|gpt said|assistant said|chat gpt|chatgpt|챗gpt|챗지피티|gpt|assistant)\s*[:：]\s*(.*)$/i;
-const BARE=/^\s*(you said|나의 말|chatgpt said|chatgpt의 말)\s*$/i;
+const ROLE='나의 말|나|you said|you|user|사용자|chatgpt의 말|chatgpt said|gpt said|assistant said|chat gpt|chatgpt|챗gpt|챗지피티|gpt|assistant|system|developer|tool';
+const LABELLED=new RegExp('^('+ROLE+')\\s*[:：]\\s*(.*)$','i');
+const BARE=new RegExp('^('+ROLE+')$','i');
 const CLOCK=/^\s*(오전|오후)?\s*\d{1,2}:\d{2}\s*([ap]\.?m\.?)?\s*$/i;
 const HANGUL=/[ᄀ-ᇿㄱ-ㆎ가-힣]/g;
-const speakerOf=(label:string):ImportSpeaker=>/^(나|you|user|사용자)/i.test(label)?'me':'gpt';
+const speakerOf=(label:string):ImportSpeaker=>/^(system|developer|tool)$/i.test(label)?'unknown':/^(나|you|user|사용자)/i.test(label)?'me':'gpt';
+function labelOf(line:string){
+ // Strip only heading/emphasis around a candidate label; keep the actual speech untouched.
+ const candidate=line.replace(/^#{1,6}\s+/,'').replace(/^(\*\*|__)(.+?)\1(.*)$/,'$2$3').trim();
+ const match=candidate.match(LABELLED)??candidate.match(BARE);
+ return match?{speaker:speakerOf(match[1]),text:match[2]??''}:null;
+}
 /** Lower case and letters only, so spacing, marks and a label change do not make the same words look new. */
 const keyOf=(line:string)=>line.toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
 
@@ -39,16 +46,28 @@ function turnOf(speaker:ImportSpeaker,lines:string[]):ImportTurn{
 }
 /** Reads the text only. Whatever it says, such as an instruction to pay, stays words in a row. */
 export function parseSpeakingImport(raw:string,mode:ImportMode){
- const rows=raw.normalize('NFC').split(/\r\n|\r|\n/).map(l=>l.trim()).filter(l=>l&&!CLOCK.test(l));
- const labelled=rows.some(l=>LABELLED.test(l)||BARE.test(l)),turns:ImportTurn[]=[];
- if(!labelled)return {labelled,turns:rows.map(l=>turnOf(mode==='own'?'me':'unknown',[l]))};
- let speaker:ImportSpeaker='unknown',lines:string[]=[];
+ let fence:string|null=null;
+ const rows=raw.normalize('NFC').split(/\r\n|\r|\n/).map(l=>l.trim()).filter(Boolean).map(text=>{
+  const marker=text.match(/^(`{3,}|~{3,})/),inside=!!fence;
+  if(marker&&!fence)fence=marker[1];
+  else if(marker&&fence&&marker[1][0]===fence[0]&&marker[1].length>=fence.length&&text===marker[1])fence=null;
+  return {text,fenced:inside||!!marker,marker:!!marker,header:inside||marker?null:labelOf(text)};
+ });
+ const labelled=rows.some(r=>r.header),turns:ImportTurn[]=[];
+ let speaker:ImportSpeaker=labelled||mode==='full'?'unknown':'me',lines:string[]=[];
  const close=()=>{if(lines.length)turns.push(turnOf(speaker,lines));lines=[]};
- for(const l of rows){
-  const named=l.match(LABELLED),bare=l.match(BARE);
-  if(named||bare){close();speaker=speakerOf((named??bare)![1]);if(named?.[2])lines.push(named[2]);continue}
+ for(const row of rows){
+  const {text:l,header}=row;
+  if(row.fenced){
+   // A quoted transcript is an example, never evidence of the user's own speech.
+   if(speaker!=='gpt'){close();speaker='unknown'}
+   if(!row.marker)lines.push(l);
+   continue;
+  }
+  if(CLOCK.test(l))continue;
+  if(header){close();speaker=header.speaker;if(header.text)lines.push(header.text);continue}
   // Before the first label nobody is known to be speaking, so each line can be chosen by itself.
-  if(speaker==='unknown')turns.push(turnOf('unknown',[l]));else lines.push(l);
+  if(speaker==='unknown'||!labelled){close();turns.push(turnOf(speaker,[l]))}else lines.push(l);
  }
  close();
  return {labelled,turns};
