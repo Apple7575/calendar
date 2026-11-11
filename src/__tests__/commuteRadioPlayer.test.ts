@@ -49,7 +49,8 @@ test('keeps audio alive with the screen off, with a silent loop between clips (n
   await startRadio([...steps], notes, 'keepalive');
   expect(playbackAudioMode().staysActiveInBackground).toBe(true);
   const keep = mockSounds.find(s => s.source === 'keepalive');
-  expect(keep.status).toMatchObject({isLooping: true, volume: 0, shouldPlay: true});
+  expect(keep.status).toMatchObject({isLooping: true, volume: 0, shouldPlay: false});
+  expect(keep.playAsync).toHaveBeenCalled(); // start only after checking that the load still belongs to this run
   await stopRadio();
   expect(keep.unloadAsync).toHaveBeenCalled();
   expect(playbackAudioMode().staysActiveInBackground).toBe(false);

@@ -62,3 +62,12 @@ test('the player gets each queued note by its ID',()=>{
  expect([...notes.keys()]).toEqual([q[0].noteId,q[2].noteId]);
  expect(notes.get(q[0].noteId)?.ID).toBe(q[0].noteId);
 });
+
+test('word-only and sentence-only keep original card order and expose only stored Korean text',()=>{
+ const data=due(2),before=JSON.stringify(data),both=radioQueue(data,key);
+ expect(radioQueue(data,key,'word')).toEqual(both.filter(s=>s.kind==='word'));
+ expect(radioQueue(data,key,'sentence')).toEqual(both.filter(s=>s.kind==='sentence'));
+ const fields=data.words.find(w=>w.id===both[0].wordId)!.fields!;
+ expect(both[0]).toMatchObject({wordMeaning:fields.Word_Meaning,sentence:fields.Sentence,sentenceMeaning:fields.Sentence_Meaning});
+ expect(JSON.stringify(data)).toBe(before);
+});

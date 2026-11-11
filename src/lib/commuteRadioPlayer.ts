@@ -1,139 +1,105 @@
-import type {Audio as AudioType} from 'expo-av';
+﻿import type {Audio as AudioType} from 'expo-av';
 import type {JapaneseNote} from './japaneseDeck';
-import {RADIO_GAP_MS, type RadioStep} from './commuteRadio';
-import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
+import {RADIO_GAP_MS,type RadioContent,type RadioStep} from './commuteRadio';
+import {playbackAudioMode,setRadioKeepsAudioAlive} from './focusNoise';
 import {cachedRemoteAudio} from './remoteStudyAudio';
 import {resolveStudyAudio} from './studyAudio';
-
-/**
- * BL-77: one radio player for the whole app. Recordings play one after another with a RADIO_GAP_MS gap.
- * The screen can be off: while playing, a silent looping sound (volume 0) keeps the audio session awake,
- * so the phone does not sleep in the short gaps between clips. Pause lets the app sleep again.
- * Nothing is saved: no record, no reward.
- */
-export type RadioStatus = 'idle' | 'playing' | 'paused';
-type Source = Parameters<typeof AudioType.Sound.createAsync>[0];
-// expo-av is loaded only when sound is made, so the study home and the guard can be imported where it is missing (tests).
-const av = (): typeof AudioType => require('expo-av').Audio;
-
-let status: RadioStatus = 'idle', index = 0, queue: RadioStep[] = [], notes: ReadonlyMap<string, JapaneseNote> = new Map();
-let clip: AudioType.Sound | null = null, keep: AudioType.Sound | null = null, between = false;
-let run = 0; // bumps on stop/pause so old timers and loads do nothing
-const listeners = new Set<() => void>();
-export type RadioSnapshot = {status: RadioStatus; index: number; total: number; card: number; cards: number; step: RadioStep | null};
-let snapshot: RadioSnapshot = {status, index, total: 0, card: 0, cards: 0, step: null};
-
-/** Which card the recording at `index` belongs to, counted by card: some cards have no example recording. */
-export function radioCardPlace(steps: readonly RadioStep[], index: number) {
-  const seen = new Set<string>();
-  let card = 0;
-  steps.forEach((s, i) => { seen.add(s.noteId); if (i <= index) card = seen.size; });
-  return {card, cards: seen.size};
+export type RadioStatus='idle'|'playing'|'paused';
+type Source=Parameters<typeof AudioType.Sound.createAsync>[0];
+const av=():typeof AudioType=>require('expo-av').Audio;
+export const RADIO_RATES=[0.8,1,1.2,1.5] as const;
+let status:RadioStatus='idle',index=0,queue:RadioStep[]=[],notes:ReadonlyMap<string,JapaneseNote>=new Map();
+let clip:AudioType.Sound|null=null,keep:AudioType.Sound|null=null,between=false,run=0,rate=1,loading=false,error:string|null=null,keepFailed=false;
+let commands:Promise<void>=Promise.resolve();
+let content:RadioContent='both';
+let sessionActive=false;
+let watchdog:ReturnType<typeof setInterval>|null=null,lastProgress=0,lastPosition=-1,reloadOnResume=false;
+export const RADIO_STALL_MS=6000;
+let keepSource:Source=require('../../assets/sounds/noise/white.m4a');
+const listeners=new Set<()=>void>();
+export type RadioSnapshot={status:RadioStatus;index:number;total:number;card:number;cards:number;step:RadioStep|null;rate:number;content:RadioContent;loading:boolean;error:string|null;keepFailed:boolean};
+let snapshot:RadioSnapshot={status,index,total:0,card:0,cards:0,step:null,rate,content,loading,error,keepFailed};
+export function radioCardPlace(steps:readonly RadioStep[],at:number){const seen=new Set<string>();let card=0;steps.forEach((s,i)=>{seen.add(s.noteId);if(i<=at)card=seen.size});return {card,cards:seen.size}}
+function changed(){snapshot={status,index,total:queue.length,...radioCardPlace(queue,index),step:queue[index]??null,rate,content,loading,error,keepFailed};listeners.forEach(fn=>fn())}
+export const radioState=()=>snapshot;
+export function subscribeRadio(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn)}}
+/** Serialize native commands: a late pause cannot silence a newer resume. */
+function command(task:()=>Promise<void>){const work=commands.catch(()=>{}).then(task);commands=work;return work}
+async function alive(value:boolean){
+ setRadioKeepsAudioAlive(value,'commute-radio');
+ // A disabled guard may stop an unused player where the AV native module is unavailable.
+ if(!value&&!sessionActive)return;sessionActive=value;
+ try{await av().setAudioModeAsync(playbackAudioMode())}catch{/* individual sound loads report playback failure */}
 }
-
-function changed() {
-  snapshot = {status, index, total: queue.length, ...radioCardPlace(queue, index), step: queue[index] ?? null};
-  for (const fn of listeners) fn();
+async function unload(sound:AudioType.Sound|null){if(sound){sound.setOnPlaybackStatusUpdate(null);await sound.unloadAsync().catch(()=>{})}}
+function stopWatchdog(){if(watchdog!==null){clearInterval(watchdog);watchdog=null}}
+async function clearSounds(){stopWatchdog();const old=clip,oldKeep=keep;clip=keep=null;await unload(old);await unload(oldKeep)}
+function startWatchdog(sound:AudioType.Sound,token:number){
+ stopWatchdog();lastProgress=Date.now();
+ watchdog=setInterval(()=>{
+  if(token!==run||clip!==sound||status!=='playing'){stopWatchdog();return}
+  if(loading||between||Date.now()-lastProgress<RADIO_STALL_MS)return;
+  reloadOnResume=true;error='재생이 멈췄어요. 이어 듣기로 현재 녹음을 다시 재생해 주세요.';void pauseRadio();
+ },2000);
 }
-export const radioState = () => snapshot;
-/** For useSyncExternalStore on the radio screen. */
-export function subscribeRadio(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
-
-async function setAlive(value: boolean) {
-  setRadioKeepsAudioAlive(value);
-  await av().setAudioModeAsync(playbackAudioMode()).catch(() => {});
+async function ensureKeep(token:number){
+ try{if(!keep){const {sound}=await av().Sound.createAsync(keepSource,{shouldPlay:false,isLooping:true,volume:0});if(token!==run){await unload(sound);return}keep=sound}await keep.playAsync()}
+ catch{if(token===run){keepFailed=true;changed()}}
 }
-
-async function unloadClip() {
-  const old = clip; clip = null;
-  if (old) { old.setOnPlaybackStatusUpdate(null); await old.unloadAsync().catch(() => {}); }
+async function sourceFor(step:RadioStep){const note=notes.get(step.noteId);return note?resolveStudyAudio(note,step.kind)??await cachedRemoteAudio(note,step.kind).catch(()=>null):null}
+function watch(sound:AudioType.Sound,at:number,token:number){
+ lastPosition=-1;lastProgress=Date.now();
+ sound.setOnPlaybackStatusUpdate(s=>{
+  if(token!==run||clip!==sound||status!=='playing')return;
+  if(s.isLoaded&&(s.positionMillis!==lastPosition||s.isBuffering)){lastPosition=s.positionMillis;lastProgress=Date.now()}
+  if(s.isLoaded?s.didJustFinish:!!s.error){
+   stopWatchdog();sound.setOnPlaybackStatusUpdate(null);clip=null;between=true;void unload(sound);
+   setTimeout(()=>{if(token===run&&status==='playing')void command(()=>playFrom(at+1,token))},RADIO_GAP_MS);
+  }else if(s.isLoaded&&!loading&&!s.isPlaying&&!s.isBuffering&&s.shouldPlay===false){void pauseRadio()}
+ });
 }
-
-async function sourceFor(step: RadioStep): Promise<Source | null> {
-  const note = notes.get(step.noteId);
-  if (!note) return null;
-  return resolveStudyAudio(note, step.kind) ?? await cachedRemoteAudio(note, step.kind).catch(() => null);
+async function playFrom(start:number,token:number){
+ let failed=false;
+ for(let i=start;i<queue.length;i++){
+  if(token!==run)return;index=i;between=false;loading=true;changed();
+  const source=await sourceFor(queue[i]);if(token!==run)return;if(source===null)continue;
+  let sound:AudioType.Sound|null=null;
+  try{
+   ({sound}=await av().Sound.createAsync(source,{shouldPlay:false,rate,shouldCorrectPitch:true,volume:1,isMuted:false}));
+   if(token!==run){await unload(sound);return}clip=sound;watch(sound,i,token);
+   await sound.playAsync();if(token!==run)return;loading=false;error=null;reloadOnResume=false;startWatchdog(sound,token);changed();return;
+  }catch{failed=true;if(clip===sound)clip=null;await unload(sound)}
+ }
+ if(token===run){status='idle';queue=[];index=0;loading=false;between=false;if(failed)error='녹음을 재생하지 못했어요. 다시 시작해 주세요.';await clearSounds();await alive(false);changed()}
 }
-
-/**
- * When the clip ends: unload it, wait the gap, play the next step.
- * A clip that breaks while playing (bad file, failed cache) counts as ended too, or the radio would sit on
- * "playing" with the silent loop running (Felix review).
- */
-function nextAfter(sound: AudioType.Sound, at: number, token: number) {
-  sound.setOnPlaybackStatusUpdate(s => {
-    const ended = s.isLoaded ? s.didJustFinish : !!s.error;
-    if (token !== run || !ended) return;
-    between = true;
-    void unloadClip();
-    setTimeout(() => { if (token === run) void playFrom(at + 1, token); }, RADIO_GAP_MS);
-  });
+/** Listening does not change study progress or rewards. */
+export function startRadio(steps:RadioStep[],byNote:ReadonlyMap<string,JapaneseNote>,keepalive:Source=require('../../assets/sounds/noise/white.m4a'),options:{content?:RadioContent}={}){
+ content=options.content??'both';
+ const token=++run;stopWatchdog();queue=[...steps];notes=new Map(byNote);keepSource=keepalive;index=0;between=false;reloadOnResume=false;status=steps.length?'playing':'idle';loading=!!steps.length;error=null;keepFailed=false;changed();
+ return command(async()=>{
+  await clearSounds();if(token!==run)return;if(!steps.length){await alive(false);changed();return}await alive(true);if(token!==run)return;
+  await ensureKeep(token);
+  await playFrom(0,token);
+ });
 }
-
-async function playFrom(start: number, token: number) {
-  for (let i = start; i < queue.length; i++) {
-    if (token !== run) return;
-    index = i; between = false; changed();
-    const source = await sourceFor(queue[i]);
-    if (token !== run) return;
-    if (source === null) continue; // missing recording: skip it
-    try {
-      const {sound} = await av().Sound.createAsync(source, {shouldPlay: true});
-      if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
-      clip = sound;
-      nextAfter(sound, i, token);
-      return;
-    } catch { continue; } // a clip that will not load is skipped too
-  }
-  if (token === run) await stopRadio();
+export function pauseRadio(){
+ if(status!=='playing')return Promise.resolve();const token=++run;stopWatchdog();status='paused';loading=false;changed();
+ return command(async()=>{if(token!==run)return;await clip?.pauseAsync().catch(()=>{});await keep?.pauseAsync().catch(()=>{});await alive(false)});
 }
-
-/** Starts the radio from the first step. With nothing to play it stays idle. */
-export async function startRadio(steps: RadioStep[], byNote: ReadonlyMap<string, JapaneseNote>,
-  keepalive: Source = require('../../assets/sounds/noise/white.m4a')) {
-  await stopRadio();
-  if (!steps.length) return;
-  const token = ++run;
-  queue = steps; notes = byNote; index = 0; status = 'playing'; changed();
-  await setAlive(true);
-  try {
-    const {sound} = await av().Sound.createAsync(keepalive, {shouldPlay: true, isLooping: true, volume: 0});
-    if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
-    keep = sound;
-  } catch { /* without the silent loop the radio still plays with the screen on */ }
-  await playFrom(0, token);
+export function resumeRadio(){
+ if(status!=='paused')return Promise.resolve();const token=++run;status='playing';loading=true;error=null;changed();
+ return command(async()=>{
+  if(token!==run)return;await alive(true);if(token!==run)return;await ensureKeep(token);if(token!==run)return;
+  if(clip&&!between&&!reloadOnResume){const current=clip;watch(current,index,token);try{await current.playAsync();if(token===run){loading=false;startWatchdog(current,token);changed()}return}catch{await unload(current);if(clip===current)clip=null;if(token!==run)return}}
+  if(clip){const old=clip;clip=null;await unload(old);if(token!==run)return}
+  await playFrom(between?index+1:index,token);
+ });
 }
-
-export async function pauseRadio() {
-  if (status !== 'playing') return;
-  run++; status = 'paused'; changed();
-  await clip?.pauseAsync().catch(() => {});
-  await keep?.pauseAsync().catch(() => {});
-  await setAlive(false);
+export function stopRadio(){
+ const token=++run;stopWatchdog();status='idle';index=0;queue=[];between=false;loading=false;error=null;changed();
+ return command(async()=>{if(token!==run)return;await clearSounds();await alive(false);changed()});
 }
-
-/** Goes on from the same clip (or the next one, if paused in the gap after a clip). */
-export async function resumeRadio() {
-  if (status !== 'paused') return;
-  const token = ++run;
-  status = 'playing'; changed();
-  await setAlive(true);
-  await keep?.playAsync().catch(() => {});
-  if (clip && !between) {
-    nextAfter(clip, index, token);
-    await clip.playAsync().catch(() => {});
-  } else {
-    await playFrom(between ? index + 1 : index, token);
-  }
-}
-
-export async function stopRadio() {
-  run++;
-  const wasOn = status !== 'idle' || keep !== null;
-  status = 'idle'; index = 0; queue = []; between = false;
-  await unloadClip();
-  const old = keep; keep = null;
-  await old?.unloadAsync().catch(() => {});
-  if (wasOn) await setAlive(false); else setRadioKeepsAudioAlive(false);
-  changed();
+export function setRadioRate(value:number){
+ if(!(RADIO_RATES as readonly number[]).includes(value))return Promise.resolve();rate=value;changed();
+ return command(async()=>{try{await clip?.setRateAsync(rate,true)}catch{error='배속을 바꾸지 못했어요. 다시 시작하면 적용돼요.';changed()}});
 }
