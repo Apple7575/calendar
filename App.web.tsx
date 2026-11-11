@@ -1,3 +1,4 @@
+import {ExperienceFeedbackRoot} from './src/features/routine/ExperienceFeedbackProvider';
 import {priorityDemoData} from './src/features/routine/priorityDemo.web';
 import {albumDemoData} from './src/features/routine/albumDemo.web';
 import {PriorityPauseScreen} from './src/features/routine/PriorityPauseScreen';
@@ -106,6 +107,7 @@ function Preview() {
       </View>
       {((content:React.ReactNode)=>showcase?<ShowcaseRoutineProvider key="showcase">{content}<ShowcaseBadge/></ShowcaseRoutineProvider>:<RoutineProvider key={japaneseDemo?'japanese-demo':conceptDemo?'concept-demo':priorityDemo?'priority-demo':n2Demo?'n2-demo':demo?'study-demo':session?.user.id??'preview'} userId={japaneseDemo?'web-japanese-demo':conceptDemo?'web-concept-demo':priorityDemo?'web-priority-demo':n2Demo?'web-n2-demo':demo?'web-study-demo':session?`web-preview:${session.user.id}`:'web-preview'} cloudUserId={priorityDemo||n2Demo||demo||conceptDemo||japaneseDemo?undefined:session?.user.id} initialData={demoData}>{content}</RoutineProvider>)(<>
         <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(albumDemo)navigation.navigate('FriendAlbum');else if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
+        <ExperienceFeedbackRoot>
           <StrangeHost screen={screen} navigate={(route)=>{if(navigation.isReady())navigation.navigate(route);}}>
           <Stack.Navigator screenOptions={{ headerShown: false }} screenLayout={showcase?showcaseLayout:undefined}>
             <Stack.Screen name="Main" component={MainTabs} />
@@ -169,6 +171,7 @@ function Preview() {
           <FocusNoiseHost/></>}
           {/* S2-08: the same opener as the app, so a held calendarapp://focus can be checked in the preview. Web never receives the link itself. */}
           {showcase?null:<FocusLinkOpener signedIn/>}
+        </ExperienceFeedbackRoot>
         </NavigationContainer>
       </>)}
     </View>

@@ -1,3 +1,4 @@
+import {ExperienceFeedbackRoot} from '../features/routine/ExperienceFeedbackProvider';
 import {PriorityPauseScreen} from '../features/routine/PriorityPauseScreen';
 import {PriorityPlanScreen} from '../features/routine/PriorityPlanScreen';
 import {GoalDetailScreen} from '../features/routine/GoalDetailScreen';
@@ -347,6 +348,7 @@ export function RootNavigator() {
   if (showcase) return <ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider>;
   return (
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
+    <ExperienceFeedbackRoot>
     <FocusLinkOpener signedIn={!!session} />
     <ScreenLinkOpener signedIn={!!session} />
     {stack}
@@ -362,6 +364,7 @@ export function RootNavigator() {
     <NightReconcile/>
     <CelebrationHost/>
     <FocusNoiseHost/>
+    </ExperienceFeedbackRoot>
     </RoutineProvider>
   );
 }

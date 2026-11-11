@@ -1,3 +1,4 @@
+import {newPenaltyReceipts,publishPenaltyFeedback,type FeedbackSaveOptions,type PenaltyReceipt} from '../../lib/experienceFeedback';
 import {priorityGate,reconcilePriorityPlans} from '../../lib/priorityPlan';
 import {syncPriorityGate} from '../../lib/screenTime';
 import {handwritingAccess,settleHandwritingRewards} from '../../lib/handwriting';
@@ -51,9 +52,9 @@ export type RoutineValue = {
   native: ScreenTimeStatus | null; refreshNative: () => Promise<void>;
   syncingDecks: boolean; deckError: string | null; syncDecks: () => Promise<number>;
   backupState: {busy:boolean;lastAt:string|null;error:string|null}; backupNow:()=>Promise<void>; restoreBackup:()=>Promise<void>; restoreSetAside:()=>Promise<{back:number;stay:number}>;
-  update: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
+  update: (fn: (current: RoutineData) => RoutineData, feedback?:FeedbackSaveOptions) => Promise<void>;
   /** Shows the change at once and saves behind it; the phone is paid only from what reached the disk. Throws if it cannot start; the promise rejects if the save failed and the change was taken back. */
-  updateNow: (fn: (current: RoutineData) => RoutineData) => Promise<void>;
+  updateNow: (fn: (current: RoutineData) => RoutineData, feedback?:FeedbackSaveOptions) => Promise<void>;
   /** What is on the disk now. Anything paid to the phone must come from this, not from data, which can be ahead of the disk. */
   readSaved:()=>RoutineData;
   undoStudy:()=>Promise<void>;retryStudyAdjustment:()=>void;
@@ -65,7 +66,7 @@ function settleChange(state:RoutineData,fn:(current:RoutineData)=>RoutineData,da
   const before=initializeHabitOrder(reconcileStudyExclusions(reconcileAdditionalRewards(state,day),day),day);
   return reconcileMoneyRewards(before,advanceBoriGrowth(advanceHabitOrder(before,reconcileStudyExclusions(reconcileAdditionalRewards(reconcilePriorityPlans(settleHandwritingRewards(settleMorningWords(fn(before),day)),day),day),day),day),day),day);
 }
-type UnsavedAnswer={fn:(current:RoutineData)=>RoutineData;day:string;owner:string;resolve:()=>void;reject:(e:unknown)=>void};
+type UnsavedAnswer={feedback?:PenaltyReceipt[];fn:(current:RoutineData)=>RoutineData;day:string;owner:string;resolve:()=>void;reject:(e:unknown)=>void};
 export function RoutineProvider({ userId, children,initialData,cloudUserId }: { userId?: string; children: ReactNode;initialData?:RoutineData;cloudUserId?:string }) {
   // data is what the disk holds: rewards, backups and widgets follow it. ahead is the same plus word answers still being saved; only the screens see it.
   const [data, setData] = useState<RoutineData>(emptyData);
@@ -80,7 +81,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   const [adjustmentAttempt,setAdjustmentAttempt]=useState(0);
   const [backupState,setBackupState]=useState<{busy:boolean;lastAt:string|null;error:string|null}>({busy:false,lastAt:null,error:null});
   const backupBusy=useRef(false),lastBackedUp=useRef<RoutineData|null>(null),identity=useRef(userId);identity.current=userId;
-  const cloudChecked=useRef(false);
+  const cloudChecked=useRef(false),settlementFeedbackArmed=useRef(false);
   const loadedIdentity=useRef<string|undefined>(undefined);
   const receiving = useRef(false);
   const current = useRef(data);
@@ -97,6 +98,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   },[]);
   useEffect(() => {
     dropUnsaved(new Error("데이터를 불러온 뒤 다시 시도해 주세요."));
+    settlementFeedbackArmed.current=false;
     alive.current = true;let live=true;cloudChecked.current=false;loadedIdentity.current=undefined;lastBackedUp.current=null;setReady(false);setError(null);setBackupState({busy:false,lastAt:null,error:null});
     // BL-25: 끄기 스위치를 먼저 읽어서, 열자마자 도는 정산도 꺼진 규칙을 안다.
     loadFeatureSwitches().then(()=>AsyncStorage.getItem(key)).then(async raw => {
@@ -126,17 +128,18 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     const listener = AppState.addEventListener("change", state => { if (state === "active") tick(); });
     return () => {live=false; alive.current = false; clearInterval(timer); listener.remove(); };
   }, [key, refreshNative,initialData,dropUnsaved]);
-  const update = useCallback((fn: (current: RoutineData) => RoutineData) => {
+  const update = useCallback((fn: (current: RoutineData) => RoutineData, feedback?:FeedbackSaveOptions) => {
     const operation = queue.current.catch(() => {}).then(async () => {
       if (!userId || identity.current!==userId || loadedIdentity.current!==userId || !alive.current || !ready) throw new Error("데이터를 불러온 뒤 다시 시도해 주세요.");
       if (routineDay() !== expectedDay) {
         setNow(new Date());
         throw new Error("새 하루가 시작됐어요. 화면을 확인하고 다시 시도해 주세요.");
       }
-      const next = settleChange(current.current,fn,expectedDay);
+      const before = current.current,next = settleChange(before,fn,expectedDay);
       await AsyncStorage.setItem(key, JSON.stringify(next));
       if (alive.current&&identity.current===userId) {
         current.current = next; setData(next); setError(null);
+        if(feedback)publishPenaltyFeedback(userId,newPenaltyReceipts(before,next,feedback.penaltyReason,feedback.nativeConfirmed));
         // Answers made during this save were worked out without it, so they are laid on top of it again.
         const waiting=unsaved.current;
         if(waiting.answers.length){try{waiting.head=waiting.answers.reduce((state,a)=>settleChange(state,a.fn,a.day),next);setAhead(waiting.head);}catch(e){dropUnsaved(e);}}
@@ -150,7 +153,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     // Let the next card reach the screen before the big JSON.stringify.
     await new Promise(resolve=>setTimeout(resolve,0));
     const waiting=unsaved.current;waiting.scheduled=false;
-    const snapshot=waiting.head,batch=[...waiting.answers];
+    const snapshot=waiting.head,batch=[...waiting.answers],before=current.current;
     if(!snapshot||!batch.length)return;
     const owner=waiting.answers[0].owner;
     try{
@@ -160,17 +163,22 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       waiting.answers=waiting.answers.filter(a=>!batch.includes(a));
       if(alive.current&&identity.current===owner){
         current.current=snapshot;setData(snapshot);setError(null);
+        const requested=new Map(batch.flatMap(a=>(a.feedback??[]).map(r=>[r.key,r] as const)));
+        const receipts=newPenaltyReceipts(before,snapshot,'').flatMap(r=>{const candidate=requested.get(r.key);return candidate?[{...r,reason:candidate.reason,nativeConfirmed:candidate.nativeConfirmed}]:[]});
+        if(receipts.length)publishPenaltyFeedback(owner,receipts);
         if(!waiting.answers.length){waiting.head=null;setAhead(null);}
       }
       batch.forEach(a=>a.resolve());
     }catch(e){dropUnsaved(e);}
   },[dropUnsaved]);
-  const updateNow=useCallback((fn:(current:RoutineData)=>RoutineData)=>{
+  const updateNow=useCallback((fn:(current:RoutineData)=>RoutineData,feedback?:FeedbackSaveOptions)=>{
     if (!userId || identity.current!==userId || loadedIdentity.current!==userId || !alive.current || !ready) throw new Error("데이터를 불러온 뒤 다시 시도해 주세요.");
     if (routineDay() !== expectedDay) { setNow(new Date()); throw new Error("새 하루가 시작됐어요. 화면을 확인하고 다시 시도해 주세요."); }
     const waiting=unsaved.current;
-    waiting.head=settleChange(waiting.head??current.current,fn,expectedDay);setAhead(waiting.head);
-    const saved=new Promise<void>((resolve,reject)=>{waiting.answers.push({fn,day:expectedDay,owner:userId,resolve,reject});});
+    const before=waiting.head??current.current;
+    waiting.head=settleChange(before,fn,expectedDay);setAhead(waiting.head);
+    const receipts=feedback?newPenaltyReceipts(before,waiting.head,feedback.penaltyReason,feedback.nativeConfirmed):undefined;
+    const saved=new Promise<void>((resolve,reject)=>{waiting.answers.push({fn,day:expectedDay,owner:userId,resolve,reject,feedback:receipts});});
     if(!waiting.scheduled){waiting.scheduled=true;queue.current=queue.current.catch(()=>{}).then(saveUnsaved);}
     return saved;
   },[userId,ready,expectedDay,saveUnsaved]);
@@ -210,6 +218,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     finally{backupBusy.current=false;}
   },[userId,ready]);
   const restoreBackup=useCallback(async()=>{
+    settlementFeedbackArmed.current=false;
     if(!isCloudAccount(userId))throw new Error('백업한 계정으로 로그인해 주세요.');
     const backup=await latestRoutineBackup(userId!);if(!backup)throw new Error('아직 저장된 백업이 없어요.');
     await AsyncStorage.setItem(`${key}.before-restore`,JSON.stringify(current.current));
@@ -219,6 +228,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   },[userId,update,key]);
   // Idea #67: the record as it was is kept once more first, then the plan is made from the latest saved state.
   const restoreSetAside=useCallback(async()=>{
+    settlementFeedbackArmed.current=false;
     await AsyncStorage.setItem(`${key}.before-restore-aside`,JSON.stringify(current.current));
     let result={back:0,stay:0};
     await update(s=>{const plan=planRestore(s);result={back:plan.back,stay:plan.stay};return plan.next;});
@@ -291,7 +301,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   const switches=useFeatureSwitches();
   useEffect(()=>{if(ready&&syncRuleOff(data)!==data)void update(s=>syncRuleOff(s)).catch(e=>setError(e.message));},[ready,data,switches]);// eslint-disable-line react-hooks/exhaustive-deps
   // Promises, interest and stakes settle as soon as they are due: on open, on a new day, and whenever the saved data changes.
-  useEffect(()=>{if(ready&&reconcileCommitments(data)!==data)void update(s=>reconcileCommitments(s)).catch(e=>setError(e.message));},[ready,data,dayKey,Math.floor(now.getTime()/60000)]);// eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{if(!ready)return;const announce=settlementFeedbackArmed.current;settlementFeedbackArmed.current=true;if(reconcileCommitments(data)!==data)void update(s=>reconcileCommitments(s),announce?{penaltyReason:'약속한 시각에 시작하지 못했어요'}:undefined).catch(e=>setError(e.message));},[ready,data,dayKey,Math.floor(now.getTime()/60000)]);// eslint-disable-line react-hooks/exhaustive-deps
   // S1-10: starting focus as reserved pays 5 minutes once a day; settled here like the promises above.
   useEffect(()=>{if(ready&&settleReservationReward(data)!==data)void update(s=>settleReservationReward(s)).catch(e=>setError(e.message));},[ready,data]);
   useEffect(()=>{if(ready&&native?.supportsEmergencyUnlock&&reconcileEmergency(data,native.emergencyLog)!==data)void update(s=>reconcileEmergency(s,native.emergencyLog)).catch(e=>setError(e.message));},[ready,native?.supportsEmergencyUnlock,native?.emergencyLog?.length,data.emergencyPending?.id,data.emergencyUnlocks?.length]);
