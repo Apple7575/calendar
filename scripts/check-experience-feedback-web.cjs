@@ -1,7 +1,7 @@
 // Local visual fixture only. Starts an isolated headless browser and closes only that browser via CDP.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{spawn}=require('node:child_process');
 const evidence=path.resolve('.expo/scene-feedback-evidence');fs.mkdirSync(evidence,{recursive:true});
-const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe',port=8898;
+const chrome='C:/Program Files/Google/Chrome/Application/chrome.exe',port=Number(process.env.FEEDBACK_CDP_PORT??8898),baseURL=process.env.FEEDBACK_PREVIEW_URL??'http://localhost:8897';
 if(!fs.existsSync(chrome))throw new Error('Chrome executable is unavailable');
 // Keep Chrome's changing profile outside Metro's watched workspace.
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'felix-scene-feedback-'));
@@ -20,15 +20,15 @@ async function connect(url){const ws=new WebSocket(url);await new Promise((resol
   const evaluate=async expression=>(await page.call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true})).result.value;
   const results=[];
   for(const mode of ['light','dark','dark-large']){
-   await page.call('Page.navigate',{url:'http://localhost:8897/?feedbackPreview=1'+(mode==='light'?'':'&dark=1')});
+   await page.call('Page.navigate',{url:baseURL+'/?feedbackPreview=1'+(mode==='light'?'':'&dark=1')});
    await poll(()=>evaluate("document.body?.innerText.includes('전체화면 개발 미리보기')"),240000);
    for(const kind of ['focus-start','focus-rest','review-complete','penalty']){
     await evaluate(`(()=>{const b=[...document.querySelectorAll('[role="button"]')].find(e=>e.textContent.trim()===${JSON.stringify(kind)});if(!b)throw Error('missing button');b.click()})()`);
-    await poll(()=>evaluate("document.querySelector('[data-testid=experience-overlay]')?.querySelector('svg')"));
+    await poll(()=>evaluate("document.querySelector('[data-testid=experience-overlay]')?.querySelector('[data-testid^=animal-] svg')"));
     if(mode==='dark-large')await evaluate("(()=>{for(const e of document.querySelectorAll('[data-testid=experience-overlay] [dir=auto]')){const s=getComputedStyle(e);e.style.fontSize=parseFloat(s.fontSize)*1.6+'px';const h=parseFloat(s.lineHeight);if(Number.isFinite(h))e.style.lineHeight=h*1.6+'px'}})()");
     await pause(150);
-    const result=await evaluate("(()=>{const m=document.querySelector('[data-testid=experience-overlay]'),buttons=[...m.querySelectorAll('[role=button]')].map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom}});return {overlays:document.querySelectorAll('[data-testid=experience-overlay]').length,svg:m.querySelectorAll('svg').length,textOverflow:[...m.querySelectorAll('[dir=auto]')].some(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}),overflow:document.documentElement.scrollWidth>innerWidth,width:innerWidth,height:innerHeight,text:m.innerText,buttons,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}})()");
-    if(result.overlays!==1||result.svg!==1||result.overflow||result.textOverflow||result.buttons.some(b=>b.left<0||b.right>390||b.top<0||b.bottom>844))throw new Error('Invalid overlay layout: '+JSON.stringify(result));
+    const result=await evaluate("(()=>{const m=document.querySelector('[data-testid=experience-overlay]'),buttons=[...m.querySelectorAll('[role=button]')].map(e=>{const r=e.getBoundingClientRect();return {label:e.textContent.trim(),left:r.left,right:r.right,top:r.top,bottom:r.bottom}});return {overlays:document.querySelectorAll('[data-testid=experience-overlay]').length,svg:m.querySelectorAll('svg').length,animals:m.querySelectorAll('[data-testid^=animal-]').length,animalSvg:m.querySelectorAll('[data-testid^=animal-] svg').length,textOverflow:[...m.querySelectorAll('[dir=auto]')].some(e=>{const r=e.getBoundingClientRect();return r.left<0||r.right>innerWidth+1||e.scrollWidth>e.clientWidth+1}),overflow:document.documentElement.scrollWidth>innerWidth,width:innerWidth,height:innerHeight,text:m.innerText,buttons,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches}})()");
+    if(result.overlays!==1||result.animals!==1||result.animalSvg!==1||result.overflow||result.textOverflow||result.buttons.some(b=>b.left<0||b.right>390||b.top<0||b.bottom>844))throw new Error('Invalid overlay layout: '+JSON.stringify(result));
     const shot=await page.call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(evidence,`${kind}-${mode}-390.png`),Buffer.from(shot.data,'base64'));
     await evaluate("[...document.querySelector('[data-testid=experience-overlay]').querySelectorAll('[role=button]')].find(e=>e.textContent.trim()==='닫기').click()");
     await poll(()=>evaluate("!document.querySelector('[data-testid=experience-overlay]')"));
