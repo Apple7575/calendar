@@ -1,71 +1,103 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {View,type GestureResponderEvent} from 'react-native';
+import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
+import {AccessibilityInfo,AppState,View,type GestureResponderEvent} from 'react-native';
 import {RootScreenProps} from '../../navigation/types';
 import {startScreenTimePass} from '../../lib/screenTime';
 import {gateView,gateWords,HOLD_SECONDS,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {useTheme} from '../../theme/ThemeContext';
-import {space} from '../../theme/tokens';
+import {radii,space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
-import {Segments} from './experience';
+import {UseGateModes} from './UseGateModes';
 import {Action,CardView,Copy,Link,Notice,Page} from './ui';
 
 type Mode='hold'|'words';
 
-/**
- * BL-55 (lead's decision #49): the gate before the limited apps open. Two fingers for 30 seconds, or a look at 10 cards
- * already studied. Passing gives a pass of N minutes of use (startPass). Nothing here grades a card, saves a review or pays
- * a reward; the balance, penalty and money rules stay as they are (use during the pass counts as before).
- */
+/** A ten-second hold or a look at studied words. This screen never grades, saves a review or grants rewards. */
 export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
  const {data,native,refreshNative}=useRoutine(),{colors:c}=useTheme();
- const words=useMemo(()=>gateWords(data,Date.now()),[data.words]); // eslint-disable-line react-hooks/exhaustive-deps
+ const words=useMemo(()=>gateWords(data,Date.now()),[data.words]);
  const [mode,setMode]=useState<Mode>('hold'),[minutes,setMinutes]=useState(passMinutes());
  const [fingers,setFingers]=useState(0),[heldFrom,setHeldFrom]=useState<number|null>(null),[now,setNow]=useState(Date.now());
  const [shown,setShown]=useState(0),[flipped,setFlipped]=useState(false);
  const [busy,setBusy]=useState(false),[done,setDone]=useState<number|null>(null),[error,setError]=useState('');
- const passed=useRef(false);
- useEffect(()=>{const off=onPassMinutes(setMinutes);void loadPassMinutes().then(setMinutes);return off;},[]);
- useEffect(()=>{if(heldFrom===null)return;const id=setInterval(()=>setNow(Date.now()),200);return()=>clearInterval(id);},[heldFrom]);
- const view=gateView(native);
+ const [refreshError,setRefreshError]=useState(false);
+ const passed=useRef(false),inFlight=useRef(false),live=useRef(true);
+ const foreground=useRef(AppState.currentState==null||AppState.currentState==='active'),focused=useRef(true);
+ const holdStart=useRef<number|null>(null),touchCount=useRef(0);
+ const resetHold=useCallback(()=>{holdStart.current=null;touchCount.current=0;setHeldFrom(null);setFingers(0);setNow(Date.now());},[]);
+ const view=gateView(native),total=words.length,word=words[shown];
 
- const pass=async()=>{
-  if(passed.current)return;
-  passed.current=true;setBusy(true);setError('');
-  try{await startScreenTimePass(minutes);setDone(minutes);}
-  catch(e){passed.current=false;setError(e instanceof Error?e.message:'통행권을 받지 못했어요. 다시 해 주세요.');}
-  finally{await refreshNative();setBusy(false);}
+ useEffect(()=>{live.current=true;return()=>{live.current=false;holdStart.current=null;touchCount.current=0}},[]);
+ useEffect(()=>{const off=onPassMinutes(setMinutes);void loadPassMinutes().then(n=>{if(live.current)setMinutes(n)});return off;},[]);
+ useEffect(()=>{if(heldFrom===null)return;const id=setInterval(()=>setNow(Date.now()),100);return()=>clearInterval(id);},[heldFrom]);
+ useEffect(()=>{
+  const sub=AppState.addEventListener('change',state=>{foreground.current=state==='active';if(!foreground.current){resetHold();setFlipped(false)}});
+  const blur=navigation.addListener?.('blur',()=>{focused.current=false;resetHold();setFlipped(false)});
+  const focus=navigation.addListener?.('focus',()=>{focused.current=true;resetHold()});
+  return()=>{sub.remove();blur?.();focus?.()};
+ },[navigation,resetHold]);
+ useEffect(()=>{if(!view.active)resetHold();},[view.active,resetHold]);
+ useEffect(()=>{setShown(0);setFlipped(false);if(!words.length){setMode('hold');resetHold()}},[words,resetHold]);
+ useEffect(()=>{
+  if(mode==='words'&&word&&foreground.current&&focused.current)AccessibilityInfo.announceForAccessibility?.(`${shown+1}번째, 전체 ${total}장, ${word.front}, 한국어 뜻 숨김`);
+ },[mode,shown,total,word?.id]);
+
+ const pass=async(source:Mode)=>{
+  if(passed.current||inFlight.current||!live.current||!foreground.current||!focused.current||!view.active)return;
+  if(source==='hold'&&(holdStart.current===null||touchCount.current<2||Date.now()-holdStart.current<HOLD_SECONDS*1000))return;
+  // Both the interval and the last-word button can fire twice before React renders busy.
+  passed.current=true;inFlight.current=true;setBusy(true);setError('');setRefreshError(false);resetHold();
+  let opened=false;
+  try{await startScreenTimePass(minutes);opened=true;if(live.current)setDone(minutes)}
+  catch(e){passed.current=false;if(live.current)setError((e instanceof Error?e.message:'통행권을 열지 못했어요.')+(source==='hold'?' 손을 뗀 뒤 다시 눌러 주세요.':' 다시 시도해 주세요.'))}
+  finally{
+   // Refresh failure must never turn a successful native pass into a retry that opens it twice.
+   try{await refreshNative()}catch{if(live.current&&opened)setRefreshError(true)}
+   inFlight.current=false;if(live.current)setBusy(false);
+  }
  };
 
- // Two fingers held: the clock runs; lifting either finger starts it over.
- const touches=(e:GestureResponderEvent)=>{
-  const n=e.nativeEvent.touches?.length??0;setFingers(n);
-  if(n>=2){setHeldFrom(h=>h??Date.now());setNow(Date.now());}else setHeldFrom(null);
+ const touches=(e:GestureResponderEvent,starting=false)=>{
+  const n=e.nativeEvent.touches?.length??0;
+  if(mode!=='hold'||inFlight.current||passed.current||!foreground.current||!focused.current){resetHold();return}
+  if(n<2){resetHold();return}
+  // A move after cancel/background/failure cannot silently restart the hold: a new touch starts it.
+  if(!starting&&holdStart.current===null)return;
+  touchCount.current=n;setFingers(n);
+  if(holdStart.current===null){holdStart.current=Date.now();setHeldFrom(holdStart.current)}
+  setNow(Date.now());
  };
- const held=heldFrom===null?0:Math.min(HOLD_SECONDS,(now-heldFrom)/1000);
- useEffect(()=>{if(mode==='hold'&&held>=HOLD_SECONDS&&!done)void pass();},[held,mode,done]); // eslint-disable-line react-hooks/exhaustive-deps
+ const held=heldFrom===null?0:Math.max(0,Math.min(HOLD_SECONDS,(now-heldFrom)/1000));
+ useEffect(()=>{if(mode==='hold'&&held>=HOLD_SECONDS&&done===null)void pass('hold');},[held,mode,done]);
+ const chooseMode=(next:Mode)=>{if(inFlight.current||passed.current)return;setMode(next);setFlipped(false);setError('');resetHold()};
+ const nextWord=()=>{if(inFlight.current||passed.current||!foreground.current||!focused.current||!word)return;if(shown+1>=total){void pass('words');return}setShown(shown+1);setFlipped(false);setError('')};
+ const reveal=()=>{if(inFlight.current||!word)return;setFlipped(true);AccessibilityInfo.announceForAccessibility?.('한국어 뜻을 공개했어요')};
+ const close=<Link label="닫기" disabled={busy} onPress={()=>{resetHold();navigation.goBack()}}/>;
 
- const total=words.length,word=words[shown];
- const nextWord=()=>{if(shown+1>=total){void pass();return;}setShown(shown+1);setFlipped(false);};
+ if(done!==null)return <Page title="앱 열기 전 관문" right={close}><CardView><Copy variant="section">{`최대 ${done}분 통행권을 받았어요`}</Copy><Copy muted>남은 총시간 범위에서만 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠지고, 통행권이나 총시간을 다 쓰면 다시 잠겨요.</Copy>{refreshError?<Notice>통행권은 받았지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}</CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
+ if(!view.active)return <Page title="앱 열기 전 관문" right={close}><Notice tone="warning">시간 사용을 켜야 관문을 지날 수 있어요.</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
 
- if(done!==null)return <Page title="앱 열기 전 관문"><CardView><Copy variant="section">{done}분 열렸어요</Copy><Copy muted>제한 앱을 {done}분 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠지고, 다 쓰면 다시 잠겨요.</Copy></CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
- if(!view.active)return <Page title="앱 열기 전 관문"><Notice tone="warning">시간 사용을 켜야 관문을 지날 수 있어요.</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
- return <Page title="앱 열기 전 관문" scrollEnabled={mode!=='hold'}>
-  <Copy muted>{`관문을 지나면 제한 앱이 ${minutes}분 열려요. 쓴 만큼 남은 시간에서 빠져요. 보상은 없어요.`}</Copy>
+ const wordActions=mode==='words'&&word?<View style={{gap:space.xs}}>
+  {flipped?<Copy variant="caption" muted>한국어 뜻을 보고 있어요</Copy>:<Action secondary label="한국어 뜻 보기" disabled={busy} onPress={reveal}/>}
+  <Action label={busy?'통행권 여는 중…':error?`다시 시도 · ${minutes}분 열기`:shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음 단어'} disabled={busy} loading={busy} onPress={nextWord}/>
+ </View>:undefined;
+ return <Page title="앱 열기 전 관문" right={close} scrollEnabled={mode!=='hold'} footer={wordActions}>
+  <View style={{gap:space.xxs}}><Copy>{`지나면 최대 ${minutes}분 통행권을 받아요.`}</Copy><Copy variant="caption" muted>남은 총시간 범위에서만 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠져요. 채점·보상은 없어요.</Copy></View>
   {view.passLeft>0?<Notice tone="info">{`지금 통행권이 ${view.passLeft}분 남아 있어요.`}</Notice>:null}
-  {/* BL-57 (Diana): with no studied words there is only one way through, so no choice to show. */}
-  {total?<Segments value={mode} onChange={m=>{if(!busy){setMode(m);setHeldFrom(null);}}} items={[{id:'hold' as const,label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words' as const,label:`단어 ${total}장 보기`}]}/>:null}
+  {total?<UseGateModes value={mode} disabled={busy} onChange={chooseMode} items={[{id:'hold',label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words',label:`단어 ${total}장 보기`}]}/>:<Notice>{`아직 본 단어가 없어요. 두 손가락 ${HOLD_SECONDS}초로 지나갈 수 있어요.`}</Notice>}
   {error?<Notice tone="error">{error}</Notice>:null}
-  {mode==='hold'?<View testID="gate-hold-area" accessible accessibilityLabel={`두 손가락으로 ${HOLD_SECONDS}초 누르기`} onTouchStart={touches} onTouchMove={touches} onTouchEnd={touches} onTouchCancel={()=>{setFingers(0);setHeldFrom(null);}}
-   style={{minHeight:280,borderRadius:24,borderWidth:2,borderColor:fingers>=2?c.primary:c.border,backgroundColor:c.card,alignItems:'center',justifyContent:'center',gap:space.sm,padding:space.lg}}>
-   <Copy size={44} weight="800">{Math.ceil(HOLD_SECONDS-held)}</Copy>
+  {mode==='hold'?<View testID="gate-hold-area" accessible accessibilityLabel={`두 손가락으로 ${HOLD_SECONDS}초 누르기, ${Math.ceil(HOLD_SECONDS-held)}초 남음`} accessibilityValue={{min:0,max:HOLD_SECONDS,now:Math.floor(held),text:`${Math.ceil(HOLD_SECONDS-held)}초 남음`}} onTouchStart={e=>touches(e,true)} onTouchMove={e=>touches(e)} onTouchEnd={e=>touches(e)} onTouchCancel={resetHold}
+   style={{minHeight:280,borderRadius:radii.stage,borderWidth:2,borderColor:fingers>=2?c.primary:c.border,backgroundColor:c.card,alignItems:'center',justifyContent:'center',gap:space.sm,padding:space.lg}}>
+   <Copy size={44} weight="800">{busy?'통행권 여는 중…':`${Math.ceil(HOLD_SECONDS-held)}초`}</Copy>
    <Copy muted>{fingers>=2?'그대로 두세요. 손을 떼면 처음부터예요.':'두 손가락을 여기에 대고 있어요.'}</Copy>
    <View style={{height:8,alignSelf:'stretch',borderRadius:4,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:8,width:`${(held/HOLD_SECONDS)*100}%`,backgroundColor:c.primary}}/></View>
   </View>:null}
-  {mode==='words'&&word?<CardView>
-   <Copy muted size={12}>{`${shown+1}/${total} · 보기만 해요. 채점·보상은 없어요.`}</Copy>
-   <Copy size={28} weight="800">{word.front}</Copy>
-   {flipped?<Copy>{word.back}</Copy>:<View style={{alignSelf:'flex-start'}}><Link label="뜻 보기" onPress={()=>setFlipped(true)}/></View>}
-   <Action label={shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음'} disabled={busy} onPress={nextWord}/>
-  </CardView>:null}
+  {mode==='words'&&word?<View style={{gap:space.sm}}>
+   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:space.xs}}><Copy variant="label">{`${shown+1} / ${total}장`}</Copy><Copy variant="caption" muted>{flipped?'한국어 뜻 공개됨':'단어'}</Copy></View>
+   <View accessibilityRole="progressbar" accessibilityLabel="단어 보기 진행" accessibilityValue={{min:0,max:total,now:shown+1,text:`${shown+1} / ${total}장`}} style={{height:4,borderRadius:2,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:4,width:`${((shown+1)/total)*100}%`,backgroundColor:c.primary}}/></View>
+   <CardView style={{padding:space.xl,borderRadius:radii.stage,gap:space.md}}>
+    <Copy size={40} weight="800" style={{lineHeight:52}}>{word.front}</Copy>
+    {flipped?<View style={{gap:space.xxs}}><Copy variant="caption" muted>한국어 뜻</Copy><Copy size={24} weight="700" style={{lineHeight:34}}>{word.back.trim()||'등록된 한국어 뜻이 없어요.'}</Copy></View>:<Copy>한국어 뜻을 가렸어요</Copy>}
+   </CardView>
+  </View>:null}
  </Page>;
 }

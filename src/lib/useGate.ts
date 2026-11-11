@@ -10,7 +10,7 @@ import type {RoutineData,Word} from './routineModel';
 export const PASS_MINUTE_CHOICES=[5,10,15,20,30] as const;
 /** Proposed default, to be confirmed by the lead in the build check. */
 export const DEFAULT_PASS_MINUTES=10;
-export const HOLD_SECONDS=30;
+export const HOLD_SECONDS=10;
 export const GATE_WORDS=10;
 
 const KEY='useGate.passMinutes.v1';

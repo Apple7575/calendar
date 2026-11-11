@@ -1,6 +1,6 @@
 // A ten-second hold or a look at ten cards. No grading, review record or reward.
 import React from 'react';
-import {AppState,Text,View,type AppStateStatus} from 'react-native';
+import {AccessibilityInfo,AppState,Text,View,type AppStateStatus} from 'react-native';
 import fs from 'fs';
 import path from 'path';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
@@ -10,11 +10,11 @@ jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View,Pressable}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
  const btn=({label,onPress,disabled}:any)=>R.createElement(Pressable,{accessibilityLabel:label,onPress,disabled},R.createElement(Text,null,label));
- return {CardView:box,Page:({title,children}:any)=>R.createElement(View,null,R.createElement(Text,null,title),children),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
+ return {CardView:box,Page:({title,children,footer,right}:any)=>R.createElement(View,null,R.createElement(Text,null,title),right,children,footer),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
 });
 let mockSetMode:((m:string)=>void)|undefined;
 let mockSegments=0;
-jest.mock('../features/routine/experience',()=>({Segments:({onChange}:any)=>{mockSegments+=1;mockSetMode=onChange;return null}}));
+jest.mock('../features/routine/UseGateModes',()=>({UseGateModes:({onChange}:any)=>{mockSegments+=1;mockSetMode=onChange;return null}}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{primary:'#000',border:'#ccc',card:'#fff'}})}));
 const mockPass=jest.fn(async(_m:number)=>{});
 jest.mock('../lib/screenTime',()=>({startScreenTimePass:(m:number)=>mockPass(m)}));
@@ -32,6 +32,8 @@ beforeEach(()=>{
  mockRoutine.data={words:Array.from({length:12},(_,i)=>word(i))};
  mockRoutine.native={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
  jest.useRealTimers();
+ AppState.currentState='active';
+ jest.spyOn(AccessibilityInfo,'announceForAccessibility').mockImplementation(()=>{});
  jest.spyOn(AppState,'addEventListener').mockImplementation((_,listener)=>{appStateChange=listener;return {remove:jest.fn()}});
 });
 afterEach(()=>{jest.restoreAllMocks();jest.useRealTimers()});
@@ -54,11 +56,13 @@ test('9.9 seconds does not pass, 10 seconds passes once; lifting a finger starts
  await renderer.act(async()=>{area.props.onTouchStart(touch(2))});
  await renderer.act(async()=>{jest.advanceTimersByTime(9_900)});
  expect(mockPass).not.toHaveBeenCalled();
+ expect(area.props.accessibilityValue).toMatchObject({max:10,text:'1초 남음'});
  await renderer.act(async()=>{jest.advanceTimersByTime(100)});
  expect(mockPass).toHaveBeenCalledWith(10);
  await renderer.act(async()=>{jest.advanceTimersByTime(20_000)});
  expect(mockPass).toHaveBeenCalledTimes(1);
- expect(texts(tree)).toContain('10분 열렸어요');
+ expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
+ expect(texts(tree)).toContain('남은 총시간 범위에서만');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -138,7 +142,7 @@ test('last word keeps one in-flight pass and a failed attempt can be explicitly 
  expect(texts(tree)).toContain('다시 열어 주세요');
  await press(tree,/다시 시도/);
  expect(mockPass).toHaveBeenCalledTimes(2);
- expect(texts(tree)).toContain('10분 열렸어요');
+ expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -146,14 +150,51 @@ test('refresh failure after a successful pass never issues a second pass',async(
  mockRoutine.data={words:[word(0)]};mockRoutine.refreshNative.mockRejectedValueOnce(new Error('조회 실패'));
  const tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
  await press(tree,/다 봤어요/);
- expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('10분 열렸어요');
+ expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('blank meaning is disclosed honestly, and it is still optional to pass',async()=>{
+ mockRoutine.data={words:[{...word(0),back:'  '}]};const tree=await mount();
+ await renderer.act(async()=>mockSetMode!('words'));
+ expect(texts(tree)).not.toContain('등록된 한국어 뜻이 없어요.');
+ await press(tree,/^한국어 뜻 보기$/);
+ expect(texts(tree)).toContain('등록된 한국어 뜻이 없어요.');
+ await press(tree,/다 봤어요/);expect(mockPass).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('hidden meanings are absent from rendered accessibility props and announcements',async()=>{
+ mockRoutine.data={words:[{...word(0),back:'숨겨진-한국어-번역'}]};const tree=await mount();
+ await renderer.act(async()=>mockSetMode!('words'));
+ expect(JSON.stringify(tree.toJSON())).not.toContain('숨겨진-한국어-번역');
+ expect(JSON.stringify((AccessibilityInfo.announceForAccessibility as jest.Mock).mock.calls)).not.toContain('숨겨진-한국어-번역');
+ await press(tree,/^한국어 뜻 보기$/);
+ expect(AccessibilityInfo.announceForAccessibility).toHaveBeenLastCalledWith('한국어 뜻을 공개했어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('a selected pass is an upper bound, not a promise to add to a smaller balance',async()=>{
+ mockRoutine.native={...mockRoutine.native,grantedMinutes:2,consumedMinutes:0};mockRoutine.data={words:[word(0)]};
+ const before=JSON.stringify(mockRoutine.data),tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
+ await press(tree,/다 봤어요/);
+ expect(mockPass).toHaveBeenCalledWith(10);
+ expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
+ expect(texts(tree)).toContain('남은 총시간 범위에서만');
+ expect(JSON.stringify(mockRoutine.data)).toBe(before);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('closing the gate never opens a pass',async()=>{
+ nav.goBack.mockClear();const tree=await mount();await press(tree,/^닫기$/);
+ expect(nav.goBack).toHaveBeenCalledTimes(1);expect(mockPass).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
 test('ten cards, looked at one by one: the pass at the last one',async()=>{
  const tree=await mount();
  await renderer.act(async()=>{mockSetMode!('words')});
- for(let i=0;i<9;i++)await press(tree,/^다음$/);
+ for(let i=0;i<9;i++)await press(tree,/^다음 단어$/);
  expect(mockPass).not.toHaveBeenCalled();
  await press(tree,/다 봤어요/);
  expect(mockPass).toHaveBeenCalledWith(10);
