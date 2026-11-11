@@ -4,10 +4,11 @@ import {emptyData} from '../lib/routineModel';
 import {addMyWord} from '../lib/myWords';
 import {LongRadioWordSheet} from '../features/routine/LongRadioWordSheet';
 import {LongRadioTranscriptRow} from '../features/routine/LongRadioTranscriptRow';
+import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#111',textMuted:'#555',surface:'#fff',card:'#eee',border:'#aaa',primary:'#157',primarySoft:'#def',inputBg:'#eee'}})}));
-jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,View}=require('react-native');return {Copy:({children,...p}:any)=>R.createElement(Text,p,children),Notice:({children}:any)=>R.createElement(Text,null,children),CardView:({children}:any)=>R.createElement(View,null,children),Action:({label,onPress,disabled,loading}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress:disabled||loading?undefined:onPress,disabled},label),Link:({label,onPress}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress},label)};});
+jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,View}=require('react-native');return {Copy:({children,...p}:any)=>R.createElement(Text,p,children),Notice:({children}:any)=>R.createElement(Text,null,children),CardView:({children}:any)=>R.createElement(View,null,children),Action:({label,accessibilityLabel,onPress,disabled,loading}:any)=>R.createElement(Text,{accessibilityLabel:accessibilityLabel??label,onPress:disabled||loading?undefined:onPress,disabled},label),Link:({label,onPress}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress},label)};});
 const mockRoutine:any={data:null,ready:true,accountId:'fake-account',update:jest.fn()};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const renderer=require('react-test-renderer');
@@ -18,6 +19,7 @@ const press=async(tree:any,label:string)=>renderer.act(async()=>by(tree,label).p
 const text=(tree:any)=>tree.root.findAllByType(Text).map((x:any)=>[x.props.children].flat().join('')).join(' ');
 let tree:any;
 const open=async()=>{await renderer.act(async()=>{tree=renderer.create(<LongRadioWordSheet source={source} onClose={jest.fn()}/>)});};
+beforeAll(()=>warmRender(()=>React.createElement(TextInput,{value:'warm',editable:false})),WARM_TIMEOUT);
 beforeEach(()=>{mockRoutine.data=emptyData();mockRoutine.ready=true;mockRoutine.accountId='fake-account';mockRoutine.update=jest.fn(async(fn:any)=>{mockRoutine.data=fn(mockRoutine.data)});});
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=null;});
 
@@ -27,7 +29,7 @@ test('selection fills exact known meaning; preview never writes and confirmation
  await renderer.act(async()=>original.props.onSelectionChange({nativeEvent:{selection:{start:3,end:5}}}));
  expect(tree.root.findAllByType(TextInput).find((x:any)=>x.props.accessibilityLabel==='저장할 단어').props.value).toBe('約束');
  await press(tree,'저장 전 미리보기');expect(mockRoutine.update).not.toHaveBeenCalled();expect(text(tree)).toContain('약속');
- await press(tree,'내 단어에 저장');expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(mockRoutine.data.words[0]).toMatchObject({front:'約束',back:'약속'});expect(text(tree)).toContain('내 단어로 저장했어요');
+ await press(tree,'단어장에 저장');expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(mockRoutine.data.words[0]).toMatchObject({front:'約束',back:'약속'});expect(text(tree)).toContain('단어장에 저장했어요');
 });
 test('unknown words never borrow sentence translation, require manual meaning, and cancel never writes',async()=>{
  await open();await change(tree,'저장할 단어','忘れ');
@@ -41,15 +43,15 @@ test('out-of-source and duplicate words cannot be confirmed',async()=>{
 });
 test('confirmation rechecks latest data, failed writes are retryable and success is only after persistence',async()=>{
  await open();await change(tree,'저장할 단어','約束');await press(tree,'저장 전 미리보기');
- mockRoutine.data=addMyWord(emptyData(),'約束','약속');await press(tree,'내 단어에 저장');expect(text(tree)).toContain('이미');
- mockRoutine.data=emptyData();mockRoutine.update.mockRejectedValueOnce(new Error('가짜 저장 실패'));await press(tree,'내 단어에 저장');expect(text(tree)).toContain('가짜 저장 실패');expect(text(tree)).not.toContain('내 단어로 저장했어요');
- await press(tree,'내 단어에 저장');expect(mockRoutine.data.words).toHaveLength(1);
+ mockRoutine.data=addMyWord(emptyData(),'約束','약속');await press(tree,'단어장에 저장');expect(text(tree)).toContain('이미');
+ mockRoutine.data=emptyData();mockRoutine.update.mockRejectedValueOnce(new Error('가짜 저장 실패'));await press(tree,'다시 저장');expect(text(tree)).toContain('가짜 저장 실패');expect(text(tree)).not.toContain('단어장에 저장했어요');
+ await press(tree,'다시 저장');expect(mockRoutine.data.words).toHaveLength(1);
 });
 test('double confirmation while pending performs one update and not a premature success',async()=>{
  await open();await change(tree,'저장할 단어','約束');await press(tree,'저장 전 미리보기');let finish!:()=>void;
  mockRoutine.update.mockImplementationOnce((fn:any)=>new Promise<void>(resolve=>{finish=()=>{mockRoutine.data=fn(mockRoutine.data);resolve()}}));
- const save=by(tree,'내 단어에 저장').props.onPress;
- await renderer.act(async()=>{save();save()});expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(text(tree)).not.toContain('내 단어로 저장했어요');
+ const save=by(tree,'단어장에 저장').props.onPress;
+ await renderer.act(async()=>{save();save()});expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(text(tree)).not.toContain('단어장에 저장했어요');
  await renderer.act(async()=>finish());expect(mockRoutine.data.words).toHaveLength(1);
 });
 test('transcript selection is separate from seeking; only explicit play moves audio',async()=>{
