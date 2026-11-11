@@ -13,7 +13,8 @@ function erase(uri:string){
 }
 export async function discardEffortPhotos(photos:EffortPhoto[]){
  const errors:unknown[]=[];
- for(const uri of new Set([...photos.map(p=>p.uri),...owned]))try{erase(uri)}catch(e){errors.push(e)}
+ // A late request may finish after another screen starts capturing. Only erase its own pictures.
+ for(const uri of new Set(photos.map(p=>p.uri)))try{erase(uri)}catch(e){errors.push(e)}
  if(errors.length)throw new Error('사진 파일을 지우지 못했어요. 화면을 다시 열어 삭제를 재시도해 주세요.');
 }
 /** Removes leftovers from a terminated session, in this feature's cache directory only. */
