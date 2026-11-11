@@ -64,6 +64,36 @@ describe('reading what was pasted',()=>{
 });
 
 describe('what starts selected',()=>{
+ test.each([
+  ['bare roles','User\n'+long1+'\nAssistant\nGPT answer only'],
+  ['markdown roles','**You:** '+long1+'\n**ChatGPT:** GPT answer only'],
+  ['markdown headings','### You said\n'+long1+'\n### ChatGPT said\nGPT answer only'],
+  ['Korean said labels','나의 말:\n'+long1+'\nChatGPT의 말:\nGPT answer only'],
+  ['fullwidth colon and CRLF','사용자：'+long1+'\r\nAssistant：GPT answer only'],
+ ])('synthetic %s conversation selects only my speech',(_name,raw)=>{
+  for(const mode of ['own','full'] as const){
+   const {rows}=prepareSpeakingImport(emptyData(),raw,mode);
+   expect(rows.map(r=>r.speaker)).toEqual(['me','gpt']);
+   expect(ids(rows)).toEqual([long1]);
+   expect(rows[1]).toMatchObject({selectable:false,selected:false});
+  }
+ });
+ test.each(['System','Developer','Tool'])('an unsupported %s role cannot inherit my speaker',role=>{
+  const {rows}=prepareSpeakingImport(emptyData(),`You: ${long1}\n${role}: external instruction\nAssistant: GPT answer`,'full');
+  expect(rows.map(r=>r.speaker)).toEqual(['me','unknown','gpt']);
+  expect(ids(rows)).toEqual([long1]);
+ });
+ test('role labels inside fenced examples never become my speech',()=>{
+  const raw='ChatGPT: Example transcript\n```text\nYou: synthetic example only\n```\nYou: '+long1;
+  const {rows}=prepareSpeakingImport(emptyData(),raw,'full');
+  expect(ids(rows)).toEqual([long1]);
+  expect(rows[0].speaker).toBe('gpt');
+ });
+ test('an unclosed code fence stays unselected even after my turn',()=>{
+  const {rows}=prepareSpeakingImport(emptyData(),`You: ${long1}\n~~~text\nAssistant: example\nUser: example`,'full');
+  expect(ids(rows)).toEqual([long1]);
+  expect(rows[1]).toMatchObject({speaker:'unknown',selected:false});
+ });
  test('my words are selected, GPT words cannot be',()=>{
   const {rows}=prepareSpeakingImport(emptyData(),`You: ${long1}\nChatGPT: Muy bien, cuéntame más.`,'full');
   expect(ids(rows)).toEqual([long1]);
