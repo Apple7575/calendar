@@ -1,3 +1,4 @@
+import {effortPhotoDayBonus} from './effortPhoto';
 import { Card, createEmptyCard, fsrs, Grade, Rating, State } from "ts-fsrs";
 import { DeckRow, JapaneseNote, parseNoteText, PublishedDeck } from "./japaneseDeck";
 import { applyAdditionalReward,applyWordReward,initializeWordRewards } from './studyRewards';
@@ -56,7 +57,7 @@ export type Day = {
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
-  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number};
+  bonus?:{effortPhoto?:number;words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number};
   recallPaid?:import('./recallReward').RecallPaid;
   rewardedFreeSessionIds?:string[];
   orderProgress?:import('./habitOrder').HabitOrderProgress;
@@ -70,6 +71,7 @@ export type Day = {
   speakingRewards?:import('./speaking').SpeakingDayRewards;
 };
 export type RoutineData = {
+  effortPhotos?:import('./effortPhoto').EffortPhotos;
   primaryGoal?:import('./primaryGoal').PrimaryGoal;goals?:import('./routineGoals').Goal[];
   album?:Record<string,import('./friendAlbum').AlbumWeek>;
   priorityPolicy?:import('./priorityPlan').PriorityPolicy;priorityDays?:Record<string,import('./priorityPlan').PriorityDay>;
@@ -188,7 +190,7 @@ export const promiseBonus=(day:Day|undefined)=>day?.bonus?.promise===10?10:0;
 export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5:0;
 /** Stage minutes paid by a rest (focusBreakReward.ts). Checked against its rows on load; a broken value counts as nothing here. */
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
-export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
+export function earned(day: Day): number { return effortPhotoDayBonus(day) + reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 /** BL-93: only a text value counts. A broken value from an old backup must not stop planning or set the card aside. */
 export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.learnFirstAt:'';
