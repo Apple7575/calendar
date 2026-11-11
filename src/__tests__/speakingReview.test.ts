@@ -38,6 +38,11 @@ describe('speakingPace (BL-94)',()=>{
   const p=speakingPace({answer:'Um, I cut the test time, you know, by splitting uh the suite and I mean the slow part',seconds:20});
   expect(p?.fillers).toBe(4);
  });
+ it('counts each adjacent English filler phrase without consuming the shared space',()=>{
+  const p=speakingPace({answer:'You know, you know, I mean I mean I finished the project and explained the result.',seconds:30});
+  expect(p?.fillers).toBe(4);
+  expect(p?.top).toEqual(expect.arrayContaining(['you know 2번','i mean 2번']));
+ });
  it('gives nothing for very short answers',()=>{
   expect(speakingPace({answer:long,seconds:5})).toBeNull();
   expect(speakingPace({answer:'음 네',seconds:60})).toBeNull();
