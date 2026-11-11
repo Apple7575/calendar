@@ -24,6 +24,16 @@ beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeAll(()=>warmRender(()=>React.createElement(FocusClock,{design:'A',left:200,running:true,phase:'focus',subject:'회로',onClose:()=>{},onPause:()=>{},onFinish:()=>{}})),WARM_TIMEOUT);
 
 describe('the screen time button on the timer',()=>{
+ test('BL-13: Today exit preserves the timer; finishing stays a separate action',async()=>{
+  const close=jest.fn(),finish=jest.fn(),pause=jest.fn();let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(React.createElement(FocusClock,{...base,phase:'focus',onClose:close,onFinish:finish,onPause:pause}))});
+  const exit=tree.root.findAll((n:any)=>n.props.testID==='focus-return-today'&&typeof n.props.onPress==='function')[0];
+  expect(exit).toBeDefined();
+  expect(exit.props.accessibilityLabel).toBe('타이머를 유지하고 오늘로 돌아가기');
+  await renderer.act(async()=>exit.props.onPress());
+  expect(close).toHaveBeenCalledTimes(1);expect(finish).not.toHaveBeenCalled();expect(pause).not.toHaveBeenCalled();
+  await renderer.act(async()=>tree.unmount());
+ });
  test('shows during a rest',async()=>expect(await labels({phase:'break'})).toContain('스크린타임 켜기 · 23분'));
  test('shows after a rest ran out',async()=>expect(await labels({phase:'idle',restOvertime:40})).toContain('스크린타임 켜기 · 23분'));
  test('stays away while studying',async()=>expect(await labels({phase:'focus'})).not.toContain('스크린타임 켜기 · 23분'));

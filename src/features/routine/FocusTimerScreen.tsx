@@ -44,7 +44,7 @@ export function FocusTimerScreen({navigation}:RootScreenProps<'FocusTimer'>){
  useEffect(()=>{void loadFocusQuestions()},[]);
  useEffect(()=>{if(timer?.running&&Date.now()>=timer.endsAt+(timer.phase==='focus'?focusClockLag(data,Date.now())*1000:0)){setCue(timer.id+':'+timer.phase);if(timer.phase==='break')void update(s=>settleBookTimer(s)).catch(e=>setError(e.message))}},[clock,timer?.running,timer?.endsAt,update]);
  // Landscape: the sound row sits in the top bar, left of the rotate button, so it adds no line and clears the clock and panel.
- const alarmRinging=useRestAlarmRinging(),window=useWindowDimensions(),wide=window.width>window.height,[alarmOn,setAlarmOn]=useRestAlarmSetting(),hold=useTimerScreenHold(true,'focus'),rotate=hold.rotate,toMain=()=>hold.leave(()=>navigation.popTo('Main')),use=useRewardUse();
+ const alarmRinging=useRestAlarmRinging(),window=useWindowDimensions(),wide=window.width>window.height,[alarmOn,setAlarmOn]=useRestAlarmSetting(),hold=useTimerScreenHold(true,'focus'),rotate=hold.rotate,toMain=()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'})),use=useRewardUse();
  // BL-55 (Felix review): with the gate on, use on and no pass, the time-use button opens the gate (hold.leave frees the rotation).
  const [passLen,setPassLen]=useState(passMinutes());
  useEffect(()=>{const off=onPassMinutes(setPassLen);void loadPassMinutes().then(setPassLen);return off;},[]);

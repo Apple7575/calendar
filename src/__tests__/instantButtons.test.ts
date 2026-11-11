@@ -52,6 +52,19 @@ beforeAll(()=>warmRender(()=>React.createElement('View')),WARM_TIMEOUT);
 beforeEach(()=>{jest.clearAllMocks();jest.spyOn(Alert,'alert').mockImplementation(()=>{});});
 
 describe('guided routine',()=>{
+ test('BL-13: Today exit keeps the started timer and does not complete or pay a step',async()=>{
+  const r=routine(emptyData()),navigation={goBack:jest.fn(),replace:jest.fn(),popTo:jest.fn(),navigate:jest.fn(),isFocused:()=>true};
+  const make=()=>React.createElement(GuidedRoutineScreen,{route:{params:{slot:'morning'}},navigation} as any);let tree:any;
+  await renderer.act(async()=>{tree=renderer.create(make())});
+  const start=tree.root.findAll((n:any)=>n.props.testID==='press'&&/루틴 시작/.test(String(n.props.press)))[0];
+  await renderer.act(async()=>{start.props.onPress();tree.update(make())});
+  const snapshot=JSON.stringify(r.data);
+  await tap(tree,make,'오늘로');
+  expect(navigation.popTo).toHaveBeenCalledWith('Main',{screen:'Today'});
+  expect(navigation.goBack).not.toHaveBeenCalled();expect(JSON.stringify(r.data)).toBe(snapshot);
+  expect(r.update).not.toHaveBeenCalled();
+  await renderer.act(async()=>tree.unmount());
+ });
  const element=()=>React.createElement(GuidedRoutineScreen,{route:{params:{slot:'morning'}},navigation:{goBack:jest.fn(),replace:jest.fn(),popTo:jest.fn(),navigate:jest.fn(),isFocused:()=>true}} as any);
  async function open(){let tree:any;await renderer.act(async()=>{tree=renderer.create(element());});return tree;}
  const startLabel=(tree:any)=>tree.root.findAll((n:any)=>n.props.testID==='press'&&/루틴 시작/.test(String(n.props.press)))[0].props.press;

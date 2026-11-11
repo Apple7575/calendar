@@ -107,7 +107,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   <View style={{flex:1,alignSelf:'stretch',justifyContent:'flex-end',overflow:'hidden'}}><CharacterPeek character={slot==='morning'?'C01':sceneFriend('C04',routineAnimalAction(step.id,step.title))} action={routineAnimalAction(step.id,step.title)} fixedSize={Math.min(height*1.45,580)} topCrop={.2} fixedHeight={height-insets.top-insets.bottom}/></View>
   <View style={{alignItems:'center',gap:space.xs}}>{timerFace}<Copy variant="caption" muted>{count}/{required.length}개 · 목표 {step.minutes??5}분</Copy></View>
   <View style={{width:236,gap:space.xs,justifyContent:'center'}}>
-   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Link label="닫기" onPress={()=>hold.leave(()=>navigation.goBack())}/>{rotateButton}</View>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Link label="오늘로" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>{rotateButton}</View>
    <Text accessibilityRole="header" numberOfLines={2} style={[type.heading,{color:c.text}]}>{step.title}</Text>
    {step.detail?<Copy variant="caption" muted numberOfLines={2}>{shownStepDetail(step)}</Copy>:null}
    {cuts?<Link label="방법 보기" onPress={()=>setHowTo(true)}/>:null}
@@ -117,7 +117,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   </View>
   {modals}
  </View></ThemeOverride>;
- return <ThemeOverride theme={look==='invert'?overtimeTheme:undefined}><Page title={slot==='morning'?'아침 루틴':'저녁 루틴'} right={<Link label="닫기" onPress={()=>hold.leave(()=>navigation.goBack())}/>} footer={footer}>
+ return <ThemeOverride theme={look==='invert'?overtimeTheme:undefined}><Page title={slot==='morning'?'아침 루틴':'저녁 루틴'} right={<Link label="오늘로" onPress={()=>hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}/>} footer={footer}>
   {started&&!complete?null:levelChoice}
   <Progress value={required.length?count/required.length:0} label="루틴 진행률"/>
   <Copy muted size={12}>{count}/{required.length}개 · {slot==='morning'?level==='full'?'전체 완료 +10분':'작게 완료 +5분':'저녁은 기록만 남아요 · 별도 보상 없음'}</Copy>
@@ -144,6 +144,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   </View>:null}
   {started&&step?.id==='study'?<Link label="집중 공부 공간 열기" onPress={()=>navigation.navigate('BookStudy')}/>:started&&step?.id==='review'?<Link label="사진·목소리로 오늘 남기기" onPress={()=>navigation.navigate('DiaryEdit',{date:importCivilDate()})}/>:null}
   {step&&!step.preparation?<Link label="이 행동의 준비물 미리 정하기" onPress={()=>navigation.navigate('RoutineSetup',{slot})}/>:null}
+  {started&&step?<Copy variant="caption" muted>오늘로 가도 타이머는 그대로예요. 마친 행동은 아래 완료 버튼으로 기록해 주세요.</Copy>:null}
   <Link label="전체 순서 보기" onPress={()=>setOrder(true)}/>{error||hold.error?<Notice tone="error">{error||hold.error}</Notice>:null}
   {modals}
  </Page></ThemeOverride>;
