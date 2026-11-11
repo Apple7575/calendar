@@ -1,0 +1,60 @@
+{
+  "reference": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep01.json",
+  "checkerPath": "C:/Users/SSAFY/Desktop/routine-portfolio/ops/tools/easy-japanese.mjs",
+  "readingCheckScope": "title, topic, every Japanese sentence; Korean cannot suppress checking",
+  "timingAssumption": "300 kana/minute plus 1.5 seconds between sentences; estimate only",
+  "audioGenerated": false,
+  "nativeIphoneVerified": false,
+  "episodes": [
+    {
+      "id": "ep02",
+      "sentences": 50,
+      "words": 148,
+      "readingKana": 1214,
+      "readingNeeded": 0,
+      "cliCheckedLines": 52,
+      "estimatedMinutes": 5.27,
+      "sha256": "5a451a8ae6c5aa03f79c98fed606b37637a4dc8bc6fe0a712bf6c8dfb7dbf0c8"
+    },
+    {
+      "id": "ep03",
+      "sentences": 50,
+      "words": 149,
+      "readingKana": 1151,
+      "readingNeeded": 0,
+      "cliCheckedLines": 52,
+      "estimatedMinutes": 5.06,
+      "sha256": "1b20fa6a50d22bc63e8a76568f3ba2e07bf85739343c84bb6e5b0f431445bd92"
+    },
+    {
+      "id": "ep04",
+      "sentences": 50,
+      "words": 144,
+      "readingKana": 1227,
+      "readingNeeded": 0,
+      "cliCheckedLines": 52,
+      "estimatedMinutes": 5.31,
+      "sha256": "2b1bfb84d4e536cfc73bda870c76c255ae878657a1e1c7d0ce4f6c858448adfd"
+    },
+    {
+      "id": "ep05",
+      "sentences": 50,
+      "words": 144,
+      "readingKana": 1185,
+      "readingNeeded": 0,
+      "cliCheckedLines": 52,
+      "estimatedMinutes": 5.18,
+      "sha256": "b0b284a897ede44973ca050a2ba7b1388d2f16b8782c5477f6e50765eee45b4e"
+    },
+    {
+      "id": "ep06",
+      "sentences": 50,
+      "words": 158,
+      "readingKana": 1271,
+      "readingNeeded": 0,
+      "cliCheckedLines": 52,
+      "estimatedMinutes": 5.46,
+      "sha256": "9dff064606f6d51dc1d819326b454fa41e847cd1b1793a9e3e955d6f08eb0f40"
+    }
+  ]
+}

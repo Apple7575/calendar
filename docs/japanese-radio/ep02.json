@@ -1,0 +1,1670 @@
+{
+  "id": "ep02",
+  "title": "図書館で 見つけた いっさつ",
+  "title_ko": "도서관에서 찾은 한 권",
+  "topic": "毎日の くらし：図書館で 本を 選ぶ",
+  "level": "N3 やさしい日本語",
+  "speaker": "ひとり（ゆっくり 話す）",
+  "target_minutes": 5,
+  "note": "文ごとに 分けて あります。reading は 文ぜんぶの ひらがな。ko は 韓国語の 意味。文と文の あいだに 短い 間を あける。作者: Haruka",
+  "words_note": "word は 辞書の 形。forms は 文に 出てくる 形（スペースなし）。firstSentence は その 言葉が 最初に 出る 文の id。助詞・です・ている などの 文法は 入れていない。作者: Haruka",
+  "words": [
+    {
+      "word": "皆さん",
+      "reading": "みなさん",
+      "meaning": "여러분",
+      "forms": [
+        "みなさん"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "こんにちは",
+      "reading": "こんにちは",
+      "meaning": "안녕하세요",
+      "forms": [
+        "こんにちは"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "日本語",
+      "reading": "にほんご",
+      "meaning": "일본어",
+      "forms": [
+        "日本語"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "ラジオ",
+      "reading": "ラジオ",
+      "meaning": "라디오",
+      "forms": [
+        "ラジオ"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "ゆっくり",
+      "reading": "ゆっくり",
+      "meaning": "천천히",
+      "forms": [
+        "ゆっくり"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "聞く",
+      "reading": "きく",
+      "meaning": "듣다, 묻다",
+      "forms": [
+        "聞く",
+        "聞きました",
+        "聞いて"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "時間",
+      "reading": "じかん",
+      "meaning": "시간",
+      "forms": [
+        "時間"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "今日",
+      "reading": "きょう",
+      "meaning": "오늘",
+      "forms": [
+        "今日"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "図書館",
+      "reading": "としょかん",
+      "meaning": "도서관",
+      "forms": [
+        "図書館"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "本",
+      "reading": "ほん",
+      "meaning": "책",
+      "forms": [
+        "本"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "借りる",
+      "reading": "かりる",
+      "meaning": "빌리다",
+      "forms": [
+        "借りた",
+        "借りる"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "話",
+      "reading": "はなし",
+      "meaning": "이야기",
+      "forms": [
+        "話"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "する",
+      "reading": "する",
+      "meaning": "하다",
+      "forms": [
+        "します"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "先週",
+      "reading": "せんしゅう",
+      "meaning": "지난주",
+      "forms": [
+        "先週"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "土曜日",
+      "reading": "どようび",
+      "meaning": "토요일",
+      "forms": [
+        "土曜日"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "私",
+      "reading": "わたし",
+      "meaning": "나, 저",
+      "forms": [
+        "私"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "町",
+      "reading": "まち",
+      "meaning": "마을, 동네",
+      "forms": [
+        "町"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "行く",
+      "reading": "いく",
+      "meaning": "가다",
+      "forms": [
+        "行きました",
+        "行く",
+        "行かない",
+        "行って"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "読む",
+      "reading": "よむ",
+      "meaning": "읽다",
+      "forms": [
+        "読みたい",
+        "読む",
+        "読んで",
+        "読みました",
+        "読んだ"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "決まる",
+      "reading": "きまる",
+      "meaning": "정해지다",
+      "forms": [
+        "決まって"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "何か",
+      "reading": "なにか",
+      "meaning": "뭔가",
+      "forms": [
+        "何か"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "新しい",
+      "reading": "あたらしい",
+      "meaning": "새롭다",
+      "forms": [
+        "新しい",
+        "新しく"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "事",
+      "reading": "こと",
+      "meaning": "일",
+      "forms": [
+        "こと"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "知る",
+      "reading": "しる",
+      "meaning": "알다",
+      "forms": [
+        "知りたい",
+        "知らない"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "思う",
+      "reading": "おもう",
+      "meaning": "생각하다",
+      "forms": [
+        "思った",
+        "思いました"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "入り口",
+      "reading": "いりぐち",
+      "meaning": "입구",
+      "forms": [
+        "入り口"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "近く",
+      "reading": "ちかく",
+      "meaning": "근처",
+      "forms": [
+        "近く"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "入る",
+      "reading": "はいる",
+      "meaning": "들어가다, 들어오다",
+      "forms": [
+        "入った"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "並ぶ",
+      "reading": "ならぶ",
+      "meaning": "늘어서다, 줄을 서다",
+      "forms": [
+        "並んで"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "料理",
+      "reading": "りょうり",
+      "meaning": "요리",
+      "forms": [
+        "料理"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "旅行",
+      "reading": "りょこう",
+      "meaning": "여행",
+      "forms": [
+        "旅行"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "ある",
+      "reading": "ある",
+      "meaning": "있다",
+      "forms": [
+        "あります"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "まず",
+      "reading": "まず",
+      "meaning": "먼저, 우선",
+      "forms": [
+        "まず"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "写真",
+      "reading": "しゃしん",
+      "meaning": "사진",
+      "forms": [
+        "写真"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "多い",
+      "reading": "おおい",
+      "meaning": "많다",
+      "forms": [
+        "多い"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "手",
+      "reading": "て",
+      "meaning": "손",
+      "forms": [
+        "手"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "取る",
+      "reading": "とる",
+      "meaning": "집다, 꺼내다",
+      "forms": [
+        "取りました"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "海",
+      "reading": "うみ",
+      "meaning": "바다",
+      "forms": [
+        "海"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "小さな",
+      "reading": "ちいさな",
+      "meaning": "작은",
+      "forms": [
+        "小さな"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "紹介する",
+      "reading": "しょうかいする",
+      "meaning": "소개하다",
+      "forms": [
+        "紹介されて"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "白い",
+      "reading": "しろい",
+      "meaning": "하얗다",
+      "forms": [
+        "白い"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "家",
+      "reading": "いえ",
+      "meaning": "집",
+      "forms": [
+        "家"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "青い",
+      "reading": "あおい",
+      "meaning": "파랗다",
+      "forms": [
+        "青い"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "とても",
+      "reading": "とても",
+      "meaning": "아주",
+      "forms": [
+        "とても"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "きれい",
+      "reading": "きれい",
+      "meaning": "예쁘다, 깨끗하다",
+      "forms": [
+        "きれい"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "すぐに",
+      "reading": "すぐに",
+      "meaning": "곧, 바로",
+      "forms": [
+        "すぐに"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "予定",
+      "reading": "よてい",
+      "meaning": "일정",
+      "forms": [
+        "予定"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "場所",
+      "reading": "ばしょ",
+      "meaning": "장소",
+      "forms": [
+        "場所"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "楽しむ",
+      "reading": "たのしむ",
+      "meaning": "즐기다",
+      "forms": [
+        "楽しめる"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "次",
+      "reading": "つぎ",
+      "meaning": "다음",
+      "forms": [
+        "次"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "いつも",
+      "reading": "いつも",
+      "meaning": "평소, 늘",
+      "forms": [
+        "いつも"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "棚",
+      "reading": "たな",
+      "meaning": "책장, 선반",
+      "forms": [
+        "棚"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "前",
+      "reading": "まえ",
+      "meaning": "앞, 전",
+      "forms": [
+        "前"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "手紙",
+      "reading": "てがみ",
+      "meaning": "편지",
+      "forms": [
+        "手紙"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "書き方",
+      "reading": "かきかた",
+      "meaning": "쓰는 법",
+      "forms": [
+        "書き方"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "最近",
+      "reading": "さいきん",
+      "meaning": "요즘, 최근",
+      "forms": [
+        "最近"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "メール",
+      "reading": "メール",
+      "meaning": "이메일",
+      "forms": [
+        "メール"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "書く",
+      "reading": "かく",
+      "meaning": "쓰다",
+      "forms": [
+        "書いて",
+        "書いた",
+        "書かなくても",
+        "書けそう",
+        "書きました",
+        "書けました"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "最後",
+      "reading": "さいご",
+      "meaning": "마지막",
+      "forms": [
+        "最後"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "考える",
+      "reading": "かんがえる",
+      "meaning": "생각하다",
+      "forms": [
+        "考える"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "少し",
+      "reading": "すこし",
+      "meaning": "조금",
+      "forms": [
+        "少し"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "なる",
+      "reading": "なる",
+      "meaning": "되다",
+      "forms": [
+        "なりました"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "空く",
+      "reading": "あく",
+      "meaning": "비다",
+      "forms": [
+        "空いて"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "席",
+      "reading": "せき",
+      "meaning": "자리",
+      "forms": [
+        "席"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "座る",
+      "reading": "すわる",
+      "meaning": "앉다",
+      "forms": [
+        "座って"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "最初",
+      "reading": "さいしょ",
+      "meaning": "처음",
+      "forms": [
+        "さいしょ"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "ページ",
+      "reading": "ページ",
+      "meaning": "페이지",
+      "forms": [
+        "ページ"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "開く",
+      "reading": "ひらく",
+      "meaning": "펼치다",
+      "forms": [
+        "開きます",
+        "開く"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "長い",
+      "reading": "ながい",
+      "meaning": "길다",
+      "forms": [
+        "長い"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "文",
+      "reading": "ぶん",
+      "meaning": "문장, 글",
+      "forms": [
+        "文"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "いい",
+      "reading": "いい",
+      "meaning": "좋다",
+      "forms": [
+        "いいと",
+        "いい"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "相手",
+      "reading": "あいて",
+      "meaning": "상대",
+      "forms": [
+        "相手"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "伝える",
+      "reading": "つたえる",
+      "meaning": "전하다",
+      "forms": [
+        "伝えたい",
+        "伝えた",
+        "伝える"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "一つ",
+      "reading": "ひとつ",
+      "meaning": "하나",
+      "forms": [
+        "一つ"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "選ぶ",
+      "reading": "えらぶ",
+      "meaning": "고르다",
+      "forms": [
+        "選べば"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "例えば",
+      "reading": "たとえば",
+      "meaning": "예를 들면",
+      "forms": [
+        "たとえば"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "この前",
+      "reading": "このまえ",
+      "meaning": "지난번",
+      "forms": [
+        "この前"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "ありがとう",
+      "reading": "ありがとう",
+      "meaning": "고마워",
+      "forms": [
+        "ありがとう"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "短い",
+      "reading": "みじかい",
+      "meaning": "짧다",
+      "forms": [
+        "短い"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "言葉",
+      "reading": "ことば",
+      "meaning": "말",
+      "forms": [
+        "言葉"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "気がつく",
+      "reading": "きがつく",
+      "meaning": "알아차리다",
+      "forms": [
+        "気がつく"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "三十分",
+      "reading": "さんじゅっぷん",
+      "meaning": "30분",
+      "forms": [
+        "三十分"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "経つ",
+      "reading": "たつ",
+      "meaning": "시간이 지나다",
+      "forms": [
+        "たって"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "静か",
+      "reading": "しずか",
+      "meaning": "조용함",
+      "forms": [
+        "静か"
+      ],
+      "firstSentence": 25
+    },
+    {
+      "word": "流れる",
+      "reading": "ながれる",
+      "meaning": "흐르다",
+      "forms": [
+        "流れます"
+      ],
+      "firstSentence": 25
+    },
+    {
+      "word": "めくる",
+      "reading": "めくる",
+      "meaning": "넘기다",
+      "forms": [
+        "めくる"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "音",
+      "reading": "おと",
+      "meaning": "소리",
+      "forms": [
+        "音"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "時々",
+      "reading": "ときどき",
+      "meaning": "가끔",
+      "forms": [
+        "ときどき"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "聞こえる",
+      "reading": "きこえる",
+      "meaning": "들리다",
+      "forms": [
+        "聞こえて"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "返す",
+      "reading": "かえす",
+      "meaning": "돌려주다, 반납하다",
+      "forms": [
+        "返す"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "日",
+      "reading": "ひ",
+      "meaning": "날",
+      "forms": [
+        "日"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "係",
+      "reading": "かかり",
+      "meaning": "담당",
+      "forms": [
+        "係"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "人",
+      "reading": "ひと",
+      "meaning": "사람",
+      "forms": [
+        "人"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "決まり",
+      "reading": "きまり",
+      "meaning": "규칙",
+      "forms": [
+        "決まり"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "違う",
+      "reading": "ちがう",
+      "meaning": "다르다",
+      "forms": [
+        "違う"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "確認する",
+      "reading": "かくにんする",
+      "meaning": "확인하다",
+      "forms": [
+        "確認すると"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "安心する",
+      "reading": "あんしんする",
+      "meaning": "안심하다",
+      "forms": [
+        "安心"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "カード",
+      "reading": "カード",
+      "meaning": "카드",
+      "forms": [
+        "カード"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "出す",
+      "reading": "だす",
+      "meaning": "내다, 꺼내다",
+      "forms": [
+        "出す"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "手続き",
+      "reading": "てつづき",
+      "meaning": "절차",
+      "forms": [
+        "手続き"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "終わる",
+      "reading": "おわる",
+      "meaning": "끝나다",
+      "forms": [
+        "終わりました"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "帰る",
+      "reading": "かえる",
+      "meaning": "돌아가다",
+      "forms": [
+        "帰って"
+      ],
+      "firstSentence": 31
+    },
+    {
+      "word": "カレンダー",
+      "reading": "カレンダー",
+      "meaning": "달력",
+      "forms": [
+        "カレンダー"
+      ],
+      "firstSentence": 31
+    },
+    {
+      "word": "忘れる",
+      "reading": "わすれる",
+      "meaning": "잊다",
+      "forms": [
+        "わすれない"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "奥",
+      "reading": "おく",
+      "meaning": "안쪽",
+      "forms": [
+        "おく"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "後",
+      "reading": "あと",
+      "meaning": "나중, 뒤",
+      "forms": [
+        "後で",
+        "後"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "慌てる",
+      "reading": "あわてる",
+      "meaning": "허둥대다",
+      "forms": [
+        "あわてません"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "夜",
+      "reading": "よる",
+      "meaning": "밤",
+      "forms": [
+        "夜"
+      ],
+      "firstSentence": 33
+    },
+    {
+      "word": "テレビ",
+      "reading": "テレビ",
+      "meaning": "텔레비전",
+      "forms": [
+        "テレビ"
+      ],
+      "firstSentence": 33
+    },
+    {
+      "word": "つける",
+      "reading": "つける",
+      "meaning": "켜다",
+      "forms": [
+        "つけずに"
+      ],
+      "firstSentence": 33
+    },
+    {
+      "word": "店",
+      "reading": "みせ",
+      "meaning": "가게",
+      "forms": [
+        "店"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "出る",
+      "reading": "でる",
+      "meaning": "나가다, 나오다",
+      "forms": [
+        "出て"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "働く",
+      "reading": "はたらく",
+      "meaning": "일하다",
+      "forms": [
+        "働いて"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "想像する",
+      "reading": "そうぞうする",
+      "meaning": "상상하다",
+      "forms": [
+        "想像して"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "外",
+      "reading": "そと",
+      "meaning": "밖",
+      "forms": [
+        "外"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "いろいろ",
+      "reading": "いろいろ",
+      "meaning": "여러 가지",
+      "forms": [
+        "いろいろな"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "暮らし",
+      "reading": "くらし",
+      "meaning": "생활, 삶",
+      "forms": [
+        "くらし"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "友達",
+      "reading": "ともだち",
+      "meaning": "친구",
+      "forms": [
+        "友達"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "一枚",
+      "reading": "いちまい",
+      "meaning": "한 장",
+      "forms": [
+        "一枚"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "貸す",
+      "reading": "かす",
+      "meaning": "빌려주다",
+      "forms": [
+        "貸して"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "もらう",
+      "reading": "もらう",
+      "meaning": "받다",
+      "forms": [
+        "もらった"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "物",
+      "reading": "もの",
+      "meaning": "물건, 것",
+      "forms": [
+        "物"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "お礼",
+      "reading": "おれい",
+      "meaning": "감사 인사",
+      "forms": [
+        "お礼"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "上手",
+      "reading": "じょうず",
+      "meaning": "능숙하다",
+      "forms": [
+        "上手"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "自分",
+      "reading": "じぶん",
+      "meaning": "자기, 직접",
+      "forms": [
+        "自分"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "一冊",
+      "reading": "いっさつ",
+      "meaning": "한 권",
+      "forms": [
+        "いっさつ"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "行動",
+      "reading": "こうどう",
+      "meaning": "행동",
+      "forms": [
+        "行動"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "生まれる",
+      "reading": "うまれる",
+      "meaning": "생겨나다",
+      "forms": [
+        "生まれました"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "好き",
+      "reading": "すき",
+      "meaning": "좋아함",
+      "forms": [
+        "好き"
+      ],
+      "firstSentence": 41
+    },
+    {
+      "word": "小説",
+      "reading": "しょうせつ",
+      "meaning": "소설",
+      "forms": [
+        "しょうせつ"
+      ],
+      "firstSentence": 42
+    },
+    {
+      "word": "それとも",
+      "reading": "それとも",
+      "meaning": "아니면",
+      "forms": [
+        "それとも"
+      ],
+      "firstSentence": 42
+    },
+    {
+      "word": "思い出す",
+      "reading": "おもいだす",
+      "meaning": "떠올리다",
+      "forms": [
+        "思い出して"
+      ],
+      "firstSentence": 43
+    },
+    {
+      "word": "使う",
+      "reading": "つかう",
+      "meaning": "사용하다",
+      "forms": [
+        "使いました"
+      ],
+      "firstSentence": 44
+    },
+    {
+      "word": "全部",
+      "reading": "ぜんぶ",
+      "meaning": "전부",
+      "forms": [
+        "ぜんぶ"
+      ],
+      "firstSentence": 45
+    },
+    {
+      "word": "調べる",
+      "reading": "しらべる",
+      "meaning": "찾아보다",
+      "forms": [
+        "調べなくて"
+      ],
+      "firstSentence": 45
+    },
+    {
+      "word": "大丈夫",
+      "reading": "だいじょうぶ",
+      "meaning": "괜찮다",
+      "forms": [
+        "大丈夫"
+      ],
+      "firstSentence": 45
+    },
+    {
+      "word": "気",
+      "reading": "き",
+      "meaning": "마음, 생각",
+      "forms": [
+        "気"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "一文",
+      "reading": "いちぶん",
+      "meaning": "한 문장",
+      "forms": [
+        "一文"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "もう",
+      "reading": "もう",
+      "meaning": "벌써, 이제",
+      "forms": [
+        "もう"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "一度",
+      "reading": "いちど",
+      "meaning": "한 번",
+      "forms": [
+        "一度"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "楽しみ",
+      "reading": "たのしみ",
+      "meaning": "기대, 즐거움",
+      "forms": [
+        "楽しみ"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "今",
+      "reading": "いま",
+      "meaning": "지금",
+      "forms": [
+        "今"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "合う",
+      "reading": "あう",
+      "meaning": "맞다",
+      "forms": [
+        "合う"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "見つかる",
+      "reading": "みつかる",
+      "meaning": "발견되다, 나오다",
+      "forms": [
+        "見つかれば"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "嬉しい",
+      "reading": "うれしい",
+      "meaning": "기쁘다",
+      "forms": [
+        "うれしい"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "ありがとうございます",
+      "reading": "ありがとうございます",
+      "meaning": "감사합니다",
+      "forms": [
+        "ありがとうございました"
+      ],
+      "firstSentence": 49
+    },
+    {
+      "word": "また",
+      "reading": "また",
+      "meaning": "또",
+      "forms": [
+        "また"
+      ],
+      "firstSentence": 50
+    },
+    {
+      "word": "会う",
+      "reading": "あう",
+      "meaning": "만나다",
+      "forms": [
+        "会いしましょう"
+      ],
+      "firstSentence": 50
+    }
+  ],
+  "sentences": [
+    {
+      "id": 1,
+      "ja": "みなさん、こんにちは。",
+      "reading": "みなさん、こんにちは。",
+      "ko": "여러분, 안녕하세요."
+    },
+    {
+      "id": 2,
+      "ja": "日本語ラジオ、ゆっくり 聞く 時間です。",
+      "reading": "にほんごラジオ、ゆっくり きく じかんです。",
+      "ko": "일본어 라디오, 천천히 듣는 시간이에요."
+    },
+    {
+      "id": 3,
+      "ja": "今日は 図書館で 本を 借りた 話を します。",
+      "reading": "きょうは としょかんで ほんを かりた はなしを します。",
+      "ko": "오늘은 도서관에서 책을 빌린 이야기를 할게요."
+    },
+    {
+      "id": 4,
+      "ja": "先週の 土曜日、私は 町の 図書館へ 行きました。",
+      "reading": "せんしゅうの どようび、わたしは まちの としょかんへ いきました。",
+      "ko": "지난주 토요일에 저는 동네 도서관에 갔어요."
+    },
+    {
+      "id": 5,
+      "ja": "読みたい 本が 決まって いた わけでは ありません。",
+      "reading": "よみたい ほんが きまって いた わけでは ありません。",
+      "ko": "읽고 싶은 책이 정해져 있었던 것은 아니에요."
+    },
+    {
+      "id": 6,
+      "ja": "何か 新しい ことを 知りたいと 思ったのです。",
+      "reading": "なにか あたらしい ことを しりたいと おもったのです。",
+      "ko": "뭔가 새로운 것을 알고 싶다고 생각했어요."
+    },
+    {
+      "id": 7,
+      "ja": "入り口の 近くには、新しく 入った 本が 並んで いました。",
+      "reading": "いりぐちの ちかくには、あたらしく はいった ほんが ならんで いました。",
+      "ko": "입구 근처에는 새로 들어온 책들이 놓여 있었어요."
+    },
+    {
+      "id": 8,
+      "ja": "料理の 本も あれば、旅行の 本も あります。",
+      "reading": "りょうりの ほんも あれば、りょこうの ほんも あります。",
+      "ko": "요리책도 있고 여행 책도 있어요."
+    },
+    {
+      "id": 9,
+      "ja": "私は まず、写真が 多い 旅行の 本を 手に 取りました。",
+      "reading": "わたしは まず、しゃしんが おおい りょこうの ほんを てに とりました。",
+      "ko": "저는 먼저 사진이 많은 여행 책을 집어 들었어요."
+    },
+    {
+      "id": 10,
+      "ja": "海の 近くの 小さな 町が 紹介されて いました。",
+      "reading": "うみの ちかくの ちいさな まちが しょうかいされて いました。",
+      "ko": "바다 근처의 작은 마을이 소개되어 있었어요."
+    },
+    {
+      "id": 11,
+      "ja": "白い 家と 青い 海の 写真が、とても きれいでした。",
+      "reading": "しろい いえと あおい うみの しゃしんが、とても きれいでした。",
+      "ko": "하얀 집과 파란 바다 사진이 아주 예뻤어요."
+    },
+    {
+      "id": 12,
+      "ja": "でも、すぐに 旅行へ 行く 予定は ありません。",
+      "reading": "でも、すぐに りょこうへ いく よていは ありません。",
+      "ko": "하지만 곧 여행을 갈 예정은 없어요."
+    },
+    {
+      "id": 13,
+      "ja": "本を 読むだけでも、知らない 場所を 楽しめるのですね。",
+      "reading": "ほんを よむだけでも、しらない ばしょを たのしめるのですね。",
+      "ko": "책을 읽는 것만으로도 모르는 장소를 즐길 수 있네요."
+    },
+    {
+      "id": 14,
+      "ja": "次に、いつもは 行かない 棚の 前まで 行って みました。",
+      "reading": "つぎに、いつもは いかない たなの まえまで いって みました。",
+      "ko": "다음에는 평소에 가지 않는 책장 앞까지 가 봤어요."
+    },
+    {
+      "id": 15,
+      "ja": "そこには、手紙の 書き方の 本が ありました。",
+      "reading": "そこには、てがみの かきかたの ほんが ありました。",
+      "ko": "거기에는 편지 쓰는 법을 다룬 책이 있었어요."
+    },
+    {
+      "id": 16,
+      "ja": "最近は メールばかりで、手紙を 書いて いません。",
+      "reading": "さいきんは メールばかりで、てがみを かいて いません。",
+      "ko": "요즘은 이메일만 쓰고 편지는 쓰지 않아요."
+    },
+    {
+      "id": 17,
+      "ja": "最後に 手紙を 書いたのは、いつだったでしょうか。",
+      "reading": "さいごに てがみを かいたのは、いつだったでしょうか。",
+      "ko": "마지막으로 편지를 쓴 건 언제였을까요?"
+    },
+    {
+      "id": 18,
+      "ja": "そう 考えると、少し 読んで みたく なりました。",
+      "reading": "そう かんがえると、すこし よんで みたく なりました。",
+      "ko": "그렇게 생각하니 조금 읽어 보고 싶어졌어요."
+    },
+    {
+      "id": 19,
+      "ja": "空いて いる 席に 座って、さいしょの ページを 開きます。",
+      "reading": "あいて いる せきに すわって、さいしょの ページを ひらきます。",
+      "ko": "빈자리에 앉아 첫 페이지를 펼쳐요."
+    },
+    {
+      "id": 20,
+      "ja": "長い 文を 書かなくても いいと 書いて ありました。",
+      "reading": "ながい ぶんを かかなくても いいと かいて ありました。",
+      "ko": "긴 글을 쓰지 않아도 된다고 적혀 있었어요."
+    },
+    {
+      "id": 21,
+      "ja": "相手に 伝えたい ことを、一つ 選べば いいのです。",
+      "reading": "あいてに つたえたい ことを、ひとつ えらべば いいのです。",
+      "ko": "상대에게 전하고 싶은 것을 하나 고르면 되는 거예요."
+    },
+    {
+      "id": 22,
+      "ja": "たとえば、この前は ありがとう、という 短い 言葉です。",
+      "reading": "たとえば、このまえは ありがとう、という みじかい ことばです。",
+      "ko": "예를 들면 지난번에는 고마웠다는 짧은 말이에요."
+    },
+    {
+      "id": 23,
+      "ja": "それなら 私にも 書けそうだと 思いました。",
+      "reading": "それなら わたしにも かけそうだと おもいました。",
+      "ko": "그렇다면 저도 쓸 수 있을 것 같았어요."
+    },
+    {
+      "id": 24,
+      "ja": "気がつくと、三十分ぐらい たって いました。",
+      "reading": "きがつくと、さんじゅっぷんぐらい たって いました。",
+      "ko": "정신을 차려 보니 삼십 분 정도 지나 있었어요."
+    },
+    {
+      "id": 25,
+      "ja": "図書館では、静かな 時間が ゆっくり 流れます。",
+      "reading": "としょかんでは、しずかな じかんが ゆっくり ながれます。",
+      "ko": "도서관에서는 조용한 시간이 천천히 흘러요."
+    },
+    {
+      "id": 26,
+      "ja": "ページを めくる 音が、ときどき 聞こえて きました。",
+      "reading": "ページを めくる おとが、ときどき きこえて きました。",
+      "ko": "페이지를 넘기는 소리가 가끔 들려왔어요."
+    },
+    {
+      "id": 27,
+      "ja": "私は 旅行の 本と 手紙の 本を 借りる ことに しました。",
+      "reading": "わたしは りょこうの ほんと てがみの ほんを かりる ことに しました。",
+      "ko": "저는 여행 책과 편지 책을 빌리기로 했어요."
+    },
+    {
+      "id": 28,
+      "ja": "借りる 前に、返す 日を 係の 人に 聞きました。",
+      "reading": "かりる まえに、かえす ひを かかりの ひとに ききました。",
+      "ko": "빌리기 전에 반납하는 날을 담당자에게 물었어요."
+    },
+    {
+      "id": 29,
+      "ja": "図書館に よって 決まりは 違うので、確認すると 安心です。",
+      "reading": "としょかんに よって きまりは ちがうので、かくにんすると あんしんです。",
+      "ko": "도서관마다 규칙이 다르니 확인하면 안심할 수 있어요."
+    },
+    {
+      "id": 30,
+      "ja": "カードと 本を 出すと、手続きは すぐに 終わりました。",
+      "reading": "カードと ほんを だすと、てつづきは すぐに おわりました。",
+      "ko": "카드와 책을 내니 대출 절차는 금방 끝났어요."
+    },
+    {
+      "id": 31,
+      "ja": "帰ってから、返す 日を カレンダーに 書きました。",
+      "reading": "かえってから、かえす ひを カレンダーに かきました。",
+      "ko": "집에 돌아온 뒤 반납일을 달력에 적었어요."
+    },
+    {
+      "id": 32,
+      "ja": "わすれない うちに 書いて おくと、後で あわてません。",
+      "reading": "わすれない うちに かいて おくと、あとで あわてません。",
+      "ko": "잊기 전에 적어 두면 나중에 당황하지 않아요."
+    },
+    {
+      "id": 33,
+      "ja": "その 夜は、テレビを つけずに 本を 読みました。",
+      "reading": "その よるは、テレビを つけずに ほんを よみました。",
+      "ko": "그날 밤에는 텔레비전을 켜지 않고 책을 읽었어요."
+    },
+    {
+      "id": 34,
+      "ja": "旅行の 本には、小さな 店の 写真も 出て いました。",
+      "reading": "りょこうの ほんには、ちいさな みせの しゃしんも でて いました。",
+      "ko": "여행 책에는 작은 가게 사진도 나와 있었어요."
+    },
+    {
+      "id": 35,
+      "ja": "どんな 人が 働いて いるのか、想像して みます。",
+      "reading": "どんな ひとが はたらいて いるのか、そうぞうして みます。",
+      "ko": "어떤 사람이 일하고 있을지 상상해 봐요."
+    },
+    {
+      "id": 36,
+      "ja": "写真の 外にも、いろいろな くらしが あるのでしょう。",
+      "reading": "しゃしんの そとにも、いろいろな くらしが あるのでしょう。",
+      "ko": "사진 바깥에도 여러 가지 삶이 있겠지요."
+    },
+    {
+      "id": 37,
+      "ja": "手紙の 本を 読んだ 後は、友達に 一枚 書きました。",
+      "reading": "てがみの ほんを よんだ あとは、ともだちに いちまい かきました。",
+      "ko": "편지 책을 읽은 뒤에는 친구에게 한 장 썼어요."
+    },
+    {
+      "id": 38,
+      "ja": "前に 貸して もらった 物の お礼を 伝えたのです。",
+      "reading": "まえに かして もらった ものの おれいを つたえたのです。",
+      "ko": "전에 물건을 빌려준 것에 대한 고마움을 전했어요."
+    },
+    {
+      "id": 39,
+      "ja": "上手な 文では ありませんが、自分の 言葉で 書けました。",
+      "reading": "じょうずな ぶんでは ありませんが、じぶんの ことばで かけました。",
+      "ko": "잘 쓴 글은 아니지만 제 말로 쓸 수 있었어요."
+    },
+    {
+      "id": 40,
+      "ja": "いっさつの 本から、小さな 行動が 生まれました。",
+      "reading": "いっさつの ほんから、ちいさな こうどうが うまれました。",
+      "ko": "한 권의 책에서 작은 행동이 생겨났어요."
+    },
+    {
+      "id": 41,
+      "ja": "みなさんは、どんな 本を 読むのが 好きですか。",
+      "reading": "みなさんは、どんな ほんを よむのが すきですか。",
+      "ko": "여러분은 어떤 책을 읽는 것을 좋아하세요?"
+    },
+    {
+      "id": 42,
+      "ja": "しょうせつでしょうか、それとも 写真の 多い 本でしょうか。",
+      "reading": "しょうせつでしょうか、それとも しゃしんの おおい ほんでしょうか。",
+      "ko": "소설인가요, 아니면 사진이 많은 책인가요?"
+    },
+    {
+      "id": 43,
+      "ja": "ここで 少し、思い出して みて ください。",
+      "reading": "ここで すこし、おもいだして みて ください。",
+      "ko": "여기서 잠깐 떠올려 보세요."
+    },
+    {
+      "id": 44,
+      "ja": "今日は、本を 借りる、ページを 開く、お礼を 伝える、を 使いました。",
+      "reading": "きょうは、ほんを かりる、ページを ひらく、おれいを つたえる、を つかいました。",
+      "ko": "오늘은 책을 빌리다, 페이지를 펼치다, 감사의 말을 전하다를 사용했어요."
+    },
+    {
+      "id": 45,
+      "ja": "知らない 言葉が あっても、ぜんぶ 調べなくて 大丈夫です。",
+      "reading": "しらない ことばが あっても、ぜんぶ しらべなくて だいじょうぶです。",
+      "ko": "모르는 말이 있어도 전부 찾아보지 않아도 괜찮아요."
+    },
+    {
+      "id": 46,
+      "ja": "気に なった 一文だけ、もう 一度 読んで みましょう。",
+      "reading": "きに なった いちぶんだけ、もう いちど よんで みましょう。",
+      "ko": "마음에 걸린 한 문장만 다시 한번 읽어 봐요."
+    },
+    {
+      "id": 47,
+      "ja": "本を 最後まで 読む ことだけが、楽しみでは ありません。",
+      "reading": "ほんを さいごまで よむ ことだけが、たのしみでは ありません。",
+      "ko": "책을 끝까지 읽는 것만이 즐거움은 아니에요."
+    },
+    {
+      "id": 48,
+      "ja": "今の 自分に 合う ページが、一つ 見つかれば うれしいですね。",
+      "reading": "いまの じぶんに あう ページが、ひとつ みつかれば うれしいですね。",
+      "ko": "지금의 자신에게 맞는 페이지를 하나 찾으면 기쁘겠지요."
+    },
+    {
+      "id": 49,
+      "ja": "今日も 最後まで 聞いて くださって、ありがとうございました。",
+      "reading": "きょうも さいごまで きいて くださって、ありがとうございました。",
+      "ko": "오늘도 끝까지 들어 주셔서 감사했어요."
+    },
+    {
+      "id": 50,
+      "ja": "それでは、また 次の お話で お会いしましょう。",
+      "reading": "それでは、また つぎの おはなしで おあいしましょう。",
+      "ko": "그럼 다음 이야기에서 또 만나요."
+    }
+  ]
+}

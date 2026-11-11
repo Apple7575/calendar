@@ -1,0 +1,1641 @@
+{
+  "id": "ep04",
+  "title": "初めての バスで",
+  "title_ko": "처음 타는 버스에서",
+  "topic": "毎日の くらし：バスで 友達の 家へ 行く",
+  "level": "N3 やさしい日本語",
+  "speaker": "ひとり（ゆっくり 話す）",
+  "target_minutes": 5,
+  "note": "文ごとに 分けて あります。reading は 文ぜんぶの ひらがな。ko は 韓国語の 意味。文と文の あいだに 短い 間を あける。作者: Haruka",
+  "words_note": "word は 辞書の 形。forms は 文に 出てくる 形（スペースなし）。firstSentence は その 言葉が 最初に 出る 文の id。助詞・です・ている などの 文法は 入れていない。作者: Haruka",
+  "words": [
+    {
+      "word": "皆さん",
+      "reading": "みなさん",
+      "meaning": "여러분",
+      "forms": [
+        "みなさん"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "こんにちは",
+      "reading": "こんにちは",
+      "meaning": "안녕하세요",
+      "forms": [
+        "こんにちは"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "日本語",
+      "reading": "にほんご",
+      "meaning": "일본어",
+      "forms": [
+        "日本語"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "ラジオ",
+      "reading": "ラジオ",
+      "meaning": "라디오",
+      "forms": [
+        "ラジオ"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "今日",
+      "reading": "きょう",
+      "meaning": "오늘",
+      "forms": [
+        "今日"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "ゆっくり",
+      "reading": "ゆっくり",
+      "meaning": "천천히",
+      "forms": [
+        "ゆっくり"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "話",
+      "reading": "はなし",
+      "meaning": "이야기",
+      "forms": [
+        "話"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "する",
+      "reading": "する",
+      "meaning": "하다",
+      "forms": [
+        "します",
+        "して"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "初めて",
+      "reading": "はじめて",
+      "meaning": "처음",
+      "forms": [
+        "初めて"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "バス",
+      "reading": "バス",
+      "meaning": "버스",
+      "forms": [
+        "バス"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "乗る",
+      "reading": "のる",
+      "meaning": "타다",
+      "forms": [
+        "乗った",
+        "乗って",
+        "乗ります",
+        "乗る"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "先日",
+      "reading": "せんじつ",
+      "meaning": "얼마 전",
+      "forms": [
+        "先日"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "友達",
+      "reading": "ともだち",
+      "meaning": "친구",
+      "forms": [
+        "友達"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "新しい",
+      "reading": "あたらしい",
+      "meaning": "새롭다",
+      "forms": [
+        "新しい",
+        "新しく"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "家",
+      "reading": "いえ",
+      "meaning": "집",
+      "forms": [
+        "家"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "遊ぶ",
+      "reading": "あそぶ",
+      "meaning": "놀다",
+      "forms": [
+        "遊びに"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "来る",
+      "reading": "くる",
+      "meaning": "오다",
+      "forms": [
+        "来て"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "言う",
+      "reading": "いう",
+      "meaning": "말하다",
+      "forms": [
+        "言いました"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "駅",
+      "reading": "えき",
+      "meaning": "역",
+      "forms": [
+        "駅"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "歩く",
+      "reading": "あるく",
+      "meaning": "걷다",
+      "forms": [
+        "歩く",
+        "歩いて"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "少し",
+      "reading": "すこし",
+      "meaning": "조금",
+      "forms": [
+        "少し"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "時間",
+      "reading": "じかん",
+      "meaning": "시간",
+      "forms": [
+        "時間"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "かかる",
+      "reading": "かかる",
+      "meaning": "시간이 걸리다",
+      "forms": [
+        "かかる"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "場所",
+      "reading": "ばしょ",
+      "meaning": "장소",
+      "forms": [
+        "場所"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "そこで",
+      "reading": "そこで",
+      "meaning": "그래서",
+      "forms": [
+        "そこで"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "事",
+      "reading": "こと",
+      "meaning": "일",
+      "forms": [
+        "こと"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "いつも",
+      "reading": "いつも",
+      "meaning": "평소, 늘",
+      "forms": [
+        "いつも"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "電車",
+      "reading": "でんしゃ",
+      "meaning": "전철",
+      "forms": [
+        "電車"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "緊張する",
+      "reading": "きんちょうする",
+      "meaning": "긴장하다",
+      "forms": [
+        "緊張して"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "出かける",
+      "reading": "でかける",
+      "meaning": "외출하다",
+      "forms": [
+        "出かける"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "前",
+      "reading": "まえ",
+      "meaning": "앞, 전",
+      "forms": [
+        "前"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "送る",
+      "reading": "おくる",
+      "meaning": "보내다",
+      "forms": [
+        "送って"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "地図",
+      "reading": "ちず",
+      "meaning": "지도",
+      "forms": [
+        "地図"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "見る",
+      "reading": "みる",
+      "meaning": "보다",
+      "forms": [
+        "見ます",
+        "見ながら",
+        "見ない",
+        "見すぎて",
+        "見て",
+        "見たい"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "番号",
+      "reading": "ばんごう",
+      "meaning": "번호",
+      "forms": [
+        "番号"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "降りる",
+      "reading": "おりる",
+      "meaning": "내리다",
+      "forms": [
+        "降りる",
+        "降りて"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "メモ",
+      "reading": "メモ",
+      "meaning": "메모",
+      "forms": [
+        "メモ"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "書く",
+      "reading": "かく",
+      "meaning": "쓰다",
+      "forms": [
+        "書きました"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "名前",
+      "reading": "なまえ",
+      "meaning": "이름",
+      "forms": [
+        "名前"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "似る",
+      "reading": "にる",
+      "meaning": "닮다, 비슷하다",
+      "forms": [
+        "似て"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "確かめる",
+      "reading": "たしかめる",
+      "meaning": "확인하다",
+      "forms": [
+        "確かめます",
+        "確かめれば",
+        "確かめる"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "余裕",
+      "reading": "よゆう",
+      "meaning": "여유",
+      "forms": [
+        "よゆう"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "持つ",
+      "reading": "もつ",
+      "meaning": "가지다, 들다",
+      "forms": [
+        "持って"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "約束",
+      "reading": "やくそく",
+      "meaning": "약속",
+      "forms": [
+        "約束"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "早い",
+      "reading": "はやい",
+      "meaning": "이르다",
+      "forms": [
+        "早く"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "出る",
+      "reading": "でる",
+      "meaning": "나가다, 나오다",
+      "forms": [
+        "出ました"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "乗り場",
+      "reading": "のりば",
+      "meaning": "타는 곳",
+      "forms": [
+        "乗り場"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "いくつも",
+      "reading": "いくつも",
+      "meaning": "여러 개나",
+      "forms": [
+        "いくつも"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "私",
+      "reading": "わたし",
+      "meaning": "나, 저",
+      "forms": [
+        "私"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "案内",
+      "reading": "あんない",
+      "meaning": "안내",
+      "forms": [
+        "案内"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "看板",
+      "reading": "かんばん",
+      "meaning": "간판, 표지판",
+      "forms": [
+        "看板"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "探す",
+      "reading": "さがす",
+      "meaning": "찾다",
+      "forms": [
+        "さがしました"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "同じ",
+      "reading": "おなじ",
+      "meaning": "같다",
+      "forms": [
+        "同じ"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "反対",
+      "reading": "はんたい",
+      "meaning": "반대",
+      "forms": [
+        "反対"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "方向",
+      "reading": "ほうこう",
+      "meaning": "방향",
+      "forms": [
+        "方向"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "行く",
+      "reading": "いく",
+      "meaning": "가다",
+      "forms": [
+        "行く",
+        "行って",
+        "行きます",
+        "行きたい"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "ある",
+      "reading": "ある",
+      "meaning": "있다",
+      "forms": [
+        "あります"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "行き先",
+      "reading": "いきさき",
+      "meaning": "목적지",
+      "forms": [
+        "行き先"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "違う",
+      "reading": "ちがう",
+      "meaning": "다르다",
+      "forms": [
+        "違う",
+        "違います"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "方",
+      "reading": "ほう",
+      "meaning": "쪽, 방향",
+      "forms": [
+        "方"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "いる",
+      "reading": "いる",
+      "meaning": "있다",
+      "forms": [
+        "います"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "分かる",
+      "reading": "わかる",
+      "meaning": "알다",
+      "forms": [
+        "分からなかった",
+        "分かりました",
+        "分からない"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "近く",
+      "reading": "ちかく",
+      "meaning": "근처",
+      "forms": [
+        "近く"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "係",
+      "reading": "かかり",
+      "meaning": "담당",
+      "forms": [
+        "係"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "人",
+      "reading": "ひと",
+      "meaning": "사람",
+      "forms": [
+        "人"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "聞く",
+      "reading": "きく",
+      "meaning": "듣다, 묻다",
+      "forms": [
+        "聞きました",
+        "聞いて",
+        "聞きます",
+        "聞いた"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "見せる",
+      "reading": "みせる",
+      "meaning": "보여 주다",
+      "forms": [
+        "見せます"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "あちら",
+      "reading": "あちら",
+      "meaning": "저쪽",
+      "forms": [
+        "あちら"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "指",
+      "reading": "ゆび",
+      "meaning": "손가락",
+      "forms": [
+        "指"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "教える",
+      "reading": "おしえる",
+      "meaning": "가르치다, 알려주다",
+      "forms": [
+        "教えて"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "思う",
+      "reading": "おもう",
+      "meaning": "생각하다",
+      "forms": [
+        "思って"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "列",
+      "reading": "れつ",
+      "meaning": "줄",
+      "forms": [
+        "れつ"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "後ろ",
+      "reading": "うしろ",
+      "meaning": "뒤",
+      "forms": [
+        "後ろ"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "並ぶ",
+      "reading": "ならぶ",
+      "meaning": "늘어서다, 줄을 서다",
+      "forms": [
+        "並びました",
+        "並んで"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "やがて",
+      "reading": "やがて",
+      "meaning": "이윽고",
+      "forms": [
+        "やがて"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "順番",
+      "reading": "じゅんばん",
+      "meaning": "차례",
+      "forms": [
+        "順番"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "乗り方",
+      "reading": "のりかた",
+      "meaning": "타는 법",
+      "forms": [
+        "乗り方"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "お金",
+      "reading": "おかね",
+      "meaning": "돈",
+      "forms": [
+        "お金"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "払い方",
+      "reading": "はらいかた",
+      "meaning": "내는 법, 지불 방법",
+      "forms": [
+        "払い方"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "車内",
+      "reading": "しゃない",
+      "meaning": "차 안",
+      "forms": [
+        "車内"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "読む",
+      "reading": "よむ",
+      "meaning": "읽다",
+      "forms": [
+        "読んで"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "カード",
+      "reading": "カード",
+      "meaning": "카드",
+      "forms": [
+        "カード"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "使う",
+      "reading": "つかう",
+      "meaning": "사용하다",
+      "forms": [
+        "使いました"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "空く",
+      "reading": "あく",
+      "meaning": "비다",
+      "forms": [
+        "空いて"
+      ],
+      "firstSentence": 23
+    },
+    {
+      "word": "席",
+      "reading": "せき",
+      "meaning": "자리",
+      "forms": [
+        "席"
+      ],
+      "firstSentence": 23
+    },
+    {
+      "word": "座る",
+      "reading": "すわる",
+      "meaning": "앉다",
+      "forms": [
+        "座る"
+      ],
+      "firstSentence": 23
+    },
+    {
+      "word": "安心する",
+      "reading": "あんしんする",
+      "meaning": "안심하다",
+      "forms": [
+        "安心しました"
+      ],
+      "firstSentence": 23
+    },
+    {
+      "word": "窓",
+      "reading": "まど",
+      "meaning": "창문",
+      "forms": [
+        "窓"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "町",
+      "reading": "まち",
+      "meaning": "마을, 동네",
+      "forms": [
+        "町"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "様子",
+      "reading": "ようす",
+      "meaning": "모습, 상태",
+      "forms": [
+        "様子"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "見える",
+      "reading": "みえる",
+      "meaning": "보이다",
+      "forms": [
+        "見えます",
+        "見えない",
+        "見えました"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "小さな",
+      "reading": "ちいさな",
+      "meaning": "작은",
+      "forms": [
+        "小さな"
+      ],
+      "firstSentence": 25
+    },
+    {
+      "word": "店",
+      "reading": "みせ",
+      "meaning": "가게",
+      "forms": [
+        "店"
+      ],
+      "firstSentence": 25
+    },
+    {
+      "word": "花",
+      "reading": "はな",
+      "meaning": "꽃",
+      "forms": [
+        "花"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "売る",
+      "reading": "うる",
+      "meaning": "팔다",
+      "forms": [
+        "売る"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "店員",
+      "reading": "てんいん",
+      "meaning": "점원",
+      "forms": [
+        "てんいん"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "水",
+      "reading": "みず",
+      "meaning": "물",
+      "forms": [
+        "水"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "あげる",
+      "reading": "あげる",
+      "meaning": "주다",
+      "forms": [
+        "あげて"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "信号",
+      "reading": "しんごう",
+      "meaning": "신호",
+      "forms": [
+        "信号"
+      ],
+      "firstSentence": 27
+    },
+    {
+      "word": "止まる",
+      "reading": "とまる",
+      "meaning": "멈추다",
+      "forms": [
+        "止まる"
+      ],
+      "firstSentence": 27
+    },
+    {
+      "word": "顔",
+      "reading": "かお",
+      "meaning": "얼굴",
+      "forms": [
+        "顔"
+      ],
+      "firstSentence": 27
+    },
+    {
+      "word": "乗り物",
+      "reading": "のりもの",
+      "meaning": "교통수단",
+      "forms": [
+        "乗り物"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "変わる",
+      "reading": "かわる",
+      "meaning": "바뀌다",
+      "forms": [
+        "変わる"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "感じる",
+      "reading": "かんじる",
+      "meaning": "느끼다",
+      "forms": [
+        "感じます"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "景色",
+      "reading": "けしき",
+      "meaning": "풍경",
+      "forms": [
+        "けしき"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "忘れる",
+      "reading": "わすれる",
+      "meaning": "잊다",
+      "forms": [
+        "わすれそう"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "なる",
+      "reading": "なる",
+      "meaning": "되다",
+      "forms": [
+        "なりました"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "慌てる",
+      "reading": "あわてる",
+      "meaning": "허둥대다",
+      "forms": [
+        "あわてて"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "放送",
+      "reading": "ほうそう",
+      "meaning": "방송",
+      "forms": [
+        "放送"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "次",
+      "reading": "つぎ",
+      "meaning": "다음",
+      "forms": [
+        "次"
+      ],
+      "firstSentence": 31
+    },
+    {
+      "word": "ボタン",
+      "reading": "ボタン",
+      "meaning": "버튼",
+      "forms": [
+        "ボタン"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "押す",
+      "reading": "おす",
+      "meaning": "누르다",
+      "forms": [
+        "押して",
+        "押す"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "待つ",
+      "reading": "まつ",
+      "meaning": "기다리다",
+      "forms": [
+        "待ちます",
+        "待ちました"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "開く",
+      "reading": "ひらく",
+      "meaning": "펼치다",
+      "forms": [
+        "開く"
+      ],
+      "firstSentence": 33
+    },
+    {
+      "word": "十分",
+      "reading": "じゅっぷん",
+      "meaning": "10분",
+      "forms": [
+        "十分"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "着く",
+      "reading": "つく",
+      "meaning": "도착하다",
+      "forms": [
+        "着きました",
+        "着いた"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "連絡する",
+      "reading": "れんらくする",
+      "meaning": "연락하다",
+      "forms": [
+        "連絡して"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "入り口",
+      "reading": "いりぐち",
+      "meaning": "입구",
+      "forms": [
+        "入り口"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "迷う",
+      "reading": "まよう",
+      "meaning": "헤매다, 망설이다",
+      "forms": [
+        "迷わなかった",
+        "迷った"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "大丈夫",
+      "reading": "だいじょうぶ",
+      "meaning": "괜찮다",
+      "forms": [
+        "大丈夫"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "答える",
+      "reading": "こたえる",
+      "meaning": "대답하다",
+      "forms": [
+        "答えます"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "帰り",
+      "reading": "かえり",
+      "meaning": "돌아감",
+      "forms": [
+        "帰り"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "確認する",
+      "reading": "かくにんする",
+      "meaning": "확인하다",
+      "forms": [
+        "確認しました"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "行き",
+      "reading": "いき",
+      "meaning": "감, 가는 길",
+      "forms": [
+        "行き"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "道",
+      "reading": "みち",
+      "meaning": "길",
+      "forms": [
+        "道"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "反対側",
+      "reading": "はんたいがわ",
+      "meaning": "반대편",
+      "forms": [
+        "はんたいがわ"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "一つ",
+      "reading": "ひとつ",
+      "meaning": "하나",
+      "forms": [
+        "一つ"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "進む",
+      "reading": "すすむ",
+      "meaning": "나아가다",
+      "forms": [
+        "進める"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "どちら",
+      "reading": "どちら",
+      "meaning": "어느 쪽",
+      "forms": [
+        "どちら"
+      ],
+      "firstSentence": 41
+    },
+    {
+      "word": "好き",
+      "reading": "すき",
+      "meaning": "좋아함",
+      "forms": [
+        "好き"
+      ],
+      "firstSentence": 41
+    },
+    {
+      "word": "自分",
+      "reading": "じぶん",
+      "meaning": "자기, 직접",
+      "forms": [
+        "自分"
+      ],
+      "firstSentence": 43
+    },
+    {
+      "word": "思い出す",
+      "reading": "おもいだす",
+      "meaning": "떠올리다",
+      "forms": [
+        "思い出して"
+      ],
+      "firstSentence": 43
+    },
+    {
+      "word": "短い",
+      "reading": "みじかい",
+      "meaning": "짧다",
+      "forms": [
+        "短い"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "質問",
+      "reading": "しつもん",
+      "meaning": "질문",
+      "forms": [
+        "質問"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "近づく",
+      "reading": "ちかづく",
+      "meaning": "가까워지다",
+      "forms": [
+        "近づけます"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "もっと",
+      "reading": "もっと",
+      "meaning": "더",
+      "forms": [
+        "もっと"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "落ち着く",
+      "reading": "おちつく",
+      "meaning": "차분해지다",
+      "forms": [
+        "落ち着けそう"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "経験",
+      "reading": "けいけん",
+      "meaning": "경험",
+      "forms": [
+        "経験"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "外出",
+      "reading": "がいしゅつ",
+      "meaning": "외출",
+      "forms": [
+        "外出"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "楽",
+      "reading": "らく",
+      "meaning": "편하다",
+      "forms": [
+        "楽"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "最後",
+      "reading": "さいご",
+      "meaning": "마지막",
+      "forms": [
+        "最後"
+      ],
+      "firstSentence": 49
+    },
+    {
+      "word": "ありがとうございます",
+      "reading": "ありがとうございます",
+      "meaning": "감사합니다",
+      "forms": [
+        "ありがとうございました"
+      ],
+      "firstSentence": 49
+    },
+    {
+      "word": "また",
+      "reading": "また",
+      "meaning": "또",
+      "forms": [
+        "また"
+      ],
+      "firstSentence": 50
+    },
+    {
+      "word": "会う",
+      "reading": "あう",
+      "meaning": "만나다",
+      "forms": [
+        "会いしましょう"
+      ],
+      "firstSentence": 50
+    }
+  ],
+  "sentences": [
+    {
+      "id": 1,
+      "ja": "みなさん、こんにちは。",
+      "reading": "みなさん、こんにちは。",
+      "ko": "여러분, 안녕하세요."
+    },
+    {
+      "id": 2,
+      "ja": "日本語ラジオ、今日も ゆっくり お話しします。",
+      "reading": "にほんごラジオ、きょうも ゆっくり おはなしします。",
+      "ko": "일본어 라디오, 오늘도 천천히 이야기할게요."
+    },
+    {
+      "id": 3,
+      "ja": "今日は、初めての バスに 乗った 話です。",
+      "reading": "きょうは、はじめての バスに のった はなしです。",
+      "ko": "오늘은 처음 타는 버스를 탔던 이야기예요."
+    },
+    {
+      "id": 4,
+      "ja": "先日、友達が 新しい 家に 遊びに 来てと 言いました。",
+      "reading": "せんじつ、ともだちが あたらしい いえに あそびに きてと いいました。",
+      "ko": "얼마 전 친구가 새집에 놀러 오라고 했어요."
+    },
+    {
+      "id": 5,
+      "ja": "駅から 歩くと、少し 時間が かかる 場所です。",
+      "reading": "えきから あるくと、すこし じかんが かかる ばしょです。",
+      "ko": "역에서 걸으면 시간이 조금 걸리는 곳이에요."
+    },
+    {
+      "id": 6,
+      "ja": "そこで、駅から バスに 乗って みる ことに しました。",
+      "reading": "そこで、えきから バスに のって みる ことに しました。",
+      "ko": "그래서 역에서 버스를 타 보기로 했어요."
+    },
+    {
+      "id": 7,
+      "ja": "いつもは 電車なので、少し 緊張して いました。",
+      "reading": "いつもは でんしゃなので、すこし きんちょうして いました。",
+      "ko": "평소에는 전철을 타서 조금 긴장했어요."
+    },
+    {
+      "id": 8,
+      "ja": "出かける 前に、友達が 送って くれた 地図を 見ます。",
+      "reading": "でかける まえに、ともだちが おくって くれた ちずを みます。",
+      "ko": "외출하기 전에 친구가 보내 준 지도를 봐요."
+    },
+    {
+      "id": 9,
+      "ja": "バスの 番号と、降りる 場所を メモに 書きました。",
+      "reading": "バスの ばんごうと、おりる ばしょを メモに かきました。",
+      "ko": "버스 번호와 내릴 곳을 메모에 적었어요."
+    },
+    {
+      "id": 10,
+      "ja": "名前が 似て いる 場所も あるので、よく 確かめます。",
+      "reading": "なまえが にて いる ばしょも あるので、よく たしかめます。",
+      "ko": "이름이 비슷한 곳도 있으니 잘 확인해요."
+    },
+    {
+      "id": 11,
+      "ja": "少し よゆうを 持って、約束より 早く 家を 出ました。",
+      "reading": "すこし よゆうを もって、やくそくより はやく いえを でました。",
+      "ko": "조금 여유를 두고 약속보다 일찍 집을 나섰어요."
+    },
+    {
+      "id": 12,
+      "ja": "駅の 前には、バス乗り場が いくつも ありました。",
+      "reading": "えきの まえには、バスのりばが いくつも ありました。",
+      "ko": "역 앞에는 버스 타는 곳이 여러 군데 있었어요."
+    },
+    {
+      "id": 13,
+      "ja": "私は 案内の 看板を 見ながら、乗り場を さがしました。",
+      "reading": "わたしは あんないの かんばんを みながら、のりばを さがしました。",
+      "ko": "저는 안내 표지판을 보며 타는 곳을 찾았어요."
+    },
+    {
+      "id": 14,
+      "ja": "同じ 番号でも、反対の 方向へ 行く バスが あります。",
+      "reading": "おなじ ばんごうでも、はんたいの ほうこうへ いく バスが あります。",
+      "ko": "같은 번호라도 반대 방향으로 가는 버스가 있어요."
+    },
+    {
+      "id": 15,
+      "ja": "行き先も 見ないと、違う 方へ 行って しまいますね。",
+      "reading": "いきさきも みないと、ちがう ほうへ いって しまいますね。",
+      "ko": "목적지도 보지 않으면 다른 방향으로 가 버리겠지요."
+    },
+    {
+      "id": 16,
+      "ja": "分からなかったので、近くの 係の 人に 聞きました。",
+      "reading": "わからなかったので、ちかくの かかりの ひとに ききました。",
+      "ko": "잘 몰라서 근처의 담당자에게 물었어요."
+    },
+    {
+      "id": 17,
+      "ja": "この バスは、この 場所に 行きますか、と メモを 見せます。",
+      "reading": "この バスは、この ばしょに いきますか、と メモを みせます。",
+      "ko": "이 버스는 이곳에 가나요 하고 메모를 보여 드려요."
+    },
+    {
+      "id": 18,
+      "ja": "係の 人は、あちらですよと 指で 教えて くれました。",
+      "reading": "かかりの ひとは、あちらですよと ゆびで おしえて くれました。",
+      "ko": "담당자는 저쪽이라고 손가락으로 가리켜 알려 줬어요."
+    },
+    {
+      "id": 19,
+      "ja": "聞いて よかったと 思って、れつの 後ろに 並びました。",
+      "reading": "きいて よかったと おもって、れつの うしろに ならびました。",
+      "ko": "묻기를 잘했다고 생각하며 줄 뒤에 섰어요."
+    },
+    {
+      "id": 20,
+      "ja": "やがて バスが 来て、前の 人から 順番に 乗ります。",
+      "reading": "やがて バスが きて、まえの ひとから じゅんばんに のります。",
+      "ko": "곧 버스가 와서 앞사람부터 차례로 타요."
+    },
+    {
+      "id": 21,
+      "ja": "乗り方や お金の 払い方は、バスに よって 違います。",
+      "reading": "のりかたや おかねの はらいかたは、バスに よって ちがいます。",
+      "ko": "타는 법과 요금 내는 법은 버스마다 달라요."
+    },
+    {
+      "id": 22,
+      "ja": "私は 車内の 案内を 読んでから、カードを 使いました。",
+      "reading": "わたしは しゃないの あんないを よんでから、カードを つかいました。",
+      "ko": "저는 버스 안의 안내를 읽은 뒤 카드를 사용했어요."
+    },
+    {
+      "id": 23,
+      "ja": "空いて いる 席に 座ると、少し 安心しました。",
+      "reading": "あいて いる せきに すわると、すこし あんしんしました。",
+      "ko": "빈자리에 앉으니 조금 안심이 됐어요."
+    },
+    {
+      "id": 24,
+      "ja": "バスの 窓からは、町の 様子が よく 見えます。",
+      "reading": "バスの まどからは、まちの ようすが よく みえます。",
+      "ko": "버스 창문으로는 동네 모습이 잘 보여요."
+    },
+    {
+      "id": 25,
+      "ja": "電車からは 見えない 小さな 店が 並んで いました。",
+      "reading": "でんしゃからは みえない ちいさな みせが ならんで いました。",
+      "ko": "전철에서는 보이지 않는 작은 가게들이 늘어서 있었어요."
+    },
+    {
+      "id": 26,
+      "ja": "花を 売る 店の 前で、てんいんさんが 水を あげて いました。",
+      "reading": "はなを うる みせの まえで、てんいんさんが みずを あげて いました。",
+      "ko": "꽃집 앞에서 점원이 물을 주고 있었어요."
+    },
+    {
+      "id": 27,
+      "ja": "信号で 止まると、歩いて いる 人の 顔も 見えました。",
+      "reading": "しんごうで とまると、あるいて いる ひとの かおも みえました。",
+      "ko": "신호에 멈추니 걷는 사람들의 얼굴도 보였어요."
+    },
+    {
+      "id": 28,
+      "ja": "同じ 町でも、乗り物が 変わると 新しく 感じます。",
+      "reading": "おなじ まちでも、のりものが かわると あたらしく かんじます。",
+      "ko": "같은 동네도 교통수단이 바뀌면 새롭게 느껴져요."
+    },
+    {
+      "id": 29,
+      "ja": "けしきを 見すぎて、降りる 場所を わすれそうに なりました。",
+      "reading": "けしきを みすぎて、おりる ばしょを わすれそうに なりました。",
+      "ko": "풍경을 너무 보다가 내릴 곳을 잊을 뻔했어요."
+    },
+    {
+      "id": 30,
+      "ja": "あわてて メモを 見て、車内の 放送を 聞きます。",
+      "reading": "あわてて メモを みて、しゃないの ほうそうを ききます。",
+      "ko": "서둘러 메모를 보고 버스 안의 안내 방송을 들어요."
+    },
+    {
+      "id": 31,
+      "ja": "次が 私の 降りる 場所だと 分かりました。",
+      "reading": "つぎが わたしの おりる ばしょだと わかりました。",
+      "ko": "다음이 제가 내릴 곳이라는 걸 알았어요."
+    },
+    {
+      "id": 32,
+      "ja": "ボタンを 押して、バスが 止まるまで 待ちます。",
+      "reading": "ボタンを おして、バスが とまるまで まちます。",
+      "ko": "버튼을 누르고 버스가 멈출 때까지 기다려요."
+    },
+    {
+      "id": 33,
+      "ja": "降りてから 地図を 開くと、友達の 家は すぐ 近くでした。",
+      "reading": "おりてから ちずを ひらくと、ともだちの いえは すぐ ちかくでした。",
+      "ko": "내린 뒤 지도를 펼쳐 보니 친구 집은 바로 근처였어요."
+    },
+    {
+      "id": 34,
+      "ja": "約束の 時間より、十分ほど 早く 着きました。",
+      "reading": "やくそくの じかんより、じゅっぷんほど はやく つきました。",
+      "ko": "약속 시간보다 십 분 정도 일찍 도착했어요."
+    },
+    {
+      "id": 35,
+      "ja": "友達に 着いたよと 連絡して、入り口で 待ちました。",
+      "reading": "ともだちに ついたよと れんらくして、いりぐちで まちました。",
+      "ko": "친구에게 도착했다고 연락하고 입구에서 기다렸어요."
+    },
+    {
+      "id": 36,
+      "ja": "迷わなかった、と 友達が 聞いて くれました。",
+      "reading": "まよわなかった、と ともだちが きいて くれました。",
+      "ko": "길을 헤매지는 않았냐고 친구가 물어봤어요."
+    },
+    {
+      "id": 37,
+      "ja": "少し 迷ったけれど、人に 聞いたから 大丈夫だったと 答えます。",
+      "reading": "すこし まよったけれど、ひとに きいたから だいじょうぶだったと こたえます。",
+      "ko": "조금 헤맸지만 사람에게 물어서 괜찮았다고 답해요."
+    },
+    {
+      "id": 38,
+      "ja": "帰りの 乗り場も、友達と 地図で 確認しました。",
+      "reading": "かえりの のりばも、ともだちと ちずで かくにんしました。",
+      "ko": "돌아갈 때 타는 곳도 친구와 지도에서 확인했어요."
+    },
+    {
+      "id": 39,
+      "ja": "行きと 帰りでは、道の はんたいがわに ある ことも あります。",
+      "reading": "いきと かえりでは、みちの はんたいがわに ある ことも あります。",
+      "ko": "갈 때와 올 때 타는 곳이 길 반대편에 있기도 해요."
+    },
+    {
+      "id": 40,
+      "ja": "初めての 道でも、一つずつ 確かめれば 進めるのですね。",
+      "reading": "はじめての みちでも、ひとつずつ たしかめれば すすめるのですね。",
+      "ko": "처음 가는 길도 하나씩 확인하면 갈 수 있네요."
+    },
+    {
+      "id": 41,
+      "ja": "みなさんは、バスと 電車では どちらが 好きですか。",
+      "reading": "みなさんは、バスと でんしゃでは どちらが すきですか。",
+      "ko": "여러분은 버스와 전철 중 어느 쪽이 좋으세요?"
+    },
+    {
+      "id": 42,
+      "ja": "窓から どんな けしきを 見たいでしょうか。",
+      "reading": "まどから どんな けしきを みたいでしょうか。",
+      "ko": "창문으로 어떤 풍경을 보고 싶으세요?"
+    },
+    {
+      "id": 43,
+      "ja": "ここで 少し、自分の 町を 思い出して みましょう。",
+      "reading": "ここで すこし、じぶんの まちを おもいだして みましょう。",
+      "ko": "여기서 잠깐 자신이 사는 동네를 떠올려 봐요."
+    },
+    {
+      "id": 44,
+      "ja": "今日は、バスに 乗る、行き先を 確かめる、ボタンを 押す、を 使いました。",
+      "reading": "きょうは、バスに のる、いきさきを たしかめる、ボタンを おす、を つかいました。",
+      "ko": "오늘은 버스를 타다, 목적지를 확인하다, 버튼을 누르다를 사용했어요."
+    },
+    {
+      "id": 45,
+      "ja": "分からない ときは、ここに 行きますか、と 聞いて みましょう。",
+      "reading": "わからない ときは、ここに いきますか、と きいて みましょう。",
+      "ko": "모를 때는 여기에 가나요 하고 물어봐요."
+    },
+    {
+      "id": 46,
+      "ja": "短い 質問でも、行きたい 場所に 近づけます。",
+      "reading": "みじかい しつもんでも、いきたい ばしょに ちかづけます。",
+      "ko": "짧은 질문으로도 가고 싶은 곳에 가까워질 수 있어요."
+    },
+    {
+      "id": 47,
+      "ja": "次に 同じ バスに 乗る ときは、もっと 落ち着けそうです。",
+      "reading": "つぎに おなじ バスに のる ときは、もっと おちつけそうです。",
+      "ko": "다음에 같은 버스를 탈 때는 더 차분해질 것 같아요."
+    },
+    {
+      "id": 48,
+      "ja": "小さな 経験が、次の 外出を 楽に して くれますね。",
+      "reading": "ちいさな けいけんが、つぎの がいしゅつを らくに して くれますね。",
+      "ko": "작은 경험이 다음 외출을 편하게 해 주네요."
+    },
+    {
+      "id": 49,
+      "ja": "最後まで 聞いて くださって、ありがとうございました。",
+      "reading": "さいごまで きいて くださって、ありがとうございました。",
+      "ko": "끝까지 들어 주셔서 감사했어요."
+    },
+    {
+      "id": 50,
+      "ja": "それでは、また 次の お話で お会いしましょう。",
+      "reading": "それでは、また つぎの おはなしで おあいしましょう。",
+      "ko": "그럼 다음 이야기에서 또 만나요."
+    }
+  ]
+}

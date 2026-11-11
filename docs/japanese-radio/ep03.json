@@ -1,0 +1,1678 @@
+{
+  "id": "ep03",
+  "title": "雨の日の 洗濯",
+  "title_ko": "비 오는 날의 빨래",
+  "topic": "毎日の くらし：洗濯と 天気の へんか",
+  "level": "N3 やさしい日本語",
+  "speaker": "ひとり（ゆっくり 話す）",
+  "target_minutes": 5,
+  "note": "文ごとに 分けて あります。reading は 文ぜんぶの ひらがな。ko は 韓国語の 意味。文と文の あいだに 短い 間を あける。作者: Haruka",
+  "words_note": "word は 辞書の 形。forms は 文に 出てくる 形（スペースなし）。firstSentence は その 言葉が 最初に 出る 文の id。助詞・です・ている などの 文法は 入れていない。作者: Haruka",
+  "words": [
+    {
+      "word": "皆さん",
+      "reading": "みなさん",
+      "meaning": "여러분",
+      "forms": [
+        "みなさん"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "こんにちは",
+      "reading": "こんにちは",
+      "meaning": "안녕하세요",
+      "forms": [
+        "こんにちは"
+      ],
+      "firstSentence": 1
+    },
+    {
+      "word": "今日",
+      "reading": "きょう",
+      "meaning": "오늘",
+      "forms": [
+        "今日"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "日本語",
+      "reading": "にほんご",
+      "meaning": "일본어",
+      "forms": [
+        "日本語"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "ゆっくり",
+      "reading": "ゆっくり",
+      "meaning": "천천히",
+      "forms": [
+        "ゆっくり"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "聞く",
+      "reading": "きく",
+      "meaning": "듣다, 묻다",
+      "forms": [
+        "聞いて"
+      ],
+      "firstSentence": 2
+    },
+    {
+      "word": "話",
+      "reading": "はなし",
+      "meaning": "이야기",
+      "forms": [
+        "話"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "雨",
+      "reading": "あめ",
+      "meaning": "비",
+      "forms": [
+        "雨"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "日",
+      "reading": "ひ",
+      "meaning": "날",
+      "forms": [
+        "日"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "洗濯",
+      "reading": "せんたく",
+      "meaning": "빨래, 세탁",
+      "forms": [
+        "洗濯"
+      ],
+      "firstSentence": 3
+    },
+    {
+      "word": "日曜日",
+      "reading": "にちようび",
+      "meaning": "일요일",
+      "forms": [
+        "日曜日"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "私",
+      "reading": "わたし",
+      "meaning": "나, 저",
+      "forms": [
+        "私"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "たまる",
+      "reading": "たまる",
+      "meaning": "쌓이다, 밀리다",
+      "forms": [
+        "たまって"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "服",
+      "reading": "ふく",
+      "meaning": "옷",
+      "forms": [
+        "服"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "洗う",
+      "reading": "あらう",
+      "meaning": "씻다, 빨다",
+      "forms": [
+        "洗おう",
+        "洗って",
+        "洗う"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "思う",
+      "reading": "おもう",
+      "meaning": "생각하다",
+      "forms": [
+        "思いました",
+        "思った"
+      ],
+      "firstSentence": 4
+    },
+    {
+      "word": "朝",
+      "reading": "あさ",
+      "meaning": "아침",
+      "forms": [
+        "朝"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "外",
+      "reading": "そと",
+      "meaning": "밖",
+      "forms": [
+        "外"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "干す",
+      "reading": "ほす",
+      "meaning": "널다",
+      "forms": [
+        "干せる",
+        "干す",
+        "干して",
+        "干します"
+      ],
+      "firstSentence": 5
+    },
+    {
+      "word": "かご",
+      "reading": "かご",
+      "meaning": "바구니",
+      "forms": [
+        "かご"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "中",
+      "reading": "なか",
+      "meaning": "안",
+      "forms": [
+        "中"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "シャツ",
+      "reading": "シャツ",
+      "meaning": "셔츠",
+      "forms": [
+        "シャツ"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "タオル",
+      "reading": "タオル",
+      "meaning": "수건",
+      "forms": [
+        "タオル"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "たくさん",
+      "reading": "たくさん",
+      "meaning": "많이",
+      "forms": [
+        "たくさん"
+      ],
+      "firstSentence": 6
+    },
+    {
+      "word": "まず",
+      "reading": "まず",
+      "meaning": "먼저, 우선",
+      "forms": [
+        "まず"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "ポケット",
+      "reading": "ポケット",
+      "meaning": "주머니",
+      "forms": [
+        "ポケット"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "何",
+      "reading": "なに",
+      "meaning": "무엇",
+      "forms": [
+        "何"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "ない",
+      "reading": "ない",
+      "meaning": "없다",
+      "forms": [
+        "ない"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "確かめる",
+      "reading": "たしかめる",
+      "meaning": "확인하다",
+      "forms": [
+        "確かめます"
+      ],
+      "firstSentence": 7
+    },
+    {
+      "word": "前",
+      "reading": "まえ",
+      "meaning": "앞, 전",
+      "forms": [
+        "前"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "紙",
+      "reading": "かみ",
+      "meaning": "종이",
+      "forms": [
+        "紙"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "入れる",
+      "reading": "いれる",
+      "meaning": "넣다",
+      "forms": [
+        "入れた",
+        "入れる",
+        "入れれば"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "困る",
+      "reading": "こまる",
+      "meaning": "곤란하다",
+      "forms": [
+        "困った"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "事",
+      "reading": "こと",
+      "meaning": "일",
+      "forms": [
+        "こと"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "ある",
+      "reading": "ある",
+      "meaning": "있다",
+      "forms": [
+        "あります"
+      ],
+      "firstSentence": 8
+    },
+    {
+      "word": "小さな",
+      "reading": "ちいさな",
+      "meaning": "작은",
+      "forms": [
+        "小さな"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "つく",
+      "reading": "つく",
+      "meaning": "붙다",
+      "forms": [
+        "ついて"
+      ],
+      "firstSentence": 9
+    },
+    {
+      "word": "それから",
+      "reading": "それから",
+      "meaning": "그 뒤로",
+      "forms": [
+        "それから"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "必ず",
+      "reading": "かならず",
+      "meaning": "반드시",
+      "forms": [
+        "必ず"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "見る",
+      "reading": "みる",
+      "meaning": "보다",
+      "forms": [
+        "見て",
+        "見ます",
+        "見る",
+        "見ました"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "いる",
+      "reading": "いる",
+      "meaning": "있다",
+      "forms": [
+        "います"
+      ],
+      "firstSentence": 10
+    },
+    {
+      "word": "次",
+      "reading": "つぎ",
+      "meaning": "다음",
+      "forms": [
+        "次"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "表示",
+      "reading": "ひょうじ",
+      "meaning": "표시",
+      "forms": [
+        "ひょうじ"
+      ],
+      "firstSentence": 11
+    },
+    {
+      "word": "洗い方",
+      "reading": "あらいかた",
+      "meaning": "세탁 방법",
+      "forms": [
+        "洗い方"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "違う",
+      "reading": "ちがう",
+      "meaning": "다르다",
+      "forms": [
+        "違う",
+        "違います"
+      ],
+      "firstSentence": 12
+    },
+    {
+      "word": "大切",
+      "reading": "たいせつ",
+      "meaning": "소중하다",
+      "forms": [
+        "大切"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "ネット",
+      "reading": "ネット",
+      "meaning": "세탁망",
+      "forms": [
+        "ネット"
+      ],
+      "firstSentence": 13
+    },
+    {
+      "word": "洗剤",
+      "reading": "せんざい",
+      "meaning": "세제",
+      "forms": [
+        "せんざい"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "多い",
+      "reading": "おおい",
+      "meaning": "많다",
+      "forms": [
+        "多く"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "いい",
+      "reading": "いい",
+      "meaning": "좋다",
+      "forms": [
+        "いい"
+      ],
+      "firstSentence": 14
+    },
+    {
+      "word": "箱",
+      "reading": "はこ",
+      "meaning": "상자",
+      "forms": [
+        "はこ"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "説明",
+      "reading": "せつめい",
+      "meaning": "설명",
+      "forms": [
+        "説明"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "読む",
+      "reading": "よむ",
+      "meaning": "읽다",
+      "forms": [
+        "読んで",
+        "読みながら"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "量",
+      "reading": "りょう",
+      "meaning": "양",
+      "forms": [
+        "量"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "決める",
+      "reading": "きめる",
+      "meaning": "정하다",
+      "forms": [
+        "決めました"
+      ],
+      "firstSentence": 15
+    },
+    {
+      "word": "洗濯機",
+      "reading": "せんたくき",
+      "meaning": "세탁기",
+      "forms": [
+        "洗濯機"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "ボタン",
+      "reading": "ボタン",
+      "meaning": "버튼",
+      "forms": [
+        "ボタン"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "押す",
+      "reading": "おす",
+      "meaning": "누르다",
+      "forms": [
+        "押す"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "水",
+      "reading": "みず",
+      "meaning": "물",
+      "forms": [
+        "水"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "音",
+      "reading": "おと",
+      "meaning": "소리",
+      "forms": [
+        "音"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "始める",
+      "reading": "はじめる",
+      "meaning": "시작하다",
+      "forms": [
+        "始めました"
+      ],
+      "firstSentence": 16
+    },
+    {
+      "word": "待つ",
+      "reading": "まつ",
+      "meaning": "기다리다",
+      "forms": [
+        "待って",
+        "待つ"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "間",
+      "reading": "あいだ",
+      "meaning": "동안",
+      "forms": [
+        "間"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "場所",
+      "reading": "ばしょ",
+      "meaning": "장소",
+      "forms": [
+        "場所"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "空ける",
+      "reading": "あける",
+      "meaning": "비우다, 간격을 두다",
+      "forms": [
+        "空けて",
+        "空けました"
+      ],
+      "firstSentence": 17
+    },
+    {
+      "word": "ところが",
+      "reading": "ところが",
+      "meaning": "그런데",
+      "forms": [
+        "ところが"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "窓",
+      "reading": "まど",
+      "meaning": "창문",
+      "forms": [
+        "窓"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "だんだん",
+      "reading": "だんだん",
+      "meaning": "점점",
+      "forms": [
+        "だんだん"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "暗い",
+      "reading": "くらい",
+      "meaning": "어둡다",
+      "forms": [
+        "暗く"
+      ],
+      "firstSentence": 18
+    },
+    {
+      "word": "さっき",
+      "reading": "さっき",
+      "meaning": "조금 전",
+      "forms": [
+        "さっき"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "青い",
+      "reading": "あおい",
+      "meaning": "파랗다",
+      "forms": [
+        "青かった"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "空",
+      "reading": "そら",
+      "meaning": "하늘",
+      "forms": [
+        "空"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "灰色",
+      "reading": "はいいろ",
+      "meaning": "회색",
+      "forms": [
+        "はいいろ"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "雲",
+      "reading": "くも",
+      "meaning": "구름",
+      "forms": [
+        "くも"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "見える",
+      "reading": "みえる",
+      "meaning": "보이다",
+      "forms": [
+        "見えます"
+      ],
+      "firstSentence": 19
+    },
+    {
+      "word": "天気予報",
+      "reading": "てんきよほう",
+      "meaning": "일기예보",
+      "forms": [
+        "てんきよほう"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "午後",
+      "reading": "ごご",
+      "meaning": "오후",
+      "forms": [
+        "午後"
+      ],
+      "firstSentence": 20
+    },
+    {
+      "word": "もう少し",
+      "reading": "もうすこし",
+      "meaning": "조금 더",
+      "forms": [
+        "もう少し"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "早い",
+      "reading": "はやい",
+      "meaning": "이르다",
+      "forms": [
+        "早く"
+      ],
+      "firstSentence": 21
+    },
+    {
+      "word": "もう",
+      "reading": "もう",
+      "meaning": "벌써, 이제",
+      "forms": [
+        "もう"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "始まる",
+      "reading": "はじまる",
+      "meaning": "시작되다",
+      "forms": [
+        "始まって"
+      ],
+      "firstSentence": 22
+    },
+    {
+      "word": "部屋",
+      "reading": "へや",
+      "meaning": "방",
+      "forms": [
+        "部屋"
+      ],
+      "firstSentence": 23
+    },
+    {
+      "word": "一枚",
+      "reading": "いちまい",
+      "meaning": "한 장",
+      "forms": [
+        "一枚"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "出す",
+      "reading": "だす",
+      "meaning": "내다, 꺼내다",
+      "forms": [
+        "出して"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "軽い",
+      "reading": "かるい",
+      "meaning": "가볍다",
+      "forms": [
+        "軽く"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "形",
+      "reading": "かたち",
+      "meaning": "모양",
+      "forms": [
+        "形"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "整える",
+      "reading": "ととのえる",
+      "meaning": "가지런히 하다",
+      "forms": [
+        "整えます"
+      ],
+      "firstSentence": 24
+    },
+    {
+      "word": "少し",
+      "reading": "すこし",
+      "meaning": "조금",
+      "forms": [
+        "少し"
+      ],
+      "firstSentence": 25
+    },
+    {
+      "word": "重なる",
+      "reading": "かさなる",
+      "meaning": "겹치다",
+      "forms": [
+        "重ならない"
+      ],
+      "firstSentence": 26
+    },
+    {
+      "word": "ぽつぽつ",
+      "reading": "ぽつぽつ",
+      "meaning": "빗방울이 똑똑",
+      "forms": [
+        "ぽつぽつ"
+      ],
+      "firstSentence": 27
+    },
+    {
+      "word": "降る",
+      "reading": "ふる",
+      "meaning": "비가 내리다",
+      "forms": [
+        "降り始めました"
+      ],
+      "firstSentence": 27
+    },
+    {
+      "word": "閉める",
+      "reading": "しめる",
+      "meaning": "닫다",
+      "forms": [
+        "閉めて"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "濡れる",
+      "reading": "ぬれる",
+      "meaning": "젖다",
+      "forms": [
+        "ぬれて"
+      ],
+      "firstSentence": 28
+    },
+    {
+      "word": "並ぶ",
+      "reading": "ならぶ",
+      "meaning": "늘어서다, 줄을 서다",
+      "forms": [
+        "並ぶ"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "いつも",
+      "reading": "いつも",
+      "meaning": "평소, 늘",
+      "forms": [
+        "いつも"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "景色",
+      "reading": "けしき",
+      "meaning": "풍경",
+      "forms": [
+        "けしき"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "なる",
+      "reading": "なる",
+      "meaning": "되다",
+      "forms": [
+        "なります",
+        "なりました"
+      ],
+      "firstSentence": 29
+    },
+    {
+      "word": "まるで",
+      "reading": "まるで",
+      "meaning": "마치",
+      "forms": [
+        "まるで"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "店",
+      "reading": "みせ",
+      "meaning": "가게",
+      "forms": [
+        "店"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "一人",
+      "reading": "ひとり",
+      "meaning": "혼자, 한 사람",
+      "forms": [
+        "一人"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "笑う",
+      "reading": "わらう",
+      "meaning": "웃다",
+      "forms": [
+        "笑いました"
+      ],
+      "firstSentence": 30
+    },
+    {
+      "word": "触る",
+      "reading": "さわる",
+      "meaning": "만지다",
+      "forms": [
+        "触る"
+      ],
+      "firstSentence": 31
+    },
+    {
+      "word": "まだ",
+      "reading": "まだ",
+      "meaning": "아직",
+      "forms": [
+        "まだ"
+      ],
+      "firstSentence": 31
+    },
+    {
+      "word": "急ぐ",
+      "reading": "いそぐ",
+      "meaning": "서두르다",
+      "forms": [
+        "急いでも"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "すぐに",
+      "reading": "すぐに",
+      "meaning": "곧, 바로",
+      "forms": [
+        "すぐに"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "乾く",
+      "reading": "かわく",
+      "meaning": "마르다",
+      "forms": [
+        "乾く",
+        "乾いて",
+        "乾いた",
+        "乾きます"
+      ],
+      "firstSentence": 32
+    },
+    {
+      "word": "本",
+      "reading": "ほん",
+      "meaning": "책",
+      "forms": [
+        "本"
+      ],
+      "firstSentence": 33
+    },
+    {
+      "word": "夕方",
+      "reading": "ゆうがた",
+      "meaning": "저녁 무렵",
+      "forms": [
+        "夕方"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "薄い",
+      "reading": "うすい",
+      "meaning": "얇다",
+      "forms": [
+        "うすい"
+      ],
+      "firstSentence": 34
+    },
+    {
+      "word": "物",
+      "reading": "もの",
+      "meaning": "물건, 것",
+      "forms": [
+        "物"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "取り込む",
+      "reading": "とりこむ",
+      "meaning": "빨래를 걷다",
+      "forms": [
+        "取り込んで"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "机",
+      "reading": "つくえ",
+      "meaning": "책상",
+      "forms": [
+        "机"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "上",
+      "reading": "うえ",
+      "meaning": "위",
+      "forms": [
+        "上"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "たたむ",
+      "reading": "たたむ",
+      "meaning": "개다",
+      "forms": [
+        "たたみます",
+        "たたんだ",
+        "たたむ"
+      ],
+      "firstSentence": 35
+    },
+    {
+      "word": "角",
+      "reading": "かど",
+      "meaning": "모서리",
+      "forms": [
+        "角"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "合わせる",
+      "reading": "あわせる",
+      "meaning": "맞추다",
+      "forms": [
+        "合わせる",
+        "合わせて"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "きれい",
+      "reading": "きれい",
+      "meaning": "예쁘다, 깨끗하다",
+      "forms": [
+        "きれい"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "四角",
+      "reading": "しかく",
+      "meaning": "네모",
+      "forms": [
+        "しかく"
+      ],
+      "firstSentence": 36
+    },
+    {
+      "word": "一つ",
+      "reading": "ひとつ",
+      "meaning": "하나",
+      "forms": [
+        "一つ"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "終わる",
+      "reading": "おわる",
+      "meaning": "끝나다",
+      "forms": [
+        "終わる"
+      ],
+      "firstSentence": 37
+    },
+    {
+      "word": "しまう",
+      "reading": "しまう",
+      "meaning": "넣어 두다",
+      "forms": [
+        "しまう"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "仕事",
+      "reading": "しごと",
+      "meaning": "일",
+      "forms": [
+        "仕事"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "済む",
+      "reading": "すむ",
+      "meaning": "끝나다",
+      "forms": [
+        "済んだ"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "気",
+      "reading": "き",
+      "meaning": "마음, 생각",
+      "forms": [
+        "気"
+      ],
+      "firstSentence": 38
+    },
+    {
+      "word": "そのまま",
+      "reading": "そのまま",
+      "meaning": "그대로",
+      "forms": [
+        "そのまま"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "残す",
+      "reading": "のこす",
+      "meaning": "남기다",
+      "forms": [
+        "残しました"
+      ],
+      "firstSentence": 39
+    },
+    {
+      "word": "全部",
+      "reading": "ぜんぶ",
+      "meaning": "전부",
+      "forms": [
+        "ぜんぶ"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "同じ",
+      "reading": "おなじ",
+      "meaning": "같다",
+      "forms": [
+        "同じ"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "時間",
+      "reading": "じかん",
+      "meaning": "시간",
+      "forms": [
+        "時間"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "終わらせる",
+      "reading": "おわらせる",
+      "meaning": "끝내다",
+      "forms": [
+        "終わらせなくても"
+      ],
+      "firstSentence": 40
+    },
+    {
+      "word": "作業",
+      "reading": "さぎょう",
+      "meaning": "작업, 과정",
+      "forms": [
+        "作業"
+      ],
+      "firstSentence": 41
+    },
+    {
+      "word": "好き",
+      "reading": "すき",
+      "meaning": "좋아함",
+      "forms": [
+        "好き"
+      ],
+      "firstSentence": 41
+    },
+    {
+      "word": "それとも",
+      "reading": "それとも",
+      "meaning": "아니면",
+      "forms": [
+        "それとも"
+      ],
+      "firstSentence": 42
+    },
+    {
+      "word": "考える",
+      "reading": "かんがえる",
+      "meaning": "생각하다",
+      "forms": [
+        "考えて"
+      ],
+      "firstSentence": 43
+    },
+    {
+      "word": "使う",
+      "reading": "つかう",
+      "meaning": "사용하다",
+      "forms": [
+        "使いました"
+      ],
+      "firstSentence": 44
+    },
+    {
+      "word": "似る",
+      "reading": "にる",
+      "meaning": "닮다, 비슷하다",
+      "forms": [
+        "似て"
+      ],
+      "firstSentence": 45
+    },
+    {
+      "word": "使い方",
+      "reading": "つかいかた",
+      "meaning": "쓰는 법",
+      "forms": [
+        "使い方"
+      ],
+      "firstSentence": 45
+    },
+    {
+      "word": "言う",
+      "reading": "いう",
+      "meaning": "말하다",
+      "forms": [
+        "言います"
+      ],
+      "firstSentence": 46
+    },
+    {
+      "word": "天気",
+      "reading": "てんき",
+      "meaning": "날씨",
+      "forms": [
+        "天気"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "予定",
+      "reading": "よてい",
+      "meaning": "일정",
+      "forms": [
+        "予定"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "変える",
+      "reading": "かえる",
+      "meaning": "바꾸다",
+      "forms": [
+        "変える"
+      ],
+      "firstSentence": 47
+    },
+    {
+      "word": "自分",
+      "reading": "じぶん",
+      "meaning": "자기, 직접",
+      "forms": [
+        "自分"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "速さ",
+      "reading": "はやさ",
+      "meaning": "속도",
+      "forms": [
+        "速さ"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "進める",
+      "reading": "すすめる",
+      "meaning": "진행하다",
+      "forms": [
+        "進めれば"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "大丈夫",
+      "reading": "だいじょうぶ",
+      "meaning": "괜찮다",
+      "forms": [
+        "大丈夫"
+      ],
+      "firstSentence": 48
+    },
+    {
+      "word": "最後",
+      "reading": "さいご",
+      "meaning": "마지막",
+      "forms": [
+        "最後"
+      ],
+      "firstSentence": 49
+    },
+    {
+      "word": "ありがとうございます",
+      "reading": "ありがとうございます",
+      "meaning": "감사합니다",
+      "forms": [
+        "ありがとうございました"
+      ],
+      "firstSentence": 49
+    },
+    {
+      "word": "また",
+      "reading": "また",
+      "meaning": "또",
+      "forms": [
+        "また"
+      ],
+      "firstSentence": 50
+    },
+    {
+      "word": "会う",
+      "reading": "あう",
+      "meaning": "만나다",
+      "forms": [
+        "会いしましょう"
+      ],
+      "firstSentence": 50
+    }
+  ],
+  "sentences": [
+    {
+      "id": 1,
+      "ja": "みなさん、こんにちは。",
+      "reading": "みなさん、こんにちは。",
+      "ko": "여러분, 안녕하세요."
+    },
+    {
+      "id": 2,
+      "ja": "今日も 日本語を ゆっくり 聞いて いきましょう。",
+      "reading": "きょうも にほんごを ゆっくり きいて いきましょう。",
+      "ko": "오늘도 일본어를 천천히 들어 봐요."
+    },
+    {
+      "id": 3,
+      "ja": "今日の お話は、雨の 日の 洗濯です。",
+      "reading": "きょうの おはなしは、あめの ひの せんたくです。",
+      "ko": "오늘 이야기는 비 오는 날의 빨래예요."
+    },
+    {
+      "id": 4,
+      "ja": "日曜日、私は たまって いた 服を 洗おうと 思いました。",
+      "reading": "にちようび、わたしは たまって いた ふくを あらおうと おもいました。",
+      "ko": "일요일에 저는 밀린 옷을 빨려고 했어요."
+    },
+    {
+      "id": 5,
+      "ja": "朝は はれて いたので、外に 干せると 思ったのです。",
+      "reading": "あさは はれて いたので、そとに ほせると おもったのです。",
+      "ko": "아침에는 맑아서 밖에 널 수 있을 거라고 생각했어요."
+    },
+    {
+      "id": 6,
+      "ja": "かごの 中には、シャツや タオルが たくさん ありました。",
+      "reading": "かごの なかには、シャツや タオルが たくさん ありました。",
+      "ko": "바구니 안에는 셔츠와 수건이 많이 있었어요."
+    },
+    {
+      "id": 7,
+      "ja": "まず、服の ポケットに 何も ないか 確かめます。",
+      "reading": "まず、ふくの ポケットに なにも ないか たしかめます。",
+      "ko": "먼저 옷 주머니에 아무것도 없는지 확인해요."
+    },
+    {
+      "id": 8,
+      "ja": "前に 紙を 入れたまま 洗って、困った ことが あります。",
+      "reading": "まえに かみを いれたまま あらって、こまった ことが あります。",
+      "ko": "전에 종이를 넣은 채 빨아서 곤란했던 적이 있어요."
+    },
+    {
+      "id": 9,
+      "ja": "小さな 紙が 服に たくさん ついて しまったのです。",
+      "reading": "ちいさな かみが ふくに たくさん ついて しまったのです。",
+      "ko": "작은 종이 조각이 옷에 잔뜩 붙어 버렸어요."
+    },
+    {
+      "id": 10,
+      "ja": "それからは、洗う 前に 必ず ポケットを 見て います。",
+      "reading": "それからは、あらう まえに かならず ポケットを みて います。",
+      "ko": "그 뒤로는 빨기 전에 꼭 주머니를 보고 있어요."
+    },
+    {
+      "id": 11,
+      "ja": "次に、服に ついて いる 小さな ひょうじを 見ます。",
+      "reading": "つぎに、ふくに ついて いる ちいさな ひょうじを みます。",
+      "ko": "다음으로 옷에 붙은 작은 표시를 봐요."
+    },
+    {
+      "id": 12,
+      "ja": "服に よって、洗い方が 違うからです。",
+      "reading": "ふくに よって、あらいかたが ちがうからです。",
+      "ko": "옷마다 세탁 방법이 다르기 때문이에요."
+    },
+    {
+      "id": 13,
+      "ja": "大切な シャツは、ネットに 入れる ことに しました。",
+      "reading": "たいせつな シャツは、ネットに いれる ことに しました。",
+      "ko": "소중한 셔츠는 세탁망에 넣기로 했어요."
+    },
+    {
+      "id": 14,
+      "ja": "せんざいも、多く 入れれば いい わけでは ありません。",
+      "reading": "せんざいも、おおく いれれば いい わけでは ありません。",
+      "ko": "세제도 많이 넣으면 좋은 것은 아니에요."
+    },
+    {
+      "id": 15,
+      "ja": "はこの 説明を 読んで、量を 決めました。",
+      "reading": "はこの せつめいを よんで、りょうを きめました。",
+      "ko": "상자 설명을 읽고 양을 정했어요."
+    },
+    {
+      "id": 16,
+      "ja": "洗濯機の ボタンを 押すと、水の 音が し始めました。",
+      "reading": "せんたくきの ボタンを おすと、みずの おとが しはじめました。",
+      "ko": "세탁기 버튼을 누르니 물소리가 나기 시작했어요."
+    },
+    {
+      "id": 17,
+      "ja": "待って いる 間に、干す 場所を 空けて おきます。",
+      "reading": "まって いる あいだに、ほす ばしょを あけて おきます。",
+      "ko": "기다리는 동안 빨래를 널 자리를 비워 둬요."
+    },
+    {
+      "id": 18,
+      "ja": "ところが、窓の 外が だんだん 暗く なって きました。",
+      "reading": "ところが、まどの そとが だんだん くらく なって きました。",
+      "ko": "그런데 창밖이 점점 어두워졌어요."
+    },
+    {
+      "id": 19,
+      "ja": "さっきまで 青かった 空に、はいいろの くもが 見えます。",
+      "reading": "さっきまで あおかった そらに、はいいろの くもが みえます。",
+      "ko": "조금 전까지 파랬던 하늘에 회색 구름이 보여요."
+    },
+    {
+      "id": 20,
+      "ja": "てんきよほうを 見ると、午後は 雨に なるそうです。",
+      "reading": "てんきよほうを みると、ごごは あめに なるそうです。",
+      "ko": "일기예보를 보니 오후에는 비가 온다고 해요."
+    },
+    {
+      "id": 21,
+      "ja": "もう少し 早く 見て おけば よかったと 思いました。",
+      "reading": "もうすこし はやく みて おけば よかったと おもいました。",
+      "ko": "조금 더 일찍 봐 뒀으면 좋았겠다고 생각했어요."
+    },
+    {
+      "id": 22,
+      "ja": "でも、洗濯は もう 始まって います。",
+      "reading": "でも、せんたくは もう はじまって います。",
+      "ko": "하지만 세탁은 이미 시작됐어요."
+    },
+    {
+      "id": 23,
+      "ja": "今日は 部屋の 中に 干す ことに しましょう。",
+      "reading": "きょうは へやの なかに ほす ことに しましょう。",
+      "ko": "오늘은 방 안에 널기로 해요."
+    },
+    {
+      "id": 24,
+      "ja": "服を 一枚ずつ 出して、軽く 形を 整えます。",
+      "reading": "ふくを いちまいずつ だして、かるく かたちを ととのえます。",
+      "ko": "옷을 한 벌씩 꺼내 가볍게 모양을 잡아요."
+    },
+    {
+      "id": 25,
+      "ja": "シャツと シャツの 間は、少し 空けました。",
+      "reading": "シャツと シャツの あいだは、すこし あけました。",
+      "ko": "셔츠 사이에는 간격을 조금 뒀어요."
+    },
+    {
+      "id": 26,
+      "ja": "タオルも 重ならない ように 干して いきます。",
+      "reading": "タオルも かさならない ように ほして いきます。",
+      "ko": "수건도 겹치지 않도록 널어 가요."
+    },
+    {
+      "id": 27,
+      "ja": "外では、ぽつぽつと 雨が 降り始めました。",
+      "reading": "そとでは、ぽつぽつと あめが ふりはじめました。",
+      "ko": "밖에서는 비가 똑똑 내리기 시작했어요."
+    },
+    {
+      "id": 28,
+      "ja": "窓を 閉めて、服が ぬれて いないか 見ました。",
+      "reading": "まどを しめて、ふくが ぬれて いないか みました。",
+      "ko": "창문을 닫고 옷이 젖지 않았는지 봤어요."
+    },
+    {
+      "id": 29,
+      "ja": "部屋に 服が 並ぶと、いつもと 違う けしきに なります。",
+      "reading": "へやに ふくが ならぶと、いつもと ちがう けしきに なります。",
+      "ko": "방에 옷이 늘어서니 평소와 다른 풍경이 돼요."
+    },
+    {
+      "id": 30,
+      "ja": "まるで 小さな 服の 店みたいだと、一人で 笑いました。",
+      "reading": "まるで ちいさな ふくの みせみたいだと、ひとりで わらいました。",
+      "ko": "마치 작은 옷 가게 같다고 혼자 웃었어요."
+    },
+    {
+      "id": 31,
+      "ja": "午後、タオルに 触ると、まだ 少し ぬれて いました。",
+      "reading": "ごご、タオルに さわると、まだ すこし ぬれて いました。",
+      "ko": "오후에 수건을 만져 보니 아직 조금 젖어 있었어요."
+    },
+    {
+      "id": 32,
+      "ja": "急いでも、すぐに 乾く わけでは ありません。",
+      "reading": "いそいでも、すぐに かわく わけでは ありません。",
+      "ko": "서두른다고 금방 마르는 것은 아니에요."
+    },
+    {
+      "id": 33,
+      "ja": "私は 本を 読みながら、もう少し 待つ ことに しました。",
+      "reading": "わたしは ほんを よみながら、もうすこし まつ ことに しました。",
+      "ko": "저는 책을 읽으며 조금 더 기다리기로 했어요."
+    },
+    {
+      "id": 34,
+      "ja": "夕方には、うすい シャツから 乾いて きました。",
+      "reading": "ゆうがたには、うすい シャツから かわいて きました。",
+      "ko": "저녁 무렵에는 얇은 셔츠부터 말라 갔어요."
+    },
+    {
+      "id": 35,
+      "ja": "乾いた 物だけを 取り込んで、机の 上で たたみます。",
+      "reading": "かわいた ものだけを とりこんで、つくえの うえで たたみます。",
+      "ko": "마른 것만 걷어서 책상 위에서 개요."
+    },
+    {
+      "id": 36,
+      "ja": "タオルの 角を 合わせると、きれいな しかくに なりました。",
+      "reading": "タオルの かどを あわせると、きれいな しかくに なりました。",
+      "ko": "수건 모서리를 맞추니 반듯한 네모가 됐어요."
+    },
+    {
+      "id": 37,
+      "ja": "一つ 終わるたびに、かごが 少しずつ 軽く なります。",
+      "reading": "ひとつ おわるたびに、かごが すこしずつ かるく なります。",
+      "ko": "하나씩 끝낼 때마다 바구니가 조금씩 가벼워져요."
+    },
+    {
+      "id": 38,
+      "ja": "たたんだ 服を しまうと、仕事が 一つ 済んだ 気が しました。",
+      "reading": "たたんだ ふくを しまうと、しごとが ひとつ すんだ きが しました。",
+      "ko": "갠 옷을 넣으니 할 일이 하나 끝난 기분이 들었어요."
+    },
+    {
+      "id": 39,
+      "ja": "まだ 乾いて いない タオルは、そのまま 残しました。",
+      "reading": "まだ かわいて いない タオルは、そのまま のこしました。",
+      "ko": "아직 마르지 않은 수건은 그대로 뒀어요."
+    },
+    {
+      "id": 40,
+      "ja": "ぜんぶを 同じ 時間に 終わらせなくても いいのですね。",
+      "reading": "ぜんぶを おなじ じかんに おわらせなくても いいのですね。",
+      "ko": "전부 같은 시간에 끝내지 않아도 되는 거네요."
+    },
+    {
+      "id": 41,
+      "ja": "みなさんは、洗濯の どの 作業が 好きですか。",
+      "reading": "みなさんは、せんたくの どの さぎょうが すきですか。",
+      "ko": "여러분은 빨래의 어떤 과정이 좋으세요?"
+    },
+    {
+      "id": 42,
+      "ja": "干す ことですか、それとも たたむ ことですか。",
+      "reading": "ほす ことですか、それとも たたむ ことですか。",
+      "ko": "널기인가요, 아니면 개기인가요?"
+    },
+    {
+      "id": 43,
+      "ja": "少し 間を あけますから、考えて みて ください。",
+      "reading": "すこし まを あけますから、かんがえて みて ください。",
+      "ko": "잠시 간격을 둘 테니 생각해 보세요."
+    },
+    {
+      "id": 44,
+      "ja": "今日は、服を 洗う、外に 干す、乾いた 服を たたむ、を 使いました。",
+      "reading": "きょうは、ふくを あらう、そとに ほす、かわいた ふくを たたむ、を つかいました。",
+      "ko": "오늘은 옷을 빨다, 밖에 널다, 마른 옷을 개다를 사용했어요."
+    },
+    {
+      "id": 45,
+      "ja": "干すと 乾くは、似て いますが 使い方が 違います。",
+      "reading": "ほすと かわくは、にて いますが つかいかたが ちがいます。",
+      "ko": "널다와 마르다는 비슷하지만 쓰임이 달라요."
+    },
+    {
+      "id": 46,
+      "ja": "私は 服を 干します、服が 乾きます、と 言います。",
+      "reading": "わたしは ふくを ほします、ふくが かわきます、と いいます。",
+      "ko": "저는 옷을 널어요, 옷이 말라요라고 말해요."
+    },
+    {
+      "id": 47,
+      "ja": "天気に 合わせて 予定を 変える 日も ありますね。",
+      "reading": "てんきに あわせて よていを かえる ひも ありますね。",
+      "ko": "날씨에 맞춰 계획을 바꾸는 날도 있지요."
+    },
+    {
+      "id": 48,
+      "ja": "そんな 日も、自分の 速さで 進めれば 大丈夫です。",
+      "reading": "そんな ひも、じぶんの はやさで すすめれば だいじょうぶです。",
+      "ko": "그런 날도 자기 속도로 해 나가면 괜찮아요."
+    },
+    {
+      "id": 49,
+      "ja": "今日も 最後まで 聞いて くださって、ありがとうございました。",
+      "reading": "きょうも さいごまで きいて くださって、ありがとうございました。",
+      "ko": "오늘도 끝까지 들어 주셔서 감사했어요."
+    },
+    {
+      "id": 50,
+      "ja": "それでは、また 次の お話で お会いしましょう。",
+      "reading": "それでは、また つぎの おはなしで おあいしましょう。",
+      "ko": "그럼 다음 이야기에서 또 만나요."
+    }
+  ]
+}
