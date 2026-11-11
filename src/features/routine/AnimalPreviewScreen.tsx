@@ -1,3 +1,4 @@
+import {displayAnimalCharacters} from './animalPresentation';
 import React,{useEffect,useRef,useState} from 'react';
 import {Platform,Pressable,Text,View} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
@@ -21,8 +22,8 @@ export function AnimalPreviewScreen(){
  };
  const choose=(id:AnimalActionId)=>{setAction(id);setFrame(undefined);setReplay(n=>n+1)};
  return <Page title="동물 친구 동작 검수" right={<Link label="닫기" onPress={()=>{if(navigation.canGoBack())navigation.goBack();else if(Platform.OS==='web'&&typeof window!=='undefined')window.location.href='/'}}/>}>
-  <Copy muted size={12}>친구 {animalCharacters.length}마리 · 선택한 친구의 준비된 동작 {Object.keys(prepared.actions).length}개</Copy>
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{animalCharacters.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.name+' 미리보기'} accessibilityState={{selected:character===item.id}} onPress={()=>{setCharacter(item.id);setAction('A01');setFrame(undefined);setReplay(n=>n+1)}} style={{padding:12,borderRadius:14,backgroundColor:character===item.id?c.primarySoft:c.card,borderWidth:1,borderColor:c.border}}><Copy>{item.name}</Copy></Pressable>)}</View>
+  <Copy muted size={12}>친구 {displayAnimalCharacters.length}마리 · 선택한 친구의 준비된 동작 {Object.keys(prepared.actions).length}개</Copy>
+  <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{displayAnimalCharacters.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={item.name+' 미리보기'} accessibilityState={{selected:character===item.id}} onPress={()=>{setCharacter(item.id);setAction('A01');setFrame(undefined);setReplay(n=>n+1)}} style={{padding:12,borderRadius:14,backgroundColor:character===item.id?c.primarySoft:c.card,borderWidth:1,borderColor:c.border}}><Copy>{item.name}</Copy></Pressable>)}</View>
   <View style={{backgroundColor:night?'#272C48':'#FFF4DF',borderRadius:26,overflow:'hidden',alignItems:'center',padding:12}}>
    <AnimalSharedScene tone={night?'evening':'garden'}/>
    <BoriMascot key={character+action+replay} character={character} action={action} frame={frame} size={280}/>

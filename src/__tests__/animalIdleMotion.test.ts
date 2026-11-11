@@ -48,8 +48,8 @@ test('a longer clip gets its speed for the idle turn only',()=>{
  const tree=show({action:'A01',character:'C01'});
  expect(mockState.animation.speed??1).toBe(1);
  pass(P);
- expect(showing(tree)).toBe('animal-C01-A02');
- expect(mockState.animation.speed).toBeCloseTo(idleSpeed(animalClip('C01','A02').duration_seconds));
+ expect(showing(tree)).toBe('animal-C05-A02');
+ expect(mockState.animation.speed).toBeCloseTo(idleSpeed(animalClip('C05','A02').duration_seconds));
 });
 test('a tap moves at once and the count starts over from there',()=>{
  const tree=show({action:'A01'});
@@ -77,7 +77,7 @@ test('it does not cut into a celebration, and starts after it',()=>{
 test('a looping activity keeps going',()=>{
  const tree=show({action:'A17',character:'C02'});
  pass(P*3);
- expect(showing(tree)).toBe('animal-C02-A17');
+ expect(showing(tree)).toBe('animal-C05-A17');
 });
 test('a stuck turn goes back to rest even without a finish signal',()=>{
  const tree=show({action:'A01'});

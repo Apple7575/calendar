@@ -1,3 +1,5 @@
+import {displayPoster,legacyStickerDisplayId} from './animalPosters';
+import {stickerPresentation} from '../../lib/stickerPresentation';
 import React, { forwardRef, useRef } from "react";
 import { Image, Text, View } from "react-native";
 import type { MonthAlbumCard } from "../../lib/monthAlbum";
@@ -7,16 +9,6 @@ import type { MonthAlbumCard } from "../../lib/monthAlbum";
  * 사진첩에 남는 그림이라 앱의 어두운 모드와 상관없이 늘 밝은 앱 색을 쓴다.
  * 글자는 monthAlbumText와 같은 것만 그린다(달·동물·날짜·숫자 3개). 다른 기록을 받지 않는다.
  */
-const STICKERS = {
-  "done1-otter": require("../../../assets/stickers/done1-otter.png"), "done1-cat": require("../../../assets/stickers/done1-cat.png"),
-  "done1-bear": require("../../../assets/stickers/done1-bear.png"), "done1-hedgehog": require("../../../assets/stickers/done1-hedgehog.png"),
-  "done2-otter": require("../../../assets/stickers/done2-otter.png"), "done2-cat": require("../../../assets/stickers/done2-cat.png"),
-  "done2-bear": require("../../../assets/stickers/done2-bear.png"), "done2-hedgehog": require("../../../assets/stickers/done2-hedgehog.png"),
-} as const;
-const FACES = {
-  otter: require("../../../assets/notification-faces/smile-otter.png"), cat: require("../../../assets/notification-faces/smile-cat.png"),
-  bear: require("../../../assets/notification-faces/smile-bear.png"), hedgehog: require("../../../assets/notification-faces/smile-hedgehog.png"),
-} as const;
 const C = { paper: "#F8F5EE", card: "#FFFDF9", line: "#E9E4D8", ink: "#29261D", muted: "#6A6658", brand: "#3E6A2A", soft: "#E9F0D9", stage: "#FFF1E2" };
 export const MONTH_ALBUM_VIEW = { width: 360, height: 450 } as const;
 
@@ -28,10 +20,10 @@ export const MonthAlbumCardView = forwardRef<View, { card: MonthAlbumCard; onRea
   return (
     <View ref={ref} collapsable={false} style={{ ...MONTH_ALBUM_VIEW, backgroundColor: C.paper, padding: 22, gap: 14 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <Image source={FACES[card.animal]} onLoad={settle("face")} onError={settle("face")} style={{ width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: "#fff" }} />
+        <Image source={displayPoster(legacyStickerDisplayId(card.animal))} onLoad={settle("face")} onError={settle("face")} style={{ width: 56, height: 56, borderRadius: 28, borderWidth: 3, borderColor: "#fff" }} />
         <View>
           <Text style={{ fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: -0.6, color: C.ink }}>{card.title}</Text>
-          <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: "700", color: C.muted }}>{card.animalName}</Text>
+          <Text style={{ fontSize: 13, lineHeight: 18, fontWeight: "700", color: C.muted }}>{stickerPresentation(card.animal).name}</Text>
         </View>
       </View>
       <View style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, borderWidth: 1, borderColor: C.line, paddingVertical: 8, paddingHorizontal: 6, justifyContent: "space-evenly" }}>
@@ -43,7 +35,7 @@ export const MonthAlbumCardView = forwardRef<View, { card: MonthAlbumCard; onRea
                 <View key={key ?? `empty-${i}-${j}`} style={{ width: `${100 / 7}%`, height: 40, alignItems: "center", justifyContent: "center" }}>
                   {key && sticker ? (
                     <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: C.soft, alignItems: "center", justifyContent: "center" }}>
-                      <Image source={STICKERS[`done${sticker.pose}-${sticker.animal}`]} onLoad={settle(key)} onError={settle(key)} style={{ width: 32, height: 32 }} resizeMode="contain" />
+                      <Image source={displayPoster(legacyStickerDisplayId(sticker.animal))} onLoad={settle(key)} onError={settle(key)} style={{ width: 32, height: 32 }} resizeMode="contain" />
                       <View style={{ position: "absolute", right: -3, bottom: -3, minWidth: 16, height: 16, paddingHorizontal: 2, borderRadius: 8, backgroundColor: C.card, alignItems: "center", justifyContent: "center" }}>
                         <Text style={{ fontSize: 10, lineHeight: 13, fontWeight: "800", color: C.ink }}>{String(Number(key.slice(-2)))}</Text>
                       </View>

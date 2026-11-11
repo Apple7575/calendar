@@ -1,0 +1,465 @@
+{
+  "method": "512px SVG raster alpha >10/255, actual visible paths including ground shadow; idle poster plus every approved-motion frame",
+  "reference": "C05 A01 at existing scale=.75/moveDown=.088; uniform scale preserves original aspect ratio; align idle visible height, ground baseline and full-art horizontal center",
+  "referenceTarget": {
+    "height": 249.75,
+    "bottom": 425.556,
+    "centerX": 274.375
+  },
+  "native_iphone_verified": false,
+  "characters": {
+    "C05": {
+      "scale": 0.75,
+      "moveDown": 0.088,
+      "moveRight": 0,
+      "idleBounds": {
+        "frame": 0,
+        "left": 137,
+        "top": 89,
+        "right": 424,
+        "bottom": 422,
+        "width": 287,
+        "height": 333
+      },
+      "motionUnionBounds": {
+        "left": 137,
+        "top": 89,
+        "right": 424,
+        "bottom": 422
+      },
+      "renderedUnionBounds": {
+        "left": 166.75,
+        "right": 382,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C05/black_cat_wave.json",
+          "sha256": "44a335c3f6945f75c620e879a9fc69bbba2e902b661be24e7014a2fa73894db6"
+        }
+      ]
+    },
+    "C06": {
+      "scale": 0.829734219269103,
+      "moveDown": 0.062148671096345476,
+      "moveRight": 0.02373436202242525,
+      "idleBounds": {
+        "frame": 0,
+        "left": 117,
+        "top": 121,
+        "right": 410,
+        "bottom": 422,
+        "width": 293,
+        "height": 301
+      },
+      "motionUnionBounds": {
+        "left": 117,
+        "top": 121,
+        "right": 410,
+        "bottom": 422
+      },
+      "renderedUnionBounds": {
+        "left": 152.81893687707645,
+        "right": 395.9310631229236,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C06/dog_idle.json",
+          "sha256": "9c925e9a016f7b508689efc4f88962f82c99e4736fcfb7ce9fd2ebb9aaa346fc"
+        }
+      ]
+    },
+    "C07": {
+      "scale": 0.6899171270718232,
+      "moveDown": 0.0805301061809392,
+      "moveRight": -0.026096070010359115,
+      "idleBounds": {
+        "frame": 0,
+        "left": 127,
+        "top": 80,
+        "right": 477,
+        "bottom": 442,
+        "width": 350,
+        "height": 362
+      },
+      "motionUnionBounds": {
+        "left": 127,
+        "top": 80,
+        "right": 477,
+        "bottom": 442
+      },
+      "renderedUnionBounds": {
+        "left": 153.63950276243094,
+        "right": 395.110497237569,
+        "top": 175.80599999999995,
+        "bottom": 425.5559999999999
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C07/fox_idle.json",
+          "sha256": "d1335894e7e258c59d3cf73537d70e01104b9dfca55e7daea4b82dfe83c2e8a9"
+        }
+      ]
+    },
+    "C08": {
+      "scale": 0.6899171270718232,
+      "moveDown": 0.07379263423687843,
+      "moveRight": 0.023087475181284532,
+      "idleBounds": {
+        "frame": 0,
+        "left": 111,
+        "top": 85,
+        "right": 420,
+        "bottom": 447,
+        "width": 309,
+        "height": 362
+      },
+      "motionUnionBounds": {
+        "left": 111,
+        "top": 85,
+        "right": 420,
+        "bottom": 447
+      },
+      "renderedUnionBounds": {
+        "left": 167.7828038674033,
+        "right": 380.96719613259665,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C08/owl_idle.json",
+          "sha256": "41de608bd194391b8eba2198a9d6aa60a97b1e1b392e77b615a175bdef10cd6d"
+        }
+      ]
+    },
+    "C09": {
+      "scale": 0.597488038277512,
+      "moveDown": 0.09193545342404302,
+      "moveRight": 0.019551108328349283,
+      "idleBounds": {
+        "frame": 0,
+        "left": 119,
+        "top": 43,
+        "right": 421,
+        "bottom": 461,
+        "width": 302,
+        "height": 418
+      },
+      "motionUnionBounds": {
+        "left": 77,
+        "top": 25,
+        "right": 442,
+        "bottom": 462
+      },
+      "renderedUnionBounds": {
+        "left": 159.05980861244018,
+        "right": 377.14294258373207,
+        "top": 165.0512153110048,
+        "bottom": 426.1534880382775
+      },
+      "measuredFrames": 181,
+      "sources": [
+        {
+          "file": "C09/alpaca_idle.json",
+          "sha256": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18"
+        },
+        {
+          "file": "C09/alpaca_cheer.json",
+          "sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423"
+        },
+        {
+          "file": "C09/alpaca_lie_down.json",
+          "sha256": "7e0315effe7fd4cc4f8a08ca4ed3177410141a2b5ab87c0f56c406c73645f8e5"
+        },
+        {
+          "file": "C09/alpaca_wave.json",
+          "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04"
+        }
+      ]
+    },
+    "C10": {
+      "scale": 0.7156160458452722,
+      "moveDown": 0.06001267012893979,
+      "moveRight": -0.010933862374641834,
+      "idleBounds": {
+        "frame": 0,
+        "left": 126,
+        "top": 101,
+        "right": 453,
+        "bottom": 450,
+        "width": 327,
+        "height": 349
+      },
+      "motionUnionBounds": {
+        "left": 126,
+        "top": 101,
+        "right": 453,
+        "bottom": 450
+      },
+      "renderedUnionBounds": {
+        "left": 157.371776504298,
+        "right": 391.378223495702,
+        "top": 175.806,
+        "bottom": 425.55600000000004
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C10/ferret_idle.json",
+          "sha256": "cddcbb3e715c421d6428c45bdcbc62c8815b8b90a57bc26c24933920029955ea"
+        }
+      ]
+    },
+    "C11": {
+      "scale": 0.75,
+      "moveDown": 0.05137890624999997,
+      "moveRight": 0.018310546875,
+      "idleBounds": {
+        "frame": 0,
+        "left": 103,
+        "top": 114,
+        "right": 433,
+        "bottom": 447,
+        "width": 330,
+        "height": 333
+      },
+      "motionUnionBounds": {
+        "left": 103,
+        "top": 114,
+        "right": 433,
+        "bottom": 447
+      },
+      "renderedUnionBounds": {
+        "left": 150.625,
+        "right": 398.125,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C11/turtle_idle.json",
+          "sha256": "02fe587a9858713147e97d6f361d9d6e2c8744291c4b0b32710bed764967853d"
+        }
+      ]
+    },
+    "C12": {
+      "scale": 0.6354961832061069,
+      "moveDown": 0.09161179031488545,
+      "moveRight": 0.015408814408396945,
+      "idleBounds": {
+        "frame": 0,
+        "left": 121,
+        "top": 56,
+        "right": 424,
+        "bottom": 449,
+        "width": 303,
+        "height": 393
+      },
+      "motionUnionBounds": {
+        "left": 121,
+        "top": 56,
+        "right": 424,
+        "bottom": 449
+      },
+      "renderedUnionBounds": {
+        "left": 178.0973282442748,
+        "right": 370.6526717557252,
+        "top": 175.80599999999995,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C12/deer_idle.json",
+          "sha256": "a575bff59e3f1ef2c45d3e04621a516660bcf0fbce3ab99285484d973136d33b"
+        }
+      ]
+    },
+    "C13": {
+      "scale": 0.6677807486631016,
+      "moveDown": 0.08465905957553474,
+      "moveRight": -0.021498736213235288,
+      "idleBounds": {
+        "frame": 0,
+        "left": 126,
+        "top": 71,
+        "right": 474,
+        "bottom": 445,
+        "width": 348,
+        "height": 374
+      },
+      "motionUnionBounds": {
+        "left": 126,
+        "top": 71,
+        "right": 474,
+        "bottom": 445
+      },
+      "renderedUnionBounds": {
+        "left": 158.18114973262033,
+        "right": 390.5688502673797,
+        "top": 175.806,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C13/wolf_idle.json",
+          "sha256": "2bcf8e595899f29d395c3689dc05e9e47abb8a93bd3a8c7872feda847bbb9972"
+        }
+      ]
+    },
+    "C14": {
+      "scale": 0.6572368421052631,
+      "moveDown": 0.087267578125,
+      "moveRight": 0.001871530633223685,
+      "idleBounds": {
+        "frame": 0,
+        "left": 117,
+        "top": 66,
+        "right": 448,
+        "bottom": 446,
+        "width": 331,
+        "height": 380
+      },
+      "motionUnionBounds": {
+        "left": 117,
+        "top": 66,
+        "right": 448,
+        "bottom": 446
+      },
+      "renderedUnionBounds": {
+        "left": 165.60230263157894,
+        "right": 383.14769736842106,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C14/lion_idle.json",
+          "sha256": "89ecad2e835c99e595997955939d093a51253a78adbe077c09db4c3e35939333"
+        }
+      ]
+    },
+    "C15": {
+      "scale": 0.647020725388601,
+      "moveDown": 0.07210302987370465,
+      "moveRight": 0.024515260686528498,
+      "idleBounds": {
+        "frame": 0,
+        "left": 99,
+        "top": 75,
+        "right": 431,
+        "bottom": 461,
+        "width": 332,
+        "height": 386
+      },
+      "motionUnionBounds": {
+        "left": 56,
+        "top": 57,
+        "right": 443,
+        "bottom": 462
+      },
+      "renderedUnionBounds": {
+        "left": 139.14766839378242,
+        "right": 389.544689119171,
+        "top": 164.15962694300518,
+        "bottom": 426.20302072538857
+      },
+      "measuredFrames": 181,
+      "sources": [
+        {
+          "file": "C15/koala_idle.json",
+          "sha256": "0ab826fd33c9c8ca00b5fffc6d77de6af80a515b4932f38b5edda784e8924020"
+        },
+        {
+          "file": "C15/koala_cheer.json",
+          "sha256": "02953b1ab42360e28cd7eae3f437ef8cebfdc8c099ead956c2e10e370c64bd41"
+        },
+        {
+          "file": "C15/koala_lie_down.json",
+          "sha256": "13cd68c0247406595c5f812ce6f380c44451e739ba7e5b2f00caaf393aa864cd"
+        },
+        {
+          "file": "C15/koala_wave.json",
+          "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61"
+        }
+      ]
+    },
+    "C16": {
+      "scale": 0.652088772845953,
+      "moveDown": 0.0840835509138381,
+      "moveRight": -0.005503681870104436,
+      "idleBounds": {
+        "frame": 0,
+        "left": 112,
+        "top": 67,
+        "right": 465,
+        "bottom": 450,
+        "width": 353,
+        "height": 383
+      },
+      "motionUnionBounds": {
+        "left": 112,
+        "top": 67,
+        "right": 465,
+        "bottom": 450
+      },
+      "renderedUnionBounds": {
+        "left": 159.2813315926893,
+        "right": 389.4686684073107,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C16/raccoon_idle.json",
+          "sha256": "18f33f3906c4d59263d58cbff0e2d4008c8796070aac7b2530330bf99ee53067"
+        }
+      ]
+    },
+    "C17": {
+      "scale": 0.7433035714285714,
+      "moveDown": 0.06258757672991067,
+      "moveRight": 0.028629847935267856,
+      "idleBounds": {
+        "frame": 0,
+        "left": 76,
+        "top": 105,
+        "right": 446,
+        "bottom": 441,
+        "width": 370,
+        "height": 336
+      },
+      "motionUnionBounds": {
+        "left": 76,
+        "top": 105,
+        "right": 446,
+        "bottom": 441
+      },
+      "renderedUnionBounds": {
+        "left": 136.8638392857143,
+        "right": 411.8861607142857,
+        "top": 175.80599999999998,
+        "bottom": 425.556
+      },
+      "measuredFrames": 1,
+      "sources": [
+        {
+          "file": "C17/elephant_idle.json",
+          "sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583"
+        }
+      ]
+    }
+  }
+}

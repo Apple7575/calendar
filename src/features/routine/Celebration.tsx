@@ -50,7 +50,7 @@ async function playSound(kind:CelebrationSound){
  // 무음 모드면 소리 없이 진동만(팀장 결정 B안). 끝나면 학습 음성 모드로 되돌린다. 발음이 시작되면 바로 멈춘다.
  try{await playCelebrationClip(SOUNDS[kind]);}catch{}
 }
-const CAST:AnimalCharacterId[]=['C03','C04','C01','C02'];
+const CAST:AnimalCharacterId[]=['C05','C09','C15','C06','C07'];
 
 function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
  useHoldButtonNudge(true);

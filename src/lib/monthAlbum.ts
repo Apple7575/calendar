@@ -3,6 +3,7 @@ import {stickerFor} from './calendarSticker';
 import {activityDays,isActivityComplete,routineActivities} from './routineActivity';
 import type {RoutineData} from './routineModel';
 import type {StreakAnimal} from './streakWidget';
+import {stickerPresentation} from './stickerPresentation';
 
 /**
  * S2-07 한 달 앨범 카드(PM 승인 2026-11-07). 사진첩에 저장되는 그림이라 밖으로 퍼질 수 있다.
@@ -43,5 +44,5 @@ export function monthAlbumCard(data:RoutineData,month:string,today:string):Month
 
 /** 카드에 보이는 글자 전부, 위에서 아래 순서(제목 → 달력 날짜 → 숫자 3개). 화면 컴포넌트도 이 목록만 그린다. */
 export function monthAlbumText(card:MonthAlbumCard):string[]{
- return [card.title,card.animalName,...card.weeks.flat().filter((k):k is string=>!!k).map(k=>String(Number(k.slice(-2)))),...card.stats.flatMap(s=>[s.label,`${s.value}일`])];
+ return [card.title,stickerPresentation(card.animal).name,...card.weeks.flat().filter((k):k is string=>!!k).map(k=>String(Number(k.slice(-2)))),...card.stats.flatMap(s=>[s.label,`${s.value}일`])];
 }

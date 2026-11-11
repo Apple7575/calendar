@@ -30,7 +30,7 @@ test('a motion plays once and comes back to the held first frame',()=>{
 });
 test('the black cat is drawn smaller; a friend drawn at normal size is not',()=>{
  const inner=(tree:any)=>tree.root.findAll((n:any)=>n.type==='View'&&n.props.pointerEvents==='none')[0].props.style;
- const [move,scale]=inner(show({action:'A02',size:100})).transform;
+ const [move,,scale]=inner(show({action:'A02',size:100})).transform;
  expect(move.translateY).toBeCloseTo(8.8);expect(scale).toEqual({scale:.75});
- expect(inner(show({action:'A02',size:100,character:'C01'})).transform).toBeUndefined();
+ expect(inner(show({action:'A02',size:100,character:'C01'})).transform).toEqual(inner(show({action:'A02',size:100,character:'C05'})).transform);
 });
