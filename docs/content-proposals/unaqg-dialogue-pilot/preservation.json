@@ -1,0 +1,779 @@
+{
+  "date": "2026-11-11",
+  "calendarHeadAtCapture": "4b2af79d322c00f063cbfe24a7704d17bb8859c2",
+  "note": "Read-only hash inventory of existing radio content, ep02-06 and inspected code/WIP. This does not open user backups.",
+  "files": [
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/app.json",
+      "sha256": "18434870a8099b6b3cbbc490f17744b63732fb3ecd170577ee518be209e59dd3"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01Script.ts",
+      "sha256": "c7916179320b7ca2ac587ccb8170d702e2c4fcddd9f2130b258f4cc086225e68"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/001.mp3",
+      "sha256": "827e79c8a709ba354f60dd4c2268df0e40c6f04f9d4978c3db10a0d8349760bb"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/002.mp3",
+      "sha256": "b3736e71e05231419005a3b28d1f1d8d2212de27c97cf9568d0ef052fbdf61f5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/003.mp3",
+      "sha256": "d75807a0772f0ed5a697b62460b222d2dedbbfdda24880dc1b687815361743ab"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/004.mp3",
+      "sha256": "2fd4e3f10fde9efbc330f80ec7ba92b21ac196c142fc1b3ca8494fea694477c5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/005.mp3",
+      "sha256": "9f54705bb3aa8065d62f48435d30a36d30ea22e7968ee660ecc79aed43663ae7"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/006.mp3",
+      "sha256": "c701988acbd82fd955ce15fdf1d3683b0727848442f5f5db2c4acb9e99f98588"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/007.mp3",
+      "sha256": "ca5719035cedf81f7ec7e8ebb05ec8e96c98ba40f828246f4d962ec6709f99f5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/008.mp3",
+      "sha256": "5addebf80d124705d1491901cc985e854b63e6069b0b0b07893703b78478bb89"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/009.mp3",
+      "sha256": "2debedb359493cc4b0bb589acc455478bbe2185656b906093dd45e22472bae5c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/010.mp3",
+      "sha256": "0bb16b0fc9e48768101212108816dbd1637442b5e04a302cb1855bbdebac7dee"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/011.mp3",
+      "sha256": "c5309b2773d4c05fbab6dccd535a04f9a671d2f694648832a3b77823632af305"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/012.mp3",
+      "sha256": "ccb19813967e76e8fd3ffdcb7ecf526b0f3e1c7a795aa6330d203f1aa562d4c6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/013.mp3",
+      "sha256": "5f984bc99ee25dc19e6fd7cf079b040369a5ce9fad486b9ab9018654c0a41a85"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/014.mp3",
+      "sha256": "20c41e8c10b89b551f165e9729553df75afc04d11fccaa3a74811e7755964a29"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/015.mp3",
+      "sha256": "72e2a27f60e5daa7a5095948f13bf3fc597e353946f9bb01df8a0330f2ba282d"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/016.mp3",
+      "sha256": "70c555fc264f2dd2ab63b4ea8313d3f5a9f7e98f88a5d939c753c65d358a0000"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/017.mp3",
+      "sha256": "655fe8da8c41323cee6689ee34cc666d70f204e1761e2d8ebc38d5672b86bb63"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/018.mp3",
+      "sha256": "f3c30340c42081fc1971f3a68b3947078ddf763c3e03172a0bf0e45b460aa997"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/019.mp3",
+      "sha256": "7106dc9cd8da1765be9c9cdaa4215bd8e3e983b80c7c6ff73a8f4329ebc83aa3"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/020.mp3",
+      "sha256": "a9c3eaeb406431d42deff60f4213103e42e5a3155cc933ea13c19658add7dfe4"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/021.mp3",
+      "sha256": "3a43fcca6670d9d431bd8abcb5268797af5ff7da5d338a0dfb7353e677865380"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/022.mp3",
+      "sha256": "c6b9109b291661bc6db98e30dcd12f5e9156cbf36ec547ebf87308acde6000c8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/023.mp3",
+      "sha256": "65c0af5a8c8f670b94740112a49247681167334a50ded96ac823cf49f218fc2c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/024.mp3",
+      "sha256": "d21064c5db0532047bafd54dab7f59ac5b9cb17c83a559c39dd8043575f25804"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/025.mp3",
+      "sha256": "b3b48fac00efa1efba40f02e774f6d3c0a401eeb4db3e61463a40140bf7b79a4"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/026.mp3",
+      "sha256": "82df5ca4fdcd7acbfb1f7bca549ff8be390cbcee84fcb6c80a6e189754d8bd72"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/027.mp3",
+      "sha256": "d41b574930bbc186acd169c88c88ab7ab2044b09b7634fcf123a149449280a5d"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/028.mp3",
+      "sha256": "7f9cc507f4c5a4b5fc12476972af03f5b2f3ed945856871ccdc7b4289fe9f789"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/029.mp3",
+      "sha256": "220d394e83b59c2f559c4c70797c0468e0f62385f03e67af826c36de78ea36c1"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/030.mp3",
+      "sha256": "6e6e825184e4ee09925f0898f26050e4218454e26c7c82ef68ab5e24a0e1b372"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/031.mp3",
+      "sha256": "cebd445a5b20e5d10221d67790f507a67be39d3397b7914bf93b879b689752ae"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/032.mp3",
+      "sha256": "85b50f4544f82507b909b243aed9be04d82a665da202ae2c0f5f7f1a2cdaed63"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/033.mp3",
+      "sha256": "e31332a99457789ccbd82d9d539622cb08b185be1f466cf1bf1a3909ecb969fc"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/034.mp3",
+      "sha256": "7110bed8248a976ef43f6ad425e9d148ac1f6bc1128d0070191a5d5bf021809c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/035.mp3",
+      "sha256": "4f37eb953b8079043ac3b35b392fc123b39ed2e4fbfb0c312831537419408b28"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/036.mp3",
+      "sha256": "8d89b3a30008abbbf60e80ad68f41e87bef63bf000d590abde17816ff96d9f11"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/037.mp3",
+      "sha256": "0d44b26b8eddc02069d3d7fe5d34d04b3255bec24466cf0ea9991234e27e8fdc"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/038.mp3",
+      "sha256": "35f0a2cfe93d8a52943a1e972f6e8d221f02887022bcaaf320d346b053e2cfa1"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/039.mp3",
+      "sha256": "3ad279c8ac24d1d7e15525ffd574a9aa43e2ba12fe84887e511a408be5d49b37"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/040.mp3",
+      "sha256": "6e9ef469973811a91e4272dec66fa299143d0b3c69f8dcd787b28664303487ba"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/041.mp3",
+      "sha256": "b686466ea9fb7d059ecd3dcac5c13db3c5bd7614cc779671f21ff1dd96461268"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/042.mp3",
+      "sha256": "1834539bc3233bf05589e0ccd044fb0a755143d171b7b189077ec1ef5a8a1d9b"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/043.mp3",
+      "sha256": "5f32c63699f5cc1d5ec08c15ae2c95fe3f6022174e7f89a611013dc44e3b9846"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/044.mp3",
+      "sha256": "305d27d22038b8a83df9b603d417b7fa713b11f518c4d5ac2bfb5a82fc8fb48c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/045.mp3",
+      "sha256": "46b6934f0d9c847eb2599fb128ef5c8f85b8eaf8188d324ddb7e1e955e167332"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/046.mp3",
+      "sha256": "741243f6cdd95e736064a925fa3789d76619fc6ad9d1008770e2cb9e5cbab707"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/047.mp3",
+      "sha256": "59726225e539047fdd574185825243fba243fb37e2e4526358a0a056523bc4e3"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/048.mp3",
+      "sha256": "e66013578bbd8c4971689a4ad10d61ff49521acaf230f4bed653a41dfcd9413d"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/049.mp3",
+      "sha256": "b2595380ca7e19281e6deabc337964a41fbfe9de1e33f78e9e7f261d487b1e84"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/050.mp3",
+      "sha256": "a564830f0e6b119b9e837812b9f11dc3a99f104ff60bfd0e04f6ceb3f50ad94e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/ep01/051.mp3",
+      "sha256": "7cb56158c990a92b2df527fcca5150b777c7c88afc7d82364328fbde083353bd"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/longRadioAudio.ts",
+      "sha256": "9c2e46a55ca3d603e9f9d2468b0207e7a02d1a827ae3f1aa58b3881cc82c29e9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/001-833dcecce6ac.mp3",
+      "sha256": "5cd1390d6bc409b0ef1fa0761ce6fa4a62ca181934587f1924f6bbb80861472b"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/002-fff819952449.mp3",
+      "sha256": "9b770c9378da40d228746c6174552a09216b7d2cbd42d1948f586d89870e5e2a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/003-a6976bc97e60.mp3",
+      "sha256": "5e12d9799864e2780fd92281a22ebc56f21799390f1793e23f983aadf5ec5463"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/004-709439192681.mp3",
+      "sha256": "ef7f1cde375cfb0cd4b54703f8e65e643c512d296d1f85d4cbca5d6957ba5b5e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/005-1d0ed3fb97df.mp3",
+      "sha256": "240b4721bb26ae26cab9298b0e6372e33cd6b1d32165672d6bcc26ee91a3e239"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/006-a203b42a7962.mp3",
+      "sha256": "9ca6f9c67d39045f4830fe72e62f66974bec46916bf1d66668e871d9161fa6ea"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/007-1e123e7e04e2.mp3",
+      "sha256": "6fadb0572127e55c0183ead0186f7ef09d2ddc19a061c550803532407ef889fd"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/008-efc20685735b.mp3",
+      "sha256": "f8dd704f37ae37b239b3a6834c935c316ef38d139cc57654c8d8d85e6ff8ce80"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/009-dda9f950e927.mp3",
+      "sha256": "c1b69d015d0636f51f309a1e52cb3d210581372bc7a7833da6c4412eb2ec89d2"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/010-3d1f6b3e6638.mp3",
+      "sha256": "32079aedb02930a7f25f78ad62d422adce46b6874700e594525f8729df32a400"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/011-5745e66cd31b.mp3",
+      "sha256": "986834f8be994be66d290109d528ee92b3235d987dac7f5bb7a3be22b822396e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-01/012-cf5534f01780.mp3",
+      "sha256": "4a2a039f2bde87ac1ec13089529f6016a330ea3cfd3572c7c4af65e46cdb4921"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/001-fa3a64d5f1fc.mp3",
+      "sha256": "388f77bbc03363ebbdaf9acc537fbf4069cbdd01637a8fd55c69acca1f40f9a9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/002-1c25ea7dbe9b.mp3",
+      "sha256": "ed436f6c0e944c3a25bc7e0149479df0f2ab4d0c74e768a6e3f55bf5fef35134"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/003-63465794a332.mp3",
+      "sha256": "97a95dd725e562f3b3577f812800217ba703fd727073c71bccdc975401de6e6f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/004-36e537963c5e.mp3",
+      "sha256": "40b499bfcbf4e4103089b7164c444b7f8077b0b06d4472e93bbd2c6c9b521f60"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/005-39b8732d120d.mp3",
+      "sha256": "dd2d5a82fffaaea4aeb9cf7be9adcc3285ef2e722e07802870f6eb202e4082bb"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/006-35e8650e80b1.mp3",
+      "sha256": "a8343577d799711276744e3b6c20ac8ab6ea0bd047e644a7ccf0b436b99bc7f6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/007-f6109f6eef9c.mp3",
+      "sha256": "f85667a4e3fc7c8d87a3f11132003fbeea9eacd0034ed4287a9ee2a2ee861954"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/008-b3ecc669cbb4.mp3",
+      "sha256": "723fc7b0b17899985dc472a3239d8d0497d9923b2dd1357d91dca3692caf8656"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/009-959c80b90597.mp3",
+      "sha256": "ce9c856f3f4a6c29c2844dc14aac5af95535cfd4fb1da602d1a27dede3c71676"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/010-d9afee6b868a.mp3",
+      "sha256": "d52d27179a32eb2b08486112a354eccad1510ff3946629dd7d1e769db1ac36cc"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/011-e2b9240d6b01.mp3",
+      "sha256": "a55684f45e973e76d96e7134c2e7fc95afc239b648a50fa83956da3c583de6ea"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-02/012-87ea2149c42b.mp3",
+      "sha256": "c3bbd43c2a7ff6b03faab92e84b717a6709a991cdac9ae9c880732359875c632"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/001-73ddeafc6588.mp3",
+      "sha256": "aaa5129f24489c1b43bb7119dc4c20caca326d0efba5c64d1d79c689fd0ce308"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/002-bea50166dd06.mp3",
+      "sha256": "cc9148a79ef43fb538fd0f6b6883123cc019c97cdbabe7407d09b294079c53c5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/003-73957a792882.mp3",
+      "sha256": "646de9edb6f8322256f788beb3d6cdf122ff8eb531c90a7ad35069974702cc5e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/004-f8eb8ad7692b.mp3",
+      "sha256": "975e9f468a42bae2a5f1f84976b35fb6b13002e640e9c837ee4558761821bfc9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/005-6a07ca3014d9.mp3",
+      "sha256": "8b5166113146a6025c5dc6e9fd3e7fb37c1d0da5f1f608d9822e2ccc96f1bdbe"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/006-cf2ae954f633.mp3",
+      "sha256": "93b772f84ad203b1c6471844fd75be4203af9714fb074047f32b19ba4af6e48e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/007-f233ad58221c.mp3",
+      "sha256": "e4846f24a2d7b591c922c58c0c1350d6f82039ec5606b90b4f24ad7e1db036b8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/008-79c9f86a53df.mp3",
+      "sha256": "5026e4181a7140271a47f6f1430cf881579f3f82425e23dc5de663b57dcfe360"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/009-26dc5fee0d77.mp3",
+      "sha256": "a0d5dd0acaeb402f422a25c6843192d2e2e7fcb92abaacf622326a39cdcde47f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/010-2a1c6f0ac29c.mp3",
+      "sha256": "2b03c2aad7d3740908e4af065241eeee747aac137c7c82600a92991600bd959c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/011-40a1dcd5c82b.mp3",
+      "sha256": "76f0f6b069a8f916d908ad99c4ead6808c6169679b790a20d9f956b85a4a6000"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-03/012-6443e671ba4c.mp3",
+      "sha256": "a244c6e5a5072da71a65f7bf4ef119989341a733354d312ff0b1ef2df0ab1263"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/001-1ede56ea8dde.mp3",
+      "sha256": "d3441be040f1c3c2db63f840d23f51c01403c1754fead94d552310647e31a8fd"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/002-bf7abf0200aa.mp3",
+      "sha256": "652621ba7284d57c1c02c2c4905c50f53313ca05b3af5ca6e044d95ce869059c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/003-60fddcd2c46e.mp3",
+      "sha256": "de330bd71f1255c2c6b6a29b6462d101f63eb931f5a5440eca1503ebcf565b95"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/004-f0793143b8b2.mp3",
+      "sha256": "9906b9a8ce827a9ae69b2b1d5d06c696b066e70f6ec757065c4af7b5bf850534"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/005-868682583738.mp3",
+      "sha256": "a65249ff8adb882e51385794ce62cea89558da830f51c1f69d7d40355fc31416"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/006-bc20ab2703c2.mp3",
+      "sha256": "676eedf88723900a0cd4f5a3d9fa452ed811a45a2b6d8bab4bad7a8fadebae3f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/007-faefd9a501ce.mp3",
+      "sha256": "295ff7999654b8149e361afc8202b0290ec756b394a7cf7e70e5770e9b7aa6dc"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/008-2bd23bfeb7f8.mp3",
+      "sha256": "4c75ad7b21ce8eb0f91ccb5989aee44d6861a42904691bf09f550b43b4bbe8c7"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/009-79eba69f7295.mp3",
+      "sha256": "59eaceafa7e090fd258e891089c8ac78e6476c56877b920ee70cdd3c024730e9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/010-8ce54cf68508.mp3",
+      "sha256": "d584a753909ed8b3a78453016bedf6e37389e482afcafb9b5af1239760449742"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/011-246d993f3104.mp3",
+      "sha256": "c235a10f7fedcb69e7247ab074011345c9094a9ad640c3785317a122df28499a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-04/012-a99fea999f77.mp3",
+      "sha256": "27385df492737aa4f15e8d8ec3b573437a4336f31936afb5c295303ccc610495"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/001-228d6bb36370.mp3",
+      "sha256": "868b937f8f1015d84f80dd53638eb239f00e7a014a0b4ce90507f1f324e17ba6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/002-402ba78a2303.mp3",
+      "sha256": "2f714bbd9122d2169cd69ed25cf962a29d64b045e04f814ca055c38e5e178cb2"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/003-a92a9639afb8.mp3",
+      "sha256": "c75e510ab5f89cb47dad341ad91a46d9fbbea57ede8e5a01b2b3917f9683dee7"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/004-a3e027681d8b.mp3",
+      "sha256": "964b48dcf7673e38c11a115fc616966225e9c359583655271e6376ccfa799f68"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/005-eb17e1bcb5d1.mp3",
+      "sha256": "9d3bd55a0b3a75072cc634e00a96f79a6e2c51b975f8c9c9d6529f36877225f2"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/006-cbd3160b4c89.mp3",
+      "sha256": "de74b67f32c3db866cccc685d3850e9f829f443e0b8ad9c8fa3e478c5ccc994e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/007-12715079002d.mp3",
+      "sha256": "2c2f5fbeef84a60a5e1191b383d1201866f9614d9722a75267c24b8811b2c806"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/008-9494fbb6aaab.mp3",
+      "sha256": "50c62e6b1510c22559afa1ab32d498731d8163705fe58182737b6645aa50641f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/009-97f0f0cacb9c.mp3",
+      "sha256": "e9818205e5b1c47c9a8563a97db6fbbafb3364f6595e4dbbbc36f5aab1b9745f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/010-7db54a3e241e.mp3",
+      "sha256": "a5aa6f3da3432d977f2bf14df65ec63a1db838ec7502b091d58fd19293bf7c53"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/011-5e071c63c923.mp3",
+      "sha256": "3c2a486231e922b77334384452abe34cd113780235d4657d25bef9adfa353f87"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-05/012-963cd4e63396.mp3",
+      "sha256": "d4c6e560f0a8fea612f1e15d0a730f1cf2cfe98bd45a05ab8fad8b58734eea7b"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/001-7cbd1c32c7bb.mp3",
+      "sha256": "1c88c25b28479720bfb1fa40012cca51cbf5ce4fac146b380fe11e3366856550"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/002-00250b8e9e31.mp3",
+      "sha256": "be968534791434eb493443885bab84b3496ad710f818c1643e253eab59f9fb29"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/003-f6185806a5dd.mp3",
+      "sha256": "eecd93a5be57632089b49eb57322a57bc3d927d5350fd3b631522790bf682bf9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/004-1d4a3bdeaa6d.mp3",
+      "sha256": "42484fc0c3743731cc7146f74d1407fb2cca6f3c1dcd475756c066dfcbffdbb8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/005-988f800415c1.mp3",
+      "sha256": "ce0880bbed01b60d7071545a3bd103176e75bad59e6eecca17a31930d90a878f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/006-e6c63e57de35.mp3",
+      "sha256": "bc05f170608ed0f991d5723eb0513c69d749375e4cdeb47cd286d0850b8e5396"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/007-f041b4ab50e7.mp3",
+      "sha256": "02e6a84f7432a368f7c4216604ab28604e02aff6b2a0773565bd88e8fb24f296"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/008-78b263210052.mp3",
+      "sha256": "3e73485c46f7fbe100a91a2d63b32f18684c252f104c6f8bd3adf3a76f5cdfa6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/009-c4d6b7740887.mp3",
+      "sha256": "1f66266e0dfbb695fdc04a544f603ee0e7eaf3a810498f0fca7e292e4c976bb4"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/010-7007ac17838d.mp3",
+      "sha256": "07d42148e4c107a0068582433191d80626ddc1fe6231a05b49b7cf19a8d504a6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/011-aa9d067337d2.mp3",
+      "sha256": "ed01fe30b4248b25e84b5a6bc6f1191c686606a1ce9e545c5e3eaa3a20f2f9c9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-06/012-2b52bd4f69fe.mp3",
+      "sha256": "7c47d3b403969e943b70608073545f1eac14fa29106c7eced895798ea9cc05bb"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/001-10af8f2be1de.mp3",
+      "sha256": "42dd98ba3ce7c71371efcda9fab5a46d8f5d838f7be4c190ff0d75e57b12ea09"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/002-b17af2267a64.mp3",
+      "sha256": "972a1a9cdd92a90947446d87d172984468293da71f76c959169cd26bac1bf876"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/003-da9bcf5b1496.mp3",
+      "sha256": "f55f27dde14e3fef0f5ebeaa65df3e9619f53742915fd93a0537e20e7a58a717"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/004-0bf02cc1a3f4.mp3",
+      "sha256": "15532f695758c9f0ec622743c52153abec3c4d9750b0bc1b3446c51340cc67f5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/005-7324c8c949a9.mp3",
+      "sha256": "1f7728d4eeac436c57ffdec44c6b8e973594c1957b4f8c31bc5da17747d15da9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/006-bf54d9b897c9.mp3",
+      "sha256": "d2f9a4b00d9230b604d74d10e34189cd5bb2751a975c6e94df98d871a2b1507f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/007-a02f6198a4a6.mp3",
+      "sha256": "51dd1e86fe5344ac9455e4e4333d20d75c4ae4d4f576105262b2d22fcd603061"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/008-f6e245af27ed.mp3",
+      "sha256": "8b1c61bd074d1a00d0898c8a4449886a03480d9316e3c927cb2ddf7d3673667e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/009-38bcb4607aae.mp3",
+      "sha256": "1963dad34641bc937175f06558fc6e22f9f360895f69baca08ea74976f430ea1"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/010-ca7f882dd4b9.mp3",
+      "sha256": "ca8513d47b357a99f765569d995e9b81d844eb974ea0d86e97102cc257b7bfb6"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/011-efac71e285ec.mp3",
+      "sha256": "48959d70a06070520334179b60e00857aece84dda2b63ca998726555783116d7"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-07/012-88860be347c9.mp3",
+      "sha256": "e996827b9a9be756c0294d36e89e4cc555c45d177b4457b1f3d476c361619899"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/001-b26be829afe4.mp3",
+      "sha256": "504ac0c86c97b9c92447547d1bdb814115e9f4a502c8bf0bc13406e791e5dea8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/002-0f4e23a3c598.mp3",
+      "sha256": "d7639458c0a86beacb4cde591115410625611179550245f664ba129418488d9c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/003-100382193d90.mp3",
+      "sha256": "93c0266e25af8500ee87af5cd646d89c48780a135975bc8d193561946541e381"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/004-bc095beedb38.mp3",
+      "sha256": "1cdc618efd9c8fe3131fc79184091a56ae1385c1ae2d0cbc1c38d452afb42a44"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/005-42e356b04826.mp3",
+      "sha256": "e776e343bfac41d4f52bb386c67a6119cd06d156ce30dfe57f88d6249b10304a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/006-aa6d7b738711.mp3",
+      "sha256": "b6264352d56c8178b11a43cd08cc861a6baf11e3435939e8b5d74a15c8f102a8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/007-fdd5b8e1bf28.mp3",
+      "sha256": "9f9100eb85ce3b076e467b15258448f2f86d47422fb85f164dc67cd8e8caea23"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/008-43e0ade2310d.mp3",
+      "sha256": "8fe0d615070c7b02a0ce9a5c2838ddb78c6ab2c0b39fcc1ae76e973bcb50460f"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/009-3da7c50f2e25.mp3",
+      "sha256": "2a53210b1f3d5b5f0ed9c941b193745739753287c74ce25e07c3fea09ee3a0ab"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/010-2fa7ef30dc67.mp3",
+      "sha256": "86f04897dc833adbc21889d7759516e8683f52b3cf1806a29df3f36edfb8f368"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/011-e89816a857ff.mp3",
+      "sha256": "cd9dbec65487b2463744d0ebd77a55c86b49e5caa6585bb49d46a3c98bf64eaf"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-08/012-8f4cef5cbb35.mp3",
+      "sha256": "33f64a30b63b1b93fe6e3ceec52842834685c84b9c30166796a51dc22e667b92"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/001-6baa63219315.mp3",
+      "sha256": "4553254bace8ff9a13b2f7b6404c708a2bb3aecb408283ecb96e399eb2d43b1d"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/002-31b765c085d7.mp3",
+      "sha256": "523eadd22a99a76366152150e9ccdf6fe34c6091dc7fe701deb31dc84393b73c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/003-39fee47b0494.mp3",
+      "sha256": "47dac1ecfd2d62e1c8788a751458450430289813589466f06824acca76e051f9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/004-2591cecdc284.mp3",
+      "sha256": "17a2dee4f1a16adbb22f376c1a162416b7d81306f10e0a063e723ad8ec5f61a9"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/005-b365c227a242.mp3",
+      "sha256": "39aa09138f03e6ec88355748e6cc3141126db189ddd3aa1cc1e6513dd363ed0e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/006-d6b41a22225b.mp3",
+      "sha256": "678c39cc2f505e00603bf4efccdff7278591ebd423eab5bc8efebddaa7bdf09c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/007-ffd3498847a5.mp3",
+      "sha256": "3b1fa9039b709e33e56f1c8e97ce6a6742bdcada0336c83eecc19c94e3559a35"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/008-46b699fe8be8.mp3",
+      "sha256": "476e209437e0da3fe4d511222d0b17e13a97b7a646b99d63c78a463fa9d04614"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/009-4c65124a6cb7.mp3",
+      "sha256": "dabb05e40d8fe9b24e473888d168b10053a362b6237cc4ec5c0675285007f4fd"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/010-32c2678dd73c.mp3",
+      "sha256": "def58feac5fcab323c94fcf8d3212ca18d9b56eb51450ffc940cf0c17930721a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/011-434536f75fca.mp3",
+      "sha256": "805136e4955336dc21abcd2281deae277b5d8351222a93c886205c9801b27f0b"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-09/012-bf2ef7486c88.mp3",
+      "sha256": "9537067b293e55f0471cb7446618eedd4b1916f036e885e30eea0f357fd6d742"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/001-35f36f28ae48.mp3",
+      "sha256": "52013fcbbbbebfe686312457e9fb4655c1e537e98c35ec59551e5423a99ebb5a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/002-ff31a3a02215.mp3",
+      "sha256": "e57742640662c0b1b42c3bd1e76b0ef226d08d99331a74d5620dac6ba6ab480c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/003-c0538d69d472.mp3",
+      "sha256": "c59c7ebdf7e86f714a8e558340a1eb664c5bb0b71d245b77ab8e8e08091512a3"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/004-3d32082d9d3d.mp3",
+      "sha256": "09801cda59575ca9fbb90694efb9b6957ff3ec5f6c7dd54e28723967b0e5c629"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/005-002ddaa0e193.mp3",
+      "sha256": "94cb8c7e12f92caec76050c5337f1ca2b1e4d69895b11d272a676033aea8f234"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/006-37bf512c19c4.mp3",
+      "sha256": "a911b32b140090386b71e293071bd5f1a39deaa1923303ca6a28fb61c14ac741"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/007-77d4b36c7dff.mp3",
+      "sha256": "cb06da56d495f873f670e65e8064c284615d462c7372638d1bc461053cec499a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/008-87793edf28bd.mp3",
+      "sha256": "985b1845516bdc02061a6c87cdedf5b4f436976f4dbde8ace422a7500eadff6e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/009-056243088612.mp3",
+      "sha256": "ffeffbe9834fe69b021147eb5f54556860cc1a61241f4ab0300d368f9358c180"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/010-daff832d04b3.mp3",
+      "sha256": "ca2c16015c33e4e5fee82a4a927ea6cf64c5c762fbb09b149ed71e27b1b76192"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/011-063c50006ec8.mp3",
+      "sha256": "013391c5973d5603c8c55a7ecc1a82ef87d90f0a76ee02e3cbae842b6cb3342c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-10/012-390350d74176.mp3",
+      "sha256": "e67a81828612196cb76a85f9862a604203e45616ba4e3c6344b48dae189e89ef"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2-programs.json",
+      "sha256": "11988b2bc94c6f2ad321b10576e0f09eceb5d32bec43cb9e9a29213cbcd4356a"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/assets/radio/n2RadioAudio.ts",
+      "sha256": "3f1cdf566d68e595dc37a642390e80571171ee769da2db04bc09f6a21a8a3e9c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/package.json",
+      "sha256": "2d08738bea10cf8a39a7f9263c2c4965dc7189c4ea9fe391cc8a3414d1ff522c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/__tests__/japaneseQuiz.test.ts",
+      "sha256": "92d1f5158b6bb6c479ca900e84e9d0817218dfcec4602dd0cf18eb2d90ba046c"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/__tests__/longRadio.test.ts",
+      "sha256": "80d2d25e6e7668bdf04d8a3939f6775f3f399a7df67b5295f3512e7b2643d324"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/__tests__/longRadioScreen.test.ts",
+      "sha256": "73bfaa92ce3e9a5f6b600a4e6cd0abca5b46f103cb96d8c00165bbdc367f2ec8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/features/routine/JapaneseQuizScreen.tsx",
+      "sha256": "6086c47ade8e971c5522e18e12b0370b7406c95e0e22633fc37a125aadad05b3"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/features/routine/LongRadioScreen.tsx",
+      "sha256": "29635c7de27a51af3ef7858db21d624109408a007cfa194460551ba67369e8f5"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/lib/focusNoise.ts",
+      "sha256": "e55c77c0e64f200724bf5564e94fc294f1fbcf1405d63df9346236fa7f686ffc"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/lib/japaneseQuiz.ts",
+      "sha256": "3b1acfc383fea85ebba5d4138004831a7fc8456005e95d0e7699500ecb6dfd66"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/lib/longRadio.ts",
+      "sha256": "043e480e3bfc157a5c216fb671ad5e8f482ecaac7fe849cc47ff9ad2d0d84efa"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/lib/longRadioPlayer.ts",
+      "sha256": "cbff9e6ed8d073ecd3bcc24e61f4f566796bf8e65c627fe302b3985b0a891371"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/lib/tts.ts",
+      "sha256": "3c9632c39adf5f772673968f3184b99c82c7bf6bfaf908031d89d982dd6e7298"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/calendar/src/screens/DiaryListenScreen.tsx",
+      "sha256": "5f5967c771c9d7cc0a764483ec255602901a9e262501e4e311de84188552bc84"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep02.json",
+      "sha256": "5a451a8ae6c5aa03f79c98fed606b37637a4dc8bc6fe0a712bf6c8dfb7dbf0c8"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep03.json",
+      "sha256": "1b20fa6a50d22bc63e8a76568f3ba2e07bf85739343c84bb6e5b0f431445bd92"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep04.json",
+      "sha256": "2b1bfb84d4e536cfc73bda870c76c255ae878657a1e1c7d0ce4f6c858448adfd"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep05.json",
+      "sha256": "b0b284a897ede44973ca050a2ba7b1388d2f16b8782c5477f6e50765eee45b4e"
+    },
+    {
+      "file": "C:/Users/SSAFY/orca/projects/routine/team-reports/assets/japanese-radio/ep06.json",
+      "sha256": "9dff064606f6d51dc1d819326b454fa41e847cd1b1793a9e3e955d6f08eb0f40"
+    }
+  ]
+}

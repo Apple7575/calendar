@@ -1,0 +1,137 @@
+{
+  "request": "UNAQG",
+  "status": "proposal_only_not_executed",
+  "audioGenerated": false,
+  "audioArtifacts": [],
+  "nativeIphoneVerified": false,
+  "execute": false,
+  "modelCandidates": [
+    "eleven_v4",
+    "eleven_v3"
+  ],
+  "modelSelectionNote": "Public overview recommends v4; API reference default is v3. Confirm model/voice access after authorization; do not rely on defaults.",
+  "languageCandidate": "ja",
+  "speakerVoices": "Two distinct licensed stock voices; no voice selected or queried; no cloning.",
+  "candidateTurns": [
+    {
+      "turnId": 1,
+      "speaker": "yu",
+      "editorialEmotion": "apologetic",
+      "providerTagCandidate": null,
+      "textCandidate": "ごめん、待たせちゃったね。駅に着く前に連絡したつもりだったんだけど、送れてなかったみたい。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 2,
+      "speaker": "aoi",
+      "editorialEmotion": "relieved",
+      "providerTagCandidate": null,
+      "textCandidate": "うん、ちょっと心配した。でも、怒ってるわけじゃないよ。……会えたから、もういい。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 3,
+      "speaker": "yu",
+      "editorialEmotion": "concerned",
+      "providerTagCandidate": "[curious]",
+      "textCandidate": "[curious] その『もういい』、少し寂しそうに聞こえる。今日は何かあった？ 話したくなければ、無理しなくていいけど。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 4,
+      "speaker": "aoi",
+      "editorialEmotion": "vulnerable",
+      "providerTagCandidate": null,
+      "textCandidate": "会議でうまく説明できなくてさ。大したことじゃないんだけど、帰り道に、一人で考えたくなかった。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 5,
+      "speaker": "yu",
+      "editorialEmotion": "reassuring",
+      "providerTagCandidate": null,
+      "textCandidate": "そっか。無理に元気なふりをしなくてもいいよ。今日は、ちゃんと聞きたい。歩きながらでもいい？",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 6,
+      "speaker": "aoi",
+      "editorialEmotion": "touched",
+      "providerTagCandidate": null,
+      "textCandidate": "それ、反則だよ。そんな優しく言われたら、泣きそうになるじゃない。……でも、ありがとう。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 7,
+      "speaker": "yu",
+      "editorialEmotion": "playful",
+      "providerTagCandidate": "[laughs]",
+      "textCandidate": "[laughs] 泣いてもいいけど、僕のハンカチ、猫の絵なんだ。かっこつかないかもしれない。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 8,
+      "speaker": "aoi",
+      "editorialEmotion": "amused",
+      "providerTagCandidate": "[laughs]",
+      "textCandidate": "[laughs] 知ってる。前のデートでも貸してくれたでしょ。返そうと思って、今日、かばんに入れてきた。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 9,
+      "speaker": "yu",
+      "editorialEmotion": "surprised",
+      "providerTagCandidate": "[laughs]",
+      "textCandidate": "[laughs] え、じゃあ僕、ハンカチ持ってなかったんだ。頼れる恋人のつもりが、準備不足だね。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 10,
+      "speaker": "aoi",
+      "editorialEmotion": "affectionate",
+      "providerTagCandidate": null,
+      "textCandidate": "そんなことないよ。私の好きなお茶、ちゃんと二つ持ってる。そういうところ、見てないと思った？",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 11,
+      "speaker": "yu",
+      "editorialEmotion": "shy",
+      "providerTagCandidate": null,
+      "textCandidate": "……見てたんだ。温かいうちに飲もう。明日の予定は、今は決めなくていいから。もう少し、一緒に歩こう。",
+      "voiceSelection": "not_selected"
+    },
+    {
+      "turnId": 12,
+      "speaker": "aoi",
+      "editorialEmotion": "warm",
+      "providerTagCandidate": null,
+      "textCandidate": "うん。今日は、隣にいてくれるだけで十分。あ、でも、次に遅れるときは一言ね。……お茶、一つ持つよ。",
+      "voiceSelection": "not_selected"
+    }
+  ],
+  "tagNote": "Only a few documented examples are suggested. These do not guarantee the desired emotion; editorial tags are not API parameters. Do not send tags to OS TTS.",
+  "spokenCharacters": 531,
+  "candidateCharactersIncludingTags": 568,
+  "maxAttemptsProposed": 2,
+  "publicTtsReferenceUsdPer1000Characters": 0.08,
+  "illustrativeTwoAttemptUsageUsd": 0.0909,
+  "pricingNote": "Reference arithmetic, not a quote for this dialogue endpoint/account. Subscription minimum, included allowance, taxes, and tag metering not verified.",
+  "budgetProposalUsdBeforeTax": 7,
+  "budgetProposalNote": "Approval proposal only: normal monthly reference 6 plus usage contingency 1; do not assume both are charged. No automatic overage or renewal authorization.",
+  "estimatedDurationSeconds": 111.1,
+  "durationNote": "Estimate only at 300 kana/minute plus editorial pauses. No audio or measured duration exists.",
+  "futureOutput": "After separate authorization and review, turn-aligned MP3s plus audio manifest; a single mixed dialogue file does not supply turn boundaries.",
+  "permissionsStillNeeded": [
+    "Authorization to produce or speak any audio",
+    "Provider/model/voice/license approval if using a cloud service",
+    "Explicit spending cap and retry count for paid production",
+    "Separate app integration and iPhone acceptance scope"
+  ],
+  "sources": [
+    "https://elevenlabs.io/docs/overview/capabilities/text-to-dialogue",
+    "https://elevenlabs.io/docs/api-reference/text-to-dialogue/convert",
+    "https://elevenlabs.io/pricing/api",
+    "https://elevenlabs.io/docs/overview/administration/billing"
+  ]
+}
