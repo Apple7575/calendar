@@ -46,3 +46,22 @@ test('separates decks and returns each word once',()=>{
  const result=slowWords({...data,reviewHistory:[...data.reviewHistory!,extra]});
  expect(result.rows.map(r=>r.word.id)).toEqual(['d:5']);
 });
+
+test('includes exactly twice the mean, and undoing a later fast answer restores the slow preview',()=>{
+ const base=seed();
+ // Four 3-second answers plus one 8-second answer average exactly four seconds.
+ const boundary={...base,reviewHistory:[...Array.from({length:4},(_,i)=>event(base,i,3)),event(base,5,8)]};
+ expect(slowWords(boundary).rows[0]).toMatchObject({seconds:8,averageSeconds:4,ratio:2});
+ const data=history(),fast=event(data,5,5,Rating.Good,'2026-11-12T00:00:00.000Z');
+ expect(slowWords({...data,reviewHistory:[...data.reviewHistory,fast]}).rows).toEqual([]);
+ const undone={...fast,voidedAt:'2026-11-12T00:01:00.000Z'};
+ expect(slowWords({...data,reviewHistory:[...data.reviewHistory,undone]}).rows.map(r=>r.word.id)).toEqual(['d:5']);
+});
+
+test('equal timestamps follow append order and mismatched deck references do not affect the average',()=>{
+ const data=history(),fast=event(data,5,5);
+ expect(slowWords({...data,reviewHistory:[...data.reviewHistory,fast]}).rows).toEqual([]);
+ expect(slowWords({...data,reviewHistory:[fast,...data.reviewHistory]}).rows.map(r=>r.word.id)).toEqual(['d:5']);
+ const wrongDeck={...event(data,5,120),deckId:'missing'};
+ expect(slowWords({...data,reviewHistory:[...data.reviewHistory,wrongDeck]}).rows.map(r=>r.word.id)).toEqual(['d:5']);
+});
