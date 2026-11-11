@@ -16,7 +16,7 @@ test('fast tabs do not flash a spinner; slow tabs show only the latest request a
  renderer.act(()=>finishTabMeasurement('Study',stale));renderer.act(()=>jest.advanceTimersByTime(1));expect(nodes(tree)).toHaveLength(0);
  renderer.act(()=>beginTabMeasurement('Study','GoalTab'));renderer.act(()=>jest.advanceTimersByTime(120));expect(nodes(tree).length).toBeGreaterThan(0);
  renderer.act(()=>beginTabMeasurement('GoalTab','Records'));renderer.act(()=>finishTabMeasurement('Study',stale));expect(nodes(tree)).toHaveLength(0);
- renderer.act(()=>jest.advanceTimersByTime(120));expect(nodes(tree)[0].props.accessibilityLabel).toBe('기록 여는 중');
+ renderer.act(()=>jest.advanceTimersByTime(120));expect(nodes(tree)[0].props.accessibilityLabel).toBe('기록 불러오는 중');
  renderer.act(()=>finishTabMeasurement('Records',pendingTabMeasurement('Records')!));expect(nodes(tree)).toHaveLength(0);
  renderer.act(()=>tree.unmount());
 });

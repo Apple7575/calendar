@@ -5,26 +5,33 @@ import {cancelTabMeasurement,finishTabMeasurement,pendingTabMeasurement,subscrib
 
 /** Existing tabs may not emit onLayout again, so also sample on focus after their first layout. */
 export function MeasuredTabScreen({name,children}:{name:TabName;children:React.ReactNode}){
- const focused=useIsFocused(),laidOut=useRef(false),frames=useRef<number[]>([]);
+ const focused=useIsFocused(),laidOut=useRef(false),frames=useRef<number[]>([]),focus=useRef(focused),generation=useRef(0),ownedRequest=useRef<number|null>(null);
+ focus.current=focused;
  const requestId=useSyncExternalStore(subscribeTabTransitions,()=>pendingTabMeasurement(name),()=>null);
- const cancel=useCallback(()=>{frames.current.forEach(cancelAnimationFrame);frames.current=[]},[]);
+ const cancel=useCallback(()=>{generation.current++;frames.current.forEach(cancelAnimationFrame);frames.current=[]},[]);
+ const cancelOwned=useCallback(()=>{cancel();const id=ownedRequest.current;ownedRequest.current=null;if(id!==null)cancelTabMeasurement(name,id)},[cancel,name]);
  const measure=useCallback(()=>{
   cancel();
   const id=pendingTabMeasurement(name);
-  if(!focused||!laidOut.current||id===null)return;
-  if(AppState.currentState!=='active'){cancelTabMeasurement(name);return;}
+  if(!focus.current||!laidOut.current||id===null)return;
+  if(AppState.currentState!=='active'){cancelTabMeasurement(name,id);return;}
+  ownedRequest.current=id;
+  const ticket=generation.current;
+  const current=()=>focus.current&&generation.current===ticket&&ownedRequest.current===id&&pendingTabMeasurement(name)===id&&AppState.currentState==='active';
   frames.current.push(requestAnimationFrame(()=>{
+   if(!current())return;
    frames.current.push(requestAnimationFrame(()=>{
-    if(AppState.currentState==='active')finishTabMeasurement(name,id);
+    if(!current())return;
+    ownedRequest.current=null;finishTabMeasurement(name,id);
    }));
   }));
  },[focused,name,cancel,requestId]);
  useLayoutEffect(()=>{
   const listener=AppState.addEventListener('change',state=>{
-   if(state!=='active'){cancel();cancelTabMeasurement(name);}
+   if(state!=='active')cancelOwned();
   });
   return()=>listener.remove();
- },[cancel,name]);
- useLayoutEffect(()=>{measure();return cancel},[measure,cancel]);
+ },[cancelOwned]);
+ useLayoutEffect(()=>{if(focused)measure();else cancelOwned();return cancelOwned},[focused,measure,cancelOwned]);
  return <View style={{flex:1}} onLayout={()=>{laidOut.current=true;measure()}}>{children}</View>;
 }

@@ -11,6 +11,6 @@ export function TabTransitionFeedback(){
  useEffect(()=>{setVisibleId(null);if(!pending)return;const timer=setTimeout(()=>setVisibleId(pending.id),120);return()=>clearTimeout(timer)},[pending?.id]);
  useEffect(()=>{const cancel=()=>{const current=pendingTabTransition();if(current)cancelTabMeasurement(current.to);};const listener=AppState.addEventListener('change',state=>{if(state!=='active')cancel();});return()=>{listener.remove();cancel();}},[]);
  if(!pending||pending.id!==visibleId)return null;
- const label=labels[pending.to]+' 여는 중';
+ const label=labels[pending.to]+' 불러오는 중';
  return <View testID="tab-transition-feedback" pointerEvents="none" accessibilityRole="progressbar" accessibilityLabel={label} accessibilityLiveRegion="polite" style={{position:'absolute',top:insets.top+8,left:16,right:16,alignItems:'center',zIndex:20}}><View style={{flexDirection:'row',alignItems:'center',gap:8,padding:10,borderRadius:18,backgroundColor:c.card}}><ActivityIndicator color={c.primary}/><Text style={{color:c.text,fontSize:13}}>{label}</Text></View></View>;
 }

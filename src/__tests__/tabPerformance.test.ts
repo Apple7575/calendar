@@ -1,5 +1,5 @@
 import React from 'react';
-import {beginTabMeasurement,finishTabMeasurement,pendingTabMeasurement,tabPerformanceLines} from '../lib/tabPerformance';
+import {beginTabMeasurement,cancelTabMeasurement,finishTabMeasurement,pendingTabMeasurement,tabPerformanceLines} from '../lib/tabPerformance';
 const mockFocus={value:true};
 const mockLifecycle={listeners:new Set<(state:string)=>void>()};
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>mockFocus.value}));
@@ -43,6 +43,7 @@ test('cold tab waits for layout; warm tab samples again on focus, blur cancels f
  expect(frames.size).toBe(1);
  mockFocus.value=false;renderer.act(()=>tree.update(React.createElement(MeasuredTabScreen,{name:'Study',children:null})));
  expect(frames.size).toBe(0);
+ expect(pendingTabMeasurement('Study')).toBeNull();
  renderer.act(()=>tree.unmount());request.mockRestore();cancel.mockRestore();
 });
 
@@ -93,4 +94,32 @@ test('a rapid away-and-back request finishes the newest ID even if focus stays t
  const latest=pendingTabMeasurement('Study');expect(latest).not.toBeNull();
  tick();tick();expect(pendingTabMeasurement('Study')).toBeNull();
  renderer.act(()=>tree.unmount());request.mockRestore();cancel.mockRestore();
+});
+
+test.each([false,true])('mounted blur cancels its request and rejects a dequeued RAF; after first frame=%s',afterFirstFrame=>{
+ let serial=0;mockFocus.value=true;(AppState as any).currentState='active';
+ const frames=new Map<number,FrameRequestCallback>();
+ const request=jest.spyOn(globalThis,'requestAnimationFrame').mockImplementation(cb=>{frames.set(++serial,cb);return serial});
+ const cancel=jest.spyOn(globalThis,'cancelAnimationFrame').mockImplementation(id=>{frames.delete(id)});
+ const tick=()=>{const work=[...frames.values()];frames.clear();renderer.act(()=>work.forEach(cb=>cb(0)))};
+ const before=tabPerformanceLines();let tree:any;
+ renderer.act(()=>{beginTabMeasurement('Today','Study');tree=renderer.create(React.createElement(MeasuredTabScreen,{name:'Study',children:null}))});
+ renderer.act(()=>tree.root.findByType('View').props.onLayout());
+ if(afterFirstFrame)tick();
+ const late=[...frames.values()][0];expect(typeof late).toBe('function');
+ mockFocus.value=false;renderer.act(()=>tree.update(React.createElement(MeasuredTabScreen,{name:'Study',children:null})));
+ expect(frames.size).toBe(0);expect(pendingTabMeasurement('Study')).toBeNull();
+ renderer.act(()=>late(0));expect(frames.size).toBe(0);expect(tabPerformanceLines()).toEqual(before);
+ // An old callback/cleanup must not erase a newer request for another route.
+ renderer.act(()=>beginTabMeasurement('Today','Records'));const latest=pendingTabMeasurement('Records');
+ renderer.act(()=>late(0));renderer.act(()=>tree.unmount());expect(pendingTabMeasurement('Records')).toBe(latest);
+ renderer.act(()=>finishTabMeasurement('Records',latest!));
+ request.mockRestore();cancel.mockRestore();
+});
+
+test('request-id cancellation cannot clear a newer request for the same target',()=>{
+ beginTabMeasurement('Today','Study');const old=pendingTabMeasurement('Study')!;
+ beginTabMeasurement('Records','Study');const latest=pendingTabMeasurement('Study')!;
+ cancelTabMeasurement('Study',old);expect(pendingTabMeasurement('Study')).toBe(latest);
+ finishTabMeasurement('Study',latest);
 });
