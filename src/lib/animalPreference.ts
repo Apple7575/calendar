@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useEffect,useSyncExternalStore} from 'react';
 import type {AnimalCharacterId} from '../features/routine/animalAssets';
-const choices=['C01','C02','C03','C04','C05'],key='routine.animal.character.v1',listeners=new Set<()=>void>();
+import {animalCharacters} from '../features/routine/animalAssets';
+const choices:readonly string[]=animalCharacters.map(c=>c.id),key='routine.animal.character.v1',listeners=new Set<()=>void>();
 let selected:AnimalCharacterId='C01',loading:Promise<void>|undefined,writes=Promise.resolve();
 const emit=()=>listeners.forEach(fn=>fn());
 const subscribe=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn)};};
