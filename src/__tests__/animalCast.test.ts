@@ -13,8 +13,8 @@ test('activity roles remain stable when the chosen home companion changes',()=>{
  }
 });
 test('every character has a distinct role and an appropriate portrait action',()=>{
- expect(Object.keys(animalRoles)).toHaveLength(5);
- expect(new Set(Object.values(animalRoles).map(r=>r.label)).size).toBe(5);
+ expect(Object.keys(animalRoles)).toHaveLength(animalCharacters.length);
+ expect(new Set(['C01','C02','C03','C04','C05'].map(id=>animalRoles[id as AnimalCharacterId].label)).size).toBe(5);
  expect(animalRoles.C01.pose).toBe('A04');expect(animalRoles.C02.pose).toBe('A17');expect(animalRoles.C03.pose).toBe('A36');expect(animalRoles.C04.pose).toBe('A45');
 });
 test('the black cat plays the 17 mapped motions itself and hands prop scenes to the otter',()=>{

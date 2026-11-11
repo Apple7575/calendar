@@ -5,6 +5,18 @@ export const animalRoles:Record<AnimalCharacterId,{label:string;pose:AnimalActio
  C03:{label:'집중 · 운동',pose:'A36'},
  C04:{label:'저녁 · 일기',pose:'A45'},
  C05:{label:'홈 친구',pose:'A02'},
+ C06:{label:'기본 대기',pose:'A01'},
+ C07:{label:'기본 대기',pose:'A01'},
+ C08:{label:'기본 대기',pose:'A01'},
+ C09:{label:'인사 친구',pose:'A01'},
+ C10:{label:'기본 대기',pose:'A01'},
+ C11:{label:'기본 대기',pose:'A01'},
+ C12:{label:'기본 대기',pose:'A01'},
+ C13:{label:'기본 대기',pose:'A01'},
+ C14:{label:'기본 대기',pose:'A01'},
+ C15:{label:'인사 친구',pose:'A01'},
+ C16:{label:'기본 대기',pose:'A01'},
+ C17:{label:'기본 대기',pose:'A01'},
 };
 /** Prop scenes the black cat has no clip for. The otter plays them instead of a look-alike (Diana, BL-107). */
 const BLACK_CAT_PROP_SCENES:AnimalActionId[]=['A41','A42','A43','A47','A48','A49','A54','A55','A56','A57','A59'];
