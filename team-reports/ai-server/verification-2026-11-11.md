@@ -11,7 +11,7 @@ worktree `C:/Users/SSAFY/orca/workspaces/routine/bladderwrack/server-security`
 | `npm.cmd run typecheck` | exit 0, tsc 오류 없음 | tsconfig가 supabase를 제외해요. 서버 타입·SQL 검사가 아니에요 |
 | 아래 Jest 8개 파일 | **8/8 파일, 106/106 테스트 통과**, exit 0 | 가짜 인증·집계·외부 응답을 써요. 유료 호출 없음 |
 | 기존 화면 테스트 출력 | speakingKoLines.test.ts의 unmount에서 React act 경고 **2건** | 테스트는 통과했어요. 이번에 코드·테스트 수정은 안 했어요 |
-| 문서 검사 | 상대 링크·필수 카드·코드 근거·변경 범위·diff 공백 검사 | 최종 결과는 codex-reports/sophie.md에 덧붙여요 |
+| 문서 검사 | Markdown 6개·상대 링크 4개·배포 필수 카드·문서만 변경·Co-Authored-By 없음 통과, diff 공백 검사 통과 | 첫 PowerShell→Node 파이프 검사는 한글 문자열 인코딩으로 실패했고 Unicode escape로 재실행해 통과했어요. 최종 결과는 codex-reports/sophie.md에도 덧붙여요 |
 
 실행한 테스트:
 
