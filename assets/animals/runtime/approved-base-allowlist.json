@@ -174,7 +174,35 @@
       "bytes": 20941,
       "approval_basis": "CEO_MOUTH_POSITION_CORRECTION_REQUEST",
       "evidence": {
-        "status": "EXACT_SHA_VISUAL_CONFIRMATION_PENDING"
+        "status": "PASS_NARROW_MOUTH_VISUAL",
+        "scope": "Exact mouth-position correction only; no new motion or rotation approval",
+        "june": "PASS_NARROW_MOUTH_VISUAL",
+        "diana": "PASS_NARROW_MOUTH_VISUAL",
+        "P2_resolved": true,
+        "app_inclusion_authorized": true,
+        "documents": [
+          {
+            "document": "Desktop/routine-portfolio/team-reports/design/animals-11-20261111/diana/APP-MOTION-ALLOWLIST.json",
+            "document_sha256": "b39acba4d9fbfeec4782862405b8d39ddd445c58a349868ed11ad1b419d9c067"
+          },
+          {
+            "document": "Desktop/routine-portfolio/team-reports/design/animals-11-20261111/diana/ELEPHANT-MOUTH-b2072b2f-VERDICT.json",
+            "document_sha256": "7a5b4af7a09d49354333dae4525585f8686e5f819a134c2f19875d7755ad1da5"
+          },
+          {
+            "document": "Desktop/routine-portfolio/team-reports/design/animals-11-20261111/diana/ELEPHANT-MOUTH-b2072b2f-RESULT.md",
+            "document_sha256": "d83755158fdb78621137c2d7d664e879e045436e38054aa700eb11982524e87f"
+          },
+          {
+            "document": "projects/routine/team-reports/assets/rey-inbox/animals-11-june-review/elephant-mouth-p2-b2072b2f/verdict.json",
+            "document_sha256": "e488697b488363a130d8e0bfaafe3648b694d237a2af44247acc3863031ad017"
+          },
+          {
+            "document": "projects/routine/team-reports/assets/rey-inbox/animals-11-june-review/elephant-mouth-p2-result.md",
+            "document_sha256": "86c10d42d811d71d84f4375b5d64d5927c7626161ac7b58de035cb6ab6ac771e"
+          }
+        ],
+        "native_iphone_verified": false
       }
     }
   ]
