@@ -34,7 +34,8 @@ export function speakingPace(r:Pick<SpeakingRecord,'answer'|'answerChars'|'secon
  if(seconds<MIN_SECONDS||chars<MIN_CHARS)return null;
  const counts=new Map<string,number>();
  const text=' '+r.answer.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ')+' ';
- for(const p of FILLER_PHRASES_EN){const n=text.split(' '+p+' ').length-1;if(n>0)counts.set(p,n)}
+ // Keep the trailing space for the next match: "you know you know" contains two phrases.
+ for(const p of FILLER_PHRASES_EN){const n=(text.match(new RegExp(' '+p+'(?= )','g'))??[]).length;if(n>0)counts.set(p,n)}
  for(const w of text.trim().split(' ')){if(FILLERS_KO.includes(w)||FILLERS_EN.includes(w))counts.set(w,(counts.get(w)??0)+1)}
  const top=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3).map(([w,n])=>w+' '+n+'번');
  return {perMinute:Math.round(chars/(seconds/60)),fillers:[...counts.values()].reduce((a,b)=>a+b,0),top};

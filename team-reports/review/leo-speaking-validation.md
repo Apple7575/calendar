@@ -25,5 +25,12 @@
 
 전체 Jest·EAS 빌드·배포·merge·push는 하지 않았어요. package.json에 build/lint 스크립트는 없어요. 네이티브·타이머·보상 규칙을 바꾸지 않아 screen-time 검사는 이번 변경 범위 밖이에요. 대표님 확인 필요: 실제 복사 형식과 기기의 가독성이에요.
 
-최종 UI 변경 뒤 
-pm.cmd run typecheck 종료 0과 git diff --check 통과를 확인했어요.
+최종 UI 변경 뒤 `npm.cmd run typecheck` 종료 0과 `git diff --check` 통과를 확인했어요.
+
+## 완료 후 추가 개선 · 연속 영어 군말
+
+`you know, you know, I mean I mean` 네 구절이 두 번으로 집계되는 것을 재현했어요. 기존 split이 앞 구절의 뒤 공백을 소비해서 다음 구절을 건너뛰었어요. 뒤 공백은 lookahead로 확인하고 소비하지 않도록 수정했어요. 고정된 기존 군말 목록·정확한 단어 경계·속도·보상 계산은 유지해요.
+
+RED `9bf0052a`: `npm.cmd test -- --runInBand src/__tests__/speakingReview.test.ts`에서 새 시험 1개 실패(예상 4, 실제 2), 기존 8개 통과예요.
+
+최종 GREEN: `npm.cmd run typecheck` 종료 0 뒤 세 관련 파일을 함께 실행했어요. `npm.cmd test -- --runInBand src/__tests__/speakingReview.test.ts src/__tests__/speakingKoLines.test.ts src/__tests__/speakingImport.test.ts --coverage --collectCoverageFrom=src/lib/speakingReview.ts --collectCoverageFrom=src/lib/speakingImport.ts --coverageReporters=text` 결과 3개 스위트·102개 시험 통과예요. 두 모듈 합산 줄·함수 100%, 분기 96.59%예요. `git diff --check`도 통과했어요.
