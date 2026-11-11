@@ -2,11 +2,11 @@ import React from 'react';
 // react-test-renderer에는 타입 패키지가 없어 require로 불러온다.
 const renderer=require('react-test-renderer'),{act}=renderer;
 
-const mockCalls={pause:0};
+const mockCalls={pause:0,resume:0};
 jest.mock('lottie-react-native',()=>{
  const React=require('react');
  return {__esModule:true,default:React.forwardRef((props:any,ref:any)=>{
-  React.useImperativeHandle(ref,()=>({play:()=>{},resume:()=>{},pause:()=>{mockCalls.pause++}}));
+  React.useImperativeHandle(ref,()=>({play:()=>{},resume:()=>{mockCalls.resume++},pause:()=>{mockCalls.pause++}}));
   return React.createElement('LottieView',props);
  })};
 });
@@ -19,7 +19,7 @@ const lottie=(tree:any)=>tree.root.findByType('LottieView' as any);
 
 // iOS에서는 처음 만들 때 onAnimationLoaded가 JS까지 오지 않는다. 이 이벤트 없이도 재생돼야 한다.
 describe('native BoriAnimation',()=>{
- beforeEach(()=>{mockCalls.pause=0});
+ beforeEach(()=>{mockCalls.pause=0;mockCalls.resume=0});
  it('plays without waiting for the load event',()=>{
   expect(lottie(render(element(true))).props.autoPlay).toBe(true);
  });
@@ -32,7 +32,9 @@ describe('native BoriAnimation',()=>{
   act(()=>{tree.update(element(false))});
   expect(mockCalls.pause).toBeGreaterThan(0);
   expect(lottie(tree).props.autoPlay).toBe(false);
+  const before=mockCalls.resume;
   act(()=>{tree.update(element(true))});
+  expect(mockCalls.resume).toBe(before+1);
   expect(lottie(tree).props.autoPlay).toBe(true);
  });
 });
