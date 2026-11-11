@@ -70,7 +70,18 @@ function mark(s:string){
 const SAME_ANYWHERE=37,ONCE_PER_PASTE=8;
 const valid=(r:SpeakingImport|null|undefined):r is SpeakingImport=>!!r&&typeof r==='object'&&typeof r.id==='string'&&Array.isArray(r.fingerprints);
 export const speakingImports=(data:RoutineData):SpeakingImport[]=>Array.isArray(data.speakingImports)?data.speakingImports.filter(valid):[];
-const knownMarks=(data:RoutineData)=>new Set(speakingImports(data).flatMap(r=>r.fingerprints));
+/** A quarantined row can still say "already registered". Never restore its counts, payouts or active record. */
+function setAsideImports(data:RoutineData):{id?:unknown;fingerprints?:unknown}[]{
+ return (Array.isArray(data.setAside)?data.setAside:[]).flatMap(row=>{
+  const values=row?.where==='speakingImports'&&Array.isArray(row.value)?row.value:
+   typeof row?.where==='string'&&/^speakingImports\[\d+\]$/.test(row.where)?[row.value]:[];
+  return values.filter(v=>v&&typeof v==='object'&&!Array.isArray(v));
+ });
+}
+const knownMarks=(data:RoutineData)=>new Set([
+ ...speakingImports(data).flatMap(r=>r.fingerprints),
+ ...setAsideImports(data).flatMap(r=>Array.isArray(r.fingerprints)?r.fingerprints.filter((f):f is string=>typeof f==='string'):[]),
+]);
 
 /** The confirm step. Marks are per line, so a turn split differently between two pastes still matches. */
 export function prepareSpeakingImport(data:RoutineData,raw:string,mode:ImportMode){
@@ -125,7 +136,7 @@ export function speakingImportCredit(data:RoutineData,input:readonly CreditLine[
 
 /** Once per id, whatever was tapped or retried. The record, the board and the time are written together. */
 export function registerSpeakingImport(data:RoutineData,input:{id:string;language:ImportLanguage;mode:ImportMode;lines:readonly CreditLine[]},now=Date.now()):RoutineData{
- const rows=speakingImports(data);if(rows.some(r=>r.id===input.id)||!canStartSpeaking(data))return data;
+ const rows=speakingImports(data);if(rows.some(r=>r.id===input.id)||setAsideImports(data).some(r=>r.id===input.id)||!canStartSpeaking(data))return data;
  const c=speakingImportCredit(data,input.lines,input.language,now);
  if(!c.lines.length)return data;
  const record:SpeakingImport={id:input.id,source:'chatgpt',language:input.language,mode:input.mode,at:new Date(now).toISOString(),day:c.key,confirmedChars:c.lines.reduce((n,l)=>n+l.chars,0),fingerprints:c.lines.map(l=>l.fingerprint),rewardDay:c.key,creditedChars:c.credited,stepsPaid:c.paid,minutes:c.minutes,...(c.capped?{capped:true}:{}),...(c.similar?{uncounted:'similar' as const}:{})};
