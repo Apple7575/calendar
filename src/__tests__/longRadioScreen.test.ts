@@ -1,16 +1,16 @@
 // BL-124: long radio screens (word preview, sound only, text follow, walking big), word sheet, study home line and guard.
 import React from 'react';
-import {Text,View} from 'react-native';
+import {Text,TextInput,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#000',primary:'#0a0',primarySoft:'#cfc',border:'#ccc',card:'#fff',surface:'#fff',textMuted:'#666'}})}));
+jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:{text:'#000',primary:'#0a0',primarySoft:'#cfc',border:'#ccc',card:'#fff',surface:'#fff',textMuted:'#666'}})}));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
  return {Icon:()=>null,CardView:box,Page:({title,children,footer}:any)=>R.createElement(View,null,R.createElement(Text,null,title),children,footer),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),
-  Action:({label,disabled,onPress}:any)=>R.createElement(Text,{testID:'action',disabled,onPress},label),Link:({label,onPress}:any)=>R.createElement(Text,{testID:'link',onPress},label)};
+  Action:({label,accessibilityLabel,disabled,onPress}:any)=>R.createElement(Text,{testID:'action',accessibilityLabel,disabled,onPress:disabled?undefined:onPress},label),Link:({label,onPress}:any)=>R.createElement(Text,{testID:'link',onPress},label)};
 });
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title,onPress}:any)=>R.createElement(Text,{onPress},title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
@@ -33,11 +33,28 @@ const now=new Date('2026-11-10T08:00:00+09:00');
 async function mount(e:React.ReactElement){let tree:any;await renderer.act(async()=>{tree=renderer.create(e)});return tree;}
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join(''));
 const textOf=(n:any)=>n.findAllByType(Text).map((t:any)=>[t.props.children].flat().join('')).join('');
-const byLabel=(tree:any,label:string)=>tree.root.find((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function');
+const byLabel=(tree:any,label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function').at(-1);
 const byText=(tree:any,label:string)=>tree.root.findAll((n:any)=>typeof n.props.onPress==='function'&&textOf(n)===label)[0];
 const press=async(node:any)=>renderer.act(async()=>{(node.props.onPress??(()=>node.props.onValueChange(true)))()});
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(()=>{setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.rate].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
+
+test('choose an N2 story, start its own audio, and reopen on its matching transcript',async()=>{
+ const programs=require('../lib/longRadio').longRadioPrograms(),n2=programs.find((p:any)=>p.id==='n2-09');
+ let tree=await mount(el());
+ await press(tree.root.find((n:any)=>n.type===Text&&n.props.children==='이야기 고르기'&&n.props.onPress));
+ expect(texts(tree).join(' ')).toContain('N2 목표 이야기 10편');
+ await press(tree.root.find((n:any)=>n.type===Text&&n.props.children===n2.title&&n.props.onPress));
+ expect(texts(tree).join(' ')).toContain(n2.title);
+ await press(tree.root.findAllByProps({testID:'action'}).find((n:any)=>n.props.children==='듣기 시작'));
+ expect(mockPlayer.start.mock.calls[0][0]).toEqual(n2.sentences);
+ await renderer.act(async()=>tree.unmount());
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:12});
+ tree=await mount(el());
+ expect(texts(tree).join(' ')).toContain(n2.title);
+ expect(texts(tree).join(' ')).toContain('구간 4 / 12');
+ await renderer.act(async()=>tree.unmount());
+});
 
 test('before listening: unfamiliar words (not learned yet) are listed with a tap-for-meaning sheet; start plays all 51 sentences from the first',async()=>{
  const tree=await mount(el()),t=texts(tree).join(' ');
@@ -74,7 +91,7 @@ test('playing, sound only: place, speed, previous / next, pause, and text is off
  mockPlayer.state=snap({status:'playing',index:13});
  const tree=await mount(el()),t=texts(tree).join(' ');
  expect(t).toContain('문장 14 / 51');
- expect(t).toContain('글 함께 보기');
+ expect(t).toContain('대본');
  expect(t).not.toContain('みなさん');
  await press(byLabel(tree,'다음 문장'));
  expect(mockPlayer.seek).toHaveBeenLastCalledWith(14);
@@ -89,7 +106,7 @@ test('playing, sound only: place, speed, previous / next, pause, and text is off
 test('text follow: the switch shows the sentences with the current one marked; tapping a sentence plays from there; meaning / reading are opt-in',async()=>{
  mockPlayer.state=snap({status:'playing',index:1});
  const tree=await mount(el());
- await press(tree.root.find((n:any)=>n.props.accessibilityLabel==='글 함께 보기'&&typeof n.props.onValueChange==='function'));
+ await press(byText(tree,'대본'));
  const t=texts(tree).join(' ');
  expect(t).toContain('みなさん、おはようございます。');
  expect(t).toContain('2 · 지금');
@@ -107,7 +124,7 @@ test('text follow: the switch shows the sentences with the current one marked; t
 test('walking view: only the current sentence is large; prev / next stay; "작게" goes back',async()=>{
  mockPlayer.state=snap({status:'playing',index:2});
  const tree=await mount(el());
- await press(tree.root.find((n:any)=>n.props.accessibilityLabel==='글 함께 보기'&&typeof n.props.onValueChange==='function'));
+ await press(byText(tree,'대본'));
  await press(byText(tree,'큰 글자'));
  expect(textOf(tree.root.find((n:any)=>n.props.accessibilityLabel==='지금 문장'))).toContain('今日は 朝の さんぽの 話を します。');
  expect(byLabel(tree,'다음 문장')).toBeTruthy();
@@ -140,5 +157,60 @@ test('guard: stops the radio during a focus run',async()=>{
  mockRoutine.data={...emptyData(),bookTimer:{id:'t',subject:'수학',startedAt:'2026-11-10T00:00:00Z',phase:'focus',endsAt:0,remaining:60,running:true}};
  const tree=await mount(React.createElement(LongRadioGuard));
  expect(mockPlayer.stop).toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('captured source and typed word survive playback advancing, without any seek or restart',async()=>{
+ mockPlayer.state=snap({status:'playing',index:0});
+ const tree=await mount(el());await press(byText(tree,'대본'));
+ await press(byLabel(tree,'1번째 문장에서 단어 담기'));
+ const field=(label:string)=>tree.root.findAllByType(TextInput).find((n:any)=>n.props.accessibilityLabel===label);
+ const original=field('선택할 일본어 원문').props.value;
+ await renderer.act(async()=>field('저장할 단어').props.onChangeText(original.slice(0,2)));
+ mockPlayer.state=snap({status:'playing',index:5});await renderer.act(async()=>tree.update(el()));
+ expect(field('선택할 일본어 원문').props.value).toBe(original);
+ expect(field('저장할 단어').props.value).toBe(original.slice(0,2));
+ expect(mockPlayer.seek).not.toHaveBeenCalled();expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.stop).not.toHaveBeenCalled();
+ await press(tree.root.findAllByProps({testID:'action'}).find((n:any)=>n.props.children==='취소'));
+ expect(texts(tree).join(' ')).toContain('지금 문장으로');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('large transcript exploration pins the original while playback continues and has an explicit return',async()=>{
+ mockPlayer.state=snap({status:'playing',index:0});const tree=await mount(el());await press(byText(tree,'대본'));await press(byText(tree,'큰 글자'));
+ const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장'),original=textOf(current);
+ await renderer.act(async()=>current.parent.props.onTouchStart());
+ mockPlayer.state=snap({status:'playing',index:5});await renderer.act(async()=>tree.update(el()));
+ expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 문장'))).toBe(original);
+ expect(mockPlayer.seek).not.toHaveBeenCalled();await press(tree.root.findAllByProps({testID:'action'}).find((n:any)=>n.props.children==='지금 문장으로'));
+ expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장'))).not.toBe(original);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('actual N2 segments retain units and captured original while its audio advances',async()=>{
+ const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:n2.sentences.length});
+ const tree=await mount(el());await press(byText(tree,'대본'));
+ expect(byLabel(tree,'이전 구간')).toBeTruthy();expect(byLabel(tree,'다음 구간')).toBeTruthy();
+ expect(byLabel(tree,'4번째 구간부터 듣기')).toBeTruthy();
+ if(!n2.sentences.some((s:any)=>s.reading))expect(byText(tree,'읽기 보기')).toBeUndefined();
+ await press(byLabel(tree,'4번째 구간에서 단어 담기'));
+ const field=(label:string)=>tree.root.findAllByType(TextInput).find((n:any)=>n.props.accessibilityLabel===label);
+ expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[3].ja);
+ await renderer.act(async()=>field('저장할 단어').props.onChangeText(n2.sentences[3].ja.slice(0,2)));
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[7],index:7,total:n2.sentences.length});
+ await renderer.act(async()=>tree.update(el()));
+ expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[3].ja);
+ expect(field('저장할 단어').props.value).toBe(n2.sentences[3].ja.slice(0,2));
+ await press(tree.root.findAllByProps({testID:'action'}).find((n:any)=>n.props.children==='취소'));
+ expect(texts(tree).join(' ')).toContain('지금 구간으로');
+ await press(byText(tree,'큰 글자'));
+ const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 구간');
+ expect(textOf(current)).toBe(n2.sentences[7].ja);
+ await renderer.act(async()=>current.parent.props.onTouchStart());
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[8],index:8,total:n2.sentences.length});
+ await renderer.act(async()=>tree.update(el()));
+ expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 구간'))).toBe(n2.sentences[7].ja);
+ expect(mockPlayer.seek).not.toHaveBeenCalled();expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.stop).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });

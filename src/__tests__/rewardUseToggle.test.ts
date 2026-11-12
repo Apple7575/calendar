@@ -47,3 +47,22 @@ test('during a rest the switch starts reward use',async()=>{
  expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');await renderer.act(async()=>tree.unmount());
 });
 test('the switch pays from the saved record while a word answer is still saving',async()=>{const key=mockContext.dayKey;mockContext.saved={...mockContext.data,days:{...mockContext.data.days,[key]:{...mockContext.data.days[key],paid:{morning:10,words:15,gym:0}}}};let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle))});await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));expect((syncRoutineRewards as jest.Mock).mock.calls[0][1].words).toBe(15);await renderer.act(async()=>tree.unmount());});
+
+test.each([{}, {inline:true}, {toolbar:true}])('ON shows a separate gate waiting status and preserved total balance: %j',async props=>{
+ Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,props))});
+ const text=JSON.stringify(tree.toJSON());
+ expect(text).toContain('관문 대기 · 제한 앱 잠김');expect(text).toContain('남은 총 시간');
+ expect(tree.root.findByType(Switch).props.value).toBe(true);
+ expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+test('a zero balance can still show the last ON setting but cannot start use or invite a gate pass',async()=>{
+ Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:10,consumedMinutes:90});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle))});
+ const text=JSON.stringify(tree.toJSON());expect(text).toContain('잔액 0분 · 제한 앱 잠김');expect(text).not.toContain('관문 지나기');
+ expect(tree.root.findByType(Switch).props.value).toBe(true);
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(false));
+ expect(runScreenTimeAction).toHaveBeenCalledWith('pauseRewardUse');
+ await renderer.act(async()=>tree.unmount());
+});

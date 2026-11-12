@@ -16,8 +16,8 @@ jest.mock('../features/routine/ui',()=>{
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title}:any)=>R.createElement(Text,null,title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
-const mockPlayer={state:{status:'idle',index:0,total:0,step:null} as any,start:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{})};
-jest.mock('../lib/commuteRadioPlayer',()=>({radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
+const mockPlayer={state:{status:'idle',index:0,total:0,step:null} as any,start:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(_v:number)=>{})};
+jest.mock('../lib/commuteRadioPlayer',()=>({RADIO_RATES:[.8,1,1.2,1.5],setRadioRate:(v:number)=>mockPlayer.rate(v),radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
 
 const {n3Deck}=require('../lib/n3Deck');
 const {emptyData,encodeCard,mergePublishedDeck,routineDay}=require('../lib/routineModel');
@@ -78,6 +78,27 @@ test('study home line: "듣기 · 오늘 복습 N장", hidden with no review car
  expect((await texts(React.createElement(CommuteRadioHomeLine,{onOpen:()=>{}}))).map(x=>x.text)).toEqual(['듣기 · 오늘 복습 2장']);
  mockRoutine.data=due(0);
  expect(await texts(React.createElement(CommuteRadioHomeLine,{onOpen:()=>{}}))).toEqual([]);
+});
+
+test('content/rate controls have selected states and sentence-only is passed to the player',async()=>{
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ const control=(label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function')[0];
+ await renderer.act(async()=>control('예문만').props.onPress());
+ expect(control('예문만').props.accessibilityState.checked).toBe(true);
+ await renderer.act(async()=>control('1.2배속').props.onPress());expect(mockPlayer.rate).toHaveBeenCalledWith(1.2);
+ await renderer.act(async()=>tree.root.findAllByProps({testID:'action'})[0].props.onPress());
+ expect(mockPlayer.start.mock.calls[0][0].map((s:any)=>s.kind)).toEqual(['sentence','sentence']);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('registered Korean can be hidden and unavailable translations are honest',async()=>{
+ mockPlayer.state={status:'playing',index:1,total:2,card:1,cards:1,step:{front:'会社',kind:'sentence',wordMeaning:'회사',sentence:'会社へ行きます。',sentenceMeaning:''}};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ const text=()=>tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
+ expect(text()).toContain('会社へ行きます。');expect(text()).toContain('단어 뜻 · 회사');expect(text()).toContain('등록된 한국어 해석이 없어요.');
+ const toggle=()=>tree.root.findAll((n:any)=>n.props.accessibilityRole==='switch'&&typeof n.props.onPress==='function')[0];
+ await renderer.act(async()=>toggle().props.onPress());expect(toggle().props.accessibilityState.checked).toBe(false);expect(text()).not.toContain('단어 뜻 · 회사');
+ await renderer.act(async()=>tree.unmount());
 });
 
 test('guard: a focus run starting stops the radio; a break does not',async()=>{

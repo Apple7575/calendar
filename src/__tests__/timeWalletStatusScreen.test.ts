@@ -1,0 +1,24 @@
+import React from 'react';
+import {emptyData,emptyDay} from '../lib/routineModel';
+import {TimeWalletScreen} from '../features/routine/TimeWalletScreen';
+let mockContext:any;
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
+jest.mock('../features/routine/ui',()=>{const React=require('react'),{Text,View}=require('react-native');return {Copy:({children}:any)=>React.createElement(Text,null,children),CardView:({children}:any)=>React.createElement(View,null,children),Page:({children}:any)=>React.createElement(View,null,children),Action:()=>null,u:{between:{}}}});
+jest.mock('../features/routine/experience',()=>({MenuRow:()=>null}));
+jest.mock('../features/routine/MetricParts',()=>{const React=require('react'),{Text,View}=require('react-native');return {MetricHero:({label,value,children}:any)=>React.createElement(View,{testID:'hero'},React.createElement(Text,null,label),React.createElement(Text,null,value),children),WeekBars:()=>null}});
+jest.mock('../features/routine/RewardUseToggle',()=>({RewardUseToggle:()=>null}));
+jest.mock('../features/routine/RewardSourcesCard',()=>({RewardSourcesCard:()=>null}));
+jest.mock('../features/routine/EmergencyUnlockScreen',()=>({EmergencyUnlockLink:()=>null}));
+jest.mock('../lib/metricWeek',()=>({timeWeek:()=>[]}));
+test('gate waiting keeps total 30 and immediate available 0 separately visible',async()=>{
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+ const key='2026-11-11',data=emptyData();data.days[key]={...emptyDay(),paid:{morning:10,words:20,gym:0}};
+ mockContext={data,dayKey:key,native:{supported:true,authorized:true,enabled:true,rewardMode:true,day:key,morningComplete:true,usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0,grantedMinutes:30,consumedMinutes:0,locked:true}};
+ const renderer=require('react-test-renderer');let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(TimeWalletScreen,{navigation:{navigate:jest.fn()}} as any))});
+ const hero=tree.root.findByProps({testID:'hero'});
+ const texts=hero.findAllByType(require('react-native').Text).map((node:any)=>node.props.children).flat().join(' ');
+ expect(texts).toContain('남은 총 시간 30');expect(texts).toContain('지금 바로 사용 가능 0');
+ expect(texts).toContain('관문 대기 · 제한 앱 잠김');expect(texts).toContain('이번 통행권 남은 시간 0');
+ await renderer.act(async()=>tree.unmount());
+});

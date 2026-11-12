@@ -1,3 +1,4 @@
+import {tabPerformanceLines} from './tabPerformance';
 import {Dimensions,Keyboard,Platform} from 'react-native';
 import type {ScreenTimeStatus} from './screenTime';
 import {buildStrangeReport,recentStrangeErrors,type StrangeDevice} from './strangeReport';
@@ -32,8 +33,9 @@ export function strangeReportText(where:string,routine:StrangeRoutine|null,now=n
  const checklistBuild=latestBuild();
  const probe=collectSelfCheckProbe({checklistBuild,native:routine?.native??null,ready:routine?.ready??false,error:routine?.error??null});
  const selfCheck=evaluateSelfCheck(probe).filter(r=>routine||r.id!=='records');
- return buildStrangeReport({now,where,installedBuild:probe.installedBuild,checklistBuild,platform:Platform.OS,osVersion:Platform.Version??null,
+ const report=buildStrangeReport({now,where,installedBuild:probe.installedBuild,checklistBuild,platform:Platform.OS,osVersion:Platform.Version??null,
   screen:currentTrailScreen(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors(),device:strangeDevice()});
+ return [report,...tabPerformanceLines()].join('\n');
 }
 
 export const STRANGE_COPIED='지금 상황을 복사했어요. 개인 기록(일기·사진·금액·입력 글)은 담지 않았어요. PM에게 붙여 넣고, 무엇이 이상했는지 한 줄 적어 주세요.';
