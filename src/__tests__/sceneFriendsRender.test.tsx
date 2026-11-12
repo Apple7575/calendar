@@ -7,6 +7,7 @@ jest.mock('../features/routine/RoutineProvider',()=>({useOptionalRoutine:()=>nul
 jest.mock('../lib/haptics',()=>({tapLight:jest.fn()}));
 jest.mock('../features/routine/BoriAnimation',()=>({BoriAnimation:()=>null}));
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:()=>null}));
+jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#000',textMuted:'#666',primary:'#00f',border:'#ccc',card:'#fff'}})}));
 const renderer=require('react-test-renderer');
 const {BoriMascot}=require('../features/routine/AnimalMascot');
@@ -14,7 +15,7 @@ const {AnimalCharacterPicker}=require('../features/routine/AnimalCharacterPicker
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;require('react-native').AppState.currentState='active'});
 beforeEach(()=>mockStore.clear());
 const flush=()=>renderer.act(async()=>{for(let i=0;i<5;i++)await Promise.resolve()});
-const shown=(tree:any)=>tree.root.findAll((n:any)=>typeof n.props.testID==='string'&&/^animal-C\d\d-A\d\d$/.test(n.props.testID)&&typeof n.props.onPress==='function').map((n:any)=>n.props.testID);
+const shown=(tree:any)=>tree.root.findAll((n:any)=>typeof n.props?.testID==='string'&&/^animal-C\d\d-A\d\d$/.test(n.props.testID)&&typeof n.props.onPress==='function').map((n:any)=>n.props.testID);
 
 test('choosing the fox for 홈 in settings moves only the home friend; evening and reward keep theirs',async()=>{
  let picker:any,scenes:any;
@@ -38,4 +39,13 @@ test('choosing the fox for 홈 in settings moves only the home friend; evening a
  await renderer.act(async()=>{picker.root.findByProps({testID:'scene-friend-evening-auto'}).props.onPress()});
  await flush();
  expect(shown(scenes)).toEqual(['animal-C07-A01','animal-C05-A45','animal-C09-A23','animal-C05-A04']);
+});
+
+test('home cards that name HOME_CAT show the 홈 friend; their routine cards keep their scene friends',async()=>{
+ const {HomeBookmarkFriend}=require('../features/routine/HomeBookmarkFriend');
+ await renderer.act(async()=>{await require('../lib/animalPreference').setSceneFriend('home','C07')});
+ let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(<>{[<HomeBookmarkFriend key="cat" character="C05" action="A31"/>,<HomeBookmarkFriend key="words" character="C02" action="A17"/>,<HomeBookmarkFriend key="evening" character="C04" action="A45"/>]}</>)});
+ await flush();
+ expect(shown(tree)).toEqual(['animal-C07-A31','animal-C05-A17','animal-C05-A45']);
 });
