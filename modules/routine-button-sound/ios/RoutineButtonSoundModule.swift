@@ -5,12 +5,19 @@ import UIKit
 public final class RoutineButtonSoundModule: Module {
   private var sounds: [String: SystemSoundID] = [:]
   private var lastRequest: TimeInterval = -Double.infinity
+  private let scopeGate = ButtonSoundScopeGate()
   private let allowed = Set(["soft-click", "wood-tap", "soft-pop", "paper-tick", "glass-soft", "low-tap", "tiny-bubble", "two-note"])
 
   public func definition() -> ModuleDefinition {
     Name("RoutineButtonSound")
 
-    AsyncFunction("play") { (sound: String, volume: String) -> String in
+    // Function is synchronous on the JS thread, NOT an async FIFO invalidation
+    // behind previously enqueued main-queue play blocks.
+    Function("scopeVersion") { 1 }
+    Function("beginScope") { self.scopeGate.begin() }
+    Function("endScope") { (token: String) in self.scopeGate.end(token) }
+
+    AsyncFunction("play") { (sound: String, volume: String, token: String) -> String in
       guard UIApplication.shared.applicationState == .active else { return "suppressed" }
       guard self.allowed.contains(sound), ["quiet", "veryQuiet"].contains(volume) else { return "failed" }
       let now = ProcessInfo.processInfo.systemUptime
@@ -39,13 +46,18 @@ public final class RoutineButtonSoundModule: Module {
         self.sounds[key] = created
         soundID = created
       }
-      self.lastRequest = now
-      // No AVAudioSession, category, activation, ducking or NowPlaying changes.
-      AudioServicesPlaySystemSound(soundID)
-      return "requested"
+      return self.scopeGate.withCurrent(token) {
+        guard UIApplication.shared.applicationState == .active else { return "suppressed" }
+        self.lastRequest = now
+        // No AVAudioSession, category, activation, ducking or NowPlaying changes.
+        // Synchronous endScope uses the SAME lock, held through this call.
+        AudioServicesPlaySystemSound(soundID)
+        return "requested"
+      } ?? "suppressed"
     }.runOnQueue(.main)
 
     OnDestroy {
+      self.scopeGate.invalidateAll()
       DispatchQueue.main.async {
         self.sounds.values.forEach { _ = AudioServicesDisposeSystemSoundID($0) }
         self.sounds.removeAll()

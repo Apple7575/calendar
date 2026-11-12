@@ -9,7 +9,8 @@ import {tapLight} from '../lib/haptics';
 import {noteTap} from '../lib/trail';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-jest.mock('../lib/buttonSoundNative',()=>({buttonSoundSupported:true,requestButtonSound:jest.fn().mockResolvedValue('requested')}));
+const mockCloseNativeScope=jest.fn();let mockNativeSequence=0,mockActiveNativeToken:string|null=null;
+jest.mock('../lib/buttonSoundNative',()=>({buttonSoundSupported:true,requestButtonSound:jest.fn().mockResolvedValue('requested'),beginButtonSoundScope:jest.fn(()=>{const token=`native-${++mockNativeSequence}`;mockActiveNativeToken=token;return {token,close:()=>{if(mockActiveNativeToken===token)mockActiveNativeToken=null;mockCloseNativeScope(token)}}})}));
 jest.mock('../features/routine/AnimalSharedScene',()=>({AnimalSharedScene:'scene'}));
 jest.mock('expo-linear-gradient',()=>({LinearGradient:'gradient'}));
 jest.mock('react-native',()=>{
@@ -47,6 +48,7 @@ test.each(['Action','IconAction','Link','Choice','NavCard','MenuRow','CloseContr
   await mount(controls[kind]);
   await renderer.act(async()=>press().props.onPress());
   expect(handler).toHaveBeenCalledTimes(1);expect(requestButtonSound).toHaveBeenCalledTimes(1);
+  expect(requestButtonSound).toHaveBeenCalledWith(selected,expect.stringMatching(/^native-/));
   expect(handler.mock.invocationCallOrder[0]).toBeLessThan((requestButtonSound as jest.Mock).mock.invocationCallOrder[0]);
   if((tapLight as jest.Mock).mock.calls.length)expect((tapLight as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(handler.mock.invocationCallOrder[0]);
   if((noteTap as jest.Mock).mock.calls.length)expect((noteTap as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan(handler.mock.invocationCallOrder[0]);
@@ -74,6 +76,7 @@ test('logout and ABA invalidate old callbacks without a late preference replay',
   function Probe(){captured=useButtonSoundPress(()=>7);return null}
   await mount(<Probe/>);const old=captured!;
   await renderer.act(async()=>tree.update(<ButtonSoundScope account=""><Probe/></ButtonSoundScope>));
+  expect(mockCloseNativeScope).toHaveBeenCalledTimes(1);
   expect(old()).toBe(7);expect(requestButtonSound).not.toHaveBeenCalled();
   await renderer.act(async()=>tree.update(<ButtonSoundScope account={account}><Probe/></ButtonSoundScope>));
   old();expect(requestButtonSound).not.toHaveBeenCalled();
@@ -87,10 +90,27 @@ test('settings selection is silent, explicit preview does not save, failed save 
   expect(requestButtonSound).not.toHaveBeenCalled();expect(stored).not.toHaveBeenCalled();
   const action=(text:string)=>tree.root.findAllByType('pressable').find((p:any)=>p.findAllByType('text').some((t:any)=>t.props.children===text));
   await renderer.act(async()=>action('고른 소리 미리듣기').props.onPress());
-  expect(requestButtonSound).toHaveBeenCalledWith(selected);expect(stored).not.toHaveBeenCalled();
+  expect(requestButtonSound).toHaveBeenCalledWith(selected,expect.stringMatching(/^native-/));expect(stored).not.toHaveBeenCalled();
   stored.mockRejectedValueOnce(new Error('disk'));
   await renderer.act(async()=>action('버튼 소리 저장').props.onPress());
   expect(buttonSoundStore.read(account).preference.soundId).toBeNull();
   await renderer.act(async()=>action('버튼 소리 저장').props.onPress());
   expect(buttonSoundStore.read(account).preference).toEqual(selected);
+});
+
+test.each(['button','preview'])('accepted pending %s is invalidated synchronously on logout before modeled native execution',async kind=>{
+  await mount(kind==='button'?<Link label="계속" onPress={()=>{}}/>:<ButtonSoundSettingsCard/>);
+  let flush!:()=>void,pending!:Promise<string>;
+  const played=jest.fn();
+  (requestButtonSound as jest.Mock).mockImplementationOnce((_preference,token)=>{
+    pending=new Promise(resolve=>{flush=()=>{if(mockActiveNativeToken===token){played();resolve('requested')}else resolve('suppressed')}});
+    return pending;
+  });
+  const target=kind==='button'?press():tree.root.findAllByType('pressable').find((p:any)=>p.findAllByType('text').some((t:any)=>t.props.children==='고른 소리 미리듣기'));
+  await renderer.act(async()=>target.props.onPress());
+  expect(requestButtonSound).toHaveBeenCalledTimes(1);expect(played).not.toHaveBeenCalled();
+  await renderer.act(async()=>tree.update(<ButtonSoundScope account=""><ButtonSoundSettingsCard/></ButtonSoundScope>));
+  expect(mockActiveNativeToken).toBeNull();expect(mockCloseNativeScope).toHaveBeenCalledTimes(1);
+  await renderer.act(async()=>flush());
+  expect(await pending).toBe('suppressed');expect(played).not.toHaveBeenCalled();
 });
