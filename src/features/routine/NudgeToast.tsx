@@ -27,7 +27,8 @@ export function NudgeToastRoot({account,children}:{account:string;children:React
  },[controller]);
  const value=useMemo(()=>({controller,generation,foreground,ready,scope:()=>ready&&live.current?.generation===generation?live.current.scope:null}),[controller,generation,foreground,ready]);
  return <Context.Provider value={value}>{children}{item&&ready&&foreground&&!native.busy?<View pointerEvents="none" style={[StyleSheet.absoluteFill,{zIndex:10000}]}>
-  <View testID="nudge-toast" pointerEvents="none" style={{position:'absolute',bottom:insets.bottom+128,left:gutter,right:gutter,alignItems:'center'}}>
+  {/* Lead 11/12: toast at the top, like the celebration pill (top+xs). It covers only the title row for 4s and never takes touches. */}
+  <View testID="nudge-toast" pointerEvents="none" style={{position:'absolute',top:insets.top+space.xs,left:gutter,right:gutter,alignItems:'center'}}>
    <View pointerEvents="none" style={{maxWidth:380,borderRadius:radii.card,padding:space.md,backgroundColor:c.card,borderWidth:1,borderColor:c.border}}><Text accessibilityLiveRegion="polite" style={[type.body,{color:c.text}]}>{item.text}</Text></View>
   </View>
  </View>:null}</Context.Provider>;

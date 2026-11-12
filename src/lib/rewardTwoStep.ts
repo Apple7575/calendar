@@ -4,17 +4,18 @@ const CHAR_X=0.475,CHAR_TOP=0.355,CHAR_CENTRE=0.455;
 
 export type RewardStage={landscape:boolean;characterWidth:number;mascotSize:number;mascotTop:number;mascotLeft:number;stageHeight:number;overlap:number;columnWidth:number};
 
-/** Portrait: character about 74% of the width (290 on a 390 phone), head just under the dots, body behind the card.
- * Large text: character 220 on a 120 stage. Landscape: the friend fills the left 330 column, cut at the left and bottom. */
+/** Portrait: character about half the width (195 on a 390 phone; was 290 until the lead asked for a smaller friend on 11/12),
+ * head just under the dots, a little of the body behind the card. Large text: character 150 on a 110 stage.
+ * Landscape: the friend fills the left 330 column, cut at the left and bottom. */
 export function rewardStage(width:number,height:number,fontScale:number):RewardStage{
  if(width>height){
   const columnWidth=330,characterWidth=380,mascotSize=Math.round(characterWidth/CHAR_X);
   return {landscape:true,characterWidth,mascotSize,columnWidth,stageHeight:height,overlap:0,
    mascotLeft:Math.round(columnWidth/2-CHAR_CENTRE*mascotSize),mascotTop:Math.round(-CHAR_TOP*mascotSize+20)};
  }
- const large=fontScale>=1.3,characterWidth=large?220:Math.min(290,Math.round(width*0.745)),mascotSize=Math.round(characterWidth/CHAR_X);
+ const large=fontScale>=1.3,characterWidth=large?150:Math.min(195,Math.round(width*0.5)),mascotSize=Math.round(characterWidth/CHAR_X);
  return {landscape:false,characterWidth,mascotSize,columnWidth:width,overlap:28,
-  stageHeight:large?120:Math.min(300,Math.round(height*0.355)),
+  stageHeight:large?110:Math.min(215,Math.round(height*0.255)),
   mascotLeft:Math.round(width/2-CHAR_CENTRE*mascotSize),mascotTop:Math.round(-CHAR_TOP*mascotSize+4)};
 }
 
