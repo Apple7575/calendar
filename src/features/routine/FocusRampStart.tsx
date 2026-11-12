@@ -26,10 +26,11 @@ import {deskPhotoFirstFocusAhead} from '../../lib/deskPhoto';
 const STAGE_MINUTES=FOCUS_MARKS.slice(1).map(s=>s/60);
 /** The art fills only the middle of its canvas, so the canvas is oversized and cropped by the panel overlapping its feet. */
 const HERO_MAX=480;
-export function FocusStart({initialSubject,compact=false,secondary=false}:{initialSubject?:string;initialRewardMode?:StudyRewardMode;compact?:boolean;secondary?:boolean}){
+/** subjectFromAbove (#UEFVH): the Study tab's subject chips already chose it, so this card does not ask again. Without it the card keeps its own picker (BookStudy, links). */
+export function FocusStart({initialSubject,subjectFromAbove,compact=false,secondary=false}:{initialSubject?:string;subjectFromAbove?:string;initialRewardMode?:StudyRewardMode;compact?:boolean;secondary?:boolean}){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,update,readSaved,ready,dayKey}=useRoutine(),{colors:c}=useTheme(),{width}=useWindowDimensions();
  const feedback=useExperienceFeedback();
- const [clock,setClock]=useState(Date.now()),[subject,setSubject]=useState(initialSubject??data.outputDraft?.subject??SUBJECTS[0]),[plan,setPlan]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [clock,setClock]=useState(Date.now()),[subject,setSubject]=useState(subjectFromAbove??initialSubject??data.outputDraft?.subject??SUBJECTS[0]),[plan,setPlan]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{const id=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(id)},[]);
  const status=focusRampStatus(data,clock),minutes=status.required/60,until=STAGE_MINUTES[Math.max(0,status.level-1)]??minutes,timer=data.bookTimer,active=timer?.phase==='focus',resting=timer?.phase==='break'?timer:undefined;
  const breakLeft=resting?bookDisplaySeconds(resting,Math.max(clock,Date.now())):0,breakClock=String(Math.floor(breakLeft/60)).padStart(2,'0')+':'+String(breakLeft%60).padStart(2,'0');
@@ -39,6 +40,9 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
  useEffect(()=>{if(!asksPlan||question?.day===dayKey)return;let live=true;void loadFocusQuestions().then(()=>{if(!live||AppState.currentState!=='active')return;const text=takeFocusQuestion('plan',dayKey);if(text)setQuestion({day:dayKey,text})});return()=>{live=false}},[asksPlan,dayKey,question?.day]);
  useNudgeToast({day:dayKey,text:question?.day===dayKey?question.text:null,enabled:asksPlan});
  useEffect(()=>{if(!status.needsPlan&&data.outputDraft)setSubject(data.outputDraft.subject)},[status.needsPlan,data.outputDraft?.id,data.outputDraft?.subject]);
+ // Same rule as above: a study under way keeps its saved subject; otherwise the subject chosen above is the one used.
+ useEffect(()=>{if(subjectFromAbove!==undefined&&(status.needsPlan||!data.outputDraft))setSubject(subjectFromAbove)},[subjectFromAbove,status.needsPlan,!!data.outputDraft]);
+ const asksSubject=subjectFromAbove===undefined;
  const subjects=[...new Set([...SUBJECTS,...habitOrderPolicy(data).sequence.map(focusSubject).filter((s):s is string=>!!s)])];
  const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const id=Crypto.randomUUID();let result:ReturnType<typeof rewardChange>|undefined;await update(s=>{const next=saveFocusPlan(s,id,subject,plan);result=rewardChange(s,next,dayKey);return next});setPlan('');if(result&&result.minutes>0)nav.navigate('EarnedReward',{id,kind:'plan',quantity:1,...result});}catch(e){setError(e instanceof Error?e.message:'계획을 저장하지 못했어요.')}finally{setBusy(false)}};
  const start=async()=>{if(busy)return;setBusy(true);setError('');const breakId=resting?.id;let before:typeof data.bookTimer,startedId:string|undefined;try{await update(s=>{before=s.bookTimer;if(breakId)return skipBookBreak(s,breakId,Crypto.randomUUID());const current=focusRampStatus(s);if(current.needsPlan)throw new Error('계획 한 줄부터 다시 시작해 주세요.');const next=startOutputStudy(s,Crypto.randomUUID(),subject);const started=startBookTimer(next,Crypto.randomUUID(),next.outputDraft!.subject,Date.now(),current.required,'output');startedId=started.bookTimer?.id;return started});openTimer();if(startedId){const saved=readSaved();if(saved.bookTimer?.id===startedId){const scene=focusStartScene(before,saved.bookTimer,focusRampStatus(saved).plan?.text??'');if(scene)feedback.show({...scene,next:{label:'타이머로 가기',onPress:feedback.dismiss}});}}}catch(e){setError(e instanceof Error?e.message:'집중을 시작하지 못했어요.')}finally{setBusy(false)}};
@@ -52,10 +56,10 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
     {status.expired?<Copy muted size={14}>집중 공부를 2시간 쉬었네요. 부담 없이 계획부터 다시 시작해요. 기록과 받은 보상은 남아 있어요.</Copy>:null}
     {!status.needsPlan?<Copy muted size={14}>{resting?.subject??subject}{status.plan?.text?' · '+status.plan.text:''}</Copy>:null}
    </View>
-   {!status.needsPlan&&!data.outputDraft&&!resting?<Field label="공부 주제" value={subject} onChangeText={setSubject} maxLength={80} placeholder="공부 주제"/>:null}
+   {asksSubject&&!status.needsPlan&&!data.outputDraft&&!resting?<Field label="공부 주제" value={subject} onChangeText={setSubject} maxLength={80} placeholder="공부 주제"/>:null}
    {status.needsPlan?<>
-    <Field label="공부 주제" value={subject} onChangeText={setSubject} maxLength={80} placeholder="공부 주제"/>
-    <View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{subjects.map(s=><Choice key={s} label={s} selected={subject===s} onPress={()=>setSubject(s)}/>)}</View>
+    {asksSubject?<><Field label="공부 주제" value={subject} onChangeText={setSubject} maxLength={80} placeholder="공부 주제"/>
+    <View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{subjects.map(s=><Choice key={s} label={s} selected={subject===s} onPress={()=>setSubject(s)}/>)}</View></>:null}
     <Field label="오늘 공부 계획" multiline value={plan} onChangeText={setPlan} maxLength={2000} placeholder="예: 기출 1번을 읽고 풀이의 첫 줄 써보기"/>
     <Action label="계획 저장" loading={busy} disabled={!ready||busy||!subject.trim()||!plan.trim()} onPress={()=>void submit()}/>
    </>:resting?<>
