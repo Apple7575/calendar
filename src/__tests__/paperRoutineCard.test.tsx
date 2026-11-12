@@ -10,11 +10,11 @@ jest.mock('../features/paperRoutine/platform',()=>({capturePaperPhoto:jest.fn(),
 jest.mock('../features/routine/ui',()=>{
  const {createElement:h}=jest.requireActual('react'),{View,Text,Pressable,TextInput}=jest.requireActual('react-native');
  const Button=({label,onPress,disabled,loading}:{label:string;onPress:()=>void;disabled?:boolean;loading?:boolean})=>h(Pressable,{onPress,disabled:disabled||loading},h(Text,null,label));
- return {Action:Button,Link:Button,Choice:Button,Copy:({children}:{children:React.ReactNode})=>h(Text,null,children),Notice:({children}:{children:React.ReactNode})=>h(Text,null,children),CardView:({children}:{children:React.ReactNode})=>h(View,null,children),Field:({label,value,onChangeText}:{label:string;value:string;onChangeText:(v:string)=>void})=>h(TextInput,{accessibilityLabel:label,value,onChangeText})};
+ return {Action:Button,Link:Button,Choice:Button,IconAction:Button,Copy:({children}:{children:React.ReactNode})=>h(Text,null,children),Notice:({children}:{children:React.ReactNode})=>h(Text,null,children),CardView:({children}:{children:React.ReactNode})=>h(View,null,children),Field:({label,value,onChangeText}:{label:string;value:string;onChangeText:(v:string)=>void})=>h(TextInput,{accessibilityLabel:label,value,onChangeText})};
 });
 const {useRoutine}=jest.requireMock('../features/routine/RoutineProvider'),{paperAdapter,capturePaperPhoto,printPaper}=jest.requireMock('../features/paperRoutine/platform');
 let tree:any,owner='a';const values=new Map<string,string>();
-const button=(label:string)=>tree.root.findAll((n:any)=>n.props.label===label)[0];
+const button=(label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label||n.props.label===label)[0];
 const text=()=>JSON.stringify(tree.toJSON());
 const press=async(label:string)=>act(async()=>{const b=button(label);expect(b).toBeDefined();b.props.onPress();});
 beforeAll(async()=>{useRoutine.mockImplementation(()=>({ready:true,accountId:owner,dayKey:routineDay()}));paperAdapter.get.mockResolvedValue(null);await warmRender(()=>React.createElement(PaperRoutineCard,{phase:'night'}));},WARM_TIMEOUT);
@@ -24,7 +24,7 @@ beforeEach(async()=>{
 });
 afterEach(async()=>act(async()=>tree.unmount()));
 test('empty night creates one stable sheet; photo requires explicit matching-ID confirmation',async()=>{
- await press('내일 종이 양식 만들기');expect(text()).toContain('종이 ID');expect(button('인쇄한 종이 밤 사진 찍기').props.disabled).toBe(true);
+ await press('내일 종이 양식 만들기');expect(text()).toContain('종이 번호');expect(button('인쇄한 종이 밤 사진 찍기').props.disabled).toBe(true);
  await press('인쇄된 종이 ID가 위 ID와 같아요');expect(button('인쇄한 종이 밤 사진 찍기').props.disabled).toBe(false);expect(paperAdapter.set).toHaveBeenCalledTimes(1);
 });
 test('denied camera offers settings and cancel never adds a metadata write',async()=>{
@@ -38,7 +38,7 @@ test('metadata failure retains pending shot and offers retry without a false pai
 });
 test('A→B→A discards an old camera result rather than attaching it to the returning account',async()=>{
  await press('내일 종이 양식 만들기');await press('인쇄된 종이 ID가 위 ID와 같아요');let resolve!:(v:unknown)=>void;capturePaperPhoto.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
- await press('인쇄한 종이 밤 사진 찍기');owner='b';await act(async()=>tree.update(<PaperRoutineCard phase="night"/>));expect(text()).not.toContain('종이 ID');owner='a';await act(async()=>tree.update(<PaperRoutineCard phase="night"/>));
+ await press('인쇄한 종이 밤 사진 찍기');owner='b';await act(async()=>tree.update(<PaperRoutineCard phase="night"/>));expect(text()).not.toContain('종이 번호');owner='a';await act(async()=>tree.update(<PaperRoutineCard phase="night"/>));
  await act(async()=>resolve({kind:'taken',uri:'file:///cache/stale.jpg'}));expect(paperAdapter.copyPhoto).not.toHaveBeenCalled();expect(paperAdapter.set).toHaveBeenCalledTimes(1);
 });
 test('a read error hides create; retry recovers without silently overwriting',async()=>{
