@@ -64,9 +64,9 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
     {(resting||restOver)&&rewardUse?<PanelButton wide colors={p} label={rewardUse.label} onPress={rewardUse.onPress}/>:null}
     {/* BL-80, decision #64: the parked lines are seen only when this is pressed, never opened by themselves. */}
     {(resting||restOver)&&parkedLeft>0?<PanelButton wide={resting} colors={p} label={`적어 둔 것 ${parkedLeft}개`} onPress={()=>setParkingOpen(true)}/>:null}
-    {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
-    {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
-    {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"다 했어요 · 사진으로 끝내기"} onPress={onDeclare}/>:null}
+    {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="사진 찍고 마치기" onPress={onPhoto}/>:null}
+    {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="사진 찍고 마치기" onPress={onPhoto}/>:null}
+    {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"사진 찍고 마치기"} onPress={onDeclare}/>:null}
     {phase==='focus'&&onBreak?<PanelButton colors={p} label={dueMinutes>0?`휴식 · +${dueMinutes}분`:`휴식 ${breakMinutes}분`} onPress={onBreak}/>:null}
     {phase==='focus'&&breakWait>0?<Text style={{...type.caption,color:p.muted,textAlign:'center',flexBasis:'100%'}}>쉬고 돌아왔어요 · {clockLabel(breakWait)} 더 공부하면 휴식할 수 있어요</Text>:null}
     {phase==='focus'?<ThreeMoreRow state={threeMore} asking={confirm.open} colors={p} muted={p.muted} onChoose={chooseThreeMore}/>:null}

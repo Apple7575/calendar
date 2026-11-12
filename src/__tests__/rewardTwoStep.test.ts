@@ -79,8 +79,10 @@ describe('the count line under +N (Diana v2 supplement: left out by mistake, bac
 
 describe('the screen',()=>{
  const src=read('features/routine/EarnedRewardScreen.tsx');
- test('is two horizontal pages with dots, a next button on page one, and swipe back',()=>{
-  expect(src).toContain('pagingEnabled');
+ test('uses an explicit next button and no horizontal pager or swipe back',()=>{
+  expect(src).not.toContain('pagingEnabled');
+  expect(src).not.toContain('horizontal');
+  expect(src).toContain('{page===0?');
   expect(src).toContain('label="다음"');
   expect(src).toContain('testID="reward-page-dots"');
  });
@@ -92,7 +94,7 @@ describe('the screen',()=>{
   expect(src).toContain("label={'마치기'+(penaltyLabel(focusQuitPenalty(data))");
  });
  test('the friend sits behind the pages and never takes a tap, so cards and buttons stay on top',()=>{
-  const friend=src.indexOf('testID="reward-friend-stage"'),pages=src.indexOf('pagingEnabled');
+  const friend=src.indexOf('testID="reward-friend-stage"'),pages=src.indexOf('testID="reward-current-stage"');
   expect(friend).toBeGreaterThan(0);
   expect(friend).toBeLessThan(pages);
   expect(src).toMatch(/testID="reward-friend-stage" pointerEvents="none"/);
@@ -105,20 +107,19 @@ describe('the screen',()=>{
   expect(src).toContain("startBookTimer(s,Crypto.randomUUID(),s.bookTimer.subject,Date.now(),focusRampStatus(s).required,'output')");
   expect(src).toContain("askNextStudy({...finishFocusRun(s),outputDraft:undefined},'ask-'+Date.now())");
  });
- test('a screen reader reads only the page on screen, and the dots follow the scroll on the web too (Grace review)',()=>{
-  expect(src).toContain("accessibilityElementsHidden={page!==0}");
-  expect(src).toContain("accessibilityElementsHidden={page!==1}");
-  expect(src).toContain('onScroll=');
+ test('only the active stage is mounted, so an offscreen stage cannot be read or pressed',()=>{
+  expect(src).toContain('{page===0?');
+  expect(src).toContain('testID="reward-page-earned"');
+  expect(src).toContain('testID="reward-page-next"');
   expect(src).not.toContain('onMomentumScrollEnd');
  });
- test('the dots do not blink back while "next" slides, and a screen reader hears which page it is (Grace review a, b)',()=>{
-  expect(src).toContain('if(moving.current!==null){if(n===moving.current)moving.current=null;return;}');
+ test('the explicit next action announces the new stage without a scroll callback',()=>{
+  expect(src).not.toContain('moving.current');
   expect(src).toContain('AccessibilityInfo.announceForAccessibility(`2장 중 ${n+1}번째`)');
  });
- test('reduced motion does not slide: the pages and the friend fade out and in, 150ms in all, in place (Diana 11/8)',()=>{
-  expect(src).toContain("if(!reduced){setPage(n);pager.current?.scrollTo({x:n*pageWidth,animated:true});return;}");
-  expect(src.match(/duration:75,useNativeDriver:true/g)).toHaveLength(2);
-  expect(src).toContain('scrollTo({x:n*pageWidth,animated:false})');
-  expect(src.match(/opacity:fade/g)).toHaveLength(2);
+ test('stage transitions require no slide or animation completion',()=>{
+  expect(src).not.toContain('pager.current');
+  expect(src).not.toContain('Animated.timing');
+  expect(src).toContain('setPage(n)');
  });
 });
