@@ -21,6 +21,12 @@ test('read failure locks writes; explicit retry can recover',async()=>{
  const {adapter}=fixture();(adapter.get as jest.Mock).mockRejectedValueOnce(new Error('disk unavailable'));const session=paperSession('a',adapter,()=>true);
  await expect(session.load()).rejects.toThrow('disk');await expect(session.create(id,day,[])).rejects.toThrow();expect(adapter.set).not.toHaveBeenCalled();await session.load();expect((await session.create(id,day,[])).sheets).toHaveLength(1);
 });
+test.each(['nightPhoto','morningPhoto'].flatMap(field=>[null,false,0,''].map(value=>({field,value}))))('explicit invalid optional photo locks writes: $field=$value',async({field,value})=>{
+ const {adapter,values}=fixture(),session=paperSession('a',adapter,()=>true);await session.load();await session.create(id,day,[]);
+ const key=paperStorageKey('a'),saved=JSON.parse(values.get(key)!);saved.sheets[0][field]=value;const raw=JSON.stringify(saved);values.set(key,raw);(adapter.set as jest.Mock).mockClear();
+ await expect(session.load()).rejects.toThrow();await expect(session.create(later,'2026-11-14',[])).rejects.toThrow();await expect(session.attach(id,'night','file:///cache/new.jpg',id)).rejects.toThrow();
+ expect(values.get(key)).toBe(raw);expect(adapter.set).not.toHaveBeenCalled();expect(adapter.copyPhoto).not.toHaveBeenCalled();
+});
 test('copy then metadata await; failed metadata preserves the old attachment and retry works',async()=>{
  const {adapter,values}=fixture(),session=paperSession('a',adapter,()=>true);await session.load();await session.create(id,day,[]);
  (adapter.set as jest.Mock).mockRejectedValueOnce(new Error('full disk'));
@@ -61,4 +67,10 @@ test('rejects foreign account photo references on load without overwriting',asyn
 test('morning pairs only on target routine day, never changes targetDay',async()=>{
  const {adapter,setNow}=fixture(),session=paperSession('a',adapter,()=>true);await session.load();await session.create(id,day,[]);await session.attach(id,'night','file:///cache/night.jpg',id);
  await expect(session.attach(id,'morning','file:///cache/morning.jpg',id)).rejects.toThrow('날짜');setNow('2026-11-13T00:00:00Z');const paired=await session.attach(id,'morning','file:///cache/morning.jpg',id);expect(paired.sheets[0].targetDay).toBe(day);expect(paired.sheets[0].morningPhoto).toBeDefined();
+});
+test('03:59→04:00 during photo copying keeps the explicit target civil date fixed',async()=>{
+ const {adapter,setNow}=fixture();setNow(new Date(2026,10,13,3,59).toISOString());const session=paperSession('a',adapter,()=>true);await session.load();await session.create(id,day,[]);
+ (adapter.copyPhoto as jest.Mock).mockImplementationOnce(async(_,scope,paper)=>{setNow(new Date(2026,10,13,4,0).toISOString());return `file:///paper-routine/${scope}/${paper}/boundary.jpg`;});
+ const result=await session.attach(id,'night','file:///cache/night.jpg',id);expect(result.sheets[0].targetDay).toBe(day);expect(result.sheets[0].nightPhoto).toBeDefined();expect(result.sheets[0].id).toBe(id);
+ const morning=await session.attach(id,'morning','file:///cache/morning.jpg',id);expect(morning.sheets[0].targetDay).toBe(day);
 });

@@ -14,7 +14,7 @@ export function paperSession(owner:string,adapter:PaperAdapter,isCurrent:()=>boo
  const guard=()=>{if(!isCurrent())throw new Error('계정이 바뀌었어요. 종이 루틴을 다시 열어 주세요.');};
  const validate=(raw:string|null)=>{
   const state=parsePaperState(raw);
-  for(const s of state.sheets)for(const p of [s.nightPhoto,s.morningPhoto])if(p&&!adapter.ownsPhoto(p.uri,scope,s.id))throw new Error('사진 저장 위치를 확인하지 못했어요. 기존 기록은 보존했어요.');
+  for(const s of state.sheets)for(const p of [s.nightPhoto,s.morningPhoto])if(p!==undefined&&!adapter.ownsPhoto(p.uri,scope,s.id))throw new Error('사진 저장 위치를 확인하지 못했어요. 기존 기록은 보존했어요.');
   return state;
  };
  const read=async()=>{guard();const raw=await adapter.get(key);guard();try{return validate(raw);}catch(e){loaded=false;throw e;}};
