@@ -14,6 +14,7 @@ jest.mock('../features/routine/ExperienceModal',()=>{
  const R=require('react'),{View}=require('react-native');
  return {ExperienceModal:({children,...props}:any)=>R.createElement(View,props,children)};
 });
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C17',useFriendCast:()=>({main:'C17',scenes:{}})}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:{version:1,decks:[],words:[],days:{},newLimit:10},dayKey:'2026-11-11',ready:true})}));
 jest.mock('../features/routine/PriorityUI',()=>({usePriorityVisuals:()=>({paper:'#222',ink:'#fff',muted:'#bbb',brandInk:'#bdef90',brandSoft:'#283b20',mutedSurface:'#333',line:'#444'})}));
