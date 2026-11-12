@@ -14,7 +14,8 @@ const mockSeek=jest.fn(async(_index:number)=>{}),mockPause=jest.fn(async()=>{}),
 jest.mock('../lib/longRadioPlayer',()=>({seekLongRadio:(i:number)=>mockSeek(i),pauseLongRadio:()=>mockPause()}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:()=>mockStopCommute()}));
 const mockEvents=new Map<string,(event:any)=>void>();
-const mockSpeech={isRecognitionAvailable:jest.fn(()=>true),supportsOnDeviceRecognition:jest.fn(()=>true),getStateAsync:jest.fn(async()=>'inactive'),requestPermissionsAsync:jest.fn(async()=>({granted:true})),start:jest.fn(),stop:jest.fn(),abort:jest.fn(),addListener:jest.fn((event:string,fn:(value:any)=>void)=>{mockEvents.set(event,fn);return {remove:()=>mockEvents.delete(event)}})};
+let mockNativeState='inactive';
+const mockSpeech={isRecognitionAvailable:jest.fn(()=>true),supportsOnDeviceRecognition:jest.fn(()=>true),getStateAsync:jest.fn(async()=>mockNativeState),requestPermissionsAsync:jest.fn(async()=>({granted:true})),start:jest.fn(()=>{mockNativeState='recognizing';mockEvents.get('start')?.({})}),stop:jest.fn(()=>{mockNativeState='inactive';mockEvents.get('end')?.({})}),abort:jest.fn(()=>{mockNativeState='inactive';mockEvents.get('error')?.({error:'aborted'});mockEvents.get('end')?.({})}),addListener:jest.fn((event:string,fn:(value:any)=>void)=>{mockEvents.set(event,fn);return {remove:()=>mockEvents.delete(event)}})};
 jest.mock('expo-speech-recognition',()=>({get ExpoSpeechRecognitionModule(){return mockSpeech}}));
 const renderer=require('react-test-renderer');
 const program={id:'n2-fixture',title:'연습',unit:'구간' as const,sentences:[{id:1,ja:'皆さん、こんにちは。今日は勉強します。',ko:'문단 번역'}]};
@@ -24,7 +25,7 @@ const press=(label:string)=>renderer.act(async()=>by(label).props.onPress());
 const text=()=>tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
 const mount=()=>renderer.act(async()=>{tree=renderer.create(<RadioShadowing program={program} initialIndex={0} canStart onExit={jest.fn()}/>)});
 beforeAll(()=>warmRender(()=>React.createElement(Text,null,'warm')),WARM_TIMEOUT);
-beforeEach(()=>{jest.clearAllMocks();mockEvents.clear();mockSpeech.requestPermissionsAsync.mockResolvedValue({granted:true})});
+beforeEach(()=>{jest.clearAllMocks();mockEvents.clear();mockNativeState='inactive';mockSpeech.requestPermissionsAsync.mockResolvedValue({granted:true})});
 afterEach(async()=>{await renderer.act(async()=>tree?.unmount());tree=null});
 
 test('mic is user-triggered after exact one-sentence device reading; actual mismatching transcript is explicit and never a score',async()=>{
@@ -38,7 +39,7 @@ test('mic is user-triggered after exact one-sentence device reading; actual mism
 test('permission denial and silence never claim a completed utterance',async()=>{
  mockSpeech.requestPermissionsAsync.mockResolvedValueOnce({granted:false});await mount();await press('일본어 한 문장 기기 읽기');await press('일본어 따라 말하기 시작');
  expect(text()).toContain('권한');expect(mockSpeech.start).not.toHaveBeenCalled();expect(text()).not.toContain('들린 말을 확인했어요.');
- await press('일본어 따라 말하기 시작');await renderer.act(async()=>mockEvents.get('end')?.({}));
+ await press('일본어 따라 말하기 시작');await renderer.act(async()=>{mockNativeState='inactive';mockEvents.get('end')?.({})});
  expect(text()).toContain('들린 말이 없어요.');expect(text()).not.toContain('들린 말을 확인했어요.');
 });
 test('cancel during permission prevents a late mic start and leaves no transcript or completed practice',async()=>{
