@@ -5,6 +5,7 @@ import {emptyData,getDay} from '../lib/routineModel';
 const renderer=require('react-test-renderer');
 const mockNav={navigate:jest.fn(),replace:jest.fn(),popTo:jest.fn(),goBack:jest.fn()},mockUpdate=jest.fn(async()=>{}),mockUpdateNow=jest.fn(async()=>{});
 let mockWidth=390,mockValue:any,tree:any;
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('react-native',()=>({Platform:{OS:'ios'},View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView',Alert:{alert:jest.fn()},useWindowDimensions:()=>({width:mockWidth,height:mockWidth===390?844:390,fontScale:1})}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true,useNavigation:()=>mockNav}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));

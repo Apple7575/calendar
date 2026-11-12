@@ -12,6 +12,7 @@ import {control,space} from '../../theme/tokens';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,CharacterPeek,Copy,Icon,Link,Notice,Progress} from './ui';
+import {InfoTip} from './InfoTip';
 
 /** How far today's characters are toward the next +5 minutes. Shared by the home and the session. */
 export function SpeakingProgress({data,dayKey,saying=0}:{data:Parameters<typeof speakingToday>[0];dayKey:string;saying?:number}){
@@ -56,20 +57,19 @@ export function SpeakingHome(){
   {/* BL-52: the last thing on the page keeps the tab bar height under it (the reward card on the first day). */}
   <View style={!agreed?{marginBottom:tabBarHeight}:undefined}><CharacterPeek interactive={false} character="C03" action="A31" maxSize={300}/>
    <CardView>
-    <Copy variant="heading">배운 것을 말로 설명해요</Copy>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><View style={{flex:1}}><Copy variant="heading">배운 것을 말로 설명해요</Copy></View><InfoTip label="말하기 보상 도움말" text={['말한 글자를 쌓아서 500자 → 1,000자 → 1,500자… 채울 때마다 5분·500원을 받아요.','되묻는 질문 답변은 2배로 인정해요.','정답 여부로 깎지 않아요.']}/></View>
     <Copy>{'오늘 '+today.minutes+'분 · '+today.won.toLocaleString('ko-KR')+'원 받았어요'}</Copy>
     <SpeakingProgress data={data} dayKey={dayKey}/>
-    <Copy variant="caption" muted>말한 글자를 쌓아서 500자 → 1,000자 → 1,500자… 채울 때마다 5분·500원을 받아요. 되묻는 질문 답변은 2배로 인정해요. 정답 여부로 깎지 않아요.</Copy>
    </CardView>
   </View>
   {agreed?<>
   {!canStart?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
   {fix?<CardView>
-   <Copy variant="caption" muted>어제 코치가 짚어 준 것</Copy>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy variant="caption" muted>어제 코치가 짚어 준 것</Copy><InfoTip text="복습은 보상과 상관없어요." label="코치 복습 도움말"/></View>
    <Copy variant="label" numberOfLines={2}>{fix.question}</Copy>
    <Copy variant="caption" muted>{fix.label}</Copy><Copy>{fix.missed}</Copy>
    {fix.missedKo?<Copy variant="caption" muted>{fix.missedKo}</Copy>:null}
-   <Copy variant="caption" muted>오늘 말할 때 이 점을 넣어 보세요. 복습은 보상과 상관없어요.</Copy>
+   <Copy variant="caption" muted>오늘 말할 때 이 점을 넣어 보세요.</Copy>
   </CardView>:null}
   {open?<CardView>
    <Copy variant="section">마치지 않은 말하기가 있어요</Copy>

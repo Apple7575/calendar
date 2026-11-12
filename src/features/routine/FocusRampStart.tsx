@@ -14,6 +14,7 @@ import {focusSubject,habitOrderPolicy} from '../../lib/habitOrder';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,CharacterPeek,Choice,Copy,Field,Link,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 import {rewardChange} from '../../lib/rewardChange';
 import {loadFocusQuestions,takeFocusQuestion} from '../../lib/focusQuestions';
 import {useNudgeToast} from './NudgeToast';
@@ -47,7 +48,7 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
   {feedback.active?null:<CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>}
   <CardView>
    {status.needsPlan&&deskPhotoFirstFocusAhead(data,dayKey)?<FeatureBoundary name="deskPhotoMorning" fallback={null}><DeskPhotoMorningRow today={dayKey}/></FeatureBoundary>:null}
-   <View style={{gap:4}}><Copy size={25} weight="800">{title}</Copy>
+   <View style={{gap:4}}><View style={{flexDirection:'row',alignItems:'flex-start',gap:4}}><View style={{flex:1}}><Copy size={25} weight="800">{title}</Copy></View><InfoTip label="집중 단계 도움말" text={status.needsPlan?['다음은 2분 공부예요. 사진을 확인하면 계획 1분과 단계 1분을 함께 받아요.',...(status.expired?[]:['집중 공부를 2시간 쉬면 계획부터 다시 시작해요.']),...(data.outputDraft?[]:['필기 돈 보상은 100자당 500원이에요.'])]:resting?['쉬는 시간은 공부 시간에 포함되지 않아요.','지금까지 공부한 시간과 필기는 그대로예요.']:['25분을 채우면 다시 2분부터 시작해요.','집중 공부를 2시간 쉬면 계획부터 다시 시작해요.',...(data.outputDraft?[]:['필기 돈 보상은 100자당 500원이에요.'])]}/></View>
     {status.expired?<Copy muted size={14}>집중 공부를 2시간 쉬었네요. 부담 없이 계획부터 다시 시작해요. 기록과 받은 보상은 남아 있어요.</Copy>:null}
     {!status.needsPlan?<Copy muted size={14}>{resting?.subject??subject}{status.plan?.text?' · '+status.plan.text:''}</Copy>:null}
    </View>
@@ -57,15 +58,13 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
     <View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{subjects.map(s=><Choice key={s} label={s} selected={subject===s} onPress={()=>setSubject(s)}/>)}</View>
     <Field label="오늘 공부 계획" multiline value={plan} onChangeText={setPlan} maxLength={2000} placeholder="예: 기출 1번을 읽고 풀이의 첫 줄 써보기"/>
     <Action label="계획 저장" loading={busy} disabled={!ready||busy||!subject.trim()||!plan.trim()} onPress={()=>void submit()}/>
-    <Copy muted size={13}>다음은 2분 공부예요. 사진을 확인하면 계획 1분과 단계 1분을 함께 받아요.{status.expired?'':' 집중 공부를 2시간 쉬면 계획부터 다시 시작해요.'}{data.outputDraft?'':' 필기 돈 보상은 100자당 500원이에요.'}</Copy>
    </>:resting?<>
     <Action label="쉬는 시간 건너뛰고 공부하기" loading={busy} disabled={!ready||busy} onPress={()=>void start()}/>
     <Link label="큰 타이머 보기" onPress={openTimer}/>
-    <Copy muted size={13}>쉬는 시간은 공부 시간에 포함되지 않아요. 지금까지 공부한 시간과 필기는 그대로예요.</Copy>
    </>:<>
     {active?<Action label="큰 타이머 열기" onPress={openTimer}/>:<Action label={until+'분까지 집중 시작'} loading={busy} disabled={!ready||busy||!subject.trim()} onPress={()=>void start()}/>}
     <View accessibilityLabel={'집중 단계 '+status.level+'/5, 이번 단계 '+minutes+'분'} style={{flexDirection:'row',gap:6}}>{STAGE_MINUTES.map((m,i)=><View key={m} style={{flex:1,gap:5}}><View style={{height:5,borderRadius:3,backgroundColor:i<status.level?c.primary:c.border}}/><Copy size={12} muted={i!==status.level-1} weight={i===status.level-1?'700':'500'}>{m}분</Copy></View>)}</View>
-    <Copy muted size={13}>{STAGE_MINUTES[Math.max(0,status.level-1)]}분까지 채우고 휴식을 누르면 +{(FOCUS_STAGE_MINUTES[status.level]??0)+focusPlanMinutesDue(data)}분. 25분을 채우면 다시 2분부터 시작해요. 집중 공부를 2시간 쉬면 계획부터 다시 시작해요.{data.outputDraft?'':' 필기 돈 보상은 100자당 500원이에요.'}</Copy>
+    <Copy muted size={13}>{STAGE_MINUTES[Math.max(0,status.level-1)]}분까지 채우고 휴식을 누르면 +{(FOCUS_STAGE_MINUTES[status.level]??0)+focusPlanMinutesDue(data)}분</Copy>
    </>}
    {error?<Notice tone="error">{error}</Notice>:null}
   </CardView>

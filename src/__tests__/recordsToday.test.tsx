@@ -2,6 +2,7 @@ import React from 'react';
 import {Text,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 const renderer=require('react-test-renderer');
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:jest.fn()})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:{primary:'#487E48',border:'#ddd',textMuted:'#777'}})}));
