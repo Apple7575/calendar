@@ -20,4 +20,6 @@ const tones:Record<HomeBookmarkTab,{dark:string;light:string;darkFill:string;lig
  workout:{dark:'#9DCDBA',light:'#376F5B',darkFill:'#293D36',lightFill:'#E1F0E9'},
  plan:{dark:'#AFBFEF',light:'#4B629B',darkFill:'#2E3546',lightFill:'#E6ECF9'},
 };
-export function homeBookmarkTone(id:HomeBookmarkTab,isDark:boolean){const tone=tones[id];return {ink:isDark?tone.dark:tone.light,fill:isDark?tone.darkFill:tone.lightFill};}
+const mix=(from:string,to:string,t:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(from.slice(i,i+2),16)*(1-t)+parseInt(to.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('').toUpperCase();
+/** selected: plan B (lead 11/12) — the chosen tab keeps its own colour, stronger (fill mixed toward ink), and its ink is used for the card's top band. */
+export function homeBookmarkTone(id:HomeBookmarkTab,isDark:boolean){const tone=tones[id],ink=isDark?tone.dark:tone.light,fill=isDark?tone.darkFill:tone.lightFill;return {ink,fill,selected:mix(fill,ink,isDark?.22:.18),selectedInk:isDark?mix(ink,'#FFFFFF',.45):mix(ink,'#000000',.25)};}

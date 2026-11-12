@@ -73,3 +73,18 @@ test('failed initial read cannot overwrite unknown saved choices; retry restores
  const tabs=tree.root.findAll((node:any)=>node.props.accessibilityRole==='tab'&&node.props.onPress).map((node:any)=>node.props.accessibilityLabel);
  expect(tabs).toEqual(['추천','계획']);expect(mockSaved.get(HOME_BOOKMARK_KEY)).toBe('["plan"]');await close(tree);
 });
+
+test('plan B: the chosen tab is full height in its own stronger colour, wider than the rest, and the card band matches it',async()=>{
+ const {homeBookmarkTone}=require('../features/routine/homeBookmarkVisuals');
+ const tree=await mount();await press(tree,'단어');
+ const tabStyle=(label:string)=>{const tab=tree.root.findAll((node:any)=>node.props.accessibilityRole==='tab'&&node.props.accessibilityLabel===label&&typeof node.props.style==='function')[0];return tab.props.style({pressed:false})};
+ const words=tabStyle('단어'),other=tabStyle('추천'),tone=[homeBookmarkTone('words',false),homeBookmarkTone('words',true)].find((t:any)=>t.selected===words.backgroundColor)!;
+ expect(tone).toBeDefined();
+ expect(words.backgroundColor).not.toBe(tone.fill);
+ expect(words.minHeight).toBe(76);expect(words.opacity).toBe(1);expect(words.borderLeftWidth).toBe(4);
+ expect(words.width).toBeGreaterThan(other.width);expect(other.opacity).toBe(.6);
+ const band=tree.root.findAll((node:any)=>node.props.testID==='home-bookmark-band')[0];
+ expect(band.props.style.backgroundColor).toBe(tone.ink);
+ expect(tree.root.findAll((node:any)=>node.props.testID==='home-bookmark-selected-surface')).toHaveLength(0);
+ await close(tree);
+});

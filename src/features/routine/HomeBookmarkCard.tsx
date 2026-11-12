@@ -18,7 +18,6 @@ import {useRoutine} from './RoutineProvider';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {homeBookmarkTheme,homeBookmarkTone} from './homeBookmarkVisuals';
 import {HomeBookmarkProgress,type HomeBookmarkProgressValue} from './HomeBookmarkProgress';
-import {HomeBookmarkSelectedSurface} from './HomeBookmarkSelectedSurface';
 
 export function HomeBookmarkCard({fallback,progress}:{fallback?:{label:string;onPress:()=>void};progress?:HomeBookmarkProgressValue}){
  const theme=useTheme(),cardTheme=useMemo(()=>homeBookmarkTheme(theme),[theme]),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready}=useRoutine(),character=useAnimalCharacter(),{fontScale,width}=useWindowDimensions();
@@ -27,9 +26,11 @@ export function HomeBookmarkCard({fallback,progress}:{fallback?:{label:string;on
  const item=HOME_BOOKMARK_OPTIONS.find(option=>option.id===selected),words=studyProgress(getDay(data,dayKey));
  const open=()=>{if(!item)return;if(item.id==='words'||item.id==='focus'||item.id==='speaking'||item.id==='content'){const section=item.id==='words'?'word':item.id==='speaking'?'speak':item.id;nav.navigate('Main',{screen:'Study',params:{section}})}else if(item.id==='morning'||item.id==='evening')nav.navigate('GuidedRoutine',{slot:item.id});else nav.navigate(item.screen as 'LongRadio')};
  // Separate flex columns reserve the entire rail width: tabs never overlay text or the CTA.
- const rail=fontScale>1.3?84:66;
+ const rail=fontScale>1.3?84:66,grow=10,selectedTone=homeBookmarkTone(selected,theme.isDark);
  return <><View testID="home-bookmark-card" style={{flexDirection:'row',alignItems:'flex-start',gap:0}}>
   <View style={{flex:1,minWidth:0,backgroundColor:cardTheme.colors.card,borderRadius:radii.stage,borderTopRightRadius:0,overflow:'hidden'}}><ThemeOverride theme={cardTheme}>
+   {/* B안(11/12): 카드 위 띠가 선택한 책갈피와 같은 색이라 어떤 탭인지 바로 이어진다. */}
+   <View testID="home-bookmark-band" pointerEvents="none" style={{position:'absolute',top:0,left:0,right:0,height:4,backgroundColor:selectedTone.ink,zIndex:1}}/>
    <View style={{display:selected==='recommend'?'flex':'none'}} accessibilityElementsHidden={selected!=='recommend'} importantForAccessibility={selected==='recommend'?'auto':'no-hide-descendants'}>
     <HomeBookmarkPresentation.Provider value={{compact:true,active:selected==='recommend',progress}}><MascotVisible.Provider value={selected==='recommend'&&!picker}><HomeNowCard fallback={fallback}/></MascotVisible.Provider></HomeBookmarkPresentation.Provider>
    </View>
@@ -39,8 +40,8 @@ export function HomeBookmarkCard({fallback,progress}:{fallback?:{label:string;on
     <Action label={item.button} disabled={!ready} onPress={open}/>
    </View>:null}
   </ThemeOverride></View>
-  <View accessibilityRole="tablist" accessibilityLabel="홈 콘텐츠" style={{width:rail+4,gap:0,paddingTop:0}}>
-   {([{id:'recommend' as const,label:'추천',icon:'sparkles-outline' as const},...bookmarks.map(id=>HOME_BOOKMARK_OPTIONS.find(option=>option.id===id)!) ]).map((tab,index)=>{const tone=homeBookmarkTone(tab.id,theme.isDark),active=selected===tab.id,icon=(active?tab.icon.replace('-outline',''):tab.icon) as React.ComponentProps<typeof Icon>['name'];return <Pressable key={tab.id} testID={'home-bookmark-'+tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{selected:active}} onPress={()=>setSelected(tab.id)} style={({pressed})=>({width:active?rail+6:rail+1,marginLeft:active?-2:-1,zIndex:active?2:0,minHeight:76,paddingVertical:space.sm,paddingHorizontal:8,gap:5,alignItems:'center',justifyContent:'center',borderTopRightRadius:22,borderBottomRightRadius:22,backgroundColor:active?'transparent':tone.fill,opacity:pressed?.85:1})}>{active?<HomeBookmarkSelectedSurface color={cardTheme.colors.card} width={rail+6} topFlush={index===0}/>:null}<Icon name={icon} size={24} color={tone.ink}/><Text style={[type.caption,{color:tone.ink,fontWeight:active?'800':'500',textAlign:'center'}]}>{tab.label}</Text>{active?<View pointerEvents="none" style={{position:'absolute',right:5,top:'50%',marginTop:-10,width:3,height:20,borderRadius:2,backgroundColor:tone.ink}}/>:null}</Pressable>})}
+  <View accessibilityRole="tablist" accessibilityLabel="홈 콘텐츠" style={{width:rail+grow,gap:0,paddingTop:0}}>
+   {([{id:'recommend' as const,label:'추천',icon:'sparkles-outline' as const},...bookmarks.map(id=>HOME_BOOKMARK_OPTIONS.find(option=>option.id===id)!) ]).map((tab,index)=>{const tone=homeBookmarkTone(tab.id,theme.isDark),active=selected===tab.id,icon=(active?tab.icon.replace('-outline',''):tab.icon) as React.ComponentProps<typeof Icon>['name'];return <Pressable key={tab.id} testID={'home-bookmark-'+tab.id} accessibilityRole="tab" accessibilityLabel={tab.label} accessibilityState={{selected:active}} onPress={()=>setSelected(tab.id)} style={({pressed})=>({width:active?rail+grow:rail+1,marginLeft:-1,zIndex:active?2:0,minHeight:76,paddingVertical:space.sm,paddingHorizontal:8,gap:5,alignItems:'center',justifyContent:'center',borderTopRightRadius:22,borderBottomRightRadius:22,backgroundColor:active?tone.selected:tone.fill,borderLeftWidth:active?4:0,borderLeftColor:tone.ink,opacity:pressed?.85:active?1:.6})}><Icon name={icon} size={active?28:24} color={active?tone.selectedInk:tone.ink}/><Text style={[type.caption,{color:active?tone.selectedInk:tone.ink,fontWeight:active?'800':'500',textAlign:'center'}]}>{tab.label}</Text></Pressable>})}
    <Pressable testID="home-bookmark-settings" accessibilityRole="button" accessibilityLabel="홈 책갈피 설정" accessibilityState={{disabled:!loaded}} disabled={!loaded} onPress={()=>setPicker(true)} style={{minHeight:48,alignItems:'center',justifyContent:'center',gap:2}}><Icon name="settings-outline" color={p.muted} size={24}/><Text style={[type.caption,{color:p.muted,textAlign:'center'}]}>설정</Text></Pressable>
   </View>
   {picker?<HomeBookmarkPicker initial={bookmarks} onCancel={()=>setPicker(false)} onSave={async ids=>{const saved=await saveHomeBookmarks(ids);setBookmarks(saved);if(selected!=='recommend'&&!saved.includes(selected))setSelected('recommend');setPicker(false)}}/>:null}
