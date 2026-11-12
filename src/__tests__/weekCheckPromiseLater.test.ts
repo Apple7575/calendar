@@ -5,6 +5,7 @@ import {emptyData,type RoutineData} from '../lib/routineModel';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 const mockRoutine:{data:RoutineData;update:jest.Mock}={data:emptyData(),update:jest.fn(async()=>{})};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mockRoutine.data,dayKey:'2026-11-09',ready:true,error:null,update:mockRoutine.update})}));
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
 jest.mock('../lib/weeklyTrends',()=>({clockLabel:()=>'',weekTrends:()=>({studyDays4w:[1,2,3,4],firstStartMedian:null,firstStartDays:0,savedKnownDays:0,savedTenDays:0})}));

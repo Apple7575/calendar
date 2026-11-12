@@ -20,8 +20,11 @@ export function infoTipPlacement(anchor:Anchor|null,screen:{width:number;height:
 }
 
 /** 사용법·규칙 설명을 숨겨 두는 작은 ⓘ 버튼. 누르면 아이콘 옆에 짧은 말풍선이 뜨고, 아무 데나 누르면 닫힌다.
- *  벌점·개인정보·지금 막힌 이유·오류처럼 꼭 봐야 하는 글에는 쓰지 않는다. */
-export function InfoTip({text,label='도움말',hint,color,style}:{text:string|string[];label?:string;hint?:string;/** 집중 시계처럼 자기 색을 쓰는 화면에서 아이콘 색 */color?:string;style?:StyleProp<ViewStyle>}){
+ *  벌점·개인정보·지금 막힌 이유·오류처럼 꼭 봐야 하는 글에는 쓰지 않는다.
+ *  시트 안에서는 inline으로: 모달 위에 모달을 띄우지 않고 아래에 펼친다. */
+export function InfoTip({text,label='도움말',hint,color,style,inline=false,children}:{text:string|string[];label?:string;hint?:string;/** 집중 시계처럼 자기 색을 쓰는 화면에서 아이콘 색(inline이면 펼친 글 색도) */color?:string;style?:StyleProp<ViewStyle>;
+ /** 이미 열린 모달(시트) 안에서 쓴다: 말풍선 모달을 또 띄우지 않고, ⓘ를 누를 때마다 바로 아래에 작은 글을 펼치고 접는다. */inline?:boolean;
+ /** inline일 때 ⓘ 왼쪽에 둘 제목·라벨. 펼친 글은 이 줄 아래에 나온다. */children?:React.ReactNode}){
  const {colors:c}=useTheme(),screen=useWindowDimensions(),reduced=useReducedMotion();
  const ref=useRef<View>(null);
  const [anchor,setAnchor]=useState<Anchor|null>(null),[open,setOpen]=useState(false);
@@ -36,6 +39,20 @@ export function InfoTip({text,label='도움말',hint,color,style}:{text:string|s
  };
  const close=()=>setOpen(false);
  const place=infoTipPlacement(anchor,screen);
+ if(inline){
+  return <View style={{flexShrink:1,gap:space.xxs}}>
+   <View style={{flexDirection:'row',alignItems:'center',gap:2}}>
+    {children!=null?<View style={{flexShrink:1}}>{children}</View>:null}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{expanded:open}} hitSlop={SLOP} onPress={()=>setOpen(v=>!v)}
+     style={({pressed})=>[{width:BOX,height:BOX,alignItems:'center',justifyContent:'center',opacity:pressed?0.55:1},style]}>
+     <Ionicons name={open?'information-circle':'information-circle-outline'} size={ICON} color={color??c.textMuted}/>
+    </Pressable>
+   </View>
+   {open?<View testID="info-tip-inline" accessibilityLiveRegion="polite" style={{gap:space.xxs,paddingLeft:space.xs,borderLeftWidth:2,borderLeftColor:color??c.border}}>
+    {lines.map((line,i)=><Text key={i} style={[type.caption,{color:color??c.textMuted}]}>{line}</Text>)}
+   </View>:null}
+  </View>;
+ }
  return <>
   <Pressable ref={ref} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{expanded:open}} hitSlop={SLOP} onPress={show}
    style={({pressed})=>[{width:BOX,height:BOX,alignItems:'center',justifyContent:'center',opacity:pressed?0.55:1},style]}>

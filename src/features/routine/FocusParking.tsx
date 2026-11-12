@@ -13,6 +13,7 @@ import {focusTheme,overtimeTheme} from '../../theme/themes';
 import {useTheme} from '../../theme/ThemeContext';
 import type {FocusMenuColors} from './FocusMenu';
 import {CardView,Copy,Link} from './ui';
+import {InfoTip} from './InfoTip';
 
 /**
  * BL-80 (#61, design/focus-parking): a thought that comes up while focusing is parked as one line from the ⋯ menu.
@@ -26,23 +27,24 @@ export function useParkingNotes():ParkingNote[]{
 
 export const focusCardWidth=(screenWidth:number)=>Math.min(340,screenWidth-space.md*2);
 
-/** The card shared by the ⋯ menu and the rest list. Taps go through while the keyboard is up. */
-export function FocusMenuCard({open,close,colors:p,inverted,landscape,testID,children}:{open:boolean;close:()=>void;colors:FocusMenuColors;inverted:boolean;landscape:boolean;testID:string;children:React.ReactNode}){
+/** The card shared by the ⋯ menu and the rest list. Taps go through while the keyboard is up.
+ *  surface: a screen outside the timer (commute radio settings, #DZRN6) passes its own card colour instead of the focus colours. */
+export function FocusMenuCard({open,close,colors:p,inverted,landscape,testID,children,surface}:{open:boolean;close:()=>void;colors:FocusMenuColors;inverted:boolean;landscape:boolean;testID:string;children:React.ReactNode;surface?:string}){
  const insets=useSafeAreaInsets(),{width,height}=useWindowDimensions();
  return <Modal supportedOrientations={['portrait','landscape']} visible={open} transparent animationType="fade" onRequestClose={close}>
   <View style={{flex:1,backgroundColor:inverted?'rgba(40,60,20,0.25)':'rgba(0,0,0,0.45)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
-   <View testID={testID} style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:focusCardWidth(width),maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,borderRadius:radii.card,backgroundColor:inverted?overtimeTheme.colors.card:focusTheme.colors.card,borderWidth:1,borderColor:p.line}}>
+   <View testID={testID} style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:focusCardWidth(width),maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,borderRadius:radii.card,backgroundColor:surface??(inverted?overtimeTheme.colors.card:focusTheme.colors.card),borderWidth:1,borderColor:p.line}}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:space.xs}}>{children}</ScrollView>
    </View>
   </View>
  </Modal>;
 }
 
-const WRITE_HINT='타이머는 멈추지 않아요. 쉬는 시간에 다시 볼 수 있어요.';
+const WRITE_HINT=['타이머는 멈추지 않아요.','쉬는 시간에 다시 볼 수 있어요.'];
 /** Replaces the menu rows. Saving keeps the menu open and empties the field so a second thought can follow. */
 export function ParkingWrite({colors:p,inverted,onBack}:{colors:FocusMenuColors;inverted:boolean;onBack:()=>void}){
- const [text,setText]=useState(''),[note,setNote]=useState(WRITE_HINT),busy=useRef(false);
+ const [text,setText]=useState(''),[note,setNote]=useState(''),busy=useRef(false);
  const empty=!text.trim(),fill=inverted?p.text:p.accent,onFill=inverted?p.panel:p.onAccent;
  const save=async()=>{
   if(busy.current||empty)return;
@@ -57,11 +59,11 @@ export function ParkingWrite({colors:p,inverted,onBack}:{colors:FocusMenuColors;
  return <View testID="focus-parking-write" style={{gap:space.xs,padding:space.xxs}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}>
    <Pressable accessibilityRole="button" accessibilityLabel="메뉴로 돌아가기" onPress={onBack} style={{width:control.touch,height:control.touch,alignItems:'center',justifyContent:'center'}}><Ionicons name="chevron-back" size={20} color={p.text}/></Pressable>
-   <Text style={{...type.label,color:p.text,flex:1}}>떠오른 것 적어 두기</Text>
+   <View style={{flex:1}}><InfoTip inline label="적어 두기 도움말" text={WRITE_HINT} color={p.muted}><Text style={{...type.label,color:p.text}}>떠오른 것 적어 두기</Text></InfoTip></View>
   </View>
   <TextInput autoFocus value={text} onChangeText={setText} maxLength={PARKING_TEXT_MAX} placeholder="지금 안 할 일을 한 줄로" placeholderTextColor={p.muted} accessibilityLabel="떠오른 것 한 줄" returnKeyType="done" blurOnSubmit={false} onSubmitEditing={()=>void save()} style={{...type.body,color:p.text,minHeight:control.compact,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.control,borderWidth:1,borderColor:empty?p.line:fill,backgroundColor:p.cell}}/>
   <Pressable accessibilityRole="button" accessibilityState={{disabled:empty}} disabled={empty} onPress={()=>void save()} style={({pressed})=>({minHeight:control.compact,alignItems:'center',justifyContent:'center',borderRadius:radii.control,backgroundColor:fill,opacity:empty?.5:pressed?.8:1})}><Text style={{...type.label,color:onFill}}>적어 두기</Text></Pressable>
-  <Text accessibilityLiveRegion="polite" style={{...type.caption,color:p.muted,paddingHorizontal:space.xxs}}>{note}</Text>
+  {note?<Text accessibilityLiveRegion="polite" style={{...type.caption,color:p.muted,paddingHorizontal:space.xxs}}>{note}</Text>:null}
  </View>;
 }
 

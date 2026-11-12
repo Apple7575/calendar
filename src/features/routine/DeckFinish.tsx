@@ -6,6 +6,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {DeckDateInput} from './DeckDateInput';
 import {Action,Copy,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 
 /** Two lines, split in advance; only a "late" second line is in the warning colour (Diana). */
 function PaceText({pace,name}:{pace:DeckPace;name?:string}){
@@ -41,8 +42,7 @@ export function DeckFinishSettings({deckId}:{deckId:string}){
  const pace=settled?deckPace(data,deckId,dayKey):null,heavy=pace?heavyLine(pace):null;
  const changeable=pace&&!pace.done&&!pace.past&&!pace.unreachable&&pace.needed!==pace.perDay;
  return <View style={{gap:8}}>
-  <Copy weight="700">끝낼 날짜</Copy>
-  <Copy muted size={12}>새 카드를 이 날까지 다 보려면 하루 몇 장이 필요한지 알려 줘요. 정하지 않아도 지금처럼 공부해요.</Copy>
+  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy weight="700">끝낼 날짜</Copy><InfoTip text={['새 카드를 이 날까지 다 보려면 하루 몇 장이 필요한지 알려 줘요.','정하지 않아도 지금처럼 공부해요.']} label="끝낼 날짜 도움말"/></View>
   <DeckDateInput value={draft} today={dayKey} onChange={save} error={error||undefined}/>
   {pace?<PaceText pace={pace}/>:null}
   {heavy?<Notice tone="warning">{heavy}</Notice>:null}

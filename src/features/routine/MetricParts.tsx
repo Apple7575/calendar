@@ -21,10 +21,10 @@ export function useMetricLook(kind:MetricKind):{icon:IconName;color:string;label
 }
 
 /** 큰 숫자 카드. children은 숫자 아래 한두 줄(상태·합계). */
-export function MetricHero({kind,label,value,unit,children}:{kind:MetricKind;label?:string;value:number;unit?:string;children?:ReactNode}){
+export function MetricHero({kind,label,value,unit,children,tip}:{kind:MetricKind;label?:string;value:number;unit?:string;children?:ReactNode;/** 이름 옆 ⓘ 같은 작은 도움말(없으면 그리지 않음) */tip?:ReactNode}){
  const look=useMetricLook(kind),{colors:c}=useTheme();
  return <CardView style={{gap:space.xs}}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name={look.icon} size={16} color={look.color}/><Copy muted size={13} weight="700">{label??look.label}</Copy></View>
+  <View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name={look.icon} size={16} color={look.color}/><Copy muted size={13} weight="700">{label??look.label}</Copy>{tip}</View>
   <Text testID={`metric-hero-${kind}`} accessibilityRole="header" style={{color:c.text,fontSize:40,lineHeight:46,fontWeight:'800',letterSpacing:-1}}>{value.toLocaleString('ko-KR')}<Text style={[type.heading,{color:c.text}]}> {unit??look.unit}</Text></Text>
   {children}
  </CardView>;
