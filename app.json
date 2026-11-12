@@ -19,7 +19,9 @@
       "appleTeamId": "NR4Y2WD2S7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "UIBackgroundModes": ["audio"],
+        "UIBackgroundModes": [
+          "audio"
+        ],
         "NSHealthShareUsageDescription": "수면 시간을 일기에 자동으로 기록하기 위해 건강 데이터를 읽습니다.",
         "NSHealthUpdateUsageDescription": "건강 데이터를 수정하지 않습니다.",
         "NSSpeechRecognitionUsageDescription": "말하는 내용을 실시간으로 글로 바꾸기 위해 음성 인식을 사용합니다.",
@@ -107,7 +109,6 @@
       ],
       "expo-font",
       "@bacons/apple-targets",
-      "./plugins/with-routine-shield",
       [
         "expo-alternate-app-icons",
         [
@@ -259,22 +260,6 @@
                     "com.apple.security.application-groups": [
                       "group.com.newblueday.mycalendar"
                     ]
-                  }
-                },
-                {
-                  "bundleIdentifier": "com.newblueday.mycalendar.shieldconfiguration",
-                  "targetName": "shieldconfiguration",
-                  "entitlements": {
-                    "com.apple.developer.family-controls": true,
-                    "com.apple.security.application-groups": ["group.com.newblueday.mycalendar"]
-                  }
-                },
-                {
-                  "bundleIdentifier": "com.newblueday.mycalendar.shieldaction",
-                  "targetName": "shieldaction",
-                  "entitlements": {
-                    "com.apple.developer.family-controls": true,
-                    "com.apple.security.application-groups": ["group.com.newblueday.mycalendar"]
                   }
                 }
               ]
