@@ -19,6 +19,15 @@ export function rewardStage(width:number,height:number,fontScale:number):RewardS
   mascotLeft:Math.round(width/2-CHAR_CENTRE*mascotSize),mascotTop:Math.round(-CHAR_TOP*mascotSize+4)};
 }
 
+/** Portrait: how far to move the friend and the card down so the pair sits in the middle of the room above the buttons
+ * instead of leaving the bottom empty (lead 11/12). room = height of the scroll area, card = measured card height.
+ * Page two keeps page one's lift so the friend stays put, and gives up only what it needs to fit. */
+export function rewardLift(room:number,stage:Pick<RewardStage,'stageHeight'|'overlap'|'landscape'>,card:number,keep?:number):number{
+ if(stage.landscape||!(room>0)||!(card>0))return 0;
+ const free=Math.max(0,Math.floor(room-(stage.stageHeight-stage.overlap)-card-8)),centred=Math.floor(free/2);
+ return keep===undefined?centred:Math.min(keep,free);
+}
+
 /** Page two asks "keep studying?" (with the lock line and both choices) only while the timer waits for a choice. */
 export function rewardSecondPage({asking}:{asking:boolean}):'choose'|'next'{
  return asking?'choose':'next';

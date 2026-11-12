@@ -1,6 +1,6 @@
 // BL-69 (lead's decision #54 A, Diana v2): the reward after study is two pages, like Duolingo. Page one is what was earned,
 // page two is the streak and, only while the timer waits for a choice, "keep studying?". The friend sits above the card (smaller since 11/12).
-import {rewardCardFit,rewardQuantityLine,rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
+import {rewardCardFit,rewardLift,rewardQuantityLine,rewardStage,rewardSecondPage} from '../lib/rewardTwoStep';
 
 const read=(f:string)=>require('fs').readFileSync(require('path').join(__dirname,'..',f),'utf8') as string;
 
@@ -130,5 +130,30 @@ describe('the screen',()=>{
   expect(src).not.toContain('pager.current');
   expect(src).not.toContain('Animated.timing');
   expect(src).toContain('setPage(n)');
+ });
+});
+
+describe('the friend and the card sit in the middle, not at the top (lead 11/12: bottom was empty)',()=>{
+ const stage=rewardStage(390,844,1);
+ test('page one: the free room is split above and below',()=>{
+  // 390x844 web: room 600, card 310 -> free 600-187-310-8=95 -> lift 47
+  expect(rewardLift(600,stage,310)).toBe(47);
+ });
+ test('no room or not measured yet: no lift',()=>{
+  expect(rewardLift(400,stage,310)).toBe(0);
+  expect(rewardLift(0,stage,310)).toBe(0);
+  expect(rewardLift(600,stage,0)).toBe(0);
+ });
+ test('page two keeps page one lift, and gives up only what it needs to fit',()=>{
+  expect(rewardLift(600,stage,200,47)).toBe(47);
+  expect(rewardLift(520,stage,300,47)).toBe(25);
+ });
+ test('landscape never lifts',()=>{
+  expect(rewardLift(300,rewardStage(844,390,1),100)).toBe(0);
+ });
+ test('the screen moves both the friend and the card by the same lift',()=>{
+  const src=read('features/routine/EarnedRewardScreen.tsx');
+  expect(src).toContain('top:land?0:HEADER+lift');
+  expect(src).toContain('stage.stageHeight-stage.overlap+lift');
  });
 });

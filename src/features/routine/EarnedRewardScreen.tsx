@@ -24,7 +24,7 @@ import {markRewardShown} from '../../lib/rewardMoments';
 import {CountUp,useReducedMotion} from './motion';
 import {WeekDots} from './MetricParts';
 import {streakSummary} from './StreakDetailScreen';
-import {rewardCardFit,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
+import {rewardCardFit,rewardLift,rewardQuantityLine,rewardSecondPage,rewardStage} from '../../lib/rewardTwoStep';
 import {koreanTitle} from '../../theme/tokens';
 import {StudyRecapButton} from './StudyRecapButton';
 import {useAlbumScene} from './useAlbumScene';
@@ -80,10 +80,14 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  useAlbumScene({friend:'C03',action:firstPageAction,place:'study'});
  const title=pending?'필기를 저장했어요!':p.kind==='content'?'업로드 인증 완료!':p.kind==='speaking'?'말로 설명했어요!':p.kind==='plan'?'시작할 준비 완료!':p.kind==='reservation'?'예약대로 시작했어요!':'한 단계 해냈어요!';
  const land=stage.landscape,fit=rewardCardFit(land),cardFit={padding:fit.padding,gap:fit.gap},side=land?{paddingLeft:stage.columnWidth,paddingRight:16}:{paddingHorizontal:16};
- const middle={flexGrow:1,...side,paddingTop:land?HEADER/2:stage.stageHeight-stage.overlap,paddingBottom:8,justifyContent:(land?'center':'flex-start') as 'center'|'flex-start'};
+ // 세로: 친구+카드를 버튼 위 남는 공간의 가운데로 내린다(아래가 비지 않게, 11/12). 첫 장 값을 둘째 장도 유지한다.
+ const [measured,setMeasured]=React.useState<Record<number,{room?:number;card?:number}>>({});
+ const measure=(n:number,key:'room'|'card')=>(e:{nativeEvent:{layout:{height:number}}})=>{const v=Math.round(e.nativeEvent.layout.height);setMeasured(m=>m[n]?.[key]===v?m:{...m,[n]:{...m[n],[key]:v}})};
+ const lift0=rewardLift(measured[0]?.room??0,stage,measured[0]?.card??0),lift=page===0?lift0:rewardLift(measured[1]?.room??0,stage,measured[1]?.card??0,lift0);
+ const middle={flexGrow:1,...side,paddingTop:land?HEADER/2:stage.stageHeight-stage.overlap+lift,paddingBottom:8,justifyContent:(land?'center':'flex-start') as 'center'|'flex-start'};
  const bottom={...side,paddingTop:8,paddingBottom:land?8:16,gap:10};
 
- const first=<View style={[card,cardFit]}>
+ const first=<View onLayout={measure(0,'card')} style={[card,cardFit]}>
   <Text accessibilityRole="header" style={{fontSize:22,fontWeight:'900',color:c.primary,textAlign:'center'}}>{title}</Text>
   {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>집중 시간 채우면 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:fit.amountSize,lineHeight:fit.amountLine,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
   <Text testID="reward-quantity-line" style={{...muted,fontSize:12}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>
@@ -96,7 +100,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   {p.kind==='reservation'?<Text style={{...muted,fontSize:12}}>예약 보상은 하루 한 번, 시간으로만 받아요.</Text>:null}
  </View>;
  const streakCount=<View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name="flame" size={22} color="#DF7436"/><Text style={{color:'#FFFFFF',fontSize:26,fontWeight:'900'}}>{summary.streak.current}일</Text></View>;
- const secondCard=<View style={[card,cardFit,{alignItems:'stretch'}]}>
+ const secondCard=<View onLayout={measure(1,'card')} style={[card,cardFit,{alignItems:'stretch'}]}>
   {fit.streakBesideWeek?<View testID="reward-streak-beside-week" style={{flexDirection:'row',alignItems:'center',gap:12}}><View style={{alignItems:'center'}}>{streakCount}<Text style={muted}>연속 실천</Text></View><View style={{flex:1}}><WeekDots bare days={summary.week}/></View></View>:<>
    <View style={{flexDirection:'row',alignItems:'center'}}>{streakCount}<Text style={{...muted,marginLeft:'auto'}}>연속 실천</Text></View>
    <WeekDots bare days={summary.week}/>
@@ -111,7 +115,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
    {/* 친구는 카드·버튼 뒤에 크게, 아래쪽은 카드 뒤로 잘려도 된다(결정 #54 A). 세로에서는 뛰어오른 머리가 잘리지 않게 위를 열어 둔다. 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
-   <View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:land?'hidden':'visible'}}>
+   <View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER+lift,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:land?'hidden':'visible'}}>
     <View style={{position:'absolute',left:stage.mascotLeft,top:stage.mascotTop}}><Mascot character="C03" action={action} size={stage.mascotSize} interactive={false}/></View>
    </View>
    <View style={{height:HEADER,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:2,...(land?{position:'absolute' as const,top:0,left:0,width:stage.columnWidth}:null)}}>
@@ -120,10 +124,10 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
    </View>
    <View testID="reward-current-stage" style={{flex:1}}>
     {page===0?<View key="earned" testID="reward-page-earned" style={{flex:1}}>
-     <ScrollView contentContainerStyle={middle}>{first}</ScrollView>
+     <ScrollView onLayout={measure(0,'room')} contentContainerStyle={middle}>{first}</ScrollView>
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending||(minutes<=0&&!(cash>0))?'기록 저장 완료':'보상 적립 완료'}</Text><Action nudge={page===0} label="다음" onPress={()=>goTo(1)}/></View>
     </View>:<View key="next" testID="reward-page-next" style={{flex:1}}>
-     <ScrollView ref={secondScroll} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
+     <ScrollView ref={secondScroll} onLayout={measure(1,'room')} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
      <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요</Text>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>}
    </View>
