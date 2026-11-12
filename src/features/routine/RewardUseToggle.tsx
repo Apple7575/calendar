@@ -7,7 +7,7 @@ import {RootStackParamList} from '../../navigation/types';
 import {getDay} from '../../lib/routineModel';
 import {timeWallet} from '../../lib/timeWallet';
 import {timeUseStatus} from '../../lib/timeUseStatus';
-import {runScreenTimeAction,syncRoutineRewards} from '../../lib/screenTime';
+import {getScreenTimeStatus,runScreenTimeAction,syncRoutineRewards,type ScreenTimeStatus} from '../../lib/screenTime';
 import {rewardSyncExtras} from '../../lib/focusPenalty';
 import {useTheme} from '../../theme/ThemeContext';
 import {wordDailyCap} from '../../lib/studyRewards';
@@ -18,7 +18,7 @@ import {loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {Copy,Link,u} from './ui';
 /** The on/off rules of reward use, shared by the switch and the rest screen's button. */
 export function useRewardUse(onConnect?:()=>void){
- const {data,dayKey,native,refreshNative,ready,readSaved}=useRoutine(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+ const {data,dayKey,accountId,native,refreshNative,ready,readSaved}=useRoutine(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),inFlight=useRef(false);
  const gate=priorityGate(data,dayKey),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native),status=timeUseStatus(wallet,dayKey,native,Date.now(),gate.blocked),on=status.on;
  const focus=!!native?.focusUntil&&native.focusUntil>Date.now();
@@ -27,9 +27,9 @@ export function useRewardUse(onConnect?:()=>void){
  const explain=(title:string,message:string,actionLabel?:string,action?:()=>void)=>{
   setError(message);Alert.alert(title,message,action?[{text:'닫기',style:'cancel'},{text:actionLabel??'확인',onPress:action}]:[{text:'확인'}]);
  };
- const change=async(value:boolean)=>{
+ const change=async(value:boolean,isCurrent:()=>boolean=()=>true)=>{
   // BL-39: 예시 기록 모드에서는 시간 사용(잠금 풀기·다시 잠그기)을 기기에 보내지 않는다.
-  if(inFlight.current||isShowcase())return;
+  if(inFlight.current||isShowcase()||!isCurrent())return;
   if(value){
    if(!ready){explain('기록을 불러오고 있어요','잔액과 잠금 상태를 확인한 뒤 다시 눌러 주세요.');return;}
    if(data.pendingStudyAdjustment){explain('보상을 복원하고 있어요','취소한 카드의 보상을 기기에 반영한 뒤 사용할 수 있어요.');return;}
@@ -49,11 +49,13 @@ export function useRewardUse(onConnect?:()=>void){
   inFlight.current=true;setBusy(true);setError('');
   try{
    if(value){const record=readSaved(),saved=getDay(record,dayKey);await syncRoutineRewards(dayKey,{...saved.paid,book:saved.bonus?.book??0,extra:saved.bonus?.words??0,quick:saved.bonus?.quick??0,wordDailyCap:wordDailyCap(record,dayKey),...(native?.supportsOrderBonus?{order:saved.bonus?.order??0}:{}),...(native?.supportsFreeStudyRewards?{freeStudy:saved.bonus?.freeStudy??0}:{}),...rewardSyncExtras(record,dayKey,native)});}
+   if(!isCurrent())return;
    await runScreenTimeAction(value?'startRewardUse':'pauseRewardUse');
+   return true;
   }catch(e){explain('시간 사용을 변경하지 못했어요',e instanceof Error?e.message:'기기 상태를 확인하고 다시 시도해 주세요.','상태 다시 확인',()=>void refreshNative());}
   finally{await refreshNative();inFlight.current=false;setBusy(false);}
  };
- return {busy,error,on,wallet,gate,focus,canStart,connect,change,native,status};
+ return {busy,error,on,wallet,gate,focus,canStart,connect,change,native,status,day,dayKey,accountId,refreshNative};
 }
 /** BL-55: with the gate on and use on, a line that opens the gate, or how much of the pass is left. */
 function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()=>void}){
@@ -64,14 +66,63 @@ function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()
 }
 export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean}){
  const {colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
- const {busy,error,on,wallet,canStart,connect,change,status}=useRewardUse(onConnect);
- const control=<Switch accessibilityLabel="시간 사용" accessibilityHint="켜짐은 사용 설정이에요. 실제 열림은 기기 잠금 상태를 확인해요." accessibilityState={{disabled:busy}} disabled={busy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void change(value)}/>;
+ const use=useRewardUse(onConnect),{busy,error,canStart,connect,change,day,dayKey,accountId,native,refreshNative}=use;
+ const [homeBusy,setHomeBusy]=useState(false),[homeError,setHomeError]=useState(''),[readFailed,setReadFailed]=useState(false);
+ const [verified,setVerified]=useState<{source:ScreenTimeStatus|null;value:ScreenTimeStatus|null}>();
+ const homeFlight=useRef<number|null>(null),reads=useRef(0),live=useRef(true),current=useRef({native,dayKey,accountId,generation:0});
+ current.current={native,dayKey,accountId,generation:current.current.generation+(current.current.dayKey!==dayKey||current.current.accountId!==accountId?1:0)};
+ React.useEffect(()=>{live.current=true;return()=>{live.current=false}},[]);
+ const readHome=React.useCallback(async()=>{
+  const owner=current.current,read=++reads.current;
+  try{const value=await getScreenTimeStatus();if(live.current&&read===reads.current&&current.current.generation===owner.generation){setVerified({source:owner.native,value});setReadFailed(false);setHomeError('')}return value;}
+  catch(e){if(live.current&&read===reads.current&&current.current.generation===owner.generation){setReadFailed(true);setHomeError('기기 상태를 확인하지 못했어요. 다시 확인해 주세요.')}throw e;}
+ },[]);
+ React.useEffect(()=>{if(!toolbar)return;setVerified(undefined);setHomeBusy(false);setHomeError('');setReadFailed(false);void readHome().catch(()=>{});return navigation.addListener?.('focus',()=>{void readHome().catch(()=>{})});},[toolbar,navigation,dayKey,accountId,readHome]);
+ const shownNative=toolbar&&verified&&verified.source===native?verified.value:native;
+ const wallet=toolbar?timeWallet(day,dayKey,shownNative):use.wallet,status=toolbar?timeUseStatus(wallet,dayKey,shownNative,Date.now(),use.gate.blocked):use.status,on=status.on;
+ const changeHome=async(value:boolean)=>{
+  if(homeFlight.current===current.current.generation||isShowcase())return;
+  const owner=current.current;homeFlight.current=owner.generation;setHomeBusy(true);setHomeError('');
+  const stillOwned=()=>live.current&&current.current.generation===owner.generation,stillHere=()=>stillOwned()&&navigation.isFocused?.()!==false;
+  let prepared=false;
+  const restorePreparation=async()=>{
+   if(!prepared||!stillOwned())return;const actual=await readHome();if(!stillOwned())return;
+   if(actual?.day===dayKey&&actual.usingRewards===true&&actual.locked===true&&!((actual.passMinutesLeft??0)>0)){
+    await runScreenTimeAction('pauseRewardUse');await refreshNative();const after=await readHome();
+    if(stillOwned()&&after?.usingRewards!==false)throw new Error('사용 설정 복원을 확인하지 못했어요. 상태를 다시 확인해 주세요.');
+   }
+   prepared=false;
+  };
+  try{
+   if(!value){await change(false,stillHere);if(stillHere())await readHome();return;}
+   if(!canStart){await change(true,stillHere);return;}
+   const before=await readHome();
+   if(!stillHere())return;
+   const readyForGate=(state:ScreenTimeStatus|null)=>{
+    const w=timeWallet(day,dayKey,state),s=timeUseStatus(w,dayKey,state,Date.now(),use.gate.blocked);
+    return {wallet:w,status:s};
+   };
+   const beforeView=readyForGate(before);
+   if(!owner.accountId||!before||before.day!==dayKey||!beforeView.wallet.connected||!beforeView.wallet.morning||beforeView.wallet.balance<=0||before.sleepLocked||(before.focusUntil??0)>Date.now()||use.gate.blocked||before.priorityRequired&&!before.priorityComplete)throw new Error('기기 잠금 조건이 바뀌었어요. 상태를 다시 확인해 주세요.');
+   if(before.useGate===true&&before.supportsUseGate!==true)throw new Error('관문을 지원하는 아이폰 빌드에서 다시 확인해 주세요.');
+   if(!before.usingRewards){if(await change(true,stillHere)!==true)return;prepared=true;}
+   const actual=await readHome();if(!stillHere()){await restorePreparation();return;}
+   if(!actual||actual.day!==dayKey||actual.usingRewards!==true)throw new Error('시간 사용 설정을 기기에서 확인하지 못했어요.');
+   if(actual.locked===false)return; // Existing native rest/emergency policy is authoritative.
+   if(readyForGate(actual).status.gateReady){navigation.navigate('UseGate',{homeUse:{restoreOff:!before.usingRewards,day:dayKey,accountId:owner.accountId}});prepared=false;return;}
+   // Preparation did not reach the gate. Restore only our new, still-locked setting.
+   await restorePreparation();
+   throw new Error('지금은 관문을 열 수 없어요. 표시된 기기 잠금 상태를 확인해 주세요.');
+  }catch(e){let message=e instanceof Error?e.message:'시간 사용 상태를 확인하지 못했어요.';try{await restorePreparation()}catch(restoreError){message=restoreError instanceof Error?restoreError.message:message}if(stillHere())setHomeError(message);}
+  finally{if(homeFlight.current===owner.generation)homeFlight.current=null;if(live.current&&current.current.generation===owner.generation)setHomeBusy(false);}
+ };
+ const controlBusy=busy||(toolbar&&homeBusy),control=<Switch accessibilityLabel="시간 사용" accessibilityHint="켜짐은 사용 설정이에요. 실제 열림은 기기 잠금 상태를 확인해요." accessibilityState={{disabled:controlBusy}} disabled={controlBusy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void (toolbar?changeHome(value):change(value))}/>;
  const gateLine=<FeatureBoundary name="useGate" fallback={null}><GateLine status={status} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>;
  if(toolbar)return <View style={{gap:4}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44}}>
-   <Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{`남은 총 시간 ${wallet.balance}분 · 사용 설정 ${on?'켜짐':'꺼짐'}`}</Copy><Copy size={11} muted>{status.access}</Copy></Pressable>
-   <Pressable testID="reward-use-switch-area" accessible={false} disabled={busy} onPress={()=>void change(!on)} style={{minHeight:44,minWidth:64,alignItems:'flex-end',justifyContent:'center'}}>{control}</Pressable>
-  </View>{error?<Copy size={12}>{error}</Copy>:null}
+   <Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{`남은 총 시간 ${wallet.balance}분 · 사용 설정 ${readFailed?'확인 필요':on?'켜짐':'꺼짐'}`}</Copy><Copy size={11} muted>{readFailed?'기기 상태를 다시 확인해 주세요.':status.access}</Copy></Pressable>
+   {readFailed?<Link label="상태 다시 확인" onPress={()=>void readHome().catch(()=>{})}/>:<Pressable testID="reward-use-switch-area" accessible={false} disabled={controlBusy} onPress={()=>void changeHome(!on)} style={{minHeight:44,minWidth:64,alignItems:'flex-end',justifyContent:'center'}}>{control}</Pressable>}
+  </View>{shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="관문 열기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">관문 열기</Copy></Pressable>:null}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
  </View>;
  if(inline)return <View style={{backgroundColor:c.card,borderRadius:20,padding:16,gap:7,borderWidth:1,borderColor:c.border}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
