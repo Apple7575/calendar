@@ -28,6 +28,7 @@ import {FocusTimerScreen} from '../features/routine/FocusTimerScreen';
 ﻿import {HabitOrderSettingsScreen} from '../features/routine/HabitOrderSettingsScreen';
 import { DeckCardsScreen } from "../features/routine/DeckCardsScreen";
 import {SettingsHubScreen,ExperienceSettingsScreen} from '../features/routine/SettingsHubScreen';
+import {DailyLookScreen} from '../features/dailyLook/DailyLookScreen';
 import {TimeWalletScreen} from '../features/routine/TimeWalletScreen';
 import {MoneyWalletScreen} from '../features/routine/MoneyWalletScreen';
 import {StreakDetailScreen} from '../features/routine/StreakDetailScreen';
@@ -166,6 +167,7 @@ export function RootNavigator() {
           <Stack.Screen name="SpeechBench" component={SpeechBenchScreen} options={{headerShown:false}}/>
           <Stack.Screen name="AiUsage" component={AiUsageScreen} options={{headerShown:false}}/>
           <Stack.Screen name="SettingsHub" component={Guarded.SettingsHub} options={{headerShown:false}}/>
+          <Stack.Screen name="DailyLook" component={DailyLookScreen} options={{headerShown:false}}/>
           <Stack.Screen name="ExperienceSettings" component={ExperienceSettingsScreen} options={{headerShown:false}}/>
           <Stack.Screen name="TimeWallet" component={Guarded.TimeWallet} options={{headerShown:false}}/><Stack.Screen name="HabitOrderSettings" component={HabitOrderSettingsScreen} options={{headerShown:false}}/>
           <Stack.Screen name="DiaryDetail" component={DiaryDetailScreen} options={{headerShown:false}}/>

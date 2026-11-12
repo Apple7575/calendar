@@ -1,0 +1,9 @@
+import {captureDailyLook,type DailyLookCameraPorts} from '../dailyLookCamera';
+const ports=():DailyLookCameraPorts=>({supported:()=>true,permission:jest.fn(async()=>({granted:true,canAskAgain:true})),request:jest.fn(async()=>({granted:true,canAskAgain:true})),take:jest.fn(async()=>({uri:'file:///new.jpg',width:10,height:20})),seal:jest.fn(async(uri)=>({uri,hash:'a'.repeat(64)})),uuid:()=> '10000000-0000-4000-8000-000000000001',now:()=>new Date(2026,10,12,12)});
+describe('fresh camera only',()=>{
+ it('never opens a picker on unsupported devices',async()=>{const p=ports();p.supported=()=>false;expect(await captureDailyLook('face',p,()=>true)).toEqual({kind:'unsupported'});expect(p.permission).not.toHaveBeenCalled();expect(p.take).not.toHaveBeenCalled();});
+ it('handles permanent denial without repeatedly asking',async()=>{const p=ports();p.permission=async()=>({granted:false,canAskAgain:false});expect(await captureDailyLook('face',p,()=>true)).toEqual({kind:'denied',canAskAgain:false});expect(p.request).not.toHaveBeenCalled();expect(p.take).not.toHaveBeenCalled();});
+ it('asks once, distinguishes cancellation, and does not hash on cancel',async()=>{const p=ports();p.permission=async()=>({granted:false,canAskAgain:true});p.take=async()=>null;expect(await captureDailyLook('outfit',p,()=>true)).toEqual({kind:'cancelled'});expect(p.request).toHaveBeenCalledTimes(1);expect(p.seal).not.toHaveBeenCalled();});
+ it('does not publish a late camera result after A→B→A',async()=>{const p=ports();let token=1;p.take=async()=>{token=3;return {uri:'file:///new.jpg',width:10,height:20}};expect(await captureDailyLook('face',p,()=>token===1)).toEqual({kind:'cancelled'});expect(p.seal).not.toHaveBeenCalled();});
+ it('distinguishes a capture failure from a saved photo',async()=>{const p=ports();p.seal=async()=>{throw new Error('fail')};expect(await captureDailyLook('face',p,()=>true)).toEqual({kind:'failed'});});
+});

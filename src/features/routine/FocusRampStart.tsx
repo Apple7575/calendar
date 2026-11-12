@@ -20,6 +20,7 @@ import {MascotBubble} from './MascotBubble';
 import {FeatureBoundary} from './FeatureBoundary';
 import {ParkingStudyCard} from './FocusParking';
 import {DeskPhotoMorningRow} from './DeskPhoto';
+import {PaperRoutineCard} from '../paperRoutine/PaperRoutineCard';
 import {deskPhotoFirstFocusAhead} from '../../lib/deskPhoto';
 const STAGE_MINUTES=FOCUS_MARKS.slice(1).map(s=>s/60);
 /** The art fills only the middle of its canvas, so the canvas is oversized and cropped by the panel overlapping its feet. */
@@ -68,6 +69,6 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
    </>}
    {error?<Notice tone="error">{error}</Notice>:null}
   </CardView>
-  {!compact&&!active&&!resting?<View style={{marginTop:12}}><FeatureBoundary name="focusParkingCard" fallback={null}><ParkingStudyCard/></FeatureBoundary></View>:null}
+  {!compact&&!active&&!resting?<View style={{marginTop:12}}><FeatureBoundary name="paperRoutineMorning" fallback={null}><PaperRoutineCard phase="morning"/></FeatureBoundary><FeatureBoundary name="focusParkingCard" fallback={null}><ParkingStudyCard/></FeatureBoundary></View>:null}
  </View>;
 }
