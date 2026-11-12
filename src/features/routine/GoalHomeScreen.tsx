@@ -15,6 +15,7 @@ import {GoalForm} from './GoalForm';
 import {GoalHalfwayCard} from './GoalHalfwayCard';
 import {MenuRow} from './experience';
 import {Action,CardView,CharacterPeek,Copy,EmptyState,Icon,LoadingState,Notice,Page,Progress,u} from './ui';
+import {InfoTip} from './InfoTip';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
 
@@ -38,9 +39,9 @@ function GoalCard({goal,today,nudge=false}:{goal:Goal;today:string;nudge?:boolea
    {broken.subjects.length+broken.deckIds.length?<Notice tone="warning">연결이 끊긴 공부가 있어요. 눌러서 확인해 보세요.</Notice>:null}
    {due?.passed?<Notice tone="warning">정한 날짜가 지났어요. 눌러서 날짜를 고치거나 목표를 끝내 보세요.</Notice>:null}
   </Pressable>
-  {linked?null:<View style={{gap:space.xs}}>
-   <Copy variant="caption" muted>공부를 연결하면 이번 주에 얼마나 했는지 볼 수 있어요.</Copy>
-   <Action nudge={nudge} secondary compact label="공부 연결하기" accessibilityLabel={`${goal.title} 공부 연결하기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id,open:'links'})}/>
+  {linked?null:<View style={[u.row,{gap:space.xs}]}>
+   <View style={{flex:1}}><Action nudge={nudge} secondary compact label="공부 연결하기" accessibilityLabel={`${goal.title} 공부 연결하기`} onPress={()=>nav.navigate('GoalDetail',{goalId:goal.id,open:'links'})}/></View>
+   <InfoTip text="공부를 연결하면 이번 주에 얼마나 했는지 볼 수 있어요." label="공부 연결 도움말"/>
   </View>}
  </CardView>;
 }
@@ -58,7 +59,6 @@ function ReviewLinks(){
  const nav=useNavigation<Nav>();
  return <CardView style={{gap:space.xxs}}>
   <Copy variant="section">돌아보기</Copy>
-  <MenuRow title="밤 1분 돌아보기" subtitle="오늘 기록 · 내일 첫 공부 약속" icon="moon-outline" onPress={()=>nav.navigate('NightReflection')}/>
   <MenuRow title="주간 점검" subtitle="지난주 결과 · 예치금 · 다음 주 규칙" icon="calendar-outline" onPress={()=>nav.navigate('WeekCheck')}/>
  </CardView>;
 }

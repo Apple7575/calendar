@@ -1,7 +1,8 @@
 import type {Audio as AudioType} from 'expo-av';
 import {longRadioAudio} from '../../assets/radio/longRadioAudio';
-import {FAKE_SENTENCE_MS, type LongSentence} from './longRadio';
+import {FAKE_SENTENCE_MS, longRadioPrograms, type LongSentence} from './longRadio';
 import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
+import {createRadioMediaControls,type RadioMediaSession} from './radioMediaControls';
 
 /**
  * BL-124: the long radio player. One program = sentences, one sound file per sentence, played one after another
@@ -24,35 +25,60 @@ let status: LongRadioStatus = 'idle', index = 0, queue: readonly LongSentence[] 
 let rate = 1, stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog: ReturnType<typeof setInterval> | null = null;
 let clip: AudioType.Sound | null = null, clipFake = false, keep: AudioType.Sound | null = null, between = false, run = 0;
 const listeners = new Set<() => void>();
+let commands:Promise<void>=Promise.resolve(),media:RadioMediaSession|null=null;
+let mediaPlaying=false,mediaLoading=false,mediaError:string|null=null,mediaTitle='긴 라디오',mediaEpisode='긴 라디오';
+function command(task:()=>Promise<void>){const work=commands.catch(()=>{}).then(task);commands=work;return work}
+async function mediaTransport(action:()=>Promise<void>,expected:LongRadioStatus){
+  const before=[clip,keep].filter((sound):sound is AudioType.Sound=>sound!==null);
+  const work=action(),token=run;await work;
+  if(token!==run||status!==expected)return false;
+  const sounds=expected==='playing'?(clip?[clip]:[]):before;
+  if(expected==='playing'&&!sounds.length)return false;
+  let results;
+  try{results=await Promise.all(sounds.map(sound=>sound.getStatusAsync()))}catch{if(token===run){mediaError='재생 상태를 확인하지 못했어요. 앱에서 확인해 주세요.';changed()}return false}
+  const success=token===run&&status===expected&&results.every(s=>expected==='playing'?s.isLoaded&&s.isPlaying:!s.isLoaded||!s.isPlaying);
+  if(!success&&token===run&&expected==='paused'&&clip){
+    const actual=results[sounds.indexOf(clip)];
+    if(actual?.isLoaded&&actual.isPlaying){await command(async()=>{if(token===run)await setAlive(true)});if(token!==run)return false;status='playing';mediaPlaying=true;mediaLoading=false;mediaError='일시정지하지 못했어요. 다시 눌러 주세요.';watch(clip,index,token);startDog(token);changed()}
+  }
+  return success;
+}
 /** stalled: the radio stopped itself because the sound went quiet (call, alarm...); keepFailed: the silent loop would not start, so the screen-off play may break. */
-export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number};
-let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate};
-function changed() { snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate}; for (const fn of listeners) fn(); }
+export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;error:string|null};
+let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError};
+function changed() {
+  snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError};
+  media?.update({status,playing:mediaPlaying,loading:mediaLoading,title:mediaTitle,episode:`${mediaEpisode} · ${index+1}/${queue.length}`,index,total:queue.length,rate});
+  for (const fn of listeners) fn();
+}
 export const longRadioState = () => snapshot;
 export function subscribeLongRadio(fn: () => void) { listeners.add(fn); return () => { listeners.delete(fn); }; }
 
 async function setAlive(value: boolean) {
   setRadioKeepsAudioAlive(value);
-  await av().setAudioModeAsync(playbackAudioMode()).catch(() => {});
+  await av().setAudioModeAsync({...playbackAudioMode(),...(value?{interruptionModeIOS:1}:{})}).catch(() => {});
 }
 async function unloadClip() {
-  const old = clip; clip = null; clipFake = false;
-  if (old) { old.setOnPlaybackStatusUpdate(null); await old.unloadAsync().catch(() => {}); }
+  const old = clip; clip = null; clipFake = false; mediaPlaying=false;
+  if (old) { old.setOnPlaybackStatusUpdate(null);await old.pauseAsync().catch(()=>{});await old.unloadAsync().catch(() => {}); }
 }
 
 /** A clip ended (or broke): unload it, wait the gap, play the next sentence. */
 function advance(at: number, token: number) {
   if (token !== run) return;
-  between = true;
+  between = true;mediaPlaying=false;mediaLoading=true;changed();
   void unloadClip();
-  setTimeout(() => { if (token === run) void playFrom(at + 1, token); }, LONG_GAP_MS);
+  setTimeout(() => { if (token === run) void command(()=>playFrom(at + 1, token)); }, LONG_GAP_MS);
 }
 function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number) {
   if (maxMs !== undefined) { setTimeout(() => { if (clip === sound) advance(at, token); }, maxMs); return; }
   lastAt = Date.now(); lastPos = -1;
   sound.setOnPlaybackStatusUpdate(s => {
+    if(token!==run||clip!==sound||status!=='playing')return;
+    if(s.isLoaded&&typeof s.isPlaying==='boolean'){mediaPlaying=s.isPlaying;if(s.isPlaying||s.isBuffering||!mediaLoading)mediaLoading=s.isBuffering;changed()}
     if (s.isLoaded && (s.positionMillis !== lastPos || s.isBuffering)) { lastPos = s.positionMillis; lastAt = Date.now(); }
     if (s.isLoaded ? s.didJustFinish : !!s.error) advance(at, token);
+    else if(s.isLoaded&&!mediaLoading&&!s.isPlaying&&!s.isBuffering&&s.shouldPlay===false)void pauseLongRadio();
   });
 }
 
@@ -63,87 +89,93 @@ function startDog(token: number) {
   dog = setInterval(() => {
     if (token !== run) { stopDog(); return; }
     if (!clip || clipFake || between || Date.now() - lastAt < STALL_MS) return;
-    stopDog(); run++; stalled = true; status = 'paused'; changed();
-    void clip.pauseAsync().catch(() => {});
+    stalled = true;void pauseLongRadio();
   }, DOG_MS);
 }
 
 async function playFrom(start: number, token: number) {
   for (let i = start; i < queue.length; i++) {
     if (token !== run) return;
-    index = i; between = false; changed();
+    index = i; between = false; mediaLoading=true;mediaPlaying=false;changed();
     let found: LongClip | null = null;
     try { found = await resolver(queue[i]); } catch { found = null; }
     if (token !== run) return;
     if (!found) continue; // no sound for this sentence: skip it
     try {
-      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: true, rate, shouldCorrectPitch: true, ...(found.volume !== undefined ? {volume: found.volume} : {})});
+      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: false, rate, shouldCorrectPitch: true, ...(found.volume !== undefined ? {volume: found.volume} : {})});
       if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
       clip = sound; clipFake = found.maxMs !== undefined;
-      watch(sound, i, token, found.maxMs); startDog(token);
+      watch(sound, i, token, found.maxMs);
+      const result=await sound.playAsync();
+      if(token!==run)return;
+      mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;mediaError=null;changed();startDog(token);
+      if(result&&(!result.isLoaded||(!result.isPlaying&&!result.isBuffering))){stalled=true;void pauseLongRadio()}
       return;
-    } catch { continue; } // a clip that will not load is skipped too
+    } catch { await unloadClip();continue; } // a clip that will not load is skipped too
   }
-  if (token === run) await stopLongRadio();
+  if (token === run) {if(start<queue.length)mediaError='녹음을 재생하지 못했어요. 다시 시작해 주세요.';run++;stopDog();status='idle';index=0;queue=[];between=false;stalled=false;keepFailed=false;mediaPlaying=false;mediaLoading=false;changed();await clearSounds();await setAlive(false)}
 }
 
+async function clearSounds(){await unloadClip();const old=keep;keep=null;await old?.unloadAsync().catch(()=>{})}
+
 /** Starts the program from `from` (a tapped sentence, or 0). With no sentences it stays idle. */
-export async function startLongRadio(sentences: readonly LongSentence[], resolve: LongResolver, from = 0,
+export function startLongRadio(sentences: readonly LongSentence[], resolve: LongResolver, from = 0,
   keepalive: Source = require('../../assets/sounds/noise/white.m4a')) {
-  await stopLongRadio();
-  if (!sentences.length) return;
-  const token = ++run;
-  queue = sentences; resolver = resolve; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false; changed();
-  await setAlive(true);
-  try {
-    const {sound} = await av().Sound.createAsync(keepalive, {shouldPlay: true, isLooping: true, volume: 0});
-    if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
-    keep = sound;
-  } catch { keepFailed = true; changed(); /* without the silent loop it still plays with the screen on; the screen says so */ }
-  await playFrom(index, token);
+  if(!sentences.length)return stopLongRadio();
+  const token=++run;stopDog();media?.clear();
+  const program=longRadioPrograms().find(p=>p.sentences.some(s=>s===sentences[0]||!!s.audio&&s.audio===sentences[0]?.audio));
+  mediaTitle=program?.title??'긴 라디오';mediaEpisode=program?.id??'긴 라디오';
+  media=createRadioMediaControls('long-radio',{
+    play:()=>mediaTransport(resumeLongRadio,'playing'),pause:()=>mediaTransport(pauseLongRadio,'paused'),
+    next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(()=>seekLongRadio(index-1),'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
+  const mediaSession=media;
+  queue = sentences; resolver = resolve; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  return command(async()=>{
+    try{await mediaSession.ready}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}
+    await clearSounds();if(token!==run)return;await setAlive(true);if(token!==run)return;
+    try {
+      const {sound}=await av().Sound.createAsync(keepalive,{shouldPlay:false,isLooping:true,volume:0});
+      if(token!==run){await sound.unloadAsync().catch(()=>{});return}keep=sound;await keep.playAsync();
+    }catch{if(token===run){keepFailed=true;changed()}}
+    if(token===run)await playFrom(index,token);
+  });
 }
 
 /** A sentence was tapped while a program is on (playing or paused): jump there and play. */
-export async function seekLongRadio(to: number) {
-  if (status === 'idle' || to < 0 || to >= queue.length) return;
+export function seekLongRadio(to: number) {
+  if (status === 'idle' || to < 0 || to >= queue.length) return Promise.resolve();
   const token = ++run;
-  status = 'playing'; stalled = false; changed();
-  await setAlive(true);
-  await keep?.playAsync().catch(() => {});
-  await unloadClip();
-  await playFrom(to, token);
+  stopDog();status = 'playing'; stalled = false;index=to;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  return command(async()=>{if(token!==run)return;await setAlive(true);if(token!==run)return;await keep?.playAsync().catch(()=>{});await unloadClip();if(token===run)await playFrom(to,token)});
 }
 
-export async function pauseLongRadio() {
-  if (status !== 'playing') return;
-  run++; stopDog(); status = 'paused'; changed();
-  await clip?.pauseAsync().catch(() => {});
-  await keep?.pauseAsync().catch(() => {});
-  await setAlive(false);
+export function pauseLongRadio() {
+  if (status !== 'playing') return Promise.resolve();
+  const token=++run;stopDog();status='paused';mediaPlaying=false;mediaLoading=false;mediaError=null;changed();
+  return command(async()=>{if(token!==run)return;await clip?.pauseAsync().catch(()=>{});await keep?.pauseAsync().catch(()=>{});await setAlive(false)});
 }
 
 /** Goes on from the same clip; a fake clip (ended by timer) or a pause in the gap plays the sentence / the next one again. */
-export async function resumeLongRadio() {
-  if (status !== 'paused') return;
+export function resumeLongRadio() {
+  if (status !== 'paused') return Promise.resolve();
   const token = ++run;
   const reload = stalled; stalled = false;
-  status = 'playing'; changed();
-  await setAlive(true);
-  await keep?.playAsync().catch(() => {});
-  if (clip && !between && !clipFake && !reload) { watch(clip, index, token); startDog(token); await clip.playAsync().catch(() => {}); return; }
-  await unloadClip();
-  await playFrom(between ? index + 1 : index, token);
+  status = 'playing';mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  return command(async()=>{
+    if(token!==run)return;await setAlive(true);if(token!==run)return;await keep?.playAsync().catch(()=>{});if(token!==run)return;
+    if(clip&&!between&&!clipFake&&!reload){
+      watch(clip,index,token);
+      try{const result=await clip.playAsync();if(token===run){mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;changed();startDog(token);if(result&&(!result.isLoaded||(!result.isPlaying&&!result.isBuffering))){stalled=true;void pauseLongRadio()}}return}catch{/* reload current sentence */}
+    }
+    await unloadClip();if(token===run)await playFrom(between?index+1:index,token);
+  });
 }
 
-export async function stopLongRadio() {
-  run++; stopDog(); stalled = false; keepFailed = false;
+export function stopLongRadio() {
+  const token=++run;stopDog();stalled = false; keepFailed = false;
   const wasOn = status !== 'idle' || keep !== null;
-  status = 'idle'; index = 0; queue = []; between = false;
-  await unloadClip();
-  const old = keep; keep = null;
-  await old?.unloadAsync().catch(() => {});
-  if (wasOn) await setAlive(false); else setRadioKeepsAudioAlive(false);
-  changed();
+  status = 'idle'; index = 0; queue = []; between = false;mediaPlaying=false;mediaLoading=false;mediaError=null;media?.clear();media=null;changed();
+  return command(async()=>{if(token!==run)return;await clearSounds();if(wasOn)await setAlive(false);else setRadioKeepsAudioAlive(false)});
 }
 
 /** The fake sound for the test period: the quiet noise file, cut short per sentence. */
@@ -151,11 +183,15 @@ export const fakeLongResolver: LongResolver = () => ({source: require('../../ass
 /** The bundled sentence files (assets/radio): `sentence.audio` is the key, e.g. "ep01/014". */
 export const realLongResolver: LongResolver = s => { const source = s.audio ? longRadioAudio[s.audio] : undefined; return source === undefined ? null : {source}; };
 
-/** Speaking speed (0.8 / 1.0 / 1.2). Every new clip is made with this rate (a rate does not carry over to the next Sound), and the clip that is playing is changed now. */
-export const LONG_RATES = [0.8, 1, 1.2] as const;
-export async function setLongRate(value: number) {
-  rate = value; changed();
-  await clip?.setRateAsync(value, true).catch(() => {});
+/** CEO exact rates. Serialize with clip transitions, preserve pitch, and use the same rate on subsequent clips. */
+export const LONG_RATES = [1, 1.25, 1.5, 1.75, 2] as const;
+export function setLongRate(value: number) {
+  if(!(LONG_RATES as readonly number[]).includes(value))return Promise.resolve();
+  return command(async()=>{
+    const previous=rate;rate=value;
+    try{await clip?.setRateAsync(value,true)}catch{rate=previous;mediaError='배속을 바꾸지 못했어요. 다시 선택해 주세요.'}
+    changed();
+  });
 }
 
 /** One word recording from the deck (already bundled), played once from the word sheet. Not part of the radio; the sheet only offers it while the radio is idle. */

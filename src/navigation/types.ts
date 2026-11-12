@@ -21,6 +21,7 @@ export type ViewerPhoto = {
 export type RootStackParamList = {
   Login: undefined;
   SettingsHub:undefined;
+  DailyLook:undefined;
   PriorityPlan:{day?:string}|undefined;
   PriorityPause:undefined;
   GoalDetail:{goalId:string;open?:'links'|'edit'};
@@ -29,7 +30,7 @@ export type RootStackParamList = {
   NextStudy:{id:string};
   RecallWrite:{askId:string;subject:string};
   BuildCheck:undefined;
-  UseGate:undefined;
+  UseGate:{homeUse?:{restoreOff:boolean;day:string;accountId:string}}|undefined;
   StrangeList:undefined;
   StrangeDetail:{id:string};
   SpeechBench:undefined;
@@ -149,7 +150,7 @@ export type RootStackParamList = {
 export type MainTabParamList = {
   Calendar: undefined;
   Today: undefined;
-  Study: undefined;
+  Study: {section?:'word'|'focus'|'speak'|'content'}|undefined;
   More: undefined;
   GoalTab:undefined;
   Records:{section?:'calendar'|'diary'|'stats'}|undefined;

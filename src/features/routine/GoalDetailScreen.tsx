@@ -21,6 +21,7 @@ import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {GoalWrapStep} from './GoalWrap';
 import {deleteGoalVoice} from '../../lib/goalVoice';
 import {Action,CardView,Copy,Icon,Link,LoadingState,Notice,Page,Progress,u} from './ui';
+import {InfoTip} from './InfoTip';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
 
@@ -37,21 +38,21 @@ function WeekTime({goal,today}:{goal:Goal;today:string}){
   <View style={{height:6}}>{value>0?<View style={{width:`${Math.max(2,Math.round(value/max*100))}%`,height:6,borderRadius:3,backgroundColor:color,opacity:fade}}/>:null}</View>
  </View>;
  return <View testID="goal-week-time" style={{gap:space.xs,marginTop:space.xs,paddingTop:space.md,borderTopWidth:1,borderTopColor:c.border}}>
-  <Copy variant="section">이번 주 공부 시간</Copy>
-  {seconds+lastWeekSeconds?<>{bar('이번 주',seconds,primary.ink,true)}{bar('지난주',lastWeekSeconds,c.textMuted,false,.45)}</>:<Copy variant="caption" muted>연결한 공부의 시간이 아직 없어요. 집중 공부와 단어장 시간을 모아 보여 줘요.</Copy>}
+  <View style={u.between}><Copy variant="section">이번 주 공부 시간</Copy><InfoTip text="집중 공부와 단어장 시간을 모아 보여 줘요." label="공부 시간 도움말"/></View>
+  {seconds+lastWeekSeconds?<>{bar('이번 주',seconds,primary.ink,true)}{bar('지난주',lastWeekSeconds,c.textMuted,false,.45)}</>:<Copy variant="caption" muted>연결한 공부의 시간이 아직 없어요.</Copy>}
  </View>;
 }
 
 function WeekCard({goal,today}:{goal:Goal;today:string}){
  const {data}=useRoutine(),theme=useTheme(),{colors:c}=theme,primary=colorRoles(theme).primary,week=goalWeek(data,goal,today),left=week.target-week.count;
  return <CardView>
-  <View style={u.between}><Copy variant="section">이번 주 공부한 날</Copy><Copy variant="label" muted>{`${week.count}일 / 주 ${week.target}일`}</Copy></View>
+  <View style={u.between}><View style={[u.row,{gap:space.xxs}]}><Copy variant="section">이번 주 공부한 날</Copy><InfoTip text="연결한 공부를 끝낸 날을 세요." label="공부한 날 도움말"/></View><Copy variant="label" muted>{`${week.count}일 / 주 ${week.target}일`}</Copy></View>
   <Progress value={week.count/week.target} label={`이번 주 공부한 날 ${week.count}일, 목표 ${week.target}일`}/>
   <View testID="goal-week" style={{flexDirection:'row'}}>{week.days.map(day=><View key={day.key} testID={`goal-day-${day.key}`} accessible accessibilityLabel={`${day.label}요일 ${day.counted?'공부함':day.isFuture?'아직 오지 않음':'기록 없음'}`} style={{flex:1,alignItems:'center',gap:space.xxs}}>
    <Copy variant="caption" weight={day.isToday?'800':'500'} muted={!day.isToday}>{day.label}</Copy>
    <View style={{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:day.counted?primary.soft:'transparent',borderWidth:day.isToday?2:1,borderColor:day.counted||day.isToday?primary.ink:c.border,opacity:day.isFuture?0.5:1}}>{day.counted?<Icon name="checkmark" size={18} color={primary.ink}/>:null}</View>
   </View>)}</View>
-  <Copy variant="caption" muted>{left>0?`${left}일 더 공부하면 이번 주 약속을 채워요.`:'이번 주 약속을 채웠어요.'} 연결한 공부를 끝낸 날을 세요.</Copy>
+  <Copy variant="caption" muted>{left>0?`${left}일 더 공부하면 이번 주 약속을 채워요.`:'이번 주 약속을 채웠어요.'}</Copy>
   <WeekTime goal={goal} today={today}/>
  </CardView>;
 }
@@ -72,8 +73,8 @@ function LinksCard({goal,onLink}:{goal:Goal;onLink:()=>void}){
  const {data}=useRoutine(),broken=goalBrokenLinks(data,goal),brokenCount=broken.subjects.length+broken.deckIds.length;
  const names=[...goal.links.subjects.map(subject=>broken.subjects.includes(subject)?`${subject} (기록 없음)`:subject),...goal.links.deckIds.map(id=>data.decks.find(deck=>deck.id===id)?.name??'없어진 단어장')];
  return <CardView>
-  <Copy variant="section">연결한 공부</Copy>
-  {names.length?<Copy>{names.join(', ')}</Copy>:<Copy muted>공부를 연결하면 이번 주에 얼마나 했는지 볼 수 있어요.</Copy>}
+  <View style={u.between}><Copy variant="section">연결한 공부</Copy><InfoTip text="공부를 연결하면 이번 주에 얼마나 했는지 볼 수 있어요." label="연결한 공부 도움말"/></View>
+  {names.length?<Copy>{names.join(', ')}</Copy>:null}
   {brokenCount?<Notice tone="warning">없어진 단어장이나 이름이 바뀐 과목이 있어요. 끊긴 공부는 세지 않아요. 연결을 다시 골라 주세요.</Notice>:null}
   <Action secondary label={names.length?'연결 바꾸기':'공부 연결하기'} onPress={onLink}/>
  </CardView>;

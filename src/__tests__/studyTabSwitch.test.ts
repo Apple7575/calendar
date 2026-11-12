@@ -9,9 +9,10 @@ const mockSpeakVisible:boolean[]=[];
 let mockSwitchTo:(id:string)=>void=()=>{};
 let mockSeenTheme:string[]=[];
 
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-status-bar',()=>({StatusBar:()=>null}));
-jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:()=>{}})}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:()=>{},setParams:()=>{}}),useRoute:()=>({params:undefined})}));
 jest.mock('../features/routine/RoutineProvider',()=>{
  const {emptyData:empty}=jest.requireActual('../lib/routineModel');
  const data=empty();
@@ -35,6 +36,9 @@ jest.mock('../features/routine/experience',()=>({
 jest.mock('../features/routine/FocusStart',()=>({FocusStart:()=>null}));
 jest.mock('../features/routine/SpeakingHome',()=>({SpeakingHome:()=>{const R=jest.requireActual('react');R.useEffect(()=>{mockMounts.speak+=1},[]);mockSpeakVisible.push(R.useContext(jest.requireActual('../features/routine/mascotVisibility').MascotVisible));return null}}));
 jest.mock('../features/routine/ContentHome',()=>({ContentHome:()=>null}));
+jest.mock('../features/routine/StreetWordSearch',()=>({StreetWordSearch:()=>null}));
+jest.mock('../features/routine/CommuteRadioScreen',()=>({CommuteRadioHomeLine:()=>null}));
+jest.mock('../features/routine/LongRadioScreen',()=>({LongRadioHomeLine:()=>null}));
 
 const renderer=require('react-test-renderer');
 const {StudyHomeScreen}=require('../features/routine/StudyHomeScreen');

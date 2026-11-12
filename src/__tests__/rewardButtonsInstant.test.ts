@@ -10,6 +10,7 @@ import {savePriorityDay} from '../lib/priorityPlan';
 import {getScreenTimeStatus,syncRoutineRewards} from '../lib/screenTime';
 
 const mockNav={navigate:jest.fn(),popTo:jest.fn()};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('react-native',()=>({AppState:{currentState:'active',addEventListener:()=>({remove:jest.fn()})},Platform:{OS:'ios'},Alert:{alert:jest.fn()},View:'View',Text:'Text',Switch:'Switch',Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true,useNavigation:()=>mockNav}));

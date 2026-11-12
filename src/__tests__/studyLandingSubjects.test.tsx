@@ -1,0 +1,121 @@
+import React from 'react';
+import {createEmptyCard} from 'ts-fsrs';
+import {emptyData,routineDay,type RoutineData} from '../lib/routineModel';
+import {finishFocusRun,saveFocusPlan,startBookTimer} from '../lib/bookStudy';
+import {askNextStudy,answerNextStudy} from '../lib/studyReservation';
+import {StudyHomeScreen} from '../features/routine/StudyHomeScreen';
+import {FocusStart as RealFocusStart} from '../features/routine/FocusRampStart';
+
+const renderer=require('react-test-renderer');
+const mockNav={navigate:jest.fn(),replace:jest.fn(),goBack:jest.fn(),setParams:jest.fn()};
+const mockRoute:{params?:{section?:'word'|'focus'|'speak'|'content'}}={};
+const mockState={data:emptyData(),ready:true,error:null as string|null,fail:false};
+let mockPageMounts=0,mockSpeakingMounts=0,mockUuid=0;
+const mockUpdate=jest.fn(async(fn:(data:RoutineData)=>RoutineData)=>{if(mockState.fail)throw new Error('synthetic save failed');mockState.data=fn(mockState.data)});
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
+jest.mock('react-native',()=>({View:'View',Text:'Text',Platform:{OS:'ios'},useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useRoute:()=>mockRoute,useIsFocused:()=>false}));
+jest.mock('expo-crypto',()=>({randomUUID:()=>`synthetic-study-${++mockUuid}`}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({...mockState,dayKey:require('../lib/routineModel').routineDay(),update:mockUpdate,readSaved:()=>mockState.data})}));
+jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine'),ThemeOverride:({children}:any)=>children}));
+jest.mock('../lib/featureSwitches',()=>{const values={};return {useFeatureSwitches:()=>values,featureSwitches:()=>values};});
+jest.mock('../features/routine/experience',()=>({SettingsButton:()=>null,MenuRow:()=>null,Segments:(p:any)=>require('react').createElement('Segments',p)}));
+jest.mock('../features/routine/FocusStart',()=>({FocusStart:(p:any)=>require('react').createElement('FocusController',p)}));
+jest.mock('../features/routine/SpeakingHome',()=>({SpeakingHome:()=>{require('react').useEffect(()=>{mockSpeakingMounts++},[]);return null}}));
+jest.mock('../features/routine/ContentHome',()=>({ContentHome:()=>null}));
+jest.mock('../features/routine/StreetWordSearch',()=>({StreetWordSearch:()=>null}));
+jest.mock('../features/routine/CommuteRadioScreen',()=>({CommuteRadioHomeLine:()=>null}));
+jest.mock('../features/routine/LongRadioScreen',()=>({LongRadioHomeLine:()=>null}));
+jest.mock('../features/routine/DeckFinish',()=>({DeckPaceLines:()=>null}));
+jest.mock('../features/routine/FeatureBoundary',()=>({FeatureBoundary:({children}:any)=>children}));
+jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceFeedback:()=>({active:false,show:()=>false,dismiss:()=>{}})}));
+jest.mock('../features/routine/FocusParking',()=>({ParkingStudyCard:()=>null}));
+jest.mock('../features/routine/DeskPhoto',()=>({DeskPhotoMorningRow:()=>null}));
+jest.mock('../features/paperRoutine/PaperRoutineCard',()=>({PaperRoutineCard:()=>null}));
+jest.mock('../features/routine/MascotBubble',()=>({MascotBubble:()=>null}));
+jest.mock('../lib/focusQuestions',()=>({loadFocusQuestions:async()=>{},takeFocusQuestion:()=>null}));
+jest.mock('../features/routine/ui',()=>{
+ const R=require('react'),Box=({children}:any)=>R.createElement('Box',null,children);
+ function Page({children}:any){R.useEffect(()=>{mockPageMounts++},[]);return R.createElement('Page',null,children);}
+ return {Page,Copy:Box,Notice:Box,CardView:Box,Action:(p:any)=>R.createElement('Action',p),Choice:(p:any)=>R.createElement('Choice',p),Field:(p:any)=>R.createElement('Field',p),Link:(p:any)=>R.createElement('Link',p),CharacterPeek:()=>null,Icon:()=>null,Progress:()=>null,NavCard:()=>null,u:{between:{},row:{}}};
+});
+
+let tree:any;
+const at=new Date(2026,10,12,10).getTime();
+async function mount(node:React.ReactNode){await renderer.act(async()=>{tree=renderer.create(node)});return tree;}
+async function click(node:any){expect(node.props.disabled).not.toBe(true);await renderer.act(async()=>node.props.onPress());}
+async function tab(section:string){await renderer.act(async()=>tree.root.findByType('Segments').props.onChange(section));}
+const subject=(name:string)=>tree.root.findAllByType('Choice').find((node:any)=>node.props.accessibilityLabel===`${name} 집중 공부 준비`);
+beforeEach(()=>{
+ jest.useFakeTimers();jest.setSystemTime(at);(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+ mockState.data=emptyData();mockState.ready=true;mockState.error=null;mockState.fail=false;mockRoute.params=undefined;mockPageMounts=0;mockSpeakingMounts=0;mockUuid=0;jest.clearAllMocks();
+ mockNav.setParams.mockImplementation((params:any)=>{mockRoute.params={...mockRoute.params,...params}});
+});
+afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=undefined;jest.useRealTimers();});
+
+test('English remains explicitly reachable with an existing focus plan, without changing it by choosing',async()=>{
+ mockState.data=saveFocusPlan(emptyData(),'existing-japanese','일본어','기존 계획',at);
+ await mount(<StudyHomeScreen/>);await tab('focus');const before=JSON.stringify(mockState.data);
+ expect(subject('영어')).toBeDefined();expect(subject('일본어').props.selected).toBe(true);
+ await click(subject('영어'));expect(mockNav.navigate).toHaveBeenLastCalledWith('BookStudy',{subject:'영어'});
+ expect(JSON.stringify(mockState.data)).toBe(before);expect(mockUpdate).not.toHaveBeenCalled();
+});
+
+test('word/focus/speak/content retain one Page, one ordered tab control and opened panel instances',async()=>{
+ await mount(<StudyHomeScreen/>);
+ expect(tree.root.findAllByType('Segments')).toHaveLength(1);
+ expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content']);
+ for(const section of ['focus','speak','content','word','speak','focus'])await tab(section);
+ expect(mockPageMounts).toBe(1);expect(mockSpeakingMounts).toBe(1);expect(subject('영어')).toBeDefined();
+});
+
+test('one-shot section routes do not replay after user tab choice and focus entry still carries English',async()=>{
+ mockRoute.params={section:'focus'};await mount(<StudyHomeScreen/>);
+ expect(tree.root.findByType('Segments').props.value).toBe('focus');expect(mockNav.setParams).toHaveBeenCalledWith({section:undefined});
+ await tab('word');await renderer.act(async()=>tree.update(<StudyHomeScreen/>));
+ expect(tree.root.findByType('Segments').props.value).toBe('word');await tab('focus');await click(subject('영어'));
+ expect(mockNav.navigate).toHaveBeenLastCalledWith('BookStudy',{subject:'영어'});
+});
+
+test('deck filtering sends the real deckId and never invents a shared language policy',async()=>{
+ const data=emptyData();data.decks=[{id:'en',name:'영어 단어장',active:true},{id:'ja',name:'일본어 단어장',active:true}];
+ data.words=['en','ja'].map(id=>({id:`word-${id}`,deckId:id,front:`synthetic-${id}`,back:'synthetic meaning',card:{...createEmptyCard(new Date(at)),due:new Date(at).toISOString()}}));mockState.data=data;
+ await mount(<StudyHomeScreen/>);const before=JSON.stringify(mockState.data);
+ const deck=tree.root.findAllByType('Choice').find((node:any)=>node.props.accessibilityLabel==='영어 단어장 선택');await click(deck);
+ const start=tree.root.findAllByType('Action').find((node:any)=>['오늘 학습 시작','이어서 학습하기','더 공부하기','추가 학습하기'].includes(node.props.label));await click(start);
+ expect(mockNav.navigate).toHaveBeenLastCalledWith('RoutineStudySession',{level:'full',deckId:'en'});expect(JSON.stringify(mockState.data)).toBe(before);expect(mockUpdate).not.toHaveBeenCalled();
+});
+
+test('unready data disables the subject entry rather than writing or navigating',async()=>{
+ mockState.ready=false;await mount(<StudyHomeScreen/>);await tab('focus');expect(subject('영어').props.disabled).toBe(true);expect(mockUpdate).not.toHaveBeenCalled();expect(mockNav.navigate).not.toHaveBeenCalled();
+});
+
+test('existing real FocusStart accepts English initial/Choice/Field and retains it in plan and timer payloads',async()=>{
+ await mount(<RealFocusStart initialSubject="일본어"/>);
+ await click(tree.root.findAllByType('Choice').find((node:any)=>node.props.label==='영어'));
+ expect(tree.root.findAllByType('Field').find((node:any)=>node.props.label==='공부 주제').props.value).toBe('영어');
+ await renderer.act(async()=>tree.root.findAllByType('Field').find((node:any)=>node.props.label==='오늘 공부 계획').props.onChangeText('synthetic English plan'));
+ await click(tree.root.findAllByType('Action').find((node:any)=>node.props.label==='계획 저장'));
+ expect(mockState.data.focusPlans?.at(-1)?.subject).toBe('영어');expect(mockState.data.outputDraft?.subject).toBe('영어');
+ await click(tree.root.findAllByType('Action').find((node:any)=>node.props.label.includes('집중 시작')));
+ expect(mockState.data.bookTimer?.subject).toBe('영어');expect(mockNav.navigate).toHaveBeenCalledWith('FocusTimer');
+});
+
+test('failed plan save keeps the English field and typed plan without claiming success',async()=>{
+ await mount(<RealFocusStart initialSubject="영어"/>);mockState.fail=true;
+ await renderer.act(async()=>tree.root.findAllByType('Field').find((node:any)=>node.props.label==='오늘 공부 계획').props.onChangeText('keep synthetic text'));
+ await click(tree.root.findAllByType('Action').find((node:any)=>node.props.label==='계획 저장'));
+ expect(tree.root.findAllByType('Field').find((node:any)=>node.props.label==='공부 주제').props.value).toBe('영어');
+ expect(tree.root.findAllByType('Field').find((node:any)=>node.props.label==='오늘 공부 계획').props.value).toBe('keep synthetic text');expect(mockState.data.outputDraft).toBeUndefined();
+});
+
+test('#9SL5U synthetic finish/reservation return still exposes English subject entry',async()=>{
+ const planned=saveFocusPlan(emptyData(),'english-plan','영어','synthetic plan',at);
+ const timed=startBookTimer(planned,'english-timer','영어',at,120,'output');
+ const finish=askNextStudy({...finishFocusRun(timed,at+120000),outputDraft:undefined},'next-english',at+120000);
+ // Same pure calls as EarnedReward.finish/NextStudy.choose; those screens are outside this edit/test scope.
+ mockState.data=answerNextStudy(finish,'next-english','none',at+120000);
+ expect(mockState.data.bookTimer?.phase).toBe('idle');await mount(<StudyHomeScreen/>);await tab('focus');await click(subject('영어'));
+ expect(mockNav.navigate).toHaveBeenLastCalledWith('BookStudy',{subject:'영어'});expect(routineDay()).toBe('2026-11-12');
+});
+jest.mock('../features/routine/NudgeToast',()=>({useNudgeToast:()=>{}}));

@@ -13,6 +13,19 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ {build:61,notes:[
+  '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
+  '나중에 할 것은 평소 사용하는 중 확인하고, 바로 확인하는 수에 넣지 않아요.',
+ ],items:[
+  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 61이 나오고 필요한 모듈이 모두 들어 있나요?'},
+  {id:'reward-friend-small',title:'2 · 축하 화면 친구 크기',how:'공부 보상 축하에서 친구가 작아지고, 친구와 카드가 버튼 위 가운데에 놓여 아래가 비어 보이지 않나요? 다음을 눌러도 친구 자리가 그대로인가요?'},
+  {id:'toast-top',title:'3 · 위쪽 안내 토스트',how:'동기 문구나 +초 적립 안내가 화면 위 상태바 바로 아래에 4초 뜨나요? 떠 있는 동안에도 아래 버튼이 눌리나요?'},
+  {id:'bookmark-plan-b',title:'4 · 책갈피 선택 표시',how:'홈 책갈피를 누르면 그 탭이 꽉 찬 진한 색으로 튀어나오고 카드 위에 같은 색 띠가 생기나요? 설정 아이콘이 마지막 책갈피와 떨어져 있나요?'},
+  {id:'info-tips',title:'5 · 설명은 ⓘ 안으로',how:'학습·집중·목표·기록·설정에서 긴 설명 글이 줄고, ⓘ를 누르면 말풍선으로 보이고 바깥을 누르면 닫히나요? 벌점·돈 경고와 잠김 안내는 그대로 보이나요?'},
+  {id:'commute-radio-c',title:'6 · 통근 라디오 C안',how:'통근 라디오가 큰 재생 버튼과 이전·다음, 다음에 들을 내용 카드로 바뀌었나요? ⚙에서 들을 내용·배속을 바꾸고, 한국어 표시·그만 듣기가 되나요?'},
+  {id:'later-commute-audio',title:'나중에 · 통근 라디오 실제 소리',how:'이동 중 이전·다음으로 넘겼을 때 소리와 화면이 같은 녹음을 가리키고, 화면을 꺼도 계속 들리나요?',later:true},
+  {id:'later-voiceover-tips',title:'나중에 · ⓘ 말풍선 위치',how:'평소 쓰다가 ⓘ 말풍선이 화면 밖으로 잘리거나 다른 창 위에서 이상하게 뜨는 곳이 있으면 적어 주세요.',later:true},
+ ]},
  {build:60,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
   '나중에 할 것은 평소 사용하는 중 확인하고, 바로 확인하는 수에 넣지 않아요.',

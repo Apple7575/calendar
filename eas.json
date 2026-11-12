@@ -4,6 +4,12 @@
     "appVersionSource": "local"
   },
   "build": {
+    "shield-bl35": {
+      "extends": "production",
+      "ios": {
+        "image": "macos-tahoe-26.5-xcode-26.6"
+      }
+    },
     "production": {
       "autoIncrement": false,
       "node": "22.14.0",

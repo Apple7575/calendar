@@ -1,7 +1,8 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {AccessibilityInfo,AppState,View,type GestureResponderEvent} from 'react-native';
+import {usePreventRemove} from '@react-navigation/native';
 import {RootScreenProps} from '../../navigation/types';
-import {startScreenTimePass} from '../../lib/screenTime';
+import {getScreenTimeStatus,runScreenTimeAction,startScreenTimePass,type ScreenTimeStatus} from '../../lib/screenTime';
 import {gateView,gateWords,HOLD_SECONDS,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {useTheme} from '../../theme/ThemeContext';
 import {radii,space} from '../../theme/tokens';
@@ -13,8 +14,8 @@ type Mode='hold'|'words';
 type Disclosure={revision:ReturnType<typeof useRoutine>['data']['words'];id:string;front:string;back:string};
 
 /** A ten-second hold or a look at studied words. This screen never grades, saves a review or grants rewards. */
-export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
- const {data,native,refreshNative}=useRoutine(),{colors:c}=useTheme();
+export function UseGateScreen({navigation,route}:RootScreenProps<'UseGate'>){
+ const {data,native,refreshNative,accountId,dayKey}=useRoutine(),{colors:c}=useTheme();
  const words=useMemo(()=>gateWords(data,Date.now()),[data.words]);
  const [mode,setMode]=useState<Mode>('hold'),[minutes,setMinutes]=useState(passMinutes());
  const [fingers,setFingers]=useState(0),[heldFrom,setHeldFrom]=useState<number|null>(null),[now,setNow]=useState(Date.now());
@@ -22,10 +23,42 @@ export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
  const [busy,setBusy]=useState(false),[done,setDone]=useState<number|null>(null),[error,setError]=useState('');
  const [refreshError,setRefreshError]=useState(false);
  const passed=useRef(false),inFlight=useRef(false),live=useRef(true);
+ const home=useRef(route.params?.homeUse?{...route.params.homeUse,generation:0}:null),homePassOpened=useRef(false),restoring=useRef(false);
+ const identity=useRef({accountId,dayKey,generation:0});identity.current={accountId,dayKey,generation:identity.current.generation+(identity.current.accountId!==accountId||identity.current.dayKey!==dayKey?1:0)};
+ const [restored,setRestored]=useState(false);
+ const ownsHome=!!home.current&&home.current.accountId===accountId&&home.current.day===dayKey&&home.current.generation===identity.current.generation;
+ const [homeNative,setHomeNative]=useState<{source:ScreenTimeStatus|null;value:ScreenTimeStatus|null}>();
+ useEffect(()=>{
+  if(!ownsHome)return;let current=true;const generation=identity.current.generation;
+  void getScreenTimeStatus().then(value=>{if(current&&live.current&&identity.current.generation===generation){setHomeNative({source:native,value});if(!value)setError('기기 상태를 확인하지 못했어요. 다시 확인해 주세요.');}}).catch(()=>{if(current&&live.current&&identity.current.generation===generation){setHomeNative({source:native,value:null});setError('기기 상태를 확인하지 못했어요. 다시 확인해 주세요.');}});
+  return()=>{current=false};
+ },[ownsHome]);
+ usePreventRemove(ownsHome&&home.current?.restoreOff===true&&!homePassOpened.current&&!restored,({data:exit})=>{
+  // A native pass already in flight cannot be cancelled. Stay until it settles, then let the user leave.
+  if(inFlight.current||restoring.current)return;
+  restoring.current=true;setBusy(true);setError('');
+  void (async()=>{
+   try{
+    const current=await getScreenTimeStatus(),owner=home.current;
+    const owns=()=>!!owner&&identity.current.accountId===owner.accountId&&identity.current.dayKey===owner.day&&identity.current.generation===owner.generation;
+    if(owner&&owns()&&current?.day===owner.day){
+     if(typeof current.usingRewards!=='boolean'||typeof current.locked!=='boolean')throw new Error('기기 사용 설정을 확인하지 못했어요. 다시 닫아 주세요.');
+     // A pass/open state created elsewhere is authoritative; do not pause it as a cancelled preparation.
+     if(current.usingRewards===true&&current.locked===true&&!((current.passMinutesLeft??0)>0)){
+      await runScreenTimeAction('pauseRewardUse');
+      const after=await getScreenTimeStatus();
+      if(!after||after.day!==owner.day||after.usingRewards!==false)throw new Error('시간 사용 설정을 복원하지 못했어요. 다시 닫아 주세요.');
+     }
+    }else if(owns()&&!current)throw new Error('기기 상태를 확인하지 못했어요. 다시 닫아 주세요.');
+    if(owner&&!owns())return;await refreshNative();if(!live.current||owner&&!owns())return;setRestored(true);navigation.dispatch(exit.action);
+   }catch(e){if(live.current)setError(e instanceof Error?e.message:'시간 사용 설정을 복원하지 못했어요.');}
+   finally{restoring.current=false;if(live.current)setBusy(false);}
+  })();
+ });
  const foreground=useRef(AppState.currentState==null||AppState.currentState==='active'),focused=useRef(true);
  const holdStart=useRef<number|null>(null),touchCount=useRef(0);
  const resetHold=useCallback(()=>{holdStart.current=null;touchCount.current=0;setHeldFrom(null);setFingers(0);setNow(Date.now());},[]);
- const view=gateView(native),total=words.length,word=words[shown];
+ const view=gateView(homeNative&&homeNative.source===native?homeNative.value:native),total=words.length,word=words[shown];
  // A passive reset runs after commit: gate the meaning against the exact revealed revision during render.
  const meaningVisible=!!word&&flipped!==null&&flipped.revision===data.words&&flipped.id===word.id&&flipped.front===word.front&&flipped.back===word.back;
 
@@ -45,12 +78,12 @@ export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
  },[mode,shown,total,word?.id]);
 
  const pass=async(source:Mode)=>{
-  if(passed.current||inFlight.current||!live.current||!foreground.current||!focused.current||!view.active)return;
+  if(restoring.current||passed.current||inFlight.current||!live.current||!foreground.current||!focused.current||!view.active||home.current&&(home.current.accountId!==identity.current.accountId||home.current.day!==identity.current.dayKey||home.current.generation!==identity.current.generation))return;
   if(source==='hold'&&(holdStart.current===null||touchCount.current<2||Date.now()-holdStart.current<HOLD_SECONDS*1000))return;
   // Both the interval and the last-word button can fire twice before React renders busy.
   passed.current=true;inFlight.current=true;setBusy(true);setError('');setRefreshError(false);resetHold();
   let opened=false;
-  try{await startScreenTimePass(minutes);opened=true;if(live.current)setDone(minutes)}
+  try{await startScreenTimePass(minutes);opened=true;homePassOpened.current=true;if(live.current)setDone(minutes)}
   catch(e){passed.current=false;if(live.current)setError((e instanceof Error?e.message:'통행권을 열지 못했어요.')+(source==='hold'?' 손을 뗀 뒤 다시 눌러 주세요.':' 다시 시도해 주세요.'))}
   finally{
    // Refresh failure must never turn a successful native pass into a retry that opens it twice.
@@ -77,7 +110,7 @@ export function UseGateScreen({navigation}:RootScreenProps<'UseGate'>){
  const close=<Link label="닫기" disabled={busy} onPress={()=>{resetHold();navigation.goBack()}}/>;
 
  if(done!==null)return <Page title="앱 열기 전 관문" right={close}><CardView><Copy variant="section">{`최대 ${done}분 통행권을 받았어요`}</Copy><Copy muted>남은 총시간 범위에서만 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠지고, 통행권이나 총시간을 다 쓰면 다시 잠겨요.</Copy>{refreshError?<Notice>통행권은 받았지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}</CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
- if(!view.active)return <Page title="앱 열기 전 관문" right={close}><Notice tone="warning">시간 사용을 켜야 관문을 지날 수 있어요.</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
+ if(!view.active)return <Page title="앱 열기 전 관문" right={close}><Notice tone="warning">{home.current&&error?error:'시간 사용을 켜야 관문을 지날 수 있어요.'}</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
 
  const wordActions=mode==='words'&&word?<View style={{gap:space.xs}}>
   {meaningVisible?<Copy variant="caption" muted>한국어 뜻을 보고 있어요</Copy>:<Action secondary label="한국어 뜻 보기" disabled={busy} onPress={reveal}/>}

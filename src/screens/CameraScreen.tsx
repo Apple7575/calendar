@@ -25,6 +25,7 @@ import { tapLight } from "../lib/haptics";
 import { currentPhotoLocation } from "../lib/location";
 import { RootScreenProps } from "../navigation/types";
 import { fontSizes, spacing } from "../theme/tokens";
+import { CloseControl } from "../features/routine/CloseControl";
 
 const { width: SCREEN_W } = Dimensions.get("window");
 const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"] as const;
@@ -161,9 +162,7 @@ export function CameraScreen({ navigation }: RootScreenProps<"Camera">) {
             {permission.canAskAgain ? "권한 허용하기" : "설정에서 허용하기"}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.goBack()} hitSlop={12}>
-          <Text style={styles.permissionClose}>닫기</Text>
-        </TouchableOpacity>
+        <CloseControl accessibilityLabel="카메라 닫기" color="#9E9E9E" onPress={() => navigation.goBack()}/>
       </SafeAreaView>
     );
   }
