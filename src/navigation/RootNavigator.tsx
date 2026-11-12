@@ -1,3 +1,4 @@
+import {ButtonSoundScope} from '../lib/buttonSound';
 import {ExperienceFeedbackRoot} from '../features/routine/ExperienceFeedbackProvider';
 import {ExperienceNativeModalHost} from '../features/routine/ExperienceNativeModal';
 import {PriorityPauseScreen} from '../features/routine/PriorityPauseScreen';
@@ -348,6 +349,7 @@ export function RootNavigator() {
   );
   if (showcase) return <ExperienceNativeModalHost scope="showcase"><ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider></ExperienceNativeModalHost>;
   return (
+    <ButtonSoundScope account={session?.user.id??''}>
     <ExperienceNativeModalHost scope={session?.user.id??'signed-out'}>
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <ExperienceFeedbackRoot>
@@ -369,5 +371,6 @@ export function RootNavigator() {
     </ExperienceFeedbackRoot>
     </RoutineProvider>
     </ExperienceNativeModalHost>
+    </ButtonSoundScope>
   );
 }
