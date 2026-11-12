@@ -22,12 +22,15 @@ export function useRewardUse(onConnect?:()=>void){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),inFlight=useRef(false);
  const gate=priorityGate(data,dayKey),day=getDay(data,dayKey),wallet=timeWallet(day,dayKey,native),status=timeUseStatus(wallet,dayKey,native,Date.now(),gate.blocked),on=status.on;
  const focus=!!native?.focusUntil&&native.focusUntil>Date.now();
- const canStart=ready&&!gate.blocked&&(!gate.required||!!native?.supportsPriorityGate)&&wallet.connected&&native?.day===dayKey&&wallet.morning&&wallet.balance>0&&!native?.sleepLocked&&!focus&&!data.pendingStudyAdjustment;
+ const canStartFor=(state:ScreenTimeStatus|null)=>{const w=timeWallet(day,dayKey,state);return ready&&!gate.blocked&&(!gate.required||!!state?.supportsPriorityGate)&&w.connected&&state?.day===dayKey&&w.morning&&w.balance>0&&!state?.sleepLocked&&!((state?.focusUntil??0)>Date.now())&&!data.pendingStudyAdjustment;};
+ const canStart=canStartFor(native);
  const connect=onConnect??(()=>navigation.navigate('RoutineScreenTime'));
  const explain=(title:string,message:string,actionLabel?:string,action?:()=>void)=>{
   setError(message);Alert.alert(title,message,action?[{text:'닫기',style:'cancel'},{text:actionLabel??'확인',onPress:action}]:[{text:'확인'}]);
  };
- const change=async(value:boolean,isCurrent:()=>boolean=()=>true)=>{
+ const change=async(value:boolean,isCurrent:()=>boolean=()=>true,actionNative:ScreenTimeStatus|null=native)=>{
+  // Home supplies its verified read; other callers keep the Provider snapshot.
+  const native=actionNative,wallet=timeWallet(day,dayKey,native),focus=(native?.focusUntil??0)>Date.now();
   // BL-39: 예시 기록 모드에서는 시간 사용(잠금 풀기·다시 잠그기)을 기기에 보내지 않는다.
   if(inFlight.current||isShowcase()||!isCurrent())return;
   if(value){
@@ -55,7 +58,7 @@ export function useRewardUse(onConnect?:()=>void){
   }catch(e){explain('시간 사용을 변경하지 못했어요',e instanceof Error?e.message:'기기 상태를 확인하고 다시 시도해 주세요.','상태 다시 확인',()=>void refreshNative());}
   finally{await refreshNative();inFlight.current=false;setBusy(false);}
  };
- return {busy,error,on,wallet,gate,focus,canStart,connect,change,native,status,day,dayKey,accountId,refreshNative};
+ return {busy,error,on,wallet,gate,focus,canStart,canStartFor,connect,change,native,status,day,dayKey,accountId,refreshNative};
 }
 /** BL-55: with the gate on and use on, a line that opens the gate, or how much of the pass is left. */
 function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()=>void}){
@@ -95,9 +98,9 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
   };
   try{
    if(!value){await change(false,stillHere);if(stillHere())await readHome();return;}
-   if(!canStart){await change(true,stillHere);return;}
    const before=await readHome();
    if(!stillHere())return;
+   if(!use.canStartFor(before)){await change(true,stillHere,before);return;}
    const readyForGate=(state:ScreenTimeStatus|null)=>{
     const w=timeWallet(day,dayKey,state),s=timeUseStatus(w,dayKey,state,Date.now(),use.gate.blocked);
     return {wallet:w,status:s};
@@ -105,7 +108,7 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
    const beforeView=readyForGate(before);
    if(!owner.accountId||!before||before.day!==dayKey||!beforeView.wallet.connected||!beforeView.wallet.morning||beforeView.wallet.balance<=0||before.sleepLocked||(before.focusUntil??0)>Date.now()||use.gate.blocked||before.priorityRequired&&!before.priorityComplete)throw new Error('기기 잠금 조건이 바뀌었어요. 상태를 다시 확인해 주세요.');
    if(before.useGate===true&&before.supportsUseGate!==true)throw new Error('관문을 지원하는 아이폰 빌드에서 다시 확인해 주세요.');
-   if(!before.usingRewards){if(await change(true,stillHere)!==true)return;prepared=true;}
+   if(!before.usingRewards){if(await change(true,stillHere,before)!==true)return;prepared=true;}
    const actual=await readHome();if(!stillHere()){await restorePreparation();return;}
    if(!actual||actual.day!==dayKey||actual.usingRewards!==true)throw new Error('시간 사용 설정을 기기에서 확인하지 못했어요.');
    if(actual.locked===false)return; // Existing native rest/emergency policy is authoritative.
