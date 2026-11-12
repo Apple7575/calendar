@@ -1,0 +1,24 @@
+
+> calendar-app@1.0.0 test
+> jest --runInBand --coverage=false --watch=false --runTestsByPath src/__tests__/animalRuntime.test.ts src/__tests__/animalExpandedRuntime.test.ts src/__tests__/animalPresentation.test.ts src/__tests__/animalCast.test.ts src/__tests__/animalIdleMotion.test.ts src/__tests__/animalMascotBlackCat.test.ts
+
+npm.cmd : PASS src/__tests__/animalIdleMotion.test.ts (6.835 s)
+At C:\Users\SSAFY\orca\workspaces\routine\coho\animal-allowlist-20261112\scripts\run-theo-animal-checks.ps1:28 char:15
++ ...   $output = & npm.cmd test -- --runInBand --coverage=false --watch=fa ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (PASS src/__test...st.ts (6.835 s):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+PASS src/__tests__/animalExpandedRuntime.test.ts
+PASS src/__tests__/animalMascotBlackCat.test.ts
+PASS src/__tests__/animalRuntime.test.ts
+PASS src/__tests__/animalPresentation.test.ts
+PASS src/__tests__/animalCast.test.ts
+
+Test Suites: 6 passed, 6 total
+Tests:       33 passed, 33 total
+Snapshots:   0 total
+Time:        15.388 s
+Ran all test suites within paths "src/__tests__/animalRuntime.test.ts", "src/__tests__/animalExpandedRuntime.test.ts",
+"src/__tests__/animalPresentation.test.ts", "src/__tests__/animalCast.test.ts", "src/__tests__/animalIdleMotion.test.ts
+", "src/__tests__/animalMascotBlackCat.test.ts".

@@ -17,7 +17,7 @@ describe('빌드 62 확인표',()=>{
  });
  it('합친 변경마다 줄이 있고, 동물 동작 줄은 없다',()=>{
   const ids=b62.items.map(i=>i.id);
-  for(const id of ['self-check','home-top-compact','home-bookmark-accent','home-more-menu','today-schedule-popup','scene-friends','study-deck-menu','study-focus-subject','tips-everywhere','commute-settings-card'])expect(ids).toContain(id);
+  for(const id of ['self-check','home-top-compact','home-bookmark-accent','home-more-menu','today-schedule-popup','scene-friends','study-deck-menu','study-focus-subject','tips-everywhere','commute-settings-card','eye-highlights'])expect(ids).toContain(id);
   expect(b62.items.find(i=>i.id==='self-check')!.how).toContain('빌드 62');
   expect(new Set(ids).size).toBe(ids.length);
  });

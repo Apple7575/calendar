@@ -1,0 +1,66 @@
+✔ the fixed approved fixture set imports all 12 bases and six approved motions (125.7002ms)
+✔ a changed artist base is refused instead of receiving CEO approval (20.1762ms)
+✔ checker refuses a changed base even when its self-reported provenance is rewritten (466.115ms)
+✔ a changed motion cannot gain approval by rewriting the intake hash (55.3008ms)
+✔ a late missing approval leaves all existing runtime bytes untouched (64.3299ms)
+✔ loader generation refuses pending or missing approved source SHA metadata (28.3026ms)
+✔ a changed registered motion is refused despite rewritten self-reported metadata (27.8259ms)
+✔ an approved motion cannot be silently assigned to a different activity (32.2216ms)
+✔ June-only/pending Diana idle decisions write no runtime or registry (31.7538ms)
+✖ a one-byte post-review change cannot inherit the idle final approval (13.8551ms)
+✔ exact idle final decisions preserve old assets, fit, activity slots and lazy loader generation (64.2553ms)
+✔ approving one idle does not wait for other species or import unreviewed motions (21.6462ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1080.5853
+
+✖ failing tests:
+
+test at scripts\idle-highlight-approval.test.cjs:38:1
+✖ a one-byte post-review change cannot inherit the idle final approval (13.8551ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Source changed after June/. Input:
+
+  'AssertionError [ERR_ASSERTION]: June snapshot differs from final\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    "+ 'ae50059fadc459ee6223f814530680c197340a9a35531e2700a34b72768c3f55'\n" +
+    "- '3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745'\n"
+
+      at TestContext.<anonymous> (C:\Users\SSAFY\orca\workspaces\routine\coho\animal-allowlist-20261112\scripts\idle-highlight-approval.test.cjs:40:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: node:assert:152
+      throw new AssertionError(obj);
+      ^
+
+    AssertionError [ERR_ASSERTION]: June snapshot differs from final
+    + actual - expected
+
+    + 'ae50059fadc459ee6223f814530680c197340a9a35531e2700a34b72768c3f55'
+    - '3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745'
+
+        at evalmachine.<anonymous>:24:9
+        at Script.runInContext (node:vm:149:12)
+        at Script.runInNewContext (node:vm:154:17)
+        at Object.runInNewContext (node:vm:310:38)
+        at run (C:\Users\SSAFY\orca\workspaces\routine\coho\animal-allowlist-20261112\scripts\idle-highlight-approval.test.cjs:26:5)
+        at C:\Users\SSAFY\orca\workspaces\routine\coho\animal-allowlist-20261112\scripts\idle-highlight-approval.test.cjs:40:20
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (C:\Users\SSAFY\orca\workspaces\routine\coho\animal-allowlist-20261112\scripts\idle-highlight-approval.test.cjs:40:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14),
+    expected: /Source changed after June/,
+    operator: 'throws',
+    diff: 'simple'
+  }
