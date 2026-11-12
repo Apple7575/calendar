@@ -1,5 +1,8 @@
+import {experienceOverlayVisible} from '../../lib/experienceFeedback';
+import {useExperienceFeedback,useExperienceBlock} from './ExperienceFeedbackProvider';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,Modal,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {AppState,Platform,Text,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useHoldButtonNudge} from './motion';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -31,7 +34,7 @@ const LOG_KEY='celebration.log.v1',SEEN_KEY='celebration.settlementSeen.v1',ACHI
 type Listener=(request:CelebrationRequest)=>void;
 let listener:Listener|null=null;const early:CelebrationRequest[]=[];
 /** 축하를 요청한다. 보여 줄지·어떤 단계일지는 하루 한도와 순환 규칙이 정한다. */
-export function celebrate(request:CelebrationRequest){if(listener)listener(request);else early.push(request);}
+export function celebrate(request:CelebrationRequest){if(experienceOverlayVisible())return;if(listener)listener(request);else early.push(request);}
 // 웹 미리보기 검사(scripts/check-celebrations-web.cjs)에서만 부른다. 앱(iOS)에는 붙지 않는다.
 if(Platform.OS==='web'&&typeof window!=='undefined')(window as unknown as {__celebrate?:typeof celebrate}).__celebrate=celebrate;
 
@@ -50,7 +53,7 @@ async function playSound(kind:CelebrationSound){
  // 무음 모드면 소리 없이 진동만(팀장 결정 B안). 끝나면 학습 음성 모드로 되돌린다. 발음이 시작되면 바로 멈춘다.
  try{await playCelebrationClip(SOUNDS[kind]);}catch{}
 }
-const CAST:AnimalCharacterId[]=['C03','C04','C01','C02'];
+const CAST:AnimalCharacterId[]=['C05','C09','C15','C06','C07'];
 
 function Big({plan,onClose}:{plan:PlannedCelebration;onClose:()=>void}){
  useHoldButtonNudge(true);
@@ -95,6 +98,7 @@ export function CelebrationHost(){
  const [pill,setPill]=useState<string|null>(null),[queue,setQueue]=useState<PlannedCelebration[]>([]),log=useRef<CelebrationLog>(null),loaded=useRef<Promise<void>|null>(null);
  const load=()=>loaded.current??(loaded.current=AsyncStorage.getItem(LOG_KEY).then(raw=>{try{const v=raw?JSON.parse(raw):null;if(v&&typeof v.day==='string'&&Array.isArray(v.big)&&Array.isArray(v.lines)&&v.last&&typeof v.last==='object')log.current=v;}catch{}}).catch(()=>{}));
  const accept=useCallback((request:CelebrationRequest)=>{void load().then(()=>{
+  if(experienceOverlayVisible())return;
   const now=Date.now(),{plan,log:next}=planCelebration(request,log.current,localDay(now),now,{night:isNightScreen(now)});
   log.current=next;AsyncStorage.setItem(LOG_KEY,JSON.stringify(next)).catch(()=>{});
   if(plan.haptic==='success')tapSuccess();else tapLight();
@@ -103,11 +107,13 @@ export function CelebrationHost(){
  })},[]);
  useEffect(()=>{listener=accept;early.splice(0).forEach(accept);return()=>{if(listener===accept)listener=null}},[accept]);
  useEffect(()=>{if(!pill)return;const t=setTimeout(()=>setPill(null),1300);return()=>clearTimeout(t)},[pill]);
+ const feedback=useExperienceFeedback();
  const current=queue[0],next=useCallback(()=>setQueue(q=>q.slice(1)),[]),rescue=useStreakRescueScreen();
  useEffect(()=>{if(current?.tier!=='medium')return;const t=setTimeout(next,2800);return()=>clearTimeout(t)},[current,next]);
+ useExperienceBlock(!!(rescue.mode||current||pill),'legacy-celebration');
  return <>
   <SettlementWatcher/>
-  {rescue.mode?<StreakRescueModal mode={rescue.mode} onClose={rescue.close} onGo={rescue.go}/>:current?.tier==='big'?<Big plan={current} onClose={next}/>:current?.tier==='medium'?<Toast plan={current}/>:pill?<Pill text={pill}/>:null}
+  {feedback.active?null:rescue.mode?<StreakRescueModal mode={rescue.mode} onClose={rescue.close} onGo={rescue.go}/>:current?.tier==='big'?<Big plan={current} onClose={next}/>:current?.tier==='medium'?<Toast plan={current}/>:pill?<Pill text={pill}/>:null}
  </>;
 }
 /** 04시 기준 날짜. routineDay와 같은 기준이다. */

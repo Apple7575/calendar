@@ -1,3 +1,5 @@
+import {useExperienceFeedback} from './ExperienceFeedbackProvider';
+import {focusStartScene} from './nonPenaltyScenes';
 import React,{useEffect,useState} from 'react';
 import {View,useWindowDimensions} from 'react-native';
 import * as Crypto from 'expo-crypto';
@@ -23,7 +25,8 @@ const STAGE_MINUTES=FOCUS_MARKS.slice(1).map(s=>s/60);
 /** The art fills only the middle of its canvas, so the canvas is oversized and cropped by the panel overlapping its feet. */
 const HERO_MAX=480;
 export function FocusStart({initialSubject,compact=false,secondary=false}:{initialSubject?:string;initialRewardMode?:StudyRewardMode;compact?:boolean;secondary?:boolean}){
- const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,update,ready,dayKey}=useRoutine(),{colors:c}=useTheme(),{width}=useWindowDimensions();
+ const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,update,readSaved,ready,dayKey}=useRoutine(),{colors:c}=useTheme(),{width}=useWindowDimensions();
+ const feedback=useExperienceFeedback();
  const [clock,setClock]=useState(Date.now()),[subject,setSubject]=useState(initialSubject??data.outputDraft?.subject??SUBJECTS[0]),[plan,setPlan]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{const id=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(id)},[]);
  const status=focusRampStatus(data,clock),minutes=status.required/60,until=STAGE_MINUTES[Math.max(0,status.level-1)]??minutes,timer=data.bookTimer,active=timer?.phase==='focus',resting=timer?.phase==='break'?timer:undefined;
@@ -35,12 +38,12 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
  useEffect(()=>{if(!status.needsPlan&&data.outputDraft)setSubject(data.outputDraft.subject)},[status.needsPlan,data.outputDraft?.id,data.outputDraft?.subject]);
  const subjects=[...new Set([...SUBJECTS,...habitOrderPolicy(data).sequence.map(focusSubject).filter((s):s is string=>!!s)])];
  const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const id=Crypto.randomUUID();let result:ReturnType<typeof rewardChange>|undefined;await update(s=>{const next=saveFocusPlan(s,id,subject,plan);result=rewardChange(s,next,dayKey);return next});setPlan('');if(result&&result.minutes>0)nav.navigate('EarnedReward',{id,kind:'plan',quantity:1,...result});}catch(e){setError(e instanceof Error?e.message:'계획을 저장하지 못했어요.')}finally{setBusy(false)}};
- const start=async()=>{if(busy)return;setBusy(true);setError('');const breakId=resting?.id;try{await update(s=>{if(breakId)return skipBookBreak(s,breakId,Crypto.randomUUID());const current=focusRampStatus(s);if(current.needsPlan)throw new Error('계획 한 줄부터 다시 시작해 주세요.');const next=startOutputStudy(s,Crypto.randomUUID(),subject);return startBookTimer(next,Crypto.randomUUID(),next.outputDraft!.subject,Date.now(),current.required,'output')});openTimer();}catch(e){setError(e instanceof Error?e.message:'집중을 시작하지 못했어요.')}finally{setBusy(false)}};
- if(secondary)return <View style={{gap:8}}><Action secondary label={'이어서 '+minutes+'분 더 공부하기'} disabled={!ready||busy} onPress={()=>void start()}/>{error?<Notice tone="error">{error}</Notice>:null}</View>;
+ const start=async()=>{if(busy)return;setBusy(true);setError('');const breakId=resting?.id;let before:typeof data.bookTimer,startedId:string|undefined;try{await update(s=>{before=s.bookTimer;if(breakId)return skipBookBreak(s,breakId,Crypto.randomUUID());const current=focusRampStatus(s);if(current.needsPlan)throw new Error('계획 한 줄부터 다시 시작해 주세요.');const next=startOutputStudy(s,Crypto.randomUUID(),subject);const started=startBookTimer(next,Crypto.randomUUID(),next.outputDraft!.subject,Date.now(),current.required,'output');startedId=started.bookTimer?.id;return started});openTimer();if(startedId){const saved=readSaved();if(saved.bookTimer?.id===startedId){const scene=focusStartScene(before,saved.bookTimer,focusRampStatus(saved).plan?.text??'');if(scene)feedback.show({...scene,next:{label:'타이머로 가기',onPress:feedback.dismiss}});}}}catch(e){setError(e instanceof Error?e.message:'집중을 시작하지 못했어요.')}finally{setBusy(false)}};
+ if(secondary)return <View style={{gap:8}}><Action secondary label={'이어서 '+minutes+'분 더 공부하기'} loading={busy} disabled={!ready||busy} onPress={()=>void start()}/>{error?<Notice tone="error">{error}</Notice>:null}</View>;
  const title=status.needsPlan?'오늘 공부할 계획 한 줄':resting?(resting.running?'쉬는 중':'휴식 일시정지')+' · '+breakClock:active?'공부 진행 중':until+'분까지 해볼까요?';
  return <View>
   {status.needsPlan&&question?.day===dayKey&&question.text?<View style={{paddingHorizontal:4}}><MascotBubble text={question.text} background={c.text} color={c.background} onClose={()=>setQuestion({day:dayKey,text:''})}/></View>:null}
-  <CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>
+  {feedback.active?null:<CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>}
   <CardView>
    {status.needsPlan&&deskPhotoFirstFocusAhead(data,dayKey)?<FeatureBoundary name="deskPhotoMorning" fallback={null}><DeskPhotoMorningRow today={dayKey}/></FeatureBoundary>:null}
    <View style={{gap:4}}><Copy size={25} weight="800">{title}</Copy>
@@ -52,14 +55,14 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
     <Field label="공부 주제" value={subject} onChangeText={setSubject} maxLength={80} placeholder="공부 주제"/>
     <View style={{flexDirection:'row',gap:6,flexWrap:'wrap'}}>{subjects.map(s=><Choice key={s} label={s} selected={subject===s} onPress={()=>setSubject(s)}/>)}</View>
     <Field label="오늘 공부 계획" multiline value={plan} onChangeText={setPlan} maxLength={2000} placeholder="예: 기출 1번을 읽고 풀이의 첫 줄 써보기"/>
-    <Action label="계획 저장" disabled={!ready||busy||!subject.trim()||!plan.trim()} onPress={()=>void submit()}/>
+    <Action label="계획 저장" loading={busy} disabled={!ready||busy||!subject.trim()||!plan.trim()} onPress={()=>void submit()}/>
     <Copy muted size={13}>다음은 2분 공부예요. 사진을 확인하면 계획 1분과 단계 1분을 함께 받아요.{status.expired?'':' 집중 공부를 2시간 쉬면 계획부터 다시 시작해요.'}{data.outputDraft?'':' 필기 돈 보상은 100자당 500원이에요.'}</Copy>
    </>:resting?<>
-    <Action label="쉬는 시간 건너뛰고 공부하기" disabled={!ready||busy} onPress={()=>void start()}/>
+    <Action label="쉬는 시간 건너뛰고 공부하기" loading={busy} disabled={!ready||busy} onPress={()=>void start()}/>
     <Link label="큰 타이머 보기" onPress={openTimer}/>
     <Copy muted size={13}>쉬는 시간은 공부 시간에 포함되지 않아요. 지금까지 공부한 시간과 필기는 그대로예요.</Copy>
    </>:<>
-    {active?<Action label="큰 타이머 열기" onPress={openTimer}/>:<Action label={until+'분까지 집중 시작'} disabled={!ready||busy||!subject.trim()} onPress={()=>void start()}/>}
+    {active?<Action label="큰 타이머 열기" onPress={openTimer}/>:<Action label={until+'분까지 집중 시작'} loading={busy} disabled={!ready||busy||!subject.trim()} onPress={()=>void start()}/>}
     <View accessibilityLabel={'집중 단계 '+status.level+'/5, 이번 단계 '+minutes+'분'} style={{flexDirection:'row',gap:6}}>{STAGE_MINUTES.map((m,i)=><View key={m} style={{flex:1,gap:5}}><View style={{height:5,borderRadius:3,backgroundColor:i<status.level?c.primary:c.border}}/><Copy size={12} muted={i!==status.level-1} weight={i===status.level-1?'700':'500'}>{m}분</Copy></View>)}</View>
     <Copy muted size={13}>{STAGE_MINUTES[Math.max(0,status.level-1)]}분까지 채우고 휴식을 누르면 +{(FOCUS_STAGE_MINUTES[status.level]??0)+focusPlanMinutesDue(data)}분. 25분을 채우면 다시 2분부터 시작해요. 집중 공부를 2시간 쉬면 계획부터 다시 시작해요.{data.outputDraft?'':' 필기 돈 보상은 100자당 500원이에요.'}</Copy>
    </>}

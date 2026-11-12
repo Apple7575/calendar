@@ -1,5 +1,6 @@
 import React,{useMemo,useState} from 'react';
-import {Modal,Pressable,ScrollView,View} from 'react-native';
+import {Pressable,ScrollView,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {State} from 'ts-fsrs';
 import {RootScreenProps} from '../../navigation/types';
 import {studyForecast} from '../../lib/studyForecast';

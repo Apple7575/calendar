@@ -9,12 +9,15 @@ import type {StudyAudioKind} from './studyAudio';
  * 한국어 음성·잠금 화면 버튼은 없다(2단계에서 정함). 새 녹음 없음, 0원. 기록·보상과 섞지 않는다(아무것도 저장하지 않음).
  * 공부 타이머가 도는 동안에는 켜지 않는다: 집중 소리와 겹치지 않게(Felix 리뷰 지점). 라디오 중에 타이머를 켜면 라디오가 멈춘다.
  */
-export type RadioStep={wordId:string;noteId:string;kind:StudyAudioKind;front:string};
+export type RadioStep={wordId:string;noteId:string;kind:StudyAudioKind;front:string;wordMeaning?:string;sentence?:string;sentenceMeaning?:string};
+export type RadioContent='both'|'word'|'sentence';
+export const RADIO_CONTENTS:readonly RadioContent[]=['both','word','sentence'];
+export const RADIO_CONTENT_LABEL:Record<RadioContent,string>={both:'단어 + 예문',word:'단어만',sentence:'예문만'};
 /** 녹음 사이 쉼(대표님 결정: 단어 뒤 예문 간격 0.2초). */
 export const RADIO_GAP_MS=200;
 
 /** 오늘 들을 순서. 하루가 계획됐으면 그날 복습 목록(이미 푼 카드도 남음), 아니면 지금 기한이 된 복습 카드. */
-export function radioQueue(data:RoutineData,key:string):RadioStep[]{
+export function radioQueue(data:RoutineData,key:string,content:RadioContent='both'):RadioStep[]{
  const active=new Set(data.decks.filter(d=>d.active).map(d=>d.id)),byId=new Map(data.words.map(w=>[w.id,w]));
  const planned=getDay(data,key).plan?.reviewIds;
  const cards:Word[]=planned
@@ -24,8 +27,9 @@ export function radioQueue(data:RoutineData,key:string):RadioStep[]{
  for(const w of cards){
   if(!active.has(w.deckId)||!canStudyWord(w,key)||!w.fields)continue;
   const noteId=w.fields.ID;if(seen.has(noteId))continue;seen.add(noteId);
-  if(w.fields.Word_Audio)steps.push({wordId:w.id,noteId,kind:'word',front:w.fields.Word});
-  if(w.fields.Sentence_Audio)steps.push({wordId:w.id,noteId,kind:'sentence',front:w.fields.Word});
+  const text={wordMeaning:w.fields.Word_Meaning,sentence:w.fields.Sentence,sentenceMeaning:w.fields.Sentence_Meaning};
+  if(content!=='sentence'&&w.fields.Word_Audio)steps.push({wordId:w.id,noteId,kind:'word',front:w.fields.Word,...text});
+  if(content!=='word'&&w.fields.Sentence_Audio)steps.push({wordId:w.id,noteId,kind:'sentence',front:w.fields.Word,...text});
  }
  return steps;
 }

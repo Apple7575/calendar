@@ -3,15 +3,8 @@
 
 import { ImageSquare } from "phosphor-react-native/src/icons/ImageSquare";
 import React, { useMemo } from "react";
-import {
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import {Image,Pressable,StyleSheet,Text,TouchableOpacity,View,} from 'react-native';
+import {ExperienceModal as Modal} from '../../features/routine/ExperienceModal';
 import { STICKERS, Sticker } from "./stickers";
 import { useTheme } from "../../theme/ThemeContext";
 import { ThemeColors } from "../../theme/themes";

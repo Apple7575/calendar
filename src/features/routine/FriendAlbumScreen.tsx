@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import {Modal,Pressable,Text,View,useWindowDimensions} from 'react-native';
+import {Pressable,Text,View,useWindowDimensions} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -13,15 +14,17 @@ import type {AnimalActionId,AnimalCharacterId} from './animalAssets';
 import {useReducedMotion} from './motion';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Icon,Mascot,Page,u} from './ui';
+import {displayAnimalId} from './animalPresentation';
 
 const GAP=8,BIG_TEXT=1.3,PAGE_GUTTER=32,PAGE_MAX=460;
 type Nav=NativeStackNavigationProp<RootStackParamList>;
-const friend=(s:AlbumSceneView)=>s.friend as AnimalCharacterId,action=(s:AlbumSceneView)=>s.action as AnimalActionId;
+const friend=(s:AlbumSceneView)=>displayAnimalId(s.friend as AnimalCharacterId),action=(s:AlbumSceneView)=>s.action as AnimalActionId;
+const tileColor=(dark:boolean,id:AnimalCharacterId)=>(friendTile[dark?'dark':'light'] as Partial<Record<AnimalCharacterId,string>>)[id]??friendTile[dark?'dark':'light'].C04;
 
 /** BL-79: 친구 색 바탕 위 정지 그림. 칸이 많아 움직이지 않는다. */
 function Poster({scene,size,crop=1.25}:{scene:AlbumSceneView;size:number;crop?:number}){
  const {isDark}=useTheme();
- return <View style={{width:size,height:size,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:friendTile[isDark?'dark':'light'][friend(scene)]}}>
+ return <View style={{width:size,height:size,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:tileColor(isDark,friend(scene))}}>
   <Mascot character={friend(scene)} action={action(scene)} size={size*crop} staticPose interactive={false}/>
  </View>;
 }
@@ -41,7 +44,7 @@ function SceneSheet({scene,onClose}:{scene:AlbumSceneView;onClose:()=>void}){
    <Pressable accessibilityRole="button" accessibilityLabel="장면 닫기" onPress={onClose} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
    <View testID="album-sheet" style={{width:'100%',maxWidth:480,borderTopLeftRadius:30,borderTopRightRadius:30,backgroundColor:c.background,paddingHorizontal:16,paddingTop:12,paddingBottom:Math.max(insets.bottom,16),gap:space.sm}}>
     <View accessibilityElementsHidden style={{alignSelf:'center',width:36,height:4,borderRadius:2,backgroundColor:c.border}}/>
-    <View style={{height:300,borderRadius:radii.stage,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:friendTile[isDark?'dark':'light'][friend(scene)]}}><Mascot character={friend(scene)} action={action(scene)} size={280} interactive={false}/></View>
+    <View style={{height:300,borderRadius:radii.stage,overflow:'hidden',alignItems:'center',justifyContent:'center',backgroundColor:tileColor(isDark,friend(scene))}}><Mascot character={friend(scene)} action={action(scene)} size={280} interactive={false}/></View>
     <Copy size={19} weight="800">{scene.name}</Copy>
     <View style={{gap:2}}><Copy muted>{said.line}</Copy><Copy muted size={13}>{said.days}</Copy></View>
     <Action secondary label="닫기" onPress={onClose}/>

@@ -1,5 +1,6 @@
 import React from 'react';
-import {Modal,PixelRatio,ScrollView,Text,View} from 'react-native';
+import {PixelRatio,ScrollView,Text,View} from 'react-native';
+import {ExperienceModal as Modal} from './ExperienceModal';
 import {SvgXml} from 'react-native-svg';
 import {howToPictureSize} from '../../lib/stepHowTo';
 import type {HowToCut} from '../../lib/stepHowToArt';

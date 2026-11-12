@@ -89,7 +89,7 @@ describe('the screen',()=>{
   expect(src).toContain('계속 공부할까요?');
   expect(src).toContain('고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요');
   expect(src).toContain('label="계속 공부"');
-  expect(src).toContain('label="마치기"');
+  expect(src).toContain("label={'마치기'+(penaltyLabel(focusQuitPenalty(data))");
  });
  test('the friend sits behind the pages and never takes a tap, so cards and buttons stay on top',()=>{
   const friend=src.indexOf('testID="reward-friend-stage"'),pages=src.indexOf('pagingEnabled');

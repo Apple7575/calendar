@@ -1,6 +1,7 @@
 import {emptyData,checkMorning,type RoutineData} from '../lib/routineModel';
 import {monthAlbumCard,monthAlbumText} from '../lib/monthAlbum';
 import {stickerFor} from '../lib/calendarSticker';
+import {stickerPresentation} from '../lib/stickerPresentation';
 
 // S2-07(PM 승인 2026-11-07): 한 달 앨범 카드에는 달·동물·숫자 3개(와 스티커 칸의 날짜)만 들어간다.
 // 일기·사진·목표·할 일·공부 메모 같은 개인 기록은 카드 데이터에 섞이지 않는다.
@@ -73,6 +74,6 @@ describe('카드에 개인 기록이 섞이지 않는다',()=>{
  test('카드에 보이는 글자는 달·동물·숫자 3개와 날짜 숫자뿐',()=>{
   const card=monthAlbumCard(withPrivate(),'2026-11',TODAY)!;
   const days=card.weeks.flat().filter(Boolean).map(k=>String(Number(k!.slice(-2))));
-  expect(monthAlbumText(card)).toEqual(['2026년 11월',card.animalName,...days,'실천','6일','가장 긴 연속','4일','작게만','5일']);
+  expect(monthAlbumText(card)).toEqual(['2026년 11월',stickerPresentation(card.animal).name,...days,'실천','6일','가장 긴 연속','4일','작게만','5일']);
  });
 });

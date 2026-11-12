@@ -26,10 +26,11 @@ function seen(d:RoutineData,ids:string[]):RoutineData{
 
 describe('the question file',()=>{
  test('30 questions, 15 of each kind, every word in the N3 deck',()=>{
-  expect(QUIZ_QUESTIONS).toHaveLength(30);
-  expect(QUIZ_QUESTIONS.filter(q=>q.type==='meaning')).toHaveLength(15);
-  for(const q of QUIZ_QUESTIONS){expect(notes.has(q.wordId)).toBe(true);expect(notes.get(q.wordId)!.Word).toBe(q.word);}
-  expect(new Set(QUIZ_QUESTIONS.map(q=>q.id)).size).toBe(30);
+  const n3=QUIZ_QUESTIONS.filter(q=>(q.level??'N3')==='N3');
+  expect(n3).toHaveLength(30);
+  expect(n3.filter(q=>q.type==='meaning')).toHaveLength(15);
+  for(const q of n3){expect(notes.has(q.wordId)).toBe(true);expect(notes.get(q.wordId)!.Word).toBe(q.word);}
+  expect(new Set(n3.map(q=>q.id)).size).toBe(30);
  });
  test('four different choices, the answer among them',()=>{
   for(const q of QUIZ_QUESTIONS){expect(new Set(q.choices).size).toBe(4);expect(q.choices).toContain(q.answer);}
