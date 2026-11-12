@@ -3,6 +3,7 @@
 //  - briefing: 오늘 데이터 → 아침 브리핑 문장
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
 //  - translate_diary: 일기 → 한/영/일 자연스러운 번역 + 외국어 첨삭 + 학습 표현 추출
+//  - learn_link: 배움 링크(영상 자막·붙여 넣은 글) → 내 행동 1~3개 + 복습 카드 3~6장
 //
 // 배포:
 //   supabase secrets set OPENAI_API_KEY=...   (ai-report와 공유)
@@ -148,7 +149,48 @@ const TRANSLATE_DIARY_SCHEMA = {
   },
 };
 
-const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary"];
+const LEARN_LINK_SCHEMA = {
+  name: "learn_link",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      actions: {
+        type: "array",
+        description: "내 생활에 바로 옮길 행동 1~3개",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            text: { type: "string", description: "30자 이내 한국어 동사형 행동(예: '자기 전 휴대폰 거실에 두기')" },
+            kind: { type: "string", enum: ["routine", "goal"], description: "매일 반복할 습관이면 routine, 기간을 두고 이룰 일이면 goal" },
+            slot: { type: "string", enum: ["morning", "evening"], description: "routine일 때 하기 좋은 때. goal이면 evening" },
+          },
+          required: ["text", "kind", "slot"],
+        },
+      },
+      cards: {
+        type: "array",
+        description: "핵심을 떠올리게 하는 복습 카드 3~6장",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            q: { type: "string", description: "한 문장 질문(60자 이내)" },
+            a: { type: "string", description: "짧은 답(120자 이내)" },
+          },
+          required: ["q", "a"],
+        },
+      },
+    },
+    required: ["actions", "cards"],
+  },
+};
+
+const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link"];
+
+// 배움 링크 글 상한(앱 src/lib/learnLinkAI.ts LEARN_SOURCE_LIMIT과 같은 값). 앱이 이미 자르지만 서버에서도 지킨다.
+const LEARN_SOURCE_LIMIT = 20000;
 
 Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
@@ -355,6 +397,26 @@ Deno.serve(async (req) => {
         maxTokens: 300,
       });
       return json({ result: text.trim().replace(/^["']|["']$/g, "") }, 200);
+    }
+
+    if (task === "learn_link") {
+      const title = String(input.title ?? "").slice(0, 200);
+      const sourceText = String(input.sourceText ?? "").slice(0, LEARN_SOURCE_LIMIT);
+      if (sourceText.trim().length < 20) return json({ error: "bad_request" }, 400);
+      const text = await callOpenAI({
+        system:
+          "너는 사용자가 본 영상·글을 '내 것'으로 만들게 돕는 코치야. 요약은 하지 마. " +
+          "(1) actions: 이 내용을 사용자의 하루에 옮길 구체적인 행동 1~3개. 누가 봐도 바로 할 수 있게, 30자 이내 한국어 동사형으로. 매일 하는 습관이면 kind=routine과 하기 좋은 때(slot), 기간을 두고 이룰 일이면 kind=goal. " +
+          "(2) cards: 핵심 개념을 스스로 떠올리게 하는 질문/답 카드 3~6장. 질문은 '왜', '어떻게', '무엇을'처럼 생각을 꺼내게 하고, 답은 원문 근거로 짧게. " +
+          "원문이 외국어여도 결과는 한국어로. 원문에 없는 사실을 지어내지 마.",
+        user: `제목: ${title}
+
+원문:
+${sourceText}`,
+        maxTokens: 3000,
+        jsonSchema: LEARN_LINK_SCHEMA,
+      });
+      return json({ result: JSON.parse(text) }, 200);
     }
 
     if (task === "translate_diary") {
