@@ -55,6 +55,7 @@ export function PriorityHomeScreen(){
  return <Page title="오늘" showHeader={false} scrollRef={scroll} onRefresh={pull.onRefresh} refreshing={pull.refreshing}>
   <OffRulesNotice onOpen={()=>nav.navigate('ExperienceSettings')}/>
   {/* #FJWDW (11/12): 날짜 줄을 맨 위로, 숫자 셋과 시간 사용 스위치는 한 카드로 묶어 책갈피 카드가 더 위에서 시작한다. */}
+  <View style={{gap:space.xs}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text accessibilityRole="header" style={[type.section,{color:p.ink}]}>{date}</Text><View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}><Pressable accessibilityRole="button" accessibilityLabel={prepared?'내일 계획 확인':'내일 계획 준비'} onPress={()=>nav.navigate('PriorityPlan',{day:tomorrow})} style={{flexDirection:'row',alignItems:'center',gap:space.xxs,minHeight:control.touch,paddingHorizontal:space.xxs}}><Icon name={prepared?'checkmark-circle':'calendar-outline'} size={16} color={prepared?p.success:p.brandInk}/><Text style={[type.caption,{color:prepared?p.success:p.brandInk,fontWeight:'700'}]}>{prepared?'내일 준비 완료':'내일 준비'}</Text></Pressable>
    {/* #THJT7: 오늘 탭에 꺼내 두던 설정 줄은 "…" 하나에 모은다. 가는 화면은 그대로다. */}
    <HomeMoreMenu items={[
@@ -71,6 +72,7 @@ export function PriorityHomeScreen(){
   ].map((metric,i)=><Pressable key={metric.label} accessibilityRole="button" accessibilityLabel={metric.label+' '+metric.value+metric.unit} accessibilityHint="요약을 열어요" onPress={()=>setSheet(metric.kind)} style={({pressed})=>({flex:1,minWidth:0,minHeight:control.touch,justifyContent:'center',alignItems:'center',paddingHorizontal:space.xxs,borderLeftWidth:i?1:0,borderColor:p.line,backgroundColor:pressed?p.brandSoft:'transparent'})}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,flexWrap:'wrap'}}><Icon name={metric.icon} size={20} color={metric.color}/><Text style={[type.section,{color:p.ink,flexShrink:1,textAlign:'center'}]}>{metric.value}<Text style={[type.caption,{fontWeight:'600'}]}> {metric.unit}</Text></Text></View></Pressable>)}</View>
    {/* 시간 사용 스위치: 한 번 눌러 켜고 끄는 것·안내 문구·확인 창은 그대로(RewardUseToggle toolbar). */}
    <View style={{borderTopWidth:1,borderColor:p.line,paddingHorizontal:space.md}}><RewardUseToggle toolbar/></View>
+  </View>
   </View>
   {streak.rescue==='open'?<Notice actionLabel="자세히" onAction={()=>nav.navigate('StreakDetail')}>{`어제 불이 얼었어요. 오늘 2배로 이어져요.\n${rescueProgressLine(rescueNeeds(data,dayKey))}`}</Notice>:null}
   {(()=>{const concept=firstLookConcept(data,dayKey);return concept?<Text testID="home-concept" style={[type.caption,{color:p.muted,paddingHorizontal:space.xxs}]}>{concept}</Text>:null})()}

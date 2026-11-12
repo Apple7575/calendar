@@ -55,8 +55,8 @@ export function TodaySchedulePopup({visible,events,onClose}:{visible:boolean;eve
   <View style={{flex:1,justifyContent:'center',alignItems:'center',backgroundColor:'rgba(10,14,12,0.55)',padding:space.md}}>
    <View testID="today-schedule-popup" accessibilityViewIsModal style={{width:cardWidth,borderRadius:radii.stage,backgroundColor:c.card,paddingHorizontal:space.lg,paddingTop:space.sm,paddingBottom:space.lg,gap:space.sm,overflow:'hidden'}}>
     <View style={{flexDirection:'row',alignItems:'flex-end',gap:space.sm}}>
-     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:96,height:96,alignItems:'center',justifyContent:'flex-end'}}><Mascot character={character} size={96} action="A01"/></View>
-     <View style={{flex:1,minWidth:0,paddingBottom:space.xs}}><Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>오늘 일정이 있어요</Text><Text style={[type.caption,{color:c.textMuted}]}>{pages.length>1?`${pages.length}개 · 옆으로 넘겨 보세요`:'1개'}</Text></View>
+     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{width:96,height:96,alignItems:'center',justifyContent:'flex-end'}}><Mascot character={character} size={96} action="A01" interactive={false}/></View>
+     <View style={{flex:1,minWidth:0,paddingBottom:space.xs}}><Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>{`오늘 일정 ${pages.length}개`}</Text><Text style={[type.caption,{color:c.textMuted}]}>{pages.length>1?'옆으로 넘겨 하나씩 보세요':'오늘 이 일정이 있어요'}</Text></View>
      <View style={{alignSelf:'flex-start'}}><Link label="닫기" onPress={onClose}/></View>
     </View>
     <FlatList ref={list} testID="today-schedule-pages" data={pages} keyExtractor={e=>e.id} horizontal pagingEnabled showsHorizontalScrollIndicator={false} snapToInterval={pageWidth} decelerationRate="fast" onMomentumScrollEnd={settle} onScroll={Platform.OS==='web'?settle:undefined} scrollEventThrottle={32}
