@@ -10,7 +10,7 @@ import {space,radii,type} from '../../theme/tokens';
 import {HomeNowCard} from './HomeNowCard';
 import {HomeBookmarkPicker} from './HomeBookmarkPicker';
 import {HomeBookmarkFriend} from './HomeBookmarkFriend';
-import {HomeBookmarkPresentation} from './HomeBookmarkPresentation';
+import {HomeBookmarkPresentation,HOME_BOOKMARK_TEXT_MIN_HEIGHT,compactBookmarkDetail} from './HomeBookmarkPresentation';
 import {MascotVisible} from './mascotVisibility';
 import {Icon,Action,Notice} from './ui';
 import {usePriorityVisuals} from './PriorityUI';
@@ -35,7 +35,7 @@ export function HomeBookmarkCard({fallback,progress}:{fallback?:{label:string;on
    </View>
    {item?<View testID={'home-bookmark-content-'+item.id} style={{padding:space.md,gap:space.md}}>
     <MascotVisible.Provider value={!picker}><HomeBookmarkPresentation.Provider value={{compact:true,active:true}}><HomeBookmarkFriend character={character} action="A01" maxSize={Math.min(260,width-rail-48)} interactive={false} topCrop={0}/></HomeBookmarkPresentation.Provider></MascotVisible.Provider>
-    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:space.sm}}><View style={{flex:1,minWidth:120,gap:space.xs}}><Text style={[type.caption,{color:homeBookmarkTone(item.id,theme.isDark).ink,fontWeight:'700'}]}>{item.label}</Text><Text accessibilityRole="header" style={[type.title,{color:p.ink}]}>{item.title}</Text><Text style={[type.body,{color:p.muted}]}>{item.id==='words'&&words.total?`오늘 ${words.done}/${words.total}장 학습했어요.`:item.detail}</Text></View><HomeBookmarkProgress value={progress}/></View>
+    <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:space.sm,minHeight:fontScale<=1.3?HOME_BOOKMARK_TEXT_MIN_HEIGHT:undefined}}><View style={{flex:1,minWidth:120,gap:space.xs}}><Text style={[type.caption,{color:homeBookmarkTone(item.id,theme.isDark).ink,fontWeight:'700'}]}>{item.label}</Text><Text accessibilityRole="header" style={[type.title,{color:p.ink}]}>{item.id==='commute'?'이동하며 복습해요':item.title}</Text><Text style={[type.body,{color:p.muted}]}>{item.id==='words'&&words.total?`오늘 ${words.done}/${words.total}장 학습했어요.`:compactBookmarkDetail(item.id)}</Text></View><HomeBookmarkProgress value={progress}/></View>
     <Action label={item.button} disabled={!ready} onPress={open}/>
    </View>:null}
   </ThemeOverride></View>
