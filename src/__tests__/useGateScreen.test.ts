@@ -5,6 +5,8 @@ import fs from 'fs';
 import path from 'path';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 let mockCommittedCopies:string[]=[];
+let mockPrevent:{enabled:boolean;callback:(e:any)=>void};
+jest.mock('@react-navigation/native',()=>({usePreventRemove:(enabled:boolean,callback:(e:any)=>void)=>{mockPrevent={enabled,callback}}}));
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../features/routine/ui',()=>{
@@ -19,7 +21,8 @@ let mockSegments=0;
 jest.mock('../features/routine/UseGateModes',()=>({UseGateModes:({onChange}:any)=>{mockSegments+=1;mockSetMode=onChange;return null}}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{primary:'#000',border:'#ccc',card:'#fff'}})}));
 const mockPass=jest.fn(async(_m:number)=>{});
-jest.mock('../lib/screenTime',()=>({startScreenTimePass:(m:number)=>mockPass(m)}));
+const mockPause=jest.fn(async(_action:string)=>{}),mockStatus=jest.fn(async()=>mockRoutine.native);
+jest.mock('../lib/screenTime',()=>({startScreenTimePass:(m:number)=>mockPass(m),runScreenTimeAction:(action:string)=>mockPause(action),getScreenTimeStatus:()=>mockStatus()}));
 const word=(i:number)=>({id:'w'+i,deckId:'d',front:'単語'+i,back:'뜻'+i,card:{reps:2}});
 const mockRoutine:any={data:{words:Array.from({length:12},(_,i)=>word(i))},native:{supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0},refreshNative:jest.fn(async()=>{})};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
@@ -31,6 +34,8 @@ let appStateChange:(state:AppStateStatus)=>void,blur:()=>void;
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(()=>{
  mockCommittedCopies=[];
+ nav.goBack.mockClear();nav.dispatch.mockClear();
+ mockPause.mockReset().mockResolvedValue(undefined);mockStatus.mockReset().mockImplementation(async()=>mockRoutine.native);
  mockPass.mockReset().mockResolvedValue(undefined);mockRoutine.refreshNative.mockReset().mockResolvedValue(undefined);
  mockRoutine.data={words:Array.from({length:12},(_,i)=>word(i))};
  mockRoutine.native={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
@@ -41,9 +46,56 @@ beforeEach(()=>{
 });
 afterEach(()=>{jest.restoreAllMocks();jest.useRealTimers()});
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join('')).join(' | ');
-const nav={goBack:jest.fn(),addListener:jest.fn((name:string,callback:()=>void)=>{if(name==='blur')blur=callback;return jest.fn()})};
+const nav={goBack:jest.fn(),dispatch:jest.fn(),addListener:jest.fn((name:string,callback:()=>void)=>{if(name==='blur')blur=callback;return jest.fn()})};
 const mount=async()=>{let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(UseGateScreen,{navigation:nav,route:{}}))});return tree;};
 const press=async(tree:any,label:RegExp)=>{const b=tree.root.findAll((n:any)=>typeof n.props.accessibilityLabel==='string'&&label.test(n.props.accessibilityLabel)&&n.props.onPress)[0];await renderer.act(async()=>{await b.props.onPress()})};
+
+const homeMount=async(restoreOff=true)=>{
+ mockRoutine.accountId='test-home';mockRoutine.dayKey='2026-11-12';mockRoutine.native={...mockRoutine.native,day:mockRoutine.dayKey,usingRewards:true,locked:true};
+ let tree:any;nav.dispatch.mockClear();await renderer.act(async()=>{tree=renderer.create(React.createElement(UseGateScreen,{navigation:nav,route:{params:{homeUse:{restoreOff,day:mockRoutine.dayKey,accountId:'test-home'}}}}))});return tree;
+};
+test('an originally ON home request closes without pausing the existing setting',async()=>{
+ const tree=await homeMount(false);expect(mockPrevent.enabled).toBe(false);await press(tree,/^닫기$/);
+ expect(nav.goBack).toHaveBeenCalled();expect(mockPause).not.toHaveBeenCalled();expect(mockPass).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
+test('home-owned cancellation pauses the prepared setting and confirms native OFF before leaving',async()=>{
+ const tree=await homeMount();expect(mockPrevent.enabled).toBe(true);
+ mockPause.mockImplementation(async()=>{mockRoutine.native={...mockRoutine.native,usingRewards:false}});
+ const action={type:'GO_BACK'};await renderer.act(async()=>{mockPrevent.callback({data:{action}});for(let i=0;i<12;i++)await Promise.resolve()});
+ expect(mockPause).toHaveBeenCalledWith('pauseRewardUse');expect(nav.dispatch).toHaveBeenCalledWith(action);expect(mockPass).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+test('failed native restoration stays on the gate instead of pretending cancellation restored OFF',async()=>{
+ const tree=await homeMount();mockPause.mockRejectedValue(Error('native pause failed'));
+ await renderer.act(async()=>{mockPrevent.callback({data:{action:{type:'GO_BACK'}}});for(let i=0;i<12;i++)await Promise.resolve()});
+ expect(nav.dispatch).not.toHaveBeenCalled();expect(texts(tree)).toContain('native pause failed');
+ await renderer.act(async()=>tree.unmount());
+});
+test('back during an in-flight home pass does not race pause against native completion',async()=>{
+ let release!:()=>void;mockPass.mockImplementation(()=>new Promise<void>(r=>release=r));
+ const tree=await homeMount();await renderer.act(async()=>mockSetMode!('words'));
+ for(let i=0;i<10;i++)await press(tree,i===9?/^다 봤어요/:/^다음 단어$/);
+ expect(mockPrevent.enabled).toBe(true);await renderer.act(async()=>mockPrevent.callback({data:{action:{type:'GO_BACK'}}}));
+ expect(mockPause).not.toHaveBeenCalled();expect(nav.dispatch).not.toHaveBeenCalled();
+ await renderer.act(async()=>{release();for(let i=0;i<12;i++)await Promise.resolve()});
+ expect(mockPrevent.enabled).toBe(false);expect(mockPause).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
+test('failed home gate can be cancelled back to the confirmed original OFF setting',async()=>{
+ mockPass.mockRejectedValue(Error('pass denied'));const tree=await homeMount();await renderer.act(async()=>mockSetMode!('words'));
+ for(let i=0;i<10;i++)await press(tree,i===9?/^다 봤어요/:/^다음 단어$/);
+ expect(texts(tree)).toContain('pass denied');expect(mockPrevent.enabled).toBe(true);
+ mockPause.mockImplementation(async()=>{mockRoutine.native={...mockRoutine.native,usingRewards:false}});
+ await renderer.act(async()=>{mockPrevent.callback({data:{action:{type:'GO_BACK'}}});for(let i=0;i<12;i++)await Promise.resolve()});
+ expect(mockPause).toHaveBeenCalledWith('pauseRewardUse');expect(nav.dispatch).toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
+test('a successful home gate is never rolled back even after its pass has expired',async()=>{
+ const tree=await homeMount();await renderer.act(async()=>mockSetMode!('words'));
+ for(let i=0;i<10;i++)await press(tree,i===9?/^다 봤어요/:/^다음 단어$/);
+ expect(mockPass).toHaveBeenCalledTimes(1);expect(mockPrevent.enabled).toBe(false);expect(mockPause).not.toHaveBeenCalled();
+ mockRoutine.native={...mockRoutine.native,passMinutesLeft:0,locked:true};
+ await renderer.act(async()=>tree.update(React.createElement(UseGateScreen,{navigation:nav,route:{params:{homeUse:{restoreOff:true,day:mockRoutine.dayKey,accountId:'test-home'}}}})));
+ expect(mockPrevent.enabled).toBe(false);expect(mockPause).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
 
 test('9.9 seconds does not pass, 10 seconds passes once; lifting a finger starts over',async()=>{
  expect(HOLD_SECONDS).toBe(10);

@@ -2,19 +2,20 @@
 import {Alert,Switch} from 'react-native';
 import {RewardUseToggle} from '../features/routine/RewardUseToggle';
 import {emptyData,emptyDay,routineDay} from '../lib/routineModel';
-import {runScreenTimeAction,syncRoutineRewards} from '../lib/screenTime';
+import {getScreenTimeStatus,runScreenTimeAction,syncRoutineRewards} from '../lib/screenTime';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 let mockContext:any;
 const mockNavigate=jest.fn();
-jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:mockNavigate})}));
+const mockNavigation={navigate:mockNavigate};
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNavigation}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{primary:'#347B50',border:'#ddd',white:'#fff'}})}));
 jest.mock('../features/routine/ui',()=>{const React=require('react'),{Text,Pressable}=require('react-native');return {Copy:({children}:any)=>React.createElement(Text,null,children),Link:({label,onPress}:any)=>React.createElement(Pressable,{onPress},React.createElement(Text,null,label)),u:{between:{}}}});
-jest.mock('../lib/screenTime',()=>({runScreenTimeAction:jest.fn(async()=>{}),syncRoutineRewards:jest.fn(async()=>{})}));
+jest.mock('../lib/screenTime',()=>({runScreenTimeAction:jest.fn(async()=>{}),syncRoutineRewards:jest.fn(async()=>{}),getScreenTimeStatus:jest.fn(async()=>mockContext.native)}));
 const renderer=require('react-test-renderer');
 function setup(){jest.clearAllMocks();jest.spyOn(Alert,'alert').mockImplementation(()=>{});(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;const key=routineDay(),data=emptyData();data.days[key]={...emptyDay(),paid:{morning:10,words:20,gym:0},bonus:{order:60}};mockContext={data,readSaved:()=>mockContext.saved??mockContext.data,dayKey:key,ready:true,refreshNative:jest.fn(async()=>{}),native:{supported:true,authorized:true,enabled:true,rewardMode:true,day:key,policyVersion:2,supportsOrderBonus:true,morningComplete:true,grantedMinutes:90,consumedMinutes:0,usingRewards:false,locked:true}};}
 beforeAll(async()=>{setup();await warmRender(()=>React.createElement(RewardUseToggle))},WARM_TIMEOUT);
-beforeEach(setup);
+beforeEach(()=>{setup();mockContext.accountId='home-owner';(runScreenTimeAction as jest.Mock).mockReset().mockResolvedValue(undefined);(syncRoutineRewards as jest.Mock).mockReset().mockResolvedValue(undefined);(getScreenTimeStatus as jest.Mock).mockReset().mockImplementation(async()=>mockContext.native)});
 test('home starts only reward use, syncing the cap and separate order credit',async()=>{let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle))});const control=tree.root.findByType(Switch);expect(control.props.disabled).toBe(false);await renderer.act(async()=>control.props.onValueChange(true));expect(syncRoutineRewards).toHaveBeenCalledWith(mockContext.dayKey,{morning:10,words:20,gym:0,book:0,extra:0,quick:0,wordDailyCap:0,order:60});expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');expect(mockContext.refreshNative).toHaveBeenCalledTimes(1);await renderer.act(async()=>tree.unmount());});
 test.each(['morning','sleep','focus','permission','zero'])('%s state explains a blocked tap without unlocking apps',async state=>{if(state==='morning')mockContext.native.morningComplete=false;if(state==='sleep')mockContext.native.sleepLocked=true;if(state==='focus')mockContext.native.focusUntil=Date.now()+60000;if(state==='permission')mockContext.native.authorized=false;if(state==='zero')mockContext.native.consumedMinutes=90;let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle))});const control=tree.root.findByType(Switch);expect(control.props.disabled).toBe(false);await renderer.act(async()=>control.props.onValueChange(true));expect(Alert.alert).toHaveBeenCalled();expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());});
 
@@ -56,6 +57,74 @@ test.each([{}, {inline:true}, {toolbar:true}])('ON shows a separate gate waiting
  expect(tree.root.findByType(Switch).props.value).toBe(true);
  expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
+});
+
+test('home toolbar exposes a gate action while preserving its pause switch',async()=>{
+ Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ const gate=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='관문 열기'&&typeof n.props.onPress==='function')[0];
+ expect(gate).toBeTruthy();await renderer.act(async()=>gate.props.onPress());
+ expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:false,day:mockContext.dayKey,accountId:'home-owner'}});expect(runScreenTimeAction).not.toHaveBeenCalledWith('startRewardUse');
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(false));expect(runScreenTimeAction).toHaveBeenCalledWith('pauseRewardUse');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('home OFF to ON verifies native preparation and enters the gate directly with owned cancellation',async()=>{
+ Object.assign(mockContext.native,{usingRewards:false,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ (runScreenTimeAction as jest.Mock).mockImplementation(async action=>{if(action==='startRewardUse')mockContext.native={...mockContext.native,usingRewards:true}});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
+ expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:true,day:mockContext.dayKey,accountId:'home-owner'}});
+ expect(JSON.stringify(tree.toJSON())).toContain('관문 대기 · 제한 앱 잠김');expect(runScreenTimeAction).not.toHaveBeenCalledWith('startPass');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('an unconfirmed native start never navigates to the gate or paints a successful ON',async()=>{
+ Object.assign(mockContext.native,{usingRewards:false,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ (runScreenTimeAction as jest.Mock).mockImplementation(async()=>{});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
+ expect(mockNavigate).not.toHaveBeenCalledWith('UseGate',expect.anything());expect(tree.root.findByType(Switch).props.value).toBe(false);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('home fresh zero-balance snapshot blocks preparation even while the provider still has credit',async()=>{
+ Object.assign(mockContext.native,{usingRewards:false,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ (getScreenTimeStatus as jest.Mock).mockImplementation(async()=>({...mockContext.native,consumedMinutes:90}));
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
+ expect(runScreenTimeAction).not.toHaveBeenCalled();expect(mockNavigate).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
+
+test('home read failure replaces the old ON control with an explicit retry state',async()=>{
+ Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ (getScreenTimeStatus as jest.Mock).mockRejectedValue(Error('status unavailable'));
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ expect(tree.root.findAllByType(Switch)).toHaveLength(0);expect(JSON.stringify(tree.toJSON())).toContain('확인 필요');
+ expect(JSON.stringify(tree.toJSON())).toContain('상태 다시 확인');expect(runScreenTimeAction).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('a successful explicit retry clears the old read error without toggling native use',async()=>{
+ (getScreenTimeStatus as jest.Mock).mockRejectedValue(Error('status unavailable'));
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ expect(JSON.stringify(tree.toJSON())).toContain('기기 상태를 확인하지 못했어요');
+ (getScreenTimeStatus as jest.Mock).mockImplementation(async()=>mockContext.native);
+ const retry=tree.root.findByProps({label:'상태 다시 확인'});
+ await renderer.act(async()=>retry.props.onPress());
+ expect(tree.root.findAllByType(Switch)).toHaveLength(1);expect(JSON.stringify(tree.toJSON())).not.toContain('기기 상태를 확인하지 못했어요');
+ expect(runScreenTimeAction).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
+});
+
+test('account A to B to A while reward sync is pending invalidates the original home start',async()=>{
+ Object.assign(mockContext.native,{usingRewards:false,supportsUseGate:true,useGate:true,passMinutesLeft:0});
+ let release!:()=>void;const pending=new Promise<void>(r=>release=r);(syncRoutineRewards as jest.Mock).mockReturnValue(pending);
+ let tree:any,request:Promise<void>;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ await renderer.act(async()=>{request=tree.root.findByType(Switch).props.onValueChange(true);for(let i=0;i<8;i++)await Promise.resolve()});
+ mockContext.accountId='other-owner';await renderer.act(async()=>tree.update(React.createElement(RewardUseToggle,{toolbar:true})));
+ mockContext.accountId='home-owner';await renderer.act(async()=>tree.update(React.createElement(RewardUseToggle,{toolbar:true})));
+ await renderer.act(async()=>{release();await request!;for(let i=0;i<8;i++)await Promise.resolve()});
+ expect(runScreenTimeAction).not.toHaveBeenCalled();expect(mockNavigate).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
 });
 test('a zero balance can still show the last ON setting but cannot start use or invite a gate pass',async()=>{
  Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:10,consumedMinutes:90});

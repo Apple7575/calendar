@@ -30,7 +30,7 @@ export type RootStackParamList = {
   NextStudy:{id:string};
   RecallWrite:{askId:string;subject:string};
   BuildCheck:undefined;
-  UseGate:undefined;
+  UseGate:{homeUse?:{restoreOff:boolean;day:string;accountId:string}}|undefined;
   StrangeList:undefined;
   StrangeDetail:{id:string};
   SpeechBench:undefined;
