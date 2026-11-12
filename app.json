@@ -106,6 +106,7 @@
       ],
       "expo-font",
       "@bacons/apple-targets",
+      "./plugins/with-routine-shield",
       [
         "expo-alternate-app-icons",
         [
@@ -257,6 +258,22 @@
                     "com.apple.security.application-groups": [
                       "group.com.newblueday.mycalendar"
                     ]
+                  }
+                },
+                {
+                  "bundleIdentifier": "com.newblueday.mycalendar.shieldconfiguration",
+                  "targetName": "shieldconfiguration",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": ["group.com.newblueday.mycalendar"]
+                  }
+                },
+                {
+                  "bundleIdentifier": "com.newblueday.mycalendar.shieldaction",
+                  "targetName": "shieldaction",
+                  "entitlements": {
+                    "com.apple.developer.family-controls": true,
+                    "com.apple.security.application-groups": ["group.com.newblueday.mycalendar"]
                   }
                 }
               ]
