@@ -40,7 +40,7 @@ export function InfoTip({text,label='도움말',hint,color,style,inline=false,ch
  const close=()=>setOpen(false);
  const place=infoTipPlacement(anchor,screen);
  if(inline){
-  return <View style={{flexShrink:1,gap:space.xxs}}>
+  return <View style={{gap:space.xxs,maxWidth:'100%'}}>
    <View style={{flexDirection:'row',alignItems:'center',gap:2}}>
     {children!=null?<View style={{flexShrink:1}}>{children}</View>:null}
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{expanded:open}} hitSlop={SLOP} onPress={()=>setOpen(v=>!v)}
