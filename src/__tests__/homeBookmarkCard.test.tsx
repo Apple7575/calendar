@@ -14,7 +14,8 @@ jest.mock('../features/routine/ExperienceModal',()=>{
  const R=require('react'),{View}=require('react-native');
  return {ExperienceModal:({children,...props}:any)=>R.createElement(View,props,children)};
 });
-jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C17'}));
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
+jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C17',useFriendCast:()=>({main:'C17',scenes:{}})}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:{version:1,decks:[],words:[],days:{},newLimit:10},dayKey:'2026-11-11',ready:true})}));
 jest.mock('../features/routine/PriorityUI',()=>({usePriorityVisuals:()=>({paper:'#222',ink:'#fff',muted:'#bbb',brandInk:'#bdef90',brandSoft:'#283b20',mutedSurface:'#333',line:'#444'})}));
 let mockRecommendationMounts=0;
@@ -86,5 +87,17 @@ test('plan B: the chosen tab is full height in its own stronger colour, wider th
  const band=tree.root.findAll((node:any)=>node.props.testID==='home-bookmark-band')[0];
  expect(band.props.style.backgroundColor).toBe(tone.ink);
  expect(tree.root.findAll((node:any)=>node.props.testID==='home-bookmark-selected-surface')).toHaveLength(0);
+ await close(tree);
+});
+
+test('#WJH6G: the card theme (button + ring) follows the chosen bookmark for every tab, recommend included',async()=>{
+ const {homeBookmarkAccent}=require('../features/routine/homeBookmarkVisuals');
+ const tree=await mount();
+ const cardPrimary=()=>tree.root.findAll((node:any)=>node.props.theme?.colors&&node.props.children).map((node:any)=>node.props.theme.colors.primary)[0];
+ const {getTheme}=require('../theme/themes'),start=cardPrimary();
+ const isAccent=(tab:string,value:string)=>[getTheme('routine'),getTheme('dark')].some((t:any)=>homeBookmarkAccent(tab,t).fill===value);
+ expect(isAccent('recommend',start)).toBe(true);
+ await press(tree,'단어');expect(isAccent('words',cardPrimary())).toBe(true);expect(cardPrimary()).not.toBe(start);
+ await press(tree,'추천');expect(cardPrimary()).toBe(start);
  await close(tree);
 });

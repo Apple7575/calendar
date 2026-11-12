@@ -2,6 +2,7 @@ import React from 'react';
 import {emptyData,emptyDay} from '../lib/routineModel';
 import {TimeWalletScreen} from '../features/routine/TimeWalletScreen';
 let mockContext:any;
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockContext}));
 jest.mock('../features/routine/ui',()=>{const React=require('react'),{Text,View}=require('react-native');return {Copy:({children}:any)=>React.createElement(Text,null,children),CardView:({children}:any)=>React.createElement(View,null,children),Page:({children}:any)=>React.createElement(View,null,children),Action:()=>null,u:{between:{}}}});
 jest.mock('../features/routine/experience',()=>({MenuRow:()=>null}));

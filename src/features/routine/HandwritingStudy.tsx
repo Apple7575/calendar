@@ -13,6 +13,7 @@ import {recognizeHandwriting} from '../../lib/handwritingApi';
 import {acceptHandwritingPages,addPendingPage,handwritingAccess,MULTI_PAGE_POLICY,outputCarry,outputUnitsOnDay,pagesPreview,pagesToday,pendingPages,removePendingPage} from '../../lib/handwriting';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Link,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 import {FocusList,FocusListRow} from './FocusList';
 import {rewardChange} from '../../lib/rewardChange';
 import {canDeclareFinish,canTakeHandwritingPhoto} from '../../lib/focusFlow';
@@ -79,8 +80,7 @@ export function HandwritingStudy({declare=false,onPhotoChange,onSaving,moreRows,
      {dailyFull?<Notice tone="warning">오늘은 50장까지 찍을 수 있어요. 내일 다시 찍어 주세요.</Notice>:full?null:<Action secondary icon="camera" label={'한 장 더 찍기 · '+pages.length+'/'+MULTI_PAGE_POLICY.pagesPerSubmit+'장'} disabled={busy} onPress={()=>pick()}/>}
      <Action label={busy?'저장하고 있어요…':duplicatePage?'이미 기록한 장을 빼 주세요':!preview.total?'이미 기록한 내용이에요':ramp.needsPlan?'다 찍었어요 · 계획부터 시작':access.ready?'다 찍었어요 · +'+(reward.due+letterMinutes)+'분 받기':pending.declared?(preview.total<100?'새 글자 '+preview.total+'자 · 모두 합쳐 100자부터 끝낼 수 있어요':'다 찍었어요 · 다 했어요 +'+(declaredStage+letterMinutes)+'분'):'다 찍었어요 · '+requiredMinutes+'분 공부 후 보상'} disabled={busy||duplicatePage||!preview.total||!!pending.declared&&!access.ready&&preview.total<100} onPress={()=>void save()}/>
     </>}
-    <Link label="모두 버리고 다시 찍기" disabled={busy} onPress={()=>{void update(s=>({...s,handwritingPending:undefined})).then(()=>setPhoto(null)).catch(e=>setError(e.message))}}/>
-    <Copy muted size={12}>여러 장이면 한 장씩 찍어 모두 넣은 뒤 제출해요. 새 글자는 모든 장을 합쳐서 세요. 틀리게 읽은 장이 있으면 빼고 다시 찍어 주세요.</Copy>
+    <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Link label="모두 버리고 다시 찍기" disabled={busy} onPress={()=>{void update(s=>({...s,handwritingPending:undefined})).then(()=>setPhoto(null)).catch(e=>setError(e.message))}}/><InfoTip text={['여러 장이면 한 장씩 찍어 모두 넣은 뒤 제출해요.','새 글자는 모든 장을 합쳐서 세요.','틀리게 읽은 장이 있으면 빼고 다시 찍어 주세요.']} label="여러 장 도움말"/></View>
    </>:<>
     {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="선택한 공부 노트" style={{width:'100%',height:260,borderRadius:18}} resizeMode="contain"/><Action label={readLabel('AI로 읽기')} loading={busy} onPress={()=>void analyze()}/>{reading?<Link label="취소" onPress={()=>controller.current?.abort()}/>:<Link label="다른 노트 찍기" disabled={busy} onPress={()=>pick()}/>}</>:permission||!canPhoto?null:<Action label="노트 사진 찍기" accessibilityLabel="노트 사진 찍기" icon="camera" disabled={busy} onPress={()=>pick()}/>}
     <Copy muted size={12}>선택한 사진을 AI 인식을 위해 OpenAI로 전송해요. 앱에는 인식된 글과 적립 내역만 저장해요. 한 쪽씩, 그림자 없이 선명하게 찍어 주세요.</Copy>

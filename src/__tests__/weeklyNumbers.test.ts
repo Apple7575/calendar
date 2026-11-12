@@ -7,6 +7,7 @@ import {weeklySummary} from '../lib/weeklyReview';
 import {bigRecord,record} from './safeLoadLedger.fixture';
 import {emptyData} from '../lib/routineModel';
 
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('../lib/reservationKeepRate',()=>({reservationKeepRate:jest.fn(()=>({keptRate:0.5,pending:0}))}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -67,7 +68,7 @@ describe('the card',()=>{
   expect(tree.root.findAllByType(Text).map((x:any)=>[x.props.children].flat().join(''))).toContain('예약 지킨 비율');
   await renderer.act(async()=>tree.unmount());
  });
- test('four tiles with label, value and arrow; hints under them; screen reader hears the change in words',async()=>{
+ test('four tiles with label, value and arrow; hints behind one ⓘ; screen reader hears the change in words',async()=>{
   const {WeekNumbersView}=require('../features/routine/WeekCheckScreen');
   const numbers=weeklyNumbers(record(),WEEK,NOW,()=>({keptRate:0.5,pending:0}));
   let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(WeekNumbersView,{numbers}))});
@@ -77,7 +78,8 @@ describe('the card',()=>{
   const study=tree.root.findByProps({testID:'week-number-study'});
   expect(study.props.accessibilityLabel).toMatch(/^공부 시간 \d+분, 그 전 주보다 \+\d+분 늘었어요$/);
   expect(t.some((s:string)=>s.startsWith('▲ +'))).toBe(true);
-  expect(t).toContain('시간 보관함: 받은 시간에서 벌점을 뺀 값이에요');
+  expect(t).not.toContain('시간 보관함: 받은 시간에서 벌점을 뺀 값이에요'); // 제목 옆 ⓘ 하나로 모음
+  expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('시간 보관함: 받은 시간에서 벌점을 뺀 값이에요');
   await renderer.act(async()=>tree.unmount());
  });
 });

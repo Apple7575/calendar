@@ -16,6 +16,7 @@ import {LongRadioWordSheet} from './LongRadioWordSheet';
 import type {RadioWordSource} from './longRadioWordCapture';
 import {MenuRow} from './experience';
 import {Action,CardView,Copy,Icon,Link,Notice,Page} from './ui';
+import {InfoTip} from './InfoTip';
 
 /**
  * 일본어 긴 라디오 (BL-124, Diana 시안 01~05). 듣기 전 단어 보기 → 듣기(소리만 / 글 함께 보기 / 걷는 중 큰 글자).
@@ -77,12 +78,11 @@ function Preview({program,words,canStart,close,onStart,onChoose,onWord}:{program
  const {colors:c}=useTheme(),fresh=words.filter(w=>w.why==='new').length,weak=words.length-fresh;
  const footer=<View style={{gap:8}}>
   <Action label="듣기 시작" icon="play" disabled={!canStart||!program.sentences.length} onPress={onStart}/>
-  <Copy muted size={12} style={{textAlign:'center'}}>단어 보기와 듣기는 기록·보상에 들어가지 않아요.</Copy>
  </View>;
  return <Page title="듣기 전에 단어 보기" right={close} footer={footer}>
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}
   <CardView>
-   <Copy weight="800">{program.title}</Copy>
+   <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy weight="800">{program.title}</Copy></View><InfoTip text="단어 보기와 듣기는 기록·보상에 들어가지 않아요." label="긴 라디오 도움말" style={{marginVertical:-6}}/></View>
    {program.subtitle?<Copy muted size={13}>{program.subtitle}</Copy>:null}
    <Copy muted size={13}>{program.sentences.length}{program.unit??'문장'}{program.durationSeconds?` · 약 ${Math.round(program.durationSeconds/60)}분`:''}</Copy>
    <Link label="이야기 고르기" onPress={onChoose}/>
@@ -201,8 +201,8 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
      {heading}{modes}
      <View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>
       {chip('뜻 보기',showKo,()=>setShowKo(v=>!v))}{program.sentences.some(s=>s.reading)?chip('읽기 보기',showReading,()=>setShowReading(v=>!v)):null}{chip('큰 글자',false,()=>setView('big'))}{chip('글 끄기',false,()=>setView('sound'))}{chip('그만 듣기',false,()=>void stopLongRadio())}
+      <InfoTip text={['원문을 길게 눌러 선택할 수 있어요.',`${unit} 이동은 ‘여기서 듣기’, 단어 입력·저장은 ‘단어 저장’을 눌러요.`]} label="대본 도움말" style={{alignSelf:'center'}}/>
      </View>
-     <Copy muted size={12}>원문을 길게 눌러 선택할 수 있어요. {unit} 이동은 ‘여기서 듣기’, 단어 입력·저장은 ‘단어 저장’을 눌러요.</Copy>
      {program.sentences.map((s,i)=>{
       const now=i===radio.index;
       return <LongRadioTranscriptRow key={String(s.id)} sentence={s} index={i} unit={unit} current={now} canSeek={canStart} onLayout={e=>{ys.current[i]=e.nativeEvent.layout.y}} onExplore={()=>setFollow(false)} onSeek={()=>tap(i)} onCapture={()=>openCapture(i)} showReading={showReading} showKo={showKo}/>;
@@ -217,15 +217,13 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
   {captureSheet}
   {notices}
   {heading}{modes}
-  <View><Copy muted size={13}>말하는 속도</Copy>
+  <View><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy muted size={13}>말하는 속도</Copy><InfoTip text="대본을 열어도 재생 위치와 속도는 그대로예요." label="속도 도움말" style={{marginVertical:-8}}/></View>
    <View style={{flexDirection:'row',gap:6,marginTop:6}}>
     {LONG_RATES.map(r=><Pressable key={r} accessibilityRole="button" accessibilityLabel={`속도 ${r}배`} accessibilityState={{selected:radio.rate===r}} onPress={()=>void setLongRate(r)}
      style={{flex:1,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:radio.rate===r?c.primarySoft:c.card,borderWidth:1,borderColor:radio.rate===r?c.primary:c.border}}><Text style={{color:c.text,fontWeight:radio.rate===r?'800':'400'}}>{r.toFixed(1)}×</Text></Pressable>)}
    </View>
   </View>
-  <Copy muted>대본을 열어도 재생 위치와 속도는 그대로예요.</Copy>
   {words.length?<MenuRow title={`낯선 단어 ${words.length}개 다시 보기`} subtitle="뜻과 이 이야기 속 문장" icon="book-outline" onPress={onList}/>:null}
-  <Link muted label="그만 듣기" onPress={()=>void stopLongRadio()}/>
-  <Copy muted size={12}>화면을 꺼도 계속 나고, 멈추려면 앱을 열어 주세요. 듣기는 기록·보상에 들어가지 않아요.</Copy>
+  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Link muted label="그만 듣기" onPress={()=>void stopLongRadio()}/><InfoTip text={['화면을 꺼도 계속 나고, 멈추려면 앱을 열어 주세요.','듣기는 기록·보상에 들어가지 않아요.']} label="듣기 도움말"/></View>
  </Page>;
 }

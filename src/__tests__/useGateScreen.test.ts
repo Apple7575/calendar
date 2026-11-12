@@ -6,6 +6,7 @@ import path from 'path';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 let mockCommittedCopies:string[]=[];
 let mockPrevent:{enabled:boolean;callback:(e:any)=>void};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-navigation/native',()=>({usePreventRemove:(enabled:boolean,callback:(e:any)=>void)=>{mockPrevent={enabled,callback}}}));
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
@@ -117,7 +118,7 @@ test('9.9 seconds does not pass, 10 seconds passes once; lifting a finger starts
  await renderer.act(async()=>{jest.advanceTimersByTime(20_000)});
  expect(mockPass).toHaveBeenCalledTimes(1);
  expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
- expect(texts(tree)).toContain('남은 총시간 범위에서만');
+ expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('남은 총시간 범위에서만'); // ⓘ 뒤
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -261,7 +262,7 @@ test('a selected pass is an upper bound, not a promise to add to a smaller balan
  await press(tree,/다 봤어요/);
  expect(mockPass).toHaveBeenCalledWith(10);
  expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
- expect(texts(tree)).toContain('남은 총시간 범위에서만');
+ expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('남은 총시간 범위에서만'); // ⓘ 뒤
  expect(JSON.stringify(mockRoutine.data)).toBe(before);
  await renderer.act(async()=>tree.unmount());
 });

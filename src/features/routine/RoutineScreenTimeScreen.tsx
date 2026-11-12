@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Alert } from "react-native";
+import { Alert, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { RootScreenProps } from "../../navigation/types";
 import { runScreenTimeAction, ScreenTimeAction } from "../../lib/screenTime";
 import { useRoutine } from "./RoutineProvider";
 import { Action, CardView, Copy, Link, Mascot, Page } from "./ui";
+import {InfoTip} from './InfoTip';
 
 export function RoutineScreenTimeScreen({ navigation }: RootScreenProps<"RoutineScreenTime">) {
   const { native, refreshNative } = useRoutine();
@@ -17,9 +18,8 @@ export function RoutineScreenTimeScreen({ navigation }: RootScreenProps<"Routine
   };
   const count = native ? native.selectedApps + native.selectedCategories + native.selectedWebsites : 0;
   return <Page title="스크린타임">
-    <CardView><Mascot /><Copy size={23} weight="800">하고 싶은 일부터, 먼저.</Copy><Copy muted>루틴을 완료하면 인스타·유튜브 등에 쓸 수 있는 공용 시간이 생겨요.</Copy>
+    <CardView><Mascot /><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy size={23} weight="800">하고 싶은 일부터, 먼저.</Copy><InfoTip text={['루틴을 완료하면 인스타·유튜브 등에 쓸 수 있는 공용 시간이 생겨요.','아침 루틴 전 잠금 · 새벽 4시 초기화 · 잔액 이월 없음']} label="스크린타임 도움말"/></View>
       <Copy weight="700">{native?.enabled && native.authorized && native.rewardMode ? "루틴과 앱 제한이 연결됐어요" : "아직 루틴 제한이 연결되지 않았어요"}</Copy>
-      <Copy muted>아침 루틴 전 잠금 · 새벽 4시 초기화 · 잔액 이월 없음</Copy>
     </CardView>
     {!native ? <CardView><Copy>이 기능을 포함한 새 아이폰 빌드와 iOS 17.4 이상이 필요해요. 권한이 준비되기 전에는 실제로 앱을 잠그지 못해요.</Copy></CardView> : <>
       <Action label={native.authorized ? "스크린타임 접근 허용됨" : "스크린타임 접근 허용"} disabled={busy || native.authorized} onPress={() => void perform("requestAuthorization")} />

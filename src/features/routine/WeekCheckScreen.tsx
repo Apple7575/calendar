@@ -13,6 +13,7 @@ import {space} from '../../theme/tokens';
 import {celebrate} from './Celebration';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Field,Link,LoadingState,Notice,Page,u} from './ui';
+import {InfoTip} from './InfoTip';
 
 const shortDate=(key:string)=>{const d=parseDateKey(key);return `${d.getMonth()+1}월 ${d.getDate()}일`;};
 
@@ -49,9 +50,8 @@ export function WeekNumbersView({numbers}:{numbers:WeeklyNumber[]}){
  const hints=numbers.flatMap(n=>n.hint?[`${n.label}: ${n.hint}`]:[]);
  return <CardView>
   <View testID="week-numbers" style={{gap:space.sm}}>
-   <Copy variant="section">지난주 숫자 · 그 전 주와 비교</Copy>
+   <View style={[u.row,{gap:2}]}><View style={{flexShrink:1}}><Copy variant="section">지난주 숫자 · 그 전 주와 비교</Copy></View>{hints.length?<InfoTip text={hints} label="지난주 숫자 도움말"/>:null}</View>
    <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.sm}}>{numbers.map(n=><NumberTile key={n.id} n={n}/>)}</View>
-   {hints.map(h=><Copy key={h} variant="caption" muted>{h}</Copy>)}
   </View>
  </CardView>;
 }
@@ -93,8 +93,7 @@ function PromiseLaterCard({weekKey}:{weekKey:string}){
  const cell=big?undefined:{flex:1};
  return <CardView>
   <Copy variant="section">{`늦잠으로 ${missed.counts.oversleep}번 놓쳤어요`}</Copy>
-  <Copy>다음 주 약속 시각을 30분 늦춰 볼까요?</Copy>
-  <Copy variant="caption" muted>밤 돌아보기에 미리 골라 둘 시각만 바뀌어요. 이미 정한 내일 약속은 그대로예요.</Copy>
+  <View style={[u.row,{gap:2}]}><View style={{flexShrink:1}}><Copy>다음 주 약속 시각을 30분 늦춰 볼까요?</Copy></View><InfoTip text={['밤 돌아보기에 미리 골라 둘 시각만 바뀌어요.','이미 정한 내일 약속은 그대로예요.']} label="약속 시각 도움말"/></View>
   <View testID="week-later-buttons" style={{flexDirection:big?'column':'row',gap:space.xs}}>
    <View style={cell}><Action secondary compact label="30분 늦추기" disabled={busy} onPress={()=>void answer('later')}/></View>
    <View style={cell}><Action secondary compact label="그대로 두기" disabled={busy} onPress={()=>void answer('keep')}/></View>
@@ -132,8 +131,7 @@ export function WeekCheckScreen({navigation}:RootScreenProps<'WeekCheck'>){
      </View>:<Notice tone="info">{!stake.stake&&dayKey!==week?'예치금은 다음 월요일에 걸 수 있어요.':stake.reason??'지금은 걸 수 없어요.'}</Notice>}
     </CardView>
     <CardView>
-     <Copy variant="section">다음 주에 바꿀 규칙 하나</Copy>
-     <Copy muted>다음 월요일부터 적용돼요. 하나만 고를 수 있어요.</Copy>
+     <View style={[u.row,{gap:2}]}><Copy variant="section">다음 주에 바꿀 규칙 하나</Copy><InfoTip text={['다음 월요일부터 적용돼요.','하나만 고를 수 있어요.']} label="규칙 바꾸기 도움말"/></View>
      <Choice label="바꾸지 않기" selected={!rule} onPress={()=>setRule(null)}/>
      {RULE_OPTIONS.map(option=><View key={option.kind} style={{gap:space.xs}}>
       <Copy variant="caption" weight="700" muted>{`${option.title} · 지금 ${option.label(rules[option.kind])}`}</Copy>

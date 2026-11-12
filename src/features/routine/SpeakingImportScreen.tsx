@@ -9,6 +9,7 @@ import {control,space} from '../../theme/tokens';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Choice,Copy,Field,Icon,Link,Notice,Page} from './ui';
+import {InfoTip} from './InfoTip';
 import {SpeakingProgress} from './SpeakingHome';
 
 const LANGUAGES:readonly ImportLanguage[]=['ja','en','es'];
@@ -73,11 +74,10 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
 
  if(saved)return <Page title="외부 대화 등록" right={close} footer={<Action label="확인" onPress={()=>navigation.goBack()}/>}>
   <CardView>
-   <Copy variant="heading">{languageLabel+' 대화를 남겼어요'}</Copy>
+   <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="heading">{languageLabel+' 대화를 남겼어요'}</Copy></View><InfoTip text={['외부 대화는 기존 말하기의 절반으로 쌓이고 돈 보상은 아직 없어요.','글자 수는 붙여 넣은 글로 센 것이고, 실제로 말한 시간이나 발음을 확인한 것은 아니에요.']} label="외부 대화 도움말"/></View>
    <Copy>{'내 말 '+count(saved.confirmedChars)+' · '+count(saved.creditedChars??0)+' 인정'+(saved.minutes?' · +'+saved.minutes+'분':'')}</Copy>
    {saved.uncounted==='similar'?<Copy variant="caption" muted>{SIMILAR_TEXT}</Copy>:saved.capped?<Copy variant="caption" muted>{capText}</Copy>:null}
    <SpeakingProgress data={data} dayKey={dayKey}/>
-   <Copy variant="caption" muted>외부 대화는 기존 말하기의 절반으로 쌓이고 돈 보상은 아직 없어요. 글자 수는 붙여 넣은 글로 센 것이고, 실제로 말한 시간이나 발음을 확인한 것은 아니에요.</Copy>
   </CardView>
  </Page>;
 
@@ -90,8 +90,7 @@ export function SpeakingImportScreen({navigation}:RootScreenProps<'SpeakingImpor
    {!labelled&&mode==='full'?<Notice>누가 말했는지 표시를 찾지 못했어요. 내가 말한 줄만 골라 주세요.</Notice>:null}
    {credit?.similar?<Notice tone="warning">{SIMILAR_TEXT}</Notice>:credit?.capped?<Notice tone="warning">{credit.credited?capText:FULL_TEXT}</Notice>:null}
    {credit?<CardView>
-    <Copy variant="label">{count(credit.credited)+' 인정'+(credit.minutes?' · 이번에 +'+credit.minutes+'분':credit.credited?' · 다음 +5분까지 쌓여요':'')}</Copy>
-    <Copy variant="caption" muted>외부 대화는 기존 말하기의 절반으로 쌓여요. 돈 보상은 아직 없어요.</Copy>
+    <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="label">{count(credit.credited)+' 인정'+(credit.minutes?' · 이번에 +'+credit.minutes+'분':credit.credited?' · 다음 +5분까지 쌓여요':'')}</Copy></View><InfoTip text={['외부 대화는 기존 말하기의 절반으로 쌓여요.','돈 보상은 아직 없어요.']} label="외부 대화 도움말" style={{marginVertical:-6}}/></View>
    </CardView>:null}
    <CardView>
     <Copy variant="caption" muted>내가 직접 말한 부분만 골라 주세요. GPT의 답변과 교정문은 세지 않아요.</Copy>

@@ -20,8 +20,10 @@ import {homeBookmarkTheme,homeBookmarkTone} from './homeBookmarkVisuals';
 import {HomeBookmarkProgress,type HomeBookmarkProgressValue} from './HomeBookmarkProgress';
 
 export function HomeBookmarkCard({fallback,progress}:{fallback?:{label:string;onPress:()=>void};progress?:HomeBookmarkProgressValue}){
- const theme=useTheme(),cardTheme=useMemo(()=>homeBookmarkTheme(theme),[theme]),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready}=useRoutine(),character=useAnimalCharacter(),{fontScale,width}=useWindowDimensions();
+ const theme=useTheme(),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey,ready}=useRoutine(),character=useAnimalCharacter(),{fontScale,width}=useWindowDimensions();
  const [bookmarks,setBookmarks]=useState<HomeBookmarkId[]>([...DEFAULT_HOME_BOOKMARKS]),[selected,setSelected]=useState<HomeBookmarkTab>('recommend'),[picker,setPicker]=useState(false),[loaded,setLoaded]=useState(false),[loadError,setLoadError]=useState(false),[loadAttempt,setLoadAttempt]=useState(0);
+ // #WJH6G (11/12): the card's button and ring take the chosen bookmark's colour, not the app green.
+ const cardTheme=useMemo(()=>homeBookmarkTheme(theme,selected),[theme,selected]);
  useEffect(()=>{let live=true;setLoaded(false);setLoadError(false);void loadHomeBookmarks().then(value=>{if(live){setBookmarks(value);setLoaded(true)}},()=>{if(live)setLoadError(true)});return()=>{live=false}},[loadAttempt]);
  const item=HOME_BOOKMARK_OPTIONS.find(option=>option.id===selected),words=studyProgress(getDay(data,dayKey));
  const open=()=>{if(!item)return;if(item.id==='words'||item.id==='focus'||item.id==='speaking'||item.id==='content'){const section=item.id==='words'?'word':item.id==='speaking'?'speak':item.id;nav.navigate('Main',{screen:'Study',params:{section}})}else if(item.id==='morning'||item.id==='evening')nav.navigate('GuidedRoutine',{slot:item.id});else nav.navigate(item.screen as 'LongRadio')};

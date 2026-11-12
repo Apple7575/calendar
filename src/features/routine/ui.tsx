@@ -19,8 +19,10 @@ import type {MascotMood} from './boriAssets';
 import {character as characterSize,control,gutter,radii,space,type,TypeRole,typeStep} from '../../theme/tokens';
 import {noteTap,tapName} from '../../lib/trail';
 import {openStrange} from '../../lib/strangeHub';
-import {activityAnimalId,animalPeekLayout} from './animalPresentation';
-import {useAnimalCharacter} from '../../lib/animalPreference';
+import {animalPeekLayout} from './animalPresentation';
+import {resolveFriend} from './animalCast';
+import {animalActionForMood} from './animalScene';
+import {useFriendCast,type FriendScene} from '../../lib/animalPreference';
 import {CloseControl} from './CloseControl';
 
 /** 오른쪽 링크로 지금 나갈 수 있으면 뒤로 화살표를 겹쳐 두지 않는다. 비활성이면 나가는 길이 없어지므로 화살표를 남긴다. */
@@ -167,9 +169,9 @@ export function EmptyState({title,description,actionLabel,onAction,peek=false,ch
   return peek||character?<View><CharacterPeek character={character} mood={mood}/><CardView>{content}</CardView></View>:<View style={{gap:space.xs,paddingVertical:space.lg}}>{content}</View>;
 }
 /** 화면의 주인공 친구. 측정된 귀·꼬리 경계가 표시 창 안에 들어오도록 여백을 맞춘다. */
-export function CharacterPeek({character,action,mood,maxSize=characterSize.peekMax,interactive=true,fixedSize,fixedHeight,topCrop=characterSize.peekTopCrop}:{character?:AnimalCharacterId;action?:AnimalActionId;mood?:MascotMood;maxSize?:number;interactive?:boolean;fixedSize?:number;fixedHeight?:number;topCrop?:number}){
-  const {width}=useWindowDimensions(),selected=useAnimalCharacter(),layout=animalPeekLayout(activityAnimalId(character??selected,selected),fixedSize??Math.min(maxSize,width*characterSize.peekWidthRatio),topCrop,fixedHeight);
-  return <View pointerEvents={interactive?'box-none':'none'} style={{alignItems:'center',height:layout.height,overflow:'hidden'}}><View style={{marginTop:-layout.size*layout.topCrop}}><Mascot size={layout.size} character={character} action={action} mood={mood}/></View></View>;
+export function CharacterPeek({character,scene,action,mood,maxSize=characterSize.peekMax,interactive=true,fixedSize,fixedHeight,topCrop=characterSize.peekTopCrop}:{character?:AnimalCharacterId;scene?:FriendScene;action?:AnimalActionId;mood?:MascotMood;maxSize?:number;interactive?:boolean;fixedSize?:number;fixedHeight?:number;topCrop?:number}){
+  const {width}=useWindowDimensions(),cast=useFriendCast(),layout=animalPeekLayout(resolveFriend({character,scene},action??animalActionForMood(mood),cast),fixedSize??Math.min(maxSize,width*characterSize.peekWidthRatio),topCrop,fixedHeight);
+  return <View pointerEvents={interactive?'box-none':'none'} style={{alignItems:'center',height:layout.height,overflow:'hidden'}}><View style={{marginTop:-layout.size*layout.topCrop}}><Mascot size={layout.size} character={character} scene={scene} action={action} mood={mood}/></View></View>;
 }
 /** 불러오는 중. 무엇을 기다리는지 함께 적는다. */
 export function LoadingState({label}:{label:string}){
