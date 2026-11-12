@@ -1,0 +1,930 @@
+{
+  "files": [
+    {
+      "file": "asr-spotcheck-gpt-4o-mini-transcribe.json",
+      "sha256": "9395e021c1896bbe76ca8d29d0509a7aa7d36a503cc6717ed1b989d48a0a0bb1",
+      "shape": "array",
+      "keys": [],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "asr-spotcheck-whisper-1.json",
+      "sha256": "7fc669230147d48dccd08a93da9697de6bfb508f6a1d80708dd3a21b86acceac",
+      "shape": "array",
+      "keys": [],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "asr-spotcheck.json",
+      "sha256": "012aabc67bf0855972a745f18db15a04d6602b9fbcdef1611da91c454f80d568",
+      "shape": "array",
+      "keys": [],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-001-5cd1390d6bc4-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "5ccce03a5214608b674ca95ea14a78a6f65166cbd25789823da5d2bd93894414",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-001-asr.json",
+      "sha256": "78d5591b86b143e20cf0ff1e9191c3a4bed580e82092919fd7ad2a57afc93707",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-001-whisper-1-asr.json",
+      "sha256": "ce9463bea75ef386f5abb5ea21af2c72bf49cfedf639c2d281d946ccd703fe11",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-012-4a2a039f2bde-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "f7f565e55f539f396b5eee1ff70a4614d8038cd71cdad5decd621fb52854defc",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-012-asr.json",
+      "sha256": "f7f565e55f539f396b5eee1ff70a4614d8038cd71cdad5decd621fb52854defc",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-01-012-whisper-1-asr.json",
+      "sha256": "1342f272fc3d04f7365ccf40c9f8878c36ec6a0b7e05ebbfa596b1b2fee23342",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-001-388f77bbc033-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "c565e74567925412bf9dad9dae20e45b581b27d1ea52fe177f4f6184fe6914ac",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-001-asr.json",
+      "sha256": "6cc8f72a10c776ceedcbc0e93456b468cd63a00b01b6862eafea9aef22313ebb",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-001-whisper-1-asr.json",
+      "sha256": "8a716cf1768bde90c8b7a9ff8af74b006358e090048c847914f0b8424be9ceaf",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-012-asr.json",
+      "sha256": "c5c3d862cc1ace834116b4b77cad22800371c43ef77a62a5692c8b0e3c59dfc2",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-012-c3bbd43c2a7f-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "47884ff566fd761ebac17505125fa9c8102fe2ae14d058a40f7e297539d232d3",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-02-012-whisper-1-asr.json",
+      "sha256": "3121be05d030ee3945e6cc7314d03c25d155adc6cbb0b85072c2ace4578d15b9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-001-aaa5129f2448-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "7d56f6797a65a4edf8c4041a3f14963a2b43bbb875e283673bfd4f850032970a",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-001-asr.json",
+      "sha256": "7d56f6797a65a4edf8c4041a3f14963a2b43bbb875e283673bfd4f850032970a",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-001-whisper-1-asr.json",
+      "sha256": "d27e91b2a9b8435371a77b7d02c533b7096f7632dde9ffed2ee322e58a1d8266",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-012-a244c6e5a507-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "63bd3941419abfcc4d2af93350a5a45e20d6c4fdc2de8ed5ce3eb4ca69cb4293",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-012-asr.json",
+      "sha256": "e3b24a8a8b034653bd85bbbcc420fc7454d62baf85e95245de7a45982dc898c3",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-03-012-whisper-1-asr.json",
+      "sha256": "6fc0716fbb618ab8df334df8b4a4594f647be9006eb776513c7df2253a526f1e",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-001-asr.json",
+      "sha256": "3f5543c4b3f1862ed8adf9027d30e2ff13d328e4de02df3032163ba369d82366",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-001-d3441be040f1-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "a49e303e518af3b4bbb208da66f9ee82342b2d76ab1f0e096311d329654fadd6",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-001-whisper-1-asr.json",
+      "sha256": "7748a3adc95247395d5dc678f5f653ea474fcdef0c9e1cd3e80649dc26c21542",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-012-27385df49273-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "dfcf8a13474d63eea3849ae03c9d0f20fe3a750532533b6066810e1911fd5eb6",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-012-asr.json",
+      "sha256": "dfcf8a13474d63eea3849ae03c9d0f20fe3a750532533b6066810e1911fd5eb6",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-04-012-whisper-1-asr.json",
+      "sha256": "76123016db587c0042bce6c0bd41d92c38fff90bdf89c527f9b7f851d599fa14",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-001-868b937f8f10-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "1d002d41c7d7d9ad24c8612017b55aeef30c7fcd540b74ec906f22349cb823a8",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-001-asr.json",
+      "sha256": "3fdddf2e07efb02ec8877b575bca43d23d171284cfd5c14039173220117481d9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-001-whisper-1-asr.json",
+      "sha256": "fb0db8d113207dea822fd5b20e22fef843214a6d5846fc41f582e91bb22fc8d9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-012-asr.json",
+      "sha256": "ce17182c4c2dbfabe871bc020674a4a5356648a4e4ef26c45ca4e97f51426b36",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-012-d4c6e560f0a8-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "50536850f8e3e4fb3fc3c9b2e3ed7487602636828312afa3220751757edf8dda",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-05-012-whisper-1-asr.json",
+      "sha256": "87d1d1c26dd51bd15a5d0fec6e06d44304e8d33008486ca125e4078582805734",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-001-1c88c25b2847-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "16cd13ff9b7ec6beac2b3532d09d9201fba85742743b51c51ffbd566e3f559e1",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-001-asr.json",
+      "sha256": "ec3ea7840ec8ea5ce196e36f81310d1fb51f4499d84df3d3267ab54c6fff5654",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-001-whisper-1-asr.json",
+      "sha256": "4bbe310ab2bdc99da5933507b37e3053650045aaefe41a5c61225db2a12f564c",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-012-7c47d3b40396-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "e8355f0c7b31f4d7558276fd36a40bb1992b54400a9abd09113a0b3c5e30c6e2",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-012-asr.json",
+      "sha256": "330ba4e0ac2c5d895b1346b07e4ab179d28aed2e341761def93c1b2575b60616",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-06-012-whisper-1-asr.json",
+      "sha256": "76abb6c20a2e91ba52baf8bd3388d80604e5cf07da5bbff2447317fa8a647450",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-001-42dd98ba3ce7-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "a8bc32613dc6560d2d0e0b14b621292ae66702915eb8687b303af6bb2dd33f3d",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-001-asr.json",
+      "sha256": "d97e774b6ace1adb86ffef8f8fa3f178a428c5abc3c32b5bd9e80d8388edc384",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-001-whisper-1-asr.json",
+      "sha256": "1237aa652364408a4ec7e02fc69d036b31c951a7c6dab28a92e870ec6a269ef6",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-012-asr.json",
+      "sha256": "b2729121eb1c4510a0c32553bd28f8f7df1bb0d112b8a1e9b706e61073608d47",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-012-e996827b9a9b-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "240c8ed72edbc8f2ea2071283dfb672da81496f84b114029334c552d46ce2123",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-07-012-whisper-1-asr.json",
+      "sha256": "6a8816294f6daf45b7db4be3e41337a9c96adfdc68e05e244a7d4ebbe23f2627",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-001-504ac0c86c97-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "1c27fca4ea34975b7bea599e2b8b1179b7770d9b37f13b84abb04a8c7703f78f",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-001-asr.json",
+      "sha256": "d5a66eb1f5dd36f2c7fdccd8d557c0041185acad6bfd8d9fefda2929631a73e9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-001-whisper-1-asr.json",
+      "sha256": "9768247e720fa487b060a36d43f01b7513acc4e261322f6b924ef60ba57bbf54",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-012-33f64a30b63b-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "14417992fcc978407ebee0079ca6010e0773388fada2743560bc572f7c07eaf1",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-012-asr.json",
+      "sha256": "337a14a92a8603700ee24e860c7dcd959819c98cb2dc05b81fdae936e77b6dd9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-08-012-whisper-1-asr.json",
+      "sha256": "f7685ff819f6f3e32bbea6fa3fb4997b12b5e6ef1cab051b03cf59c4e9c096c9",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-001-4553254bace8-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "1c52bd54c0e2f43450688096f4998f5009fdd31dc54f9977e21b083e9d62c04c",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-001-asr.json",
+      "sha256": "d270f507f2ba8f708eab6b22a8ea2cc8c9a8aeed1c317d4a05d3abc22ee56c87",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-001-whisper-1-asr.json",
+      "sha256": "68062177fe3835ba0aeb994a73762f6026fbac2175f125ce15adcd4f79f1c9b7",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-012-9537067b293e-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "c914e908c05789179f7a4792340ff7f7953896ed3fec29c9849442952371fa9c",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-012-asr.json",
+      "sha256": "e14e08577eabb67cf983f4e88a75ca35c626cf76c87b706e74f2de9a82242446",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-09-012-whisper-1-asr.json",
+      "sha256": "e2a51676a3d17caaffa7f56295a8d886d7f63956e8ac545e26b5705fb86a430c",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-001-52013fcbbbbe-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "d0fea3312e7b385da4925c3c1f9b5c87223b768d6047068fb6b0e61c20ec4a37",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-001-asr.json",
+      "sha256": "183a550ce52f7fb8d4202dc3ec5249171b9d4952a6560c483a733a9092b9deab",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-001-whisper-1-asr.json",
+      "sha256": "8f3586b838d83ac93d8b2d8ed5df5fa9a9a75e26036c192165a979e74578d804",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-012-asr.json",
+      "sha256": "9121c5ee98ffe4736659df9c9d3f479e54ea3f6cf48a55f5e8ffdcb2ca9138ea",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-012-e67a81828612-gpt-4o-mini-transcribe-asr.json",
+      "sha256": "5932b07537b7134278937b2ebdfdb0f1412025ed33a35cb1e19bc413ac99de2e",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    },
+    {
+      "file": "n2-10-012-whisper-1-asr.json",
+      "sha256": "4c9d127c0d328a3c35c765b441314bd82eaab897cad3dd86d52727df0b8b576b",
+      "shape": "object",
+      "keys": [
+        "expected",
+        "key",
+        "model",
+        "prompt_supplied",
+        "text_similarity",
+        "transcript"
+      ],
+      "timingKeysPresent": false,
+      "acceptedAsSentenceBoundaries": false
+    }
+  ],
+  "count": 63,
+  "policy": "explicit reviewed sentence-boundaries input only"
+}

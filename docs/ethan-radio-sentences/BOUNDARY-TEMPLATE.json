@@ -1,0 +1,20 @@
+{
+  "schema": "routine.radio-sentences.boundaries.v1",
+  "sourceProgramsSha256": "11988b2bc94c6f2ad321b10576e0f09eceb5d32bec43cb9e9a29213cbcd4356a",
+  "entries": [
+    {
+      "sentenceId": "n2-01.p001.sf8b072c7faa0a4fe",
+      "ja": "皆さん、こんにちは。",
+      "jaSha256": "f8b072c7faa0a4fe5df1e9ad54c0f3c979ff472e946b94b216ef6832929bceeb",
+      "sourceAudioSha256": "5cd1390d6bc409b0ef1fa0761ce6fa4a62ca181934587f1924f6bbb80861472b",
+      "startSeconds": null,
+      "endSeconds": null,
+      "evidence": {
+        "method": "human-annotated-boundaries",
+        "reviewed": false,
+        "reviewer": "",
+        "reference": ""
+      }
+    }
+  ]
+}

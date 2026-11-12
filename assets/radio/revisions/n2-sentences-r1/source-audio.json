@@ -1,0 +1,970 @@
+{
+  "schema": "routine.radio-sentences.sources.v1",
+  "inputHashes": {
+    "assets/radio/n2-programs.json": "11988b2bc94c6f2ad321b10576e0f09eceb5d32bec43cb9e9a29213cbcd4356a",
+    "assets/radio/n2RadioAudio.ts": "3f1cdf566d68e595dc37a642390e80571171ee769da2db04bc09f6a21a8a3e9c"
+  },
+  "originalAudioManifestSha256": "1fe6a33c3a6c7703c1754562ecc549558bf34a28886d638584d60cb6a691ad51",
+  "entries": [
+    {
+      "key": "n2-01/001",
+      "file": "assets/radio/n2-01/001-833dcecce6ac.mp3",
+      "sha256": "5cd1390d6bc409b0ef1fa0761ce6fa4a62ca181934587f1924f6bbb80861472b",
+      "bytes": 156716,
+      "durationSeconds": 12.969667,
+      "jaSha256": "9cf4b76b88ee7a81653923ba656074f8cf8bdfc5f31137c1ae7cc2866dfd2b1c"
+    },
+    {
+      "key": "n2-01/002",
+      "file": "assets/radio/n2-01/002-fff819952449.mp3",
+      "sha256": "9b770c9378da40d228746c6174552a09216b7d2cbd42d1948f586d89870e5e2a",
+      "bytes": 195020,
+      "durationSeconds": 16.154958,
+      "jaSha256": "adbf4c14c5afec0e6a0026eb31c34439fb17d6b36f04d054d59ad1357e70ce68"
+    },
+    {
+      "key": "n2-01/003",
+      "file": "assets/radio/n2-01/003-a6976bc97e60.mp3",
+      "sha256": "5e12d9799864e2780fd92281a22ebc56f21799390f1793e23f983aadf5ec5463",
+      "bytes": 182636,
+      "durationSeconds": 15.132167,
+      "jaSha256": "e1f5441a2d0187376607e8faa79d844a34183c019499c4e077a2221ec8fe1df6"
+    },
+    {
+      "key": "n2-01/004",
+      "file": "assets/radio/n2-01/004-709439192681.mp3",
+      "sha256": "ef7f1cde375cfb0cd4b54703f8e65e643c512d296d1f85d4cbca5d6957ba5b5e",
+      "bytes": 196172,
+      "durationSeconds": 16.257958,
+      "jaSha256": "28429bd2dc8b73734baa85825e798b3490077a34423b556f8f54d5486aa4f953"
+    },
+    {
+      "key": "n2-01/005",
+      "file": "assets/radio/n2-01/005-1d0ed3fb97df.mp3",
+      "sha256": "240b4721bb26ae26cab9298b0e6372e33cd6b1d32165672d6bcc26ee91a3e239",
+      "bytes": 207404,
+      "durationSeconds": 17.204917,
+      "jaSha256": "fc26b6009d8c26ff50ec14cba71dac265ac5483dbb45a35376a9acf5b1de30af"
+    },
+    {
+      "key": "n2-01/006",
+      "file": "assets/radio/n2-01/006-a203b42a7962.mp3",
+      "sha256": "9ca6f9c67d39045f4830fe72e62f66974bec46916bf1d66668e871d9161fa6ea",
+      "bytes": 198764,
+      "durationSeconds": 16.481667,
+      "jaSha256": "bd95e43b09f25165477f0f0a9fac88b909916ac08ea94e28a07465e241ade9a2"
+    },
+    {
+      "key": "n2-01/007",
+      "file": "assets/radio/n2-01/007-1e123e7e04e2.mp3",
+      "sha256": "6fadb0572127e55c0183ead0186f7ef09d2ddc19a061c550803532407ef889fd",
+      "bytes": 235628,
+      "durationSeconds": 19.559542,
+      "jaSha256": "4e7b675b781f2aab66dfb0d8eab6b7b85a6c6d465c93c2d35498252fd3ac3757"
+    },
+    {
+      "key": "n2-01/008",
+      "file": "assets/radio/n2-01/008-efc20685735b.mp3",
+      "sha256": "f8dd704f37ae37b239b3a6834c935c316ef38d139cc57654c8d8d85e6ff8ce80",
+      "bytes": 209132,
+      "durationSeconds": 17.342458,
+      "jaSha256": "011237ff6bd6eacd70cab40ca6714c17f16e8d879fbfeed446241555307e4581"
+    },
+    {
+      "key": "n2-01/009",
+      "file": "assets/radio/n2-01/009-dda9f950e927.mp3",
+      "sha256": "c1b69d015d0636f51f309a1e52cb3d210581372bc7a7833da6c4412eb2ec89d2",
+      "bytes": 210284,
+      "durationSeconds": 17.433875,
+      "jaSha256": "c70eaff21bbbd901aed8550ac2bbeb94e214bb756f9914ebfb8f85baaf4f1629"
+    },
+    {
+      "key": "n2-01/010",
+      "file": "assets/radio/n2-01/010-3d1f6b3e6638.mp3",
+      "sha256": "32079aedb02930a7f25f78ad62d422adce46b6874700e594525f8729df32a400",
+      "bytes": 216332,
+      "durationSeconds": 17.937708,
+      "jaSha256": "4b35481eac938c7995920ba95316d43c823f49735c2efc0435a0ba9f7222bb86"
+    },
+    {
+      "key": "n2-01/011",
+      "file": "assets/radio/n2-01/011-5745e66cd31b.mp3",
+      "sha256": "986834f8be994be66d290109d528ee92b3235d987dac7f5bb7a3be22b822396e",
+      "bytes": 203084,
+      "durationSeconds": 16.847417,
+      "jaSha256": "62331b1fc462919c8d8826bec49e895c5329f5b0a8ca76f1fb54fd47bf2b76c4"
+    },
+    {
+      "key": "n2-01/012",
+      "file": "assets/radio/n2-01/012-cf5534f01780.mp3",
+      "sha256": "4a2a039f2bde87ac1ec13089529f6016a330ea3cfd3572c7c4af65e46cdb4921",
+      "bytes": 227852,
+      "durationSeconds": 18.910542,
+      "jaSha256": "f9306ea3293145bc9aa00b0944127d24ec215f97cc64673b6fb7ec815d1becf7"
+    },
+    {
+      "key": "n2-02/001",
+      "file": "assets/radio/n2-02/001-fa3a64d5f1fc.mp3",
+      "sha256": "388f77bbc03363ebbdaf9acc537fbf4069cbdd01637a8fd55c69acca1f40f9a9",
+      "bytes": 227852,
+      "durationSeconds": 18.901208,
+      "jaSha256": "5c218490bea4b3781ea73727a9a8dfda2b877be12961242b4962e305868ce3b8"
+    },
+    {
+      "key": "n2-02/002",
+      "file": "assets/radio/n2-02/002-1c25ea7dbe9b.mp3",
+      "sha256": "ed436f6c0e944c3a25bc7e0149479df0f2ab4d0c74e768a6e3f55bf5fef35134",
+      "bytes": 212876,
+      "durationSeconds": 17.644083,
+      "jaSha256": "a06114607f61dd8570bfc5e0e7fa9402c8e619dcb8ab67c9f70c1d6abb0e9a47"
+    },
+    {
+      "key": "n2-02/003",
+      "file": "assets/radio/n2-02/003-63465794a332.mp3",
+      "sha256": "97a95dd725e562f3b3577f812800217ba703fd727073c71bccdc975401de6e6f",
+      "bytes": 205676,
+      "durationSeconds": 17.054625,
+      "jaSha256": "ad313cd7b954a2f7f9fe1c3aa8a145f352039914f89fe72982f12c2ef2504122"
+    },
+    {
+      "key": "n2-02/004",
+      "file": "assets/radio/n2-02/004-36e537963c5e.mp3",
+      "sha256": "40b499bfcbf4e4103089b7164c444b7f8077b0b06d4472e93bbd2c6c9b521f60",
+      "bytes": 196460,
+      "durationSeconds": 16.290042,
+      "jaSha256": "8778bf7bcfa4496b2c8307f9b1cc5d1065bea277f24ef4ea6dcc8faf0c6a0703"
+    },
+    {
+      "key": "n2-02/005",
+      "file": "assets/radio/n2-02/005-39b8732d120d.mp3",
+      "sha256": "dd2d5a82fffaaea4aeb9cf7be9adcc3285ef2e722e07802870f6eb202e4082bb",
+      "bytes": 226700,
+      "durationSeconds": 18.806292,
+      "jaSha256": "600891e1d87234371309acfd5eca3ba9cc059a5d645157a792c31504b15aca38"
+    },
+    {
+      "key": "n2-02/006",
+      "file": "assets/radio/n2-02/006-35e8650e80b1.mp3",
+      "sha256": "a8343577d799711276744e3b6c20ac8ab6ea0bd047e644a7ccf0b436b99bc7f6",
+      "bytes": 227276,
+      "durationSeconds": 18.855875,
+      "jaSha256": "e6988f9d1ef7e35c9b571c2ea99c2a1e4a432881ad6afa8c7eca16cffe6a1f30"
+    },
+    {
+      "key": "n2-02/007",
+      "file": "assets/radio/n2-02/007-f6109f6eef9c.mp3",
+      "sha256": "f85667a4e3fc7c8d87a3f11132003fbeea9eacd0034ed4287a9ee2a2ee861954",
+      "bytes": 230732,
+      "durationSeconds": 19.135083,
+      "jaSha256": "83173b9c859748d442b8828158c36c40087a2a4feaf7b3a9b93224a7bf23cd6a"
+    },
+    {
+      "key": "n2-02/008",
+      "file": "assets/radio/n2-02/008-b3ecc669cbb4.mp3",
+      "sha256": "723fc7b0b17899985dc472a3239d8d0497d9923b2dd1357d91dca3692caf8656",
+      "bytes": 201644,
+      "durationSeconds": 16.722125,
+      "jaSha256": "da94fecc18934297504414ace4bec5b8bbf91a0ef6dd31be18788c94f592e835"
+    },
+    {
+      "key": "n2-02/009",
+      "file": "assets/radio/n2-02/009-959c80b90597.mp3",
+      "sha256": "ce9c856f3f4a6c29c2844dc14aac5af95535cfd4fb1da602d1a27dede3c71676",
+      "bytes": 187820,
+      "durationSeconds": 15.56675,
+      "jaSha256": "3862de3dad33ecd7d35e5f142ced387a2d58a83afe6a1e2e04abe0fc3353932b"
+    },
+    {
+      "key": "n2-02/010",
+      "file": "assets/radio/n2-02/010-d9afee6b868a.mp3",
+      "sha256": "d52d27179a32eb2b08486112a354eccad1510ff3946629dd7d1e769db1ac36cc",
+      "bytes": 241676,
+      "durationSeconds": 20.063292,
+      "jaSha256": "1103f49a9d6d96db1e42e5adabde361ff8e214cc405ad13aad1e14f76fbf73f3"
+    },
+    {
+      "key": "n2-02/011",
+      "file": "assets/radio/n2-02/011-e2b9240d6b01.mp3",
+      "sha256": "a55684f45e973e76d96e7134c2e7fc95afc239b648a50fa83956da3c583de6ea",
+      "bytes": 225260,
+      "durationSeconds": 18.686375,
+      "jaSha256": "602f3998306372b89ab2dd7f8daf210596218724922c52aec806028abf5559a2"
+    },
+    {
+      "key": "n2-02/012",
+      "file": "assets/radio/n2-02/012-87ea2149c42b.mp3",
+      "sha256": "c3bbd43c2a7ff6b03faab92e84b717a6709a991cdac9ae9c880732359875c632",
+      "bytes": 197036,
+      "durationSeconds": 16.329792,
+      "jaSha256": "698dccb48cba2f67ce3b9d526966178bcb15873e0d27b69be6a7b352bb3f16ea"
+    },
+    {
+      "key": "n2-03/001",
+      "file": "assets/radio/n2-03/001-73ddeafc6588.mp3",
+      "sha256": "aaa5129f24489c1b43bb7119dc4c20caca326d0efba5c64d1d79c689fd0ce308",
+      "bytes": 221804,
+      "durationSeconds": 18.40525,
+      "jaSha256": "14a68e2d75efdac2d4e43bd964469c2f8ab3f9862353f10f4f053638a8dc80ff"
+    },
+    {
+      "key": "n2-03/002",
+      "file": "assets/radio/n2-03/002-bea50166dd06.mp3",
+      "sha256": "cc9148a79ef43fb538fd0f6b6883123cc019c97cdbabe7407d09b294079c53c5",
+      "bytes": 219500,
+      "durationSeconds": 18.205667,
+      "jaSha256": "bb63dd570b74c949813d7af8684a5090ddd2b47aaca57c7f4c659334e6da1491"
+    },
+    {
+      "key": "n2-03/003",
+      "file": "assets/radio/n2-03/003-73957a792882.mp3",
+      "sha256": "646de9edb6f8322256f788beb3d6cdf122ff8eb531c90a7ad35069974702cc5e",
+      "bytes": 248012,
+      "durationSeconds": 20.583208,
+      "jaSha256": "58122b428273858d80b2e3588d73f15ee3743dde5364d913059810e306d73617"
+    },
+    {
+      "key": "n2-03/004",
+      "file": "assets/radio/n2-03/004-f8eb8ad7692b.mp3",
+      "sha256": "975e9f468a42bae2a5f1f84976b35fb6b13002e640e9c837ee4558761821bfc9",
+      "bytes": 195596,
+      "durationSeconds": 16.223375,
+      "jaSha256": "baad93c07612b967b16c4c0c4dc1487ec8bd8fbe0f6f12da048cf4f607a60bde"
+    },
+    {
+      "key": "n2-03/005",
+      "file": "assets/radio/n2-03/005-6a07ca3014d9.mp3",
+      "sha256": "8b5166113146a6025c5dc6e9fd3e7fb37c1d0da5f1f608d9822e2ccc96f1bdbe",
+      "bytes": 235916,
+      "durationSeconds": 19.576208,
+      "jaSha256": "332cf2b3f67f462994d615b45c21d753607acc026d2a86039de911721fe549f3"
+    },
+    {
+      "key": "n2-03/006",
+      "file": "assets/radio/n2-03/006-cf2ae954f633.mp3",
+      "sha256": "93b772f84ad203b1c6471844fd75be4203af9714fb074047f32b19ba4af6e48e",
+      "bytes": 208556,
+      "durationSeconds": 17.287042,
+      "jaSha256": "f43157693a670bc42696de684d5bb0a6a4a5f193a8a351686481ed55a7dd1abe"
+    },
+    {
+      "key": "n2-03/007",
+      "file": "assets/radio/n2-03/007-f233ad58221c.mp3",
+      "sha256": "e4846f24a2d7b591c922c58c0c1350d6f82039ec5606b90b4f24ad7e1db036b8",
+      "bytes": 272780,
+      "durationSeconds": 22.655125,
+      "jaSha256": "63b125e1bb5baf84fdea2d4637d09712c3eb2b59fb374a568ac7f9418f984808"
+    },
+    {
+      "key": "n2-03/008",
+      "file": "assets/radio/n2-03/008-79c9f86a53df.mp3",
+      "sha256": "5026e4181a7140271a47f6f1430cf881579f3f82425e23dc5de663b57dcfe360",
+      "bytes": 232460,
+      "durationSeconds": 19.28075,
+      "jaSha256": "87f78c5075f95e08ac918ca5ec65410798041b0b91574780ff717ee0ba8dc5ba"
+    },
+    {
+      "key": "n2-03/009",
+      "file": "assets/radio/n2-03/009-26dc5fee0d77.mp3",
+      "sha256": "a0d5dd0acaeb402f422a25c6843192d2e2e7fcb92abaacf622326a39cdcde47f",
+      "bytes": 217772,
+      "durationSeconds": 18.0665,
+      "jaSha256": "259f1b6f07dd937ed50768865980c15191327fe35e8d8a055216782a716667b6"
+    },
+    {
+      "key": "n2-03/010",
+      "file": "assets/radio/n2-03/010-2a1c6f0ac29c.mp3",
+      "sha256": "2b03c2aad7d3740908e4af065241eeee747aac137c7c82600a92991600bd959c",
+      "bytes": 227276,
+      "durationSeconds": 18.856083,
+      "jaSha256": "65ba3fa52f616f127dd49e7947160215d868c370492ed3805fd01691a679efd7"
+    },
+    {
+      "key": "n2-03/011",
+      "file": "assets/radio/n2-03/011-40a1dcd5c82b.mp3",
+      "sha256": "76f0f6b069a8f916d908ad99c4ead6808c6169679b790a20d9f956b85a4a6000",
+      "bytes": 245708,
+      "durationSeconds": 20.386458,
+      "jaSha256": "b6571bb76a98094494a3d79aba4e08990f30558b966a5ba9d2d0ef91ebc86583"
+    },
+    {
+      "key": "n2-03/012",
+      "file": "assets/radio/n2-03/012-6443e671ba4c.mp3",
+      "sha256": "a244c6e5a5072da71a65f7bf4ef119989341a733354d312ff0b1ef2df0ab1263",
+      "bytes": 195884,
+      "durationSeconds": 16.2475,
+      "jaSha256": "ff3501de28b10f3e8f4f497ead85815a1962e117ddff445a20dbd953d6e98abb"
+    },
+    {
+      "key": "n2-04/001",
+      "file": "assets/radio/n2-04/001-1ede56ea8dde.mp3",
+      "sha256": "d3441be040f1c3c2db63f840d23f51c01403c1754fead94d552310647e31a8fd",
+      "bytes": 246860,
+      "durationSeconds": 20.489292,
+      "jaSha256": "94c4a6eb07297926ce1839accff7ec1aca5ac3dd09e79d88031af374084a8db8"
+    },
+    {
+      "key": "n2-04/002",
+      "file": "assets/radio/n2-04/002-bf7abf0200aa.mp3",
+      "sha256": "652621ba7284d57c1c02c2c4905c50f53313ca05b3af5ca6e044d95ce869059c",
+      "bytes": 219500,
+      "durationSeconds": 18.193958,
+      "jaSha256": "b75abceb797417d7a9277922c81921b661697d73e5aaf73e3637ba095e3350eb"
+    },
+    {
+      "key": "n2-04/003",
+      "file": "assets/radio/n2-04/003-60fddcd2c46e.mp3",
+      "sha256": "de330bd71f1255c2c6b6a29b6462d101f63eb931f5a5440eca1503ebcf565b95",
+      "bytes": 230444,
+      "durationSeconds": 19.112375,
+      "jaSha256": "865b2cf0e9bd919f7a6422d500804ddf368ccea4725cd7e59a0793abf45b7701"
+    },
+    {
+      "key": "n2-04/004",
+      "file": "assets/radio/n2-04/004-f0793143b8b2.mp3",
+      "sha256": "9906b9a8ce827a9ae69b2b1d5d06c696b066e70f6ec757065c4af7b5bf850534",
+      "bytes": 222092,
+      "durationSeconds": 18.419833,
+      "jaSha256": "413418ff26c657178956ba95034ccaa087bf8e7e63da2e313c94029bb6ffac43"
+    },
+    {
+      "key": "n2-04/005",
+      "file": "assets/radio/n2-04/005-868682583738.mp3",
+      "sha256": "a65249ff8adb882e51385794ce62cea89558da830f51c1f69d7d40355fc31416",
+      "bytes": 208268,
+      "durationSeconds": 17.267833,
+      "jaSha256": "cd784a2e18d5288958cbdaba36ed4f8c4f4fdc677e8f9deb2d005356950b3f9c"
+    },
+    {
+      "key": "n2-04/006",
+      "file": "assets/radio/n2-04/006-bc20ab2703c2.mp3",
+      "sha256": "676eedf88723900a0cd4f5a3d9fa452ed811a45a2b6d8bab4bad7a8fadebae3f",
+      "bytes": 222092,
+      "durationSeconds": 18.415625,
+      "jaSha256": "277bcbe5d9087a548433d1afc6256dec692b05a5130d05690b8a6e4deff8ff67"
+    },
+    {
+      "key": "n2-04/007",
+      "file": "assets/radio/n2-04/007-faefd9a501ce.mp3",
+      "sha256": "295ff7999654b8149e361afc8202b0290ec756b394a7cf7e70e5770e9b7aa6dc",
+      "bytes": 210572,
+      "durationSeconds": 17.456375,
+      "jaSha256": "4fa1de52f020528d08d76d51e9b18ead3d781a07c593ed203c1cf0a8a0580fa9"
+    },
+    {
+      "key": "n2-04/008",
+      "file": "assets/radio/n2-04/008-2bd23bfeb7f8.mp3",
+      "sha256": "4c75ad7b21ce8eb0f91ccb5989aee44d6861a42904691bf09f550b43b4bbe8c7",
+      "bytes": 219500,
+      "durationSeconds": 18.213333,
+      "jaSha256": "96f1da1f274d4d2b81178248d75399bcc3f2772129ad884ec12026139c8e3c82"
+    },
+    {
+      "key": "n2-04/009",
+      "file": "assets/radio/n2-04/009-79eba69f7295.mp3",
+      "sha256": "59eaceafa7e090fd258e891089c8ac78e6476c56877b920ee70cdd3c024730e9",
+      "bytes": 234764,
+      "durationSeconds": 19.475833,
+      "jaSha256": "d2709879b46e51da15edbc22a179b9b3978f771690b0dcc397a71460b206e2d5"
+    },
+    {
+      "key": "n2-04/010",
+      "file": "assets/radio/n2-04/010-8ce54cf68508.mp3",
+      "sha256": "d584a753909ed8b3a78453016bedf6e37389e482afcafb9b5af1239760449742",
+      "bytes": 241100,
+      "durationSeconds": 19.994083,
+      "jaSha256": "39b364f014f868b44c92430b5dad3c73b19785b483bc3fea6cef4274e05c723c"
+    },
+    {
+      "key": "n2-04/011",
+      "file": "assets/radio/n2-04/011-246d993f3104.mp3",
+      "sha256": "c235a10f7fedcb69e7247ab074011345c9094a9ad640c3785317a122df28499a",
+      "bytes": 239660,
+      "durationSeconds": 19.881625,
+      "jaSha256": "ebf088c127670a17f6570d2d6be82fc1f3dd844b6b79b54f9095cbb1f2515fd8"
+    },
+    {
+      "key": "n2-04/012",
+      "file": "assets/radio/n2-04/012-a99fea999f77.mp3",
+      "sha256": "27385df492737aa4f15e8d8ec3b573437a4336f31936afb5c295303ccc610495",
+      "bytes": 191852,
+      "durationSeconds": 15.890417,
+      "jaSha256": "6a055253db861edaad20c9562aac399624605033a5f525ff2e3542473ab1b524"
+    },
+    {
+      "key": "n2-05/001",
+      "file": "assets/radio/n2-05/001-228d6bb36370.mp3",
+      "sha256": "868b937f8f1015d84f80dd53638eb239f00e7a014a0b4ce90507f1f324e17ba6",
+      "bytes": 224684,
+      "durationSeconds": 18.63025,
+      "jaSha256": "cb7d882dce60c0c7c46d867f98e5a6c0d9e7bf29b9085f5a425868c121378900"
+    },
+    {
+      "key": "n2-05/002",
+      "file": "assets/radio/n2-05/002-402ba78a2303.mp3",
+      "sha256": "2f714bbd9122d2169cd69ed25cf962a29d64b045e04f814ca055c38e5e178cb2",
+      "bytes": 205964,
+      "durationSeconds": 17.065958,
+      "jaSha256": "359f2aa8122c0623a91ca94de26229d2c6fee63de2ddf228bfe3eee58af19bfb"
+    },
+    {
+      "key": "n2-05/003",
+      "file": "assets/radio/n2-05/003-a92a9639afb8.mp3",
+      "sha256": "c75e510ab5f89cb47dad341ad91a46d9fbbea57ede8e5a01b2b3917f9683dee7",
+      "bytes": 222380,
+      "durationSeconds": 18.450958,
+      "jaSha256": "53804add9e7368e5d5426812863da561d5eef2b459eb93a27bf4a093fb591c93"
+    },
+    {
+      "key": "n2-05/004",
+      "file": "assets/radio/n2-05/004-a3e027681d8b.mp3",
+      "sha256": "964b48dcf7673e38c11a115fc616966225e9c359583655271e6376ccfa799f68",
+      "bytes": 227564,
+      "durationSeconds": 18.881875,
+      "jaSha256": "076cf38538e65f653c26e8be9f687024a3b32e1b4089c721b5bc46cc1ac99e77"
+    },
+    {
+      "key": "n2-05/005",
+      "file": "assets/radio/n2-05/005-eb17e1bcb5d1.mp3",
+      "sha256": "9d3bd55a0b3a75072cc634e00a96f79a6e2c51b975f8c9c9d6529f36877225f2",
+      "bytes": 229004,
+      "durationSeconds": 19.007667,
+      "jaSha256": "c9ccde209de099e09ab485e42829e028786f7be52dc924adb0cd38d073c0db4f"
+    },
+    {
+      "key": "n2-05/006",
+      "file": "assets/radio/n2-05/006-cbd3160b4c89.mp3",
+      "sha256": "de74b67f32c3db866cccc685d3850e9f829f443e0b8ad9c8fa3e478c5ccc994e",
+      "bytes": 227564,
+      "durationSeconds": 18.87375,
+      "jaSha256": "9fdb0d096c58d6c51613ddb8adf17c6093aa3a623edf990ea5a7c9e5360708ee"
+    },
+    {
+      "key": "n2-05/007",
+      "file": "assets/radio/n2-05/007-12715079002d.mp3",
+      "sha256": "2c2f5fbeef84a60a5e1191b383d1201866f9614d9722a75267c24b8811b2c806",
+      "bytes": 245708,
+      "durationSeconds": 20.386042,
+      "jaSha256": "afcd8e908e4802e898ca7e478512440f5ee7367654df8ba28d24d1248ebe57b7"
+    },
+    {
+      "key": "n2-05/008",
+      "file": "assets/radio/n2-05/008-9494fbb6aaab.mp3",
+      "sha256": "50c62e6b1510c22559afa1ab32d498731d8163705fe58182737b6645aa50641f",
+      "bytes": 209420,
+      "durationSeconds": 17.364292,
+      "jaSha256": "55714bb6b1fbca36f170ad358d9e17ef674d5d526f22d56007318008d17d6702"
+    },
+    {
+      "key": "n2-05/009",
+      "file": "assets/radio/n2-05/009-97f0f0cacb9c.mp3",
+      "sha256": "e9818205e5b1c47c9a8563a97db6fbbafb3364f6595e4dbbbc36f5aab1b9745f",
+      "bytes": 237932,
+      "durationSeconds": 19.7495,
+      "jaSha256": "c0db30d584fc895c5643f8722e6df405770bad32bd86887073827a249ce5c62c"
+    },
+    {
+      "key": "n2-05/010",
+      "file": "assets/radio/n2-05/010-7db54a3e241e.mp3",
+      "sha256": "a5aa6f3da3432d977f2bf14df65ec63a1db838ec7502b091d58fd19293bf7c53",
+      "bytes": 229580,
+      "durationSeconds": 19.035958,
+      "jaSha256": "fd571c18a31a2f1e41aa8c0cbd6c5dc173473d15db46874edfac8ea202c39d41"
+    },
+    {
+      "key": "n2-05/011",
+      "file": "assets/radio/n2-05/011-5e071c63c923.mp3",
+      "sha256": "3c2a486231e922b77334384452abe34cd113780235d4657d25bef9adfa353f87",
+      "bytes": 219788,
+      "durationSeconds": 18.227167,
+      "jaSha256": "63e1e90ced6794b8a2ecc321841d1c4ecc16b41e0b219ad6623b9c96e9009aad"
+    },
+    {
+      "key": "n2-05/012",
+      "file": "assets/radio/n2-05/012-963cd4e63396.mp3",
+      "sha256": "d4c6e560f0a8fea612f1e15d0a730f1cf2cfe98bd45a05ab8fad8b58734eea7b",
+      "bytes": 209420,
+      "durationSeconds": 17.359708,
+      "jaSha256": "7d3441c637d04035dfbb17f089a5028fe87bf893e0314b63d06948bd3b26c71b"
+    },
+    {
+      "key": "n2-06/001",
+      "file": "assets/radio/n2-06/001-7cbd1c32c7bb.mp3",
+      "sha256": "1c88c25b28479720bfb1fa40012cca51cbf5ce4fac146b380fe11e3366856550",
+      "bytes": 206540,
+      "durationSeconds": 17.129,
+      "jaSha256": "a04cea67d0f99ef7704cad37faedcccfd79a5b2280d308e3cc360bc09be8ebcf"
+    },
+    {
+      "key": "n2-06/002",
+      "file": "assets/radio/n2-06/002-00250b8e9e31.mp3",
+      "sha256": "be968534791434eb493443885bab84b3496ad710f818c1643e253eab59f9fb29",
+      "bytes": 245420,
+      "durationSeconds": 20.357083,
+      "jaSha256": "7761dcb7019f8ccadd01768f3f0d2269c926722c45c97e5db5205acafb613e7e"
+    },
+    {
+      "key": "n2-06/003",
+      "file": "assets/radio/n2-06/003-f6185806a5dd.mp3",
+      "sha256": "eecd93a5be57632089b49eb57322a57bc3d927d5350fd3b631522790bf682bf9",
+      "bytes": 207116,
+      "durationSeconds": 17.172125,
+      "jaSha256": "daeffd5be503aeb368a9ce97bb330bef1b4a22f342c66cb79aee6ae0b4ea9e2c"
+    },
+    {
+      "key": "n2-06/004",
+      "file": "assets/radio/n2-06/004-1d4a3bdeaa6d.mp3",
+      "sha256": "42484fc0c3743731cc7146f74d1407fb2cca6f3c1dcd475756c066dfcbffdbb8",
+      "bytes": 240812,
+      "durationSeconds": 19.991708,
+      "jaSha256": "26a54455eb4684ebc129729430d142159e58c758571f2e16c77ade12a2647e12"
+    },
+    {
+      "key": "n2-06/005",
+      "file": "assets/radio/n2-06/005-988f800415c1.mp3",
+      "sha256": "ce0880bbed01b60d7071545a3bd103176e75bad59e6eecca17a31930d90a878f",
+      "bytes": 254060,
+      "durationSeconds": 21.08825,
+      "jaSha256": "29d070b13dd7f9701d11286896d39372571aae3e09e540e0b0bed6528460ccca"
+    },
+    {
+      "key": "n2-06/006",
+      "file": "assets/radio/n2-06/006-e6c63e57de35.mp3",
+      "sha256": "bc05f170608ed0f991d5723eb0513c69d749375e4cdeb47cd286d0850b8e5396",
+      "bytes": 229292,
+      "durationSeconds": 19.0155,
+      "jaSha256": "d1e9890d6b2c92027b5b1ad2b01f03a0cdfe0ccd97e3b7b2e1025a57e8032bca"
+    },
+    {
+      "key": "n2-06/007",
+      "file": "assets/radio/n2-06/007-f041b4ab50e7.mp3",
+      "sha256": "02e6a84f7432a368f7c4216604ab28604e02aff6b2a0773565bd88e8fb24f296",
+      "bytes": 260684,
+      "durationSeconds": 21.640583,
+      "jaSha256": "beffb14ade7fb67508ad0fc0f5046f22f50af793f9510121833d430935010020"
+    },
+    {
+      "key": "n2-06/008",
+      "file": "assets/radio/n2-06/008-78b263210052.mp3",
+      "sha256": "3e73485c46f7fbe100a91a2d63b32f18684c252f104c6f8bd3adf3a76f5cdfa6",
+      "bytes": 235052,
+      "durationSeconds": 19.505958,
+      "jaSha256": "a473de55e9585cb0891ebdb432ab9a58205d87e5493a6ef337a31b6d1ce18852"
+    },
+    {
+      "key": "n2-06/009",
+      "file": "assets/radio/n2-06/009-c4d6b7740887.mp3",
+      "sha256": "1f66266e0dfbb695fdc04a544f603ee0e7eaf3a810498f0fca7e292e4c976bb4",
+      "bytes": 234476,
+      "durationSeconds": 19.445042,
+      "jaSha256": "9cc8dcd5194d724a22e7348403283ca531743919eee5362223e20baa120fd17f"
+    },
+    {
+      "key": "n2-06/010",
+      "file": "assets/radio/n2-06/010-7007ac17838d.mp3",
+      "sha256": "07d42148e4c107a0068582433191d80626ddc1fe6231a05b49b7cf19a8d504a6",
+      "bytes": 214604,
+      "durationSeconds": 17.787125,
+      "jaSha256": "cc3993ff46fd76c9c05b8923d45dc2572b33ff87213bdc4139aac290af17e765"
+    },
+    {
+      "key": "n2-06/011",
+      "file": "assets/radio/n2-06/011-aa9d067337d2.mp3",
+      "sha256": "ed01fe30b4248b25e84b5a6bc6f1191c686606a1ce9e545c5e3eaa3a20f2f9c9",
+      "bytes": 217484,
+      "durationSeconds": 18.037375,
+      "jaSha256": "548098bab8984b82d7be72084199cbea90fc75e6489c123f6d9b350763700de7"
+    },
+    {
+      "key": "n2-06/012",
+      "file": "assets/radio/n2-06/012-2b52bd4f69fe.mp3",
+      "sha256": "7c47d3b403969e943b70608073545f1eac14fa29106c7eced895798ea9cc05bb",
+      "bytes": 217772,
+      "durationSeconds": 18.058625,
+      "jaSha256": "2089faea7351cb9d9ccdd00ed1203386033c07f56552ba9e6072975ca59d4f13"
+    },
+    {
+      "key": "n2-07/001",
+      "file": "assets/radio/n2-07/001-10af8f2be1de.mp3",
+      "sha256": "42dd98ba3ce7c71371efcda9fab5a46d8f5d838f7be4c190ff0d75e57b12ea09",
+      "bytes": 216908,
+      "durationSeconds": 17.983875,
+      "jaSha256": "bfcd3b30241987ad23eb46e64663df74ecd122a875ec80ccbd38e56833232ed3"
+    },
+    {
+      "key": "n2-07/002",
+      "file": "assets/radio/n2-07/002-b17af2267a64.mp3",
+      "sha256": "972a1a9cdd92a90947446d87d172984468293da71f76c959169cd26bac1bf876",
+      "bytes": 231308,
+      "durationSeconds": 19.193292,
+      "jaSha256": "e35963bef57877d2368030ea52e4be1c6bea624c27b6d6233a2670abb736a593"
+    },
+    {
+      "key": "n2-07/003",
+      "file": "assets/radio/n2-07/003-da9bcf5b1496.mp3",
+      "sha256": "f55f27dde14e3fef0f5ebeaa65df3e9619f53742915fd93a0537e20e7a58a717",
+      "bytes": 216620,
+      "durationSeconds": 17.96375,
+      "jaSha256": "2f6d0a57d4ef494eb2d2db90364f3eeb24b74ac112b0eed64a61dbcec3c001d2"
+    },
+    {
+      "key": "n2-07/004",
+      "file": "assets/radio/n2-07/004-0bf02cc1a3f4.mp3",
+      "sha256": "15532f695758c9f0ec622743c52153abec3c4d9750b0bc1b3446c51340cc67f5",
+      "bytes": 188108,
+      "durationSeconds": 15.591958,
+      "jaSha256": "2a50d4dc57e5dc3e0aad68d543bcf872018542c6756f16791fcf42ad339e0824"
+    },
+    {
+      "key": "n2-07/005",
+      "file": "assets/radio/n2-07/005-7324c8c949a9.mp3",
+      "sha256": "1f7728d4eeac436c57ffdec44c6b8e973594c1957b4f8c31bc5da17747d15da9",
+      "bytes": 216620,
+      "durationSeconds": 17.975792,
+      "jaSha256": "9fa38f01f5ebde693c08014b67516e214fde54616154b5aa765fda06f0d85b50"
+    },
+    {
+      "key": "n2-07/006",
+      "file": "assets/radio/n2-07/006-bf54d9b897c9.mp3",
+      "sha256": "d2f9a4b00d9230b604d74d10e34189cd5bb2751a975c6e94df98d871a2b1507f",
+      "bytes": 238220,
+      "durationSeconds": 19.758875,
+      "jaSha256": "fba202b8824b03d0050fd1ae53d16247a4c911619d377bbb102abb67a9ef26b2"
+    },
+    {
+      "key": "n2-07/007",
+      "file": "assets/radio/n2-07/007-a02f6198a4a6.mp3",
+      "sha256": "51dd1e86fe5344ac9455e4e4333d20d75c4ae4d4f576105262b2d22fcd603061",
+      "bytes": 233036,
+      "durationSeconds": 19.321958,
+      "jaSha256": "5f3cb0c407c3e383fbf02846a6666c9e33b7eae429597f3519949098d44c11ed"
+    },
+    {
+      "key": "n2-07/008",
+      "file": "assets/radio/n2-07/008-f6e245af27ed.mp3",
+      "sha256": "8b1c61bd074d1a00d0898c8a4449886a03480d9316e3c927cb2ddf7d3673667e",
+      "bytes": 230732,
+      "durationSeconds": 19.135125,
+      "jaSha256": "7b597b08362aae52bec41d9bf42a201a87efe685b18cccf1a24948841f1a026e"
+    },
+    {
+      "key": "n2-07/009",
+      "file": "assets/radio/n2-07/009-38bcb4607aae.mp3",
+      "sha256": "1963dad34641bc937175f06558fc6e22f9f360895f69baca08ea74976f430ea1",
+      "bytes": 238220,
+      "durationSeconds": 19.774208,
+      "jaSha256": "0a95f2dc844176c9d9a6f47be05a8924a7606c06e2dba2439d2a67a5d1d74c5e"
+    },
+    {
+      "key": "n2-07/010",
+      "file": "assets/radio/n2-07/010-ca7f882dd4b9.mp3",
+      "sha256": "ca8513d47b357a99f765569d995e9b81d844eb974ea0d86e97102cc257b7bfb6",
+      "bytes": 220076,
+      "durationSeconds": 18.248208,
+      "jaSha256": "8db2e1a387c07adfe8d6b7b89d165b2b06fd0d988a2f294d7e642d3914398e8d"
+    },
+    {
+      "key": "n2-07/011",
+      "file": "assets/radio/n2-07/011-efac71e285ec.mp3",
+      "sha256": "48959d70a06070520334179b60e00857aece84dda2b63ca998726555783116d7",
+      "bytes": 251180,
+      "durationSeconds": 20.841042,
+      "jaSha256": "916458d671a48cfbc35a2791b5579659c123432d0fec21df6a019d4975e8bb4a"
+    },
+    {
+      "key": "n2-07/012",
+      "file": "assets/radio/n2-07/012-88860be347c9.mp3",
+      "sha256": "e996827b9a9be756c0294d36e89e4cc555c45d177b4457b1f3d476c361619899",
+      "bytes": 202796,
+      "durationSeconds": 16.821708,
+      "jaSha256": "dbbd27a7a39f6195f6b2a7aae91e9b942f9641a0275e7b2fdd58f76bd9d0f8f6"
+    },
+    {
+      "key": "n2-08/001",
+      "file": "assets/radio/n2-08/001-b26be829afe4.mp3",
+      "sha256": "504ac0c86c97b9c92447547d1bdb814115e9f4a502c8bf0bc13406e791e5dea8",
+      "bytes": 222092,
+      "durationSeconds": 18.429417,
+      "jaSha256": "1f050fd2f57c1954239dceb676ef7fbedf416693bf46a9c1a818ee65842cdde9"
+    },
+    {
+      "key": "n2-08/002",
+      "file": "assets/radio/n2-08/002-0f4e23a3c598.mp3",
+      "sha256": "d7639458c0a86beacb4cde591115410625611179550245f664ba129418488d9c",
+      "bytes": 197324,
+      "durationSeconds": 16.347083,
+      "jaSha256": "8c4434700dea24f5b8b05befc188a12ec9836d8c297dd92240338ae7a0c98141"
+    },
+    {
+      "key": "n2-08/003",
+      "file": "assets/radio/n2-08/003-100382193d90.mp3",
+      "sha256": "93c0266e25af8500ee87af5cd646d89c48780a135975bc8d193561946541e381",
+      "bytes": 270764,
+      "durationSeconds": 22.481292,
+      "jaSha256": "a0eac825e9d042ecca7ee19f071e03dd04deaf28518552fc0a4c2bb9aab05490"
+    },
+    {
+      "key": "n2-08/004",
+      "file": "assets/radio/n2-08/004-bc095beedb38.mp3",
+      "sha256": "1cdc618efd9c8fe3131fc79184091a56ae1385c1ae2d0cbc1c38d452afb42a44",
+      "bytes": 216908,
+      "durationSeconds": 17.992708,
+      "jaSha256": "615bfaa98a5c5c75ba374255f3694eb4fb882a7bbae2be7ac41ae57406972d67"
+    },
+    {
+      "key": "n2-08/005",
+      "file": "assets/radio/n2-08/005-42e356b04826.mp3",
+      "sha256": "e776e343bfac41d4f52bb386c67a6119cd06d156ce30dfe57f88d6249b10304a",
+      "bytes": 238508,
+      "durationSeconds": 19.787292,
+      "jaSha256": "de6b62eeac1cc976dc196d2e967a7a8b8e19af62f6ea23b814b29fcbdc8a4826"
+    },
+    {
+      "key": "n2-08/006",
+      "file": "assets/radio/n2-08/006-aa6d7b738711.mp3",
+      "sha256": "b6264352d56c8178b11a43cd08cc861a6baf11e3435939e8b5d74a15c8f102a8",
+      "bytes": 227276,
+      "durationSeconds": 18.858208,
+      "jaSha256": "d6adbed88634d3f37b81857a452cf7ccc1a0c1e4afca66100185f398f0305cfd"
+    },
+    {
+      "key": "n2-08/007",
+      "file": "assets/radio/n2-08/007-fdd5b8e1bf28.mp3",
+      "sha256": "9f9100eb85ce3b076e467b15258448f2f86d47422fb85f164dc67cd8e8caea23",
+      "bytes": 248300,
+      "durationSeconds": 20.6035,
+      "jaSha256": "62b9eeb145bb44d2396ae19b3500f9e2040ab49a3d511f25e6e268598e0c0d2d"
+    },
+    {
+      "key": "n2-08/008",
+      "file": "assets/radio/n2-08/008-43e0ade2310d.mp3",
+      "sha256": "8fe0d615070c7b02a0ce9a5c2838ddb78c6ab2c0b39fcc1ae76e973bcb50460f",
+      "bytes": 246860,
+      "durationSeconds": 20.489417,
+      "jaSha256": "245966bcf22169bade44cae8cec8d84906ed402ff2445071639a8a64b53c5e19"
+    },
+    {
+      "key": "n2-08/009",
+      "file": "assets/radio/n2-08/009-3da7c50f2e25.mp3",
+      "sha256": "2a53210b1f3d5b5f0ed9c941b193745739753287c74ce25e07c3fea09ee3a0ab",
+      "bytes": 256652,
+      "durationSeconds": 21.309208,
+      "jaSha256": "6b32fb617cc08661bc3bf5f6e6720432429653c4e3e44e42b3cd6b18bba41e99"
+    },
+    {
+      "key": "n2-08/010",
+      "file": "assets/radio/n2-08/010-2fa7ef30dc67.mp3",
+      "sha256": "86f04897dc833adbc21889d7759516e8683f52b3cf1806a29df3f36edfb8f368",
+      "bytes": 240524,
+      "durationSeconds": 19.955292,
+      "jaSha256": "84365ddafbd5aa42ac6f8f330e9ef05d754f618c796027f904e0e56ea9295469"
+    },
+    {
+      "key": "n2-08/011",
+      "file": "assets/radio/n2-08/011-e89816a857ff.mp3",
+      "sha256": "cd9dbec65487b2463744d0ebd77a55c86b49e5caa6585bb49d46a3c98bf64eaf",
+      "bytes": 204524,
+      "durationSeconds": 16.954625,
+      "jaSha256": "614119814243708ad49222795f9bcfab9928b9f30b40dff528bb54c12120e3f0"
+    },
+    {
+      "key": "n2-08/012",
+      "file": "assets/radio/n2-08/012-8f4cef5cbb35.mp3",
+      "sha256": "33f64a30b63b1b93fe6e3ceec52842834685c84b9c30166796a51dc22e667b92",
+      "bytes": 200204,
+      "durationSeconds": 16.607833,
+      "jaSha256": "bbcaaa682f7a4da1d8103fe08b28667c5cd570e75f57b1022b03dd0c7db022cf"
+    },
+    {
+      "key": "n2-09/001",
+      "file": "assets/radio/n2-09/001-6baa63219315.mp3",
+      "sha256": "4553254bace8ff9a13b2f7b6404c708a2bb3aecb408283ecb96e399eb2d43b1d",
+      "bytes": 239660,
+      "durationSeconds": 19.8795,
+      "jaSha256": "20b9448b580182ddb4d31fbafe1d1eb3e5c688b1eda0b8cfa889c5efa990428a"
+    },
+    {
+      "key": "n2-09/002",
+      "file": "assets/radio/n2-09/002-31b765c085d7.mp3",
+      "sha256": "523eadd22a99a76366152150e9ccdf6fe34c6091dc7fe701deb31dc84393b73c",
+      "bytes": 241100,
+      "durationSeconds": 19.994,
+      "jaSha256": "e167aed6bf12e57bea4d5fa589991620a89636c4d08668cb24c35fbfecb9417b"
+    },
+    {
+      "key": "n2-09/003",
+      "file": "assets/radio/n2-09/003-39fee47b0494.mp3",
+      "sha256": "47dac1ecfd2d62e1c8788a751458450430289813589466f06824acca76e051f9",
+      "bytes": 238220,
+      "durationSeconds": 19.754417,
+      "jaSha256": "49b0be5f58fdfc60b6bbe4a370e28d42a024095e36c0abbd78a18d55641ae4da"
+    },
+    {
+      "key": "n2-09/004",
+      "file": "assets/radio/n2-09/004-2591cecdc284.mp3",
+      "sha256": "17a2dee4f1a16adbb22f376c1a162416b7d81306f10e0a063e723ad8ec5f61a9",
+      "bytes": 221804,
+      "durationSeconds": 18.398167,
+      "jaSha256": "6529a1eaf69f6f6c89f617f08586d26d4425935b79d18cd087e59ad79ffdc2e5"
+    },
+    {
+      "key": "n2-09/005",
+      "file": "assets/radio/n2-09/005-b365c227a242.mp3",
+      "sha256": "39aa09138f03e6ec88355748e6cc3141126db189ddd3aa1cc1e6513dd363ed0e",
+      "bytes": 236780,
+      "durationSeconds": 19.633958,
+      "jaSha256": "eec8c7010a08e86c1f65ed7d5dc385021a2500a0836d077e439d6d6ee2d5d3ef"
+    },
+    {
+      "key": "n2-09/006",
+      "file": "assets/radio/n2-09/006-d6b41a22225b.mp3",
+      "sha256": "678c39cc2f505e00603bf4efccdff7278591ebd423eab5bc8efebddaa7bdf09c",
+      "bytes": 259244,
+      "durationSeconds": 21.52075,
+      "jaSha256": "13d0ec34dc948d4ef39e85f3532becdb87b1485d1ecef437050e0eb5fb6b86e2"
+    },
+    {
+      "key": "n2-09/007",
+      "file": "assets/radio/n2-09/007-ffd3498847a5.mp3",
+      "sha256": "3b1fa9039b709e33e56f1c8e97ce6a6742bdcada0336c83eecc19c94e3559a35",
+      "bytes": 258380,
+      "durationSeconds": 21.439583,
+      "jaSha256": "b0607b77f83040462042510b5f7818ea8ef7597067d10350387cb301ecc7398e"
+    },
+    {
+      "key": "n2-09/008",
+      "file": "assets/radio/n2-09/008-46b699fe8be8.mp3",
+      "sha256": "476e209437e0da3fe4d511222d0b17e13a97b7a646b99d63c78a463fa9d04614",
+      "bytes": 240524,
+      "durationSeconds": 19.960708,
+      "jaSha256": "03e9c308ca61ddd4e20755b7c450d38dc5196eed7782745297173a1d8ccecbc5"
+    },
+    {
+      "key": "n2-09/009",
+      "file": "assets/radio/n2-09/009-4c65124a6cb7.mp3",
+      "sha256": "dabb05e40d8fe9b24e473888d168b10053a362b6237cc4ec5c0675285007f4fd",
+      "bytes": 231596,
+      "durationSeconds": 19.222583,
+      "jaSha256": "c504c85f3e36773391491a6cdbe9b74b7e0b430420902776966ebd8a0e143f8f"
+    },
+    {
+      "key": "n2-09/010",
+      "file": "assets/radio/n2-09/010-32c2678dd73c.mp3",
+      "sha256": "def58feac5fcab323c94fcf8d3212ca18d9b56eb51450ffc940cf0c17930721a",
+      "bytes": 233900,
+      "durationSeconds": 19.396542,
+      "jaSha256": "3597bbdbff0ad01b3455db6f09157f77c2e96a4e898a39a73016e38802c4019d"
+    },
+    {
+      "key": "n2-09/011",
+      "file": "assets/radio/n2-09/011-434536f75fca.mp3",
+      "sha256": "805136e4955336dc21abcd2281deae277b5d8351222a93c886205c9801b27f0b",
+      "bytes": 269036,
+      "durationSeconds": 22.343542,
+      "jaSha256": "9991eb72707bf8293667f4b00e92260110dfe7d17dc92eb8345f311dd636f03f"
+    },
+    {
+      "key": "n2-09/012",
+      "file": "assets/radio/n2-09/012-bf2ef7486c88.mp3",
+      "sha256": "9537067b293e55f0471cb7446618eedd4b1916f036e885e30eea0f357fd6d742",
+      "bytes": 227852,
+      "durationSeconds": 18.903917,
+      "jaSha256": "acabf681cf71e13c8ed04a175ae4cdcf868b7babc19c018e5d0980f7606ce2c5"
+    },
+    {
+      "key": "n2-10/001",
+      "file": "assets/radio/n2-10/001-35f36f28ae48.mp3",
+      "sha256": "52013fcbbbbebfe686312457e9fb4655c1e537e98c35ec59551e5423a99ebb5a",
+      "bytes": 229004,
+      "durationSeconds": 18.985958,
+      "jaSha256": "617f746e6c66cca36914fde805af8e925da708e234b70eefb0d3e2a02c18e2b5"
+    },
+    {
+      "key": "n2-10/002",
+      "file": "assets/radio/n2-10/002-ff31a3a02215.mp3",
+      "sha256": "e57742640662c0b1b42c3bd1e76b0ef226d08d99331a74d5620dac6ba6ab480c",
+      "bytes": 252044,
+      "durationSeconds": 20.921583,
+      "jaSha256": "b7d46e161db27b206209e14c9921b8c44c95cf5c0f5f5b19cfa62ad6f75b6c1d"
+    },
+    {
+      "key": "n2-10/003",
+      "file": "assets/radio/n2-10/003-c0538d69d472.mp3",
+      "sha256": "c59c7ebdf7e86f714a8e558340a1eb664c5bb0b71d245b77ab8e8e08091512a3",
+      "bytes": 233612,
+      "durationSeconds": 19.370208,
+      "jaSha256": "d68b716e5d54ae37482815a961e8cc76589ffbfcec8c14376a99d8e72411efcc"
+    },
+    {
+      "key": "n2-10/004",
+      "file": "assets/radio/n2-10/004-3d32082d9d3d.mp3",
+      "sha256": "09801cda59575ca9fbb90694efb9b6957ff3ec5f6c7dd54e28723967b0e5c629",
+      "bytes": 235340,
+      "durationSeconds": 19.535583,
+      "jaSha256": "843dcf358ef72fc9e36ecf7d6a4eb0ad0eacace30f1fa5c823375137f3edbcbb"
+    },
+    {
+      "key": "n2-10/005",
+      "file": "assets/radio/n2-10/005-002ddaa0e193.mp3",
+      "sha256": "94cb8c7e12f92caec76050c5337f1ca2b1e4d69895b11d272a676033aea8f234",
+      "bytes": 246284,
+      "durationSeconds": 20.447167,
+      "jaSha256": "e52d1f1bba0c12e83b41fc5797416c157a8c87d88c7ac55cf1d117b292acca1b"
+    },
+    {
+      "key": "n2-10/006",
+      "file": "assets/radio/n2-10/006-37bf512c19c4.mp3",
+      "sha256": "a911b32b140090386b71e293071bd5f1a39deaa1923303ca6a28fb61c14ac741",
+      "bytes": 238508,
+      "durationSeconds": 19.784208,
+      "jaSha256": "53ff365520b7181e0aa8bfda039084a353a95913e2e98b0c98ad8238846df6ef"
+    },
+    {
+      "key": "n2-10/007",
+      "file": "assets/radio/n2-10/007-77d4b36c7dff.mp3",
+      "sha256": "cb06da56d495f873f670e65e8064c284615d462c7372638d1bc461053cec499a",
+      "bytes": 209708,
+      "durationSeconds": 17.398167,
+      "jaSha256": "e89411b2d9d1cfb057d4060fe2681226bb20f33524cc479790a8d1a67da1022a"
+    },
+    {
+      "key": "n2-10/008",
+      "file": "assets/radio/n2-10/008-87793edf28bd.mp3",
+      "sha256": "985b1845516bdc02061a6c87cdedf5b4f436976f4dbde8ace422a7500eadff6e",
+      "bytes": 230732,
+      "durationSeconds": 19.13225,
+      "jaSha256": "687c61912a4e4e02309e6441f63ae12e01d4b9a20258b3fee13e5d3810791fda"
+    },
+    {
+      "key": "n2-10/009",
+      "file": "assets/radio/n2-10/009-056243088612.mp3",
+      "sha256": "ffeffbe9834fe69b021147eb5f54556860cc1a61241f4ab0300d368f9358c180",
+      "bytes": 229292,
+      "durationSeconds": 19.013542,
+      "jaSha256": "6f6581792d5e79b16bb826adfeea43d860221a1599ec95e885a23e8a8b005f0f"
+    },
+    {
+      "key": "n2-10/010",
+      "file": "assets/radio/n2-10/010-daff832d04b3.mp3",
+      "sha256": "ca2c16015c33e4e5fee82a4a927ea6cf64c5c762fbb09b149ed71e27b1b76192",
+      "bytes": 232172,
+      "durationSeconds": 19.271042,
+      "jaSha256": "9df4acae8a6c014415a1d773a3332d03d2603c8d807b8579a6fee2e74d92f81a"
+    },
+    {
+      "key": "n2-10/011",
+      "file": "assets/radio/n2-10/011-063c50006ec8.mp3",
+      "sha256": "013391c5973d5603c8c55a7ecc1a82ef87d90f0a76ee02e3cbae842b6cb3342c",
+      "bytes": 250892,
+      "durationSeconds": 20.828375,
+      "jaSha256": "6bf88b284f11e43681517aa096ce376ed7ee78bce0ccf324e1480697d1545370"
+    },
+    {
+      "key": "n2-10/012",
+      "file": "assets/radio/n2-10/012-390350d74176.mp3",
+      "sha256": "e67a81828612196cb76a85f9862a604203e45616ba4e3c6344b48dae189e89ef",
+      "bytes": 214028,
+      "durationSeconds": 17.737958,
+      "jaSha256": "75a87276cb98d2460b1bb99d31beb99765a86a8c7d0fb498237acb2f47d29c7f"
+    }
+  ]
+}
