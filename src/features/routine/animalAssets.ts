@@ -2,7 +2,7 @@
 import manifest from '../../../assets/animals/runtime/manifest.json';
 export type AnimalCharacterId="C01"|"C02"|"C03"|"C04"|"C05"|"C06"|"C07"|"C08"|"C09"|"C10"|"C11"|"C12"|"C13"|"C14"|"C15"|"C16"|"C17";
 export type AnimalActionId="A01"|"A02"|"A03"|"A04"|"A05"|"A06"|"A07"|"A08"|"A09"|"A10"|"A11"|"A12"|"A13"|"A14"|"A15"|"A16"|"A17"|"A18"|"A19"|"A20"|"A21"|"A22"|"A23"|"A24"|"A25"|"A26"|"A27"|"A28"|"A29"|"A30"|"A31"|"A32"|"A33"|"A34"|"A35"|"A36"|"A37"|"A38"|"A39"|"A40"|"A41"|"A42"|"A43"|"A44"|"A45"|"A46"|"A47"|"A48"|"A49"|"A50"|"A51"|"A52"|"A53"|"A54"|"A55"|"A56"|"A57"|"A58"|"A59"|"A60";
-export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean};
+export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean;approved_source_sha256?:string;approved_source?:string;approval_scope?:string};
 export type AnimalCharacter={id:AnimalCharacterId;name:string;actions:Partial<Record<AnimalActionId,AnimalClip>>&{A01:AnimalClip}};
 export const animalCharacters=manifest as AnimalCharacter[];
 const loaders:Record<AnimalCharacterId,Partial<Record<AnimalActionId,()=>ReturnType<typeof require>>>>={
@@ -317,13 +317,13 @@ A59:()=>require('../../../assets/animals/runtime/C05/black_cat_sit.json'),
 A60:()=>require('../../../assets/animals/runtime/C05/black_cat_wave.json'),
 },
 C06:{
-A01:()=>require('../../../assets/animals/runtime/C06/dog_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C06/dog_idle_highlight_43d1ed8bccfd.json'),
 },
 C07:{
-A01:()=>require('../../../assets/animals/runtime/C07/fox_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C07/fox_idle_highlight_3e0fdfb27afb.json'),
 },
 C08:{
-A01:()=>require('../../../assets/animals/runtime/C08/owl_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C08/owl_idle_highlight_0e567cee9d2d.json'),
 },
 C09:{
 A01:()=>require('../../../assets/animals/runtime/C09/alpaca_idle.json'),
@@ -332,16 +332,16 @@ A45:()=>require('../../../assets/animals/runtime/C09/alpaca_lie_down.json'),
 A02:()=>require('../../../assets/animals/runtime/C09/alpaca_wave.json'),
 },
 C10:{
-A01:()=>require('../../../assets/animals/runtime/C10/ferret_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C10/ferret_idle_highlight_9ce9f9c3003d.json'),
 },
 C11:{
-A01:()=>require('../../../assets/animals/runtime/C11/turtle_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C11/turtle_idle_highlight_4ca48d7bf611.json'),
 },
 C12:{
 A01:()=>require('../../../assets/animals/runtime/C12/deer_idle.json'),
 },
 C13:{
-A01:()=>require('../../../assets/animals/runtime/C13/wolf_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C13/wolf_idle_highlight_289654298bb2.json'),
 },
 C14:{
 A01:()=>require('../../../assets/animals/runtime/C14/lion_idle.json'),
@@ -353,10 +353,10 @@ A45:()=>require('../../../assets/animals/runtime/C15/koala_lie_down.json'),
 A02:()=>require('../../../assets/animals/runtime/C15/koala_wave.json'),
 },
 C16:{
-A01:()=>require('../../../assets/animals/runtime/C16/raccoon_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C16/raccoon_idle_highlight_512fd35e2eea.json'),
 },
 C17:{
-A01:()=>require('../../../assets/animals/runtime/C17/elephant_idle.json'),
+A01:()=>require('../../../assets/animals/runtime/C17/elephant_idle_highlight_7052faa362c5.json'),
 },
 };
 export const hasAnimalAction=(character:AnimalCharacterId,action:AnimalActionId)=>Object.prototype.hasOwnProperty.call(animalCharacters.find(c=>c.id===character)!.actions,action);
