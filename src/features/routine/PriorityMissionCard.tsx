@@ -1,5 +1,6 @@
 import {PriorityMissionView} from './PriorityMissionView';
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useContext,useEffect,useRef,useState} from 'react';
+import {HomeBookmarkPresentation} from './HomeBookmarkPresentation';
 import {useNavigation,useIsFocused} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
@@ -19,7 +20,7 @@ import {useQuitConfirm} from './useQuitConfirm';
 /** fallback: 지금 할 우선 과제가 없을 때 말풍선이 여는 오늘의 다음 할 일. */
 export function PriorityMissionCard({fallback}:{fallback?:{label:string;onPress:()=>void}}={}){
  const {data,dayKey,update,updateNow,ready,native}=useRoutine(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
- const focused=useIsFocused();
+ const screenFocused=useIsFocused(),{active,compact}=useContext(HomeBookmarkPresentation),focused=screenFocused&&active;
  const [clock,setClock]=useState(Date.now()),[error,setError]=useState(''),[startingId,setStartingId]=useState<string>(),startedAt=useRef(0);
  useEffect(()=>{if(!focused)return;setClock(Date.now());const t=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(t)},[focused]);
  const plan=priorityPlan(data,dayKey),pending=nextPriorityTask(data,dayKey,clock),task=pending??plan?.tasks[0],progress=task?priorityTaskProgress(data,task,clock):undefined;
@@ -36,7 +37,7 @@ export function PriorityMissionCard({fallback}:{fallback?:{label:string;onPress:
  /** Any task on this card can end the run, including the rows under the main one, so each press is checked for its own task. */
  // 오늘 탭 친구가 먼저 말 걸기(18:00·20:30, 오늘 공부 전일 때만). 루틴 완료가 아니라 공부했는지로 본다(S2-22). 말풍선만 띄우고 행동은 아래 시작 버튼이다.
  const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:studiedToday(data,dayKey),closed});
- const nudgeView=nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={plan&&!pending?fallback:undefined}/>:null;
+ const nudgeView=nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={!compact&&plan&&!pending?fallback:undefined}/>:null;
  const penalty=penaltyLabel(focusQuitPenalty(data,clock)),confirm=useQuitConfirm(penalty,useQuitQuestion(dayKey));
  const open=(id:string)=>{const target=plan?.tasks.find(t=>t.id===id);if(!target||!beginWouldEndRun(data,target)){confirm.stay();start(id);return}setStartingId(id);confirm.press(()=>start(id))};
  const asking=confirm.open&&startingId?startingId:undefined;
