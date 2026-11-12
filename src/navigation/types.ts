@@ -149,7 +149,7 @@ export type RootStackParamList = {
 export type MainTabParamList = {
   Calendar: undefined;
   Today: undefined;
-  Study: undefined;
+  Study: {section?:'word'|'focus'|'speak'|'content'}|undefined;
   More: undefined;
   GoalTab:undefined;
   Records:{section?:'calendar'|'diary'|'stats'}|undefined;

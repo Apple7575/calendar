@@ -1,9 +1,10 @@
 import {priorityGate} from '../../lib/priorityPlan';
-﻿import React,{useMemo,useState} from 'react';
+﻿import React,{useEffect,useMemo,useState} from 'react';
 import {Text,View} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+import {useNavigation,useRoute,type RouteProp} from '@react-navigation/native';
+import type {BottomTabNavigationProp} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {RootStackParamList} from '../../navigation/types';
+import {RootStackParamList,type MainTabParamList} from '../../navigation/types';
 import {canStudyWord,getDay,planStudy,studyDeckProgress} from '../../lib/routineModel';
 import {wordRewardStatus} from '../../lib/studyRewards';
 import {State} from 'ts-fsrs';
@@ -42,6 +43,8 @@ export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
+ const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
+ useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
   const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
  const deckId=decks.some(d=>d.id===selected)?selected:undefined,progress=studyDeckProgress(planned,dayKey,deckId),started=!!getDay(data,dayKey).plan;
