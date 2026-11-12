@@ -6,6 +6,7 @@ import {RoutineStudySessionScreen} from '../features/routine/StudyScreens';
 let mockData:any,mockSaved:any,mockAccount='a',mockDay='',mockFocused=true,mockRating:any,mockTree:any;
 let mockPending:Array<{resolve:()=>void;reject:(e:Error)=>void;before:any;next:any}>=[];
 const mockReward=jest.fn((..._args:any[])=> 'shown'),mockShow=jest.fn((..._args:any[])=>true),mockCelebrate=jest.fn(),mockListeners=new Set<(s:string)=>void>();
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('react-native',()=>({View:'View',Text:'Text',Switch:'Switch',Alert:{alert:jest.fn()},Platform:{OS:'ios'},AppState:{currentState:'active',addEventListener:(_s:string,fn:any)=>{mockListeners.add(fn);return {remove:()=>mockListeners.delete(fn)}}}}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>mockFocused,useNavigation:()=>({})}));

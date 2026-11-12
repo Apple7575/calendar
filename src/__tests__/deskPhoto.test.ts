@@ -6,6 +6,7 @@ import {DeskPhotoMorningRow,DeskPhotoNightCard} from '../features/routine/DeskPh
 import {deleteDeskPhoto,deskPhotoFirstFocusAhead,deskPhotoStage,keepDeskPhoto,pruneDeskPhoto,readDeskPhoto} from '../lib/deskPhoto';
 import type {RoutineData} from '../lib/routineModel';
 
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('expo-file-system',()=>{
  const files=new Map<string,{mtime:number}>();
  class Directory{uri:string;constructor(p:any,n:string){this.uri=p.uri+'/'+n}create(){}}

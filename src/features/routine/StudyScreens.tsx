@@ -32,6 +32,7 @@ import {WordRewardProgress} from './WordRewardProgress';
 import {gradeRewardSeconds} from '../../lib/wordGrade';
 import {MY_DECK_ID} from '../../lib/myWordsId';
 import {useToastSource} from './NudgeToast';
+import {InfoTip} from './InfoTip';
 import {captureStudySecondsReceipt,confirmStudySecondsReceipt,createStudySecondsBoundary,currentStudyToastDay,studySecondsWordStepTitle,studySecondsCompletionDetail,type StudySecondsReceipt} from './studySecondsToast';
 
 
@@ -171,16 +172,15 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     {encouragement?<View style={u.row}><Mascot size={30} character="C02" mood="cheer"/><View style={{flex:1}}><Copy muted size={12}>{encouragement}</Copy></View></View>:null}
     {error ? <Copy>{error}</Copy> : null}
     {data.pendingStudyAdjustment?<CardView><Copy>채점을 취소했어요. 기기의 학습 보상을 되돌리는 중이에요.</Copy><Link label="보상 복원 다시 시도" onPress={retryStudyAdjustment}/></CardView>:null}
-    {deckId===MY_DECK_ID?<Copy muted size={12}>내 단어는 공부만 해요 · 보상 구간에는 들어가지 않아요</Copy>:<><Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
+    {deckId===MY_DECK_ID?<View style={u.row}><Copy muted size={12}>내 단어는 공부만 해요</Copy><InfoTip text="내 단어는 보상 구간에는 들어가지 않아요." label="내 단어 보상 도움말"/></View>:<><Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
     <Copy muted size={12}>다음 구간은 {reward.required+5}장에 +5분 · 오늘 단어 적립 합계 {reward.earned}분</Copy></>}
     {sessionDay.current !== dayKey ? <CardView><Copy>새 하루가 시작됐어요. 기록은 저장했어요.</Copy><Action label="오늘 학습으로 돌아가기" onPress={() => navigation.goBack()} /></CardView> : word ? <StudyCard fill key={wordKey} word={word} revealed={revealed} onReveal={reveal} onUndo={canUndoStudy(data,dayKey)&&!busy?()=>void undo():undefined}/> : <CardView>
-      <Copy size={23} weight="800">{!ready || !day.plan ? "오늘 카드를 준비하고 있어요" : additional ? "추가 분량을 마쳤어요" : progress.full ? "오늘 분량을 마쳤어요" : "계속 공부할 수 있어요"}</Copy>
+      <View style={[u.between,{alignItems:'flex-start'}]}><View style={{flex:1}}><Copy size={23} weight="800">{!ready || !day.plan ? "오늘 카드를 준비하고 있어요" : additional ? "추가 분량을 마쳤어요" : progress.full ? "오늘 분량을 마쳤어요" : "계속 공부할 수 있어요"}</Copy></View><InfoTip label="단어 보상 규칙 도움말" text={['다음 복습이 내일 이후로 넘어가야 1장 완료예요.','‘다시’와 당일 재학습은 응답 횟수에만 기록돼요.','기본·추가 학습을 합쳐 10장, 그다음 15장, 20장처럼 5장씩 늘어난 분량마다 5분이에요.','하루 상한 없이 새벽 4시에 10장부터 다시 시작해요.']}/></View>
       {!additional&&pendingAdditionalWords(data,dayKey,deckId).length?<Action label="하던 추가 학습 이어하기" disabled={busy} onPress={()=>navigation.setParams({mode:'additional',level:'full'})}/>:<AdditionalStudyChooser deferredCount={deferredReviewCount(data,dayKey,deckId)} newCount={additionalCandidates(data,dayKey,'new',deckId).length} reviewCount={additionalCandidates(data,dayKey,'review',deckId).length} busy={busy||!ready} onStart={(kind,count)=>void startMore(kind,count)}/>}
       {ready&&progress.full?(additional?<AdditionalCompletionCard plan={extra} count={progress.total} excluded={progress.excluded}/>:<View testID="study-batch-complete" style={{gap:6,paddingBottom:10}}><View style={[u.row,{gap:8}]}><Mascot size={36} action="A26"/><Copy size={14} weight="700">오늘 분량 {progress.total}장 완료</Copy></View><WordRewardProgress excluded={progress.excluded}/></View>):null}
       {level === "min" && progress.min ? <Link label="작은 목표 보상 보기" onPress={() => void finishMinimum()} /> : null}
       {data.studyRewardPolicy?.quickEnabled?<Action secondary label="짧은 복습 3장 · 완료 수에 합산" disabled={busy||!ready} onPress={()=>void startMore('quick')}/>:null}
       {deckId?<Link label="다른 덱의 오늘 학습 이어가기" onPress={()=>navigation.setParams({deckId:undefined,mode:undefined})}/>:null}
-      <Copy muted size={12}>다음 복습이 내일 이후로 넘어가야 1장 완료예요. ‘다시’와 당일 재학습은 응답 횟수에만 기록돼요. 기본·추가 학습을 합쳐 10장, 그다음 15장, 20장처럼 5장씩 늘어난 분량마다 5분이에요. 하루 상한 없이 새벽 4시에 10장부터 다시 시작해요.</Copy>
     </CardView>}
   </Page></MascotVisible.Provider>;
 }

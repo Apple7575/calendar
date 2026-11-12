@@ -8,6 +8,7 @@ const mockMounts={page:0,speak:0};
 let mockPageRenders=0;
 const mockWork={plan:0};
 const mockRoutine={data:null as any};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/routineModel',()=>{const actual=jest.requireActual('../lib/routineModel');return {...actual,planStudy:(...args:any[])=>{mockWork.plan++;return actual.planStudy(...args)}}});
 const mockSpeakVisible:boolean[]=[];
 let mockSwitchTo:(id:string)=>void=()=>{};

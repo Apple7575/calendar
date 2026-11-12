@@ -4,6 +4,7 @@ import {warmRender,WARM_TIMEOUT} from './warmRender';
 import {EarnedRewardScreen} from '../features/routine/EarnedRewardScreen';
 
 const mockUpdate=jest.fn(async()=>{});
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:{},dayKey:'2026-11-12',native:{},update:mockUpdate})}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true}));
 jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceBlock:()=>{}}));

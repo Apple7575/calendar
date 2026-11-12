@@ -6,6 +6,7 @@ import {useTheme,useThemeControls} from '../../theme/ThemeContext';
 import {useExperiencePreferences,setExperiencePreference} from '../../lib/experiencePreferences';
 import {FEATURE_SWITCH_ROWS,SWITCHES,offRules,remoteOff,setFeatureSwitch,switchKeys,useDeviceSwitches,useFeatureSwitches,type SwitchKey} from '../../lib/featureSwitches';
 import {CardView,Copy,Notice,Page,u} from './ui';
+import {InfoTip} from './InfoTip';
 import {space} from '../../theme/tokens';
 import {MenuRow,Segments} from './experience';
 import {AccountConnection} from './AccountConnection';
@@ -35,13 +36,13 @@ export function ExperienceSettingsScreen({navigation}:RootScreenProps<'Experienc
  const [hideSubject,setHideSubject]=useHideLockSubject();
  return <Page title="소리와 화면">
   <ShowcaseSwitch/>
-  <CardView><Copy variant="section">편안한 반응</Copy>{([['sound','축하 효과음','10장 완료와 목표 완료 때만 짧게 들려요.'],['haptics','진동','버튼과 완료를 손끝으로 알려줘요.'],['motion','화면 움직임','기기의 동작 줄이기 설정도 항상 존중해요.']] as const).map(([key,title,description])=><View key={key} style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">{title}</Copy><Copy muted variant="caption">{description}</Copy></View><Switch accessibilityLabel={title} value={preferences[key]} trackColor={{true:c.primary,false:c.border}} onValueChange={value=>{void setExperiencePreference(key,value).catch(()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.'));}}/></View>)}<Copy muted size={12}>단어·예문 음성의 자동 재생과 배속은 학습 카드의 … 메뉴에서 따로 정해요.</Copy></CardView>
+  <CardView><View style={u.between}><Copy variant="section">편안한 반응</Copy><InfoTip text={'단어·예문 음성의 자동 재생과 배속은 학습 카드의 … 메뉴에서 따로 정해요.'} label="편안한 반응 도움말"/></View>{([['sound','축하 효과음','10장 완료와 목표 완료 때만 짧게 들려요.'],['haptics','진동','버튼과 완료를 손끝으로 알려줘요.'],['motion','화면 움직임','기기의 동작 줄이기 설정도 항상 존중해요.']] as const).map(([key,title,description])=><View key={key} style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">{title}</Copy><Copy muted variant="caption">{description}</Copy></View><Switch accessibilityLabel={title} value={preferences[key]} trackColor={{true:c.primary,false:c.border}} onValueChange={value=>{void setExperiencePreference(key,value).catch(()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.'));}}/></View>)}</CardView>
   {Platform.OS==='ios'?<CardView><Copy variant="section">앱 열기 전 관문</Copy><Copy muted variant="caption">{`관문(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)을 지나면 최대 이만큼의 통행권을 받아요. 남은 총시간 범위에서만 쓸 수 있고, 쓴 만큼 남은 시간에서 빠져요. 끄려면 아래 '새 기능 켜기·끄기'에서 꺼요.`}</Copy><Segments value={String(pass)} onChange={v=>{void setPassMinutes(Number(v))}} items={PASS_MINUTE_CHOICES.map(n=>({id:String(n),label:n+'분'}))}/></CardView>:null}
   {Platform.OS==='ios'?<CardView><Copy variant="section">잠금 화면</Copy><View style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">잠금 화면·알림에 과목 숨기기</Copy><Copy muted variant="caption">켜면 잠금 화면 집중 카드와 다음 공부 알림에 과목 대신 '집중 공부'로, 루틴 카드의 단계 이름은 '루틴 단계'로 보여요. 목표 위젯의 이유 줄은 사라져요. 옆 사람이 볼 수 있을 때 켜 두세요.</Copy></View><Switch accessibilityLabel="잠금 화면·알림에 과목 숨기기" value={hideSubject} trackColor={{true:c.primary,false:c.border}} onValueChange={setHideSubject}/></View></CardView>:null}
   <SwitchCard title="새 기능 켜기·끄기" keys={FEATURE_SWITCH_ROWS.map(([key])=>key)} features={features} color={c} onError={()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.')} note="문제가 보이면 끄세요. 꺼도 기록과 보상은 그대로예요."/>
   {switchKeys('rule').length?<SwitchCard title={off.length?`규칙 켜기·끄기 · 꺼진 규칙 ${off.length}개`:'규칙 켜기·끄기'} keys={switchKeys('rule')} features={features} color={c} onError={()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.')} note="끄면 그때부터 새 보상·벌점만 멈춰요. 이미 받은 보상과 낸 벌점은 되돌리지 않고, 다시 켜도 꺼 둔 동안의 몫을 몰아서 계산하지 않아요."/>:null}
   <AnimalCharacterPicker/>
-  <CardView><Copy variant="section">화면 모드</Copy><Segments value={themeId} items={[{id:'dark',label:'다크'},{id:'routine',label:'라이트'}]} onChange={setThemeId}/><Copy variant="caption" muted>{night?'지금은 밤 화면이에요. 밤 9시부터 새벽 4시 30분까지 자동으로 바뀌고, 고른 모드는 4시 30분에 돌아와요.':'밤 9시부터 새벽 4시 30분까지는 자동으로 밤 화면이 돼요.'}</Copy></CardView>{error?<Notice tone="error">{error}</Notice>:null}
+  <CardView><View style={u.between}><Copy variant="section">화면 모드</Copy><InfoTip text={['밤 9시부터 새벽 4시 30분까지 자동으로 밤 화면이 돼요.','고른 모드는 4시 30분에 돌아와요.']} label="화면 모드 도움말"/></View><Segments value={themeId} items={[{id:'dark',label:'다크'},{id:'routine',label:'라이트'}]} onChange={setThemeId}/>{night?<Copy variant="caption" muted>지금은 밤 화면이에요.</Copy>:null}</CardView>{error?<Notice tone="error">{error}</Notice>:null}
  </Page>;
 }
 
@@ -54,5 +55,5 @@ function SwitchCard({title,keys,features,color,onError,note}:{title:string;keys:
 /** BL-39 예시 기록 모드 스위치. 켠 상태는 메모리에만 두고, 집중 타이머가 도는 중에는 켜지 않는다. */
 function ShowcaseSwitch(){
  const on=useShowcase(),timer=useOptionalRoutine()?.data.bookTimer,{colors:c}=useTheme(),busy=!!timer&&timer.phase!=='idle';
- return <CardView><Copy variant="section">예시 기록 모드</Copy><View style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">예시 기록으로 보기</Copy><Copy muted variant="caption">포트폴리오 캡처용이에요. 내 기록 대신 예시 30일을 보여 줘요. 실제 기록·보상·잠금은 그대로이고, 앱을 다시 열면 꺼져요.</Copy></View><Switch testID="showcase-switch" accessibilityLabel="예시 기록 모드" value={on} disabled={busy&&!on} trackColor={{true:c.primary,false:c.border}} onValueChange={setShowcase}/></View>{busy&&!on?<Copy muted size={12}>집중 타이머가 도는 중에는 켤 수 없어요.</Copy>:null}</CardView>;
+ return <CardView><View style={u.between}><Copy variant="section">예시 기록 모드</Copy><InfoTip text={['포트폴리오 캡처용이에요. 내 기록 대신 예시 30일을 보여 줘요.','실제 기록·보상·잠금은 그대로이고, 앱을 다시 열면 꺼져요.']} label="예시 기록 모드 도움말"/></View><View style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">예시 기록으로 보기</Copy></View><Switch testID="showcase-switch" accessibilityLabel="예시 기록 모드" value={on} disabled={busy&&!on} trackColor={{true:c.primary,false:c.border}} onValueChange={setShowcase}/></View>{busy&&!on?<Copy muted size={12}>집중 타이머가 도는 중에는 켤 수 없어요.</Copy>:null}</CardView>;
 }

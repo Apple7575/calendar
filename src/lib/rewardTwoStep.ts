@@ -4,18 +4,28 @@ const CHAR_X=0.475,CHAR_TOP=0.355,CHAR_CENTRE=0.455;
 
 export type RewardStage={landscape:boolean;characterWidth:number;mascotSize:number;mascotTop:number;mascotLeft:number;stageHeight:number;overlap:number;columnWidth:number};
 
-/** Portrait: character about 74% of the width (290 on a 390 phone), head just under the dots, body behind the card.
- * Large text: character 220 on a 120 stage. Landscape: the friend fills the left 330 column, cut at the left and bottom. */
+/** Portrait: character about half the width (195 on a 390 phone; was 290 until the lead asked for a smaller friend on 11/12),
+ * head just under the dots, a little of the body behind the card. Large text: character 150 on a 110 stage.
+ * Landscape: the friend fills the left 330 column, cut at the left and bottom. */
 export function rewardStage(width:number,height:number,fontScale:number):RewardStage{
  if(width>height){
   const columnWidth=330,characterWidth=380,mascotSize=Math.round(characterWidth/CHAR_X);
   return {landscape:true,characterWidth,mascotSize,columnWidth,stageHeight:height,overlap:0,
    mascotLeft:Math.round(columnWidth/2-CHAR_CENTRE*mascotSize),mascotTop:Math.round(-CHAR_TOP*mascotSize+20)};
  }
- const large=fontScale>=1.3,characterWidth=large?220:Math.min(290,Math.round(width*0.745)),mascotSize=Math.round(characterWidth/CHAR_X);
+ const large=fontScale>=1.3,characterWidth=large?150:Math.min(195,Math.round(width*0.5)),mascotSize=Math.round(characterWidth/CHAR_X);
  return {landscape:false,characterWidth,mascotSize,columnWidth:width,overlap:28,
-  stageHeight:large?120:Math.min(300,Math.round(height*0.355)),
+  stageHeight:large?110:Math.min(215,Math.round(height*0.255)),
   mascotLeft:Math.round(width/2-CHAR_CENTRE*mascotSize),mascotTop:Math.round(-CHAR_TOP*mascotSize+4)};
+}
+
+/** Portrait: how far to move the friend and the card down so the pair sits in the middle of the room above the buttons
+ * instead of leaving the bottom empty (lead 11/12). room = height of the scroll area, card = measured card height.
+ * Page two keeps page one's lift so the friend stays put, and gives up only what it needs to fit. */
+export function rewardLift(room:number,stage:Pick<RewardStage,'stageHeight'|'overlap'|'landscape'>,card:number,keep?:number):number{
+ if(stage.landscape||!(room>0)||!(card>0))return 0;
+ const free=Math.max(0,Math.floor(room-(stage.stageHeight-stage.overlap)-card-8)),centred=Math.floor(free/2);
+ return keep===undefined?centred:Math.min(keep,free);
 }
 
 /** Page two asks "keep studying?" (with the lock line and both choices) only while the timer waits for a choice. */

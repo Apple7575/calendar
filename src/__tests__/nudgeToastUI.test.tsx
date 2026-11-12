@@ -26,6 +26,13 @@ test('friend text uses four-second non-interactive toast, preserves fallback act
  tree.root.findByType('action').props.onPress();expect(go).toHaveBeenCalledTimes(1);
 });
 
+test('toast sits at the top under the status bar (lead 11/12), not at the bottom',async()=>{
+ const nudge={slot:'evening',title:'저녁이에요',detail:'오늘 공부는 아직이에요',action:'A32'} as const;
+ await renderer.act(async()=>{tree=renderer.create(render(<FriendNudgeBubble nudge={nudge} onClose={()=>{}} action={{label:'시작',onPress:()=>{}}}/>))});
+ const style=toast()[0].props.style;
+ expect(style.top).toBe(47+8);expect(style.bottom).toBeUndefined();expect(style.position).toBe('absolute');
+});
+
 test('quit question timeout removes only text; continue and penalty go callbacks remain',async()=>{
  const stay=jest.fn(),go=jest.fn();
  await renderer.act(async()=>{tree=renderer.create(render(<QuitAsk question="일론 머스크라면?" onStay={stay} go={{label:'중단 · 벌점 10분',onPress:go}}/>))});

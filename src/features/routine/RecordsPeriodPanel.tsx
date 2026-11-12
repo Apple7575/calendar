@@ -10,6 +10,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Link,LoadingState,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 import {AlbumRecordsCard} from './FriendAlbumScreen';
 import {DailyTimelineRow} from './DailyTimeline';
 import {RoutineCalendarScreen} from './RecordScreens';
@@ -33,8 +34,7 @@ export function RecordsPeriodPanel({period,index,onCalendar,onAlbum}:{period:Rec
   {index.invalidDateCount?<Notice tone="warning">일부 기록의 날짜를 확인하지 못했어요. 확인된 날짜의 기록만 보여 드려요.</Notice>:null}
   {period==='year'?<RecordsAnnualHeatmap index={index} dayKey={dayKey} onOpenDay={date=>nav.navigate('DayDetail',{date})} onStartStudy={()=>nav.navigate('Main',{screen:'Study'})}/>:<>
    <CardView>
-    <Copy variant="section">{period==='today'?`오늘 · ${dayKey}`:period==='week'?'이번 주 · 월요일부터 일요일':'전체 기록'}</Copy>
-    {period==='today'?<Copy variant="caption" muted>하루는 현지 시각 새벽 4시에 바뀌어요.</Copy>:null}
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.xs}}><View style={{flex:1}}><Copy variant="section">{period==='today'?`오늘 · ${dayKey}`:period==='week'?'이번 주 · 월요일부터 일요일':'전체 기록'}</Copy></View><InfoTip label="기록 합계 도움말" text={[...(period==='today'?['하루는 현지 시각 새벽 4시에 바뀌어요.']:[]),'단어 응답 시간과 집중 시간은 별도 기록이에요.','보상으로 받은 사용 시간과는 달라요.']}/></View>
     {period==='week'?<Copy variant="caption" muted>{days[0].key} – {days[6].key}</Copy>:null}
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.md}}>
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>{summary.unknownResponseDays?'확인된 학습 응답':'학습 응답'}</Copy><Copy variant="heading" style={{color:word}}>{summary.responses.toLocaleString()}회</Copy></View>
@@ -42,7 +42,6 @@ export function RecordsPeriodPanel({period,index,onCalendar,onAlbum}:{period:Rec
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>종료된 집중 시간</Copy><Copy variant="heading" style={{color:focus}}>{durationLabel(summary.focusSeconds)}</Copy></View>
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>저장된 필기</Copy><Copy variant="heading" style={{color:writing}}>{summary.writingUnits.toLocaleString()}자</Copy></View>
     </View>
-    <Copy variant="caption" muted>단어 응답 시간과 집중 시간은 별도 기록이에요. 보상으로 받은 사용 시간과는 달라요.</Copy>
     {summary.unknownResponseDays?<Copy variant="caption" muted>횟수가 남아 있지 않은 과거 기록 {summary.unknownResponseDays}일은 응답 합계에서 제외했어요.</Copy>:null}
     {summary.unknownWordTimeDays?<Copy variant="caption" muted>응답 시간이 남아 있지 않은 {summary.unknownWordTimeDays}일은 시간 합계에서 제외했어요.</Copy>:null}
    </CardView>
