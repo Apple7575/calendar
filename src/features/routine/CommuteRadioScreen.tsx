@@ -93,7 +93,7 @@ function CommuteRadioBody({close}:{close:React.ReactNode}){
    {place?<Copy variant="caption" muted>{place}</Copy>:null}
    {current?<Copy size={52} weight="800" numberOfLines={2}>{current.front}</Copy>:<Copy variant="heading">오늘 들을 복습 카드가 없어요</Copy>}
    {current?.kind==='sentence'&&current.sentence?<Copy size={19}>{current.sentence}</Copy>:null}
-   {!idle&&showKorean?<><Copy muted>단어 뜻 · {radio.step?.wordMeaning?.trim()||'등록된 한국어 뜻이 없어요.'}</Copy>{radio.step?.kind==='sentence'?<Copy muted>예문 해석 · {radio.step.sentenceMeaning?.trim()||'등록된 한국어 해석이 없어요.'}</Copy>:null}</>:null}
+   {current&&showKorean?<><Copy muted>단어 뜻 · {current.wordMeaning?.trim()||'등록된 한국어 뜻이 없어요.'}</Copy>{current.kind==='sentence'?<Copy muted>예문 해석 · {current.sentenceMeaning?.trim()||'등록된 한국어 해석이 없어요.'}</Copy>:null}</>:null}
   </View>
   {divider}
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:8,paddingVertical:4}}>

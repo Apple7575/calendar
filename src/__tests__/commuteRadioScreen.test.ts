@@ -139,6 +139,7 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  expect(tree.root.findAll((n:any)=>n.props.testID==='radio-now').length).toBeGreaterThan(0);
  const peek=()=>tree.root.findAll((n:any)=>n.props.testID==='radio-next')[0];
  expect(peek().findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''))).toEqual(expect.arrayContaining(['다음에 들을 내용',steps[1].front,'예문']));
+ expect(allText(tree)).toContain(steps[0].front);expect(allText(tree)).toContain('단어 뜻 · '+steps[0].wordMeaning.trim());
  // content/speed lists and the long explanation are not on the main screen until asked for
  expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio').length).toBe(0);
  expect(allText(tree)).not.toContain('기록·보상에 들어가지 않아요');
