@@ -1,5 +1,7 @@
 # Haruka n2-09 JP-KO 37문장 수용 · 2026-11-12
 
+이 문서는 선행37건 수용 시점의 보존 기록이에요. 이후 전체375건이 완료돼 r3로 수용했으며 현재338건이 남아 있는 상태가 아니에요. 최신 상태는 [ALL-375-KO-HANDOFF.md](ALL-375-KO-HANDOFF.md)를 봐요.
+
 Haruka가 제공한 **고정 n2-09.JP-KO.json 37건만** 읽어 stable ID로 조인했어요. 계속 작성 중인 전체 JP-KO.json은 가져오지 않았어요. r1은 보존하고 `assets/radio/revisions/n2-sentences-r2-n2-09-ko/`를 새로 만들었어요. 기존 pipeline·앱·원본 N2/MP3/진도 ID는 수정하지 않았어요.
 
 - 원본: `C:/Users/SSAFY/Desktop/routine-portfolio/team-reports/review/radio-sentences-japanese-20261112/n2-09.JP-KO.json`

@@ -1,10 +1,10 @@
 # N2 문장 자산 pipeline · 2026-11-12
 
-**최신 번역 반영:** Haruka의 n2-09 37문장 검토를 별도 `n2-sentences-r2-n2-09-ko`에 수용했어요. 문장 한국어37 mapped/338 pending이며 음원은375 전부 pending이에요. [선행 인계](N2-09-KO-HANDOFF.md)·[정확37 ID 계약](N2-09-ID-CONTRACT.json)을 봐요. 아래 r1의 초기 상태는 보존 기록이에요.
+**최신 번역 반영:** Haruka의 전체375문장 JP-KO 검토를 별도 `n2-sentences-r3-jp-ko`에 수용했어요. 문장 한국어375 mapped/0 pending이며 **음원은375 전부 pending**이에요. [전체 인계](ALL-375-KO-HANDOFF.md)를 봐요. 우선37건의 r2·[37 ID 계약](N2-09-ID-CONTRACT.json), 아래 r1 초기 상태는 보존돼 있어요.
 
 원본 10편·120문단·120 MP3를 보존한 채 **375문장 catalog와 별도 revision manifest**를 만들었어요. 앱 LongRadio/player/기존 진도 ID/audio map을 연결하거나 바꾸지 않아요. 앱 연동은 Sophie 소유예요.
 
-현재 결과는 `assets/radio/revisions/n2-sentences-r1/`이에요.
+초기 결과는 `assets/radio/revisions/n2-sentences-r1/`이며, 아래 표는 r1의 보존 기록이에요. 최신 번역은 r3를 사용해요.
 
 | 파일 | 내용 |
 | --- | --- |

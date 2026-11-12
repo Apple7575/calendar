@@ -1,0 +1,33 @@
+{
+  "status": "PASS_DATA_JOIN_ONLY",
+  "revision": "n2-sentences-r3-jp-ko",
+  "programs": 10,
+  "paragraphs": 120,
+  "mappedKorean": 375,
+  "pendingKorean": 0,
+  "audioReady": 0,
+  "audioPending": 375,
+  "translationInputSha256": "2e6a989e2c7600ae0c40a1dcf99d1f70b8fc5937a75922d00cfa0f18547782c8",
+  "catalogSha256": "1cf58d9b9318bbee09347256faa9bcac694de4e7010c63a13419f80d1a2be901",
+  "sourceProgramsSha256": "11988b2bc94c6f2ad321b10576e0f09eceb5d32bec43cb9e9a29213cbcd4356a",
+  "perProgram": {
+    "n2-01": 30,
+    "n2-02": 36,
+    "n2-03": 38,
+    "n2-04": 39,
+    "n2-05": 39,
+    "n2-06": 41,
+    "n2-07": 38,
+    "n2-08": 37,
+    "n2-09": 37,
+    "n2-10": 40
+  },
+  "priorN209Korean37Preserved": true,
+  "stableIdsJapaneseSpansParentsLegacyAudioUnchanged": true,
+  "audioEntriesUnchanged": true,
+  "sourceAudioSnapshotUnchanged": true,
+  "reviewer": "haruka",
+  "independentSecondReview": false,
+  "audioBoundariesVerified": false,
+  "nativeIphoneVerified": false
+}
