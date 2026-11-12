@@ -1,7 +1,14 @@
 import React from 'react';
 import {DailyLookExperience,type DailyLookRuntime} from '../features/dailyLook/DailyLookExperience';
 import {createDailyLookStore} from '../lib/dailyLookStore';
+import {createDailyLookFixture} from '../features/dailyLook/dailyLookFixture';
+import {DailyLookScreen} from '../features/dailyLook/DailyLookScreen';
+import {createDailyLookLocal} from '../lib/dailyLookLocal';
 const renderer=require('react-test-renderer');
+const mockRoutine:{current:any}={current:undefined};
+jest.mock('../features/routine/RoutineProvider',()=>({useOptionalRoutine:()=>mockRoutine.current}));
+jest.mock('../lib/dailyLookLocal',()=>({createDailyLookLocal:jest.fn()}));
+jest.mock('@react-navigation/native',()=>({useNavigation:()=>({goBack:jest.fn()})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine')}));
 jest.mock('../features/routine/ui',()=>{
  const React=require('react'),{Text,View}=require('react-native');return {
@@ -42,5 +49,16 @@ describe('daily look session controls',()=>{
    root=await mount(f.runtime);await press(root,'얼굴 찍기');await renderer.act(async()=>{root.unmount()});root=await mount(f.runtime);
    await renderer.act(async()=>{finish({kind:'taken',photo:{captureId:uuid(900),uri:'file:///late-private.jpg',hash:'c'.repeat(64),width:20,height:20,capturedAt:f.runtime.now().toISOString()}})});
    expect(text(root)).not.toContain('late-private');expect(f.write).not.toHaveBeenCalled();
+ });
+ it('exposes a synthetic saved fixture and connects the approved screen only for a ready owner',async()=>{
+   const fixture=createDailyLookFixture('saved',{face:'data:image/png;base64,synthetic-face',outfit:'data:image/png;base64,synthetic-outfit'});
+   root=await mount(fixture.runtime);expect(text(root)).toContain('오늘 사진을 저장했어요');expect(text(root)).toContain('synthetic-face');expect(fixture.events.writes).toBe(0);expect(fixture.events.captures).toEqual([]);
+   const create=createDailyLookLocal as jest.Mock;create.mockClear();
+   mockRoutine.current={ready:false,accountId:'synthetic',dayKey:'2026-11-12'};
+   await renderer.act(async()=>{root.update(<DailyLookScreen/>)});expect(create).not.toHaveBeenCalled();expect(text(root)).toContain('내 기록이 준비되면');
+   const empty=createDailyLookFixture('empty',{face:'data:synthetic-face',outfit:'data:synthetic-outfit'}),owner=jest.fn(()=>empty.runtime.owner);
+   create.mockReturnValue({...empty.runtime,store:{owner}});mockRoutine.current={ready:true,accountId:'synthetic',dayKey:empty.day};
+   await renderer.act(async()=>{root.update(<DailyLookScreen/>)});expect(create).toHaveBeenCalledTimes(1);expect(owner).toHaveBeenCalledWith('synthetic');expect(text(root)).toContain('얼굴 한 장');expect(empty.events.writes).toBe(0);
+   mockRoutine.current=undefined;
  });
 });
