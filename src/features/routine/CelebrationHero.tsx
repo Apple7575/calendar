@@ -10,6 +10,6 @@ export function CelebrationHero({title,subtitle,compact=false,action='A25',chara
   <AnimalSharedLayer id="celebration_effects"/>
   <Text accessibilityRole="header" style={{color:isDark?c.primary:'#18264E',fontSize:compact?26:32,lineHeight:compact?34:40,fontWeight:'900',textAlign:'center',letterSpacing:-1}}>{title}</Text>
   {subtitle?<Text style={{color:isDark?c.textMuted:'#4D4A38',fontSize:13,textAlign:'center',marginTop:5,fontWeight:'600'}}>{subtitle}</Text>:null}
-  <View style={{alignItems:'center',marginTop:compact?-16:-10}}><Mascot size={compact?205:250} action={action} character={character}/></View>
+  <View style={{alignItems:'center',marginTop:compact?-16:-10}}><Mascot size={compact?205:250} action={action} character={character} scene={character?undefined:'reward'}/></View>
  </View>;
 }

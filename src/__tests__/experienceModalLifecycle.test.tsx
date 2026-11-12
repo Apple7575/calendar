@@ -8,7 +8,7 @@ jest.mock('react-native',()=>({Platform:{OS:'ios'},Modal:'native-modal',View:'vi
 jest.mock('react-native-svg',()=>({__esModule:true,default:'svg',Path:'path'}));
 jest.mock('@react-navigation/native',()=>({NavigationContainerRefContext:require('react').createContext(null),NavigationContext:require('react').createContext(null),NavigationRouteContext:require('react').createContext(null)}));
 jest.mock('../features/routine/RoutineProvider',()=>({RoutineContext:require('react').createContext(null),useRoutine:()=>({accountId:'a'})}));
-jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=>'C05'}));
+jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=>'C05',useFriendCast:()=>({main:'C05',scenes:{}})}));
 jest.mock('../features/routine/AnimalMascot',()=>({BoriMascot:()=>null}));
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>false}));
 jest.mock('../theme/ThemeContext',()=>{const R=require('react'),C=R.createContext({isDark:false,colors:{background:'#fff',text:'#000'}});return {useTheme:()=>R.useContext(C),ThemeOverride:({theme,children}:any)=>R.createElement(C.Provider,{value:theme},children)}});

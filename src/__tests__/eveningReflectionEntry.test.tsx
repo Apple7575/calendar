@@ -14,7 +14,7 @@ jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children
 jest.mock('../features/routine/useTimerScreenHold',()=>({useTimerScreenHold:()=>({leave:(fn:any)=>fn(),rotate:()=>{}})}));
 jest.mock('../features/routine/ExperienceModal',()=>({ExperienceModal:({visible,children}:any)=>visible?children:null}));
 jest.mock('../features/routine/animalScene',()=>({routineAnimalAction:()=> 'A01'}));
-jest.mock('../features/routine/animalCast',()=>({sceneFriend:()=> 'C05'}));
+jest.mock('../features/routine/animalCast',()=>({sceneFriend:()=> 'C05',resolveFriend:()=> 'C05'}));
 jest.mock('../features/routine/useAlbumScene',()=>({useAlbumScene:()=>{}}));
 jest.mock('../lib/friendAlbum',()=>({recordAlbumScene:(data:any)=>data}));
 jest.mock('../lib/haptics',()=>({tapSuccess:()=>{}}));
