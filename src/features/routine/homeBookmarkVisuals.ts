@@ -1,9 +1,15 @@
 import type {Theme} from '../../theme/themes';
 import type {HomeBookmarkTab} from '../../lib/homeBookmarks';
 
-/** Local home-card colours; action/brand/danger roles remain the app's own theme. */
-export function homeBookmarkTheme(theme:Theme):Theme{
- return theme.isDark?{...theme,colors:{...theme.colors,card:'#2B2F33',inputBg:'#343A40',border:'#454C52'}}:theme;
+/**
+ * Local home-card colours. With a tab (#WJH6G, 11/12) the card's primary role — the main button and the
+ * progress ring — follows the chosen bookmark instead of the app green. Danger/success roles stay the app's own.
+ */
+export function homeBookmarkTheme(theme:Theme,tab?:HomeBookmarkTab):Theme{
+ const base=theme.isDark?{...theme,colors:{...theme.colors,card:'#2B2F33',inputBg:'#343A40',border:'#454C52'}}:theme;
+ if(!tab)return base;
+ const accent=homeBookmarkAccent(tab,theme);
+ return {...base,colors:{...base.colors,primary:accent.fill,primarySoft:accent.soft}};
 }
 const tones:Record<HomeBookmarkTab,{dark:string;light:string;darkFill:string;lightFill:string}>={
  recommend:{dark:'#C3ADF8',light:'#6C4FA2',darkFill:'#332D42',lightFill:'#EEE7F8'},
@@ -23,3 +29,16 @@ const tones:Record<HomeBookmarkTab,{dark:string;light:string;darkFill:string;lig
 const mix=(from:string,to:string,t:number)=>'#'+[1,3,5].map(i=>Math.round(parseInt(from.slice(i,i+2),16)*(1-t)+parseInt(to.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('').toUpperCase();
 /** selected: plan B (lead 11/12) — the chosen tab keeps its own colour, stronger (fill mixed toward ink), and its ink is used for the card's top band. */
 export function homeBookmarkTone(id:HomeBookmarkTab,isDark:boolean){const tone=tones[id],ink=isDark?tone.dark:tone.light,fill=isDark?tone.darkFill:tone.lightFill;return {ink,fill,selected:mix(fill,ink,isDark?.22:.18),selectedInk:isDark?mix(ink,'#FFFFFF',.45):mix(ink,'#000000',.25)};}
+
+const luminance=(hex:string)=>{const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b;};
+/** WCAG contrast ratio of two #RRGGBB colours. */
+export function contrastRatio(a:string,b:string){const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);}
+/**
+ * Button fill for the chosen bookmark. Text on a filled button is the theme's onFill (white in light, the
+ * background in dark — same rule as colorRoles); the fill is pushed away from that text until it reaches 4.5:1.
+ */
+export function homeBookmarkAccent(id:HomeBookmarkTab,theme:Theme){
+ const tone=homeBookmarkTone(id,theme.isDark),on=theme.isDark?theme.colors.background:theme.colors.white,away=theme.isDark?'#FFFFFF':'#000000';
+ let fill=tone.ink;for(let step=1;contrastRatio(fill,on)<4.5&&step<=10;step++)fill=mix(tone.ink,away,step*.08);
+ return {fill,on,soft:tone.fill};
+}

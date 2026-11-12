@@ -88,3 +88,15 @@ test('plan B: the chosen tab is full height in its own stronger colour, wider th
  expect(tree.root.findAll((node:any)=>node.props.testID==='home-bookmark-selected-surface')).toHaveLength(0);
  await close(tree);
 });
+
+test('#WJH6G: the card theme (button + ring) follows the chosen bookmark for every tab, recommend included',async()=>{
+ const {homeBookmarkAccent}=require('../features/routine/homeBookmarkVisuals');
+ const tree=await mount();
+ const cardPrimary=()=>tree.root.findAll((node:any)=>node.props.theme?.colors&&node.props.children).map((node:any)=>node.props.theme.colors.primary)[0];
+ const {getTheme}=require('../theme/themes'),start=cardPrimary();
+ const isAccent=(tab:string,value:string)=>[getTheme('routine'),getTheme('dark')].some((t:any)=>homeBookmarkAccent(tab,t).fill===value);
+ expect(isAccent('recommend',start)).toBe(true);
+ await press(tree,'단어');expect(isAccent('words',cardPrimary())).toBe(true);expect(cardPrimary()).not.toBe(start);
+ await press(tree,'추천');expect(cardPrimary()).toBe(start);
+ await close(tree);
+});
