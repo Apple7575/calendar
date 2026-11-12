@@ -161,3 +161,17 @@ test('#CT5DL/#3TB2P the word panel has no heading row; the header button opens d
  expect(targets).toEqual([['StudyForecast',{deckId:undefined}],['SavedStudy'],['StudySettings'],['StudyHistory']]);
  expect(mockUpdate).not.toHaveBeenCalled();
 });
+
+test('owner 11/13: deck management button only on the 단어 tab; no panel heading rows on any tab',async()=>{
+ mockState.data={...emptyData(),decks:[{id:'ja',name:'일본어 단어장',active:true}]};
+ await mount(<StudyHomeScreen/>);
+ const menuButton=()=>tree.root.findAll((node:any)=>node.type==='Pressable'&&node.props.accessibilityLabel==='단어장 관리');
+ expect(menuButton().length).toBeGreaterThan(0);
+ for(const section of ['focus','speak','content']){
+  await tab(section);
+  expect(menuButton()).toHaveLength(0);
+ }
+ await tab('word');expect(menuButton().length).toBeGreaterThan(0);
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/StudyHomeScreen.tsx'),'utf8');
+ expect(src).not.toContain('<StudySectionHeading');
+});
