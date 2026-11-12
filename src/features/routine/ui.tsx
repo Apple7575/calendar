@@ -21,6 +21,7 @@ import {noteTap,tapName} from '../../lib/trail';
 import {openStrange} from '../../lib/strangeHub';
 import {activityAnimalId,animalPeekLayout} from './animalPresentation';
 import {useAnimalCharacter} from '../../lib/animalPreference';
+import {CloseControl} from './CloseControl';
 
 /** 오른쪽 링크로 지금 나갈 수 있으면 뒤로 화살표를 겹쳐 두지 않는다. 비활성이면 나가는 길이 없어지므로 화살표를 남긴다. */
 const EXIT_LABELS=['닫기','나가기','중단'];
@@ -79,6 +80,7 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
   const height = compact ? control.compact : control.large, depth = raisedDepth(compact,inactive);
   const press = useRaisedPress(depth);
   const reduced = useReducedMotion();
+  if(label==='닫기')return <CloseControl accessibilityLabel={accessibilityLabel??label} disabled={disabled} loading={loading} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}/>;
   const faceColor = (pressed:boolean) => raisedFaceColor(kind.fill,kind.edge,pressed,reduced,depth);
   /** 테두리는 보조 버튼에만 보인다. 나머지는 크기만 같게 윗면과 같은 색으로 둔다. */
   const faceLine = (pressed:boolean) => kind===role.secondary ? theme.colors.border : faceColor(pressed);
@@ -108,6 +110,7 @@ export function IconAction({icon,label,onPress,caption,large=false,disabled=fals
 export function Link({ label, onPress,disabled=false,muted,trail }: { label: string; onPress: () => void;disabled?:boolean;muted?:boolean;trail?:string }) {
   const theme=useTheme(),{colors:c}=theme;
   const quiet=muted??EXIT_LABELS.includes(label);
+  if(label==='닫기'||label==='카드 상세 닫기'||label==='예정 카드 닫기')return <CloseControl accessibilityLabel={label} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();}}/>;
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();}} style={({pressed})=>({ minHeight: control.touch,minWidth:control.touch, alignItems:"center",justifyContent: "center", paddingHorizontal: space.xs,opacity:disabled?0.5:pressed?0.55:1 })}>
     <Text style={[type.label,{ color: quiet?c.textMuted:colorRoles(theme).primary.ink, textAlign: "center" }]}>{label}</Text>
   </Pressable>;
