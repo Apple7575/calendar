@@ -5,7 +5,7 @@ No dependencies are added to the app. CocoaPods uses the installed ExpoModulesCo
 AudioToolbox and UIKit. A future native binary containing this module is required;
 an OTA update, Expo Go or the web cannot add this native capability.
 
-`play(soundId, volume)` returns `requested`, `failed` or `suppressed`. A request is
+`play(soundId, volume, opaqueScopeToken)` returns `requested`, `failed` or `suppressed`. A request is
 never proof of audible output. The JS bridge returns `unsupported` when absent.
 No AVAudioSession activation/category, expo-av mode or NowPlaying writes occur.
 System Sound UI preference is explicitly set to 1; a failure to set it stops playback.
@@ -49,3 +49,28 @@ are excluded from RoutineData, backups and cloud sync; default and read-error ar
 Read-error blocks writes until an explicit retry succeeds. Generation and scope leases
 discard stale loads/cleanup; already-started disk writes finish on their original key,
 and a new scope waits for them before reading. No deferred tap is replayed.
+
+## Pending native request boundary (P2 follow-up)
+
+`scopeVersion()` must synchronously return exactly 1. Missing or async legacy APIs
+are unsupported; no unscoped playback fallback exists. `beginScope()` synchronously
+creates a native UUID and replaces the previous scope. Tokens are volatile opaque
+identifiers, never account IDs, persisted preferences or authentication data.
+
+Scope layout-effect cleanup calls synchronous `endScope(expectedToken)` on logout,
+account transition or unmount. It does not enqueue invalidation behind main-queue
+play requests. Old cleanup clears only its own matching token (ABA safe).
+Both common presses and explicit preview carry this token into queued native play.
+
+`ButtonSoundScopeGate` uses one NSLock for begin/end/destruction and final playback.
+The main-queue block prepares its resource, then enters `withCurrent(token)` and
+holds the lock from the final scope guard through `AudioServicesPlaySystemSound`.
+Thus invalidate either wins and suppresses a not-yet-started request, or waits for
+a request that has already started. There is no unlock gap between guard and play.
+Already-started sound is not undone. The app commit/layout boundary, not a later
+storage Promise or FIFO async invalidation, owns the account transition.
+
+JS tests model a queued native receiver and verify token propagation, synchronous
+cleanup, old API fail-closed and pending click/preview suppression. These tests do
+not execute NSLock, Swift, a native main queue or device audio. Native lock/API
+connection remains a source review until a permitted native build/device check.

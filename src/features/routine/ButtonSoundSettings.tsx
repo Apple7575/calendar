@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {View} from 'react-native';
-import {ButtonSoundFeedbackContext,buttonSoundStore,useButtonSoundPreference,useButtonSoundAccount} from '../../lib/buttonSound';
-import {buttonSoundSupported,requestButtonSound} from '../../lib/buttonSoundNative';
+import {ButtonSoundFeedbackContext,buttonSoundStore,useButtonSoundPreference,useButtonSoundAccount,useButtonSoundPlayback} from '../../lib/buttonSound';
+import {buttonSoundSupported} from '../../lib/buttonSoundNative';
 import {BUTTON_SOUNDS,OFF_BUTTON_SOUND,type ButtonSoundPreference} from '../../lib/buttonSoundStore';
 import {Action,CardView,Choice,Copy,Notice} from './ui';
 import {space} from '../../theme/tokens';
@@ -12,6 +12,7 @@ export function ButtonSoundSettingsCard(){
 }
 
 function SoundSettings({account}:{account:string}){
+  const requestPreview=useButtonSoundPlayback();
   const snapshot=useButtonSoundPreference(account),[draft,setDraft]=useState<ButtonSoundPreference>(OFF_BUTTON_SOUND);
   const [busy,setBusy]=useState<'save'|'preview'|null>(null),[message,setMessage]=useState(''),[failed,setFailed]=useState(false);
   const mounted=useRef(true),pending=useRef(false);
@@ -31,7 +32,7 @@ function SoundSettings({account}:{account:string}){
   const preview=async()=>{
     if(inactive||pending.current||!draft.soundId)return;
     pending.current=true;setBusy('preview');setMessage('');
-    const result=await requestButtonSound(draft);
+    const result=await requestPreview(draft);
     if(mounted.current){
       setFailed(result==='failed');
       setMessage(result==='requested'?'미리듣기를 요청했어요. 무음 설정이나 기기 음량에 따라 안 들릴 수 있어요.':result==='unsupported'?'이 앱에서는 버튼 소리를 재생할 수 없어요. 선택은 저장할 수 있어요.':result==='suppressed'?'지금은 재생을 요청하지 않았어요. 잠시 후 다시 눌러 주세요.':'소리를 불러오지 못했어요. 다시 시도해 주세요.');
