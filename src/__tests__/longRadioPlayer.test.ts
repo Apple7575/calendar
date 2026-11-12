@@ -1,6 +1,7 @@
 const mockSounds: any[] = [];
 jest.mock('expo-av', () => ({
   Audio: {
+    PitchCorrectionQuality: {High: 'spectral'},
     setAudioModeAsync: jest.fn(async () => {}),
     Sound: {createAsync: jest.fn(async (source: unknown, status: any) => {
       const sound: any = {source, status: {...status}, listener: null as any, playAsync: jest.fn(async () => {}), pauseAsync: jest.fn(async () => {}), setRateAsync: jest.fn(async () => {}), unloadAsync: jest.fn(async () => {}),
@@ -155,7 +156,7 @@ test('speed: new clips start at the chosen rate with pitch kept, and the playing
   expect(require('../lib/longRadioPlayer').LONG_RATES).toEqual([1,1.25,1.5,1.75,2]);
   await setLongRate(1.25);
   expect(longRadioState().rate).toBe(1.25);
-  expect(clips()[0].setRateAsync).toHaveBeenCalledWith(1.25, true);
+  expect(clips()[0].setRateAsync).toHaveBeenCalledWith(1.25, true, 'spectral');
   await seekLongRadio(1);
   expect(clips()[1].status).toMatchObject({rate: 1.25, shouldCorrectPitch: true});
   for(const invalid of [0.8,1.2,NaN,Infinity,0,3])await setLongRate(invalid);
