@@ -1,3 +1,4 @@
+import {NudgeToastRoot} from '../features/routine/NudgeToast';
 import {ExperienceFeedbackRoot} from '../features/routine/ExperienceFeedbackProvider';
 import {ExperienceNativeModalHost} from '../features/routine/ExperienceNativeModal';
 import {PriorityPauseScreen} from '../features/routine/PriorityPauseScreen';
@@ -351,6 +352,7 @@ export function RootNavigator() {
   if (showcase) return <ExperienceNativeModalHost scope="showcase"><ShowcaseRoutineProvider key="showcase">{stack}<ShowcaseBadge/></ShowcaseRoutineProvider></ExperienceNativeModalHost>;
   return (
     <ExperienceNativeModalHost scope={session?.user.id??'signed-out'}>
+    <NudgeToastRoot account={session?.user.id??''}>
     <RoutineProvider key={session?.user.id ?? "signed-out"} userId={session?.user.id}>
     <ExperienceFeedbackRoot>
     <FocusLinkOpener signedIn={!!session} />
@@ -370,6 +372,7 @@ export function RootNavigator() {
     <FocusNoiseHost/>
     </ExperienceFeedbackRoot>
     </RoutineProvider>
+    </NudgeToastRoot>
     </ExperienceNativeModalHost>
   );
 }

@@ -27,10 +27,32 @@ async function clock(props:object){
 test('outside the menu only the study actions stay: no finish, subject, memo or old icons',async()=>{
  const c=await clock({});
  const t=c.texts().join('|');
- expect(t).toContain('다 했어요');expect(t).toMatch(/휴식/);
- expect(t).not.toMatch(/공부 마치기|과목 보기|멈추고 메모|시간 조정/);
- expect(c.texts()).toContain('닫기');
+ expect(t).toContain('사진 찍고 마치기');expect(t).toMatch(/휴식/);
+ expect(t).not.toMatch(/과목 보기|멈추고 메모|시간 조정/);
+ expect(c.tree.root.findAll((n:any)=>n.props.accessibilityLabel==='집중 시계 닫기').length).toBeGreaterThan(0);
  await c.done();
+});
+
+test.each([{phase:'focus',left:0},{phase:'focus',left:-90},{phase:'break',left:180}])('photo-ready $phase/$left retains the photo callback separately from rest and no-photo quit',async({phase,left})=>{
+ const c=await clock({left:0,ready:true,onDeclare:undefined,dueMinutes:25});
+ const onPhoto=jest.fn();
+ await renderer.act(async()=>c.tree.update(React.createElement(FocusClock,{design:'A',left,running:true,phase,subject:'전기 실기',ready:true,onPause:c.fns.onPause,onClose:()=>{},onPhoto,onBreak:c.fns.onBreak,onFinish:c.fns.onFinish})));
+ await c.press('사진 찍고 마치기');
+ expect(onPhoto).toHaveBeenCalledTimes(1);
+ expect(c.fns.onBreak).not.toHaveBeenCalled();expect(c.fns.onFinish).not.toHaveBeenCalled();
+ if(phase==='focus'){await c.press('휴식 5분');expect(c.fns.onBreak).toHaveBeenCalledTimes(1);}
+ expect(onPhoto).toHaveBeenCalledTimes(1);await c.done();
+});
+
+test('photo finish stays unavailable when neither the photo gate nor early-declare gate is open',async()=>{
+ const c=await clock({ready:false,onDeclare:undefined,onPhoto:jest.fn()});
+ expect(c.texts()).not.toContain('사진 찍고 마치기');await c.done();
+});
+
+test('early photo finish retains the declare callback rather than the penalty or break callbacks',async()=>{
+ const c=await clock({});await c.press('사진 찍고 마치기');
+ expect(c.fns.onDeclare).toHaveBeenCalledTimes(1);
+ expect(c.fns.onFinish).not.toHaveBeenCalled();expect(c.fns.onBreak).not.toHaveBeenCalled();await c.done();
 });
 test('the menu holds sound, alarm, rotate, subject and memo; finishing is folded until asked',async()=>{
  const c=await clock({});
@@ -89,3 +111,4 @@ test('#34: the wait after a rest says the cumulative mark too, not the stage len
  expect(t).toContain('5분까지 집중 시작');expect(t).not.toContain('3분까지');
  await c.done();
 });
+jest.mock('../features/routine/NudgeToast',()=>({useNudgeToast:()=>{}}));

@@ -6,7 +6,8 @@ import {focusClockInverted} from '../../lib/focusFlow';
 import {clockLabel,journeyGoal,type FocusJourney} from '../../lib/focusJourney';
 import {tapLight} from '../../lib/haptics';
 import {ActionPanel,PanelButton} from './ActionPanel';
-import {MascotBubble} from './MascotBubble';
+import {useNudgeToast} from './NudgeToast';
+import {useOptionalRoutine} from './RoutineProvider';
 import {useQuitConfirm} from './useQuitConfirm';
 import {ThreeMoreRow,type ThreeMoreState} from './ThreeMoreRow';
 import {FocusMenu,FocusMenuButton,useFocusNoiseChoice} from './FocusMenu';
@@ -40,6 +41,7 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
  const seconds=Math.abs(left),overtime=!journey&&phase==='focus'&&left<=0,time=journey?clockLabel(journey.studied):(left<0||restOver?'+':'')+clockLabel(seconds);
  /** A penalty needs a second press, so a stray tap cannot cost money. */
  const quit=()=>confirm.press(()=>onFinish?.()),asking=!!confirm.question;
+ useNudgeToast({day:useOptionalRoutine()?.dayKey??'',text:confirm.question});
  const stay=()=>{confirm.stay();if((phase==='focus'&&!running)||restOver)onPause()};
  const chooseThreeMore=()=>{stay();threeMore?.offer?.()};
  const quitLabel=asking?'마치기\n'+quitPenalty:confirm.open?'한 번 더 누르면 마쳐요\n'+quitPenalty:awaitingChoice?'마치기':(restOver?'이 과목 공부 마치기':'공부 마치기')+(quitPenalty?'\n'+quitPenalty:'');
@@ -55,7 +57,6 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
    <Text style={{...type.caption,color:p.muted,textAlign:'center',}}>{needsPlan?'계획 한 줄부터 시작해요':awaitingChoice?'고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요':ready?'이번 단계 충족 · 사진 확인하면 +'+dueMinutes+'분':resting?(alarmOn===undefined?'쉬는 시간은 공부 시간에 포함되지 않아요':alarmOn?'알람 켬 · 잘 땐 이 화면을 켜 두세요.\n앱을 닫고 무음이면 진동만 와요':'알람 끔 · 끝나면 소리 없는 알림만 와요'):phase==='focus'&&onBreak&&dueMinutes>0?'이번 단계 충족 · 휴식을 누르면 +'+dueMinutes+'분':(phase==='focus'&&carried>0?'지난 공부 '+Math.floor(carried/60)+'분 '+carried%60+'초 이어짐 · ':'실제 집중 ')+(requiredMinutes>=25?requiredMinutes+'분 후 필기 사진':until+'분까지 채우면 휴식')+' · +'+nextMinutes+'분'}</Text>
   </View>
   <View style={{position:'absolute',left:panelLeft,width:panelWidth,bottom:landscape?space.xs:gutter,gap:space.sm}}>
-   {asking?<MascotBubble text={confirm.question!} background={p.text} color={p.bg} tail="up"/>:null}
    <ActionPanel background={p.panel}>
     {asking?<PanelButton wide primary colors={p} label="계속 공부" onPress={stay}/>:null}
     {design==='C'?<Text style={{...type.label,fontWeight:'800',color:p.accent,flexBasis:'100%'}}>{revealed?subject:'지금 할 행동에 집중해요'}</Text>:null}
@@ -64,9 +65,9 @@ export function FocusClock({design,left:rawLeft,total:rawTotal=1500,running,phas
     {(resting||restOver)&&rewardUse?<PanelButton wide colors={p} label={rewardUse.label} onPress={rewardUse.onPress}/>:null}
     {/* BL-80, decision #64: the parked lines are seen only when this is pressed, never opened by themselves. */}
     {(resting||restOver)&&parkedLeft>0?<PanelButton wide={resting} colors={p} label={`적어 둔 것 ${parkedLeft}개`} onPress={()=>setParkingOpen(true)}/>:null}
-    {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
-    {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="필기 사진 제출" onPress={onPhoto}/>:null}
-    {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"다 했어요 · 사진으로 끝내기"} onPress={onDeclare}/>:null}
+    {ready&&!resting&&onPhoto?<PanelButton wide primary colors={p} label="사진 찍고 마치기" onPress={onPhoto}/>:null}
+    {ready&&resting&&onPhoto?<PanelButton wide colors={p} label="사진 찍고 마치기" onPress={onPhoto}/>:null}
+    {phase==='focus'&&onDeclare?<PanelButton wide colors={p} label={declareLabel??"사진 찍고 마치기"} onPress={onDeclare}/>:null}
     {phase==='focus'&&onBreak?<PanelButton colors={p} label={dueMinutes>0?`휴식 · +${dueMinutes}분`:`휴식 ${breakMinutes}분`} onPress={onBreak}/>:null}
     {phase==='focus'&&breakWait>0?<Text style={{...type.caption,color:p.muted,textAlign:'center',flexBasis:'100%'}}>쉬고 돌아왔어요 · {clockLabel(breakWait)} 더 공부하면 휴식할 수 있어요</Text>:null}
     {phase==='focus'?<ThreeMoreRow state={threeMore} asking={confirm.open} colors={p} muted={p.muted} onChoose={chooseThreeMore}/>:null}

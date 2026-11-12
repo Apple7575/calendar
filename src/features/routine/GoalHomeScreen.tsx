@@ -58,7 +58,6 @@ function ReviewLinks(){
  const nav=useNavigation<Nav>();
  return <CardView style={{gap:space.xxs}}>
   <Copy variant="section">돌아보기</Copy>
-  <MenuRow title="밤 1분 돌아보기" subtitle="오늘 기록 · 내일 첫 공부 약속" icon="moon-outline" onPress={()=>nav.navigate('NightReflection')}/>
   <MenuRow title="주간 점검" subtitle="지난주 결과 · 예치금 · 다음 주 규칙" icon="calendar-outline" onPress={()=>nav.navigate('WeekCheck')}/>
  </CardView>;
 }

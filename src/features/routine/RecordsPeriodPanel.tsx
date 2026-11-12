@@ -16,12 +16,12 @@ import {RoutineCalendarScreen} from './RecordScreens';
 import {RecordsAnnualHeatmap} from './RecordsAnnualHeatmap';
 import {FeatureBoundary} from './FeatureBoundary';
 
-export type RecordsPeriod='week'|'month'|'year'|'all';
+export type RecordsPeriod='today'|'week'|'month'|'year'|'all';
 export function RecordsPeriodPanel({period,index,onCalendar,onAlbum}:{period:RecordsPeriod;index:RecordsIndex|null;onCalendar:()=>void;onAlbum:()=>void}){
  const {data,dayKey,ready,error}=useRoutine(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c,isDark}=useTheme();
  const days=useMemo(()=>weekDays(dayKey),[dayKey]);
  const weekMax=useMemo(()=>Math.max(1,...days.map(day=>day.key>dayKey?0:index?.days.get(day.key)?.responses??0)),[days,dayKey,index]);
- const summary=useMemo(()=>index?summarizeRecords(index,dayKey,period==='week'?days[0].key:undefined,period==='week'?days[6].key:undefined):null,[index,dayKey,period,days]);
+ const summary=useMemo(()=>index?summarizeRecords(index,dayKey,period==='today'?dayKey:period==='week'?days[0].key:undefined,period==='today'?dayKey:period==='week'?days[6].key:undefined):null,[index,dayKey,period,days]);
  const state=recordsLoadStatus(ready,error,!!index?.days.size||period==='month'&&Object.keys(data.days).length>0);
  if(state==='loading')return <LoadingState label="기록을 불러오고 있어요."/>;
  if(state==='error')return <CardView><Notice tone="error">기록을 확인하지 못했어요. 비어 있는 기록으로 표시하지 않았어요.</Notice><Action secondary label="연결과 저장 상태 확인" onPress={()=>nav.navigate('SettingsHub')}/></CardView>;
@@ -33,10 +33,11 @@ export function RecordsPeriodPanel({period,index,onCalendar,onAlbum}:{period:Rec
   {index.invalidDateCount?<Notice tone="warning">일부 기록의 날짜를 확인하지 못했어요. 확인된 날짜의 기록만 보여 드려요.</Notice>:null}
   {period==='year'?<RecordsAnnualHeatmap index={index} dayKey={dayKey} onOpenDay={date=>nav.navigate('DayDetail',{date})} onStartStudy={()=>nav.navigate('Main',{screen:'Study'})}/>:<>
    <CardView>
-    <Copy variant="section">{period==='week'?'이번 주 · 월요일부터 일요일':'전체 기록'}</Copy>
+    <Copy variant="section">{period==='today'?`오늘 · ${dayKey}`:period==='week'?'이번 주 · 월요일부터 일요일':'전체 기록'}</Copy>
+    {period==='today'?<Copy variant="caption" muted>하루는 현지 시각 새벽 4시에 바뀌어요.</Copy>:null}
     {period==='week'?<Copy variant="caption" muted>{days[0].key} – {days[6].key}</Copy>:null}
     <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.md}}>
-     <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>학습 응답</Copy><Copy variant="heading" style={{color:word}}>{summary.responses.toLocaleString()}회</Copy></View>
+     <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>{summary.unknownResponseDays?'확인된 학습 응답':'학습 응답'}</Copy><Copy variant="heading" style={{color:word}}>{summary.responses.toLocaleString()}회</Copy></View>
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>{summary.unknownWordTimeDays?'확인된 단어 응답 시간':'단어 응답 시간'}</Copy><Copy variant="heading" style={{color:word}}>{durationLabel(summary.wordSeconds)}</Copy></View>
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>종료된 집중 시간</Copy><Copy variant="heading" style={{color:focus}}>{durationLabel(summary.focusSeconds)}</Copy></View>
      <View style={{flexBasis:'45%',flexGrow:1}}><Copy variant="caption" muted>저장된 필기</Copy><Copy variant="heading" style={{color:writing}}>{summary.writingUnits.toLocaleString()}자</Copy></View>
@@ -49,7 +50,7 @@ export function RecordsPeriodPanel({period,index,onCalendar,onAlbum}:{period:Rec
     const unknown=index.days.get(d.key)?.responses===null,value=d.key>dayKey?0:index.days.get(d.key)?.responses??0;
     return <View key={d.key} style={{flex:1,alignItems:'center',gap:6}}><View style={{height:Math.max(3,value/weekMax*62),width:'60%',backgroundColor:unknown?'transparent':d.key>dayKey?c.border:word,borderWidth:unknown?1:0,borderStyle:unknown?'dashed':'solid',borderColor:c.textMuted,borderRadius:4}}/><Copy variant="caption" muted>{d.label}</Copy></View>;
    })}</View></CardView>:null}
-   {!summary.responses&&!summary.focusSeconds&&!summary.writingUnits?<CardView><Copy variant="label">이 기간에 남은 학습 기록이 아직 없어요.</Copy><Copy muted>한 장부터 가볍게 시작해 봐요.</Copy><Action label="단어 학습 열기" onPress={()=>nav.navigate('Main',{screen:'Study'})}/></CardView>:null}
+   {!summary.responses&&!summary.wordSeconds&&!summary.focusSessions&&!summary.writingPages&&!summary.unknownResponseDays&&!summary.unknownWordTimeDays?<CardView><Copy variant="label">{period==='today'?'오늘 남긴 학습 기록이 아직 없어요.':'이 기간에 남은 학습 기록이 아직 없어요.'}</Copy><Copy muted>한 장부터 가볍게 시작해 봐요.</Copy><Action label="단어 학습 열기" onPress={()=>nav.navigate('Main',{screen:'Study'})}/></CardView>:null}
   </>}
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.sm}}><Link label="월 달력" onPress={onCalendar}/><Link label="오늘 하루 기록" onPress={()=>nav.navigate('DayDetail',{date:dayKey})}/><Link label="친구 앨범" onPress={onAlbum}/></View>
   {period==='week'?<View style={{gap:space.xs}}><Action secondary label="이번 주 돌아보기" onPress={()=>nav.navigate('WeekCheck')}/><Link muted label="기존 최근 7일 요약 보기" onPress={()=>nav.navigate('RoutineHistory')}/></View>:null}
