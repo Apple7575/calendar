@@ -43,7 +43,7 @@ export function AnimalCharacterPicker({initialOpen=null}:{initialOpen?:FriendSce
 }
 function Option({label,sub,selected,busy,onPress,friend,testID}:{label:string;sub?:string;selected:boolean;busy:boolean;onPress:()=>void;friend?:AnimalCharacterId;testID:string}){
  const {colors:c}=useTheme();
- return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label+' 선택'} accessibilityState={{selected,disabled:busy}} disabled={busy} onPress={onPress} style={{width:64,alignItems:'center',paddingVertical:6,borderRadius:14,borderWidth:selected?2:1,borderColor:selected?c.primary:c.border,backgroundColor:c.card}}>
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label+' 선택'} accessibilityState={{selected,disabled:busy}} disabled={busy} onPress={onPress} style={{width:'23%',alignItems:'center',paddingVertical:6,paddingHorizontal:2,borderRadius:14,borderWidth:selected?2:1,borderColor:selected?c.primary:c.border,backgroundColor:c.card}}>
   <View pointerEvents="none" style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}>{friend?<BoriMascot autoMove={false} interactive={false} staticPose size={44} character={friend} action={animalRoles[friend].pose}/>:<Text style={{fontSize:20,color:c.textMuted}}>✦</Text>}</View>
   <Text {...koreanTitle.props} numberOfLines={1} style={{...koreanTitle.style,fontSize:12,color:c.text,fontWeight:'700',textAlign:'center'}}>{label}</Text>
   {sub?<Text style={{fontSize:11,color:c.textMuted}}>{sub}</Text>:null}
