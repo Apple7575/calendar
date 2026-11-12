@@ -30,7 +30,7 @@ test('read index separates response time, completed focus and raw writing withou
 test('future and invalid dates are excluded without manufacturing unknown legacy response counts',()=>{
  const data=emptyData();(data.days as any)['2025-02-30']={responses:500};(data.days as any)['2025-03-01']={responses:undefined,studySeconds:undefined};(data.days as any)['2025-03-03']={responses:99,studySeconds:999};
  const index=buildRecordsIndex(data),s=summarizeRecords(index,'2025-03-01');
- expect(index.invalidDateCount).toBe(1);expect(index.days.get('2025-03-01')?.responses).toBeNull();expect(s.responses).toBe(0);expect(s.unknownResponseDays).toBe(1);
+ expect(index.invalidDateCount).toBe(1);expect(index.days.get('2025-03-01')?.responses).toBeNull();expect(s.responses).toBe(0);expect(s.unknownResponseDays).toBe(1);expect(s.unknownWordTimeDays).toBe(1);
 });
 test('loading, read failure and verified empty data are different states',()=>{
  expect(recordsLoadStatus(false,null,false)).toBe('loading');expect(recordsLoadStatus(false,'failed',false)).toBe('error');expect(recordsLoadStatus(true,null,false)).toBe('empty');expect(recordsLoadStatus(true,'failed',false)).toBe('error');expect(recordsLoadStatus(true,'warning',true)).toBe('ready');
