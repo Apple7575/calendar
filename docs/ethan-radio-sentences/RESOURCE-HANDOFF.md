@@ -1,5 +1,7 @@
 # root 확인에 필요한 준비 결과
 
+후속: n2-09의37문장 한국어만 Haruka 검토본으로 수용했어요. 최신 r2의 KO는37 mapped/338 pending이며 **음원375 pending은 그대로**예요. 아래 표는 초기 r1 기준이고, 최신 인계는 [N2-09-KO-HANDOFF.md](N2-09-KO-HANDOFF.md)에 있어요. 버튼 소리의 공용앱 이식은 Felix 배정으로 Ethan이 중복 제작/수정하지 않아요.
+
 정확 문장 경계가 없으므로 이번에 실제 음원 375개를 만들지 않았어요. 로컬 catalog/manifest/안전 생성·검증 도구는 준비돼 있어요. 현재 새 TTS/모델 다운로드/ASR CPU·GPU/키/유료 호출은 없어요.
 
 | 회차 | 원본문단/MP3 | 문장 | ready clip | pending clip/KO |

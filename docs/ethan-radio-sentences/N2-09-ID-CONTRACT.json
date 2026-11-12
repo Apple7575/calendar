@@ -1,0 +1,528 @@
+{
+  "schema": "routine.radio-sentences.id-contract.v1",
+  "sourceProgramsSha256": "11988b2bc94c6f2ad321b10576e0f09eceb5d32bec43cb9e9a29213cbcd4356a",
+  "sourceCatalogSha256": "2138ecf490d9fcfab6078ce60524866598aaf5cd543f3e756faa7be6c2080f98",
+  "programId": "n2-09",
+  "sentenceCount": 37,
+  "audioStatus": "pending_alignment",
+  "entries": [
+    {
+      "sentenceId": "n2-09.p001.sf8b072c7faa0a4fe",
+      "ja": "皆さん、こんにちは。",
+      "jaSha256": "f8b072c7faa0a4fe5df1e9ad54c0f3c979ff472e946b94b216ef6832929bceeb",
+      "sourceSpan": {
+        "start": 0,
+        "end": 10,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/001",
+      "legacyAudioKey": "n2-09/001",
+      "legacyParagraphId": 1,
+      "ordinalInProgram": 1
+    },
+    {
+      "sentenceId": "n2-09.p001.s7f5a94fe78fd00d1",
+      "ja": "今日は、外国語の勉強を続ける中で気づいたことをお話しします。",
+      "jaSha256": "7f5a94fe78fd00d1bd31105a40e7f95118a69b27af25deb47b8e172b7a6f1ce4",
+      "sourceSpan": {
+        "start": 10,
+        "end": 40,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/001",
+      "legacyAudioKey": "n2-09/001",
+      "legacyParagraphId": 1,
+      "ordinalInProgram": 2
+    },
+    {
+      "sentenceId": "n2-09.p001.s1010ecd162b1279e",
+      "ja": "私は毎日、勉強した時間と覚えた単語の数を記録していました。",
+      "jaSha256": "1010ecd162b1279e261b6e2b10cbddd25e3c5f030b7688ff61a446416eb45960",
+      "sourceSpan": {
+        "start": 40,
+        "end": 69,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/001",
+      "legacyAudioKey": "n2-09/001",
+      "legacyParagraphId": 1,
+      "ordinalInProgram": 3
+    },
+    {
+      "sentenceId": "n2-09.p001.s974a214748f34413",
+      "ja": "数字が増えると達成感があり、翌日も続けようと思えたのです。",
+      "jaSha256": "974a214748f3441380fa6d5bac6e4a7d40476aa84f02fc3f3ab4422cbeb79433",
+      "sourceSpan": {
+        "start": 69,
+        "end": 98,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/001",
+      "legacyAudioKey": "n2-09/001",
+      "legacyParagraphId": 1,
+      "ordinalInProgram": 4
+    },
+    {
+      "sentenceId": "n2-09.p002.s8a863d2c67fad327",
+      "ja": "しかし、ある日、旅行先で道を尋ねようとして、簡単な言葉が出てきませんでした。",
+      "jaSha256": "8a863d2c67fad327f4d4ccaefb6b80f758464dfc9d942c8a92a25f98d7a5b9e1",
+      "sourceSpan": {
+        "start": 0,
+        "end": 38,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/002",
+      "legacyAudioKey": "n2-09/002",
+      "legacyParagraphId": 2,
+      "ordinalInProgram": 5
+    },
+    {
+      "sentenceId": "n2-09.p002.s8736471f0f3b1dfc",
+      "ja": "記録の上では長く勉強していたのに、目の前の状況では使えなかったのです。",
+      "jaSha256": "8736471f0f3b1dfce42d8109f5c28647f415e4833c89e40ce1937dc5fb1700d9",
+      "sourceSpan": {
+        "start": 38,
+        "end": 73,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/002",
+      "legacyAudioKey": "n2-09/002",
+      "legacyParagraphId": 2,
+      "ordinalInProgram": 6
+    },
+    {
+      "sentenceId": "n2-09.p002.s609d4f74c5e95fdb",
+      "ja": "努力が無駄だったというより、練習していたことと必要なことに違いがありました。",
+      "jaSha256": "609d4f74c5e95fdbe35d2e8ef1f8e0dddfd4e243dbbe486653af500f79e8f2a0",
+      "sourceSpan": {
+        "start": 73,
+        "end": 111,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/002",
+      "legacyAudioKey": "n2-09/002",
+      "legacyParagraphId": 2,
+      "ordinalInProgram": 7
+    },
+    {
+      "sentenceId": "n2-09.p003.s8337c4f48787666f",
+      "ja": "家に戻ってから、私は単語を見て意味を答える練習に加え、自分の一日を短く話す練習も始めました。",
+      "jaSha256": "8337c4f48787666f6e2baf574b03077b013f4f30fae7864ff22cd2a13526a510",
+      "sourceSpan": {
+        "start": 0,
+        "end": 46,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/003",
+      "legacyAudioKey": "n2-09/003",
+      "legacyParagraphId": 3,
+      "ordinalInProgram": 8
+    },
+    {
+      "sentenceId": "n2-09.p003.s331da88d3c827f7f",
+      "ja": "文をきれいに作ろうとすると止まってしまうので、まず伝えたいことを一つ選び、知っている表現で言ってみます。",
+      "jaSha256": "331da88d3c827f7ffb7fff706b52c85d5326195aa22eb14bfc2a490f054de2d6",
+      "sourceSpan": {
+        "start": 46,
+        "end": 98,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/003",
+      "legacyAudioKey": "n2-09/003",
+      "legacyParagraphId": 3,
+      "ordinalInProgram": 9
+    },
+    {
+      "sentenceId": "n2-09.p004.s08cda3ba22945308",
+      "ja": "最初は、同じ言い方ばかり使っているのが気になりました。",
+      "jaSha256": "08cda3ba229453081322ab2e04a18ef7c271ff982026f864fb54d78250b19160",
+      "sourceSpan": {
+        "start": 0,
+        "end": 27,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/004",
+      "legacyAudioKey": "n2-09/004",
+      "legacyParagraphId": 4,
+      "ordinalInProgram": 10
+    },
+    {
+      "sentenceId": "n2-09.p004.s4a5b7d3817d0f9a5",
+      "ja": "でも、いつも使う表現があることは、悪いことばかりではありません。",
+      "jaSha256": "4a5b7d3817d0f9a555ac3f718dc87a1254e351b65e5c8a1f45519523c8b5a6af",
+      "sourceSpan": {
+        "start": 27,
+        "end": 59,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/004",
+      "legacyAudioKey": "n2-09/004",
+      "legacyParagraphId": 4,
+      "ordinalInProgram": 11
+    },
+    {
+      "sentenceId": "n2-09.p004.s28a15383317ff45c",
+      "ja": "考えずに言える部分が増えると、次に何を伝えるかに少し余裕を持てるようになりました。",
+      "jaSha256": "28a15383317ff45c2fb105af9cecc5a747c4988e43f1a2ffb51089b8112d0fa0",
+      "sourceSpan": {
+        "start": 59,
+        "end": 100,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/004",
+      "legacyAudioKey": "n2-09/004",
+      "legacyParagraphId": 4,
+      "ordinalInProgram": 12
+    },
+    {
+      "sentenceId": "n2-09.p005.s14bb465968545753",
+      "ja": "一方で、話した時間だけを伸ばそうとすると、内容を振り返らなくなりました。",
+      "jaSha256": "14bb465968545753e6c18b8aaa8d03b6df0a38a7c983d4e2f8b65545b78e8fc7",
+      "sourceSpan": {
+        "start": 0,
+        "end": 36,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/005",
+      "legacyAudioKey": "n2-09/005",
+      "legacyParagraphId": 5,
+      "ordinalInProgram": 13
+    },
+    {
+      "sentenceId": "n2-09.p005.s4640233dbd68eb8b",
+      "ja": "そこで、練習の最後に、言えなかったことを一つだけ書くようにしました。",
+      "jaSha256": "4640233dbd68eb8bb36ac571d357409a5a0e9ce48e88db252a9ba8715090b532",
+      "sourceSpan": {
+        "start": 36,
+        "end": 70,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/005",
+      "legacyAudioKey": "n2-09/005",
+      "legacyParagraphId": 5,
+      "ordinalInProgram": 14
+    },
+    {
+      "sentenceId": "n2-09.p005.sd79156be2f29462f",
+      "ja": "たくさん間違いを集めるより、次に試す表現を一つ決めるほうが取り組みやすかったのです。",
+      "jaSha256": "d79156be2f29462fac93952b30ad15db0bbfc42348866cf80bc75c21f9bca95a",
+      "sourceSpan": {
+        "start": 70,
+        "end": 112,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/005",
+      "legacyAudioKey": "n2-09/005",
+      "legacyParagraphId": 5,
+      "ordinalInProgram": 15
+    },
+    {
+      "sentenceId": "n2-09.p006.s74b9bcbb1c8684b0",
+      "ja": "例えば、理由を説明する途中で言葉に詰まった日は、つなぐ表現を調べます。",
+      "jaSha256": "74b9bcbb1c8684b05e9e1c76d89f23edca8b97cde6ae4b81e05caa752b8459c3",
+      "sourceSpan": {
+        "start": 0,
+        "end": 35,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/006",
+      "legacyAudioKey": "n2-09/006",
+      "legacyParagraphId": 6,
+      "ordinalInProgram": 16
+    },
+    {
+      "sentenceId": "n2-09.p006.sd05c5875bc2bbd23",
+      "ja": "翌日は、別の話題でもその表現を使ってみます。",
+      "jaSha256": "d05c5875bc2bbd23bec39080cc463aa6de01b09a651469b7af8fed0109dab8f4",
+      "sourceSpan": {
+        "start": 35,
+        "end": 57,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/006",
+      "legacyAudioKey": "n2-09/006",
+      "legacyParagraphId": 6,
+      "ordinalInProgram": 17
+    },
+    {
+      "sentenceId": "n2-09.p006.sa6ed23fce46d19a9",
+      "ja": "一度正しく言えたからといって、すぐに定着したとは言えませんが、使う場面を変えることで、理解を確かめられます。",
+      "jaSha256": "a6ed23fce46d19a9b51b75c06db2a3715d65ba933adfa796045b6f0aa5ec6ff0",
+      "sourceSpan": {
+        "start": 57,
+        "end": 111,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/006",
+      "legacyAudioKey": "n2-09/006",
+      "legacyParagraphId": 6,
+      "ordinalInProgram": 18
+    },
+    {
+      "sentenceId": "n2-09.p007.sa8d404eb169b8dfe",
+      "ja": "友人は、聞き取れなかった部分を何度も繰り返し聞いています。",
+      "jaSha256": "a8d404eb169b8dfed4d0f7c5b5fee452ff8024bfa7617653bdbdfd24fc9f4de3",
+      "sourceSpan": {
+        "start": 0,
+        "end": 29,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/007",
+      "legacyAudioKey": "n2-09/007",
+      "legacyParagraphId": 7,
+      "ordinalInProgram": 19
+    },
+    {
+      "sentenceId": "n2-09.p007.sc2a56e9984f8b9ba",
+      "ja": "ただ、音を覚えたことと、初めての会話で理解できることは同じではないそうです。",
+      "jaSha256": "c2a56e9984f8b9baf29ebfb49089ed369b83693ce799dbbdd7c224b780acbe62",
+      "sourceSpan": {
+        "start": 29,
+        "end": 67,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/007",
+      "legacyAudioKey": "n2-09/007",
+      "legacyParagraphId": 7,
+      "ordinalInProgram": 20
+    },
+    {
+      "sentenceId": "n2-09.p007.sd89a4c49d0799b00",
+      "ja": "そのため、ときどき別の声や話題を選び、自分の理解がどこまで通用するか試していると言っていました。",
+      "jaSha256": "d89a4c49d0799b00ea88002d568a570da90549f74d2fa0faa9cae72b325a3394",
+      "sourceSpan": {
+        "start": 67,
+        "end": 115,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/007",
+      "legacyAudioKey": "n2-09/007",
+      "legacyParagraphId": 7,
+      "ordinalInProgram": 21
+    },
+    {
+      "sentenceId": "n2-09.p008.sc19f1e8972740755",
+      "ja": "私は以前、ほかの人の勉強時間を見るたびに、自分が足りないと感じていました。",
+      "jaSha256": "c19f1e89727407552e46640cc4528fdd109328d2931044400b9f7c92b52f5867",
+      "sourceSpan": {
+        "start": 0,
+        "end": 37,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/008",
+      "legacyAudioKey": "n2-09/008",
+      "legacyParagraphId": 8,
+      "ordinalInProgram": 22
+    },
+    {
+      "sentenceId": "n2-09.p008.se2a1f5743f827038",
+      "ja": "でも、その人が何を目的にしているか、どんな経験があるかは知りません。",
+      "jaSha256": "e2a1f5743f827038331c4b288ca79d2161512b99e892730452bc7ac7d1708ff1",
+      "sourceSpan": {
+        "start": 37,
+        "end": 71,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/008",
+      "legacyAudioKey": "n2-09/008",
+      "legacyParagraphId": 8,
+      "ordinalInProgram": 23
+    },
+    {
+      "sentenceId": "n2-09.p008.s2e3435886792addf",
+      "ja": "条件の異なる数字だけを比較しても、次に自分がすることは見えてきませんでした。",
+      "jaSha256": "2e3435886792addfe68f3ebe69f23fb2cff58d760f06243d974a7f329ceb52f4",
+      "sourceSpan": {
+        "start": 71,
+        "end": 109,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/008",
+      "legacyAudioKey": "n2-09/008",
+      "legacyParagraphId": 8,
+      "ordinalInProgram": 24
+    },
+    {
+      "sentenceId": "n2-09.p009.sdc1e5b123cf3adcf",
+      "ja": "今は、一週間前の自分と比べて、少し言いやすくなったことを探します。",
+      "jaSha256": "dc1e5b123cf3adcf7a0718b205aeff2702e7745fe7c8589147b66ae139f3bd35",
+      "sourceSpan": {
+        "start": 0,
+        "end": 33,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/009",
+      "legacyAudioKey": "n2-09/009",
+      "legacyParagraphId": 9,
+      "ordinalInProgram": 25
+    },
+    {
+      "sentenceId": "n2-09.p009.s3ea4c4a82a4daf13",
+      "ja": "数値にしにくくても、店で聞き返せた、説明を最後まで聞けた、という小さな実感があります。",
+      "jaSha256": "3ea4c4a82a4daf13bfec131974abd8c430189480163abbbf8c545c1ea89330e0",
+      "sourceSpan": {
+        "start": 33,
+        "end": 76,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/009",
+      "legacyAudioKey": "n2-09/009",
+      "legacyParagraphId": 9,
+      "ordinalInProgram": 26
+    },
+    {
+      "sentenceId": "n2-09.p009.s420ad9ca9a73d163",
+      "ja": "そうした変化も、学習の成果として扱ってよいのではないでしょうか。",
+      "jaSha256": "420ad9ca9a73d163eedae35607e97a0588183ed0a5dfc435f4c430885bf2cd63",
+      "sourceSpan": {
+        "start": 76,
+        "end": 108,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/009",
+      "legacyAudioKey": "n2-09/009",
+      "legacyParagraphId": 9,
+      "ordinalInProgram": 27
+    },
+    {
+      "sentenceId": "n2-09.p010.se19fc57ccd6d0ed4",
+      "ja": "もちろん、記録をつけるのをやめたわけではありません。",
+      "jaSha256": "e19fc57ccd6d0ed401301d36170eed3c87a7c91c67b4f516e226efd17454bbeb",
+      "sourceSpan": {
+        "start": 0,
+        "end": 26,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/010",
+      "legacyAudioKey": "n2-09/010",
+      "legacyParagraphId": 10,
+      "ordinalInProgram": 28
+    },
+    {
+      "sentenceId": "n2-09.p010.sdb1cb4b48b088d8e",
+      "ja": "時間や回数は、続けてきたことを確かめる助けになります。",
+      "jaSha256": "db1cb4b48b088d8e307331d337db93f1327ae4d348431d65b4f332a4155fb1da",
+      "sourceSpan": {
+        "start": 26,
+        "end": 53,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/010",
+      "legacyAudioKey": "n2-09/010",
+      "legacyParagraphId": 10,
+      "ordinalInProgram": 29
+    },
+    {
+      "sentenceId": "n2-09.p010.sbc54713fee1ab56f",
+      "ja": "ただし、記録を埋めるために練習するのではなく、使えることを増やすために記録を使う。",
+      "jaSha256": "bc54713fee1ab56f91a39042d68181c972ceb293f5225d3999ca84e50269416f",
+      "sourceSpan": {
+        "start": 53,
+        "end": 94,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/010",
+      "legacyAudioKey": "n2-09/010",
+      "legacyParagraphId": 10,
+      "ordinalInProgram": 30
+    },
+    {
+      "sentenceId": "n2-09.p010.s4708ceeca6c7486c",
+      "ja": "その順番を忘れないようにしています。",
+      "jaSha256": "4708ceeca6c7486cb89d4fac743f20bbfebc4426ef211ddf638595ceac8dcddd",
+      "sourceSpan": {
+        "start": 94,
+        "end": 112,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/010",
+      "legacyAudioKey": "n2-09/010",
+      "legacyParagraphId": 10,
+      "ordinalInProgram": 31
+    },
+    {
+      "sentenceId": "n2-09.p011.se5783249d094ae02",
+      "ja": "忙しい日は、長い練習をする余裕がありません。",
+      "jaSha256": "e5783249d094ae021b76e7573dd53b69649301e19205a0cf2a0348314fd17d50",
+      "sourceSpan": {
+        "start": 0,
+        "end": 22,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/011",
+      "legacyAudioKey": "n2-09/011",
+      "legacyParagraphId": 11,
+      "ordinalInProgram": 32
+    },
+    {
+      "sentenceId": "n2-09.p011.sd7affa04b05c47dc",
+      "ja": "そんな日には、前日に言えなかった一文だけを声に出します。",
+      "jaSha256": "d7affa04b05c47dc6fd7b4927b656481a0a1c8216fd100a1038dc5b2ef5df62c",
+      "sourceSpan": {
+        "start": 22,
+        "end": 50,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/011",
+      "legacyAudioKey": "n2-09/011",
+      "legacyParagraphId": 11,
+      "ordinalInProgram": 33
+    },
+    {
+      "sentenceId": "n2-09.p011.sc736470c0a117459",
+      "ja": "短いから意味がないと決めつけず、何を確かめたいかをはっきりさせれば、小さな練習にも役割があります。",
+      "jaSha256": "c736470c0a117459b56c5e8c47747617cb721508d2b62080ea49504392eb8763",
+      "sourceSpan": {
+        "start": 50,
+        "end": 99,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/011",
+      "legacyAudioKey": "n2-09/011",
+      "legacyParagraphId": 11,
+      "ordinalInProgram": 34
+    },
+    {
+      "sentenceId": "n2-09.p012.s8f7fcfd6fc3bdcf9",
+      "ja": "皆さんは、最近どんなことが少し楽にできるようになりましたか。",
+      "jaSha256": "8f7fcfd6fc3bdcf9befb3d659395ffbdea82882253669b34192b5ef6b264125b",
+      "sourceSpan": {
+        "start": 0,
+        "end": 30,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/012",
+      "legacyAudioKey": "n2-09/012",
+      "legacyParagraphId": 12,
+      "ordinalInProgram": 35
+    },
+    {
+      "sentenceId": "n2-09.p012.s2016e64d49846ec9",
+      "ja": "記録の数字には現れない変化も、言葉にして残してみてください。",
+      "jaSha256": "2016e64d49846ec9c7c487b70e1ceb16c935b2a851eec23f7093d6439817389c",
+      "sourceSpan": {
+        "start": 30,
+        "end": 60,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/012",
+      "legacyAudioKey": "n2-09/012",
+      "legacyParagraphId": 12,
+      "ordinalInProgram": 36
+    },
+    {
+      "sentenceId": "n2-09.p012.s7a5805e333667368",
+      "ja": "継続を支えるのは、量の確認だけでなく、自分が前に進んでいるという実感なのかもしれません。",
+      "jaSha256": "7a5805e333667368774f7afaac7dec156848be119623975b36ae293f5e50b499",
+      "sourceSpan": {
+        "start": 60,
+        "end": 104,
+        "unit": "unicode-code-point"
+      },
+      "paragraphRef": "n2-09/012",
+      "legacyAudioKey": "n2-09/012",
+      "legacyParagraphId": 12,
+      "ordinalInProgram": 37
+    }
+  ]
+}
