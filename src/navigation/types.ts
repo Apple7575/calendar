@@ -21,6 +21,7 @@ export type ViewerPhoto = {
 export type RootStackParamList = {
   Login: undefined;
   SettingsHub:undefined;
+  DailyLook:undefined;
   PriorityPlan:{day?:string}|undefined;
   PriorityPause:undefined;
   GoalDetail:{goalId:string;open?:'links'|'edit'};
