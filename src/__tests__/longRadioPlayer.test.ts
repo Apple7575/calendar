@@ -152,11 +152,14 @@ test('speed: new clips start at the chosen rate with pitch kept, and the playing
   const {setLongRate, realLongResolver} = require('../lib/longRadioPlayer');
   const {EP01_PROGRAM} = require('../lib/longRadio');
   await startLongRadio(sentences, files, 0, 'keepalive' as any);
-  await setLongRate(1.2);
-  expect(longRadioState().rate).toBe(1.2);
-  expect(clips()[0].setRateAsync).toHaveBeenCalledWith(1.2, true);
+  expect(require('../lib/longRadioPlayer').LONG_RATES).toEqual([1,1.25,1.5,1.75,2]);
+  await setLongRate(1.25);
+  expect(longRadioState().rate).toBe(1.25);
+  expect(clips()[0].setRateAsync).toHaveBeenCalledWith(1.25, true);
   await seekLongRadio(1);
-  expect(clips()[1].status).toMatchObject({rate: 1.2, shouldCorrectPitch: true});
+  expect(clips()[1].status).toMatchObject({rate: 1.25, shouldCorrectPitch: true});
+  for(const invalid of [0.8,1.2,NaN,Infinity,0,3])await setLongRate(invalid);
+  expect(longRadioState().rate).toBe(1.25);
   expect(realLongResolver(EP01_PROGRAM.sentences[0])).toHaveProperty('source');
   expect(realLongResolver({id: 'x', ja: 'x'})).toBeNull();
   await setLongRate(1);
