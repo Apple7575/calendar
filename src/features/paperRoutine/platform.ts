@@ -6,6 +6,24 @@ import {assertPaperId,PaperSheet} from './model';
 import type {PaperAdapter} from './store';
 import {paperHtml} from './printHtml';
 
+// Exact SDK54/expo-print15.0.8 public API. Module installation belongs to root's fresh CI tree.
+type ExpoPrint15={printAsync:(options:{html:string})=>Promise<void>};
+export async function printPaper(sheet:PaperSheet,isCurrent:()=>boolean):Promise<'started'|'canceled'|'stale'> {
+ if(!isCurrent())return 'stale';
+ if(Platform.OS!=='ios')throw new Error('인앱 수동 인쇄는 아이폰에서 이용해 주세요. 양식 공유도 사용할 수 있어요.');
+ let printing:ExpoPrint15;
+ try{printing=require('expo-print') as ExpoPrint15;}catch{throw new Error('이 앱에는 인쇄 기능이 아직 포함되지 않았어요. 양식 공유로 준비해 주세요.');}
+ try{
+  await printing.printAsync({html:paperHtml(sheet)});
+  return isCurrent()?'started':'stale';
+ }catch(error){
+  if(!isCurrent())return 'stale';
+  const code=error&&typeof error==='object'&&'code' in error?error.code:undefined;
+  if(code==='ERR_PRINT_INCOMPLETE')return 'canceled';
+  throw new Error('인쇄 요청을 마치지 못했어요. 다시 시도하거나 양식을 공유해 주세요.');
+ }
+}
+
 function photoDirectory(scope:string,id:string){
  if(!/^u(?:[0-9a-f]{4}){1,256}$/.test(scope))throw new Error('저장 계정을 확인해 주세요.');assertPaperId(id);
  const {Directory,Paths}=require('expo-file-system') as typeof import('expo-file-system');

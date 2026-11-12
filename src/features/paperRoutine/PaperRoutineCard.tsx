@@ -7,7 +7,7 @@ import {useShowcase} from '../../lib/showcase';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,CardView,Choice,Copy,Field,Link,Notice} from '../routine/ui';
 import {PaperSheet,PaperState,paperStage} from './model';
-import {capturePaperPhoto,openPaperPrint,paperAdapter} from './platform';
+import {capturePaperPhoto,openPaperPrint,paperAdapter,printPaper} from './platform';
 import {paperSession} from './store';
 
 type Phase='night'|'morning';
@@ -16,7 +16,6 @@ export function PaperRoutineCard({phase}:{phase:Phase}){
  const lease=useRef({owner:accountId,ready,generation:0});
  if(lease.current.owner!==accountId||lease.current.ready!==ready)lease.current={owner:accountId,ready,generation:lease.current.generation+1};
  const generation=lease.current.generation;
- useEffect(()=>()=>{lease.current={...lease.current,generation:lease.current.generation+1};},[]);
  if(showcase||!ready||!accountId)return null;
  const isCurrent=()=>lease.current.owner===accountId&&lease.current.ready&&lease.current.generation===generation;
  return <PaperBody key={accountId+':'+generation+':'+dayKey+':'+phase} owner={accountId} day={phase==='night'?addDays(dayKey,1):dayKey} phase={phase} isCurrent={isCurrent}/>;
@@ -25,7 +24,7 @@ function PaperBody({owner,day,phase,isCurrent}:{owner:string;day:string;phase:Ph
  const active=useRef(true),current=()=>active.current&&isCurrent();
  const session=useMemo(()=>paperSession(owner,paperAdapter,current),[owner]);
  const [state,setState]=useState<PaperState|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[expanded,setExpanded]=useState(false),[todos,setTodos]=useState(['','','']),[confirmed,setConfirmed]=useState(false),[denied,setDenied]=useState(false),[pending,setPending]=useState<string|null>(null);
- const working=useRef(false);
+ const working=useRef(false),[printStatus,setPrintStatus]=useState('');
  const sheet=state?.sheets.find(s=>s.targetDay===day);
  const reload=async()=>{setLoading(true);setError('');try{const next=await session.load();if(current())setState(next);}catch(e){if(current()){setState(null);setError(e instanceof Error?e.message:'기록을 불러오지 못했어요.');}}finally{if(current())setLoading(false);}};
  useEffect(()=>{active.current=true;void reload();return()=>{active.current=false;}},[session]);
@@ -57,7 +56,12 @@ function PaperBody({owner,day,phase,isCurrent}:{owner:string;day:string;phase:Ph
    <Copy variant="caption">종이 ID {sheet.id}</Copy>
    <Link label={expanded?'양식 접기':'밤 양식 보기'} disabled={busy} onPress={()=>setExpanded(v=>!v)}/>
    {expanded?<View style={{backgroundColor:'#fff',padding:16,borderWidth:1,borderColor:'#111',gap:12}}><Copy style={{color:'#111'}} weight="800">오늘 한 장 · {sheet.targetDay}</Copy>{[0,1,2].map(i=><Copy key={i} style={{color:'#111'}}>□ {sheet.todos[i]||'________________________________'}</Copy>)}<Copy style={{color:'#111'}}>아침 메모</Copy><Copy style={{color:'#444'}}>________________________________{`\n\n`}________________________________</Copy><Copy style={{color:'#111'}} variant="caption">인쇄본에는 위 종이 ID가 함께 들어가요.</Copy></View>:null}
-   {phase==='night'?<><Action secondary label={Platform.OS==='web'?'A4 양식 열기 · 수동 인쇄':'양식 공유 · 수동 인쇄 준비'} loading={busy} onPress={()=>void run(()=>openPaperPrint(sheet,current))}/><Copy muted variant="caption">{Platform.OS==='web'?'새 창의 양식 인쇄 버튼을 눌러 주세요.':'HTML 양식을 저장·공유해 인쇄해 주세요. 이 버전의 앱 내 AirPrint 직접 실행은 지원 전이에요.'} 자동 출력이나 인쇄 성공을 확인하지 않아요.</Copy></>:null}
+   {phase==='night'?<>
+    {Platform.OS==='ios'?<Action secondary label="A4 양식 수동 인쇄" loading={busy} onPress={()=>void run(async()=>{setPrintStatus('');const result=await printPaper(sheet,current);if(current()&&result!=='stale')setPrintStatus(result==='started'?'인쇄 요청을 보냈어요. 실제 종이 출력은 프린터에서 확인해 주세요.':'인쇄를 취소했거나 시작하지 않았어요. 종이 기록은 그대로예요.');})}/>:null}
+    <Action secondary label={Platform.OS==='web'?'A4 양식 열기 · 수동 인쇄':'양식 공유로 인쇄 준비'} loading={busy} onPress={()=>void run(()=>openPaperPrint(sheet,current))}/>
+    {printStatus?<Notice>{printStatus}</Notice>:null}
+    <Copy muted variant="caption">{Platform.OS==='web'?'새 창의 양식 인쇄 버튼을 눌러 주세요.':'직접 인쇄가 어려우면 HTML 양식을 저장·공유해 인쇄해 주세요.'} 밤마다 자동으로 출력하지 않으며 실제 출력 성공은 확인하지 않아요.</Copy>
+   </>:null}
    {sheet.nightPhoto?<><Copy variant="label">밤 · 인쇄한 종이</Copy><Image source={{uri:sheet.nightPhoto.uri}} accessibilityLabel="밤에 찍은 인쇄 종이" resizeMode="contain" style={{height:180,width:'100%'}}/></>:null}
    {sheet.morningPhoto?<><Copy variant="label">아침 · 같은 종이에 쓴 메모</Copy><Image source={{uri:sheet.morningPhoto.uri}} accessibilityLabel="같은 종이에 쓴 아침 메모" resizeMode="contain" style={{height:180,width:'100%'}}/></>:null}
    {!(phase==='night'?sheet.nightPhoto:sheet.morningPhoto)&&(phase==='night'||sheet.nightPhoto)?<>

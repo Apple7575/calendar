@@ -1,7 +1,9 @@
 import {Platform} from 'react-native';
 import * as picker from 'expo-image-picker';
 import * as manipulator from 'expo-image-manipulator';
-import {capturePaperPhoto} from '../features/paperRoutine/platform';
+import {capturePaperPhoto,printPaper} from '../features/paperRoutine/platform';
+import {createPaperSheet} from '../features/paperRoutine/model';
+jest.mock('expo-print',()=>({printAsync:jest.fn()}),{virtual:true});
 jest.mock('@react-native-async-storage/async-storage',()=>({getItem:jest.fn(),setItem:jest.fn()}));
 jest.mock('expo-image-picker',()=>({requestCameraPermissionsAsync:jest.fn(),launchCameraAsync:jest.fn(),launchImageLibraryAsync:jest.fn()}));
 jest.mock('expo-image-manipulator',()=>({manipulateAsync:jest.fn(),SaveFormat:{JPEG:'jpeg'}}));
@@ -24,4 +26,17 @@ test('a new camera shot reuses existing portrait/downsize actions and JPEG outpu
 });
 test('web preview explicitly declines native photo persistence',async()=>{
  Object.defineProperty(Platform,'OS',{value:'web',configurable:true});expect(await capturePaperPhoto(()=>true)).toEqual({kind:'unsupported'});expect(picker.requestCameraPermissionsAsync).not.toHaveBeenCalled();
+});
+const sheet=()=>createPaperSheet('paper-2026-11-13-12345678-1234-4123-8123-123456789abc','2026-11-13',[],'2026-11-12T12:00:00Z');
+test('iOS uses exact printAsync html API without a printer URL',async()=>{
+ const print=jest.requireMock('expo-print');print.printAsync.mockResolvedValue(undefined);
+ expect(await printPaper(sheet(),()=>true)).toBe('started');
+ const options=print.printAsync.mock.calls[0][0];expect(Object.keys(options)).toEqual(['html']);expect(options.html).toContain(sheet().id);
+});
+test('iOS incomplete/cancel differs from a started job; generic failure never resolves success',async()=>{
+ const print=jest.requireMock('expo-print');print.printAsync.mockRejectedValueOnce({code:'ERR_PRINT_INCOMPLETE'});expect(await printPaper(sheet(),()=>true)).toBe('canceled');
+ print.printAsync.mockRejectedValueOnce({code:'ERR_PRINTING_JOB_FAILED'});await expect(printPaper(sheet(),()=>true)).rejects.toThrow('인쇄 요청');
+});
+test('owner changing while the native print dialog is open suppresses old success',async()=>{
+ let current=true;const print=jest.requireMock('expo-print');print.printAsync.mockImplementationOnce(async()=>{current=false;});expect(await printPaper(sheet(),()=>current)).toBe('stale');
 });
