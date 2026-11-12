@@ -13,6 +13,7 @@ import {PICK_HOURS,PICK_MINUTES} from '../../lib/startTimeMap';
 import {PROMISE_REASONS,promiseReason,promiseStartSuggestion,setPromiseReason,type PromiseReasonId} from '../../lib/missedPromiseReason';
 import {celebrate} from './Celebration';
 import {DeskPhotoNightCard} from './DeskPhoto';
+import {PaperRoutineCard} from '../paperRoutine/PaperRoutineCard';
 import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
 import {saveBehind} from './saveBehind';
@@ -101,6 +102,7 @@ export function NightReflectionScreen({navigation}:RootScreenProps<'NightReflect
     </View>}
    </CardView>
    <FeatureBoundary name="deskPhotoNight" fallback={null}><DeskPhotoNightCard today={dayKey}/></FeatureBoundary>
+   <FeatureBoundary name="paperRoutineNight" fallback={null}><PaperRoutineCard phase="night"/></FeatureBoundary>
    {saveError?<Notice tone="error">{saveError}</Notice>:null}
   </>}
  </Page>;
