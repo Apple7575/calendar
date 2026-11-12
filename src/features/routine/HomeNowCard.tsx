@@ -1,6 +1,7 @@
 import React,{useContext,useEffect,useRef,useState} from 'react';
 import {HomeBookmarkPresentation} from './HomeBookmarkPresentation';
 import {HomeBookmarkFriend} from './HomeBookmarkFriend';
+import {HomeBookmarkProgress} from './HomeBookmarkProgress';
 import {Text,View,useWindowDimensions} from 'react-native';
 import {useIsFocused,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -55,7 +56,7 @@ function go(nav:NativeStackNavigationProp<RootStackParamList>,t:NowTarget){
 
 /** 우선 공부가 아닌 칸의 카드. 크기는 지금 홈 친구와 같다. */
 function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
- const {compact}=useContext(HomeBookmarkPresentation),p=usePriorityVisuals(),{height,width}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
+ const {compact,progress}=useContext(HomeBookmarkPresentation),p=usePriorityVisuals(),{height,width}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
  const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:studiedToday(data,dayKey),closed}); // S2-22: 공부했는지(PriorityMissionCard와 같음)
  const friend=useFriendMotion(card),isDark=useTheme().isDark,who=card.character===null?null:nudge?HOME_CAT:friend.character,small=height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
  return <View testID="now-card">
@@ -65,8 +66,7 @@ function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
   {/* 친구 띠 아래가 각져 있으니 카드 위 모서리도 각지게(이음매 홈 없음, June 리뷰 2·peek.html). */}
   <View style={{backgroundColor:p.paper,borderRadius:radii.stage,...(who?{borderTopLeftRadius:0,borderTopRightRadius:0}:null),padding:small?space.md:space.lg,gap:small?space.sm:space.md}}>
    <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?card.title:'지금 할 일'}</Text></View>
-   <Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text>
-   <Text style={[type.body,{color:p.muted}]}>{card.detail}</Text>
+   <View style={{flexDirection:compact?'row':'column',flexWrap:'wrap',alignItems:compact?'center':undefined,gap:space.sm}}><View style={{flex:compact?1:undefined,minWidth:compact?120:undefined,gap:space.sm}}><Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{card.title}</Text><Text style={[type.body,{color:p.muted}]}>{card.detail}</Text></View>{compact?<HomeBookmarkProgress value={progress}/>:null}</View>
    {open?<PriorityButton nudge={card.kind!=='done'&&card.kind!=='rest'&&card.kind!=='focusRun'} icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
   </View>
  </View>;

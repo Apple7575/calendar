@@ -32,7 +32,7 @@ const byLabel=(tree:any,label:string)=>{const matches=tree.root.findAll((node:an
 const press=async(tree:any,label:string)=>{await renderer.act(async()=>byLabel(tree,label).props.onPress())};
 const close=async(tree:any)=>{await renderer.act(async()=>tree.unmount())};
 test('fixed recommendation stays first and switching content preserves its controller',async()=>{
- const tree=await mount();await press(tree,'단어');await press(tree,'라디오');await press(tree,'추천');
+ const tree=await mount();await press(tree,'단어');await press(tree,'긴 라디오');await press(tree,'추천');
  expect(mockRecommendationMounts).toBe(1);
  const tabs=tree.root.findAll((node:any)=>node.props.accessibilityRole==='tab'&&node.props.onPress);
  expect(tabs[0].props.accessibilityLabel).toBe('추천');
@@ -47,7 +47,7 @@ test('cancel discards draft; reopening starts from saved choices',async()=>{
 });
 test('saving empty choices leaves recommendation only and survives remount',async()=>{
  const tree=await mount();await press(tree,'홈 책갈피 설정');
- for(const label of ['단어','손글씨','라디오'])await press(tree,label);
+ for(const label of ['단어','손글씨','긴 라디오'])await press(tree,label);
  await press(tree,'저장');expect(mockSaved.get(HOME_BOOKMARK_KEY)).toBe('[]');await close(tree);
  const restored=await mount();expect(restored.root.findAll((node:any)=>node.props.accessibilityRole==='tab'&&node.props.onPress)).toHaveLength(1);await close(restored);
 });
@@ -61,7 +61,7 @@ test('save failure remains open; same-tick double press writes once; retry is av
 });
 test('optional action opens the existing destination without invoking recommendation start',async()=>{
  const tree=await mount();await press(tree,'단어');await press(tree,'단어 학습');
- expect(mockNavigate).toHaveBeenCalledWith('Main',{screen:'Study'});await close(tree);
+ expect(mockNavigate).toHaveBeenCalledWith('Main',{screen:'Study',params:{section:'word'}});await close(tree);
 });
 
 test('failed initial read cannot overwrite unknown saved choices; retry restores the existing list',async()=>{
