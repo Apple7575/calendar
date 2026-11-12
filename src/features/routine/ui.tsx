@@ -1,3 +1,4 @@
+import {useButtonSoundPress} from '../../lib/buttonSound';
 import { Ionicons } from "@expo/vector-icons";
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Animated, Keyboard, Platform, Pressable, RefreshControl, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextStyle, useWindowDimensions, View, ViewStyle } from "react-native";
@@ -30,7 +31,7 @@ function isExitAction(right:ReactNode){return React.isValidElement(right)&&right
 export const PageScroll=createContext<{scrollBy:(dy:number)=>void}|null>(null);
 export function ProfileButton(){
  const {colors:c}=useTheme(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
- return <Pressable accessibilityRole="button" accessibilityLabel="프로필·설정" onPress={()=>nav.navigate('SettingsHub')} style={{width:control.touch,height:control.touch,borderRadius:control.touch/2,backgroundColor:c.primarySoft,alignItems:'center',justifyContent:'center'}}><Icon name="person-outline" size={21} color={c.primary}/></Pressable>;
+ return <Pressable accessibilityRole="button" accessibilityLabel="프로필·설정" onPress={useButtonSoundPress(()=>nav.navigate('SettingsHub'))} style={{width:control.touch,height:control.touch,borderRadius:control.touch/2,backgroundColor:c.primarySoft,alignItems:'center',justifyContent:'center'}}><Icon name="person-outline" size={21} color={c.primary}/></Pressable>;
 }
 export function Page({ title, right, children, footer, scrollable = true, floatingFooter = false, fillContent = false,embedded=false,scrollEnabled=true,scrollRef,showHeader=true,keyboardInsets=true,onRefresh,refreshing=false }: { title: string; onRefresh?:()=>void; refreshing?:boolean; keyboardInsets?:boolean; showHeader?:boolean; right?: ReactNode; children: ReactNode; footer?: ReactNode; scrollable?: boolean; floatingFooter?: boolean;fillContent?:boolean;embedded?:boolean;scrollEnabled?:boolean;scrollRef?:React.RefObject<ScrollView|null> }) {
   const { colors: c } = useTheme();
@@ -42,9 +43,10 @@ export function Page({ title, right, children, footer, scrollable = true, floati
   const reduced=useReducedMotion(),reducedNow=useRef(reduced);reducedNow.current=reduced;
   // 탭 화면에서 보던 탭을 한 번 더 누르면 맨 위로. 탭 밖(위로 쌓인 화면)에는 tabPress가 오지 않는다.
   useEffect(()=>embedded||!scrollable?undefined:scrollTopOnTabPress(nav as unknown as Parameters<typeof scrollTopOnTabPress>[0],()=>scroller.current,()=>offset.current,()=>reducedNow.current),[nav,embedded,scrollable,scroller]);
+  const soundBack=useButtonSoundPress(()=>nav.goBack());
   if(embedded)return <View style={{gap:space.md}}>{children}</View>;
   const content = <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.surface }}>
-    {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={()=>nav.goBack()} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Pressable testID="page-title" accessible={false} onLongPress={()=>openStrange('title')} delayLongPress={600} style={{flex:1}}><Text accessibilityRole="header" accessibilityHint="길게 누르면 이상해요를 남겨요" style={[type.title, { color: c.text }]}>{title}</Text></Pressable>{right??(pushed?null:<ProfileButton/>)}</View>:null}
+    {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={soundBack} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Pressable testID="page-title" accessible={false} onLongPress={()=>openStrange('title')} delayLongPress={600} style={{flex:1}}><Text accessibilityRole="header" accessibilityHint="길게 누르면 이상해요를 남겨요" style={[type.title, { color: c.text }]}>{title}</Text></Pressable>{right??(pushed?null:<ProfileButton/>)}</View>:null}
     {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y;holdButtonNudge()}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
       : <View style={{ flex: 1, minHeight: 0, paddingHorizontal: gutter, paddingBottom: space.sm }}>{children}</View>}
     {footer ? floatingFooter ? <View style={{position:'absolute',left:gutter,right:gutter,bottom:0}}>{footer}</View> : <SafeAreaView edges={["bottom"]} style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, padding: gutter }}>{footer}</SafeAreaView> : null}
@@ -80,11 +82,12 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
   const height = compact ? control.compact : control.large, depth = raisedDepth(compact,inactive);
   const press = useRaisedPress(depth);
   const reduced = useReducedMotion();
+  const soundPress=useButtonSoundPress(()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();},!inactive);
   if(label==='닫기')return <CloseControl accessibilityLabel={accessibilityLabel??label} disabled={disabled} loading={loading} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}/>;
   const faceColor = (pressed:boolean) => raisedFaceColor(kind.fill,kind.edge,pressed,reduced,depth);
   /** 테두리는 보조 버튼에만 보인다. 나머지는 크기만 같게 윗면과 같은 색으로 둔다. */
   const faceLine = (pressed:boolean) => kind===role.secondary ? theme.colors.border : faceColor(pressed);
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={()=>{tapLight();noteTap(tapName('Action',icon,trail));onPress();}}
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} accessibilityState={{ disabled:inactive,busy:loading }} aria-busy={loading} disabled={inactive} onPress={soundPress}
     onPressIn={press.pressIn} onPressOut={press.pressOut} style={{ opacity: disabled ? 0.5 : 1 }}>
     {({pressed})=><>
       {depth?<View testID="action-edge" style={{ position:"absolute",left:0,right:0,top:depth,bottom:0,borderRadius:radii.control,backgroundColor:kind.edge }}/>:null}
@@ -101,7 +104,8 @@ export function Action({ label, onPress, variant, secondary = false, disabled = 
 /** 아이콘 버튼. 재생·멈춤처럼 아이콘이 더 빠른 조작에 쓴다. 글자가 필요하면 caption을 함께 준다. 라벨은 스크린리더가 읽는다. */
 export function IconAction({icon,label,onPress,caption,large=false,disabled=false,boxSize,trail}:{icon:React.ComponentProps<typeof Ionicons>["name"];label:string;onPress:()=>void;caption?:string;large?:boolean;disabled?:boolean;boxSize?:number;trail?:string}){
   const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme),box=boxSize??(large?control.large+space.md:control.touch);
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('IconAction',icon,trail));onPress();}} style={({pressed})=>({alignItems:'center',gap:space.xxs,minWidth:control.touch,opacity:disabled?0.35:pressed?0.7:1})}>
+  const soundPress=useButtonSoundPress(()=>{tapLight();noteTap(tapName('IconAction',icon,trail));onPress();},!disabled);
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={soundPress} style={({pressed})=>({alignItems:'center',gap:space.xxs,minWidth:control.touch,opacity:disabled?0.35:pressed?0.7:1})}>
     <View style={{width:box,height:box,borderRadius:box/2,alignItems:'center',justifyContent:'center',backgroundColor:large?c.primarySoft:c.inputBg}}><Ionicons name={icon} size={large?box*.42:20} color={large?role.primary.ink:c.text}/></View>
     {caption?<Copy variant="caption" muted>{caption}</Copy>:null}
   </Pressable>;
@@ -110,15 +114,17 @@ export function IconAction({icon,label,onPress,caption,large=false,disabled=fals
 export function Link({ label, onPress,disabled=false,muted,trail }: { label: string; onPress: () => void;disabled?:boolean;muted?:boolean;trail?:string }) {
   const theme=useTheme(),{colors:c}=theme;
   const quiet=muted??EXIT_LABELS.includes(label);
+  const soundPress=useButtonSoundPress(()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();},!disabled);
   if(label==='닫기'||label==='카드 상세 닫기'||label==='예정 카드 닫기')return <CloseControl accessibilityLabel={label} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();}}/>;
-  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('Link',null,trail??(EXIT_LABELS.includes(label)?label:undefined)));onPress();}} style={({pressed})=>({ minHeight: control.touch,minWidth:control.touch, alignItems:"center",justifyContent: "center", paddingHorizontal: space.xs,opacity:disabled?0.5:pressed?0.55:1 })}>
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={soundPress} style={({pressed})=>({ minHeight: control.touch,minWidth:control.touch, alignItems:"center",justifyContent: "center", paddingHorizontal: space.xs,opacity:disabled?0.5:pressed?0.55:1 })}>
     <Text style={[type.label,{ color: quiet?c.textMuted:colorRoles(theme).primary.ink, textAlign: "center" }]}>{label}</Text>
   </Pressable>;
 }
 /** 이동 가능한 카드. 전체가 눌리고 오른쪽 화살표로 이동을 알린다. */
 export function NavCard({title,subtitle,icon,right,onPress,disabled=false,accessibilityLabel}:{title:string;subtitle?:string;icon?:React.ComponentProps<typeof Ionicons>["name"];right?:ReactNode;onPress:()=>void;disabled?:boolean;accessibilityLabel?:string}){
   const {colors:c}=useTheme();
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??title} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{noteTap(tapName('NavCard',icon));onPress();}} style={({pressed})=>[u.between,{minHeight:control.large,padding:space.md,borderRadius:radii.card,backgroundColor:pressed?c.primarySoft:c.card,opacity:disabled?0.5:1}]}>
+  const soundPress=useButtonSoundPress(()=>{noteTap(tapName('NavCard',icon));onPress();},!disabled);
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??title} accessibilityState={{disabled}} disabled={disabled} onPress={soundPress} style={({pressed})=>[u.between,{minHeight:control.large,padding:space.md,borderRadius:radii.card,backgroundColor:pressed?c.primarySoft:c.card,opacity:disabled?0.5:1}]}>
     {icon?<Icon name={icon} size={22} color={c.primary}/>:null}
     <View style={{flex:1,gap:2}}><Copy variant="label">{title}</Copy>{subtitle?<Copy variant="caption" muted>{subtitle}</Copy>:null}</View>
     {right}<Icon name="chevron-forward" size={18}/>
@@ -127,7 +133,8 @@ export function NavCard({title,subtitle,icon,right,onPress,disabled=false,access
 /** 선택 항목. 여러 개 중 하나(또는 여러 개)를 고른다. fill이면 한 줄을 다 쓰는 항목. 학습 내용을 고를 때는 labelVariant="lead"나 "body". */
 export function Choice({label,description,selected,onPress,disabled=false,keepBright=false,fill=false,accessibilityLabel,labelVariant='caption'}:{label:string;description?:string;selected:boolean;onPress:()=>void;disabled?:boolean;keepBright?:boolean;fill?:boolean;accessibilityLabel?:string;labelVariant?:'caption'|'body'|'lead'}){
   const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme);
-  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={()=>{tapLight();noteTap('Choice');onPress();}} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled&&!keepBright?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
+  const soundPress=useButtonSoundPress(()=>{tapLight();noteTap('Choice');onPress();},!disabled);
+  return <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{selected,disabled}} {...({'aria-pressed':selected} as object)} disabled={disabled} onPress={soundPress} style={{flexDirection:'row',alignItems:'center',gap:space.xs,minHeight:control.touch,paddingHorizontal:space.sm,paddingVertical:space.xs,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primarySoft:c.card,opacity:disabled&&!keepBright?0.5:1,alignSelf:fill?'stretch':'flex-start'}}>
     {selected?<Icon name="checkmark-circle" size={17} color={role.primary.ink}/>:null}
     <View style={{flexShrink:1,flexGrow:fill?1:0,gap:2}}><Copy variant={labelVariant} weight={selected?'700':'500'} style={selected?{color:role.primary.ink}:undefined}>{label}</Copy>{description?<Copy variant="caption" muted>{description}</Copy>:null}</View>
   </Pressable>;

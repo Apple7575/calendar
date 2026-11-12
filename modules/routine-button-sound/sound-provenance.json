@@ -1,0 +1,183 @@
+{
+  "source": "company design/button-sounds-20261111",
+  "method": "Only signed PCM16 sample gain. Original WAVs untouched. No new samples or dependencies.",
+  "native_iphone_verified": false,
+  "resources": [
+    {
+      "id": "soft-click",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "6abd6b3e881321eb2227c3f7d202e92e5c98f4a02898faa1a147d34c567528d6",
+      "file": "soft-click-veryQuiet.wav",
+      "sha256": "47e80316c6cbefea84f9cf8eb86a84c3e661ac7c7ef2e0a0afaa1f847f65ff90",
+      "frames": 3308,
+      "sampleRate": 44100,
+      "peak": 0.04998779296875
+    },
+    {
+      "id": "soft-click",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "6abd6b3e881321eb2227c3f7d202e92e5c98f4a02898faa1a147d34c567528d6",
+      "file": "soft-click-quiet.wav",
+      "sha256": "0e9ca2dc60669089e56ff1c286cb05662b5b6c62557fbbdbd46b48e9cb0e4317",
+      "frames": 3308,
+      "sampleRate": 44100,
+      "peak": 0.100006103515625
+    },
+    {
+      "id": "wood-tap",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "2a39fc44b2d249e028559e8cf0449fb297f700f1f0ae5a4b3f61080871120901",
+      "file": "wood-tap-veryQuiet.wav",
+      "sha256": "0b792efb661e922898dc2867c26761809984e10a1679a93a4aca082c8c7779f4",
+      "frames": 4851,
+      "sampleRate": 44100,
+      "peak": 0.04998779296875
+    },
+    {
+      "id": "wood-tap",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "2a39fc44b2d249e028559e8cf0449fb297f700f1f0ae5a4b3f61080871120901",
+      "file": "wood-tap-quiet.wav",
+      "sha256": "82f4735cabea73ea74a566de8cd561e5367fcf0591ab421018d4fa8b3baa472f",
+      "frames": 4851,
+      "sampleRate": 44100,
+      "peak": 0.100006103515625
+    },
+    {
+      "id": "soft-pop",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "bbb88cd76c2c876d84b4e978f5a0f645c3e6d37fda8c49617a235018a82e45b3",
+      "file": "soft-pop-veryQuiet.wav",
+      "sha256": "072d37123994d3eddcc5c9c76b66ed80b24690ac309c424ee2eb47791822adb3",
+      "frames": 5292,
+      "sampleRate": 44100,
+      "peak": 0.0445556640625
+    },
+    {
+      "id": "soft-pop",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "bbb88cd76c2c876d84b4e978f5a0f645c3e6d37fda8c49617a235018a82e45b3",
+      "file": "soft-pop-quiet.wav",
+      "sha256": "eb30ac92dd2e5c85471986dadb21f1957d89b49bc7c4c0f79a3383ce68dd5ba1",
+      "frames": 5292,
+      "sampleRate": 44100,
+      "peak": 0.089111328125
+    },
+    {
+      "id": "paper-tick",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "ab254fd2143b5ae06891c93197a237424ec81e8b2e4aa658a330a8b3f5711455",
+      "file": "paper-tick-veryQuiet.wav",
+      "sha256": "26c47cf6456e08e2a4fca650e61f24bd73f5890c4c2603b75eb6c439a100763d",
+      "frames": 3749,
+      "sampleRate": 44100,
+      "peak": 0.04998779296875
+    },
+    {
+      "id": "paper-tick",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "ab254fd2143b5ae06891c93197a237424ec81e8b2e4aa658a330a8b3f5711455",
+      "file": "paper-tick-quiet.wav",
+      "sha256": "96587591f40446d59895e276afc9159f12545bcb51eb59e4e58c39736172db84",
+      "frames": 3749,
+      "sampleRate": 44100,
+      "peak": 0.100006103515625
+    },
+    {
+      "id": "tiny-bubble",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "4f4530a6ac7cae5874b2e3d477bddd08644c388c354c016180fa5f0210255498",
+      "file": "tiny-bubble-veryQuiet.wav",
+      "sha256": "729a041072214edb4adb98bdfed9d15a82502320bb317193f648e10c3676bcd2",
+      "frames": 5512,
+      "sampleRate": 44100,
+      "peak": 0.04949951171875
+    },
+    {
+      "id": "tiny-bubble",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "4f4530a6ac7cae5874b2e3d477bddd08644c388c354c016180fa5f0210255498",
+      "file": "tiny-bubble-quiet.wav",
+      "sha256": "8c8788b4a91b44d10eadbad95752ed2fa15df57b884399e5e006c25d1d0045e6",
+      "frames": 5512,
+      "sampleRate": 44100,
+      "peak": 0.098968505859375
+    },
+    {
+      "id": "glass-soft",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "5b1801c12d417b22cdba098ae7fb9e7c5088b8f356d5b58f8a63300814599720",
+      "file": "glass-soft-veryQuiet.wav",
+      "sha256": "56c02df315933195ded4ab75491d5d2eacada8b4444588916e0fc5381c9a1a13",
+      "frames": 6615,
+      "sampleRate": 44100,
+      "peak": 0.04998779296875
+    },
+    {
+      "id": "glass-soft",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "5b1801c12d417b22cdba098ae7fb9e7c5088b8f356d5b58f8a63300814599720",
+      "file": "glass-soft-quiet.wav",
+      "sha256": "c3805df10bc6c93abb07aefc6a6c054a7991756b991c9419976a822c9c967e0e",
+      "frames": 6615,
+      "sampleRate": 44100,
+      "peak": 0.100006103515625
+    },
+    {
+      "id": "low-tap",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "b67cd6692fe2d0ab316111f1bab78fb8a67e932a93ebcda96bc4f81521a1a378",
+      "file": "low-tap-veryQuiet.wav",
+      "sha256": "a1526b971bfe79ac7c1fbe7de9c4c60f496c2955597bbae6e5fadc1a1baf266d",
+      "frames": 4190,
+      "sampleRate": 44100,
+      "peak": 0.04669189453125
+    },
+    {
+      "id": "low-tap",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "b67cd6692fe2d0ab316111f1bab78fb8a67e932a93ebcda96bc4f81521a1a378",
+      "file": "low-tap-quiet.wav",
+      "sha256": "86988d736a3a29f100f9b8c8d6b69be39df58a22581c0307d26ba328dbda1b28",
+      "frames": 4190,
+      "sampleRate": 44100,
+      "peak": 0.0933837890625
+    },
+    {
+      "id": "two-note",
+      "volume": "veryQuiet",
+      "gain": 0.2,
+      "source_sha256": "82564e6431c28f66f31ac1428d2c972bc2283ca55b2034d3b80eb7b73bab02f2",
+      "file": "two-note-veryQuiet.wav",
+      "sha256": "62e3b737ae96c62b9f00f5ad1d9378279683015f56f706fee5c40b7c746b5e68",
+      "frames": 7276,
+      "sampleRate": 44100,
+      "peak": 0.041534423828125
+    },
+    {
+      "id": "two-note",
+      "volume": "quiet",
+      "gain": 0.4,
+      "source_sha256": "82564e6431c28f66f31ac1428d2c972bc2283ca55b2034d3b80eb7b73bab02f2",
+      "file": "two-note-quiet.wav",
+      "sha256": "4c254f61c47ede28053cbd8789ffc5c9e87e9557166a86ea5945ecc892112b51",
+      "frames": 7276,
+      "sampleRate": 44100,
+      "peak": 0.083099365234375
+    }
+  ]
+}
