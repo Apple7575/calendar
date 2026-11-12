@@ -10,6 +10,7 @@ import {useRoutine} from './RoutineProvider';
 import {saveBehind} from './saveBehind';
 import {useStudyAudio} from './StudyAudio';
 import {Action,CardView,Choice,Copy,Link,Page} from './ui';
+import {InfoTip} from './InfoTip';
 
 /**
  * 문장 문제 5개 (BL-67). 고르면 바로 정답·번역·읽기를 보여 주고 "다음". 다시 풀기 반복은 없다.
@@ -20,8 +21,7 @@ export function JapaneseQuizScreen(props:RootScreenProps<'JapaneseQuiz'>){
  const switches=useFeatureSwitches(),rest=<Page title="문장 문제" right={<Link label="닫기" onPress={()=>props.navigation.goBack()}/>}><CardView><Copy>문장 문제를 잠시 쉬어요. 푼 기록은 그대로예요.</Copy></CardView></Page>;
  if(!switches.japaneseQuiz)return rest;
  return <FeatureBoundary name="japanese-quiz" fallback={rest}>{level?<QuizBody {...props} level={level}/>:<Page title="문장 문제" right={<Link label="닫기" onPress={()=>props.navigation.goBack()}/>}>
-  <Copy size={20} weight="800">어떤 난이도로 풀까요?</Copy>
-  <Copy muted>한 번에 5문제씩 풀고, 답을 고르면 읽기·뜻·해설을 볼 수 있어요.</Copy>
+  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy size={20} weight="800">어떤 난이도로 풀까요?</Copy><InfoTip text={['한 번에 5문제씩 풀어요.','답을 고르면 읽기·뜻·해설을 볼 수 있어요.']} label="문장 문제 도움말"/></View>
   <CardView><Copy weight="800">N2 목표 · 100문제</Copy><Copy muted>어휘 뜻 50개 · 빈칸 50개</Copy><Action label="N2 문제 풀기" onPress={()=>setLevel('N2')}/></CardView>
   <CardView><Copy weight="800">N3 · 기존 30문제</Copy><Action label="N3 문제 풀기" secondary onPress={()=>setLevel('N3')}/></CardView>
  </Page>}</FeatureBoundary>;

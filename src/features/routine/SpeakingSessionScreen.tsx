@@ -15,6 +15,7 @@ import {koreanTitle,space} from '../../theme/tokens';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Field,Link,LoadingState,Notice,Page} from './ui';
+import {InfoTip} from './InfoTip';
 import {SpeakingProgress} from './SpeakingHome';
 
 const STOP_TEXT:Record<SpeakingStop,string>={denied:'마이크·음성 인식 권한이 필요해요. 설정에서 허용해 주세요. 지금까지 말한 내용은 남아 있어요.',silent:'한동안 말소리가 들리지 않아 잠시 멈췄어요. 지금까지 말한 내용은 남아 있어요.',failed:'음성 인식이 멈췄어요. 지금까지 말한 내용은 남아 있어요.'};
@@ -148,10 +149,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   return <Page title="말하기 결과" right={close} footer={again?<Action label="한 번 더 말하기" icon="mic-outline" onPress={()=>navigation.replace('SpeakingSession',{topicId:again.id})}/>:undefined}>
    {questionCard}
    <CardView>
-    <Copy variant="section">{earned?earned+'분 · '+(earned*P.wonPerMinute).toLocaleString('ko-KR')+'원을 받았어요':credited?credited.toLocaleString('ko-KR')+'자를 인정했어요':'이번 글자는 인정되지 않았어요'}</Copy>
+    <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="section">{earned?earned+'분 · '+(earned*P.wonPerMinute).toLocaleString('ko-KR')+'원을 받았어요':credited?credited.toLocaleString('ko-KR')+'자를 인정했어요':'이번 글자는 인정되지 않았어요'}</Copy></View><InfoTip text="말한 내용과 AI 답변은 하루 기록에서 다시 볼 수 있어요." label="말하기 기록 도움말"/></View>
     {record.uncounted?<Copy>{SPEAKING_UNCOUNTED_TEXT[record.uncounted]}</Copy>:null}
     <SpeakingProgress data={data} dayKey={dayKey}/>
-    <Copy variant="caption" muted>말한 내용과 AI 답변은 하루 기록에서 다시 볼 수 있어요.</Copy>
    </CardView>
   </Page>;
  }
@@ -161,13 +161,13 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   return <Page title={fb?'AI 답변':'답변 저장됨'} right={close} footer={actions?<View style={{gap:space.xxs}}>{actions}</View>:undefined}>
    {questionCard}
    {fb?<>
-    <CardView><Copy variant="label">되묻는 질문</Copy><Copy {...koreanTitle.props} variant="section" style={koreanTitle.style}>{fb.followUp}</Copy>{fb.followUpKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.followUpKo}</Copy></View>:null}{waiting?<Copy>{waiting}</Copy>:<Copy variant="caption" muted>답하면 글자를 2배로 인정해요. 건너뛰어도 돼요.</Copy>}</CardView>
+    <CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy variant="label">되묻는 질문</Copy>{waiting?null:<InfoTip text={['답하면 글자를 2배로 인정해요.','건너뛰어도 돼요.']} label="되묻는 질문 도움말" style={{marginVertical:-6}}/>}</View><Copy {...koreanTitle.props} variant="section" style={koreanTitle.style}>{fb.followUp}</Copy>{fb.followUpKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.followUpKo}</Copy></View>:null}{waiting?<Copy>{waiting}</Copy>:null}</CardView>
     <CardView><Copy variant="label">잘한 점</Copy><Copy>{fb.good}</Copy>{fb.goodKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.goodKo}</Copy></View>:null}<Copy variant="label">{missedLabel}</Copy><Copy>{fb.missed}</Copy>{fb.missedKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.missedKo}</Copy></View>:null}</CardView>
    </>:busy?null:<Notice tone="warning">아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Notice>}
    {!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
    {busy?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
-   <CardView><Copy variant="caption" muted>{'내가 말한 내용 · '+(record.answerChars??spokenChars(record.answer)).toLocaleString('ko-KR')+'자'}</Copy><Copy>{record.answer}</Copy>{(record.answerChars??0)>record.answer.length?<Copy variant="caption" muted>긴 답변은 앞부분만 저장해요. 글자 수는 말한 만큼 모두 인정해요.</Copy>:null}</CardView>
+   <CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy variant="caption" muted>{'내가 말한 내용 · '+(record.answerChars??spokenChars(record.answer)).toLocaleString('ko-KR')+'자'}</Copy>{(record.answerChars??0)>record.answer.length?<InfoTip text={['긴 답변은 앞부분만 저장해요.','글자 수는 말한 만큼 모두 인정해요.']} label="긴 답변 도움말" style={{marginVertical:-6}}/>:null}</View><Copy>{record.answer}</Copy></CardView>
   </Page>;
  }
  const blocked=!canStartSpeaking(data);

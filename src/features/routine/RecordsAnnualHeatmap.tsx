@@ -5,6 +5,7 @@ import {annualRecordGrid,responseLevel,summarizeRecords,validRecordDate,type Rec
 import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
 import {Action,CardView,Copy} from './ui';
+import {InfoTip} from './InfoTip';
 
 type Props={index:RecordsIndex;dayKey:string;onOpenDay:(date:string)=>void;onStartStudy:()=>void};
 /** Small visual cells have a fully sized date-input/detail alternative below the chart. */
@@ -44,8 +45,7 @@ export const RecordsAnnualHeatmap=memo(function RecordsAnnualHeatmap({index,dayK
      </View>;
     })}
    </View>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>{['0회','1~9회','10~29회','30~59회','60회 이상'].map((label,i)=><View key={label} style={{flexDirection:'row',alignItems:'center',gap:4}}><View style={{width:9,height:9,borderRadius:2,backgroundColor:colors[i]}}/><Copy variant="caption" muted>{label}</Copy></View>)}</View>
-   <Copy variant="caption" muted>빈 테두리는 아직 오지 않은 날, 점선 테두리는 응답 횟수가 남아 있지 않은 날이에요. 같은 카드를 다시 답하면 횟수마다 세요.</Copy>
+   <View style={{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:space.xs}}>{['0회','1~9회','10~29회','30~59회','60회 이상'].map((label,i)=><View key={label} style={{flexDirection:'row',alignItems:'center',gap:4}}><View style={{width:9,height:9,borderRadius:2,backgroundColor:colors[i]}}/><Copy variant="caption" muted>{label}</Copy></View>)}<InfoTip text={['빈 테두리는 아직 오지 않은 날, 점선 테두리는 응답 횟수가 남아 있지 않은 날이에요.','같은 카드를 다시 답하면 횟수마다 세요.']} label="연간 기록 범례 도움말" style={{marginVertical:-8}}/></View>
    <View style={{flexDirection:fontScale>=1.4?'column':'row',gap:space.md}}><View style={{flex:1}}><Copy variant="heading">{summary.responseDays.toLocaleString()}일</Copy><Copy variant="caption" muted>응답한 날</Copy></View><View style={{flex:1}}><Copy variant="heading">{summary.responses.toLocaleString()}회</Copy><Copy variant="caption" muted>기록된 학습 응답</Copy></View></View>
    {!summary.responses?<><Copy muted>이 기간에는 기록된 단어 응답이 없어요. 한 장부터 다시 만나 봐요.</Copy><Action secondary label="단어 학습 열기" onPress={onStartStudy}/></>:null}
    {summary.unknownResponseDays?<Copy variant="caption" muted>횟수가 남아 있지 않은 과거 기록 {summary.unknownResponseDays}일은 합계에서 제외했어요.</Copy>:null}

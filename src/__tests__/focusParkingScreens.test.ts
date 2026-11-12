@@ -53,7 +53,10 @@ describe('writing from the focus menu',()=>{
  test('saving keeps the menu open, empties the field, counts the lines and never touches the timer',async()=>{
   const onPause=jest.fn();
   const c=await mount(clockEl({},onPause));await openMenu(c);await c.press('떠오른 것 적어 두기');
-  expect(c.texts()).toContain('타이머는 멈추지 않아요. 쉬는 시간에 다시 볼 수 있어요.');
+  // 안내는 시트 안 ⓘ(inline)로 접혀 있다가 누르면 아래에 펼쳐진다.
+  expect(c.texts()).not.toContain('타이머는 멈추지 않아요.');
+  await c.tap('적어 두기 도움말');
+  expect(c.texts()).toEqual(expect.arrayContaining(['타이머는 멈추지 않아요.','쉬는 시간에 다시 볼 수 있어요.']));
   const input=()=>c.tree.root.findByType(TextInput);
   expect(input().props.maxLength).toBe(80);
   await renderer.act(async()=>input().props.onChangeText('  카톡 답하기 '));

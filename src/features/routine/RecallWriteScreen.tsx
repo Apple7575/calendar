@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {TextInput} from 'react-native';
+import {TextInput,View} from 'react-native';
 import {RECALL_REWARD,skipRecallWrite,writeRecall} from '../../lib/recallReward';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {RootScreenProps} from '../../navigation/types';
@@ -7,6 +7,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {FeatureBoundary} from './FeatureBoundary';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Link,Page} from './ui';
+import {InfoTip} from './InfoTip';
 
 /**
  * 3줄 꺼내기 A (BL-24 A, 결정 #22·#23). 공부를 마친 직후, 예약 질문 전에 한 번 열린다.
@@ -33,8 +34,7 @@ function RecallWriteBody({navigation,route}:RootScreenProps<'RecallWrite'>){
  const skip=()=>run(s=>skipRecallWrite(s,askId));
  return <Page title="3줄 꺼내기" right={<Link label="오늘은 건너뛰기" onPress={skip}/>}>
   <CardView>
-   <Copy weight="700">{`${subject} · 책을 덮고, 오늘 배운 것 3줄`}</Copy>
-   {first?<Copy muted size={13}>보지 않고 떠올리면 오래 남아요. 1·3·7·30일 뒤 다시 물어봐요.</Copy>:null}
+   <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy weight="700">{`${subject} · 책을 덮고, 오늘 배운 것 3줄`}</Copy></View>{first?<InfoTip text={['보지 않고 떠올리면 오래 남아요.','1·3·7·30일 뒤 다시 물어봐요.']} label="3줄 꺼내기 도움말"/>:null}</View>
    {lines.map((line,i)=><TextInput key={i} accessibilityLabel={`배운 것 ${i+1}`} value={line} onChangeText={v=>setLines(ls=>ls.map((l,j)=>j===i?v:l))} maxLength={200} placeholder={`${i+1}.`} placeholderTextColor={c.textMuted} style={{backgroundColor:c.inputBg,color:c.text,borderRadius:14,padding:14}}/>)}
    <Copy muted size={12}>{full?`3줄을 다 쓰면 +${RECALL_REWARD.writeMinutes}분 · 하루 ${RECALL_REWARD.writesPerDay}번까지`:`한 줄 ${RECALL_REWARD.minLine}자 이상, 서로 다른 3줄이면 +${RECALL_REWARD.writeMinutes}분이에요. 1~2줄도 저장돼요.`}</Copy>
    <Action label={full?`저장 · +${RECALL_REWARD.writeMinutes}분`:'저장'} disabled={!filled.length} onPress={save}/>

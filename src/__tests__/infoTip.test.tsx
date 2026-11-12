@@ -46,3 +46,16 @@ test('placement flips above low anchors and clamps to 16px gutters',()=>{
  expect(infoTipPlacement({x:360,y:700,width:32,height:32},screen)).toEqual({width:300,left:74,bottom:844-700+4});
  expect(infoTipPlacement({x:0,y:100,width:32,height:32},screen)).toEqual({width:300,left:16,top:136});
 });
+
+test('inline mode (inside a sheet) toggles a text block under the label without opening a second modal',async()=>{
+ await renderer.act(async()=>{tree=renderer.create(<InfoTip inline text={['첫 줄','둘째 줄']} label="시트 도움말">{React.createElement('text',null,'제목')}</InfoTip>)});
+ const icon=()=>tree.root.findAll((n:any)=>n.type==='pressable'&&n.props.accessibilityLabel==='시트 도움말')[0];
+ const block=()=>tree.root.findAll((n:any)=>n.type==='view'&&n.props.testID==='info-tip-inline');
+ expect(texts()).toEqual(['제목']);expect(icon().props.accessibilityState).toEqual({expanded:false});expect(block()).toHaveLength(0);
+ await renderer.act(async()=>icon().props.onPress());
+ expect(tree.root.findAllByType('modal')).toHaveLength(0);
+ expect(block()).toHaveLength(1);expect(block()[0].props.accessibilityLiveRegion).toBe('polite');
+ expect(texts()).toEqual(['제목','첫 줄','둘째 줄']);expect(icon().props.accessibilityState).toEqual({expanded:true});
+ await renderer.act(async()=>icon().props.onPress());
+ expect(block()).toHaveLength(0);expect(texts()).toEqual(['제목']);
+});
