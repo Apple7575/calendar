@@ -1,0 +1,177 @@
+{
+  "scope": "Final checked source packet, including a test-only expected-message correction after initial packet; no app changes after tsc/Jest",
+  "files": [
+    {
+      "path": "assets/animals/runtime/C06/dog_idle_highlight_43d1ed8bccfd.json",
+      "sha256": "43d1ed8bccfd0e76890676af41d88ac9e6468362830572371517bc0e3c42ec1e"
+    },
+    {
+      "path": "assets/animals/runtime/C07/fox_idle_highlight_3e0fdfb27afb.json",
+      "sha256": "3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745"
+    },
+    {
+      "path": "assets/animals/runtime/C08/owl_idle_highlight_0e567cee9d2d.json",
+      "sha256": "0e567cee9d2d840ebf8809d0d9a3a7b83c7935f0198193298463783edc162c4c"
+    },
+    {
+      "path": "assets/animals/runtime/C10/ferret_idle_highlight_9ce9f9c3003d.json",
+      "sha256": "9ce9f9c3003d5393566a8a29d29deb764278af4587c619e7993364c4489d0fec"
+    },
+    {
+      "path": "assets/animals/runtime/C11/turtle_idle_highlight_4ca48d7bf611.json",
+      "sha256": "4ca48d7bf6114c3d3d77aaaf7846da2d9a58b85052ca45a4a765b569950e4196"
+    },
+    {
+      "path": "assets/animals/runtime/C13/wolf_idle_highlight_289654298bb2.json",
+      "sha256": "289654298bb227a4b2053da7a0e2584b5926238f67570c55e2236f9533aa141a"
+    },
+    {
+      "path": "assets/animals/runtime/C16/raccoon_idle_highlight_512fd35e2eea.json",
+      "sha256": "512fd35e2eea3e71d7d6c31d6acdea83f3845cb7730757dceb5f6471cb1d6145"
+    },
+    {
+      "path": "assets/animals/runtime/C17/elephant_idle_highlight_7052faa362c5.json",
+      "sha256": "7052faa362c575ff6c3a930328cea54176ad4964e2d40661840b3907e8e7e1c0"
+    },
+    {
+      "path": "assets/animals/runtime/approved-base-allowlist.json",
+      "sha256": "c59e78a3b32f8229800bf489c3c85282e28b83a3006cb3a407a39179bf0fb1d3"
+    },
+    {
+      "path": "assets/animals/runtime/approved-friends-provenance.json",
+      "sha256": "9509e61c5c4d04880b8a69caa90e5c7770c18131eea55cc8255f7fa179079232"
+    },
+    {
+      "path": "assets/animals/runtime/approved-motion-allowlist.json",
+      "sha256": "88ed7dea8f956d2204aa0ddfa1165261f66ec9e1b81de364d880ed8e424aedea"
+    },
+    {
+      "path": "assets/animals/runtime/manifest.json",
+      "sha256": "182ed53da46e677de3c99046990681ccf564e2eacb7eed9fab3f559f9a90d73a"
+    },
+    {
+      "path": "docs/animal-intake-20261112/README.md",
+      "sha256": "42a69f41975046c11697b979ac512633457cabc872e626af9f463c06c3b310ef"
+    },
+    {
+      "path": "docs/animal-intake-20261112/READY-ROOT.md",
+      "sha256": "42cbda56184bf0b8daa23561f55dbd50fb2d1e16a11ab08cce58441f8a60df18"
+    },
+    {
+      "path": "docs/animal-intake-20261112/action-connections.csv",
+      "sha256": "fbd46f02037e0b50b0047060c2e3f6da72e3a4b35802e8fcec0263491e4b4e75"
+    },
+    {
+      "path": "docs/animal-intake-20261112/c05-seven-review-handoff.csv",
+      "sha256": "0e12d20c96a0842244ce11666a2cfbff34a525e2a41a460d87f371d9bb28327b"
+    },
+    {
+      "path": "docs/animal-intake-20261112/c05-seven-review-handoff.json",
+      "sha256": "2654c47ef84bc3dc3582c12410a804f6bdb73cc548ca38c0f03e89203d29a629"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-results.json",
+      "sha256": "2a2aad2985e6af815aebcd78b55ff03d8426daaa643501f039887cb1b01b7c3b"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-runs/20261112T163541/approval-regressions-corrected.log",
+      "sha256": "2eb49e49e8e7350862a6eb9de2b84a4c4e83a3b254fd81c4a0320271a481e34b"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-runs/20261112T163541/approval-regressions.log",
+      "sha256": "383f5987bae65468aa5f4fcac34798d8a9482165fffe51ee8eaeb0787a65b664"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-runs/20261112T163541/related-jest.log",
+      "sha256": "99feaf7f5df7ddea8ef81ccde48ebe70139c47f742c2ce27ce28dac5177a4f50"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-runs/20261112T163541/typecheck.log",
+      "sha256": "4801fdd6d5cc5ec4e77a916816733ddc4e66c0df63cae2e46fe0753aa3678be2"
+    },
+    {
+      "path": "docs/animal-intake-20261112/check-start.json",
+      "sha256": "caafbe905a666d941fb4baa716a3b087b0674a9d5af057d7f32ed2b2205215a9"
+    },
+    {
+      "path": "docs/animal-intake-20261112/diana-idle-final-snapshot.json",
+      "sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+    },
+    {
+      "path": "docs/animal-intake-20261112/idle-registration-result.csv",
+      "sha256": "326399f7407ff709f7f331930f9b034d9352311f122d5bf338e62c225c6aa75f"
+    },
+    {
+      "path": "docs/animal-intake-20261112/idle-registration-result.json",
+      "sha256": "57f22591a812490e28add672f3134e2256fd7ae3c6b06122a87c6ca6c0367a5e"
+    },
+    {
+      "path": "docs/animal-intake-20261112/pending-black-cat.json",
+      "sha256": "035e3d23076cc5d3b68c319d8c97a2be25a142c9dc7f99f99b8d637516664af7"
+    },
+    {
+      "path": "docs/animal-intake-20261112/pending-idle-highlights.json",
+      "sha256": "f494c052532e2b9bbf5e0f1a741817f2fb600cf1b169fc0ceea4274ca32083d0"
+    },
+    {
+      "path": "docs/animal-intake-20261112/ready-sources.json",
+      "sha256": "a71ee96ac83c59d5a33de863b93da6ea9e7417a026c7214f97ef6b180d5db82d"
+    },
+    {
+      "path": "scripts/apply-idle-highlight-approvals.cjs",
+      "sha256": "aa62183a6b98ca52d0cb4b78623ac9497ae0c21b3e6a71c17bc4bdda4b60abbc"
+    },
+    {
+      "path": "scripts/approved-friends-approval.test.cjs",
+      "sha256": "f76a91e89a39ab66791cf2b12f1b355209a81ffcb39b98812a35224fe6551fa1"
+    },
+    {
+      "path": "scripts/audit-animal-intake.py",
+      "sha256": "01fbe63ac8e160a1632da7218dbe9054f1e99d3a7e07870ff5731f75c27223de"
+    },
+    {
+      "path": "scripts/check-approved-friends.cjs",
+      "sha256": "0492fb4742c7ba0afd901ec90861f6032242217a8c733b394bcf187cd00943d9"
+    },
+    {
+      "path": "scripts/generate-animal-registry.cjs",
+      "sha256": "5b0536c57d3b4d157da29a0d906609392fafee0cb6bdfa33a9572f877fa7e67e"
+    },
+    {
+      "path": "scripts/idle-highlight-approval.test.cjs",
+      "sha256": "3c3e92f1137a054b02f7882689e363552e432ad5a5271005d0a145fa39437786"
+    },
+    {
+      "path": "scripts/import-approved-friends.cjs",
+      "sha256": "68ee7e8bdd3d444f3ebf5e05966be4a09dd471252e1029a5694663ff2581aa1f"
+    },
+    {
+      "path": "scripts/lib/animal-approval.cjs",
+      "sha256": "663028db018da5b5cf9829b21de4b8e3def785d54e143581ae0f22a6276c6442"
+    },
+    {
+      "path": "scripts/prepare-animal-allowlist.cjs",
+      "sha256": "546c6618a24b4fd60ffb4e27233ed786d806c7d723d3053338d4b32bb081580b"
+    },
+    {
+      "path": "scripts/prepare-cat-seven-handoff.py",
+      "sha256": "072f202f244a331ecc42e4906e56badab751c8754c1545e461072ccf2f310565"
+    },
+    {
+      "path": "scripts/prepare-idle-highlight-plan.cjs",
+      "sha256": "4a767365e094e77da00495b14082e52fa3f9153177c19e6c1f7c3a93c24b31a0"
+    },
+    {
+      "path": "scripts/run-theo-animal-checks.ps1",
+      "sha256": "962dc639bb5c0681958b58d3ddf88fdb1eb5a87e388bf4d7e0b21c90bb4b2fbf"
+    },
+    {
+      "path": "scripts/verify-idle-highlight-registration.py",
+      "sha256": "b5939216c1e5d4392edf059cd953dd59422105fc2203fde555f9a59ead5140d3"
+    },
+    {
+      "path": "src/features/routine/animalAssets.ts",
+      "sha256": "366565360efff79f52c5dd2f9fa465893e4eea07b1a115a826682325917cf3d8"
+    }
+  ]
+}

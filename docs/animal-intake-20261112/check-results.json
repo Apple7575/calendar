@@ -1,0 +1,58 @@
+{
+  "branch": "feature/theo-animal-allowlist-20261112",
+  "base_head": "2a52c172d92b7c0bea2e1802fd849f821e175daf",
+  "node_regression": {
+    "passed": 12,
+    "failed": 0,
+    "log": "docs\\animal-intake-20261112\\check-runs\\20261112T163541\\approval-regressions-corrected.log",
+    "initial_run": "11/12; changed source correctly rejected earlier than expected; only expected error wording corrected; Node only rerun"
+  },
+  "static_intake": {
+    "candidate_files": 164,
+    "new_species_candidates": 134,
+    "exact_dual_pass": 6,
+    "unique_registered_motions": 29,
+    "black_cat_pending": 7
+  },
+  "typecheck": {
+    "exit_code": 0,
+    "diagnostics": 0,
+    "log": "docs\\animal-intake-20261112\\check-runs\\20261112T163541\\typecheck.log"
+  },
+  "related_jest": {
+    "suites_passed": 6,
+    "tests_passed": 33,
+    "failed": 0,
+    "log": "docs\\animal-intake-20261112\\check-runs\\20261112T163541\\related-jest.log"
+  },
+  "commit": "PREPARED_AFTER_PASS",
+  "rendered": false,
+  "native_iphone_verified": false,
+  "source_fit_activity_boundaries_unchanged": true,
+  "idle_extension_tests": "PASS_INCLUDED_IN_12_NODE_TESTS",
+  "idle_preflight": {
+    "exact_june_candidates": 8,
+    "eye_shape_layers_changed_each": 2,
+    "non_eye_geometry_and_all_transforms_unchanged": true,
+    "runtime_writes": 0
+  },
+  "c05_handoff": {
+    "files": 7,
+    "theo_existing_png": 105,
+    "june_existing_png": 189,
+    "new_render_count": 0
+  },
+  "idle_registration": {
+    "replacements": 8,
+    "new_motions": 0,
+    "exact_static_verification": "PASS",
+    "lazy_loader_order_body_preserved": true,
+    "fit_unchanged": true,
+    "feature_worktree_only": true
+  },
+  "cpu_slot": "RETURNED_GENERAL_364",
+  "checks_read_before_commit": true,
+  "finished_at": "2026-11-12T07:38:34.999604+00:00",
+  "raw_log_originals_preserved": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\review\\theo-idle-eight-20261112\\raw-check-logs\\20261112T163541",
+  "repository_logs": "UTF8 whitespace-normalized copies; raw output preserved outside repo"
+}
