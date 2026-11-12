@@ -6,7 +6,7 @@
 
 설정 → 얼굴·착샷 찍기 → 얼굴 → 착샷 → 정확바이트 중복 확인 → 두 장 저장 흐름이에요. 다시 찍기·취소는 저장 전 촬영분에만 적용해요. 하루는 기존 `routineDay`의 기기 로컬 새벽 4시 기준이고 촬영 ISO 시각과 따로 표시해요. 저장된 하루 기록은 교체하지 않아요.
 
-`DailyLookScreen.tsx`의 `DAILY_LOOK_SOURCE_REVIEW.state`는 **pending**이에요. Ada의 최종 정확 소스 검토 전에는 로컬 runtime/owner를 생성하지 않아요. 준비된 RN 화면은 주입형 runtime으로 테스트해요. 승인 뒤 이 한 경계만 approved로 변경하면 기존 화면이 실제 native 어댑터를 생성해요. 계정이 준비되지 않으면 guest 저장소로 우회하지 않아요.
+`DailyLookScreen.tsx`의 `DAILY_LOOK_SOURCE_REVIEW.state`는 **approved**예요. Ada가 2026-11-12 정확 소스 fb88ff2b의 gate 한 줄 변경을 승인했어요. 기존 useMemo 경계는 pending 또는 미준비 owner에서 생성0, approved이며 준비된 계정에서만 native 어댑터를 연결해요. 계정이 준비되지 않으면 guest 저장소로 우회하지 않아요. 이 연결은 실제 Expo IO·카메라·실기기/UI·출시 승인을 뜻하지 않아요.
 
 키는 `routine.daily-look.v1.<UTF16-hex scope>`, 사진은 문서 `daily-look/<scope>/<sessionUUID>-<role>-<storageUUID>.jpg`예요. 최대 60 UTF16 코드 단위의 비어 있지 않은 accountId만 허용하고 원래 계정 문자열을 파일명에 쓰지 않아요. metadata에는 임시 URI/사진 바이트/EXIF/위치를 넣지 않아요. 종이루틴·옷장·일기 사진과 비교하거나 저장소를 함께 쓰지 않아요.
 

@@ -110,6 +110,8 @@ describe('native file guard algorithm with synthetic file ports (no Expo disk IO
    expect(()=>copyDailyLookPhoto(scope,'file:///cache/new.jpg',name,ports)).toThrow('destination exists');expect(ports.copy).not.toHaveBeenCalled();expect(sizes.get(target)).toBe(50);
    sizes.delete(target);ports.copy=jest.fn((_source,target)=>{sizes.set(target,1)});
    expect(()=>copyDailyLookPhoto(scope,'file:///cache/new.jpg',name,ports)).toThrow('copy failed');expect(sizes.get('file:///cache/new.jpg')).toBe(200);
+   sizes.delete(target);ports.copy=jest.fn(()=>{throw new Error('synthetic copy IO')});
+   expect(()=>copyDailyLookPhoto(scope,'file:///cache/new.jpg',name,ports)).toThrow('synthetic copy IO');expect(sizes.get('file:///cache/new.jpg')).toBe(200);
  });
  it('rejects missing/empty/oversize source, bad scope and invalid filename',()=>{
    const {ports,sizes}=files();for(const size of [0,30_000_001]){sizes.set('file:///cache/new.jpg',size);expect(()=>copyDailyLookPhoto(scope,'file:///cache/new.jpg',name,ports)).toThrow();}

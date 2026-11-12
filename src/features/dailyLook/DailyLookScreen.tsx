@@ -6,7 +6,7 @@ import {createDailyLookLocal} from '../../lib/dailyLookLocal';
 import {DailyLookExperience,type DailyLookRuntime} from './DailyLookExperience';
 
 /** Only Ada's exact-source review can change this activation gate. No native writer is created while pending. */
-export const DAILY_LOOK_SOURCE_REVIEW=Object.freeze({state:'pending' as 'pending'|'approved'});
+export const DAILY_LOOK_SOURCE_REVIEW=Object.freeze({state:'approved' as 'pending'|'approved'});
 export function DailyLookScreen(){
  const routine=useOptionalRoutine(),navigation=useNavigation();
  const accountId=routine?.ready?routine.accountId:undefined,day=routine?.dayKey;
