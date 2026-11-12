@@ -117,3 +117,4 @@ test('#9SL5U synthetic finish/reservation return still exposes English subject e
  expect(mockState.data.bookTimer?.phase).toBe('idle');await mount(<StudyHomeScreen/>);await tab('focus');await click(subject('영어'));
  expect(mockNav.navigate).toHaveBeenLastCalledWith('BookStudy',{subject:'영어'});expect(routineDay()).toBe('2026-11-12');
 });
+jest.mock('../features/routine/NudgeToast',()=>({useNudgeToast:()=>{}}));

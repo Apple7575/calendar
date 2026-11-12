@@ -107,7 +107,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
 
  const keepAction=<Action label="계속 공부" disabled={busy} onPress={keepGoing}/>,finishAction=<Action secondary label={'마치기'+(penaltyLabel(focusQuitPenalty(data))?' · '+penaltyLabel(focusQuitPenalty(data)):'')} disabled={busy} onPress={finish}/>;
 
- return <View testID="earned-reward-page"style={{flex:1,backgroundColor:c.background}}>
+ return <View testID="earned-reward-page"style={{flex:1,backgroundColor:c.background,overflow:'hidden'}}>
   <StatusBar style="light"/><AnimalSharedLayer id="celebration_effects" animated/>
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
    {/* 친구는 카드·버튼 뒤에 크게, 아래쪽은 카드 뒤로 잘려도 된다(결정 #54 A). 세로에서는 뛰어오른 머리가 잘리지 않게 위를 열어 둔다. 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}

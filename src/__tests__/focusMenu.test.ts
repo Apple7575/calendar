@@ -111,3 +111,4 @@ test('#34: the wait after a rest says the cumulative mark too, not the stage len
  expect(t).toContain('5분까지 집중 시작');expect(t).not.toContain('3분까지');
  await c.done();
 });
+jest.mock('../features/routine/NudgeToast',()=>({useNudgeToast:()=>{}}));

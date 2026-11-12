@@ -4,10 +4,11 @@ import {connectGradeSwitch,gradeBonusMinutes} from '../lib/wordGrade';
 import {MY_DECK_ID} from '../lib/myWordsId';
 import {captureStudySecondsReceipt,confirmStudySecondsReceipt,createStudySecondsBoundary,studySecondsWordStepTitle,studySecondsCompletionDetail} from '../features/routine/studySecondsToast';
 
+import type {Grade} from 'ts-fsrs';
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 const now=new Date('2026-11-12T09:00:00+09:00'),day=routineDay(now);
 function seed(count=12){const d=addDeck(emptyData(),'toast',Array.from({length:count},(_,i)=>({front:`word${i}`,back:'뜻'})),'toast',now);d.newLimit=count;return planStudy(d,day);}
-function transaction(grade:Rating=Rating.Good,before=seed()){
+function transaction(grade:Grade=Rating.Good,before=seed()){
  const word=nextStudyWord(before,day,'full',now)!;
  const after=answerWord(before,day,word.id,grade,now,1,'full',undefined,word.card.reps);
  return {before,after,wordId:word.id,receipt:captureStudySecondsReceipt(before,after,day,word.id)};
@@ -20,7 +21,7 @@ test.each([[Rating.Good,1],[Rating.Easy,2]] as const)('receipt uses the actual t
  expect(t.receipt!.eventKey).toContain(t.after.reviewHistory!.at(-1)!.id);
  expect(confirmStudySecondsReceipt(t.receipt,t.after,day)).toEqual(t.receipt);
 });
-test.each([Rating.Again,Rating.Hard])('zero delta grade %s never creates a receipt',grade=>{
+test.each([Rating.Again,Rating.Hard] as const)('zero delta grade %s never creates a receipt',grade=>{
  const t=transaction(grade);expect(t.receipt).toBeNull();
 });
 test('switch off and a model no-op create no receipt even when the grade button predicted a reward',()=>{
