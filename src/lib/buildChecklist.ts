@@ -27,6 +27,7 @@ export const BUILD_CHECKS:BuildChecklist[]=[
   {id:'study-focus-subject',title:'8 · 집중 주제는 한 곳',how:'집중 탭에서 위쪽 칩으로 주제를 고르면 아래 시작 카드가 그 주제로 시작하고, 다음 화면에서 다시 묻지 않나요?'},
   {id:'tips-everywhere',title:'9 · 안내는 ⓘ 안으로',how:'시간 지갑·관문·기록·라디오 등에서 긴 안내가 ⓘ 안으로 들어갔나요? 열린 창 안의 ⓘ는 그 자리에서 펼쳐지나요?'},
   {id:'commute-settings-card',title:'10 · 통근 라디오 설정 카드',how:'⚙를 누르면 집중 타이머 메뉴 같은 카드가 열리고 들을 내용·속도·한국어 표시를 바꿀 수 있나요?'},
+  {id:'eye-highlights',title:'11 · 친구 눈 하이라이트',how:'여우·부엉이·족제비·거북이·늑대·너구리·코끼리·강아지를 홈 친구로 골랐을 때 눈에 흰 반짝임이 보이나요? 앨범 그림에도 보이나요? (사슴·사자는 다음 빌드)'},
   {id:'later-schedule-real',title:'나중에 · 실제 일정으로 팝업',how:'실제 캘린더 일정이 있는 날 팝업 내용·순서가 맞는지, 축하와 같이 떠도 둘 다 닫히는지 봐 주세요.',later:true},
  ]},
  {build:61,notes:[
