@@ -1,5 +1,6 @@
 // BL-56: 빌드 56 앱 안 확인표 — 16줄(약 5분) + "나중에 할 것"은 따로, PM 글의 수에는 넣지 않는다(빌드 55 BL-40과 같은 틀).
 import {BUILD_CHECKS,buildCheckReport} from '../lib/buildChecklist';
+import {HOLD_SECONDS} from '../lib/useGate';
 
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 
@@ -26,7 +27,7 @@ describe('빌드 56 확인표',()=>{
  it('팀장이 고른 항목이 빠지지 않는다',()=>{
   // BL-55 관문
   expect(how('gate-locked')).toContain('관문 지나고');
-  expect(how('gate-hold')).toContain('두 손가락');expect(how('gate-hold')).toContain('30초');expect(how('gate-hold')).toContain('이상해요');
+  expect(how('gate-hold')).toContain('두 손가락');expect(how('gate-hold')).toContain(`${HOLD_SECONDS}초`);expect(how('gate-hold')).toContain('이상해요');
   // 다 쓰면 다시 잠김은 평소 쓰다 보면 보여서 나중에, 통행권 5분 안내도 같이(Felix 리뷰)
   expect(now.some(i=>i.id.includes('relock'))).toBe(false);
   expect(how('later-gate-relock')).toContain('다시 잠기');expect(how('later-gate-relock')).toContain('5분');
