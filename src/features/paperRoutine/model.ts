@@ -15,6 +15,8 @@ export function createPaperSheet(id:string,targetDay:string,todos:string[],creat
 export function paperStage(s:PaperSheet){return s.morningPhoto?'paired':s.nightPhoto?'nightCaptured':'prepared';}
 export function attachPaperPhoto(s:PaperSheet,phase:'night'|'morning',photo:PaperPhoto,confirmedId:string):PaperSheet{
  assertPhoto(photo);
+ if(s.nightPhoto!==undefined)assertPhoto(s.nightPhoto);
+ if(s.morningPhoto!==undefined)assertPhoto(s.morningPhoto);
  if(s.id!==confirmedId)throw new Error('인쇄된 종이 ID가 같은지 확인해 주세요.');
  if(phase==='morning'&&!s.nightPhoto)throw new Error('어젯밤 사진을 먼저 연결해 주세요.');
  const key=phase==='night'?'nightPhoto':'morningPhoto';
@@ -30,7 +32,7 @@ export function parsePaperState(raw:string|null):PaperState{
   if(!s||!Array.isArray(s.todos)||typeof s.id!=='string'||typeof s.targetDay!=='string'||typeof s.createdAt!=='string'||typeof s.morningMemo!=='string'||s.morningMemo.length>1000)throw new Error('종이 기록을 확인하지 못했어요.');
   createPaperSheet(s.id,s.targetDay,s.todos,s.createdAt);
   if(ids.has(s.id))throw new Error('중복된 종이 ID가 있어요.');ids.add(s.id);
-  if(s.nightPhoto)assertPhoto(s.nightPhoto);if(s.morningPhoto){assertPhoto(s.morningPhoto);if(!s.nightPhoto)throw new Error('밤 사진 연결을 확인하지 못했어요.');}
+  if(s.nightPhoto!==undefined)assertPhoto(s.nightPhoto);if(s.morningPhoto!==undefined){assertPhoto(s.morningPhoto);if(s.nightPhoto===undefined)throw new Error('밤 사진 연결을 확인하지 못했어요.');}
  }
  return state;
 }
