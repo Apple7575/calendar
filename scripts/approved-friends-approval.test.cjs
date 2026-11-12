@@ -51,3 +51,57 @@ test('checker refuses a changed base even when its self-reported provenance is r
   [path.join(root,'approved-friends-provenance.json'),Buffer.from(JSON.stringify(records))]
  ])),/Base differs from fixed visual approval/);
 });
+
+test('a changed motion cannot gain approval by rewriting the intake hash',()=>{
+ const record=provenance.files.find(file=>file.animal==='alpaca'&&file.action==='wave');
+ const altered=Buffer.concat([fs.readFileSync(path.join(root,record.runtime)),Buffer.from(' ')]);
+ const decisions=provenance.files.filter(file=>file.action!=='idle').map(file=>({animal:file.animal,action:file.action,sha256:file===record?sha(altered):file.sha256,june:'PASS_VISUAL',diana:'PASS_VISUAL',visual_pass:true}));
+ assert.throws(()=>run('import-approved-friends.cjs',new Map([
+  [path.resolve(sourceRoot,record.source),altered],
+  [reviewFile,Buffer.from(JSON.stringify({motion_final_passes:decisions}))],
+ ])),/missing fixed motion approval/);
+});
+
+test('a late missing approval leaves all existing runtime bytes untouched',()=>{
+ const filename=path.join(__dirname,'import-approved-friends.cjs'),requireFromScript=createRequire(filename);
+ let writes=0;
+ const fakeFs={...fs,readFileSync:(name,encoding)=>{
+  const full=path.resolve(name);
+  if(full===reviewFile)return JSON.stringify({motion_final_passes:[]});
+  const record=provenance.files.find(file=>path.resolve(sourceRoot,file.source)===full);
+  return fs.readFileSync(record?path.join(root,record.runtime):name,encoding);
+ },writeFileSync:()=>writes++,mkdirSync:()=>{}};
+ assert.throws(()=>vm.runInNewContext(fs.readFileSync(filename,'utf8'),{
+  require:name=>name==='fs'?fakeFs:requireFromScript(name),__dirname,process:{argv:['node',filename,sourceRoot,reviewFile]},console:{log:()=>{}}
+ }),/remove an existing runtime action/);
+ assert.equal(writes,0);
+});
+
+test('loader generation refuses pending or missing approved source SHA metadata',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+ const clip=manifest.find(row=>row.id==='C09').actions.A02;
+ delete clip.approved_source_sha256;
+ assert.throws(()=>run('generate-animal-registry.cjs',new Map([
+  [path.join(root,'manifest.json'),Buffer.from(JSON.stringify(manifest))],
+ ])),/approved source SHA/);
+});
+
+test('a changed registered motion is refused despite rewritten self-reported metadata',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+ const clip=manifest.find(row=>row.id==='C09').actions.A02;
+ const altered=Buffer.concat([fs.readFileSync(path.join(root,clip.json)),Buffer.from(' ')]);
+ clip.approved_source_sha256=sha(altered);clip.bytes=altered.length;
+ assert.throws(()=>run('generate-animal-registry.cjs',new Map([
+  [path.join(root,'manifest.json'),Buffer.from(JSON.stringify(manifest))],
+  [path.join(root,clip.json),altered],
+ ])),/approved source SHA/);
+});
+
+test('an approved motion cannot be silently assigned to a different activity',()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
+ const actions=manifest.find(row=>row.id==='C09').actions;
+ actions.A08=actions.A02;
+ assert.throws(()=>run('generate-animal-registry.cjs',new Map([
+  [path.join(root,'manifest.json'),Buffer.from(JSON.stringify(manifest))],
+ ])),/unreviewed activity slot/);
+});
