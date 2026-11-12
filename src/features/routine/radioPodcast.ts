@@ -1,0 +1,34 @@
+import type {LongProgram} from '../../lib/longRadio';
+import translations from '../../../assets/radio/translations/n2-jp-ko-reviewed-20261112.json';
+export const RADIO_PODCAST_RATES=[1,1.25,1.5,1.75,2] as const;
+/** Text comparison only; never a pronunciation/accuracy score or a reward verdict. */
+export function radioTranscriptMatches(original:string,heard:string){
+ const normalize=(value:string)=>value.normalize('NFC').replace(/[\s\p{P}\p{S}]/gu,'');
+ return !!normalize(heard)&&normalize(original)===normalize(heard);
+}
+
+export type RadioCollection={id:'n2'|'original';title:string;description:string;episodes:LongProgram[]};
+export function radioCollections(programs:LongProgram[]):RadioCollection[]{
+ return [
+  {id:'n2' as const,title:'일본어 긴 라디오 · N2',description:'일상 속 생각을 일본어 이야기로 들어요.',episodes:programs.filter(p=>p.id.startsWith('n2-'))},
+  {id:'original' as const,title:'아침 산책 · N3',description:'익숙한 아침 이야기부터 가볍게 들어요.',episodes:programs.filter(p=>!p.id.startsWith('n2-'))},
+ ].filter(c=>c.episodes.length>0);
+}
+export type RadioPracticeLine={parentIndex:number;start:number;end:number;spanUnit:'unicode-code-point'|'utf16';text:string;key:string;ko?:string};
+/** Reviewed stable-ID text only. Audio is never inferred from translation readiness. */
+export function shadowLines(program:LongProgram):RadioPracticeLine[]{
+ const reviewed=translations.entries.filter(entry=>entry.programId===program.id);
+ if(reviewed.length){
+  const mapped=reviewed.map(entry=>{
+   const parentIndex=program.sentences.findIndex(parent=>String(parent.id)===String(entry.legacyParagraphId)&&parent.audio===entry.legacyAudioKey);
+   const parent=program.sentences[parentIndex];
+   if(!parent||entry.reviewed!==true||entry.sourceSpan.unit!=='unicode-code-point'||Array.from(parent.ja).slice(entry.sourceSpan.start,entry.sourceSpan.end).join('')!==entry.ja)return null;
+   return {parentIndex,start:entry.sourceSpan.start,end:entry.sourceSpan.end,spanUnit:'unicode-code-point' as const,text:entry.ja,key:entry.sentenceId,ko:entry.ko};
+  });
+  if(mapped.every(line=>line!==null))return mapped;
+ }
+ return program.sentences.flatMap((parent,parentIndex)=>{
+  const matches=[...parent.ja.matchAll(/[^。！？]+[。！？]*(?:[」』”])?/gu)];
+  return matches.filter(m=>m[0].trim()).map(m=>({parentIndex,start:m.index!,end:m.index!+m[0].length,spanUnit:'utf16' as const,text:m[0],key:`${program.id}:${parent.id}:${m.index}`,ko:undefined as string|undefined}));
+ });
+}
