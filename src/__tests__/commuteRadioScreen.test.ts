@@ -14,6 +14,9 @@ jest.mock('../features/routine/ui',()=>{
   Action:({label,disabled,onPress}:any)=>R.createElement(Text,{testID:'action',disabled,onPress},label),Link:({label,onPress}:any)=>R.createElement(Text,{testID:'link',onPress},label),
   IconAction:({label,onPress}:any)=>R.createElement(Text,{testID:'icon-action',accessibilityRole:'button',accessibilityLabel:label,onPress},label),Icon:()=>null};
 });
+// 듣기 설정은 집중 타이머 ⋯ 메뉴와 같은 카드(FocusMenuCard), 안내는 ⓘ 말풍선(InfoTip). 카드는 열렸을 때만 내용을 그린다.
+jest.mock('../features/routine/FocusParking',()=>({FocusMenuCard:({open,testID,children}:any)=>open?require('react').createElement(require('react-native').View,{testID},children):null}));
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title}:any)=>R.createElement(Text,null,title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
@@ -143,10 +146,13 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  // content/speed lists and the long explanation are not on the main screen until asked for
  expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio').length).toBe(0);
  expect(allText(tree)).not.toContain('기록·보상에 들어가지 않아요');
- await renderer.act(async()=>press(tree,'통근 라디오 안내 보기').props.onPress());
- expect(allText(tree)).toContain('기록·보상에 들어가지 않아요');
+ const tip=tree.root.findAll((n:any)=>n.type==='InfoTip'&&n.props.label==='통근 라디오 안내 보기')[0];
+ expect([tip.props.text].flat().join(' ')).toContain('기록·보상에 들어가지 않아요');
  await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
+ // #DZRN6: settings open as the timer-menu style card, not an inline section
+ expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.children==='듣기 설정').length).toBe(1);
  expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function').length).toBe(7);
+ expect(allText(tree)).toContain('한국어 표시');
  // previous/next are off before listening
  expect(press(tree,'이전 녹음').props.disabled).toBe(true);expect(press(tree,'다음 녹음').props.disabled).toBe(true);
  await renderer.act(async()=>tree.unmount());
@@ -162,5 +168,21 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  mockPlayer.state={...mockPlayer.state,index:steps.length-1,card:2,step:steps[steps.length-1]};
  await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
  expect(allText(tree)).toContain('마지막 녹음이에요');expect(press(tree,'다음 녹음').props.disabled).toBe(true);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('#DZRN6 settings card: Korean switch drives the same state as the quick toggle, content is locked while listening',async()=>{
+ mockPlayer.state={status:'playing',index:1,total:2,card:1,cards:1,step:{front:'会社',kind:'sentence',wordMeaning:'회사',sentence:'会社へ行きます。',sentenceMeaning:''}};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ const card=()=>tree.root.findAllByType(Text).filter((n:any)=>n.props.children==='듣기 설정');
+ expect(card().length).toBe(0);
+ await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
+ expect(press(tree,'예문만').props.disabled).toBe(true);
+ expect(allText(tree)).toContain('들을 내용을 바꾸려면 먼저 그만 듣기를 눌러 주세요.');
+ const korean=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='한국어 표시'&&typeof n.props.onValueChange==='function')[0];
+ await renderer.act(async()=>korean.props.onValueChange(false));
+ expect(allText(tree)).not.toContain('단어 뜻 · 회사');
+ const quick=tree.root.findAll((n:any)=>n.props.accessibilityRole==='switch'&&typeof n.props.onPress==='function')[0];
+ expect(quick.props.accessibilityState.checked).toBe(false);
  await renderer.act(async()=>tree.unmount());
 });

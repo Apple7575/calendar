@@ -9,6 +9,7 @@ import {radii,space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {UseGateModes} from './UseGateModes';
 import {Action,CardView,Copy,Link,Notice,Page} from './ui';
+import {InfoTip} from './InfoTip';
 
 type Mode='hold'|'words';
 type Disclosure={revision:ReturnType<typeof useRoutine>['data']['words'];id:string;front:string;back:string};
@@ -109,7 +110,7 @@ export function UseGateScreen({navigation,route}:RootScreenProps<'UseGate'>){
  const reveal=()=>{if(inFlight.current||!word)return;setFlipped({revision:data.words,id:word.id,front:word.front,back:word.back});AccessibilityInfo.announceForAccessibility?.('한국어 뜻을 공개했어요')};
  const close=<Link label="닫기" disabled={busy} onPress={()=>{resetHold();navigation.goBack()}}/>;
 
- if(done!==null)return <Page title="앱 열기 전 관문" right={close}><CardView><Copy variant="section">{`최대 ${done}분 통행권을 받았어요`}</Copy><Copy muted>남은 총시간 범위에서만 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠지고, 통행권이나 총시간을 다 쓰면 다시 잠겨요.</Copy>{refreshError?<Notice>통행권은 받았지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}</CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
+ if(done!==null)return <Page title="앱 열기 전 관문" right={close}><CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="section">{`최대 ${done}분 통행권을 받았어요`}</Copy></View><InfoTip text={['남은 총시간 범위에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠지고, 통행권이나 총시간을 다 쓰면 다시 잠겨요.']} label="통행권 도움말"/></View>{refreshError?<Notice>통행권은 받았지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}</CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
  if(!view.active)return <Page title="앱 열기 전 관문" right={close}><Notice tone="warning">{home.current&&error?error:'시간 사용을 켜야 관문을 지날 수 있어요.'}</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
 
  const wordActions=mode==='words'&&word?<View style={{gap:space.xs}}>
@@ -117,7 +118,7 @@ export function UseGateScreen({navigation,route}:RootScreenProps<'UseGate'>){
   <Action label={busy?'통행권 여는 중…':error?`다시 시도 · ${minutes}분 열기`:shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음 단어'} disabled={busy} loading={busy} onPress={nextWord}/>
  </View>:undefined;
  return <Page title="앱 열기 전 관문" right={close} scrollEnabled={mode!=='hold'} footer={wordActions}>
-  <View style={{gap:space.xxs}}><Copy>{`지나면 최대 ${minutes}분 통행권을 받아요.`}</Copy><Copy variant="caption" muted>남은 총시간 범위에서만 쓸 수 있어요. 쓴 만큼 남은 시간에서 빠져요. 채점·보상은 없어요.</Copy></View>
+  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy>{`지나면 최대 ${minutes}분 통행권을 받아요.`}</Copy></View><InfoTip text={['남은 총시간 범위에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠져요.','채점·보상은 없어요.']} label="통행권 도움말"/></View>
   {view.passLeft>0?<Notice tone="info">{`지금 통행권이 ${view.passLeft}분 남아 있어요.`}</Notice>:null}
   {total?<UseGateModes value={mode} disabled={busy} onChange={chooseMode} items={[{id:'hold',label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words',label:`단어 ${total}장 보기`}]}/>:<Notice>{`아직 본 단어가 없어요. 두 손가락 ${HOLD_SECONDS}초로 지나갈 수 있어요.`}</Notice>}
   {error?<Notice tone="error">{error}</Notice>:null}

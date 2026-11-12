@@ -56,34 +56,52 @@
       "character": "C06",
       "animal": "dog",
       "action": "idle",
-      "source": "dog/base/dog_idle.json",
-      "runtime": "C06/dog_idle.json",
-      "sha256": "9c925e9a016f7b508689efc4f88962f82c99e4736fcfb7ce9fd2ebb9aaa346fc",
-      "bytes": 22884,
+      "source": "dog/revisions/eye-blackcat-r1/dog_idle.json",
+      "runtime": "C06/dog_idle_highlight_43d1ed8bccfd.json",
+      "sha256": "43d1ed8bccfd0e76890676af41d88ac9e6468362830572371517bc0e3c42ec1e",
+      "bytes": 24430,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C07",
       "animal": "fox",
       "action": "idle",
-      "source": "fox/base/fox_idle.json",
-      "runtime": "C07/fox_idle.json",
-      "sha256": "d1335894e7e258c59d3cf73537d70e01104b9dfca55e7daea4b82dfe83c2e8a9",
-      "bytes": 17928,
+      "source": "fox/revisions/eye-highlight-r3/fox_idle.json",
+      "runtime": "C07/fox_idle_highlight_3e0fdfb27afb.json",
+      "sha256": "3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745",
+      "bytes": 19322,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C08",
       "animal": "owl",
       "action": "idle",
-      "source": "owl/base/owl_idle.json",
-      "runtime": "C08/owl_idle.json",
-      "sha256": "41de608bd194391b8eba2198a9d6aa60a97b1e1b392e77b615a175bdef10cd6d",
-      "bytes": 13882,
+      "source": "owl/revisions/eye-blackcat-r1/owl_idle.json",
+      "runtime": "C08/owl_idle_highlight_0e567cee9d2d.json",
+      "sha256": "0e567cee9d2d840ebf8809d0d9a3a7b83c7935f0198193298463783edc162c4c",
+      "bytes": 16392,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C09",
@@ -133,23 +151,35 @@
       "character": "C10",
       "animal": "ferret",
       "action": "idle",
-      "source": "ferret/base/ferret_idle.json",
-      "runtime": "C10/ferret_idle.json",
-      "sha256": "cddcbb3e715c421d6428c45bdcbc62c8815b8b90a57bc26c24933920029955ea",
-      "bytes": 16515,
+      "source": "ferret/motions/highlight-r2/base/ferret_idle.json",
+      "runtime": "C10/ferret_idle_highlight_9ce9f9c3003d.json",
+      "sha256": "9ce9f9c3003d5393566a8a29d29deb764278af4587c619e7993364c4489d0fec",
+      "bytes": 18151,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C11",
       "animal": "turtle",
       "action": "idle",
-      "source": "turtle/base/turtle_idle.json",
-      "runtime": "C11/turtle_idle.json",
-      "sha256": "02fe587a9858713147e97d6f361d9d6e2c8744291c4b0b32710bed764967853d",
-      "bytes": 14568,
+      "source": "turtle/revisions/eye-blackcat-r1/turtle_idle.json",
+      "runtime": "C11/turtle_idle_highlight_4ca48d7bf611.json",
+      "sha256": "4ca48d7bf6114c3d3d77aaaf7846da2d9a58b85052ca45a4a765b569950e4196",
+      "bytes": 17108,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C12",
@@ -166,12 +196,18 @@
       "character": "C13",
       "animal": "wolf",
       "action": "idle",
-      "source": "wolf/base/wolf_idle.json",
-      "runtime": "C13/wolf_idle.json",
-      "sha256": "2bcf8e595899f29d395c3689dc05e9e47abb8a93bd3a8c7872feda847bbb9972",
-      "bytes": 17947,
+      "source": "wolf/revisions/eye-highlight-r3/wolf_idle.json",
+      "runtime": "C13/wolf_idle_highlight_289654298bb2.json",
+      "sha256": "289654298bb227a4b2053da7a0e2584b5926238f67570c55e2236f9533aa141a",
+      "bytes": 19341,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C14",
@@ -232,23 +268,35 @@
       "character": "C16",
       "animal": "raccoon",
       "action": "idle",
-      "source": "raccoon/base/raccoon_idle.json",
-      "runtime": "C16/raccoon_idle.json",
-      "sha256": "18f33f3906c4d59263d58cbff0e2d4008c8796070aac7b2530330bf99ee53067",
-      "bytes": 19664,
+      "source": "raccoon/motions/highlight-r2/base/raccoon_idle.json",
+      "runtime": "C16/raccoon_idle_highlight_512fd35e2eea.json",
+      "sha256": "512fd35e2eea3e71d7d6c31d6acdea83f3845cb7730757dceb5f6471cb1d6145",
+      "bytes": 21300,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     },
     {
       "character": "C17",
       "animal": "elephant",
       "action": "idle",
-      "source": "elephant/revisions/mouth-face-r1/elephant_after.json",
-      "runtime": "C17/elephant_idle.json",
-      "sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583",
-      "bytes": 20941,
+      "source": "elephant/revisions/eye-highlight-r3/elephant_idle.json",
+      "runtime": "C17/elephant_idle_highlight_7052faa362c5.json",
+      "sha256": "7052faa362c575ff6c3a930328cea54176ad4964e2d40661840b3907e8e7e1c0",
+      "bytes": 22335,
       "approval": "CEO_BASE_APPROVED",
-      "native_iphone_verified": false
+      "native_iphone_verified": false,
+      "highlight_review": {
+        "june": "PASS_BASE_HIGHLIGHT",
+        "diana": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+        "june_document_sha256": "cf993982b379cc0b57cc9d1f1c790415415396bc5b78fb63348f760e8f46ac50",
+        "diana_document_sha256": "e880f6a86f8134755a98a02dc8dfa08b20d24c77d37169696fd9101025b3a60b"
+      }
     }
   ],
   "native_iphone_verified": false

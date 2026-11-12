@@ -10,6 +10,7 @@ import {ThemeOverride, useTheme} from '../../theme/ThemeContext';
 import {focusTheme} from '../../theme/themes';
 import {useRoutine} from './RoutineProvider';
 import {Copy, Icon, Link} from './ui';
+import {InfoTip} from './InfoTip';
 import {useReducedMotion} from './motion';
 import type {Ionicons} from '@expo/vector-icons';
 
@@ -64,8 +65,7 @@ function FocusNoiseSheet({choice, close}: {choice: FocusNoise; close: () => void
   return <View style={{flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(20,30,25,0.35)'}}>
     <Pressable accessibilityRole="button" accessibilityLabel="집중 소리 닫기" onPress={close} style={{position: 'absolute', top: 0, left: 0, right: 0, bottom: 0}}/>
     <View testID="focus-noise-sheet" style={{width: '100%', maxWidth: 560, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: c.card, paddingHorizontal: 22, paddingTop: 16, paddingBottom: Math.max(insets.bottom, 16), gap: 6}}>
-      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}><Copy size={20} weight="800">집중 소리</Copy><Link label="닫기" onPress={close}/></View>
-      <Copy muted size={13}>집중하는 동안만 나오고, 휴식이 시작되면 멈춰요. 다른 앱 음악과 같이 들을 수 있어요.</Copy>
+      <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start'}}><InfoTip inline label="집중 소리 도움말" text={['집중하는 동안만 나오고, 휴식이 시작되면 멈춰요.', '다른 앱 음악과 같이 들을 수 있어요.']}><Copy size={20} weight="800">집중 소리</Copy></InfoTip><Link label="닫기" onPress={close}/></View>
       <View accessibilityRole="radiogroup" style={{marginTop: 6}}>{FOCUS_NOISES.map((value, index) => {
         const selected = choice === value;
         return <Pressable key={value} accessibilityRole="radio" accessibilityState={{checked: selected}} aria-checked={selected} accessibilityLabel={FOCUS_NOISE_LABEL[value]} onPress={() => pick(value)}

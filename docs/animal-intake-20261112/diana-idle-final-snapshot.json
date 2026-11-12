@@ -1,0 +1,220 @@
+{
+  "date": "2026-11-12",
+  "reviewed_by": "diana",
+  "approval": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+  "approved_count": 8,
+  "rows": [
+    {
+      "animal": "fox",
+      "action": "idle",
+      "sha256": "3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\fox\\3e0fdfb27afb\\fox_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\revisions\\eye-highlight-r3\\fox_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        23,
+        20
+      ],
+      "other_top_changes": [],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "wolf",
+      "action": "idle",
+      "sha256": "289654298bb227a4b2053da7a0e2584b5926238f67570c55e2236f9533aa141a",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\wolf\\289654298bb2\\wolf_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\revisions\\eye-highlight-r3\\wolf_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        23,
+        20
+      ],
+      "other_top_changes": [],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "elephant",
+      "action": "idle",
+      "sha256": "7052faa362c575ff6c3a930328cea54176ad4964e2d40661840b3907e8e7e1c0",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\elephant\\7052faa362c5\\elephant_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\revisions\\eye-highlight-r3\\elephant_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        23,
+        20
+      ],
+      "other_top_changes": [],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "owl",
+      "action": "idle",
+      "sha256": "0e567cee9d2d840ebf8809d0d9a3a7b83c7935f0198193298463783edc162c4c",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\owl\\0e567cee9d2d\\owl_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\eye-blackcat-r1\\owl_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        5,
+        7
+      ],
+      "other_top_changes": [
+        "nm",
+        "meta"
+      ],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "turtle",
+      "action": "idle",
+      "sha256": "4ca48d7bf6114c3d3d77aaaf7846da2d9a58b85052ca45a4a765b569950e4196",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\turtle\\4ca48d7bf611\\turtle_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\eye-blackcat-r1\\turtle_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        5,
+        7
+      ],
+      "other_top_changes": [
+        "nm",
+        "meta"
+      ],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "dog",
+      "action": "idle",
+      "sha256": "43d1ed8bccfd0e76890676af41d88ac9e6468362830572371517bc0e3c42ec1e",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\dog\\43d1ed8bccfd\\dog_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\eye-blackcat-r1\\dog_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        1100,
+        1102
+      ],
+      "other_top_changes": [
+        "nm",
+        "meta"
+      ],
+      "blink_in_this_idle": true,
+      "closed_eye_f45_opacity_zero": true,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "ferret",
+      "action": "idle",
+      "sha256": "9ce9f9c3003d5393566a8a29d29deb764278af4587c619e7993364c4489d0fec",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\ferret\\9ce9f9c3003d\\ferret_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\base\\ferret_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        12,
+        11
+      ],
+      "other_top_changes": [],
+      "blink_in_this_idle": false,
+      "closed_eye_f45_opacity_zero": null,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    },
+    {
+      "animal": "raccoon",
+      "action": "idle",
+      "sha256": "512fd35e2eea3e71d7d6c31d6acdea83f3845cb7730757dceb5f6471cb1d6145",
+      "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\raccoon\\512fd35e2eea\\raccoon_idle.json",
+      "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\base\\raccoon_idle.json",
+      "status": "PASS_BASE_HIGHLIGHT_IDLE_EXACT_SHA",
+      "june": "PASS_BASE_HIGHLIGHT",
+      "allow_exact_idle_registration": true,
+      "source_geometry_unchanged": true,
+      "source_scale_added": false,
+      "eye_shapes_changed_inds": [
+        13,
+        12
+      ],
+      "other_top_changes": [],
+      "blink_in_this_idle": false,
+      "closed_eye_f45_opacity_zero": null,
+      "native_iphone_verified": false,
+      "motions_30_approved": false,
+      "runtime_fit_change_approved": false
+    }
+  ],
+  "excluded_source_scale_pending": [
+    "deer",
+    "lion"
+  ],
+  "idle_only": true,
+  "all_30_actions_approved": false,
+  "app_source_modified": false,
+  "new_render_or_browser": false,
+  "native_iphone_verified": false,
+  "directly_viewed_existing_files": [
+    "rey-base-eye-check.png",
+    "stage02-eye-inspection.png",
+    "bases/fox/3e0fdfb27afb/light-0.png",
+    "bases/fox/3e0fdfb27afb/dark-45.png",
+    "bases/wolf/289654298bb2/light-0.png",
+    "bases/wolf/289654298bb2/dark-45.png",
+    "bases/elephant/7052faa362c5/light-0.png",
+    "bases/elephant/7052faa362c5/dark-45.png",
+    "bases/owl/0e567cee9d2d/light-0.png",
+    "bases/owl/0e567cee9d2d/light-48.png",
+    "bases/turtle/4ca48d7bf611/light-0.png",
+    "bases/turtle/4ca48d7bf611/light-48.png",
+    "bases/dog/43d1ed8bccfd/light-0.png",
+    "bases/dog/43d1ed8bccfd/light-48.png",
+    "bases/ferret/9ce9f9c3003d/light-0.png",
+    "bases/raccoon/512fd35e2eea/light-0.png"
+  ]
+}

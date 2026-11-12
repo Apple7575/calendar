@@ -1,0 +1,20 @@
+✔ the fixed approved fixture set imports all 12 bases and six approved motions (110.3281ms)
+✔ a changed artist base is refused instead of receiving CEO approval (14.9109ms)
+✔ checker refuses a changed base even when its self-reported provenance is rewritten (360.2328ms)
+✔ a changed motion cannot gain approval by rewriting the intake hash (44.5159ms)
+✔ a late missing approval leaves all existing runtime bytes untouched (49.5231ms)
+✔ loader generation refuses pending or missing approved source SHA metadata (20.1105ms)
+✔ a changed registered motion is refused despite rewritten self-reported metadata (21.7303ms)
+✔ an approved motion cannot be silently assigned to a different activity (25.5189ms)
+✔ June-only/pending Diana idle decisions write no runtime or registry (19.1153ms)
+✔ a one-byte post-review change cannot inherit the idle final approval (11.1945ms)
+✔ exact idle final decisions preserve old assets, fit, activity slots and lazy loader generation (54.761ms)
+✔ approving one idle does not wait for other species or import unreviewed motions (19.1555ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 912.722

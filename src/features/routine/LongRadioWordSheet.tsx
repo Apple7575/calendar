@@ -5,6 +5,7 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,Copy,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 import {getRadioWordPreview,radioWordMeaning,readRadioSelection,saveRadioWord,type RadioWordPreview,type RadioWordSource} from './longRadioWordCapture';
 
 /** Source is captured when opened: playback advancing must not replace selected text. */
@@ -37,10 +38,9 @@ export function LongRadioWordSheet({source,onClose}:{source:RadioWordSource;onCl
    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{maxHeight:'92%',width:'100%'}}>
     <SafeAreaView edges={['bottom','left','right']} style={{flexShrink:1,backgroundColor:c.surface,borderTopLeftRadius:20,borderTopRightRadius:20}}>
      <ScrollView style={{flexShrink:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,gap:12}} accessibilityViewIsModal>
-      <Copy variant="section">단어 저장</Copy>
+      <InfoTip inline label="단어 저장 도움말" text={saved?['추가 보상은 없어요.','재생 위치는 바꾸지 않았어요.']:['내 단어에는 단어와 확인한 뜻만 저장해요.','원문은 여기서 참고해요.']}><Copy variant="section">단어 저장</Copy></InfoTip>
       {saved?<>
        <Notice tone="success">단어장에 저장했어요. 내 단어에서 공부할 수 있어요.</Notice>
-       <Copy muted>추가 보상은 없어요. 재생 위치는 바꾸지 않았어요.</Copy>
        <Action label="닫기" onPress={close}/>
       </>:<>
        <Copy muted>{source.program.title} · {source.index+1}번째 원문</Copy>
@@ -49,7 +49,6 @@ export function LongRadioWordSheet({source,onClose}:{source:RadioWordSource;onCl
         {preview.reading?<Copy muted>{preview.reading}</Copy>:null}
         <Copy>{preview.back}</Copy>
         <Copy muted>이 이야기에서</Copy><Copy>{preview.sentence}</Copy>
-        <Copy muted>내 단어에는 단어와 확인한 뜻만 저장해요. 원문은 여기서 참고해요.</Copy>
        </CardView>:<>
         <Copy muted>원문에서 범위를 선택하거나, 저장할 단어를 입력해 주세요. 전체 문장을 선택어로 추정하지 않아요.</Copy>
         <TextInput accessibilityLabel="선택할 일본어 원문" value={sentence?.ja??''} multiline editable={false} scrollEnabled style={[field,{fontSize:20,lineHeight:32,maxHeight:180}]} onSelectionChange={e=>{const {start,end}=e.nativeEvent.selection;const selected=readRadioSelection(sentence?.ja??'',start,end);if(selected)choose(selected)}}/>

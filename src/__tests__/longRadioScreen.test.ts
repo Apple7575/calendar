@@ -3,6 +3,7 @@ import React from 'react';
 import {Text,TextInput,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:{text:'#000',primary:'#0a0',primarySoft:'#cfc',border:'#ccc',card:'#fff',surface:'#fff',textMuted:'#666'}})}));
@@ -61,7 +62,8 @@ test('before listening: unfamiliar words (not learned yet) are listed with a tap
  expect(t).toContain('듣기 전에 단어 보기');
  expect(t).toMatch(/낯선 단어 \d+개만 먼저 볼게요/);
  expect(t).toContain('처음 봐요');
- expect(t).toContain('기록·보상에 들어가지 않아요');
+ expect(t).not.toContain('기록·보상에 들어가지 않아요'); // ⓘ 뒤로 옮김
+ expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('기록·보상에 들어가지 않아요');
  expect(tree.root.findAll((n:any)=>/ 뜻 보기$/.test(n.props.accessibilityLabel??'')&&typeof n.props.onPress==='function')).toHaveLength(8); // 8 rows at most
  const row=tree.root.findAll((n:any)=>/ 뜻 보기$/.test(n.props.accessibilityLabel??'')&&typeof n.props.onPress==='function')[0];
  await press(row);
