@@ -9,6 +9,7 @@ const mockSpeakVisible:boolean[]=[];
 let mockSwitchTo:(id:string)=>void=()=>{};
 let mockSeenTheme:string[]=[];
 
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('expo-status-bar',()=>({StatusBar:()=>null}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>({navigate:()=>{},setParams:()=>{}}),useRoute:()=>({params:undefined})}));

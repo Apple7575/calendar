@@ -98,7 +98,7 @@ describe('the screen',()=>{
  test('the question, the lock line and the two choices appear together and only on the choosing page',()=>{
   expect(src).toContain("second==='choose'");
   expect(src).toContain('계속 공부할까요?');
-  expect(src).toContain('고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요');
+  expect(src).toContain('>지금은 앱이 잠겨 있어요</Text><InfoTip text="고를 때까지 공부 시간은 멈춰요."');
   expect(src).toContain('label="계속 공부"');
   expect(src).toContain("label={'마치기'+(penaltyLabel(focusQuitPenalty(data))");
  });

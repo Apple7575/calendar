@@ -13,6 +13,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {control,radii,space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {Action,CardView,CharacterPeek,Choice,Copy,Field,Icon,Link,Notice} from './ui';
+import {InfoTip} from './InfoTip';
 
 const WEEK=['월','화','수','목','금','토','일'];
 const STAGES:{id:ContentIdea['stage'];label:string}[]=[{id:'idea',label:'아이디어'},{id:'making',label:'만드는 중'},{id:'posted',label:'올림'}];
@@ -136,24 +137,22 @@ export function ContentHome(){
  return <View style={{gap:space.md}}>
   <View><CharacterPeek interactive={false} character="C03" action="A31" maxSize={300}/>
    <CardView>
-    <Copy variant="heading">오늘의 업로드</Copy>
+    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy variant="heading">오늘의 업로드</Copy><InfoTip text={['플랫폼마다 하루 1번 보상을 받아요.','못 올린 날에도 벌점은 없어요.']} label="업로드 보상 도움말"/></View>
     <View testID="content-today" style={{flexDirection:'row',gap:space.xs}}>{today.map(p=><TodayCard key={p.id} {...p}/>)}</View>
     <Field label="링크 붙여넣기" value={link} onChangeText={v=>{setLink(v);setError('');setNote('')}} maxLength={500} placeholder="릴스나 쇼츠 링크" helper={parsed?titleOf(parsed.platform)+' 링크예요':undefined}/>
     {making.length>1?<View style={{gap:space.xs}}><Copy variant="caption" muted>어떤 아이디어를 올렸나요?</Copy><View style={{flexDirection:'row',gap:space.xs,flexWrap:'wrap'}}>{making.map(i=><Choice key={i.id} label={i.text.length>14?i.text.slice(0,14)+'…':i.text} selected={pickedIdea===i.id} onPress={()=>setChosen(i.id)}/>)}</View></View>:null}
     {error?<Notice tone="error">{error}</Notice>:null}{note?<Notice>{note}</Notice>:null}
     <Action label={busy?'인증하고 있어요':'인증하기'} disabled={!ready||busy||!link.trim()} onPress={()=>void submit()}/>
-    <Copy variant="caption" muted>플랫폼마다 하루 1번 보상을 받아요. 못 올린 날에도 벌점은 없어요.</Copy>
    </CardView>
   </View>
   <CardView>
-   <Copy variant="section">아이디어 창고</Copy>
+   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Copy variant="section">아이디어 창고</Copy><InfoTip text="떠오를 때 한 줄씩 적어 두고, 오늘 만들 것을 골라요." label="아이디어 창고 도움말"/></View>
    <View style={{flexDirection:'row',alignItems:'flex-end',gap:space.xs}}>
     <View style={{flex:1,minWidth:0}}><Field label="한 줄 아이디어" value={idea} onChangeText={setIdea} maxLength={CONTENT_IDEA_CHARS} placeholder="예: 회로 쉽게 외우는 법"/></View>
     <View style={{paddingBottom:2}}><MicButton size={control.touch} onText={t=>setIdea(prefix.current+(prefix.current?' ':'')+t)} onPartial={t=>setIdea(prefix.current+(prefix.current?' ':'')+t)} onListeningChange={on=>{if(on)prefix.current=idea}}/></View>
    </View>
    <Action secondary compact label="창고에 넣기" disabled={!ready||!idea.trim()} onPress={addIdea}/>
    {[...making,...waiting.slice().reverse(),...posted].map(i=><IdeaRow key={i.id} idea={i} today={dayKey} open={editing===i.id&&i.stage!=='posted'} onToggle={()=>setEditing(editing===i.id?undefined:i.id)} change={save} onPick={()=>change(s=>pickContentIdea(s,i.id,dayKey))} onUnpick={()=>change(s=>unpickContentIdea(s,i.id))} onRemove={()=>change(s=>removeContentIdea(s,i.id))}/>)}
-   {!ideas.length?<Copy variant="caption" muted>떠오를 때 한 줄씩 적어 두고, 오늘 만들 것을 골라요.</Copy>:null}
   </CardView>
   <CardView>
    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>

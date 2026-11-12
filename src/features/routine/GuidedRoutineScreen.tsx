@@ -22,6 +22,7 @@ import {useIsFocused} from '@react-navigation/native';
 import {useRoutine} from './RoutineProvider';
 import {saveBehind,tellNotSaved} from './saveBehind';
 import {Action,CardView,CharacterPeek,Copy,IconAction,Link,Notice,Page,Progress,u} from './ui';
+import {InfoTip} from './InfoTip';
 import {Segments} from './experience';
 import {control,space,type} from '../../theme/tokens';
 import {CelebrationHero} from './CelebrationHero';
@@ -127,11 +128,11 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
   <Progress value={required.length?count/required.length:0} label="루틴 진행률"/>
   <Copy muted size={12}>{count}/{required.length}개 · {slot==='morning'?level==='full'?'전체 완료 +10분':'작게 완료 +5분':'저녁은 기록만 남아요 · 별도 보상 없음'}</Copy>
   {waitingWords&&words?<View><CharacterPeek character="C01" action="A04"/><CardView>
-   <Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>마지막으로 단어 {words.required}장</Text>
+   <View style={u.between}><Text accessibilityRole="header" style={[type.heading,{color:c.text,flex:1}]}>마지막으로 단어 {words.required}장</Text><InfoTip text="끝내면 아침 루틴이 완료돼요." label="아침 단어 도움말"/></View>
    <Progress value={words.required?words.done/words.required:1} label="아침 단어 진행률"/>
-   <Copy muted>{words.done}/{words.required}장 · 끝내면 아침 루틴이 완료돼요.</Copy>
+   <Copy muted>{words.done}/{words.required}장</Copy>
    {words.reduced?<Copy variant="caption" muted>오늘 학습할 수 있는 카드가 {words.required}장이라 {words.required}장만 해요.</Copy>:null}
-  </CardView></View>:complete?<><CelebrationHero character={slot==='morning'?'C01':sceneFriend('C04',doneAction)} action={doneAction} title={level==='min'?'작게 해도, 해냈어요!':slot==='evening'?'포근하게 하루 마무리!':'아침 루틴 완료!'} subtitle="실천 기록을 캘린더에 남겼어요"/>{slot==='evening'?<Copy muted size={13}>저녁 루틴은 별도 사용 시간 보상 없이 실천 기록을 남겨요.</Copy>:<Copy muted size={13}>오늘 아침 루틴에서 받은 합계 {day.paid.morning}분 · 이미 받은 시간은 중복 지급되지 않아요.</Copy>}</>:<View><CharacterPeek character={slot==='morning'?'C01':'C04'} action={started&&step?routineAnimalAction(step.id,step.title):slot==='morning'?'A04':'A05'}/><CardView>
+  </CardView></View>:complete?<><CelebrationHero character={slot==='morning'?'C01':sceneFriend('C04',doneAction)} action={doneAction} title={level==='min'?'작게 해도, 해냈어요!':slot==='evening'?'포근하게 하루 마무리!':'아침 루틴 완료!'} subtitle="실천 기록을 캘린더에 남겼어요"/>{slot==='evening'?null:<View style={[u.row,{gap:space.xxs}]}><Copy muted size={13}>오늘 아침 루틴에서 받은 합계 {day.paid.morning}분</Copy><InfoTip text="이미 받은 시간은 중복 지급되지 않아요." label="아침 보상 도움말"/></View>}</>:<View><CharacterPeek character={slot==='morning'?'C01':'C04'} action={started&&step?routineAnimalAction(step.id,step.title):slot==='morning'?'A04':'A05'}/><CardView>
    <View style={[u.between,{gap:space.xs}]}><Text accessibilityRole="header" style={[type.heading,{color:c.text,flex:1}]}>{!started?`${required.length}개의 작은 행동을 함께해요`:step?.title??''}</Text>{started&&step?rotateButton:null}</View>
    <Copy muted>{!started?`약 ${totalMinutes}분 · ${routineIntro(slot,Date.now())}`:step?shownStepDetail(step):''}</Copy>
    {started&&cuts?<Link label="방법 보기" onPress={()=>setHowTo(true)}/>:null}
@@ -139,12 +140,11 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
      {backButton}{timerFace}{skipButton}
     </View>
-    <Copy variant="caption" muted style={{textAlign:'center'}}>{overtime?'초과 시간을 재고 있어요. 마쳤다면 아래 버튼을 눌러 주세요.':`목표 ${step.minutes??5}분 · 완벽보다 제시간에. 끝나면 소리와 진동으로 알려드려요.`}</Copy>
+    <View style={[u.row,{justifyContent:'center',gap:space.xxs}]}><Copy variant="caption" muted style={{textAlign:'center',flexShrink:1}}>{overtime?'초과 시간을 재고 있어요. 마쳤다면 아래 버튼을 눌러 주세요.':`목표 ${step.minutes??5}분`}</Copy>{overtime?null:<InfoTip text={['완벽보다 제시간에.','끝나면 소리와 진동으로 알려드려요.']} label="행동 시간 도움말" style={{marginVertical:-6}}/>}</View>
    </View>:null}
   </CardView></View>}
   {step?<View style={{gap:space.xxs,paddingHorizontal:space.xxs}}>
-   {skipped.length?<Copy variant="caption" muted>건너뛴 행동은 끝에 다시 나와요. 건너뛰면 완료로 치지 않아요.</Copy>:null}
-   <Copy variant="caption" muted>{guidedNextLabel({steps,required,done,skipped,current,started})??(slot==='morning'&&!day.paid.morning&&words&&!words.met?`다음 행동: 단어 ${words.required}장`:'마치면 오늘의 실천에 기록돼요.')}</Copy>
+   <View style={[u.row,{gap:space.xxs}]}><Copy variant="caption" muted style={{flexShrink:1}}>{guidedNextLabel({steps,required,done,skipped,current,started})??(slot==='morning'&&!day.paid.morning&&words&&!words.met?`다음 행동: 단어 ${words.required}장`:'마치면 오늘의 실천에 기록돼요.')}</Copy>{skipped.length?<InfoTip text={['건너뛴 행동은 끝에 다시 나와요.','건너뛰면 완료로 치지 않아요.']} label="건너뛰기 도움말" style={{marginVertical:-6}}/>:null}</View>
    {step.preparation?<Copy variant="caption">미리 준비: {step.preparation}</Copy>:null}
   </View>:null}
   {started&&step?.id==='study'?<Link label="집중 공부 공간 열기" onPress={()=>navigation.navigate('BookStudy')}/>:reviewDiaryAction}

@@ -10,6 +10,7 @@ import { useTheme, useThemeControls } from "../../theme/ThemeContext";
 import { control, space } from "../../theme/tokens";
 import { useRoutine } from "./RoutineProvider";
 import { Action, CardView, Copy, Icon, Link, Mascot, Page, u } from "./ui";
+import { InfoTip } from "./InfoTip";
 import { MotionSwap } from "./motion";
 import { AccountConnection } from "./AccountConnection";
 import {activityDays,isActivityComplete,routineActivities} from '../../lib/routineActivity';
@@ -63,7 +64,7 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
   };
   return <Page embedded={embedded} title="캘린더">
     <CardView style={{ padding: space.sm, gap: space.xs }}>
-      <View style={u.between}><Link label="〈 이전" onPress={() => move(-1)} /><View style={{alignItems:"center"}}><Copy variant="section">{month.replace("-", "년 ")}월</Copy><Copy variant="caption" muted>실천 {monthly.length}일 · 작게만 {small}일</Copy></View><Link label="다음 〉" onPress={() => move(1)} /></View>
+      <View style={u.between}><Link label="〈 이전" onPress={() => move(-1)} /><View style={{alignItems:"center"}}><Copy variant="section">{month.replace("-", "년 ")}월</Copy><View style={[u.row,{gap:space.xxs}]}><Copy variant="caption" muted>실천 {monthly.length}일 · 작게만 {small}일</Copy><InfoTip text={["간단한 완료도 실천 1개예요.","날짜를 누르면 자세히 봐요."]} label="캘린더 도움말" style={{marginVertical:-6}}/></View></View><Link label="다음 〉" onPress={() => move(1)} /></View>
       <View style={{ flexDirection: "row" }}>{["월", "화", "수", "목", "금", "토", "일"].map(d => <View style={{ width: `${100 / 7}%`, alignItems: "center" }} key={d}><Copy variant="caption" muted>{d}</Copy></View>)}</View>
       <MotionSwap transitionKey={month} direction={direction}>{monthWeeks(month).map((week, i) => <View key={i} style={{ flexDirection: "row" }}>{week.map(key => {
         const activities=routineActivities(data,key),count=activities.filter(isActivityComplete).length,partial=activities.some(a=>a.status==='progress'),inMonth = key.startsWith(month);
@@ -75,7 +76,6 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
           <DayDots count={count} partial={partial}/></>}
         </Pressable>;
       })}</View>)}</MotionSwap>
-      <Copy variant="caption" muted>간단한 완료도 실천 1개. 날짜를 누르면 자세히 봐요.</Copy>
       {album?<View style={{alignItems:"center"}}><Link label={albumState?.month===month&&albumState.result==='saving'?"저장하는 중…":"이 달 카드 저장"} disabled={albumState?.month===month&&albumState.result==='saving'} onPress={()=>void saveAlbum()}/>{albumNote?<Copy variant="caption" muted>{albumNote}</Copy>:null}</View>:null}
       <View style={u.between}><Link label="일정 추가" onPress={()=>navigation.navigate('EventEdit',{date:dayKey})}/><Link label="일정 전체·편집" onPress={()=>navigation.navigate('LegacyCalendar')}/></View>
     </CardView>
@@ -94,12 +94,11 @@ export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
   const max = Math.max(1, ...records.map(r => r.day.responses));
   const total = records.reduce((sum, r) => sum + r.day.responses, 0);
   return <Page embedded={embedded} title="나의 기록">
-    <CardView><View style={u.between}><Copy muted>최근 7일 학습 응답</Copy><Copy variant="heading">{total}회</Copy></View>
+    <CardView><View style={u.between}><View style={[u.row,{gap:space.xxs}]}><Copy muted>최근 7일 학습 응답</Copy><InfoTip text={["같은 카드를 여러 번 학습하면 횟수마다 세요.",...(embedded?[]:["이 화면은 새 루틴 기능으로 실제 저장한 기록을 보여줘요.","기존 일기와 리포트는 더보기에서 볼 수 있어요."])]} label="학습 응답 도움말"/></View><Copy variant="heading">{total}회</Copy></View>
       <View style={{ flexDirection: "row", alignItems: "flex-end", height: 84, gap: 10 }}>{records.map(({ key, day }) => <View key={key} style={{ flex: 1, alignItems: "center", gap: 8 }}>
         <Copy variant="caption" muted>{day.responses || "–"}</Copy><View style={{ width: "70%", height: Math.max(3, day.responses / max * 36), borderRadius: 6, backgroundColor: key === dayKey ? c.primary : c.primarySoft }} />
         <Copy variant="caption" muted>{Number(key.slice(-2))}일</Copy>
       </View>)}</View>
-      <Copy muted size={12}>같은 카드를 여러 번 학습하면 횟수마다 세요.</Copy>
     </CardView>
     <CardView style={{ gap: space.xs }}>
       <View style={u.between}><Copy muted>이번 주 실천한 날 · 최소 목표도 인정</Copy><Copy weight="800">{records.filter(r => routineActivities(data,r.key).some(isActivityComplete)).length}일</Copy></View>
@@ -107,7 +106,6 @@ export function RoutineHistoryScreen({embedded=false}:{embedded?:boolean}={}) {
       <View style={u.between}><Copy muted>이번 주 학습 시간</Copy><Copy weight="800">{Math.round(records.reduce((n, r) => n + r.day.studySeconds, 0) / 60)}분</Copy></View>
       <View style={u.between}><Copy muted>이번 주 적립 시간</Copy><Copy weight="800">{records.reduce((n, r) => n + earned(r.day), 0)}분</Copy></View>
     </CardView>
-    {embedded?null:<Copy muted size={12}>이 화면은 새 루틴 기능으로 실제 저장한 기록을 보여줘요. 기존 일기와 리포트는 더보기에서 볼 수 있어요.</Copy>}
   </Page>;
 }
 
@@ -133,9 +131,8 @@ export function RoutineMoreScreen() {
     <CardView><AccountConnection /></CardView>
     <CardView><View style={u.row}><Mascot size={72} happy /><View style={{ flex: 1 }}><Copy size={23} weight="800">나의 하루를 가꾸는 곳</Copy><Copy muted>실천도, 소중한 기록도 함께.</Copy></View></View></CardView>
     <CardView>{items.map(item => <Pressable accessibilityRole="button" accessibilityLabel={item.title} key={item.title} onPress={item.open} style={[u.between, { minHeight: 53 }]}><View style={u.row}><Icon name={item.icon} size={22} /><Copy weight="600">{item.title}</Copy></View><Icon name="chevron-forward" size={18} /></Pressable>)}</CardView>
-    <CardView><Copy size={18} weight="800">나와 정한 보상</Copy>
+    <CardView><View style={u.between}><Copy size={18} weight="800">나와 정한 보상</Copy><InfoTip text={["최소 목표 뒤 전체 목표까지 해내면 차액을 더 받아요.","새벽 4시에 잔액만 초기화돼요."]} label="보상 도움말"/></View>
       <Copy>아침 루틴 10분 · 작게 5분</Copy><Copy>단어 완료 10장 → 15장 → 20장마다 5분</Copy><Copy>헬스장 운동 30분 · 집 운동 10분</Copy>
-      <Copy muted size={13}>최소 목표 뒤 전체 목표까지 해내면 차액을 더 받아요. 새벽 4시에 잔액만 초기화돼요.</Copy>
     </CardView>
     <Action label={themeId === "dark" ? "라이트 모드로 보기" : "다크 모드로 보기"} secondary onPress={() => setThemeId(themeId === "dark" ? "routine" : "dark")} />
   </Page>;

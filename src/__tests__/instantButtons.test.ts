@@ -4,6 +4,7 @@ import {Alert} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 const mockState:{value:any}={value:null};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockState.value}));
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true,useNavigation:()=>({})}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));

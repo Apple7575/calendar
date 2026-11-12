@@ -1,4 +1,5 @@
 const mockExperience={show:jest.fn(()=>true),dismiss:jest.fn(),active:false,block:()=>()=>{}};
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceFeedback:()=>mockExperience}));
 import React from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';

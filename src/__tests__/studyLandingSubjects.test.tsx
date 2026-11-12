@@ -12,6 +12,7 @@ const mockRoute:{params?:{section?:'word'|'focus'|'speak'|'content'}}={};
 const mockState={data:emptyData(),ready:true,error:null as string|null,fail:false};
 let mockPageMounts=0,mockSpeakingMounts=0,mockUuid=0;
 const mockUpdate=jest.fn(async(fn:(data:RoutineData)=>RoutineData)=>{if(mockState.fail)throw new Error('synthetic save failed');mockState.data=fn(mockState.data)});
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('react-native',()=>({View:'View',Text:'Text',Platform:{OS:'ios'},useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useRoute:()=>mockRoute,useIsFocused:()=>false}));
 jest.mock('expo-crypto',()=>({randomUUID:()=>`synthetic-study-${++mockUuid}`}));

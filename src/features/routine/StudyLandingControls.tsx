@@ -31,7 +31,7 @@ export function FocusSubjectChoices({subjects,currentSubject,disabled,onChoose,p
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.xs}}>
    {subjects.map(subject=><Choice key={subject} label={subject} accessibilityLabel={`${subject} 집중 공부 준비`} selected={currentSubject===subject} disabled={disabled} onPress={()=>onChoose(subject)}/>)}
   </View>
-  <Copy variant="caption" muted>{pending?'필기 확인을 마친 뒤 주제를 바꿀 수 있어요.':'고르면 공부 준비 화면으로 이동해요. 진행 중인 공부는 확인 후에만 바뀌어요.'}</Copy>
+  {pending?<Copy variant="caption" muted>필기 확인을 마친 뒤 주제를 바꿀 수 있어요.</Copy>:null}
  </View>;
 }
 export function WordDeckChoices({decks,selected,onChoose,disabled}:{decks:readonly {id:string;name:string}[];selected?:string;disabled:boolean;onChoose:(deckId:string|undefined)=>void}){

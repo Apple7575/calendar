@@ -1,6 +1,7 @@
 const mockFeedback={show:jest.fn(()=>true),dismiss:jest.fn(),active:false,block:()=>()=>{}};
 const mockNav={navigate:jest.fn(),replace:jest.fn(),popTo:jest.fn()};
 let mockData:any,mockFail=false,mockHeld=false,mockPending:Array<()=>void>=[],mockClockProps:any;
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceFeedback:()=>mockFeedback}));
 jest.mock('react-native',()=>({View:'View',Text:'Text',useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useIsFocused:()=>true}));

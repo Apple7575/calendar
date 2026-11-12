@@ -10,6 +10,7 @@ import {addDeck,emptyData,getDay,planStudy,routineDay,type RoutineData} from '..
 import {saveFocusPlan,startBookTimer} from '../lib/bookStudy';
 
 // Real leaves -> real RoutineProvider save queue -> real feedback host. Only platform/visual dependencies are fake.
+jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('react-native',()=>({AppState:{currentState:'active',addEventListener:()=>({remove:jest.fn()})},Platform:{OS:'ios'},Alert:{alert:jest.fn()},View:'View',Text:'Text',Switch:'Switch',ActivityIndicator:'spinner',StyleSheet:{create:(v:any)=>v},useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
 const mockNav={navigate:jest.fn(),replace:jest.fn(),popTo:jest.fn(),goBack:jest.fn(),setParams:jest.fn()};

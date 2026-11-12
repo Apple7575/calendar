@@ -15,6 +15,7 @@ import {finishFocusRun,startBookTimer} from '../../lib/bookStudy';
 import {focusRampStatus} from '../../lib/focusRamp';
 import * as Crypto from 'expo-crypto';
 import {Action,Mascot,Icon,PageScroll} from './ui';
+import {InfoTip} from './InfoTip';
 import {FocusThemeProvider} from '../../theme/ThemeContext';
 import {AnimalSharedLayer} from './AnimalSharedScene';
 import {useStudyFeedback} from './useStudyFeedback';
@@ -90,14 +91,13 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
  const first=<View onLayout={measure(0,'card')} style={[card,cardFit]}>
   <Text accessibilityRole="header" style={{fontSize:22,fontWeight:'900',color:c.primary,textAlign:'center'}}>{title}</Text>
   {pending?<Text style={{fontSize:26,fontWeight:'900',color:'#FFFFFF',textAlign:'center'}}>집중 시간 채우면 적립</Text>:<CountUp value={minutes} prefix="+" suffix="분" animateInitial style={{fontSize:fit.amountSize,lineHeight:fit.amountLine,fontWeight:'900',color:minutes>0?'#FFFFFF':c.textMuted}}/>}
-  <Text testID="reward-quantity-line" style={{...muted,fontSize:12}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>
+  {/* 계획·예약 보상 규칙은 수량 줄 옆 ⓘ로 뺀다(11/12 툴팁 정리). 줄 높이는 그대로 두려고 아이콘 위아래를 당긴다. */}
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:2}}><Text testID="reward-quantity-line" style={{...muted,fontSize:12,flexShrink:1}}>{rewardQuantityLine(p.kind,p.quantity,pending)}</Text>{p.kind==='plan'||p.kind==='reservation'?<InfoTip text={p.kind==='plan'?'계획은 시간 보상만 받아요.':'예약 보상은 하루 한 번, 시간으로만 받아요.'} label="보상 종류 도움말" style={{marginVertical:-7}}/>:null}</View>
   {p.cashEnabled&&!pending?<View style={{borderRadius:999,backgroundColor:c.primarySoft,paddingHorizontal:12,paddingVertical:4}}><Text style={{color:c.primary,fontSize:14,fontWeight:'900'}}>+{cash.toLocaleString('ko-KR')}원</Text></View>:null}
   {pending?<Text style={muted}>사진과 인식 결과는 저장했어요. 공부를 이어가 주세요.</Text>:<View style={{width:'100%',borderRadius:16,backgroundColor:c.background,padding:12,gap:2,alignItems:'center'}}>
    <Text style={{color:'#FFFFFF',fontSize:17,fontWeight:'800',textAlign:'center'}}>지금 사용 가능 {wallet.available}분</Text>
    <Text style={muted}>{!getDay(data,dayKey).paid.morning?(minutes>0?`방금 받은 ${minutes}분은 모아 뒀어요 · 아침 루틴을 마치면 사용할 수 있어요.`:'아침 루틴을 마치면 사용할 수 있어요.'):wallet.reason}</Text>
   </View>}
-  {p.kind==='plan'?<Text style={{...muted,fontSize:12}}>계획은 시간 보상만 받아요.</Text>:null}
-  {p.kind==='reservation'?<Text style={{...muted,fontSize:12}}>예약 보상은 하루 한 번, 시간으로만 받아요.</Text>:null}
  </View>;
  const streakCount=<View style={{flexDirection:'row',alignItems:'center',gap:6}}><Icon name="flame" size={22} color="#DF7436"/><Text style={{color:'#FFFFFF',fontSize:26,fontWeight:'900'}}>{summary.streak.current}일</Text></View>;
  const secondCard=<View onLayout={measure(1,'card')} style={[card,cardFit,{alignItems:'stretch'}]}>
@@ -128,7 +128,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
      <View style={bottom}><Text style={{...muted,fontSize:12}}>{pending||(minutes<=0&&!(cash>0))?'기록 저장 완료':'보상 적립 완료'}</Text><Action nudge={page===0} label="다음" onPress={()=>goTo(1)}/></View>
     </View>:<View key="next" testID="reward-page-next" style={{flex:1}}>
      <ScrollView ref={secondScroll} onLayout={measure(1,'room')} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" onScroll={e=>{secondOffset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={16} onContentSizeChange={()=>{if(!scrollAfterGrow.current)return;scrollAfterGrow.current=false;secondScroll.current?.scrollToEnd({animated:!reduced});}} contentContainerStyle={middle}><PageScroll.Provider value={secondPageScroll}>{secondCard}</PageScroll.Provider></ScrollView>
-     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<Text {...koreanTitle.props} style={{...muted,fontSize:12}}>고를 때까지 공부 시간은 멈춰요 · 지금은 앱이 잠겨 있어요</Text>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
+     <View style={bottom}>{second==='choose'?<>{error?<Text style={{color:'#FFFFFF',fontSize:13,textAlign:'center'}}>{error}</Text>:null}<View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:2}}><Text {...koreanTitle.props} style={{...muted,fontSize:12}}>지금은 앱이 잠겨 있어요</Text><InfoTip text="고를 때까지 공부 시간은 멈춰요." label="잠금 도움말" style={{marginVertical:-7}}/></View>{land?<View testID="reward-choices-row" style={{flexDirection:'row',gap:10}}><View style={{flex:1}}>{keepAction}</View><View style={{flex:1}}>{finishAction}</View></View>:<>{keepAction}{finishAction}</>}</>:<Action label={nextLabel} onPress={continueStudy}/>}</View>
     </View>}
    </View>
   </SafeAreaView>
