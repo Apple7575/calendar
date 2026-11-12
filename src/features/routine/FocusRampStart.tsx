@@ -45,7 +45,7 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
  if(secondary)return <View style={{gap:8}}><Action secondary label={'이어서 '+minutes+'분 더 공부하기'} loading={busy} disabled={!ready||busy} onPress={()=>void start()}/>{error?<Notice tone="error">{error}</Notice>:null}</View>;
  const title=status.needsPlan?'오늘 공부할 계획 한 줄':resting?(resting.running?'쉬는 중':'휴식 일시정지')+' · '+breakClock:active?'공부 진행 중':until+'분까지 해볼까요?';
  return <View>
-  {feedback.active?null:<CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>}
+  {feedback.active?null:<CharacterPeek interactive={false} scene="focus" action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>}
   <CardView>
    {status.needsPlan&&deskPhotoFirstFocusAhead(data,dayKey)?<FeatureBoundary name="deskPhotoMorning" fallback={null}><DeskPhotoMorningRow today={dayKey}/></FeatureBoundary>:null}
    <View style={{gap:4}}><View style={{flexDirection:'row',alignItems:'flex-start',gap:4}}><View style={{flex:1}}><Copy size={25} weight="800">{title}</Copy></View><InfoTip label="집중 단계 도움말" text={status.needsPlan?['다음은 2분 공부예요. 사진을 확인하면 계획 1분과 단계 1분을 함께 받아요.',...(status.expired?[]:['집중 공부를 2시간 쉬면 계획부터 다시 시작해요.']),...(data.outputDraft?[]:['필기 돈 보상은 100자당 500원이에요.'])]:resting?['쉬는 시간은 공부 시간에 포함되지 않아요.','지금까지 공부한 시간과 필기는 그대로예요.']:['25분을 채우면 다시 2분부터 시작해요.','집중 공부를 2시간 쉬면 계획부터 다시 시작해요.',...(data.outputDraft?[]:['필기 돈 보상은 100자당 500원이에요.'])]}/></View>

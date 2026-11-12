@@ -116,7 +116,7 @@ function EarnedRewardPage({route,navigation}:RootScreenProps<'EarnedReward'>){
   <SafeAreaView style={{flex:1}} edges={['top','bottom','left','right']}>
    {/* 친구는 카드·버튼 뒤에 크게, 아래쪽은 카드 뒤로 잘려도 된다(결정 #54 A). 세로에서는 뛰어오른 머리가 잘리지 않게 위를 열어 둔다. 누르는 것은 받지 않아 글자·버튼을 가리지 않는다. */}
    <View testID="reward-friend-stage" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{position:'absolute',left:0,top:land?0:HEADER+lift,width:land?stage.columnWidth:'100%',height:land?'100%':stage.stageHeight,overflow:land?'hidden':'visible'}}>
-    <View style={{position:'absolute',left:stage.mascotLeft,top:stage.mascotTop}}><Mascot character="C03" action={action} size={stage.mascotSize} interactive={false}/></View>
+    <View style={{position:'absolute',left:stage.mascotLeft,top:stage.mascotTop}}><Mascot scene="reward" action={action} size={stage.mascotSize} interactive={false}/></View>
    </View>
    <View style={{height:HEADER,flexDirection:'row',alignItems:'center',paddingHorizontal:6,zIndex:2,...(land?{position:'absolute' as const,top:0,left:0,width:stage.columnWidth}:null)}}>
     <Pressable accessibilityRole="button" accessibilityLabel="축하 화면 닫기" onPress={continueStudy} hitSlop={8} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Icon name="close" color="#CEE1E8" size={27}/></Pressable>

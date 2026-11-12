@@ -7,7 +7,7 @@ const mockState={focused:true,reduced:false,timer:null as null|{phase:string;awa
 jest.mock('@react-navigation/native',()=>({useIsFocused:()=>mockState.focused}));
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>mockState.reduced}));
 jest.mock('../features/routine/RoutineProvider',()=>({useOptionalRoutine:()=>({data:{bookTimer:mockState.timer}})}));
-jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=>'C05'}));
+jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=>'C05',useFriendCast:()=>({main:'C05',scenes:{}})}));
 jest.mock('../lib/haptics',()=>({tapLight:jest.fn()}));
 jest.mock('../features/routine/BoriAnimation',()=>({BoriAnimation:(props:any)=>{mockState.animation=props;return null}}));
 const {BoriMascot}=require('../features/routine/AnimalMascot');

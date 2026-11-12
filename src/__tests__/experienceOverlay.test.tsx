@@ -2,7 +2,7 @@ import React from 'react';
 import {Modal,Text} from 'react-native';
 import {ExperienceOverlay} from '../features/routine/ExperienceOverlay';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
-jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C05'}));
+jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C05',useFriendCast:()=>({main:'C05',scenes:{}})}));
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true}));
 jest.mock('../features/routine/AnimalMascot',()=>({BoriMascot:(props:any)=>require('react').createElement('mascot',props)}));
 jest.mock('../features/routine/RoutineProvider',()=>({RoutineContext:require('react').createContext(null)}));

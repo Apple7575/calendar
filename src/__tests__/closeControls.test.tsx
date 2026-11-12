@@ -17,8 +17,8 @@ jest.mock('../theme/roles',()=>({colorRoles:()=>({primary:{fill:'#456',edge:'#34
 jest.mock('../features/routine/motion',()=>({useReducedMotion:()=>true,useRaisedPress:()=>{require('react').useState(0);return {pressIn:()=>{},pressOut:()=>{},offset:0}},MotionEnter:'motion',ActionNudge:'nudge'}));
 jest.mock('../lib/raisedButton',()=>({raisedDepth:()=>3,raisedFaceColor:()=> '#456',sheenColors:()=>[]}));
 jest.mock('../features/routine/BoriMascot',()=>({BoriMascot:'mascot'}));
-jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C05'}));
-jest.mock('../features/routine/animalPresentation',()=>({activityAnimalId:()=> 'C05',animalPeekLayout:()=>({})}));
+jest.mock('../lib/animalPreference',()=>({useAnimalCharacter:()=> 'C05',useFriendCast:()=>({main:'C05',scenes:{}})}));
+jest.mock('../features/routine/animalPresentation',()=>({activityAnimalId:()=> 'C05',displayAnimalId:(id:string)=>id,animalPeekLayout:()=>({})}));
 jest.mock('../lib/haptics',()=>({tapLight:jest.fn()}));
 jest.mock('../lib/trail',()=>({noteTap:jest.fn(),tapName:(kind:string,_icon:string,trail:string)=>kind+':'+(trail??'')}));
 jest.mock('../lib/strangeHub',()=>({openStrange:()=>{}}));

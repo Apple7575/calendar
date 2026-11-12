@@ -33,7 +33,7 @@ export function CelebrationSurface({hero,effect,title,subtitle,onClose,children,
      <Text accessibilityRole="header" {...koreanTitle.props} style={{...koreanTitle.style,color:tone.title,fontSize:small?29:36,lineHeight:small?37:45,fontWeight:'900',textAlign:'center',letterSpacing:-1.1}}>{title}</Text>
      {subtitle?<Text style={{color:tone.subtitle,fontSize:14,lineHeight:21,textAlign:'center',fontWeight:'600'}}>{subtitle}</Text>:null}
      </View>
-     <View style={{alignItems:'center',marginVertical:overlap}}>{hero??<Mascot character={character} size={size} action={action??(milestone?'A35':'A25')}/>}</View>
+     <View style={{alignItems:'center',marginVertical:overlap}}>{hero??<Mascot character={character} scene={character?undefined:'reward'} size={size} action={action??(milestone?'A35':'A25')}/>}</View>
      {children?<View onLayout={e=>setCardH(e.nativeEvent.layout.height)} style={{alignSelf:'stretch',alignItems:'center'}}>{children}</View>:null}
     </View>
    </ScrollView>
