@@ -1,7 +1,7 @@
 import {useExperienceFeedback} from './ExperienceFeedbackProvider';
 import {focusStartScene} from './nonPenaltyScenes';
 import React,{useEffect,useState} from 'react';
-import {View,useWindowDimensions} from 'react-native';
+import {AppState,View,useWindowDimensions} from 'react-native';
 import * as Crypto from 'expo-crypto';
 import {useIsFocused,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -16,7 +16,7 @@ import {useRoutine} from './RoutineProvider';
 import {Action,CardView,CharacterPeek,Choice,Copy,Field,Link,Notice} from './ui';
 import {rewardChange} from '../../lib/rewardChange';
 import {loadFocusQuestions,takeFocusQuestion} from '../../lib/focusQuestions';
-import {MascotBubble} from './MascotBubble';
+import {useNudgeToast} from './NudgeToast';
 import {FeatureBoundary} from './FeatureBoundary';
 import {ParkingStudyCard} from './FocusParking';
 import {DeskPhotoMorningRow} from './DeskPhoto';
@@ -35,7 +35,8 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
  const openTimer=()=>{if(compact)nav.replace('FocusTimer');else nav.navigate('FocusTimer')};
  const focused=useIsFocused(),[question,setQuestion]=useState<{day:string;text:string}|null>(null),asksPlan=focused&&ready&&!secondary&&status.needsPlan;
  /** Only when the plan form is on screen, so a tab left open behind another screen cannot use up the day's question. */
- useEffect(()=>{if(!asksPlan||question?.day===dayKey)return;let live=true;void loadFocusQuestions().then(()=>{if(!live)return;const text=takeFocusQuestion('plan',dayKey);if(text)setQuestion({day:dayKey,text})});return()=>{live=false}},[asksPlan,dayKey,question?.day]);
+ useEffect(()=>{if(!asksPlan||question?.day===dayKey)return;let live=true;void loadFocusQuestions().then(()=>{if(!live||AppState.currentState!=='active')return;const text=takeFocusQuestion('plan',dayKey);if(text)setQuestion({day:dayKey,text})});return()=>{live=false}},[asksPlan,dayKey,question?.day]);
+ useNudgeToast({day:dayKey,text:question?.day===dayKey?question.text:null,enabled:asksPlan});
  useEffect(()=>{if(!status.needsPlan&&data.outputDraft)setSubject(data.outputDraft.subject)},[status.needsPlan,data.outputDraft?.id,data.outputDraft?.subject]);
  const subjects=[...new Set([...SUBJECTS,...habitOrderPolicy(data).sequence.map(focusSubject).filter((s):s is string=>!!s)])];
  const submit=async()=>{if(busy)return;setBusy(true);setError('');try{const id=Crypto.randomUUID();let result:ReturnType<typeof rewardChange>|undefined;await update(s=>{const next=saveFocusPlan(s,id,subject,plan);result=rewardChange(s,next,dayKey);return next});setPlan('');if(result&&result.minutes>0)nav.navigate('EarnedReward',{id,kind:'plan',quantity:1,...result});}catch(e){setError(e instanceof Error?e.message:'계획을 저장하지 못했어요.')}finally{setBusy(false)}};
@@ -43,7 +44,6 @@ export function FocusStart({initialSubject,compact=false,secondary=false}:{initi
  if(secondary)return <View style={{gap:8}}><Action secondary label={'이어서 '+minutes+'분 더 공부하기'} loading={busy} disabled={!ready||busy} onPress={()=>void start()}/>{error?<Notice tone="error">{error}</Notice>:null}</View>;
  const title=status.needsPlan?'오늘 공부할 계획 한 줄':resting?(resting.running?'쉬는 중':'휴식 일시정지')+' · '+breakClock:active?'공부 진행 중':until+'분까지 해볼까요?';
  return <View>
-  {status.needsPlan&&question?.day===dayKey&&question.text?<View style={{paddingHorizontal:4}}><MascotBubble text={question.text} background={c.text} color={c.background} onClose={()=>setQuestion({day:dayKey,text:''})}/></View>:null}
   {feedback.active?null:<CharacterPeek interactive={false} action="A31" maxSize={status.needsPlan?undefined:HERO_MAX}/>}
   <CardView>
    {status.needsPlan&&deskPhotoFirstFocusAhead(data,dayKey)?<FeatureBoundary name="deskPhotoMorning" fallback={null}><DeskPhotoMorningRow today={dayKey}/></FeatureBoundary>:null}

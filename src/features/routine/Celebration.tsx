@@ -1,3 +1,4 @@
+import {useToastBlock} from './NudgeToast';
 import {experienceOverlayVisible} from '../../lib/experienceFeedback';
 import {useExperienceFeedback,useExperienceBlock} from './ExperienceFeedbackProvider';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
@@ -111,6 +112,7 @@ export function CelebrationHost(){
  const current=queue[0],next=useCallback(()=>setQueue(q=>q.slice(1)),[]),rescue=useStreakRescueScreen();
  useEffect(()=>{if(current?.tier!=='medium')return;const t=setTimeout(next,2800);return()=>clearTimeout(t)},[current,next]);
  useExperienceBlock(!!(rescue.mode||current||pill),'legacy-celebration');
+ useToastBlock(!!(rescue.mode||current||pill),'legacy-celebration');
  return <>
   <SettlementWatcher/>
   {feedback.active?null:rescue.mode?<StreakRescueModal mode={rescue.mode} onClose={rescue.close} onGo={rescue.go}/>:current?.tier==='big'?<Big plan={current} onClose={next}/>:current?.tier==='medium'?<Toast plan={current}/>:pill?<Pill text={pill}/>:null}
