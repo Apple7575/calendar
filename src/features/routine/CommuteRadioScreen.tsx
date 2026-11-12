@@ -1,15 +1,18 @@
 import React,{useEffect,useMemo,useState,useSyncExternalStore} from 'react';
 import {Pressable,Text,View} from 'react-native';
 import {RADIO_CONTENTS,RADIO_CONTENT_LABEL,type RadioContent,radioCanStart,radioHomeLine,radioNotes,radioQueue} from '../../lib/commuteRadio';
-import {RADIO_RATES,setRadioRate,pauseRadio,radioState,resumeRadio,startRadio,stopRadio,subscribeRadio} from '../../lib/commuteRadioPlayer';
+import {RADIO_RATES,setRadioRate,pauseRadio,radioState,resumeRadio,seekRadio,startRadio,stopRadio,subscribeRadio} from '../../lib/commuteRadioPlayer';
 import {useTheme} from '../../theme/ThemeContext';
+import {colorRoles} from '../../theme/roles';
+import {tapLight} from '../../lib/haptics';
+import {noteTap,tapName} from '../../lib/trail';
 import {stopLongRadio} from '../../lib/longRadioPlayer';
 import {useFeatureSwitches} from '../../lib/featureSwitches';
 import {RootScreenProps} from '../../navigation/types';
 import {useRoutine} from './RoutineProvider';
 import {FeatureBoundary} from './FeatureBoundary';
 import {MenuRow} from './experience';
-import {Action,CardView,Copy,Link,Notice,Page} from './ui';
+import {CardView,Copy,Icon,IconAction,Link,Notice,Page} from './ui';
 
 /**
  * 통근 라디오 1단계 (BL-77, 결정 #53 A). 오늘 복습 카드의 일본어 녹음만 단어 → 예문으로 이어 튼다.
@@ -39,37 +42,80 @@ export function CommuteRadioScreen(props:RootScreenProps<'CommuteRadio'>){
  return <FeatureBoundary name="commute-radio" fallback={rest}><CommuteRadioBody close={close}/></FeatureBoundary>;
 }
 
+/** 큰 동그라미 조작 버튼(C안). 걸으면서 한눈에 누르도록 재생·멈춤은 크게, 이전·다음은 작게 둔다. */
+function RoundControl({icon,label,onPress,disabled=false,size,primary=false,testID}:{icon:React.ComponentProps<typeof Icon>['name'];label:string;onPress:()=>void;disabled?:boolean;size:number;primary?:boolean;testID?:string}){
+ const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme);
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{tapLight();noteTap(tapName('RoundControl',icon));onPress();}}
+  style={({pressed})=>({width:size,height:size,borderRadius:size/2,alignItems:'center',justifyContent:'center',backgroundColor:primary?role.primary.fill:c.inputBg,opacity:disabled?.35:pressed?.75:1})}>
+  <Icon name={icon} size={Math.round(size*.4)} color={primary?role.primary.on:c.text}/>
+ </Pressable>;
+}
+
+/** C안 "화면은 가볍게": 지금 녹음 크게, 큰 재생 버튼, 다음 내용 살짝. 들을 내용·속도 목록은 설정(⚙) 뒤에, 안내 글은 ⓘ 뒤에 둔다. */
 function CommuteRadioBody({close}:{close:React.ReactNode}){
  const {data,dayKey}=useRoutine(),radio=useRadio(),{colors:c}=useTheme(),[content,setContent]=useState<RadioContent>(radio.content??'both'),[showKorean,setShowKorean]=useState(true);
+ const [settingsOpen,setSettingsOpen]=useState(false),[infoOpen,setInfoOpen]=useState(false);
  const steps=useMemo(()=>radioQueue(data,dayKey,content),[data,dayKey,content]),cards=new Set(steps.map(s=>s.noteId)).size,canStart=radioCanStart(data);
  const start=()=>void stopLongRadio().then(()=>startRadio(steps,radioNotes(data,steps),undefined,{content})); // 긴 라디오와 한 번에 하나만
- const kind=radio.step?.kind==='sentence'?'예문':'단어';
+ const idle=radio.status==='idle',rate=radio.rate??1;
+ // 듣기 전에는 첫 녹음을, 듣는 중에는 지금 녹음을 크게 보여 준다.
+ const current=idle?steps[0]??null:radio.step;
+ const kind=current?.kind==='sentence'?'예문':'단어';
+ // 다음 내용은 화면이 만든 순서가 플레이어 순서와 같은 녹음을 가리킬 때만 보여 준다(그사이 카드가 바뀌었으면 숨김).
+ const here=steps[radio.index],aligned=!idle&&!!radio.step&&here?.noteId===radio.step.noteId&&here?.kind===radio.step.kind;
+ const next=idle?steps[1]:aligned?steps[radio.index+1]:undefined;
+ const statusText=idle?(cards?'듣기 준비':'들을 카드 없음'):radio.loading?'녹음 준비 중':radio.status==='playing'?'듣는 중':'멈춤';
+ const place=idle?(cards?`${cards}장 · ${RADIO_CONTENT_LABEL[content]}`:''):`${radio.card} / ${radio.cards}장 · ${kind}`;
+ const nextRate=RADIO_RATES[(RADIO_RATES.indexOf(rate as typeof RADIO_RATES[number])+1)%RADIO_RATES.length];
+ const divider=<View style={{height:1,backgroundColor:c.border}}/>;
  return <Page title="통근 라디오" right={close}>
-  {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중 소리와 겹치지 않게, 집중이 끝나면 들을 수 있어요.</Notice>:null}
-  <CardView>
-   {radio.status==='idle'
-    ?<><Copy muted>오늘 들을 복습 카드</Copy><Copy size={38} weight="800">{cards}장</Copy></>
-    :<><Copy muted>{radio.status==='playing'?'듣는 중':'멈춤'} · {radio.card} / {radio.cards}장</Copy><Copy size={30} weight="800">{radio.step?.front??''}</Copy><Copy muted size={13}>{kind}</Copy></>}
-   {radio.status!=='idle'&&radio.step?.kind==='sentence'&&radio.step.sentence?<Copy size={19}>{radio.step.sentence}</Copy>:null}
-   {radio.status!=='idle'&&showKorean?<><Copy muted>단어 뜻 · {radio.step?.wordMeaning?.trim()||'등록된 한국어 뜻이 없어요.'}</Copy>{radio.step?.kind==='sentence'?<Copy muted>예문 해석 · {radio.step.sentenceMeaning?.trim()||'등록된 한국어 해석이 없어요.'}</Copy>:null}</>:null}
-   {radio.loading?<Copy muted size={12}>녹음을 준비하고 있어요.</Copy>:null}
-  </CardView>
-  <CardView>
+  <View style={{flexDirection:'row',alignItems:'center',gap:4}}>
+   <View testID="radio-status" style={{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:10,paddingVertical:5,borderRadius:999,backgroundColor:c.primarySoft}}>
+    <View style={{width:7,height:7,borderRadius:4,backgroundColor:idle?c.textMuted:c.primary}}/><Copy variant="caption" weight="700">{statusText}</Copy>
+   </View>
+   <View style={{flex:1}}/>
+   <IconAction icon="information-circle-outline" label={infoOpen?'통근 라디오 안내 접기':'통근 라디오 안내 보기'} onPress={()=>setInfoOpen(v=>!v)}/>
+   <IconAction icon="options-outline" label={settingsOpen?'듣기 설정 닫기':'듣기 설정 열기'} onPress={()=>setSettingsOpen(v=>!v)}/>
+  </View>
+  {infoOpen?<CardView><Copy muted size={12}>이미 배운 복습 카드의 일본어 녹음을 선택한 순서로 들어요. 한국어는 카드에 등록된 글만 보여 주며 음성으로 읽지 않아요. 화면 밖 재생을 유지하도록 요청하지만 기기 환경에 따라 끊길 수 있어요. 제어센터 재생·정지는 현재 지원하지 않아 앱에서 조작해 주세요. 듣기는 기록·보상에 들어가지 않아요.</Copy></CardView>:null}
+  {settingsOpen?<CardView>
    <Copy weight="700">들을 내용</Copy>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{RADIO_CONTENTS.map(value=><Pressable key={value} accessibilityRole="radio" aria-checked={content===value} accessibilityLabel={RADIO_CONTENT_LABEL[value]} accessibilityState={{checked:content===value,disabled:radio.status!=='idle'}} disabled={radio.status!=='idle'} onPress={()=>setContent(value)} style={{minHeight:44,padding:12,borderRadius:12,borderWidth:1,borderColor:content===value?c.primary:c.border,backgroundColor:c.card,opacity:radio.status==='idle'?1:.6}}><Text style={{color:c.text}}>{RADIO_CONTENT_LABEL[value]}</Text></Pressable>)}</View>
-   {radio.status!=='idle'?<Copy muted size={12}>들을 내용을 바꾸려면 먼저 그만 듣기를 눌러 주세요.</Copy>:null}
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{RADIO_CONTENTS.map(value=><Pressable key={value} accessibilityRole="radio" aria-checked={content===value} accessibilityLabel={RADIO_CONTENT_LABEL[value]} accessibilityState={{checked:content===value,disabled:!idle}} disabled={!idle} onPress={()=>setContent(value)} style={{minHeight:44,padding:12,borderRadius:12,borderWidth:1,borderColor:content===value?c.primary:c.border,backgroundColor:c.card,opacity:idle?1:.6}}><Text style={{color:c.text}}>{RADIO_CONTENT_LABEL[value]}</Text></Pressable>)}</View>
+   {!idle?<Copy muted size={12}>들을 내용을 바꾸려면 먼저 그만 듣기를 눌러 주세요.</Copy>:null}
    <Copy weight="700">재생 속도</Copy>
-   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{RADIO_RATES.map(value=><Pressable key={value} accessibilityRole="radio" aria-checked={(radio.rate??1)===value} accessibilityLabel={value+'배속'} accessibilityState={{checked:(radio.rate??1)===value}} onPress={()=>void setRadioRate(value)} style={{minHeight:44,padding:12,borderRadius:12,borderWidth:1,borderColor:(radio.rate??1)===value?c.primary:c.border,backgroundColor:c.card}}><Text style={{color:c.text}}>{value}×</Text></Pressable>)}</View>
-   <Pressable accessibilityRole="switch" aria-checked={showKorean} accessibilityLabel="한국어 뜻과 예문 해석 보기" accessibilityState={{checked:showKorean}} onPress={()=>setShowKorean(v=>!v)} style={{minHeight:44,justifyContent:'center'}}><Text style={{color:c.text}}>한국어 보기 · {showKorean?'켜짐':'꺼짐'}</Text></Pressable>
-  </CardView>
+   <View style={{flexDirection:'row',flexWrap:'wrap',gap:8}}>{RADIO_RATES.map(value=><Pressable key={value} accessibilityRole="radio" aria-checked={rate===value} accessibilityLabel={value+'배속'} accessibilityState={{checked:rate===value}} onPress={()=>void setRadioRate(value)} style={{minHeight:44,padding:12,borderRadius:12,borderWidth:1,borderColor:rate===value?c.primary:c.border,backgroundColor:c.card}}><Text style={{color:c.text}}>{value}×</Text></Pressable>)}</View>
+  </CardView>:null}
+  {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중 소리와 겹치지 않게, 집중이 끝나면 들을 수 있어요.</Notice>:null}
   {radio.error?<Notice tone="warning">{radio.error}</Notice>:null}
   {radio.keepFailed?<Notice tone="warning">화면을 끈 동안 재생이 끊길 수 있어요. 화면을 켜고 들어 주세요.</Notice>:null}
-  <View style={{gap:8}}>
-   {radio.status==='idle'?<Action label={cards?`듣기 시작 · ${cards}장`:'오늘 들을 복습 카드가 없어요'} accessibilityLabel={cards?`듣기 시작 · ${cards}장`:'오늘 들을 복습 카드가 없어요'} icon="play" disabled={!cards||!canStart} onPress={start}/>
-    :radio.status==='playing'?<Action label="일시정지" accessibilityLabel="일시정지" icon="pause" onPress={()=>void pauseRadio()}/>
-    :<Action label="이어 듣기" accessibilityLabel="이어 듣기" icon="play" disabled={!canStart} onPress={()=>void resumeRadio()}/>}
-   {radio.status!=='idle'?<Link muted label="그만 듣기" onPress={()=>void stopRadio()}/>:null}
+  {divider}
+  <View testID="radio-now" style={{gap:6,minHeight:132}}>
+   {place?<Copy variant="caption" muted>{place}</Copy>:null}
+   {current?<Copy size={52} weight="800" numberOfLines={2}>{current.front}</Copy>:<Copy variant="heading">오늘 들을 복습 카드가 없어요</Copy>}
+   {current?.kind==='sentence'&&current.sentence?<Copy size={19}>{current.sentence}</Copy>:null}
+   {!idle&&showKorean?<><Copy muted>단어 뜻 · {radio.step?.wordMeaning?.trim()||'등록된 한국어 뜻이 없어요.'}</Copy>{radio.step?.kind==='sentence'?<Copy muted>예문 해석 · {radio.step.sentenceMeaning?.trim()||'등록된 한국어 해석이 없어요.'}</Copy>:null}</>:null}
   </View>
-  <Copy muted size={12}>이미 배운 복습 카드의 일본어 녹음을 선택한 순서로 들어요. 한국어는 카드에 등록된 글만 보여 주며 음성으로 읽지 않아요. 화면 밖 재생을 유지하도록 요청하지만 기기 환경에 따라 끊길 수 있어요. 제어센터 재생·정지는 현재 지원하지 않아 앱에서 조작해 주세요. 듣기는 기록·보상에 들어가지 않아요.</Copy>
+  {divider}
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:8,paddingVertical:4}}>
+   <RoundControl icon="play-skip-back" label="이전 녹음" size={60} disabled={idle||radio.index<=0} onPress={()=>void seekRadio(radio.index-1)}/>
+   {idle?<RoundControl testID="radio-play" primary size={96} icon="play" label={cards?`듣기 시작 · ${cards}장`:'오늘 들을 복습 카드가 없어요'} disabled={!cards||!canStart} onPress={start}/>
+    :radio.status==='playing'?<RoundControl testID="radio-play" primary size={96} icon="pause" label="일시정지" onPress={()=>void pauseRadio()}/>
+    :<RoundControl testID="radio-play" primary size={96} icon="play" label="이어 듣기" disabled={!canStart} onPress={()=>void resumeRadio()}/>}
+   <RoundControl icon="play-skip-forward" label="다음 녹음" size={60} disabled={idle||radio.index>=radio.total-1} onPress={()=>void seekRadio(radio.index+1)}/>
+  </View>
+  <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+   <Pressable accessibilityRole="switch" aria-checked={showKorean} accessibilityLabel="한국어 뜻과 예문 해석 보기" accessibilityState={{checked:showKorean}} onPress={()=>setShowKorean(v=>!v)} style={{minHeight:44,flexDirection:'row',alignItems:'center',gap:8,paddingRight:4}}>
+    <View style={{width:36,height:22,borderRadius:11,padding:2,backgroundColor:showKorean?c.primary:c.border,alignItems:showKorean?'flex-end':'flex-start'}}><View style={{width:18,height:18,borderRadius:9,backgroundColor:c.surface}}/></View>
+    <Text style={{color:c.text,fontWeight:'700'}}>한국어</Text>
+   </Pressable>
+   <View style={{flex:1,alignItems:'center'}}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`재생 속도 ${rate}배속`} accessibilityHint={`누르면 ${nextRate}배속으로 바꿔요`} onPress={()=>void setRadioRate(nextRate)} style={{minHeight:44,minWidth:72,paddingHorizontal:12,borderRadius:12,borderWidth:1,justifyContent:'center',alignItems:'center',borderColor:c.border,backgroundColor:c.inputBg}}><Text style={{color:c.text,fontWeight:'700'}}>{rate}×</Text></Pressable>
+   </View>
+   {!idle?<Link muted label="그만 듣기" onPress={()=>void stopRadio()}/>:<View style={{minWidth:72}}/>}
+  </View>
+  {next||aligned?<View testID="radio-next" style={{borderWidth:1,borderColor:c.border,borderRadius:16,padding:16,gap:4}}>
+   <Copy variant="caption" muted>다음에 들을 내용</Copy>
+   {next?<View style={{flexDirection:'row',alignItems:'baseline',gap:8}}><Copy weight="700">{next.front}</Copy><Copy variant="caption" muted>{next.kind==='sentence'?'예문':'단어'}</Copy></View>:<Copy muted>마지막 녹음이에요</Copy>}
+  </View>:null}
  </Page>;
 }
