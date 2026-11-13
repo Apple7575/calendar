@@ -4,6 +4,7 @@
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
 //  - translate_diary: 일기 → 한/영/일 자연스러운 번역 + 외국어 첨삭 + 학습 표현 추출
 //  - learn_link: 배움 링크(영상 자막·붙여 넣은 글) → 내 행동 1~3개 + 복습 카드 3~6장
+//  - word_meaning: 긴 라디오에서 고른 일본어 단어 → 그 문장에 맞는 짧은 한국어 뜻(+읽기·기본형)
 //
 // 배포:
 //   supabase secrets set OPENAI_API_KEY=...   (ai-report와 공유)
@@ -187,7 +188,43 @@ const LEARN_LINK_SCHEMA = {
   },
 };
 
-const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link"];
+const WORD_MEANING_SCHEMA = {
+  name: "word_meaning",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      meaning: { type: "string", description: "이 문장에서의 짧은 한국어 뜻(40자 이내). 문장 번역이 아니라 단어 뜻" },
+      reading: { type: "string", description: "단어(고른 그대로)의 히라가나 읽기. 모르면 빈 문자열" },
+      dictionaryForm: { type: "string", description: "활용된 형태면 사전형(예: 尋ねよう → 尋ねる). 이미 사전형이면 빈 문자열" },
+      note: { type: "string", description: "꼭 필요할 때만 한국어 한 줄 메모(40자 이내). 없으면 빈 문자열" },
+    },
+    required: ["meaning", "reading", "dictionaryForm", "note"],
+  },
+};
+
+// 단어 뜻 추천 입력 상한(앱 src/lib/wordMeaningAI.ts와 같은 값).
+const WORD_LIMIT = 40;
+const WORD_SENTENCE_LIMIT = 400;
+const WORD_MEANING_LIMIT = 40;
+const HIRAGANA = /^[ぁ-ゟー]+$/;
+
+/** 모델 응답을 정리한다: 뜻은 40자, 빈 선택 항목과 히라가나가 아닌 읽기는 뺀다. */
+function cleanWordMeaning(raw: Record<string, unknown>, word: string): Record<string, string> | null {
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const meaning = str(raw.meaning, WORD_MEANING_LIMIT);
+  if (!meaning) return null;
+  const out: Record<string, string> = { meaning };
+  const reading = str(raw.reading, 60).replace(/\s+/g, "");
+  if (reading && HIRAGANA.test(reading)) out.reading = reading;
+  const dictionaryForm = str(raw.dictionaryForm, WORD_LIMIT);
+  if (dictionaryForm && dictionaryForm !== word) out.dictionaryForm = dictionaryForm;
+  const note = str(raw.note, 80);
+  if (note) out.note = note;
+  return out;
+}
+
+const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link", "word_meaning"];
 
 // 배움 링크 글 상한(앱 src/lib/learnLinkAI.ts LEARN_SOURCE_LIMIT과 같은 값). 앱이 이미 자르지만 서버에서도 지킨다.
 const LEARN_SOURCE_LIMIT = 20000;
@@ -417,6 +454,27 @@ ${sourceText}`,
         jsonSchema: LEARN_LINK_SCHEMA,
       });
       return json({ result: JSON.parse(text) }, 200);
+    }
+
+    if (task === "word_meaning") {
+      const word = String(input.word ?? "").trim().normalize("NFC");
+      const sentence = String(input.sentence ?? "").trim().slice(0, WORD_SENTENCE_LIMIT);
+      const sentenceKo = String(input.sentenceKo ?? "").trim().slice(0, WORD_SENTENCE_LIMIT);
+      if (!word || word.length > WORD_LIMIT || !sentence) return json({ error: "bad_request" }, 400);
+      const text = await callOpenAI({
+        system:
+          "너는 일본어(JLPT N2) 공부를 돕는 사전이야. 일본어 문장과 그 안에서 사용자가 고른 단어가 주어져. " +
+          "meaning: 이 문장에서 쓰인 뜻에 맞는 짧은 한국어 뜻(40자 이내, 사전 표제처럼, 예: '묻다, 여쭙다'). 문장 전체를 번역하지 마. " +
+          "고른 부분이 활용형이면 기본 뜻으로(尋ねよう → '묻다'), 단어 일부만 골랐으면 그 부분의 뜻으로. " +
+          "reading: 고른 그대로의 히라가나 읽기(가타카나·로마자 금지). dictionaryForm: 활용형이면 사전형, 아니면 빈 문자열. " +
+          "note: 꼭 필요할 때만 짧은 한국어 메모(예: '의지형'), 아니면 빈 문자열. 한국어 번역은 참고만 해.",
+        user: `단어: ${word}\n문장: ${sentence}${sentenceKo ? `\n문장 번역(참고): ${sentenceKo}` : ""}`,
+        maxTokens: 600,
+        jsonSchema: WORD_MEANING_SCHEMA,
+      });
+      const result = cleanWordMeaning(JSON.parse(text), word);
+      if (!result) return json({ error: "ai_error", detail: "empty_meaning" }, 502);
+      return json({ result }, 200);
     }
 
     if (task === "translate_diary") {
