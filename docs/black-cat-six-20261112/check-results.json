@@ -1,0 +1,32 @@
+{
+  "base": "8fa7e90da460b6356f10184ba2add16028ff2fc9",
+  "branch": "feature/theo-black-cat-six-20261112",
+  "typecheck": {
+    "exit": 0,
+    "diagnostics": 0
+  },
+  "jest": {
+    "suites": 7,
+    "tests": 35,
+    "failed": 0
+  },
+  "importer_regressions": {
+    "tests": 3,
+    "failed": 0
+  },
+  "static_web_capture": {
+    "path": "web-evidence/registration-390.png",
+    "sha256": "9d8b9b7241054aca22f638d26ae5c22222e0b80493c1cb0c071c97c350a10f50",
+    "scope": "actual generated loader/hash/cache + existing PNG diagnostic, not RN app runtime"
+  },
+  "cpu_mutex_released": true,
+  "original_fit_idle_behavior_unchanged": true,
+  "new_lottie_render_runs": 0,
+  "new_metro": false,
+  "native_iphone_verified": false,
+  "build61_animals_excluded": true,
+  "develop_merge_authorized": false,
+  "decision_sha256": "7ba54dd9733231040beaf4520321c741778abba210846f9129b6d50787efc18b",
+  "june_gate_sha256": "a7dfa01ca77fb587b2242e8956cfbfd5873b4464cdfd7f497c99476995059202",
+  "render_queue_sha256": "2ed72e26802fce2fc54ba7659ba2850a41754a424cfb0599ea7a28272fbb52de"
+}

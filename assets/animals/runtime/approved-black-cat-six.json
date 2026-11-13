@@ -1,0 +1,87 @@
+{
+  "scope": "Separate feature only; excluded from build61; next build needs CEO reapproval",
+  "june_document_sha256": "a7dfa01ca77fb587b2242e8956cfbfd5873b4464cdfd7f497c99476995059202",
+  "decision_document_sha256": "7ba54dd9733231040beaf4520321c741778abba210846f9129b6d50787efc18b",
+  "build61_animals_excluded": true,
+  "develop_merge_authorized": false,
+  "rows": [
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "run",
+      "slot": "A61",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_run.json",
+      "runtime": "C05/black_cat_run.json",
+      "sha256": "a956b7893bc9de7a365e186cc834d30455b27c8e50a934cd216789162c7d6199",
+      "bytes": 51157,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "running_leap",
+      "slot": "A62",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_running_leap.json",
+      "runtime": "C05/black_cat_running_leap.json",
+      "sha256": "b68757ca60e81c619ba477d2ee29182c5f1177ef9c44d8472c9e3abba1a9ce29",
+      "bytes": 52129,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "land",
+      "slot": "A63",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_land.json",
+      "runtime": "C05/black_cat_land.json",
+      "sha256": "3c48eb4e1513e85e2a42d30b0f430d334d55a764d3d76071d2b97fed70c45bf7",
+      "bytes": 41630,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "tiptoe",
+      "slot": "A64",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_tiptoe.json",
+      "runtime": "C05/black_cat_tiptoe.json",
+      "sha256": "6bd964ea3fccad1171b7f5ba7210ac425f83fadda803c5c5638d8c789516ff49",
+      "bytes": 51048,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "rub_eye",
+      "slot": "A65",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_rub_eye.json",
+      "runtime": "C05/black_cat_rub_eye.json",
+      "sha256": "7c5b66a7ee4616baf728306be9ad45b89c3157ac44603211803bbe53789cb8ad",
+      "bytes": 39686,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    },
+    {
+      "animal": "black_cat",
+      "character": "C05",
+      "action": "prepare_to_pounce",
+      "slot": "A66",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_prepare_to_pounce.json",
+      "runtime": "C05/black_cat_prepare_to_pounce.json",
+      "sha256": "5e7d542bbff7a90515bcac6b024fd6258f87c4b387b3141093051e1facbeca2b",
+      "bytes": 45828,
+      "june_technical": "PASS",
+      "visual_final": "NOT_ASSERTED",
+      "native_iphone_verified": false
+    }
+  ]
+}

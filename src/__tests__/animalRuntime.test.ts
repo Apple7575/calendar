@@ -3,7 +3,8 @@ import {routineAnimalAction,legacyAnimalActions} from '../features/routine/anima
 test('all supplied character and action IDs resolve with exact duration, loop and representative frame metadata',()=>{
  expect(animalCharacters.slice(0,5).map(c=>c.id)).toEqual(['C01','C02','C03','C04','C05']);
  for(const character of animalCharacters){
-  if(['C01','C02','C03','C04','C05'].includes(character.id))expect(Object.keys(character.actions)).toHaveLength(60);
+  if(['C01','C02','C03','C04'].includes(character.id))expect(Object.keys(character.actions)).toHaveLength(60);
+  else if(character.id==='C05')expect(Object.keys(character.actions)).toHaveLength(66);
   else expect(character.actions.A01).toBeDefined();
   for(const action of Object.keys(character.actions) as (keyof typeof character.actions)[]){
    const clip=animalClip(character.id,action),source=loadAnimalClip(character.id,action);

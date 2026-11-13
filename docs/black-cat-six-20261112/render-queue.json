@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-11-12T12:23:11.888873+00:00",
+  "decision_document_sha256": "7ba54dd9733231040beaf4520321c741778abba210846f9129b6d50787efc18b",
+  "june_gate_sha256": "a7dfa01ca77fb587b2242e8956cfbfd5873b4464cdfd7f497c99476995059202",
+  "runner": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\ops\\run-routine-check.ps1",
+  "runner_sha256": "e7a04e06db260df7f81184c961f8b9bdf19b026b6677a649bfdf895b843bf66d",
+  "concurrency": 1,
+  "mutex": "Local\\RoutineAppReviewCPU",
+  "busy_exit": 75,
+  "busy_retry": false,
+  "new_metro": false,
+  "build61_animals_excluded": true,
+  "develop_merge_authorized": false,
+  "scope": "Animal-owned proposed order only; does not preempt an existing root token/job",
+  "queue": [
+    {
+      "priority": 0,
+      "kind": "NO_NEW_RENDER",
+      "job": "C05 six exact registration verification",
+      "sources": [
+        {
+          "action": "run",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_run.json",
+          "sha256": "a956b7893bc9de7a365e186cc834d30455b27c8e50a934cd216789162c7d6199"
+        },
+        {
+          "action": "running_leap",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_running_leap.json",
+          "sha256": "b68757ca60e81c619ba477d2ee29182c5f1177ef9c44d8472c9e3abba1a9ce29"
+        },
+        {
+          "action": "land",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_land.json",
+          "sha256": "3c48eb4e1513e85e2a42d30b0f430d334d55a764d3d76071d2b97fed70c45bf7"
+        },
+        {
+          "action": "tiptoe",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_tiptoe.json",
+          "sha256": "6bd964ea3fccad1171b7f5ba7210ac425f83fadda803c5c5638d8c789516ff49"
+        },
+        {
+          "action": "rub_eye",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_rub_eye.json",
+          "sha256": "7c5b66a7ee4616baf728306be9ad45b89c3157ac44603211803bbe53789cb8ad"
+        },
+        {
+          "action": "prepare_to_pounce",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_prepare_to_pounce.json",
+          "sha256": "5e7d542bbff7a90515bcac6b024fd6258f87c4b387b3141093051e1facbeca2b"
+        }
+      ],
+      "state": "June technical complete; separate branch intake; old same-SHA captures reused; no motion rerender"
+    },
+    {
+      "priority": 1,
+      "kind": "STATIC_BROWSER_CAPTURE_ONE_PAGE",
+      "job": "C05 actual loader + existing six frame0 PNG diagnostic",
+      "script": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\coho\\black-cat-six-20261112\\scripts\\capture-black-cat-six-web.cjs",
+      "script_sha256": "419eafcd049feaaca284fcd7ba04322c3bf4724757d23994f2141c81b3b84e0d",
+      "sources": [
+        {
+          "action": "run",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_run.json",
+          "sha256": "a956b7893bc9de7a365e186cc834d30455b27c8e50a934cd216789162c7d6199"
+        },
+        {
+          "action": "running_leap",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_running_leap.json",
+          "sha256": "b68757ca60e81c619ba477d2ee29182c5f1177ef9c44d8472c9e3abba1a9ce29"
+        },
+        {
+          "action": "land",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_land.json",
+          "sha256": "3c48eb4e1513e85e2a42d30b0f430d334d55a764d3d76071d2b97fed70c45bf7"
+        },
+        {
+          "action": "tiptoe",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_tiptoe.json",
+          "sha256": "6bd964ea3fccad1171b7f5ba7210ac425f83fadda803c5c5638d8c789516ff49"
+        },
+        {
+          "action": "rub_eye",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_rub_eye.json",
+          "sha256": "7c5b66a7ee4616baf728306be9ad45b89c3157ac44603211803bbe53789cb8ad"
+        },
+        {
+          "action": "prepare_to_pounce",
+          "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\black-cat-lottie\\black_cat_prepare_to_pounce.json",
+          "sha256": "5e7d542bbff7a90515bcac6b024fd6258f87c4b387b3141093051e1facbeca2b"
+        }
+      ],
+      "state": "After serial narrow code checks; no new Lottie renderer; no RN app/native visual claim"
+    },
+    {
+      "priority": 2,
+      "kind": "OWNER_SOURCE_FIX_BEFORE_RENDER",
+      "job": "Nora rub_eye front paw only",
+      "sources": [
+        {
+          "animal": "alpaca",
+          "reference_source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\non-turning\\batch-02\\r2\\rub_eye\\alpaca_rub_eye.json",
+          "reference_sha256": "5fc3f25ab9194c1263733402cc75e3b663510a912b298a25181383a85b3cf307",
+          "ready_new_source": null,
+          "ready_new_sha256": null,
+          "render_now": false,
+          "reason": "R2 historical reference only; keep approved shoulder anchor, reject R3 new axis, require front-paw-only fix before render"
+        }
+      ],
+      "state": "R3 new shoulder axis rejected; do not render unchanged rejected axis; pin a new SHA after owner fix"
+    },
+    {
+      "priority": 3,
+      "kind": "ORIGINAL26_NORMAL_SMALL_BATCH",
+      "job": "Remaining original 26 actions, owner-owned known fixes first, then missing original actions",
+      "known_source_reference_count": 126,
+      "known_source_reference_file": "normal26-source-references.json",
+      "state": "Submission SHA plus root CPU token required; no approval for other substitute proposals; one job at a time"
+    },
+    {
+      "priority": 4,
+      "kind": "FOUR_APPROVED_REPLACEMENTS_ONLY",
+      "job": "look_up / front_limb_taps / doze_front / inspect_paw",
+      "state": "Only these four slot substitutions permitted; review existing look_up candidates before duplicate production; other new sources require exact SHA before render"
+    }
+  ]
+}
