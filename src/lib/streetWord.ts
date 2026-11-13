@@ -14,13 +14,18 @@ function normalize(text: string): string {
 }
 
 type StatusContext = { openDecks: Set<string>; todayIds: Set<string> };
+const statusContexts = new WeakMap<RoutineData, { key: string; context: StatusContext }>();
 
 /** Decks that can bring a new card tomorrow, and the cards today already has. */
 function statusContext(data: RoutineData, key: string): StatusContext {
-  return {
+  const cached=statusContexts.get(data);
+  if(cached?.key===key)return cached.context;
+  const context = {
     openDecks: new Set(data.decks.filter(d => d.active && (d.newLimit ?? data.newLimit) > 0).map(d => d.id)),
     todayIds: new Set(getDay(planStudy(data, key), key).plan?.ids ?? []),
   };
+  statusContexts.set(data,{key,context});
+  return context;
 }
 
 function statusOf(word: Word, { openDecks, todayIds }: StatusContext): StreetWordStatus {
@@ -31,8 +36,7 @@ function statusOf(word: Word, { openDecks, todayIds }: StatusContext): StreetWor
 }
 
 /** 0 exact, 1 starts with, 2 contains, null no match. */
-function matchRank(word: Word, query: string): number | null {
-  const targets = [word.front, word.fields?.Word_Reading ?? '', ...word.back.split(/[,，、/／]/)].map(normalize).filter(Boolean);
+function matchRank({ targets }: SearchEntry, query: string): number | null {
   if (targets.includes(query)) return 0;
   if (targets.some(t => t.startsWith(query))) return 1;
   return targets.some(t => t.includes(query)) ? 2 : null;
@@ -43,30 +47,48 @@ const kanjiCount = (text: string) => (text.match(KANJI) ?? []).length;
 /** Width-normalized text with every hiragana removed, so 売切れ and 売り切れ both become 売切. */
 const withoutHiragana = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[ぁ-ゖ]/g, '');
 
-/** BL-103, only when the plain search found nothing: the same word written without its hiragana (2+ kanji), then deck words written inside the input (2+ letters, with a kanji; longest first). */
-function widerMatches(words: Word[], query: string): { word: Word; via: StreetWordVia }[] {
+type SearchEntry = { word: Word; targets: string[]; front: string; bare: string; inside: boolean };
+// Words are immutable. Weak keys release old deck versions instead of keeping a second corpus forever.
+const entries = new WeakMap<Word, SearchEntry>();
+function searchEntry(word: Word): SearchEntry {
+  const cached = entries.get(word);
+  if (cached) return cached;
+  const front = normalize(word.front);
+  const entry = { word, front, bare: withoutHiragana(word.front), inside: front.length >= 2 && kanjiCount(front) >= 1,
+    targets: [word.front, word.fields?.Word_Reading ?? '', ...word.back.split(/[,，、/／]/)].map(normalize).filter(Boolean) };
+  entries.set(word, entry);
+  return entry;
+}
+
+/** Prime a bounded slice between input frames; the UI waits for all slices before searching. */
+export function prepareStreetWords(words: Word[], start: number, end: number): void {
+  for (let i=start;i<Math.min(end,words.length);i++) searchEntry(words[i]);
+}
+
+/** Wider matches are a fallback only; retain longest-first ordering for words inside the input. */
+function widerMatches(index: SearchEntry[], query: string): { word: Word; via: StreetWordVia }[] {
   const bare = withoutHiragana(query);
   if (kanjiCount(bare) >= 2) {
-    const same = words.filter(w => withoutHiragana(w.front) === bare);
-    if (same.length) return same.map(word => ({ word, via: 'okurigana' as const }));
+    const same = index.filter(entry => entry.bare === bare);
+    if (same.length) return same.map(({ word }) => ({ word, via: 'okurigana' as const }));
   }
-  const q = normalize(query);
-  return words
-    .map(word => ({ word, front: normalize(word.front) }))
-    .filter(({ front }) => front.length >= 2 && kanjiCount(front) >= 1 && q.includes(front))
+  return index.filter(entry => entry.inside && query.includes(entry.front))
     .sort((a, b) => b.front.length - a.front.length)
     .map(({ word }) => ({ word, via: 'inside' as const }));
 }
 
 export function searchStreetWords(data: RoutineData, query: string, key: string, limit = 20): StreetWordResult[] {
   const q = normalize(query);
-  if (!q) return [];
-  const words = data.words.filter(w => w.active !== false && w.kind !== 'sentence');
-  const found: { word: Word; via?: StreetWordVia }[] = words
-    .flatMap(word => { const rank = matchRank(word, q); return rank === null ? [] : [{ word, rank }]; })
-    .sort((a, b) => a.rank - b.rank)
-    .map(({ word }) => ({ word }));
-  const shown = (found.length ? found : widerMatches(words, query)).slice(0, limit);
+  if (!q || !Number.isFinite(limit) || limit <= 0) return [];
+  const index = data.words.filter(w => w.active !== false && w.kind !== 'sentence').map(searchEntry);
+  const ranked: { word: Word; via?: StreetWordVia }[][] = [[], [], []];
+  for (const entry of index) {
+    const rank = matchRank(entry, q);
+    if (rank !== null) ranked[rank].push({ word: entry.word });
+  }
+  const found = ranked.flat();
+  const shown = (found.length ? found : widerMatches(index, q)).slice(0, Math.floor(limit));
+  if (!shown.length) return [];
   const context = statusContext(data, key);
   return shown.map(({ word, via }) => ({ word, status: statusOf(word, context), ...(via ? { via } : {}) }));
 }
