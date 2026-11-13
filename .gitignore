@@ -49,3 +49,6 @@ credentials/
 
 # BL-38 AI 품질 시험대: 시험 사진(시험 뒤 지움)
 scripts/ai-bench/private/
+
+# TTS raw downloads (scripts/generate-n2-radio-sentence-audio.py)
+.cache/
