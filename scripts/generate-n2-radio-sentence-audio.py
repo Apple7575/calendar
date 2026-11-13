@@ -29,7 +29,7 @@ SENTENCES = RADIO / 'n2-sentences.json'
 PREP = RADIO / 'n2-prep-words.json'
 MANIFEST = RADIO / 'radio-sentence-audio-manifest.json'
 CACHE = ROOT / '.cache/radio-tts/raw'
-MODEL = 'gpt-4o-mini-tts-2025-12-15'
+MODEL = os.environ.get('RADIO_TTS_MODEL', 'gpt-4o-mini-tts-2025-12-15')  # GMS only serves the undated alias: RADIO_TTS_MODEL=gpt-4o-mini-tts
 VOICE = 'cedar'
 SPEED = .95
 # Same narrator as the grouped clips (generate-n2-radio-audio.py), told it is one sentence of a longer talk.
@@ -145,6 +145,7 @@ def main():
     ap.add_argument('--max-new', type=int, default=50)
     ap.add_argument('--budget-usd', type=float, default=6.0)
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--env-file', default='', help='KEY=VALUE file (e.g. calendar/.env.gms.local) read at --generate time; values never printed')
     args = ap.parse_args()
     if args.generate and args.dry_run:
         raise SystemExit('Choose --generate or --dry-run, not both')
@@ -168,9 +169,20 @@ def main():
     for tool in ('ffmpeg', 'ffprobe'):
         if not shutil.which(tool):
             raise SystemExit(f'{tool} not found on PATH')
-    key = os.environ.get('OPENAI_API_KEY')
+    env = dict(os.environ)
+    if args.env_file:
+        for line in open(args.env_file, encoding='utf-8'):
+            m = re.match(r'^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$', line)
+            if m and not line.lstrip().startswith('#'):
+                env.setdefault(m.group(1), m.group(2).strip('"\''))
+    # GMS (SSAFY gateway) first, then a plain OpenAI key. GMS_BASE_URL may point at any /v1/... endpoint.
+    key = env.get('GMS_API_KEY') or env.get('OPENAI_API_KEY') or env.get('gpt')  # root .env names the team OpenAI key `gpt`
     if not key:
-        raise SystemExit('OPENAI_API_KEY missing (needed only for --generate)')
+        raise SystemExit('GMS_API_KEY / OPENAI_API_KEY / gpt missing (needed only for --generate)')
+    base = env.get('GMS_BASE_URL') if env.get('GMS_API_KEY') else ''
+    base = (base.split('/v1')[0] + '/v1') if base and '/v1' in base else 'https://api.openai.com/v1'
+    speech_url = base + '/audio/speech'
+    print('TTS endpoint host:', speech_url.split('/')[2], '(key not shown)')
     CACHE.mkdir(parents=True, exist_ok=True)
     lock, spent, created, failures = threading.Lock(), [0.0], [0], []
 
@@ -184,19 +196,25 @@ def main():
                     raise RuntimeError('budget guard reached')
                 spent[0] += cost
             body = json.dumps(job['payload'], ensure_ascii=False).encode()
-            for attempt in range(3):
-                req = urllib.request.Request('https://api.openai.com/v1/audio/speech', data=body,
+            tries = int(os.environ.get('RADIO_TTS_ATTEMPTS', '3'))
+            for attempt in range(tries):
+                req = urllib.request.Request(speech_url, data=body,
                                              headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
                 try:
-                    with urllib.request.urlopen(req, timeout=180) as response:
+                    with urllib.request.urlopen(req, timeout=float(os.environ.get('RADIO_TTS_TIMEOUT', '180'))) as response:
                         audio = response.read()
                     if len(audio) < 1000:
                         raise RuntimeError('Speech response too small')
                     raw.write_bytes(audio); generated = True; break
                 except urllib.error.HTTPError as exc:
-                    if exc.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                        raise RuntimeError(f'TTS HTTP {exc.code}; no credentials logged') from None
+                    if exc.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
+                        detail = exc.read()[:300].decode('utf-8', 'replace').replace(key, '***')
+                        raise RuntimeError(f'TTS HTTP {exc.code}: {detail}; no credentials logged') from None
                     time.sleep(3 * (attempt + 1))
+                except (TimeoutError, urllib.error.URLError, ConnectionError) as exc:  # gateway hang/drop: retry
+                    if attempt == tries - 1:
+                        raise RuntimeError(f'TTS network error after {tries} tries: {exc}') from None
+                    time.sleep(2 * (attempt + 1))
         trim(raw, job['dest'], .25 if job['kind'] == 'word' else .5)
         return manifest_row(job, generated)
 
