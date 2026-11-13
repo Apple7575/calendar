@@ -1,4 +1,6 @@
 import React from 'react';
+import {Text} from 'react-native';
+import {focusFlowStage} from '../lib/focusFlow';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as Crypto from 'expo-crypto';
@@ -25,7 +27,8 @@ jest.mock('../features/routine/ui',()=>{
 const {useRoutine}=jest.requireMock('../features/routine/RoutineProvider');
 const picker=ImagePicker as jest.Mocked<typeof ImagePicker>;
 const read=recognizeHandwriting as jest.Mock;
-let tree:any;
+let tree:any,photoChange:jest.Mock;
+const FINISH_ROW='이 과목 공부 마치기';
 const text=()=>JSON.stringify(tree.toJSON());
 const button=(label:string)=>tree.root.findAll((n:{props:{label?:string}})=>n.props.label===label)[0];
 const press=async(label:string)=>{await act(async()=>{await button(label)!.props.onPress()})};
@@ -45,7 +48,8 @@ beforeEach(async()=>{
  picker.launchCameraAsync.mockResolvedValue({canceled:false,assets:[{uri:'file:a.jpg',width:1000,height:1400}]} as never);
  (ImageManipulator.manipulateAsync as jest.Mock).mockResolvedValue({uri:'file:b.jpg',base64:'photo'});
  (Crypto.digestStringAsync as jest.Mock).mockResolvedValue('hash');
- await act(async()=>{tree=create(React.createElement(HandwritingStudy))});
+ photoChange=jest.fn();
+ await act(async()=>{tree=create(React.createElement(HandwritingStudy,{onPhotoChange:photoChange,moreRows:React.createElement(Text,null,FINISH_ROW)}))});
  await press('노트 사진 찍기');
 });
 afterEach(async()=>{await act(async()=>tree.unmount())});
@@ -79,6 +83,47 @@ test('other failures keep the ordinary button',async()=>{
  await startReading();
  expect(button('다시 시도')).toBeUndefined();
  expect(button('AI로 읽기')).toBeDefined();
+});
+test.each([
+ ['a failed read',()=>read.mockRejectedValueOnce(new Error('사진을 읽지 못했어요.'))],
+ ['a timeout',()=>read.mockRejectedValueOnce(named('TimeoutError','시간이 너무 오래 걸렸어요.'))],
+ ['a photo the reader asks to retake',()=>read.mockResolvedValueOnce({analysis:{quality:'retake',lines:[],languages:[],message:'다시 찍어 주세요.'},ownerId:'me'})],
+])('after %s the photo can be taken out, which brings back the finish row and pays nothing',async(_,fail)=>{
+ fail();
+ await startReading();
+ expect(text()).not.toContain(FINISH_ROW);
+ await press('이 사진 빼기');
+ expect(text()).toContain(FINISH_ROW);
+ expect(button('노트 사진 찍기')).toBeDefined();
+ expect(button('AI로 읽기')).toBeUndefined();
+ expect(tree.root.findAll((n:{props:{tone?:string}})=>n.props.tone==='error')).toHaveLength(0);
+ expect(photoChange).toHaveBeenLastCalledWith(false);
+ expect(useRoutine().update).not.toHaveBeenCalled();
+ expect(focusFlowStage(useRoutine().data,false,Date.now(),true)).toBe('capture');
+});
+test('a cancelled read can also take the photo out',async()=>{
+ read.mockImplementation(untilStopped);
+ await startReading();
+ expect(button('이 사진 빼기')).toBeUndefined();
+ await press('취소');
+ await press('이 사진 빼기');
+ expect(text()).toContain(FINISH_ROW);
+ expect(useRoutine().update).not.toHaveBeenCalled();
+});
+test('backing out of the camera after a failed read keeps the way out',async()=>{
+ read.mockRejectedValueOnce(new Error('사진을 읽지 못했어요.'));
+ await startReading();
+ picker.launchCameraAsync.mockResolvedValue({canceled:true,assets:null} as never);
+ await press('다른 노트 찍기');
+ expect(button('이 사진 빼기')).toBeDefined();
+});
+test('a new photo starts without the way out until its read has failed',async()=>{
+ expect(button('이 사진 빼기')).toBeUndefined();
+ read.mockRejectedValueOnce(new Error('사진을 읽지 못했어요.'));
+ await startReading();
+ await press('다른 노트 찍기');
+ expect(button('AI로 읽기')).toBeDefined();
+ expect(button('이 사진 빼기')).toBeUndefined();
 });
 test('choosing another photo does not claim to be reading',async()=>{
  picker.launchCameraAsync.mockImplementation((()=>new Promise(()=>{})) as never);

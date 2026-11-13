@@ -1,0 +1,37 @@
+// CEO decision3: six exact original C05 sources, after June's technical gate only.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const root=path.resolve(__dirname,'..'),runtime=path.join(root,'assets/animals/runtime');
+const juneFile=process.argv[2],decisionFile=process.argv[3];
+if(!juneFile||!decisionFile)throw Error('June exact technical JSON and CEO decision file required');
+const read=file=>JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''));
+const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+const june=read(juneFile),decision=fs.readFileSync(decisionFile);
+assert.equal(june.reviewer,'June');assert.equal(june.registration_gate,'PASS_FOR_CEO_AUTHORIZED_SIX_REGISTRATION_ONLY');
+assert.equal(june.build61_animals_excluded,true);assert.equal(june.develop_merge_authorized,false);
+assert(decision.toString('utf8').includes('chase_tail'));
+const targets=[['run','A61','달리기'],['running_leap','A62','달리며 도약'],['land','A63','착지'],['tiptoe','A64','살금살금 걷기'],['rub_eye','A65','눈 비비기'],['prepare_to_pounce','A66','뛰어들 준비']];
+assert.deepEqual(june.results.map(row=>row.action).sort(),targets.map(row=>row[0]).sort());
+const manifest=read(path.join(runtime,'manifest.json')),cat=manifest.find(row=>row.id==='C05');assert(cat);
+const originals=JSON.parse(JSON.stringify(cat.actions)),staged=[];
+const rows=targets.map(([action,slot,name])=>{
+ const approved=june.results.find(row=>row.action===action);assert.equal(approved.technical_verdict,'PASS');assert.deepEqual(approved.issues,[]);
+ assert.equal(path.basename(approved.source_json),`black_cat_${action}.json`);
+ const bytes=fs.readFileSync(approved.source_json),hash=sha(bytes),json=JSON.parse(bytes);
+ assert.equal(hash,approved.sha256);assert.equal(bytes.length,approved.bytes);
+ assert.equal(json.w,512);assert.equal(json.h,512);assert.equal(json.fr,30);assert.equal(json.ip,0);assert.equal(json.op,60);
+ assert.equal(sha(fs.readFileSync(approved.existing_theo_render.snapshot_file)),hash);
+ assert.equal(sha(fs.readFileSync(approved.existing_june_render.snapshot)),hash);
+ const file=`C05/black_cat_${action}.json`,target=path.join(runtime,file);
+ if(fs.existsSync(target))assert.equal(sha(fs.readFileSync(target)),hash,'Refuse to overwrite original runtime bytes');
+ if(cat.actions[slot])assert.equal(cat.actions[slot].approved_source_sha256,hash,'Activity slot already used');
+ cat.actions[slot]={slug:action,name,frames:60,loop:false,duration_seconds:2,json:file,poster_frame:0,bytes:bytes.length,bitmap_assets:0,approved_source_sha256:hash,approval_basis:'CEO_DECISION3_JUNE_TECHNICAL_PASS'};
+ staged.push({target,bytes});
+ return {animal:'black_cat',character:'C05',action,slot,source:approved.source_json,runtime:file,sha256:hash,bytes:bytes.length,june_technical:'PASS',visual_final:'NOT_ASSERTED',native_iphone_verified:false};
+});
+for(const [slot,clip]of Object.entries(originals))assert.deepEqual(cat.actions[slot],clip,'Existing action changed');
+assert(!rows.some(row=>row.action==='chase_tail'));
+for(const item of staged)if(!fs.existsSync(item.target))fs.writeFileSync(item.target,item.bytes);
+fs.writeFileSync(path.join(runtime,'manifest.json'),JSON.stringify(manifest)+'\n');
+fs.writeFileSync(path.join(runtime,'approved-black-cat-six.json'),JSON.stringify({scope:'Separate feature only; excluded from build61; next build needs CEO reapproval',june_document_sha256:sha(fs.readFileSync(juneFile)),decision_document_sha256:sha(decision),build61_animals_excluded:true,develop_merge_authorized:false,rows},null,2)+'\n');
+require('./generate-animal-registry.cjs');
+console.log(JSON.stringify({registeredSix:rows.length,legacySlotsPreserved:Object.keys(originals).length,chaseTailRegistered:false,newFitPolicy:false}));

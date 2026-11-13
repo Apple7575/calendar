@@ -11,7 +11,7 @@ export function HomeBookmarkPicker({initial,onCancel,onSave}:{initial:readonly H
  const p=usePriorityVisuals(),[draft,setDraft]=useState([...initial]),[busy,setBusy]=useState(false),[error,setError]=useState(''),saving=useRef(false);
  const toggle=(id:HomeBookmarkId)=>{setError('');setDraft(previous=>previous.includes(id)?previous.filter(item=>item!==id):previous.length<HOME_BOOKMARK_LIMIT?[...previous,id]:previous)};
  const save=()=>{if(saving.current)return;saving.current=true;setBusy(true);void onSave(draft).catch(()=>{saving.current=false;setError('책갈피를 저장하지 못했어요. 다시 시도해 주세요.');setBusy(false)})};
- return <Modal visible transparent animationType="none" onRequestClose={()=>{if(!saving.current)onCancel()}}>
+ return <Modal supportedOrientations={['portrait','landscape']} visible transparent animationType="none" onRequestClose={()=>{if(!saving.current)onCancel()}}>
   <View style={{flex:1,backgroundColor:'#0009',justifyContent:'center',padding:space.md}}>
    <View accessibilityViewIsModal style={{maxHeight:'90%',borderRadius:radii.card,backgroundColor:p.paper,padding:space.md,gap:space.md}}>
     <InfoTip inline label="책갈피 도움말" color={p.muted} text={['추천은 항상 맨 위에 있어요.',`자주 쓰는 기능을 최대 ${HOME_BOOKMARK_LIMIT}개 골라요.`,'비워 두면 추천만 보여요.']}><Text accessibilityRole="header" style={[type.section,{color:p.ink}]}>홈 책갈피 고르기</Text></InfoTip>

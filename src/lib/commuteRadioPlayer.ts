@@ -8,6 +8,8 @@ import {createRadioMediaControls,type RadioMediaSession} from './radioMediaContr
 export type RadioStatus='idle'|'playing'|'paused';
 type Source=Parameters<typeof AudioType.Sound.createAsync>[0];
 const av=():typeof AudioType=>require('expo-av').Audio;
+/** Keep the voice's pitch when the speed changes: iOS otherwise defaults to Varispeed (faster = higher, like a sped-up record). Spectral (High) is the best algorithm for speech. */
+export const speechPitch=()=>av().PitchCorrectionQuality?.High;
 export const RADIO_RATES=[0.8,1,1.2,1.5] as const;
 let status:RadioStatus='idle',index=0,queue:RadioStep[]=[],notes:ReadonlyMap<string,JapaneseNote>=new Map();
 let clip:AudioType.Sound|null=null,keep:AudioType.Sound|null=null,between=false,run=0,rate=1,loading=false,error:string|null=null,keepFailed=false;
@@ -82,7 +84,7 @@ async function playFrom(start:number,token:number){
   const source=await sourceFor(queue[i]);if(token!==run)return;if(source===null)continue;
   let sound:AudioType.Sound|null=null;
   try{
-   ({sound}=await av().Sound.createAsync(source,{shouldPlay:false,rate,shouldCorrectPitch:true,volume:1,isMuted:false}));
+   ({sound}=await av().Sound.createAsync(source,{shouldPlay:false,rate,shouldCorrectPitch:true,pitchCorrectionQuality:speechPitch(),volume:1,isMuted:false}));
    if(token!==run){await unload(sound);return}clip=sound;watch(sound,i,token);
    const result=await sound.playAsync();if(token!==run)return;mediaPlaying=!!(result?.isLoaded&&result.isPlaying);loading=false;error=null;reloadOnResume=false;startWatchdog(sound,token);changed();return;
   }catch{failed=true;if(clip===sound)clip=null;await unload(sound)}
@@ -131,5 +133,5 @@ export function seekRadio(to:number){
 }
 export function setRadioRate(value:number){
  if(!(RADIO_RATES as readonly number[]).includes(value))return Promise.resolve();rate=value;changed();
- return command(async()=>{try{await clip?.setRateAsync(rate,true)}catch{error='배속을 바꾸지 못했어요. 다시 시작하면 적용돼요.';changed()}});
+ return command(async()=>{try{await clip?.setRateAsync(rate,true,speechPitch())}catch{error='배속을 바꾸지 못했어요. 다시 시작하면 적용돼요.';changed()}});
 }

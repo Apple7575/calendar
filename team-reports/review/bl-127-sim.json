@@ -1,0 +1,5130 @@
+{
+  "start": "2026-11-11",
+  "days": 120,
+  "results": [
+    {
+      "scenario": "매일 새 카드 10장",
+      "enabled": false,
+      "mean": 70.3,
+      "peak": 134,
+      "p95": 111,
+      "sd": 28.11,
+      "responses": 11956,
+      "deferred": 0,
+      "hard": 0,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 10,
+          "responses": 22,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 14,
+          "responses": 27,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 18,
+          "responses": 28,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 20,
+          "responses": 34,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 22,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 21,
+          "responses": 32,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 25,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 27,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 25,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 28,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 31,
+          "responses": 45,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 25,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 30,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 33,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 32,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 30,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 36,
+          "responses": 56,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 35,
+          "responses": 53,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 35,
+          "responses": 50,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 37,
+          "responses": 57,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 39,
+          "responses": 57,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 36,
+          "responses": 55,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 42,
+          "responses": 62,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 46,
+          "responses": 68,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 43,
+          "responses": 61,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 45,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 55,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 44,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 47,
+          "responses": 66,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 52,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 47,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 43,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 53,
+          "responses": 75,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 55,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 48,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 49,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 66,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 53,
+          "responses": 77,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 52,
+          "responses": 75,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 61,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 58,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 54,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 63,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 69,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 55,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 58,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 81,
+          "responses": 113,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 61,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 61,
+          "responses": 86,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 68,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 66,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 63,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 72,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 73,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 62,
+          "responses": 88,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 63,
+          "responses": 100,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 88,
+          "responses": 124,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 71,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 70,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 77,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 74,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 69,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 85,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 81,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 65,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 73,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 99,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 76,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 80,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 82,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 82,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 73,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 91,
+          "responses": 125,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 86,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 70,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 79,
+          "responses": 120,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 109,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 84,
+          "responses": 122,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 87,
+          "responses": 116,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 90,
+          "responses": 116,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 86,
+          "responses": 124,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 79,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 101,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 91,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 76,
+          "responses": 104,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 83,
+          "responses": 124,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 111,
+          "responses": 155,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 88,
+          "responses": 126,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 92,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 93,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 89,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 82,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 106,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 100,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 82,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 87,
+          "responses": 128,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 118,
+          "responses": 166,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 94,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 98,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 96,
+          "responses": 126,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 93,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 89,
+          "responses": 130,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 110,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 107,
+          "responses": 147,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 91,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 93,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 124,
+          "responses": 178,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 102,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 107,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 102,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 99,
+          "responses": 145,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 98,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 115,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 115,
+          "responses": 163,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 101,
+          "responses": 131,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 98,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 134,
+          "responses": 192,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 105,
+          "responses": 147,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 112,
+          "responses": 145,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 111,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "scenario": "매일 새 카드 10장",
+      "enabled": true,
+      "mean": 78.58,
+      "peak": 133,
+      "p95": 123,
+      "sd": 31.15,
+      "responses": 13219,
+      "deferred": 3,
+      "hard": 0,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 10,
+          "responses": 22,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 14,
+          "responses": 27,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 18,
+          "responses": 28,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 21,
+          "responses": 35,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 22,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 23,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 26,
+          "responses": 40,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 26,
+          "responses": 40,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 28,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 29,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 28,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 31,
+          "responses": 50,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 34,
+          "responses": 46,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 32,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 34,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 34,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 36,
+          "responses": 54,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 35,
+          "responses": 55,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 41,
+          "responses": 58,
+          "deferred": 1,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 43,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 44,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 42,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 49,
+          "responses": 67,
+          "deferred": 2,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 48,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 50,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 49,
+          "responses": 68,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 51,
+          "responses": 77,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 51,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 49,
+          "responses": 68,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 56,
+          "responses": 84,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 53,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 55,
+          "responses": 86,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 63,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 62,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 60,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 63,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 63,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 63,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 64,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 64,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 63,
+          "responses": 95,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 69,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 72,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 71,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 69,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 73,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 73,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 72,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 74,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 75,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 75,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 74,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 81,
+          "responses": 117,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 79,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 80,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 81,
+          "responses": 116,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 85,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 71,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 83,
+          "responses": 116,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 85,
+          "responses": 115,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 77,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 86,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 83,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 92,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 84,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 94,
+          "responses": 125,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 89,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 84,
+          "responses": 114,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 92,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 85,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 85,
+          "responses": 115,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 86,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 91,
+          "responses": 135,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 95,
+          "responses": 145,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 97,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 96,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 101,
+          "responses": 135,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 83,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 97,
+          "responses": 126,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 93,
+          "responses": 131,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 91,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 96,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 104,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 103,
+          "responses": 149,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 99,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 106,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 101,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 99,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 97,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 110,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 96,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 108,
+          "responses": 151,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 117,
+          "responses": 155,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 108,
+          "responses": 170,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 114,
+          "responses": 152,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 107,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 118,
+          "responses": 156,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 100,
+          "responses": 132,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 103,
+          "responses": 146,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 119,
+          "responses": 163,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 108,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 109,
+          "responses": 158,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 118,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 117,
+          "responses": 169,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 123,
+          "responses": 165,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 116,
+          "responses": 151,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 115,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 105,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 111,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 118,
+          "responses": 176,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 117,
+          "responses": 161,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 120,
+          "responses": 169,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 127,
+          "responses": 173,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 127,
+          "responses": 183,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 133,
+          "responses": 177,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 123,
+          "responses": 168,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 130,
+          "responses": 170,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 111,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 119,
+          "responses": 156,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 127,
+          "responses": 179,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "scenario": "첫날 복습 120장 + 새 카드 10장",
+      "enabled": false,
+      "mean": 74.08,
+      "peak": 160,
+      "p95": 117,
+      "sd": 28.81,
+      "responses": 12523,
+      "deferred": 0,
+      "hard": 0,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 130,
+          "responses": 164,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 25,
+          "responses": 37,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 18,
+          "responses": 32,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 20,
+          "responses": 31,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 34,
+          "responses": 50,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 24,
+          "responses": 38,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 22,
+          "responses": 33,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 27,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 30,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 37,
+          "responses": 54,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 30,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 30,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 28,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 30,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 35,
+          "responses": 53,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 32,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 32,
+          "responses": 45,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 35,
+          "responses": 55,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 38,
+          "responses": 56,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 39,
+          "responses": 68,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 43,
+          "responses": 59,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 40,
+          "responses": 60,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 45,
+          "responses": 63,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 50,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 57,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 49,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 51,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 50,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 44,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 42,
+          "responses": 63,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 59,
+          "responses": 87,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 57,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 49,
+          "responses": 71,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 50,
+          "responses": 75,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 65,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 52,
+          "responses": 76,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 54,
+          "responses": 77,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 66,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 57,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 52,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 64,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 69,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 59,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 60,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 82,
+          "responses": 114,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 62,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 61,
+          "responses": 86,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 72,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 65,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 61,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 71,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 74,
+          "responses": 104,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 64,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 64,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 88,
+          "responses": 124,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 71,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 70,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 76,
+          "responses": 100,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 76,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 70,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 85,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 81,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 66,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 95,
+          "responses": 134,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 97,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 76,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 80,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 83,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 82,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 74,
+          "responses": 113,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 91,
+          "responses": 125,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 85,
+          "responses": 115,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 70,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 77,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 110,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 83,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 87,
+          "responses": 116,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 92,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 87,
+          "responses": 125,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 82,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 100,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 91,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 76,
+          "responses": 104,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 83,
+          "responses": 124,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 110,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 160,
+          "responses": 214,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 91,
+          "responses": 120,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 101,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 89,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 81,
+          "responses": 120,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 105,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 105,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 81,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 88,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 119,
+          "responses": 167,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 93,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 96,
+          "responses": 125,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 95,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 92,
+          "responses": 132,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 96,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 108,
+          "responses": 146,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 106,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 91,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 92,
+          "responses": 135,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 124,
+          "responses": 178,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 101,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 109,
+          "responses": 138,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 100,
+          "responses": 132,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 97,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 97,
+          "responses": 138,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 115,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 114,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 99,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 104,
+          "responses": 161,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 139,
+          "responses": 197,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 106,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 117,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 110,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 100,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 118,
+          "responses": 165,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "scenario": "첫날 복습 120장 + 새 카드 10장",
+      "enabled": true,
+      "mean": 82.91,
+      "peak": 136,
+      "p95": 125,
+      "sd": 30.05,
+      "responses": 13881,
+      "deferred": 115,
+      "hard": 0,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 50,
+          "responses": 68,
+          "deferred": 80,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 62,
+          "responses": 82,
+          "deferred": 35,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 57,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 27,
+          "responses": 38,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 25,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 29,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 27,
+          "responses": 38,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 28,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 30,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 32,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 33,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 33,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 33,
+          "responses": 51,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 33,
+          "responses": 46,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 35,
+          "responses": 55,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 40,
+          "responses": 60,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 38,
+          "responses": 57,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 42,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 42,
+          "responses": 62,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 45,
+          "responses": 72,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 49,
+          "responses": 71,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 49,
+          "responses": 75,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 51,
+          "responses": 71,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 50,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 51,
+          "responses": 73,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 50,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 55,
+          "responses": 78,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 55,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 57,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 54,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 62,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 64,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 59,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 63,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 66,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 61,
+          "responses": 91,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 69,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 67,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 64,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 67,
+          "responses": 100,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 72,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 75,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 72,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 71,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 76,
+          "responses": 100,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 68,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 72,
+          "responses": 99,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 72,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 77,
+          "responses": 113,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 80,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 82,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 77,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 84,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 80,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 87,
+          "responses": 115,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 76,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 80,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 82,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 81,
+          "responses": 111,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 85,
+          "responses": 130,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 88,
+          "responses": 122,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 87,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 91,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 85,
+          "responses": 120,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 91,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 85,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 90,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 87,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 86,
+          "responses": 120,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 90,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 96,
+          "responses": 132,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 97,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 98,
+          "responses": 138,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 100,
+          "responses": 135,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 99,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 91,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 98,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 98,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 99,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 102,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 106,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 99,
+          "responses": 147,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 115,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 99,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 110,
+          "responses": 146,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 97,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 107,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 108,
+          "responses": 146,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 99,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 111,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 108,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 109,
+          "responses": 159,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 113,
+          "responses": 157,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 114,
+          "responses": 147,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 112,
+          "responses": 152,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 106,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 107,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 119,
+          "responses": 171,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 120,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 113,
+          "responses": 154,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 115,
+          "responses": 163,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 120,
+          "responses": 172,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 125,
+          "responses": 167,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 124,
+          "responses": 159,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 113,
+          "responses": 151,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 111,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 124,
+          "responses": 169,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 124,
+          "responses": 180,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 124,
+          "responses": 160,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 116,
+          "responses": 167,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 124,
+          "responses": 172,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 128,
+          "responses": 188,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 132,
+          "responses": 172,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 136,
+          "responses": 189,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 130,
+          "responses": 170,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 116,
+          "responses": 156,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 132,
+          "responses": 173,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 129,
+          "responses": 181,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 120,
+          "responses": 160,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 123,
+          "responses": 178,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "scenario": "첫날 복습 300장 + 14일 휴식",
+      "enabled": false,
+      "mean": 67.74,
+      "peak": 310,
+      "p95": 122,
+      "sd": 48.79,
+      "responses": 11401,
+      "deferred": 0,
+      "hard": 0,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 310,
+          "responses": 382,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 44,
+          "responses": 57,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 18,
+          "responses": 28,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 20,
+          "responses": 34,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 52,
+          "responses": 66,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 21,
+          "responses": 32,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 25,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 27,
+          "responses": 41,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 25,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 58,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 31,
+          "responses": 45,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 25,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 30,
+          "responses": 42,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 33,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 32,
+          "responses": 48,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 30,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 36,
+          "responses": 56,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 35,
+          "responses": 53,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 35,
+          "responses": 50,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 52,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 54,
+          "responses": 72,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 36,
+          "responses": 55,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 57,
+          "responses": 77,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 61,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 52,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 60,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 64,
+          "responses": 88,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 44,
+          "responses": 64,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 47,
+          "responses": 66,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 52,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 65,
+          "responses": 105,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 58,
+          "responses": 91,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 59,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 64,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 54,
+          "responses": 76,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 49,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 75,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 68,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 55,
+          "responses": 78,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 61,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 288,
+          "responses": 470,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 108,
+          "responses": 127,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 26,
+          "responses": 36,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 79,
+          "responses": 95,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 67,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 32,
+          "responses": 43,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 72,
+          "responses": 92,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 44,
+          "responses": 62,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 55,
+          "responses": 70,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 101,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 51,
+          "responses": 73,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 74,
+          "responses": 129,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 73,
+          "responses": 95,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 56,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 77,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 57,
+          "responses": 84,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 65,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 87,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 72,
+          "responses": 101,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 70,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 65,
+          "responses": 91,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 64,
+          "responses": 93,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 78,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 77,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 81,
+          "responses": 115,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 78,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 86,
+          "responses": 122,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 73,
+          "responses": 99,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 82,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 81,
+          "responses": 119,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 103,
+          "responses": 143,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 251,
+          "responses": 326,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 91,
+          "responses": 123,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 110,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 88,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 94,
+          "responses": 131,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 109,
+          "responses": 147,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 109,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 80,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 91,
+          "responses": 117,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 76,
+          "responses": 112,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 84,
+          "responses": 113,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 88,
+          "responses": 130,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 88,
+          "responses": 122,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 81,
+          "responses": 107,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 99,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 105,
+          "responses": 151,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 110,
+          "responses": 152,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 82,
+          "responses": 109,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 99,
+          "responses": 137,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 93,
+          "responses": 131,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 82,
+          "responses": 121,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 104,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 114,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 82,
+          "responses": 108,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 92,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 116,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 101,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 102,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 126,
+          "responses": 200,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 124,
+          "responses": 166,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 92,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 134,
+          "responses": 182,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 110,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 104,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 122,
+          "responses": 181,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    },
+    {
+      "scenario": "첫날 복습 300장 + 14일 휴식",
+      "enabled": true,
+      "mean": 74.92,
+      "peak": 156,
+      "p95": 128,
+      "sd": 40.15,
+      "responses": 12510,
+      "deferred": 576,
+      "hard": 1,
+      "hardLater": 0,
+      "rows": [
+        {
+          "day": "2026-11-11",
+          "studied": 110,
+          "responses": 142,
+          "deferred": 200,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-12",
+          "studied": 140,
+          "responses": 179,
+          "deferred": 84,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-13",
+          "studied": 115,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-14",
+          "studied": 32,
+          "responses": 46,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-15",
+          "studied": 32,
+          "responses": 46,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-16",
+          "studied": 33,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-17",
+          "studied": 29,
+          "responses": 45,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-18",
+          "studied": 30,
+          "responses": 44,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-19",
+          "studied": 33,
+          "responses": 46,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-20",
+          "studied": 38,
+          "responses": 52,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-21",
+          "studied": 35,
+          "responses": 51,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-22",
+          "studied": 35,
+          "responses": 52,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-23",
+          "studied": 35,
+          "responses": 49,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-24",
+          "studied": 36,
+          "responses": 52,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-25",
+          "studied": 34,
+          "responses": 54,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-26",
+          "studied": 41,
+          "responses": 66,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-27",
+          "studied": 44,
+          "responses": 68,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-28",
+          "studied": 45,
+          "responses": 69,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-29",
+          "studied": 48,
+          "responses": 73,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-11-30",
+          "studied": 50,
+          "responses": 76,
+          "deferred": 2,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-01",
+          "studied": 52,
+          "responses": 74,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-02",
+          "studied": 54,
+          "responses": 81,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-03",
+          "studied": 57,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-04",
+          "studied": 54,
+          "responses": 84,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-05",
+          "studied": 58,
+          "responses": 82,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-06",
+          "studied": 57,
+          "responses": 86,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-07",
+          "studied": 62,
+          "responses": 84,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-08",
+          "studied": 55,
+          "responses": 79,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-09",
+          "studied": 63,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-10",
+          "studied": 62,
+          "responses": 96,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-11",
+          "studied": 63,
+          "responses": 89,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-12",
+          "studied": 63,
+          "responses": 94,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-13",
+          "studied": 68,
+          "responses": 102,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-14",
+          "studied": 68,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-15",
+          "studied": 67,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-16",
+          "studied": 72,
+          "responses": 105,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-17",
+          "studied": 70,
+          "responses": 100,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-18",
+          "studied": 68,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-19",
+          "studied": 76,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-20",
+          "studied": 71,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2026-12-21",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-22",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-23",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-24",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-25",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-26",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-27",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-28",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-29",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-30",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2026-12-31",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-01",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-02",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-03",
+          "studied": 0,
+          "responses": 0,
+          "deferred": 0,
+          "skipped": true
+        },
+        {
+          "day": "2027-01-04",
+          "studied": 107,
+          "responses": 147,
+          "deferred": 192,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-05",
+          "studied": 137,
+          "responses": 240,
+          "deferred": 88,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-06",
+          "studied": 156,
+          "responses": 190,
+          "deferred": 6,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-07",
+          "studied": 65,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-08",
+          "studied": 69,
+          "responses": 83,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-09",
+          "studied": 60,
+          "responses": 77,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-10",
+          "studied": 57,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-11",
+          "studied": 73,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-12",
+          "studied": 67,
+          "responses": 90,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-13",
+          "studied": 69,
+          "responses": 85,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-14",
+          "studied": 63,
+          "responses": 99,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-15",
+          "studied": 77,
+          "responses": 118,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-16",
+          "studied": 74,
+          "responses": 106,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-17",
+          "studied": 80,
+          "responses": 114,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-18",
+          "studied": 76,
+          "responses": 98,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-19",
+          "studied": 68,
+          "responses": 97,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-20",
+          "studied": 85,
+          "responses": 117,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-21",
+          "studied": 80,
+          "responses": 104,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-22",
+          "studied": 78,
+          "responses": 103,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-23",
+          "studied": 78,
+          "responses": 110,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-24",
+          "studied": 73,
+          "responses": 105,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-25",
+          "studied": 87,
+          "responses": 148,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-26",
+          "studied": 99,
+          "responses": 141,
+          "deferred": 4,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-27",
+          "studied": 97,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-28",
+          "studied": 100,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-29",
+          "studied": 98,
+          "responses": 135,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-30",
+          "studied": 104,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-01-31",
+          "studied": 104,
+          "responses": 136,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-01",
+          "studied": 105,
+          "responses": 132,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-02",
+          "studied": 110,
+          "responses": 144,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-03",
+          "studied": 95,
+          "responses": 139,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-04",
+          "studied": 114,
+          "responses": 165,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-05",
+          "studied": 117,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-06",
+          "studied": 114,
+          "responses": 158,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-07",
+          "studied": 107,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-08",
+          "studied": 108,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-09",
+          "studied": 118,
+          "responses": 160,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-10",
+          "studied": 106,
+          "responses": 140,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-11",
+          "studied": 110,
+          "responses": 141,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-12",
+          "studied": 106,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-13",
+          "studied": 95,
+          "responses": 133,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-14",
+          "studied": 113,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-15",
+          "studied": 114,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-16",
+          "studied": 114,
+          "responses": 170,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-17",
+          "studied": 112,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-18",
+          "studied": 113,
+          "responses": 150,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-19",
+          "studied": 116,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-20",
+          "studied": 108,
+          "responses": 142,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-21",
+          "studied": 111,
+          "responses": 152,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-22",
+          "studied": 118,
+          "responses": 160,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-23",
+          "studied": 109,
+          "responses": 149,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-24",
+          "studied": 117,
+          "responses": 172,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-25",
+          "studied": 127,
+          "responses": 167,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-26",
+          "studied": 118,
+          "responses": 174,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-27",
+          "studied": 121,
+          "responses": 165,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-02-28",
+          "studied": 111,
+          "responses": 162,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-01",
+          "studied": 128,
+          "responses": 166,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-02",
+          "studied": 114,
+          "responses": 152,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-03",
+          "studied": 119,
+          "responses": 158,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-04",
+          "studied": 117,
+          "responses": 165,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-05",
+          "studied": 115,
+          "responses": 153,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-06",
+          "studied": 124,
+          "responses": 181,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-07",
+          "studied": 129,
+          "responses": 175,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-08",
+          "studied": 119,
+          "responses": 181,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-09",
+          "studied": 134,
+          "responses": 168,
+          "deferred": 0,
+          "skipped": false
+        },
+        {
+          "day": "2027-03-10",
+          "studied": 128,
+          "responses": 175,
+          "deferred": 0,
+          "skipped": false
+        }
+      ]
+    }
+  ]
+}

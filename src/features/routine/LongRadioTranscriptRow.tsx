@@ -1,20 +1,71 @@
-import React from 'react';
-import {Text,View,type LayoutChangeEvent} from 'react-native';
+import React,{memo,useMemo,useRef,useState} from 'react';
+import {PanResponder,Text,View,type GestureResponderEvent,type LayoutChangeEvent} from 'react-native';
 import type {LongSentence} from '../../lib/longRadio';
 import {useTheme} from '../../theme/ThemeContext';
-import {Action} from './ui';
 
-/** Selecting text must never seek. Transport actions have their own touch targets. */
-export function LongRadioTranscriptRow({sentence,index,current,canSeek,onSeek,onCapture,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;canSeek:boolean;onSeek:()=>void;onCapture:()=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
- const {colors:c}=useTheme();
- return <View onLayout={onLayout} onTouchStart={onExplore} style={{padding:12,gap:8,borderRadius:12,borderLeftWidth:3,borderLeftColor:current?c.primary:'transparent',backgroundColor:current?c.primarySoft:c.card}}>
-  <Text style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{index+1}{current?` · 지금 듣는 ${unit}`:''}</Text>
-  <Text selectable style={{color:c.text,fontSize:20,lineHeight:32,fontWeight:current?'700':'400'}}>{sentence.ja}</Text>
-  {showReading&&sentence.reading?<Text selectable style={{color:c.textMuted,fontSize:15,lineHeight:23}}>{sentence.reading}</Text>:null}
-  {showKo&&current&&sentence.ko?<Text selectable style={{color:c.text,fontSize:17,lineHeight:26}}>{sentence.ko}</Text>:null}
-  <View style={{flexDirection:'row',flexWrap:'wrap',gap:12}}>
-   <View style={{flexGrow:1,flexBasis:130}}><Action compact secondary label="여기서 듣기" accessibilityLabel={`${index+1}번째 ${unit}부터 듣기`} disabled={!canSeek} onPress={onSeek}/></View>
-   <View style={{flexGrow:1,flexBasis:130}}><Action compact secondary label="단어 저장" accessibilityLabel={`${index+1}번째 ${unit}에서 단어 담기`} onPress={onCapture}/></View>
-  </View>
- </View>;
+/** UTF-16 range inside sentence.ja (same unit as readRadioSelection). */
+export type RadioTextRange={start:number;end:number};
+type Glyph={ch:string;start:number;end:number};
+type Box={x:number;y:number;w:number;h:number};
+export const LONG_PRESS_MS=350;
+const MOVE_SLOP=10;
+
+/** Code points with UTF-16 offsets, so a drag never splits a surrogate pair. */
+export function radioGlyphs(text:string):Glyph[]{
+ const out:Glyph[]=[];let at=0;for(const ch of Array.from(text)){out.push({ch,start:at,end:at+ch.length});at+=ch.length}return out;
 }
+/** Nearest glyph to a point: pick the line by y, then the closest box by x. Pure for tests. */
+export function glyphAt(boxes:(Box|undefined)[],x:number,y:number):number{
+ let best=-1,bestScore=Infinity;
+ boxes.forEach((b,i)=>{if(!b)return;const dy=y<b.y?b.y-y:y>b.y+b.h?y-(b.y+b.h):0,dx=x<b.x?b.x-x:x>b.x+b.w?x-(b.x+b.w):0,score=dy*1000+dx;if(score<bestScore){bestScore=score;best=i}});
+ return best;
+}
+
+/**
+ * Tap = play from this row. Long-press then drag across the Japanese text = choose a span; release opens the word sheet.
+ * VoiceOver: the row activates playback, and the "단어 고르기" action opens the sheet with the whole sentence.
+ */
+export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({sentence,index,current,canSeek,onSeek,onPick,onSelecting,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;canSeek:boolean;onSeek:()=>void;onPick:(range:RadioTextRange|'whole')=>void;onSelecting?:(active:boolean)=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
+ const {colors:c,isDark}=useTheme(),glyphs=useMemo(()=>radioGlyphs(sentence.ja),[sentence.ja]);
+ const [range,setRange]=useState<[number,number]|null>(null);
+ const boxes=useRef<(Box|undefined)[]>([]),origin=useRef({x:0,y:0}),textRef=useRef<View>(null);
+ const g=useRef({timer:null as ReturnType<typeof setTimeout>|null,selecting:false,moved:false,fired:false,anchor:-1,focus:-1,startX:0,startY:0});
+ const latest=useRef({canSeek,onSeek,onPick,onSelecting,glyphs});latest.current={canSeek,onSeek,onPick,onSelecting,glyphs};
+ const local=(e:GestureResponderEvent)=>({x:e.nativeEvent.pageX-origin.current.x,y:e.nativeEvent.pageY-origin.current.y});
+ const clear=()=>{if(g.current.timer)clearTimeout(g.current.timer);g.current.timer=null};
+ const finish=(open:boolean)=>{
+  clear();const st=g.current,was=st.selecting;st.selecting=false;
+  if(was){latest.current.onSelecting?.(false);setRange(null);const a=Math.min(st.anchor,st.focus),b=Math.max(st.anchor,st.focus),list=latest.current.glyphs;if(open&&a>=0&&list[a]&&list[b])latest.current.onPick({start:list[a].start,end:list[b].end})}
+  return was;
+ };
+ const responder=useMemo(()=>PanResponder.create({
+  onStartShouldSetPanResponder:()=>true,
+  onMoveShouldSetPanResponder:()=>g.current.selecting,
+  onPanResponderTerminationRequest:()=>!g.current.selecting,
+  onPanResponderGrant:e=>{
+   const st=g.current,{pageX,pageY}=e.nativeEvent;st.moved=false;st.fired=false;st.selecting=false;st.startX=pageX;st.startY=pageY;clear();
+   textRef.current?.measure?.((_x,_y,_w,_h,px,py)=>{if(typeof px==='number')origin.current={x:px,y:py}});
+   st.timer=setTimeout(()=>{st.timer=null;if(st.moved)return;st.fired=true;const p={x:st.startX-origin.current.x,y:st.startY-origin.current.y},at=glyphAt(boxes.current,p.x,p.y);if(at<0)return;
+    st.selecting=true;st.anchor=at;st.focus=at;setRange([at,at]);latest.current.onSelecting?.(true)},LONG_PRESS_MS);
+  },
+  onPanResponderMove:e=>{
+   const st=g.current;
+   if(!st.selecting){if(Math.abs(e.nativeEvent.pageX-st.startX)>MOVE_SLOP||Math.abs(e.nativeEvent.pageY-st.startY)>MOVE_SLOP){st.moved=true;clear()}return}
+   const p=local(e),at=glyphAt(boxes.current,p.x,p.y);if(at>=0&&at!==st.focus){st.focus=at;setRange([Math.min(st.anchor,at),Math.max(st.anchor,at)])}
+  },
+  onPanResponderRelease:()=>{const st=g.current;if(finish(true))return;const tap=!st.moved&&!st.fired;clear();if(tap&&latest.current.canSeek)latest.current.onSeek()},
+  onPanResponderTerminate:()=>{g.current.moved=true;finish(false)},
+ }),[]);
+ const label=`${index+1}번째 ${unit}${current?', 지금 듣는 중':''}. ${sentence.ja}`;
+ return <View onLayout={onLayout} onTouchStart={onExplore} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint={`두 번 탭하면 이 ${unit}부터 들어요. 길게 눌러 끌면 단어를 골라요.`} accessibilityState={{disabled:!canSeek}}
+  accessibilityActions={[{name:'activate',label:`${index+1}번째 ${unit}부터 듣기`},{name:'pick',label:'단어 고르기'}]}
+  onAccessibilityAction={e=>{if(e.nativeEvent.actionName==='pick')onPick('whole');else if(e.nativeEvent.actionName==='activate'&&canSeek)onSeek()}}
+  style={{padding:12,gap:8,borderRadius:12,borderLeftWidth:3,borderLeftColor:current?c.primary:'transparent',backgroundColor:current?c.primarySoft:c.card}}>
+  <Text style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{index+1}{current?` · 지금 듣는 ${unit}`:''}</Text>
+  <View ref={textRef} testID="radio-row-text" collapsable={false} {...responder.panHandlers} style={{flexDirection:'row',flexWrap:'wrap'}}>
+   {glyphs.map((glyph,i)=>{const on=range!==null&&i>=range[0]&&i<=range[1];return <Text key={i} onLayout={e=>{const {x,y,width,height}=e.nativeEvent.layout;boxes.current[i]={x,y,w:width,h:height}}} style={{color:on?(isDark?c.background:'#fff'):c.text,fontSize:20,lineHeight:32,fontWeight:current?'700':'400',backgroundColor:on?c.primary:undefined}}>{glyph.ch}</Text>})}
+  </View>
+  {showReading&&sentence.reading?<Text style={{color:c.textMuted,fontSize:15,lineHeight:23}}>{sentence.reading}</Text>:null}
+  {showKo&&current&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:c.text,fontSize:17,lineHeight:26}}>{sentence.ko}</Text>:null}
+ </View>;
+});

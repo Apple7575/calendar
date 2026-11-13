@@ -3,14 +3,18 @@ import {LAPSE_MIN,lapseCount} from './lapseWords';
 import type {RoutineData,Word} from './routineModel';
 import {ep01Script} from '../../assets/radio/ep01Script';
 import n2Radio from '../../assets/radio/n2-programs.json';
+import n2Sentences from '../../assets/radio/n2-sentences.json';
+import n2Prep from '../../assets/radio/n2-prep-words.json';
+import {n2SentenceAudio} from '../../assets/radio/n2SentenceAudio';
 
 /**
  * BL-124: 일본어 긴 라디오 (앱 쪽). 통근 라디오(BL-77)가 "복습 카드 녹음을 이어 튼다"면, 이쪽은
  * 문장별 음성 파일이 이어지는 긴 글 하나를 튼다. 듣기 전에 어려운 단어를 예습하고, 글은 보고 싶을 때만 본다.
  * 아무것도 저장하지 않는다: 기록·보상·돈·스크린타임과 섞지 않는다. 새 녹음·유료 호출 없음.
  */
-export type LongSentence={id:string|number;ja:string;reading?:string;ko?:string;/** 문장 음성 파일 키. 아직 없으면 비워 둔다(가짜 소리로 시험). */audio?:string};
-export type LongWord={word:string;reading:string;meaning:string;/** 이 단어가 처음 나오는 문장의 id(시트의 "이 이야기에서") */firstSentence?:number};
+export type LongSentence={id:string|number;ja:string;reading?:string;ko?:string;/** 문장 음성 파일 키. 아직 없으면 비워 둔다(가짜 소리로 시험). */audio?:string;
+ /** N2를 문장 단위로 나눴을 때만: 이 문장이 들어 있는 원래 구간(문단)의 id. */paragraph?:number};
+export type LongWord={word:string;reading:string;meaning:string;/** 이 단어가 처음 나오는 문장의 id(시트의 "이 이야기에서") */firstSentence?:number|string};
 /** words: 대본이 미리 뽑아 둔 단어(사전형·읽기·뜻·처음 나오는 문장). 이 목록 안에서만 예습 단어를 고른다. */
 export type LongProgram={id:string;title:string;/** 일본어 제목 등 작은 글씨 */subtitle?:string;unit?:'문장'|'구간';durationSeconds?:number;words?:LongWord[];sentences:LongSentence[]};
 /** 예습 목록 최대 개수: 듣기 전에 오래 외우지 않게. */
@@ -65,5 +69,44 @@ export const SAMPLE_PROGRAM:LongProgram={
 /** 첫 편(ep01): 앱에 번들된 진짜 음성 51문장(약 4MB). 30분짜리는 내려받기로 나중에(Paul). */
 export const EP01_PROGRAM:LongProgram={id:ep01Script.id,title:ep01Script.titleKo,subtitle:`${ep01Script.title} · ${ep01Script.level}`,words:ep01Script.words,sentences:ep01Script.sentences};
 /** 지금 들을 수 있는 프로그램. LONG_RADIO_FAKE를 켜면 시험용 가짜 소리만 나온다. */
-export const N2_PROGRAMS:LongProgram[]=n2Radio.programs.map(p=>({...p,unit:'구간'}));
+/** n2-sentences.json 한 줄: 검토된 한 문장(안정 id), 순서 n, 원래 구간 id, 문장 녹음 키("n2-01/s001"). */
+export type N2SentenceRow={id:string;n:number;paragraph:number;ja:string;ko:string;audio:string};
+/** 듣기 전 어려운 단어(n2-prep-words.json). sentenceId = 이 단어가 나오는 문장, surface = 그 문장 속 모양 그대로. */
+export type PrepWord={id:string;word:string;reading:string;meaning:string;pos:string;surface:string;sentenceId:string;example:{ja:string;ko:string};audio:{word:string;example:string;sentence:string};note?:string};
+const N2_ROWS:Record<string,N2SentenceRow[]>=Object.fromEntries(n2Sentences.programs.map(p=>[p.id,p.sentences]));
+const N2_PREP=n2Prep.programs as Record<string,PrepWord[]>;
+export const n2SentenceRows=(programId:string):N2SentenceRow[]=>N2_ROWS[programId]??[];
+export const prepWordsFor=(programId:string):PrepWord[]=>N2_PREP[programId]??[];
+export const n2SentenceById=(programId:string,id:string)=>n2SentenceRows(programId).find(row=>row.id===id);
+
+/**
+ * 한 문장 = 한 재생 단위. 문장 녹음(n2SentenceAudio)이 있으면 문장으로, 없으면 그 문장이 든 원래 구간 녹음으로 돌아간다.
+ * 한 구간 안의 문장이 모두 녹음돼 있어야 그 구간을 문장으로 나눈다: 일부만 있으면 구간 녹음을 그대로 틀어 같은 소리가 두 번 나오지 않게.
+ * 모든 구간이 나뉘면 단위는 '문장', 하나라도 구간이면 '구간'. 녹음이 하나도 없을 때(지금)는 예전과 똑같은 12구간.
+ * 단어(words)의 firstSentence도 나뉜 문장 id로 옮기고, 듣기 전 어려운 단어를 덧붙인다(원문에서 단어를 고를 때 뜻이 채워지게).
+ */
+export function n2SentenceUnits(program:LongProgram,rows:readonly N2SentenceRow[],has:(key:string)=>boolean,prep:readonly PrepWord[]=[]):LongProgram{
+ const byParagraph=new Map<string,N2SentenceRow[]>();
+ for(const row of rows)byParagraph.set(String(row.paragraph),[...(byParagraph.get(String(row.paragraph))??[]),row]);
+ const split=new Set<string>();
+ for(const parent of program.sentences){const mine=byParagraph.get(String(parent.id));if(mine?.length&&mine.every(row=>has(row.audio)))split.add(String(parent.id));}
+ const sentences:LongSentence[]=program.sentences.flatMap(parent=>split.has(String(parent.id))
+  ?byParagraph.get(String(parent.id))!.map(row=>({id:row.id,ja:row.ja,ko:row.ko,audio:row.audio,paragraph:row.paragraph}))
+  :[parent]);
+ const at=(paragraph:number|string|undefined,word:string)=>{
+  if(paragraph===undefined||!split.has(String(paragraph)))return paragraph;
+  const mine=byParagraph.get(String(paragraph))!,stem=word.length>1?word.slice(0,-1):word;
+  return (mine.find(row=>row.ja.includes(word))??mine.find(row=>row.ja.includes(stem))??mine[0]).id;
+ };
+ const words:LongWord[]=(program.words??[]).map(w=>({...w,firstSentence:at(w.firstSentence,w.word)}));
+ const known=new Set(words.map(w=>w.word));
+ for(const p of prep){
+  const row=rows.find(r=>r.id===p.sentenceId);
+  if(!row||known.has(p.word))continue;known.add(p.word);
+  words.push({word:p.word,reading:p.reading,meaning:p.meaning,firstSentence:split.has(String(row.paragraph))?row.id:row.paragraph});
+ }
+ return {...program,unit:split.size===program.sentences.length&&split.size>0?'문장':'구간',words,sentences};
+}
+const hasSentenceClip=(key:string)=>Object.prototype.hasOwnProperty.call(n2SentenceAudio,key);
+export const N2_PROGRAMS:LongProgram[]=n2Radio.programs.map(p=>n2SentenceUnits({...p,unit:'구간'},n2SentenceRows(p.id),hasSentenceClip,prepWordsFor(p.id)));
 export const longRadioPrograms=():LongProgram[]=>LONG_RADIO_FAKE?[SAMPLE_PROGRAM]:[EP01_PROGRAM,...N2_PROGRAMS];

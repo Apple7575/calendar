@@ -37,7 +37,7 @@ export function ProfileButton(){
 export function Page({ title, right, children, footer, scrollable = true, floatingFooter = false, fillContent = false,embedded=false,scrollEnabled=true,scrollRef,showHeader=true,keyboardInsets=true,onRefresh,refreshing=false }: { title: string; onRefresh?:()=>void; refreshing?:boolean; keyboardInsets?:boolean; showHeader?:boolean; right?: ReactNode; children: ReactNode; footer?: ReactNode; scrollable?: boolean; floatingFooter?: boolean;fillContent?:boolean;embedded?:boolean;scrollEnabled?:boolean;scrollRef?:React.RefObject<ScrollView|null> }) {
   const { colors: c } = useTheme();
   const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),route=useRoute();
-  const pushed=nav.canGoBack()&&!['Today','Study','GoalTab','Records','Calendar','More'].includes(route.name);
+  const pushed=nav.canGoBack()&&!['Today','Study','GoalTab','Learn','Records','Calendar','More'].includes(route.name);
   const back=pushed&&!isExitAction(right);
   const ownScroll=useRef<ScrollView>(null),scroller=scrollRef??ownScroll,offset=useRef(0);
   const pageScroll=useMemo(()=>({scrollBy:(dy:number)=>scroller.current?.scrollTo({y:offset.current+dy,animated:true})}),[scroller]);
@@ -63,7 +63,7 @@ export function CardView({ children, style }: { children: ReactNode; style?: Sty
 export function Copy({ children, muted = false, size, variant, weight,numberOfLines,style }: { children: ReactNode; muted?: boolean; size?: number; variant?:TypeRole; numberOfLines?:number;style?:StyleProp<TextStyle>;weight?: "400" | "500" | "600" | "700" | "800" }) {
   const { colors: c } = useTheme();
   const base=variant?type[variant]:size!==undefined?{...typeStep(size),fontWeight:"500" as const}:type.body;
-  return <Text numberOfLines={numberOfLines} style={[base,{ color: muted ? c.textMuted : c.text },weight?{fontWeight:weight}:null,style]}>{children}</Text>;
+  return <Text numberOfLines={numberOfLines} lineBreakStrategyIOS="hangul-word" style={[base,{ color: muted ? c.textMuted : c.text },weight?{fontWeight:weight}:null,style]}>{children}</Text>;
 }
 export type ActionVariant="primary"|"secondary"|"danger";
 /** 버튼. 윗면 아래에 두께가 있는 입체로 두고, 채운 색으로 위계를 나눈다(BL-106). primary는 화면(또는 영역)의 다음 행동 하나에만 쓴다. */

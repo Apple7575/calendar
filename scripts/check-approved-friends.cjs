@@ -4,9 +4,11 @@ const manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'
 const provenance=JSON.parse(fs.readFileSync(path.join(root,'approved-friends-provenance.json'),'utf8'));
 const baseAllowlist=require('../assets/animals/runtime/approved-base-allowlist.json');
 const {verifyApprovedClip}=require('./lib/animal-approval.cjs');
+const {originalFive,verifyBlackCatSix}=require('./lib/black-cat-six.cjs');
 const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 assert.equal(manifest.length,17);
-assert.equal(sha(JSON.stringify(manifest.slice(0,5))),'7135ab0bffa1c9c6d8803707785227c21ab0bff2aee600ec4806c907d50286a1','Legacy identities or action metadata changed');
+assert.equal(sha(JSON.stringify(originalFive(manifest))),'7135ab0bffa1c9c6d8803707785227c21ab0bff2aee600ec4806c907d50286a1','Legacy identities or action metadata changed');
+verifyBlackCatSix(manifest,root);
 const additions=manifest.slice(5),allFiles=new Map();
 for(const character of manifest)for(const [action,clip]of Object.entries(character.actions)){
  assert.match(clip.json,/^C\d{2}\/[A-Za-z0-9_]+\.json$/);
