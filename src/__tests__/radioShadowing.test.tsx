@@ -47,3 +47,8 @@ test('cancel during permission prevents a late mic start and leaves no transcrip
  await press('발화 취소');await renderer.act(async()=>release({granted:true}));
  expect(mockSpeech.start).not.toHaveBeenCalled();expect(text()).toContain('취소했어요.');expect(text()).not.toContain('들린 말을 확인했어요.');
 });
+test('one clear exit: the panel offers a labelled 연습 끝내기 button, not a second close icon',async()=>{
+ const exit=jest.fn();await renderer.act(async()=>{tree=renderer.create(<RadioShadowing program={program} initialIndex={0} canStart onExit={exit}/>)});
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='연습 나가기')).toHaveLength(0);
+ expect(text()).toContain('연습 끝내기');await press('연습 끝내기');expect(exit).toHaveBeenCalledTimes(1);
+});
