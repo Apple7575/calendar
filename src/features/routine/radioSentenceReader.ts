@@ -1,7 +1,7 @@
 import * as Speech from 'expo-speech';
 import {Platform} from 'react-native';
 import type {Audio as AudioType,AVPlaybackStatus} from 'expo-av';
-import {n2SentenceAudio} from '../../../assets/radio/n2SentenceAudio';
+import {longRadioAudio} from '../../../assets/radio/longRadioAudio';
 import type {LongProgram} from '../../lib/longRadio';
 import type {RadioPracticeLine} from './radioPodcast';
 type DeviceSpeech=Pick<typeof Speech,'stop'|'getAvailableVoicesAsync'|'speak'>;
@@ -11,7 +11,7 @@ type Events={onStart:()=>void;onDone:()=>void;onError:(message:string)=>void};
 const av=():Player=>require('expo-av').Audio;
 
 /** The recorded clip for this exact line: only a split N2 sentence (its own LongSentence) whose key is in n2SentenceAudio. Grouped paragraphs never borrow a clip. */
-export function radioSentenceClip(program:LongProgram,line:RadioPracticeLine,clips:Record<string,number>=n2SentenceAudio):number|undefined{
+export function radioSentenceClip(program:LongProgram,line:RadioPracticeLine,clips:Record<string,number>=longRadioAudio):number|undefined{
  const item=program.sentences[line.parentIndex];
  if(!item||item.paragraph===undefined||!item.audio||line.text!==item.ja||!Object.prototype.hasOwnProperty.call(clips,item.audio))return undefined;
  return clips[item.audio];

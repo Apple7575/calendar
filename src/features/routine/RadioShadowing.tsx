@@ -47,9 +47,9 @@ export function RadioShadowing({program,initialIndex,canStart,onExit,onOriginal}
  const begin=async()=>{
   if(pending||listening||!canStart)return;
   const module=radioSpeechModule();
-  if(!module){setError('일본어 기기 내 음성 인식은 지원하는 아이폰 빌드에서 사용할 수 있어요.');return}
+  if(!module){setError(`${langName} 기기 내 음성 인식은 지원하는 아이폰 빌드에서 사용할 수 있어요.`);return}
   const stopping=cancel(),token=commandEpoch.current;setPending(true);setHeard('');setError('');
-  const current:RadioSpeechSession=createRadioSpeechSession(module,text=>{if(alive.current&&session.current===current)setHeard(text)},message=>{if(alive.current&&session.current===current)setError(message)},()=>{if(alive.current&&session.current===current){setListening(false);if(!current.text())setError(previous=>previous||'들린 말이 없어요. 마이크를 눌러 다시 시도해 주세요.')}});
+  const current:RadioSpeechSession=createRadioSpeechSession(module,text=>{if(alive.current&&session.current===current)setHeard(text)},message=>{if(alive.current&&session.current===current)setError(message)},()=>{if(alive.current&&session.current===current){setListening(false);if(!current.text())setError(previous=>previous||'들린 말이 없어요. 마이크를 눌러 다시 시도해 주세요.')}},program.lang==='en'?'en-US':'ja-JP');
   session.current=current;
   try{if(!await stopping||!alive.current||token!==commandEpoch.current){void current.cancel();return}await reader.current!.stop();setReading(false);await pauseLongRadio();await stopRadio();const active=await current.start();if(active&&alive.current&&session.current===current&&token===commandEpoch.current)setListening(true)}catch(e){void current.cancel();if(alive.current&&session.current===current)setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
@@ -61,8 +61,9 @@ export function RadioShadowing({program,initialIndex,canStart,onExit,onOriginal}
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
  };
  const next=()=>{cancel();void pauseLongRadio();setListening(false);setPending(false);setHeard('');setError('');setPhase('ready');setAt(n=>Math.min(n+1,lines.length-1))};
+ const langName=program.lang==='en'?'영어':'일본어';
  const listen=hasClip?{stop:'멈추기',once:'한 문장 듣기',again:'한 문장 다시 듣기'}:{stop:'기기 읽기 멈추기',once:'일본어 한 문장 기기 읽기',again:'일본어 한 문장 다시 기기 읽기'};
- const label=reading?listen.stop:phase==='ready'?listen.once:phase==='confirmed'?listen.again:listening||heard?'들린 말 확인':'일본어 따라 말하기 시작';
+ const label=reading?listen.stop:phase==='ready'?listen.once:phase==='confirmed'?listen.again:listening||heard?'들린 말 확인':`${langName} 따라 말하기 시작`;
  const icon=reading?'pause':phase==='ready'?'play':phase==='confirmed'?'refresh':listening||heard?'checkmark':'mic';
  return <View style={s.root}>
   <View style={s.row}><Text accessibilityRole="header" style={[s.title,{color:c.text}]}>따라 말하기</Text><Pressable accessibilityRole="button" accessibilityLabel="연습 끝내기" accessibilityHint="재생 화면으로 돌아가요" onPress={()=>{cancel();onExit()}} hitSlop={6} style={[s.exit,{borderColor:c.border}]}><Text style={{color:c.text,fontSize:15,fontWeight:'600'}}>연습 끝내기</Text></Pressable></View>

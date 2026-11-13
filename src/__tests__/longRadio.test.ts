@@ -49,7 +49,7 @@ test('ep01 is the bundled program: 51 sentences, each with a bundled sound file'
  const {longRadioAudio}=require('../../assets/radio/longRadioAudio');
  expect(LONG_RADIO_FAKE).toBe(false);
  expect(longRadioPrograms()[0]).toBe(EP01_PROGRAM);
- expect(longRadioPrograms()).toHaveLength(11);
+ expect(longRadioPrograms().filter(p=>p.lang!=='en')).toHaveLength(11);expect(longRadioPrograms()).toHaveLength(26);
  expect(EP01_PROGRAM.sentences).toHaveLength(51);
  expect(EP01_PROGRAM.words).toHaveLength(154);
  const ids=new Set(EP01_PROGRAM.sentences.map((s:any)=>s.id));

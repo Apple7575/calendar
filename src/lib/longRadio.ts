@@ -6,6 +6,7 @@ import n2Radio from '../../assets/radio/n2-programs.json';
 import n2Sentences from '../../assets/radio/n2-sentences.json';
 import n2Prep from '../../assets/radio/n2-prep-words.json';
 import {n2SentenceAudio} from '../../assets/radio/n2SentenceAudio';
+import {EN_PREP,EN_PROGRAMS,EN_ROWS} from './enRadio';
 
 /**
  * BL-124: 일본어 긴 라디오 (앱 쪽). 통근 라디오(BL-77)가 "복습 카드 녹음을 이어 튼다"면, 이쪽은
@@ -16,7 +17,7 @@ export type LongSentence={id:string|number;ja:string;reading?:string;ko?:string;
  /** N2를 문장 단위로 나눴을 때만: 이 문장이 들어 있는 원래 구간(문단)의 id. */paragraph?:number};
 export type LongWord={word:string;reading:string;meaning:string;/** 이 단어가 처음 나오는 문장의 id(시트의 "이 이야기에서") */firstSentence?:number|string};
 /** words: 대본이 미리 뽑아 둔 단어(사전형·읽기·뜻·처음 나오는 문장). 이 목록 안에서만 예습 단어를 고른다. */
-export type LongProgram={id:string;title:string;/** 표지 그림 키(RadioCovers). 없으면 id. 링크 라디오는 사용자가 고른 표지. */cover?:string;/** 링크 라디오가 들어간 프로그램(mine·n2·사용자 프로그램 id) */collection?:string;/** 링크 라디오(기기에서 만든 회차) */link?:boolean;/** 일본어 제목 등 작은 글씨 */subtitle?:string;unit?:'문장'|'구간';durationSeconds?:number;words?:LongWord[];sentences:LongSentence[]};
+export type LongProgram={id:string;title:string;/** 원문 언어. 없으면 일본어. 영어 라디오는 'en'(원문은 LongSentence.ja 칸에 들어 있다). */lang?:'ja'|'en';/** 난이도 표시(N2·B2·C1·C2) */level?:string;/** 표지 그림 키(RadioCovers). 없으면 id. 링크 라디오는 사용자가 고른 표지. */cover?:string;/** 링크 라디오가 들어간 프로그램(mine·n2·사용자 프로그램 id) */collection?:string;/** 링크 라디오(기기에서 만든 회차) */link?:boolean;/** 일본어 제목 등 작은 글씨 */subtitle?:string;unit?:'문장'|'구간';durationSeconds?:number;words?:LongWord[];sentences:LongSentence[]};
 /** 예습 목록 최대 개수: 듣기 전에 오래 외우지 않게. */
 export const PREVIEW_MAX=8;
 /** why: weak = 많이 틀린 단어(기준은 '자주 틀린 단어' 목록과 같은 LAPSE_MIN), new = 아직 안 배운 단어. sentence: 이 단어가 나오는 첫 문장의 자리(시트의 "이 이야기에서"). */
@@ -73,8 +74,9 @@ export const EP01_PROGRAM:LongProgram={id:ep01Script.id,title:ep01Script.titleKo
 export type N2SentenceRow={id:string;n:number;paragraph:number;ja:string;ko:string;audio:string};
 /** 듣기 전 어려운 단어(n2-prep-words.json). sentenceId = 이 단어가 나오는 문장, surface = 그 문장 속 모양 그대로. */
 export type PrepWord={id:string;word:string;reading:string;meaning:string;pos:string;surface:string;sentenceId:string;example:{ja:string;ko:string};audio:{word:string;example:string;sentence:string};note?:string};
-const N2_ROWS:Record<string,N2SentenceRow[]>=Object.fromEntries(n2Sentences.programs.map(p=>[p.id,p.sentences]));
-const N2_PREP=n2Prep.programs as Record<string,PrepWord[]>;
+// 영어 라디오의 문장·듣기 전 단어도 같은 조회표에 넣는다(회차 상세의 단어 펼치기가 그대로 쓰게).
+const N2_ROWS:Record<string,N2SentenceRow[]>={...Object.fromEntries(n2Sentences.programs.map(p=>[p.id,p.sentences])),...EN_ROWS};
+const N2_PREP={...(n2Prep.programs as Record<string,PrepWord[]>),...EN_PREP};
 export const n2SentenceRows=(programId:string):N2SentenceRow[]=>N2_ROWS[programId]??[];
 export const prepWordsFor=(programId:string):PrepWord[]=>N2_PREP[programId]??[];
 export const n2SentenceById=(programId:string,id:string)=>n2SentenceRows(programId).find(row=>row.id===id);
@@ -109,4 +111,4 @@ export function n2SentenceUnits(program:LongProgram,rows:readonly N2SentenceRow[
 }
 const hasSentenceClip=(key:string)=>Object.prototype.hasOwnProperty.call(n2SentenceAudio,key);
 export const N2_PROGRAMS:LongProgram[]=n2Radio.programs.map(p=>n2SentenceUnits({...p,unit:'구간'},n2SentenceRows(p.id),hasSentenceClip,prepWordsFor(p.id)));
-export const longRadioPrograms=():LongProgram[]=>LONG_RADIO_FAKE?[SAMPLE_PROGRAM]:[EP01_PROGRAM,...N2_PROGRAMS];
+export const longRadioPrograms=():LongProgram[]=>LONG_RADIO_FAKE?[SAMPLE_PROGRAM]:[EP01_PROGRAM,...N2_PROGRAMS,...EN_PROGRAMS];

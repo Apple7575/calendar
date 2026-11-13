@@ -14,6 +14,13 @@ const MOVE_SLOP=10;
 export function radioGlyphs(text:string):Glyph[]{
  const out:Glyph[]=[];let at=0;for(const ch of Array.from(text)){out.push({ch,start:at,end:at+ch.length});at+=ch.length}return out;
 }
+const latin=(ch:string|undefined)=>!!ch&&/[A-Za-z0-9'’-]/.test(ch);
+/** English: a drag that starts or ends inside a word grows to the whole word ("radi" → "radio"). Japanese text is unchanged. */
+export function snapToWord(list:Glyph[],a:number,b:number):[number,number]{
+ while(a>0&&latin(list[a-1]?.ch)&&latin(list[a]?.ch))a--;
+ while(b<list.length-1&&latin(list[b+1]?.ch)&&latin(list[b]?.ch))b++;
+ return [a,b];
+}
 /** Nearest glyph to a point: pick the line by y, then the closest box by x. Pure for tests. */
 export function glyphAt(boxes:(Box|undefined)[],x:number,y:number):number{
  let best=-1,bestScore=Infinity;
@@ -35,7 +42,7 @@ export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({senten
  const clear=()=>{if(g.current.timer)clearTimeout(g.current.timer);g.current.timer=null};
  const finish=(open:boolean)=>{
   clear();const st=g.current,was=st.selecting;st.selecting=false;
-  if(was){latest.current.onSelecting?.(false);setRange(null);const a=Math.min(st.anchor,st.focus),b=Math.max(st.anchor,st.focus),list=latest.current.glyphs;if(open&&a>=0&&list[a]&&list[b])latest.current.onPick({start:list[a].start,end:list[b].end},latest.current.index)}
+  if(was){latest.current.onSelecting?.(false);setRange(null);const list=latest.current.glyphs,[a,b]=snapToWord(list,Math.min(st.anchor,st.focus),Math.max(st.anchor,st.focus));if(open&&a>=0&&list[a]&&list[b])latest.current.onPick({start:list[a].start,end:list[b].end},latest.current.index)}
   return was;
  };
  const responder=useMemo(()=>PanResponder.create({
