@@ -11,14 +11,17 @@ import {LongRadioWordSheet} from './LongRadioWordSheet';
 import {LongRadioWordPrep} from './LongRadioWordPrep';
 import {LongRadioTranscriptRow,type RadioTextRange} from './LongRadioTranscriptRow';
 import type {RadioWordSource} from './longRadioWordCapture';
-import {radioCollections} from './radioPodcast';
+import {collectionOf,coverOf,episodeTag,radioCollections} from './radioPodcast';
+import {linkEpisodeProgram} from '../../lib/linkRadio';
+import {deleteLinkEpisode,useLinkRadio} from '../../lib/linkRadioStore';
+import {LinkRadioCreate} from './LinkRadioCreate';
 import {RadioEpisodeMeta,RadioIconButton,RadioRatePicker,RadioViewSettings} from './RadioPodcastUI';
 import {RadioCover} from './RadioCovers';
 import {RadioShadowing} from './RadioShadowing';
 import {useTrailView} from './useTrailView';
 import {Action,Copy,Icon,Link,Notice,Page} from './ui';
 
-type Browse='library'|'program'|'episode';
+type Browse='library'|'program'|'episode'|'create';
 type PlayerView='listen'|'transcript'|'large'|'shadow';
 const resolver=LONG_RADIO_FAKE?fakeLongResolver:realLongResolver;
 
@@ -27,7 +30,10 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const {colors:c}=useTheme(),{data}=useRoutine(),radio=useSyncExternalStore(subscribeLongRadio,longRadioState,longRadioState);
  const loading='loading' in radio&&radio.loading===true;
  const playbackError='error' in radio&&typeof radio.error==='string'?radio.error:'';
- const programs=useMemo(()=>longRadioPrograms(),[]),collections=useMemo(()=>radioCollections(programs),[programs]),canStart=radioCanStart(data);
+ const link=useLinkRadio();
+ // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
+ const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram)],[link.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
+ const [editId,setEditId]=useState<string|undefined>(),[confirmDelete,setConfirmDelete]=useState(false);
  const active=radio.status==='idle'?undefined:programs.find(p=>p.sentences.some(s=>s.audio&&s.audio===radio.sentence?.audio));
  const [browse,setBrowse]=useState<Browse>('library'),[collectionId,setCollectionId]=useState(collections[0]?.id),[selectedId,setSelectedId]=useState(programs[0]?.id);
  const [expanded,setExpanded]=useState(()=>radio.status!=='idle'),[view,setView]=useState<PlayerView>('listen'),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -35,11 +41,11 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const selected=programs.find(p=>p.id===selectedId)??programs[0],playing=active??(radio.status!=='idle'?selected:undefined),collection=collections.find(item=>item.id===collectionId)??collections[0];
  const transcript=useRef<FlatList>(null),command=useRef(false),mounted=useRef(true);
  const playerOpen=expanded&&!!playing;
- useTrailView(playerOpen?{listen:'재생',transcript:'대본',large:'큰 글자',shadow:'따라 말하기'}[view]:{library:'목록',program:'프로그램 소개',episode:'회차 상세'}[browse]);
+ useTrailView(playerOpen?{listen:'재생',transcript:'대본',large:'큰 글자',shadow:'따라 말하기'}[view]:browse==='create'?null:{library:'목록',program:'프로그램 소개',episode:'회차 상세'}[browse]);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  useEffect(()=>{if(radio.status==='idle'){setExpanded(false);setView('listen');setCapture(null)}},[radio.status]);
  useEffect(()=>{if(view==='transcript'&&expanded&&follow&&radio.index>=0&&playing)transcript.current?.scrollToIndex({index:Math.min(radio.index,playing.sentences.length-1),animated:false,viewPosition:.15})},[radio.index,view,expanded,follow,playing]);
- const back=()=>{if(capture){setCapture(null);return true}if(expanded){setExpanded(false);return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
+ const back=()=>{if(capture){setCapture(null);return true}if(expanded){setExpanded(false);return true}if(browse==='create'){setBrowse('library');return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',back);return()=>sub.remove()},[expanded,browse,capture,onClose]);
  const act=async(fn:()=>Promise<void>)=>{if(command.current)return;command.current=true;setBusy(true);setError('');try{await fn()}catch{if(mounted.current)setError('재생을 바꾸지 못했어요. 다시 시도해 주세요.')}finally{command.current=false;if(mounted.current)setBusy(false)}};
  const start=(program:LongProgram,transcriptFirst=false)=>void act(async()=>{
@@ -55,7 +61,9 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   if(radio.status!=='idle'&&active?.id===program.id)await seekLongRadio(index);
   else{await stopRadio();await startLongRadio(program.sentences,resolver,index)}
  })};
- const choose=(program:LongProgram)=>{setSelectedId(program.id);setCollectionId(program.id.startsWith('n2-')?'n2':'original');setBrowse('episode')};
+ const choose=(program:LongProgram)=>{setSelectedId(program.id);setCollectionId(collectionOf(program));setConfirmDelete(false);setBrowse('episode')};
+ const programsNow=useRef(programs);programsNow.current=programs;
+ const openCreate=(id?:string)=>{setEditId(id);setBrowse('create')};
  const captureWord=(program:LongProgram,index:number,pick?:RadioTextRange|'whole')=>{setFollow(false);setCapture({program,index,pick})};
  // 대본 줄에는 늘 같은 함수를 넘긴다. 그래야 문장이 바뀔 때 지금 줄과 직전 줄만 다시 그린다(전체 다시 그리기 = 버벅임).
  const rowLatest=useRef({playFrom,captureWord,playing});rowLatest.current={playFrom,captureWord,playing};
@@ -63,17 +71,17 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const rowPick=useCallback((pick:RadioTextRange|'whole',at:number)=>{const r=rowLatest.current;if(r.playing)r.captureWord(r.playing,at,pick)},[]);
  const rowExplore=useCallback(()=>setFollow(false),[]);
  // 왼쪽 위는 원 없는 화살표만(대표님 11/13: × 대신 ←). 첫 화면에서도 ←로 라디오를 닫는다.
- const header=(title:string,collapse=false)=><View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel={collapse?'플레이어 접기':browse==='library'?'라디오 닫기':'뒤로'} onPress={()=>back()} style={s.back}><Icon name={collapse?'chevron-down':'arrow-back'} size={26} color={c.text}/></Pressable><Text style={[s.headerTitle,{color:c.text}]}>{title}</Text>{collapse?<RadioIconButton label="재생 종료하고 닫기" icon="close" onPress={()=>void act(async()=>{await stopLongRadio();setExpanded(false)})}/>:<View style={s.headerSpace}/>}</View>;
+ const header=(title:string,collapse=false)=><View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel={collapse?'플레이어 접기':browse==='library'?'라디오 닫기':'뒤로'} onPress={()=>back()} style={s.back}><Icon name={collapse?'chevron-down':'arrow-back'} size={26} color={c.text}/></Pressable><Text style={[s.headerTitle,{color:c.text}]}>{title}</Text>{collapse?<RadioIconButton label="재생 종료하고 닫기" icon="close" onPress={()=>void act(async()=>{await stopLongRadio();setExpanded(false)})}/>:browse==='library'?<Pressable accessibilityRole="button" accessibilityLabel="링크로 새 라디오 만들기" onPress={()=>openCreate()} style={[s.back,{alignItems:'flex-end'}]}><Icon name="add" size={30} color={c.primary}/></Pressable>:<View style={s.headerSpace}/>}</View>;
  // 문장이 바뀔 때마다 loading이 잠깐 켜진다. 재생 화면에서 이 글을 띄우면 대본 전체가 밀렸다 돌아와 버벅여 보여서, 목록 화면에서만 보여 준다.
  const notice=(withLoading:boolean)=><>{!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}{withLoading&&loading?<Copy muted>불러오는 중이에요.</Copy>:null}{error||playbackError?<Notice tone="warning">{error||playbackError}</Notice>:null}</>;
  const mini=playing&&radio.status!=='idle'?<View style={[s.mini,{backgroundColor:c.card,borderColor:c.border}]}>
-  <RadioCover id={playing.id} label={playing.title} size="mini"/><Pressable accessibilityRole="button" accessibilityLabel="전체 플레이어 열기" onPress={()=>setExpanded(true)} style={s.miniTitle}><Text numberOfLines={1} style={{color:c.text,fontSize:14,fontWeight:'700'}}>{playing.title}</Text><Copy muted size={12}>{loading?'불러오는 중':radio.status==='playing'?'재생 중':'일시정지'} · {radio.index+1}/{playing.sentences.length}{playing.unit??'문장'}</Copy></Pressable>
+  <RadioCover id={coverOf(playing)} label={playing.title} size="mini"/><Pressable accessibilityRole="button" accessibilityLabel="전체 플레이어 열기" onPress={()=>setExpanded(true)} style={s.miniTitle}><Text numberOfLines={1} style={{color:c.text,fontSize:14,fontWeight:'700'}}>{playing.title}</Text><Copy muted size={12}>{loading?'불러오는 중':radio.status==='playing'?'재생 중':'일시정지'} · {radio.index+1}/{playing.sentences.length}{playing.unit??'문장'}</Copy></Pressable>
   <RadioIconButton label={radio.status==='playing'?'미니 일시정지':'미니 이어 듣기'} icon={radio.status==='playing'?'pause':'play'} disabled={busy||radio.status!=='playing'&&!canStart} onPress={toggle}/>
   <RadioIconButton label="미니 플레이어 종료" icon="close" disabled={busy} onPress={()=>void act(stopLongRadio)}/>
  </View>:undefined;
  const episodeRows=(episodes:LongProgram[])=>episodes.map(program=><View key={program.id} style={[s.episode,{borderColor:c.border}]}>
-  <View style={s.rowHead}><RadioCover id={program.id} label={program.title} size="thumb"/><View style={s.rowText}>
-  <Copy muted size={12}>{program.id.startsWith('n2-')?'N2':'N3'} · {program.id.toUpperCase()}</Copy>
+  <View style={s.rowHead}><RadioCover id={coverOf(program)} label={program.title} size="thumb"/><View style={s.rowText}>
+  <Copy muted size={12}>{episodeTag(program)}</Copy>
   <Pressable accessibilityRole="button" accessibilityLabel={`${program.title} 회차 상세`} onPress={()=>choose(program)} style={s.episodeTitle}><Text lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{program.title}</Text></Pressable>
   </View></View>
   {program.subtitle?<Copy muted>{program.subtitle}</Copy>:null}<RadioEpisodeMeta program={program}/>
@@ -81,6 +89,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  </View>);
 
  if(!programs.length)return <Page title="긴 라디오" right={<Link label="닫기" onPress={onClose}/>}><Notice tone="info">아직 들을 이야기가 없어요.</Notice></Page>;
+ if(browse==='create')return <LinkRadioCreate key={editId??'new'} editId={editId} onClose={()=>{setBrowse(editId?'program':'library');setEditId(undefined)}} onListen={id=>{const p=programsNow.current.find(x=>x.id===id);setEditId(undefined);if(p){setSelectedId(p.id);setCollectionId(collectionOf(p));setBrowse('episode');start(p)}else setBrowse('library')}}/>;
  if(!expanded||!playing){
   const title=browse==='library'?'긴 라디오':browse==='program'?'프로그램 소개':'회차 상세';
   return <Page title={title} showHeader={false} footer={mini}>
@@ -89,17 +98,24 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
     <RadioCover id="program:n2" label="일본어 긴 라디오" size="large" badge="N2 · 10편"/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>듣다 보면,{ '\n' }이야기가 남아요.</Text><Copy muted>한 편을 고르고, 내 속도로 이어 들어요.</Copy>
     <Action label={active?'이어서 듣기':'첫 에피소드 듣기'} icon="play" disabled={!canStart||busy} onPress={()=>start(active??programs.find(p=>p.id==='n2-09')??programs[0])}/>
     <Text style={[s.section,{color:c.text}]}>프로그램</Text>
-    {collections.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title} 프로그램 소개`} onPress={()=>{setCollectionId(item.id);setBrowse('program')}} style={[s.collection,s.rowHead,{borderColor:c.border}]}><RadioCover id={`program:${item.id}`} label={item.title} size="thumb"/><View style={s.rowText}><Text lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{item.title}</Text><Copy muted>{item.description}</Copy><Copy muted size={13}>에피소드 {item.episodes.length}편</Copy></View></Pressable>)}
+    {collections.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title} 프로그램 소개`} onPress={()=>{setCollectionId(item.id);setBrowse('program')}} style={[s.collection,s.rowHead,{borderColor:c.border}]}><RadioCover id={item.cover??`program:${item.id}`} label={item.title} size="thumb"/><View style={s.rowText}><Text lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{item.title}</Text><Copy muted>{item.description}</Copy><Copy muted size={13}>에피소드 {item.episodes.length}편</Copy></View></Pressable>)}
    </>:browse==='program'&&collection?<>
-    <RadioCover id={`program:${collection.id}`} label={collection.title} size="large" badge={`${collection.id==='n2'?'N2':'N3'} · ${collection.episodes.length}편`}/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{collection.title}</Text><Copy muted>{collection.description}</Copy>
-    <Text style={[s.section,{color:c.text}]}>에피소드 · {collection.episodes.length}편</Text>{episodeRows(collection.episodes)}
+    <RadioCover id={collection.cover??`program:${collection.id}`} label={collection.title} size="large" badge={`${collection.level} · ${collection.episodes.length}편`}/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{collection.title}</Text><Copy muted>{collection.description}</Copy>
+    {collection.link?<Action secondary icon="add" label="링크로 새 라디오 만들기" onPress={()=>openCreate()}/>:null}
+    {link.episodes.filter(e=>e.status!=='ready'&&(collection.id==='n2'||collection.link)&&e.program===collection.id).map(e=><View key={e.id} style={[s.episode,{borderColor:c.border}]}>
+     <Copy muted size={12}>{link.progress[e.id]&&!link.progress[e.id].error?`만드는 중 · ${link.progress[e.id].done} / ${link.progress[e.id].total}`:'편집 중'}</Copy>
+     <Text lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{e.title}</Text>
+     <View style={s.between}><Action compact secondary label="이어서 만들기" onPress={()=>openCreate(e.id)}/><Link muted label="지우기" onPress={()=>void deleteLinkEpisode(e.id)}/></View>
+    </View>)}
+    <Text style={[s.section,{color:c.text}]}>에피소드 · {collection.episodes.length}편</Text>{collection.episodes.length?episodeRows(collection.episodes):<Copy muted>아직 없어요. 오른쪽 위 +로 영상 링크를 붙여 만들어요.</Copy>}
    </>:selected?<>
-    <RadioCover id={selected.id} label={selected.title} badge={selected.id.toUpperCase()}/><Copy muted>{selected.id.toUpperCase()} · {selected.id.startsWith('n2-')?'N2':'N3'}</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{selected.title}</Text><RadioEpisodeMeta program={selected}/>
+    <RadioCover id={coverOf(selected)} label={selected.title} badge={selected.link?'링크':selected.id.toUpperCase()}/><Copy muted>{episodeTag(selected)}</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{selected.title}</Text><RadioEpisodeMeta program={selected}/>
     {selected.subtitle?<Copy muted>{selected.subtitle}</Copy>:null}
     <Action label={active?.id===selected.id?'이어서 듣기':'이 에피소드 듣기'} icon="play" disabled={!canStart||busy} onPress={()=>start(selected)}/>
     <Action secondary label="대본과 함께 듣기" disabled={!canStart||busy} onPress={()=>start(selected,true)}/>
     <Text style={[s.section,{color:c.text}]}>듣기 전 단어</Text>
     <LongRadioWordPrep program={selected}/>
+    {selected.link?confirmDelete?<View style={s.between}><Copy muted>이 회차와 음성을 지울까요?</Copy><Link label="지우기" onPress={()=>{void deleteLinkEpisode(selected.id);setConfirmDelete(false);setBrowse('program')}}/></View>:<Link muted label="이 회차 지우기" onPress={()=>setConfirmDelete(true)}/>:null}
    </>:null}
   </Page>;
  }
@@ -133,7 +149,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
    {showKo&&line?.ko?<Copy muted>{line.ko}</Copy>:null}<Action compact secondary label="이 원문에서 단어 저장" onPress={()=>captureWord(playing,showing)}/>{largePinned!==null?<Action compact secondary label={`지금 ${unit}으로`} onPress={()=>setLargePinned(null)}/>:null}
   </Page>;
  }
- return <Page title="전체 플레이어" showHeader={false} footer={controls}>{captureSheet}{top}<RadioCover id={playing.id} label={playing.title} badge={playing.id.toUpperCase()}/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{playing.title}</Text><Copy muted>{loading?'불러오는 중':radio.status==='playing'?'재생 중':'일시정지'} · {unit} {index+1} / {total}</Copy>
+ return <Page title="전체 플레이어" showHeader={false} footer={controls}>{captureSheet}{top}<RadioCover id={coverOf(playing)} label={playing.title} badge={playing.id.toUpperCase()}/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>{playing.title}</Text><Copy muted>{loading?'불러오는 중':radio.status==='playing'?'재생 중':'일시정지'} · {unit} {index+1} / {total}</Copy>
   <Pressable accessibilityRole="button" accessibilityLabel="따라 말하기 열기" onPress={()=>{void act(async()=>{await pauseLongRadio();setView('shadow')})}} style={[s.shadowEntry,{borderColor:c.border}]}><Text style={{color:c.primary,fontSize:16}}>따라 말하기</Text><Icon name="mic-outline" size={23} color={c.primary}/></Pressable>
   {tabs}
  </Page>;

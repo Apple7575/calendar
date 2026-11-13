@@ -182,3 +182,20 @@ test('#LRWD3 한글 뜻 보기 shows every sentence meaning, not only the curren
  const all=texts(tree).join(' ');expect(all).toContain(n2.sentences[0].ko);expect(all).toContain(n2.sentences[2].ko);
  await renderer.act(async()=>tree.unmount());
 });
+
+test('대표님 11/13 link radio: top-right + opens the link page; a ready link episode sits in its program with its chosen cover and plays',async()=>{
+ const {resetLinkRadio}=require('../lib/linkRadioStore');
+ resetLinkRadio({episodes:[{id:'link-a',program:'mine',title:'습관 이야기',titleJa:'習慣',cover:'n2-07',sourceUrl:'',sourceTitle:'',minutes:3,summary:[],words:[],createdAt:1,status:'ready',
+  lines:[{id:'l1',speaker:'하루',ja:'こんにちは。',ko:'안녕하세요.',audio:'file:///docs/link-radio/link-a/l1.mp3'}]}]});
+ const tree=await mount(el());
+ await press(byLabel(tree,'링크로 새 라디오 만들기'));
+ expect(texts(tree).join(' ')).toContain('AI로 대본 정리하기');
+ await press(byLabel(tree,'뒤로'));
+ await press(byLabel(tree,'내 링크 라디오 프로그램 소개'));
+ expect(byLabel(tree,'습관 이야기 회차 상세')).toBeTruthy();
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='습관 이야기 표지').length).toBeGreaterThan(0);
+ await press(byText(tree,'이 회차 듣기'));
+ expect(mockPlayer.start).toHaveBeenCalledWith([expect.objectContaining({ja:'こんにちは。',audio:'file:///docs/link-radio/link-a/l1.mp3'})],expect.anything(),0);
+ resetLinkRadio();
+ await renderer.act(async()=>tree.unmount());
+});
