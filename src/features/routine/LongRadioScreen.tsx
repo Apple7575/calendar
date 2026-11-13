@@ -9,8 +9,11 @@ import {FeatureBoundary} from './FeatureBoundary';
 import {LongRadioPodcast} from './LongRadioPodcast';
 import {MenuRow} from './experience';
 import {CardView,Copy,Link,Page} from './ui';
+import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
+import {podcastTheme} from './podcastTheme';
 const useLong=()=>useSyncExternalStore(subscribeLongRadio,longRadioState,longRadioState);
 const firstProgram=():LongProgram|null=>longRadioPrograms()[0]??null;
+
 
 /** 학습 홈 한 줄. 프로그램이 없으면 숨는다. 스위치·FeatureBoundary는 부르는 쪽이 감싼다. */
 export function LongRadioHomeLine({onOpen}:{onOpen:()=>void}){
@@ -27,8 +30,8 @@ export function LongRadioGuard(){
 }
 
 export function LongRadioScreen(props:RootScreenProps<'LongRadio'>){
- const switches=useFeatureSwitches(),close=<Link label="닫기" onPress={()=>props.navigation.goBack()}/>;
+ const switches=useFeatureSwitches(),close=<Link label="닫기" onPress={()=>props.navigation.goBack()}/>,theme=useTheme(),purple=React.useMemo(()=>podcastTheme(theme),[theme]);
  const rest=<Page title="긴 라디오" right={close}><CardView><Copy>긴 라디오를 잠시 쉬어요. 단어장과 복습 기록은 그대로예요.</Copy></CardView></Page>;
  if(!switches.longRadio)return rest;
- return <FeatureBoundary name="long-radio" fallback={rest}><LongRadioPodcast onClose={()=>props.navigation.goBack()}/></FeatureBoundary>;
+ return <ThemeOverride theme={purple}><FeatureBoundary name="long-radio" fallback={rest}><LongRadioPodcast onClose={()=>props.navigation.goBack()}/></FeatureBoundary></ThemeOverride>;
 }
