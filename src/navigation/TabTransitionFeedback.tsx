@@ -4,7 +4,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {cancelTabMeasurement,pendingTabTransition,subscribeTabTransitions} from '../lib/tabPerformance';
 import {useTheme} from '../theme/ThemeContext';
 
-const labels={Today:'오늘',Study:'학습',GoalTab:'목표',Records:'기록'};
+const labels={Today:'오늘',Study:'학습',GoalTab:'목표',Learn:'배움',Records:'기록'};
 /** Avoid flashes on fast switches. Readiness is layout + two JS frames, not native first pixels. */
 export function TabTransitionFeedback(){
  const pending=useSyncExternalStore(subscribeTabTransitions,pendingTabTransition,()=>null),[visibleId,setVisibleId]=useState<number|null>(null),{colors:c}=useTheme(),insets=useSafeAreaInsets();
