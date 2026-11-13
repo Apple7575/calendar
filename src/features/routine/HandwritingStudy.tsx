@@ -22,7 +22,7 @@ import {askNextStudy} from '../../lib/studyReservation';
 export function HandwritingStudy({declare=false,onPhotoChange,onSaving,moreRows,afterCard}:{declare?:boolean;onPhotoChange?:(hasPhoto:boolean)=>void;onSaving?:(saving:boolean)=>void;moreRows?:React.ReactNode;afterCard?:React.ReactNode}){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const {data,dayKey,update,accountId,native}=useRoutine(),draft=data.outputDraft,pending=data.handwritingPending;
- const [photo,setPhoto]=useState<{uri:string;base64:string;hash:string}|null>(null),[busy,setBusy]=useState(false),[reading,setReading]=useState(false),[timedOut,setTimedOut]=useState(false),[error,setError]=useState(''),[permission,setPermission]=useState(false),[details,setDetails]=useState(false),[history,setHistory]=useState(false);
+ const [photo,setPhoto]=useState<{uri:string;base64:string;hash:string}|null>(null),[busy,setBusy]=useState(false),[reading,setReading]=useState(false),[timedOut,setTimedOut]=useState(false),[readStopped,setReadStopped]=useState(false),[error,setError]=useState(''),[permission,setPermission]=useState(false),[details,setDetails]=useState(false),[history,setHistory]=useState(false);
  const [clock,setClock]=useState(Date.now());
  useEffect(()=>{const id=setInterval(()=>setClock(Date.now()),1000);return()=>clearInterval(id)},[]);
  const access=handwritingAccess(data,draft?.subject??'',clock),ramp=focusRampStatus(data,clock),requiredMinutes=ramp.required/60,met=canTakeHandwritingPhoto(data,clock),declaring=!met&&(declare&&canDeclareFinish(data,clock)||!!pending?.declared),canPhoto=met||declaring,reward=focusRewardPreview(data,draft?.subject??'',clock);
@@ -49,7 +49,7 @@ export function HandwritingStudy({declare=false,onPhotoChange,onSaving,moreRows,
    const hash=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,image.base64);
    if(data.handwritingReceipts?.some(r=>r.imageHash===hash))throw new Error('이미 기록한 사진이에요. 새로 쓴 내용을 찍어 주세요.');
    if(pages.some(x=>x.imageHash===hash))throw new Error('같은 사진을 두 번 넣었어요. 다른 쪽을 찍어 주세요.');
-   if(live.current)setPhoto({uri:image.uri,base64:image.base64,hash});
+   if(live.current){setPhoto({uri:image.uri,base64:image.base64,hash});setReadStopped(false);}
   }catch(e){if(live.current)setError(e instanceof Error?e.message:'사진을 열지 못했어요.');}finally{if(live.current)setBusy(false);}
  };
  const analyze=async()=>{
@@ -58,8 +58,10 @@ export function HandwritingStudy({declare=false,onPhotoChange,onSaving,moreRows,
    if(analysis.quality==='retake')throw new Error(analysis.message||'글씨가 잘 보이도록 다시 찍어 주세요.');
    if(!analysis.lines.length)throw new Error(analysis.message||'손으로 쓴 내용을 찾지 못했어요.');
    await update(s=>addPendingPage(s,Crypto.randomUUID(),subject,{imageHash:photo.hash,analysis},declaring,Date.now()));if(live.current)setPhoto(null);
-  }catch(e){if(live.current&&!abort.signal.aborted){setError(e instanceof Error?e.message:'사진을 읽지 못했어요.');setTimedOut(e instanceof Error&&e.name==='TimeoutError');}}finally{if(live.current){setBusy(false);setReading(false);}}
+  }catch(e){if(live.current)setReadStopped(true);if(live.current&&!abort.signal.aborted){setError(e instanceof Error?e.message:'사진을 읽지 못했어요.');setTimedOut(e instanceof Error&&e.name==='TimeoutError');}}finally{if(live.current){setBusy(false);setReading(false);}}
  };
+ // Back to the screen before the photo, where the finish row is. Nothing is saved, so no reward or penalty moves here.
+ const dropPhoto=()=>{setPhoto(null);setError('');setTimedOut(false);setReadStopped(false);};
  const readLabel=(idle:string)=>reading?'손글씨를 읽고 있어요…':timedOut?'다시 시도':idle;
  const save=async()=>{
   if(!pending||busy)return;setBusy(true);setError('');onSaving?.(true);
@@ -76,13 +78,13 @@ export function HandwritingStudy({declare=false,onPhotoChange,onSaving,moreRows,
      <ScrollView style={{maxHeight:120}} nestedScrollEnabled><Copy muted size={13}>{page.analysis.lines.join('\n')}</Copy></ScrollView>
      <Link label={(i+1)+'장 빼기'} disabled={busy} onPress={()=>{void update(s=>removePendingPage(s,i)).catch(e=>setError(e.message))}}/>
     </View>)}
-    {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="새로 찍은 노트" style={{width:'100%',height:220,borderRadius:18}} resizeMode="contain"/><Action label={readLabel('AI로 읽기 · '+(pages.length+1)+'장째')} loading={busy} onPress={()=>void analyze()}/>{reading?<Link label="취소" onPress={()=>controller.current?.abort()}/>:<Link label="이 사진 빼기" disabled={busy} onPress={()=>setPhoto(null)}/>}</>:<>
+    {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="새로 찍은 노트" style={{width:'100%',height:220,borderRadius:18}} resizeMode="contain"/><Action label={readLabel('AI로 읽기 · '+(pages.length+1)+'장째')} loading={busy} onPress={()=>void analyze()}/>{reading?<Link label="취소" onPress={()=>controller.current?.abort()}/>:<Link label="이 사진 빼기" disabled={busy} onPress={dropPhoto}/>}</>:<>
      {dailyFull?<Notice tone="warning">오늘은 50장까지 찍을 수 있어요. 내일 다시 찍어 주세요.</Notice>:full?null:<Action secondary icon="camera" label={'한 장 더 찍기 · '+pages.length+'/'+MULTI_PAGE_POLICY.pagesPerSubmit+'장'} disabled={busy} onPress={()=>pick()}/>}
      <Action label={busy?'저장하고 있어요…':duplicatePage?'이미 기록한 장을 빼 주세요':!preview.total?'이미 기록한 내용이에요':ramp.needsPlan?'다 찍었어요 · 계획부터 시작':access.ready?'다 찍었어요 · +'+(reward.due+letterMinutes)+'분 받기':pending.declared?(preview.total<100?'새 글자 '+preview.total+'자 · 모두 합쳐 100자부터 끝낼 수 있어요':'다 찍었어요 · 다 했어요 +'+(declaredStage+letterMinutes)+'분'):'다 찍었어요 · '+requiredMinutes+'분 공부 후 보상'} disabled={busy||duplicatePage||!preview.total||!!pending.declared&&!access.ready&&preview.total<100} onPress={()=>void save()}/>
     </>}
     <View style={{flexDirection:'row',alignItems:'center',gap:2}}><Link label="모두 버리고 다시 찍기" disabled={busy} onPress={()=>{void update(s=>({...s,handwritingPending:undefined})).then(()=>setPhoto(null)).catch(e=>setError(e.message))}}/><InfoTip text={['여러 장이면 한 장씩 찍어 모두 넣은 뒤 제출해요.','새 글자는 모든 장을 합쳐서 세요.','틀리게 읽은 장이 있으면 빼고 다시 찍어 주세요.']} label="여러 장 도움말"/></View>
    </>:<>
-    {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="선택한 공부 노트" style={{width:'100%',height:260,borderRadius:18}} resizeMode="contain"/><Action label={readLabel('AI로 읽기')} loading={busy} onPress={()=>void analyze()}/>{reading?<Link label="취소" onPress={()=>controller.current?.abort()}/>:<Link label="다른 노트 찍기" disabled={busy} onPress={()=>pick()}/>}</>:permission||!canPhoto?null:<Action label="노트 사진 찍기" accessibilityLabel="노트 사진 찍기" icon="camera" disabled={busy} onPress={()=>pick()}/>}
+    {photo?<><Image source={{uri:photo.uri}} accessibilityLabel="선택한 공부 노트" style={{width:'100%',height:260,borderRadius:18}} resizeMode="contain"/><Action label={readLabel('AI로 읽기')} loading={busy} onPress={()=>void analyze()}/>{reading?<Link label="취소" onPress={()=>controller.current?.abort()}/>:<><Link label="다른 노트 찍기" disabled={busy} onPress={()=>pick()}/>{readStopped?<Link label="이 사진 빼기" disabled={busy} onPress={dropPhoto}/>:null}</>}</>:permission||!canPhoto?null:<Action label="노트 사진 찍기" accessibilityLabel="노트 사진 찍기" icon="camera" disabled={busy} onPress={()=>pick()}/>}
     <Copy muted size={12}>선택한 사진을 AI 인식을 위해 OpenAI로 전송해요. 앱에는 인식된 글과 적립 내역만 저장해요. 한 쪽씩, 그림자 없이 선명하게 찍어 주세요.</Copy>
    </>}
   </CardView>
