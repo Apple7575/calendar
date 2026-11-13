@@ -4,6 +4,7 @@
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
 //  - translate_diary: 일기 → 한/영/일 자연스러운 번역 + 외국어 첨삭 + 학습 표현 추출
 //  - learn_link: 배움 링크(영상 자막·붙여 넣은 글) → 내 행동 1~3개 + 복습 카드 3~6장
+//  - radio_script / radio_ko / radio_tts: 링크 라디오(영상 → N2 대본 → 문장 음성 mp3 base64)
 //  - word_meaning: 긴 라디오에서 고른 일본어 단어 → 그 문장에 맞는 짧은 한국어 뜻(+읽기·기본형)
 //
 // 배포:
@@ -224,7 +225,84 @@ function cleanWordMeaning(raw: Record<string, unknown>, word: string): Record<st
   return out;
 }
 
-const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link", "word_meaning"];
+// 링크 라디오(대표님 11/13): 영상 자막 → N2 일본어 라디오 대본(한 줄 = 한 문장) → 문장 음성.
+const RADIO_SCRIPT_SCHEMA = {
+  name: "radio_script",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      titleKo: { type: "string", description: "에피소드 한국어 제목(20자 이내)" },
+      titleJa: { type: "string", description: "에피소드 일본어 제목(25자 이내)" },
+      summary: { type: "array", description: "영상 핵심 3줄(한국어, 각 40자 이내)", items: { type: "string" } },
+      lines: {
+        type: "array",
+        description: "라디오 대본. 한 항목에 일본어 한 문장만. 두 진행자의 대화.",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            speaker: { type: "string", enum: ["하루", "소라"], description: "하루=진행자, 소라=게스트" },
+            ja: { type: "string", description: "일본어 한 문장(。！？ 하나로 끝남)" },
+            ko: { type: "string", description: "자연스러운 한국어 해석" },
+          },
+          required: ["speaker", "ja", "ko"],
+        },
+      },
+      words: {
+        type: "array",
+        description: "듣기 전에 알면 좋은 N2 수준 단어 5~8개(대본에 실제로 나오는 것)",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            word: { type: "string", description: "대본에 나온 표기" },
+            reading: { type: "string", description: "히라가나 읽기" },
+            meaning: { type: "string", description: "짧은 한국어 뜻" },
+          },
+          required: ["word", "reading", "meaning"],
+        },
+      },
+    },
+    required: ["titleKo", "titleJa", "summary", "lines", "words"],
+  },
+};
+const RADIO_KO_SCHEMA = {
+  name: "radio_ko",
+  schema: {
+    type: "object",
+    additionalProperties: false,
+    properties: { ko: { type: "array", items: { type: "string" }, description: "입력 문장과 같은 순서·같은 개수의 한국어 해석" } },
+    required: ["ko"],
+  },
+};
+// 분량: N2 라디오는 1분에 8문장쯤(기존 N2 회차 평균). 상한은 서버에서도 지킨다.
+const RADIO_MINUTES = [3, 6, 10];
+const RADIO_LINES_PER_MINUTE = 8;
+const RADIO_TTS_BATCH = 10;
+const RADIO_TTS_TEXT_LIMIT = 200;
+const RADIO_VOICES: Record<string, string> = { "하루": "cedar", "소라": "marin" };
+const RADIO_TTS_INSTRUCTIONS =
+  "標準的な日本語の落ち着いたラジオの語り手として、自然な抑揚で読んでください。中上級の日本語学習者向けです。これはラジオ番組の会話の中の一文です。本文だけを一度読み、前置き、説明、翻訳、繰り返しを追加しないでください。";
+// gpt-4o-mini-tts: 일본어 1분 ≈ 300자 ≈ $0.015 → 1자 ≈ 50 micros(대략값, 사용량 기록용).
+const RADIO_TTS_MICROS_PER_CHAR = 50;
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function speakRadioLine(text: string, voice: string): Promise<string> {
+  const res = await fetch("https://api.openai.com/v1/audio/speech", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}` },
+    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions: RADIO_TTS_INSTRUCTIONS, response_format: "mp3", speed: 0.95 }),
+  });
+  if (!res.ok) throw new Error(`tts_http_${res.status}`);
+  return bytesToBase64(new Uint8Array(await res.arrayBuffer()));
+}
+
+const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link", "word_meaning", "radio_script", "radio_ko", "radio_tts"];
 
 // 배움 링크 글 상한(앱 src/lib/learnLinkAI.ts LEARN_SOURCE_LIMIT과 같은 값). 앱이 이미 자르지만 서버에서도 지킨다.
 const LEARN_SOURCE_LIMIT = 20000;
@@ -454,6 +532,55 @@ ${sourceText}`,
         jsonSchema: LEARN_LINK_SCHEMA,
       });
       return json({ result: JSON.parse(text) }, 200);
+    }
+
+    if (task === "radio_script") {
+      const title = String(input.title ?? "").slice(0, 200);
+      const sourceText = String(input.sourceText ?? "").slice(0, LEARN_SOURCE_LIMIT);
+      if (sourceText.trim().length < 20) return json({ error: "bad_request" }, 400);
+      const minutes = RADIO_MINUTES.includes(Number(input.minutes)) ? Number(input.minutes) : 6;
+      const lines = minutes * RADIO_LINES_PER_MINUTE;
+      const text = await callOpenAI({
+        system:
+          "너는 일본어 학습 라디오 작가야. 사용자가 본 영상의 내용을 JLPT N2 수준 일본어 라디오 대본으로 다시 써. " +
+          "진행자 하루와 게스트 소라가 영상 내용을 자연스럽게 이야기하는 대화로 쓰고, 첫 문장은 하루의 짧은 인사로 시작해. " +
+          `대본은 약 ${lines}문장. lines의 한 항목에는 일본어 문장을 정확히 하나만 넣어(。！？ 하나로 끝남, 두 문장을 합치지 마). ` +
+          "어휘와 문법은 N2 수준: 너무 쉬운 말만 쓰지 말고, N1 이상 어려운 말은 쉬운 말로 바꿔. 한 문장은 40자 이내로. " +
+          "원문에 없는 사실을 지어내지 마. 원문이 어느 언어여도 대본은 일본어, ko·summary·titleKo는 한국어.",
+        user: `제목: ${title}
+
+원문:
+${sourceText}`,
+        maxTokens: 12000,
+        jsonSchema: RADIO_SCRIPT_SCHEMA,
+      });
+      return json({ result: JSON.parse(text) }, 200);
+    }
+
+    if (task === "radio_ko") {
+      const lines = (Array.isArray(input.lines) ? input.lines : []).map((l) => String(l ?? "").slice(0, RADIO_TTS_TEXT_LIMIT)).slice(0, 120);
+      if (!lines.length) return json({ error: "bad_request" }, 400);
+      const text = await callOpenAI({
+        system: "일본어 라디오 대본 문장들을 자연스러운 한국어로 옮겨. 입력과 같은 순서, 같은 개수로. 설명은 붙이지 마.",
+        user: JSON.stringify(lines),
+        maxTokens: 6000,
+        jsonSchema: RADIO_KO_SCHEMA,
+      });
+      return json({ result: JSON.parse(text) }, 200);
+    }
+
+    if (task === "radio_tts") {
+      // 한 번에 최대 10문장. 하루 횟수 상한을 문장마다 쓰지 않게 묶어서 부른다.
+      const raw = Array.isArray(input.lines) ? input.lines : [];
+      const lines = raw.slice(0, RADIO_TTS_BATCH).map((l) => {
+        const x = (l ?? {}) as { text?: unknown; speaker?: unknown };
+        return { text: String(x.text ?? "").trim().slice(0, RADIO_TTS_TEXT_LIMIT), voice: RADIO_VOICES[String(x.speaker)] ?? "cedar" };
+      });
+      if (!lines.length || lines.some((l) => !l.text)) return json({ error: "bad_request" }, 400);
+      const audio = await Promise.all(lines.map((l) => speakRadioLine(l.text, l.voice)));
+      const chars = lines.reduce((n, l) => n + l.text.length, 0);
+      await meter.add(chars, 0, chars * RADIO_TTS_MICROS_PER_CHAR);
+      return json({ result: { audio } }, 200);
     }
 
     if (task === "word_meaning") {

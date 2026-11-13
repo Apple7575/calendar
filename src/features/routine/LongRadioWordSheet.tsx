@@ -85,7 +85,7 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
   :ai?<InfoTip inline label="GPT 추천 도움말" text={['GPT가 이 문장에 맞춰 고른 뜻이에요.','틀릴 수 있어요. 확인하고 고쳐서 저장해 주세요.',...(ai.dictionaryForm?[`기본형: ${ai.dictionaryForm}`]:[]),...(ai.note?[ai.note]:[])]}><Copy muted size={13}>GPT 추천 · 고쳐도 돼요</Copy></InfoTip>
   :<Copy muted size={13}>{manual}</Copy>;
  const field={backgroundColor:c.card,color:c.text,borderColor:c.border,borderWidth:1,borderRadius:12,padding:12,minHeight:48,fontSize:18};
- return <Modal transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={close}>
+ return <Modal trailName="단어 고르기" transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={close}>
   <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.45)'}}>
    <Pressable accessibilityLabel="단어 저장 시트 닫기" disabled={saving} onPress={close} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{maxHeight:'92%',width:'100%'}}>

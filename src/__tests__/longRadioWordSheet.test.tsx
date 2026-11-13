@@ -88,13 +88,13 @@ test('long-press then drag across lines picks the UTF-16 span and never seeks',a
  const lit=glyphs.filter((x:any)=>x.props.style.backgroundColor);expect(lit.map((x:any)=>x.props.children).join('')).toBe('約束を忘');
  await renderer.act(async()=>{text.props.onResponderMove(touch(4*20+5,10))});
  await renderer.act(async()=>{text.props.onResponderRelease(touch(4*20+5,10))});
- expect(pick).toHaveBeenCalledWith({start:3,end:5});expect(seek).not.toHaveBeenCalled();expect(selecting).toHaveBeenLastCalledWith(false);
+ expect(pick).toHaveBeenCalledWith({start:3,end:5},expect.any(Number));expect(seek).not.toHaveBeenCalled();expect(selecting).toHaveBeenLastCalledWith(false);
 });
 test('VoiceOver: activate plays, the 단어 고르기 action opens the whole sentence',async()=>{
  const seek=jest.fn(),pick=jest.fn();await mountRow(seek,pick);
  const r=tree.root.findAll((x:any)=>Array.isArray(x.props.accessibilityActions))[0];
  expect(r.props.accessibilityActions.map((a:any)=>a.label)).toContain('단어 고르기');
- await renderer.act(async()=>r.props.onAccessibilityAction({nativeEvent:{actionName:'pick'}}));expect(pick).toHaveBeenCalledWith('whole');
+ await renderer.act(async()=>r.props.onAccessibilityAction({nativeEvent:{actionName:'pick'}}));expect(pick).toHaveBeenCalledWith('whole',expect.any(Number));
  await renderer.act(async()=>r.props.onAccessibilityAction({nativeEvent:{actionName:'activate'}}));expect(seek).toHaveBeenCalledTimes(1);
 });
 test('picked span sheet: word, context and save in one step; duplicates and cancel never write',async()=>{

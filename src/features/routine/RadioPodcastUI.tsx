@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {Pressable,ScrollView,StyleSheet,Text,View} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,Switch,Text,View} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {LongProgram} from '../../lib/longRadio';
 import {RADIO_PODCAST_RATES} from './radioPodcast';
@@ -21,11 +21,28 @@ export function RadioRatePicker({rate,onChange,disabled=false}:{rate:number;onCh
  const {colors:c}=useTheme(),[open,setOpen]=useState(false);
  return <>
   <Pressable accessibilityRole="button" accessibilityLabel="재생 배속" accessibilityHint="배속 선택 목록을 열어요" accessibilityValue={{text:`${rate}배`}} accessibilityState={{expanded:open,disabled}} disabled={disabled} onPress={()=>setOpen(true)} style={[s.rate,{borderColor:c.border,backgroundColor:c.card}]}><Text style={{color:c.text,fontWeight:'700'}}>{rate}×</Text><Icon name="chevron-down" size={14} color={c.textMuted}/></Pressable>
-  {open?<ExperienceModal transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={()=>setOpen(false)}>
+  {open?<ExperienceModal trailName="배속" transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={()=>setOpen(false)}>
    <View style={s.scrim}><SafeAreaView edges={['bottom','left','right']} accessibilityViewIsModal style={[s.rateSheet,{backgroundColor:c.surface}]}>
     <Text accessibilityRole="header" style={{color:c.text,fontSize:21,fontWeight:'700'}}>재생 배속</Text>
     <ScrollView>{RADIO_PODCAST_RATES.map(value=><Pressable key={value} accessibilityRole="radio" accessibilityLabel={`${value}배`} accessibilityState={{checked:value===rate}} onPress={()=>{onChange(value);setOpen(false)}} style={[s.option,{borderColor:c.border}]}><Text style={{color:c.text,fontSize:18}}>{value}×</Text>{rate===value?<Icon name="checkmark" size={22} color={c.primary}/>:null}</Pressable>)}</ScrollView>
     <Pressable accessibilityRole="button" accessibilityLabel="배속 선택 취소" onPress={()=>setOpen(false)} style={s.option}><Text style={{color:c.text,fontSize:17}}>취소</Text></Pressable>
+   </SafeAreaView></View>
+  </ExperienceModal>:null}
+ </>;
+}
+/** 대본 보기 설정(한글 뜻·읽기·큰 글자). 재생바의 설정 버튼으로 연다. 토글 색은 앱 기본(켜짐 = primary). */
+export function RadioViewSettings({showKo,onKo,showReading,onReading,large,onLarge}:{showKo:boolean;onKo:(v:boolean)=>void;showReading?:boolean;onReading?:(v:boolean)=>void;large:boolean;onLarge:(v:boolean)=>void}){
+ const {colors:c}=useTheme(),[open,setOpen]=useState(false);
+ const row=(label:string,value:boolean,onChange:(v:boolean)=>void)=><View key={label} style={[s.option,{borderColor:c.border}]}><Text style={{color:c.text,fontSize:18}}>{label}</Text><Switch accessibilityLabel={label} value={value} onValueChange={onChange} trackColor={{true:c.primary,false:c.border}}/></View>;
+ return <>
+  <RadioIconButton label="보기 설정" icon="options-outline" onPress={()=>setOpen(true)}/>
+  {open?<ExperienceModal trailName="보기 설정" transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={()=>setOpen(false)}>
+   <View style={s.scrim}><Pressable accessibilityLabel="보기 설정 닫기" style={StyleSheet.absoluteFill} onPress={()=>setOpen(false)}/><SafeAreaView edges={['bottom','left','right']} accessibilityViewIsModal style={[s.rateSheet,{backgroundColor:c.surface}]}>
+    <Text accessibilityRole="header" style={{color:c.text,fontSize:21,fontWeight:'700'}}>보기 설정</Text>
+    {row('한글 뜻 보기',showKo,onKo)}
+    {onReading?row('읽기 보기',!!showReading,onReading):null}
+    {row('큰 글자',large,v=>{onLarge(v);setOpen(false)})}
+    <Pressable accessibilityRole="button" accessibilityLabel="보기 설정 닫기" onPress={()=>setOpen(false)} style={s.option}><Text style={{color:c.text,fontSize:17}}>닫기</Text></Pressable>
    </SafeAreaView></View>
   </ExperienceModal>:null}
  </>;
