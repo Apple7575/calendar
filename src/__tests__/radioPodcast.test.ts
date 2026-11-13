@@ -9,7 +9,8 @@ test('all ten N2 episodes and the original N3 remain in distinct browsable colle
 });
 test('practice display sentences retain exact parent/offsets and do not invent sentence audio or Korean',()=>{
  const program=longRadioPrograms().find(p=>p.id==='n2-09')!,lines=shadowLines(program);
- expect(lines.length).toBeGreaterThan(program.sentences.length);
+ // Every N2 paragraph now has one clip per sentence, so each transcript unit is already one practice sentence.
+ expect(program.unit).toBe('문장');expect(lines).toHaveLength(program.sentences.length);
  for(const line of lines){expect(Array.from(program.sentences[line.parentIndex].ja).slice(line.start,line.end).join('')).toBe(line.text);expect(line).not.toHaveProperty('audio');expect(line.ko).toBeTruthy();expect(line.key).toMatch(/^n2-09\.p\d+\.s/);}
  expect(shadowLines(program)).toEqual(lines);
 });

@@ -19,11 +19,19 @@ export type RadioPracticeLine={parentIndex:number;start:number;end:number;spanUn
 /** Sentence-unit N2 (one clip per sentence): a split sentence is its own line; a paragraph still on its grouped clip keeps its reviewed sentences. */
 function splitShadowLines(program:LongProgram):RadioPracticeLine[]{
  const reviewed=translations.entries.filter(entry=>entry.programId===program.id);
- return program.sentences.flatMap((item,parentIndex)=>{
-  if(item.paragraph!==undefined)return [{parentIndex,start:0,end:Array.from(item.ja).length,spanUnit:'unicode-code-point' as const,text:item.ja,key:String(item.id),ko:item.ko}];
+ let stale=false;
+ const lines=program.sentences.flatMap((item,parentIndex)=>{
+  if(item.paragraph!==undefined){
+   // Korean only from the reviewed entry for this exact sentence text; a changed source means the review is stale.
+   const entry=reviewed.find(e=>e.sentenceId===String(item.id)&&e.reviewed===true&&e.ja===item.ja);
+   if(!entry)stale=true;
+   return [{parentIndex,start:0,end:Array.from(item.ja).length,spanUnit:'unicode-code-point' as const,text:item.ja,key:String(item.id),ko:entry?.ko}];
+  }
   return reviewed.filter(entry=>String(entry.legacyParagraphId)===String(item.id)&&entry.legacyAudioKey===item.audio&&entry.reviewed===true&&Array.from(item.ja).slice(entry.sourceSpan.start,entry.sourceSpan.end).join('')===entry.ja)
-   .map(entry=>({parentIndex,start:entry.sourceSpan.start,end:entry.sourceSpan.end,spanUnit:'unicode-code-point' as const,text:entry.ja,key:entry.sentenceId,ko:entry.ko}));
+   .map(entry=>({parentIndex,start:entry.sourceSpan.start,end:entry.sourceSpan.end,spanUnit:'unicode-code-point' as const,text:entry.ja,key:entry.sentenceId,ko:entry.ko as string|undefined}));
  });
+ // Same rule as the paragraph path: one mismatch means the reviewed file no longer fits this program, so no Korean at all.
+ return stale?lines.map(line=>({...line,ko:undefined})):lines;
 }
 export function shadowLines(program:LongProgram):RadioPracticeLine[]{
  if(program.sentences.some(item=>item.paragraph!==undefined))return splitShadowLines(program);

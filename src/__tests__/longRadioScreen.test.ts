@@ -64,14 +64,14 @@ test('library exposes N2 and original N3 collections; program and episode naviga
 });
 
 test('active N2 restores exact episode and unit; collapse and expand share state without restart',async()=>{
- const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:12,rate:1.5});
- const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n2.title);expect(texts(tree).join(' ')).toContain('구간 4 / 12');
+ const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');expect(n2.unit).toBe('문장');expect(n2.sentences).toHaveLength(37);
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:n2.sentences.length,rate:1.5});
+ const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n2.title);expect(texts(tree).join(' ')).toContain(`문장 4 / ${n2.sentences.length}`);
  await press(byLabel(tree,'플레이어 접기'));expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();
  await press(byLabel(tree,'미니 일시정지'));expect(mockPlayer.pause).toHaveBeenCalledTimes(1);
- await press(byLabel(tree,'전체 플레이어 열기'));expect(byLabel(tree,'다음 구간')).toBeTruthy();
+ await press(byLabel(tree,'전체 플레이어 열기'));expect(byLabel(tree,'다음 문장')).toBeTruthy();
  expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.seek).not.toHaveBeenCalled();expect(mockPlayer.stop).not.toHaveBeenCalled();
- await press(byLabel(tree,'다음 구간'));expect(mockPlayer.seek).toHaveBeenCalledWith(4);
+ await press(byLabel(tree,'다음 문장'));expect(mockPlayer.seek).toHaveBeenCalledWith(4);
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -87,46 +87,46 @@ test('native rate popup offers the five approved values without seeking or resta
 
 test('full player has no duplicate transcript button; the tab still opens the transcript',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:12});
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const tree=await mount(el());
  expect(tree.root.findAll((n:any)=>n.props.testID==='action'&&textOf(n)==='대본 열기')).toHaveLength(0);
  const tabs=()=>tree.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&typeof n.props.onPress==='function');
  expect(tabs()).toHaveLength(2);
  await renderer.act(async()=>tabs()[1].props.onPress());
- expect(row(tree,'1번째 구간')).toBeTruthy();
+ expect(row(tree,'1번째 문장')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });
 
 test('transcript meaning is hidden by default, rows have no extra buttons, tap plays from there and captured N2 source survives advancing',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:12});
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const tree=await mount(el());await press(byLabel(tree,'대본 열기'));
  expect(texts(tree).join(' ')).not.toContain('여기서 듣기');expect(texts(tree).join(' ')).not.toContain('단어 저장');
  expect(tree.root.find((n:any)=>n.props.accessibilityLabel==='한글 뜻 보기').props.value).toBe(false);
  expect(texts(tree).join(' ')).not.toContain(n2.sentences[0].ko);
- await a11y(row(tree,'1번째 구간'),'pick');
+ await a11y(row(tree,'1번째 문장'),'pick');
  const field=(label:string)=>tree.root.findAllByType(TextInput).find((n:any)=>n.props.accessibilityLabel===label);
  expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[0].ja);expect(field('저장할 단어').props.value).toBe(n2.sentences[0].ja);
  await renderer.act(async()=>field('저장할 단어').props.onChangeText('外国語'));
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[5],index:5,total:12});await renderer.act(async()=>tree.update(el()));
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[5],index:5,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
  expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[0].ja);expect(field('저장할 단어').props.value).toBe('外国語');
  expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.seek).not.toHaveBeenCalled();
- await press(byText(tree,'취소'));expect(texts(tree).join(' ')).toContain('지금 구간으로');
- await tapRow(row(tree,'2번째 구간'));expect(mockPlayer.seek).toHaveBeenCalledWith(1);
- mockPlayer.state=snap({status:'paused',sentence:n2.sentences[1],index:1,total:12});await renderer.act(async()=>tree.update(el()));
- await tapRow(row(tree,'4번째 구간'));expect(mockPlayer.seek).toHaveBeenLastCalledWith(3);
- await a11y(row(tree,'6번째 구간'),'activate');expect(mockPlayer.seek).toHaveBeenLastCalledWith(5);expect(mockPlayer.start).not.toHaveBeenCalled();
+ await press(byText(tree,'취소'));expect(texts(tree).join(' ')).toContain('지금 문장으로');
+ await tapRow(row(tree,'2번째 문장'));expect(mockPlayer.seek).toHaveBeenCalledWith(1);
+ mockPlayer.state=snap({status:'paused',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
+ await tapRow(row(tree,'4번째 문장'));expect(mockPlayer.seek).toHaveBeenLastCalledWith(3);
+ await a11y(row(tree,'6번째 문장'),'activate');expect(mockPlayer.seek).toHaveBeenLastCalledWith(5);expect(mockPlayer.start).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
 test('large exploration pins the N2 paragraph until explicit return and restores transcript without seeking',async()=>{
- const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:12});
+ const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const tree=await mount(el());await press(byLabel(tree,'대본 열기'));await press(byText(tree,'큰 글자'));
- const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 구간');await renderer.act(async()=>current.parent.props.onTouchStart());
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[1],index:1,total:12});await renderer.act(async()=>tree.update(el()));
- expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 구간'))).toBe(n2.sentences[0].ja);
- await press(byText(tree,'지금 구간으로'));expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 구간'))).toBe(n2.sentences[1].ja);
- await press(byText(tree,'작게'));expect(row(tree,'2번째 구간')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
+ const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장');await renderer.act(async()=>current.parent.props.onTouchStart());
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
+ expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 문장'))).toBe(n2.sentences[0].ja);
+ await press(byText(tree,'지금 문장으로'));expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장'))).toBe(n2.sentences[1].ja);
+ await press(byText(tree,'작게'));expect(row(tree,'2번째 문장')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -146,10 +146,10 @@ test('focus run prevents starting and existing guard stops audio; disabled featu
 
 test('long-press drag on transcript text selects a span, opens the bottom sheet and saves to my words without seeking',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:12});
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const update=jest.fn(async(fn:any)=>{mockRoutine.data=fn(mockRoutine.data)});Object.assign(mockRoutine,{ready:true,accountId:'a',update});
  const tree=await mount(el());await press(byLabel(tree,'대본 열기'));
- const text=rowText(row(tree,'1번째 구간'));
+ const text=rowText(row(tree,'1번째 문장'));
  const glyphs=text.findAllByType(Text).filter((n:any)=>typeof n.props.onLayout==='function');
  expect(glyphs.map((n:any)=>n.props.children).join('')).toBe(n2.sentences[0].ja);
  await renderer.act(async()=>glyphs.forEach((n:any,i:number)=>n.props.onLayout({nativeEvent:{layout:{x:i*20,y:0,width:20,height:32}}})));
