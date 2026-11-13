@@ -55,12 +55,61 @@ test('double confirmation while pending performs one update and not a premature 
  await renderer.act(async()=>{save();save()});expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(text(tree)).not.toContain('단어장에 저장했어요');
  await renderer.act(async()=>finish());expect(mockRoutine.data.words).toHaveLength(1);
 });
-test('transcript selection is separate from seeking; only explicit play moves audio',async()=>{
- const seek=jest.fn(),capture=jest.fn();await renderer.act(async()=>{tree=renderer.create(<LongRadioTranscriptRow sentence={source.program.sentences[0]} index={0} current canSeek onSeek={seek} onCapture={capture} showKo={false} showReading={false}/>)});
- const original=tree.root.findAllByType(Text).find((x:any)=>x.props.selectable&&x.props.children===source.program.sentences[0].ja);
- expect(original).toBeTruthy();expect(original.props.onPress).toBeUndefined();
- await press(tree,'1번째 문장에서 단어 담기');expect(capture).toHaveBeenCalledTimes(1);expect(seek).not.toHaveBeenCalled();
- await press(tree,'1번째 문장부터 듣기');expect(seek).toHaveBeenCalledTimes(1);
+const touch=(x:number,y:number)=>({nativeEvent:{pageX:x,pageY:y,locationX:x,locationY:y,touches:[],changedTouches:[],timestamp:Date.now()},touchHistory:{numberActiveTouches:1,indexOfSingleActiveTouch:0,mostRecentTimeStamp:Date.now(),touchBank:[{touchActive:true,startPageX:x,startPageY:y,startTimeStamp:Date.now(),currentPageX:x,currentPageY:y,currentTimeStamp:Date.now(),previousPageX:x,previousPageY:y,previousTimeStamp:Date.now()}]}});
+const mountRow=async(seek:jest.Mock,pick:jest.Mock,canSeek=true)=>{await renderer.act(async()=>{tree=renderer.create(<LongRadioTranscriptRow sentence={source.program.sentences[0]} index={0} current canSeek={canSeek} onSeek={seek} onPick={pick} showKo={false} showReading={false}/>)});
+ const text=tree.root.findAll((x:any)=>x.props.testID==='radio-row-text'&&typeof x.props.onResponderGrant==='function')[0];
+ const glyphs=text.findAllByType(Text).filter((x:any)=>typeof x.props.onLayout==='function');
+ await renderer.act(async()=>glyphs.forEach((x:any,i:number)=>x.props.onLayout({nativeEvent:{layout:{x:(i%6)*20,y:Math.floor(i/6)*32,width:20,height:32}}})));
+ return text;};
+test('tap plays from the row; no play or save buttons remain on the row',async()=>{
+ const seek=jest.fn(),pick=jest.fn(),text=await mountRow(seek,pick);
+ expect(text.findAllByType(Text).map((x:any)=>x.props.children).join('')).toBe(source.program.sentences[0].ja);
+ expect(tree.root.findAll((x:any)=>['여기서 듣기','단어 저장'].includes(x.props.children))).toHaveLength(0);
+ await renderer.act(async()=>{text.props.onResponderGrant(touch(5,5));text.props.onResponderRelease(touch(5,5))});
+ expect(seek).toHaveBeenCalledTimes(1);expect(pick).not.toHaveBeenCalled();
+});
+test('a moved touch (scroll) neither plays nor selects; seek respects canSeek',async()=>{
+ const seek=jest.fn(),pick=jest.fn(),text=await mountRow(seek,pick,false);
+ await renderer.act(async()=>{text.props.onResponderGrant(touch(5,5));text.props.onResponderMove(touch(5,40));text.props.onResponderRelease(touch(5,40))});
+ await renderer.act(async()=>{text.props.onResponderGrant(touch(5,5));text.props.onResponderRelease(touch(5,5))});
+ expect(seek).not.toHaveBeenCalled();expect(pick).not.toHaveBeenCalled();
+});
+test('long-press then drag across lines picks the UTF-16 span and never seeks',async()=>{
+ const seek=jest.fn(),pick=jest.fn(),selecting=jest.fn();let text:any;
+ await renderer.act(async()=>{tree=renderer.create(<LongRadioTranscriptRow sentence={source.program.sentences[0]} index={0} current={false} canSeek onSeek={seek} onPick={pick} onSelecting={selecting} showKo={false} showReading={false}/>)});
+ text=tree.root.findAll((x:any)=>x.props.testID==='radio-row-text'&&typeof x.props.onResponderGrant==='function')[0];
+ const glyphs=text.findAllByType(Text).filter((x:any)=>typeof x.props.onLayout==='function');
+ await renderer.act(async()=>glyphs.forEach((x:any,i:number)=>x.props.onLayout({nativeEvent:{layout:{x:(i%6)*20,y:Math.floor(i/6)*32,width:20,height:32}}})));
+ await renderer.act(async()=>{text.props.onResponderGrant(touch(3*20+5,10));await new Promise(done=>setTimeout(done,450))});
+ expect(selecting).toHaveBeenLastCalledWith(true);expect(text.props.onResponderTerminationRequest()).toBe(false);
+ await renderer.act(async()=>{text.props.onResponderMove(touch(0*20+5,32+10))});
+ const lit=glyphs.filter((x:any)=>x.props.style.backgroundColor);expect(lit.map((x:any)=>x.props.children).join('')).toBe('約束を忘');
+ await renderer.act(async()=>{text.props.onResponderMove(touch(4*20+5,10))});
+ await renderer.act(async()=>{text.props.onResponderRelease(touch(4*20+5,10))});
+ expect(pick).toHaveBeenCalledWith({start:3,end:5});expect(seek).not.toHaveBeenCalled();expect(selecting).toHaveBeenLastCalledWith(false);
+});
+test('VoiceOver: activate plays, the 단어 고르기 action opens the whole sentence',async()=>{
+ const seek=jest.fn(),pick=jest.fn();await mountRow(seek,pick);
+ const r=tree.root.findAll((x:any)=>Array.isArray(x.props.accessibilityActions))[0];
+ expect(r.props.accessibilityActions.map((a:any)=>a.label)).toContain('단어 고르기');
+ await renderer.act(async()=>r.props.onAccessibilityAction({nativeEvent:{actionName:'pick'}}));expect(pick).toHaveBeenCalledWith('whole');
+ await renderer.act(async()=>r.props.onAccessibilityAction({nativeEvent:{actionName:'activate'}}));expect(seek).toHaveBeenCalledTimes(1);
+});
+test('picked span sheet: word, context and save in one step; duplicates and cancel never write',async()=>{
+ const close=jest.fn();await renderer.act(async()=>{tree=renderer.create(<LongRadioWordSheet source={source} pick={{start:3,end:5}} onClose={close}/>)});
+ const field=(label:string)=>tree.root.findAllByType(TextInput).find((x:any)=>x.props.accessibilityLabel===label);
+ expect(field('저장할 단어').props.value).toBe('約束');expect(field('확인한 한국어 뜻').props.value).toBe('약속');expect(field('선택할 일본어 원문')).toBeUndefined();
+ expect(text(tree)).toContain('やくそく');expect(text(tree)).toContain('明日の');
+ await press(tree,'단어장에 저장');expect(mockRoutine.update).toHaveBeenCalledTimes(1);expect(mockRoutine.data.words[0]).toMatchObject({front:'約束',back:'약속'});expect(text(tree)).toContain('단어장에 저장했어요');
+ await renderer.act(async()=>tree.unmount());
+ mockRoutine.update.mockClear();await renderer.act(async()=>{tree=renderer.create(<LongRadioWordSheet source={source} pick={{start:3,end:5}} onClose={close}/>)});
+ expect(text(tree)).toContain('이미 단어장에 있어요');expect(by(tree,'단어장에 저장').props.onPress).toBeUndefined();
+ await press(tree,'취소');expect(close).toHaveBeenCalled();expect(mockRoutine.update).not.toHaveBeenCalled();
+});
+test('picked span without a known meaning requires a typed meaning before saving',async()=>{
+ await renderer.act(async()=>{tree=renderer.create(<LongRadioWordSheet source={source} pick={{start:6,end:8}} onClose={jest.fn()}/>)});
+ await press(tree,'단어장에 저장');expect(text(tree)).toContain('뜻을');expect(mockRoutine.update).not.toHaveBeenCalled();
+ await change(tree,'확인한 한국어 뜻','잊다');await press(tree,'단어장에 저장');expect(mockRoutine.data.words[0]).toMatchObject({front:'忘れ',back:'잊다'});
 });
 
 test('actual word sheet occupies the shared host until native dismissal acknowledges its conditional close',async()=>{
