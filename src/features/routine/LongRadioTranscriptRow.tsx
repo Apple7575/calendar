@@ -25,17 +25,17 @@ export function glyphAt(boxes:(Box|undefined)[],x:number,y:number):number{
  * Tap = play from this row. Long-press then drag across the Japanese text = choose a span; release opens the word sheet.
  * VoiceOver: the row activates playback, and the "단어 고르기" action opens the sheet with the whole sentence.
  */
-export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({sentence,index,current,canSeek,onSeek,onPick,onSelecting,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;canSeek:boolean;onSeek:()=>void;onPick:(range:RadioTextRange|'whole')=>void;onSelecting?:(active:boolean)=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
+export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({sentence,index,current,canSeek,onSeek,onPick,onSelecting,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;canSeek:boolean;onSeek:(index:number)=>void;onPick:(range:RadioTextRange|'whole',index:number)=>void;onSelecting?:(active:boolean)=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
  const {colors:c,isDark}=useTheme(),glyphs=useMemo(()=>radioGlyphs(sentence.ja),[sentence.ja]);
  const [range,setRange]=useState<[number,number]|null>(null);
  const boxes=useRef<(Box|undefined)[]>([]),origin=useRef({x:0,y:0}),textRef=useRef<View>(null);
  const g=useRef({timer:null as ReturnType<typeof setTimeout>|null,selecting:false,moved:false,fired:false,anchor:-1,focus:-1,startX:0,startY:0});
- const latest=useRef({canSeek,onSeek,onPick,onSelecting,glyphs});latest.current={canSeek,onSeek,onPick,onSelecting,glyphs};
+ const latest=useRef({canSeek,onSeek,onPick,onSelecting,glyphs,index});latest.current={canSeek,onSeek,onPick,onSelecting,glyphs,index};
  const local=(e:GestureResponderEvent)=>({x:e.nativeEvent.pageX-origin.current.x,y:e.nativeEvent.pageY-origin.current.y});
  const clear=()=>{if(g.current.timer)clearTimeout(g.current.timer);g.current.timer=null};
  const finish=(open:boolean)=>{
   clear();const st=g.current,was=st.selecting;st.selecting=false;
-  if(was){latest.current.onSelecting?.(false);setRange(null);const a=Math.min(st.anchor,st.focus),b=Math.max(st.anchor,st.focus),list=latest.current.glyphs;if(open&&a>=0&&list[a]&&list[b])latest.current.onPick({start:list[a].start,end:list[b].end})}
+  if(was){latest.current.onSelecting?.(false);setRange(null);const a=Math.min(st.anchor,st.focus),b=Math.max(st.anchor,st.focus),list=latest.current.glyphs;if(open&&a>=0&&list[a]&&list[b])latest.current.onPick({start:list[a].start,end:list[b].end},latest.current.index)}
   return was;
  };
  const responder=useMemo(()=>PanResponder.create({
@@ -53,19 +53,19 @@ export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({senten
    if(!st.selecting){if(Math.abs(e.nativeEvent.pageX-st.startX)>MOVE_SLOP||Math.abs(e.nativeEvent.pageY-st.startY)>MOVE_SLOP){st.moved=true;clear()}return}
    const p=local(e),at=glyphAt(boxes.current,p.x,p.y);if(at>=0&&at!==st.focus){st.focus=at;setRange([Math.min(st.anchor,at),Math.max(st.anchor,at)])}
   },
-  onPanResponderRelease:()=>{const st=g.current;if(finish(true))return;const tap=!st.moved&&!st.fired;clear();if(tap&&latest.current.canSeek)latest.current.onSeek()},
+  onPanResponderRelease:()=>{const st=g.current;if(finish(true))return;const tap=!st.moved&&!st.fired;clear();if(tap&&latest.current.canSeek)latest.current.onSeek(latest.current.index)},
   onPanResponderTerminate:()=>{g.current.moved=true;finish(false)},
  }),[]);
  const label=`${index+1}번째 ${unit}${current?', 지금 듣는 중':''}. ${sentence.ja}`;
  return <View onLayout={onLayout} onTouchStart={onExplore} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint={`두 번 탭하면 이 ${unit}부터 들어요. 길게 눌러 끌면 단어를 골라요.`} accessibilityState={{disabled:!canSeek}}
   accessibilityActions={[{name:'activate',label:`${index+1}번째 ${unit}부터 듣기`},{name:'pick',label:'단어 고르기'}]}
-  onAccessibilityAction={e=>{if(e.nativeEvent.actionName==='pick')onPick('whole');else if(e.nativeEvent.actionName==='activate'&&canSeek)onSeek()}}
+  onAccessibilityAction={e=>{if(e.nativeEvent.actionName==='pick')onPick('whole',index);else if(e.nativeEvent.actionName==='activate'&&canSeek)onSeek(index)}}
   style={{padding:12,gap:8,borderRadius:12,borderLeftWidth:3,borderLeftColor:current?c.primary:'transparent',backgroundColor:current?c.primarySoft:c.card}}>
   <Text style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{index+1}{current?` · 지금 듣는 ${unit}`:''}</Text>
   <View ref={textRef} testID="radio-row-text" collapsable={false} {...responder.panHandlers} style={{flexDirection:'row',flexWrap:'wrap'}}>
    {glyphs.map((glyph,i)=>{const on=range!==null&&i>=range[0]&&i<=range[1];return <Text key={i} onLayout={e=>{const {x,y,width,height}=e.nativeEvent.layout;boxes.current[i]={x,y,w:width,h:height}}} style={{color:on?(isDark?c.background:'#fff'):c.text,fontSize:20,lineHeight:32,fontWeight:current?'700':'400',backgroundColor:on?c.primary:undefined}}>{glyph.ch}</Text>})}
   </View>
   {showReading&&sentence.reading?<Text style={{color:c.textMuted,fontSize:15,lineHeight:23}}>{sentence.reading}</Text>:null}
-  {showKo&&current&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:c.text,fontSize:17,lineHeight:26}}>{sentence.ko}</Text>:null}
+  {showKo&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:c.text,fontSize:17,lineHeight:26}}>{sentence.ko}</Text>:null}
  </View>;
 });

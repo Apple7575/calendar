@@ -1,5 +1,5 @@
-import React,{useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {BackHandler,FlatList,Pressable,StyleSheet,Switch,Text,View} from 'react-native';
+import React,{useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {BackHandler,FlatList,Pressable,StyleSheet,Text,View} from 'react-native';
 import {longRadioPrograms,previewWords,type LongProgram} from '../../lib/longRadio';
 import {radioCanStart} from '../../lib/commuteRadio';
 import {stopRadio} from '../../lib/commuteRadioPlayer';
@@ -12,9 +12,10 @@ import {LongRadioWordPrep} from './LongRadioWordPrep';
 import {LongRadioTranscriptRow,type RadioTextRange} from './LongRadioTranscriptRow';
 import type {RadioWordSource} from './longRadioWordCapture';
 import {radioCollections} from './radioPodcast';
-import {RadioEpisodeMeta,RadioIconButton,RadioRatePicker} from './RadioPodcastUI';
+import {RadioEpisodeMeta,RadioIconButton,RadioRatePicker,RadioViewSettings} from './RadioPodcastUI';
 import {RadioCover} from './RadioCovers';
 import {RadioShadowing} from './RadioShadowing';
+import {useTrailView} from './useTrailView';
 import {Action,Copy,Icon,Link,Notice,Page} from './ui';
 
 type Browse='library'|'program'|'episode';
@@ -33,6 +34,8 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const [capture,setCapture]=useState<(RadioWordSource&{pick?:RadioTextRange|'whole'})|null>(null),[selecting,setSelecting]=useState(false),[showKo,setShowKo]=useState(false),[showReading,setShowReading]=useState(false),[follow,setFollow]=useState(true),[largePinned,setLargePinned]=useState<number|null>(null);
  const selected=programs.find(p=>p.id===selectedId)??programs[0],playing=active??(radio.status!=='idle'?selected:undefined),collection=collections.find(item=>item.id===collectionId)??collections[0];
  const transcript=useRef<FlatList>(null),command=useRef(false),mounted=useRef(true);
+ const playerOpen=expanded&&!!playing;
+ useTrailView(playerOpen?{listen:'재생',transcript:'대본',large:'큰 글자',shadow:'따라 말하기'}[view]:{library:'목록',program:'프로그램 소개',episode:'회차 상세'}[browse]);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  useEffect(()=>{if(radio.status==='idle'){setExpanded(false);setView('listen');setCapture(null)}},[radio.status]);
  useEffect(()=>{if(view==='transcript'&&expanded&&follow&&radio.index>=0&&playing)transcript.current?.scrollToIndex({index:Math.min(radio.index,playing.sentences.length-1),animated:false,viewPosition:.15})},[radio.index,view,expanded,follow,playing]);
@@ -54,8 +57,14 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  })};
  const choose=(program:LongProgram)=>{setSelectedId(program.id);setCollectionId(program.id.startsWith('n2-')?'n2':'original');setBrowse('episode')};
  const captureWord=(program:LongProgram,index:number,pick?:RadioTextRange|'whole')=>{setFollow(false);setCapture({program,index,pick})};
+ // 대본 줄에는 늘 같은 함수를 넘긴다. 그래야 문장이 바뀔 때 지금 줄과 직전 줄만 다시 그린다(전체 다시 그리기 = 버벅임).
+ const rowLatest=useRef({playFrom,captureWord,playing});rowLatest.current={playFrom,captureWord,playing};
+ const rowSeek=useCallback((at:number)=>{const r=rowLatest.current;if(r.playing)r.playFrom(r.playing,at)},[]);
+ const rowPick=useCallback((pick:RadioTextRange|'whole',at:number)=>{const r=rowLatest.current;if(r.playing)r.captureWord(r.playing,at,pick)},[]);
+ const rowExplore=useCallback(()=>setFollow(false),[]);
  const header=(title:string,collapse=false)=><View style={s.header}><RadioIconButton label={collapse?'플레이어 접기':browse==='library'?'라디오 닫기':'뒤로'} icon={collapse?'chevron-down':browse==='library'?'close':'arrow-back'} onPress={()=>back()}/><Text style={[s.headerTitle,{color:c.text}]}>{title}</Text>{collapse?<RadioIconButton label="재생 종료하고 닫기" icon="close" onPress={()=>void act(async()=>{await stopLongRadio();setExpanded(false)})}/>:<View style={s.headerSpace}/>}</View>;
- const notice=<>{!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}{loading?<Copy muted>불러오는 중이에요.</Copy>:null}{error||playbackError?<Notice tone="warning">{error||playbackError}</Notice>:null}</>;
+ // 문장이 바뀔 때마다 loading이 잠깐 켜진다. 재생 화면에서 이 글을 띄우면 대본 전체가 밀렸다 돌아와 버벅여 보여서, 목록 화면에서만 보여 준다.
+ const notice=(withLoading:boolean)=><>{!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}{withLoading&&loading?<Copy muted>불러오는 중이에요.</Copy>:null}{error||playbackError?<Notice tone="warning">{error||playbackError}</Notice>:null}</>;
  const mini=playing&&radio.status!=='idle'?<View style={[s.mini,{backgroundColor:c.card,borderColor:c.border}]}>
   <RadioCover id={playing.id} label={playing.title} size="mini"/><Pressable accessibilityRole="button" accessibilityLabel="전체 플레이어 열기" onPress={()=>setExpanded(true)} style={s.miniTitle}><Text numberOfLines={1} style={{color:c.text,fontSize:14,fontWeight:'700'}}>{playing.title}</Text><Copy muted size={12}>{loading?'불러오는 중':radio.status==='playing'?'재생 중':'일시정지'} · {radio.index+1}/{playing.sentences.length}{playing.unit??'문장'}</Copy></Pressable>
   <RadioIconButton label={radio.status==='playing'?'미니 일시정지':'미니 이어 듣기'} icon={radio.status==='playing'?'pause':'play'} disabled={busy||radio.status!=='playing'&&!canStart} onPress={toggle}/>
@@ -74,7 +83,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  if(!expanded||!playing){
   const title=browse==='library'?'긴 라디오':browse==='program'?'프로그램 소개':'회차 상세';
   return <Page title={title} showHeader={false} footer={mini}>
-   {header(title)}{notice}
+   {header(title)}{notice(true)}
    {browse==='library'?<>
     <RadioCover id="program:n2" label="일본어 긴 라디오" size="large" badge="N2 · 10편"/><Copy muted>루틴 친구들 · 일본어 듣기</Copy><Text lineBreakStrategyIOS="hangul-word" style={[s.heroTitle,{color:c.text}]}>듣다 보면,{ '\n' }이야기가 남아요.</Text><Copy muted>한 편을 고르고, 내 속도로 이어 들어요.</Copy>
     <Action label={active?'이어서 듣기':'첫 에피소드 듣기'} icon="play" disabled={!canStart||busy} onPress={()=>start(active??programs.find(p=>p.id==='n2-09')??programs[0])}/>
@@ -103,23 +112,22 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
    <RadioIconButton label={radio.status==='playing'?'일시정지':'이어 듣기'} icon={radio.status==='playing'?'pause':'play'} primary size={64} disabled={busy||radio.status!=='playing'&&!canStart} onPress={toggle}/>
    <RadioIconButton label={`다음 ${unit}`} icon="play-skip-forward" disabled={!canStart||busy||index>=total-1} onPress={()=>seek(index+1)}/>
    <RadioIconButton label={view==='transcript'?'재생 화면 열기':'대본 열기'} icon="document-text-outline" onPress={()=>setView(view==='transcript'?'listen':'transcript')}/>
+   <RadioViewSettings showKo={showKo} onKo={setShowKo} showReading={showReading} onReading={playing.sentences.some(line=>line.reading)?setShowReading:undefined} large={view==='large'} onLarge={on=>{setLargePinned(null);setView(on?'large':'transcript')}}/>
   </View>
  </View>;
- const top=<>{header('긴 라디오',true)}{notice}{radio.stalled?<Notice tone="warning">소리가 끊겨서 멈췄어요. 이어 듣기를 눌러 주세요.</Notice>:null}{radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}</>;
+ const top=<>{header('긴 라디오',true)}{notice(false)}{radio.stalled?<Notice tone="warning">소리가 끊겨서 멈췄어요. 이어 듣기를 눌러 주세요.</Notice>:null}{radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}</>;
  const tabs=<View style={[s.tabs,{borderColor:c.border}]}>{(['listen','transcript'] as const).map(mode=><Pressable key={mode} accessibilityRole="tab" accessibilityState={{selected:view===mode}} onPress={()=>setView(mode)} style={[s.tab,view===mode?{borderBottomWidth:3,borderColor:c.primary}:null]}><Text style={{color:view===mode?c.text:c.textMuted,fontSize:16,fontWeight:view===mode?'700':'400'}}>{mode==='listen'?'재생':'대본'}</Text></Pressable>)}</View>;
  const captureSheet=capture?<LongRadioWordSheet source={capture} pick={capture.pick} onClose={()=>setCapture(null)}/>:null;
  if(view==='shadow')return <Page title="따라 말하기" showHeader={false}>{captureSheet}{top}<RadioShadowing key={playing.id} program={playing} initialIndex={index} canStart={canStart} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></Page>;
  if(view==='transcript')return <Page title="대본" showHeader={false} scrollable={false} footer={controls}>
   {captureSheet}{top}{tabs}
-  <View style={s.between}><Copy muted>{unit} {index+1} / {total}</Copy><View style={s.inline}><Copy muted size={13}>한글 뜻 보기</Copy><Switch accessibilityLabel="한글 뜻 보기" value={showKo} onValueChange={setShowKo}/></View></View>
-  <View style={s.between}>{playing.sentences.some(line=>line.reading)?<Link label={showReading?'읽기 숨기기':'읽기 보기'} onPress={()=>setShowReading(v=>!v)}/>:<View/>}<Link label="큰 글자" onPress={()=>setView('large')}/></View>
-  <Copy muted size={13}>문장을 누르면 거기부터 들어요. 길게 눌러 끌면 단어를 골라요.</Copy>
-  <FlatList ref={transcript} data={playing.sentences} scrollEnabled={!selecting} keyExtractor={line=>String(line.id)} onScrollBeginDrag={()=>setFollow(false)} onScrollToIndexFailed={()=>setFollow(false)} contentContainerStyle={s.transcript} renderItem={({item,index:at})=><LongRadioTranscriptRow sentence={item} index={at} unit={unit} current={at===index} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading} onExplore={()=>setFollow(false)} onSeek={()=>playFrom(playing,at)} onSelecting={setSelecting} onPick={pick=>captureWord(playing,at,pick)}/>}/>
+  <Copy muted size={13}>길게 눌러 끌면 단어를 골라요.</Copy>
+  <FlatList ref={transcript} data={playing.sentences} scrollEnabled={!selecting} keyExtractor={line=>String(line.id)} onScrollBeginDrag={()=>setFollow(false)} onScrollToIndexFailed={()=>setFollow(false)} contentContainerStyle={s.transcript} renderItem={({item,index:at})=><LongRadioTranscriptRow sentence={item} index={at} unit={unit} current={at===index} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading} onExplore={rowExplore} onSeek={rowSeek} onSelecting={setSelecting} onPick={rowPick}/>}/>
   {!follow?<Action compact secondary label={`지금 ${unit}으로`} onPress={()=>{setFollow(true);transcript.current?.scrollToIndex({index,animated:false,viewPosition:.15})}}/>:null}
  </Page>;
  if(view==='large'){
   const showing=largePinned??index,line=playing.sentences[showing];
-  return <Page title="큰 글자" showHeader={false} footer={controls}>{captureSheet}{top}<View style={s.between}><Copy muted>걷는 중 · {index+1} / {total}</Copy><Link label="작게" onPress={()=>{setLargePinned(null);setView('transcript')}}/></View>
+  return <Page title="큰 글자" showHeader={false} footer={controls}>{captureSheet}{top}
    <View onTouchStart={()=>setLargePinned(showing)}><Text selectable accessibilityLabel={largePinned===null?`지금 ${unit}`:`살펴보는 ${unit}`} style={[s.largeText,{color:c.text}]}>{line?.ja}</Text></View>
    {showKo&&line?.ko?<Copy muted>{line.ko}</Copy>:null}<Action compact secondary label="이 원문에서 단어 저장" onPress={()=>captureWord(playing,showing)}/>{largePinned!==null?<Action compact secondary label={`지금 ${unit}으로`} onPress={()=>setLargePinned(null)}/>:null}
   </Page>;

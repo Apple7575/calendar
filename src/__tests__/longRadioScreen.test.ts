@@ -97,12 +97,17 @@ test('full player has no duplicate transcript button; the tab still opens the tr
  await renderer.act(async()=>tree.unmount());
 });
 
+// 한글 뜻·읽기·큰 글자는 재생바의 "보기 설정" 안에 있다(#T35SF).
+const settingSwitch=async(tree:any,label:string)=>{await press(byLabel(tree,'보기 설정'));return tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onValueChange==='function').at(-1)};
+const setSetting=async(tree:any,label:string,value:boolean)=>{const sw=await settingSwitch(tree,label);await renderer.act(async()=>sw.props.onValueChange(value));const close=byLabel(tree,'보기 설정 닫기');if(close)await press(close)};
+
 test('transcript meaning is hidden by default, rows have no extra buttons, tap plays from there and captured N2 source survives advancing',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
  mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const tree=await mount(el());await press(byLabel(tree,'대본 열기'));
  expect(texts(tree).join(' ')).not.toContain('여기서 듣기');expect(texts(tree).join(' ')).not.toContain('단어 저장');
- expect(tree.root.find((n:any)=>n.props.accessibilityLabel==='한글 뜻 보기').props.value).toBe(false);
+ expect((await settingSwitch(tree,'한글 뜻 보기')).props.value).toBe(false);await press(byLabel(tree,'보기 설정 닫기'));
+ expect(texts(tree).join(' ')).not.toContain('문장을 누르면 거기부터 들어요');
  expect(texts(tree).join(' ')).not.toContain(n2.sentences[0].ko);
  await a11y(row(tree,'1번째 문장'),'pick');
  const field=(label:string)=>tree.root.findAllByType(TextInput).find((n:any)=>n.props.accessibilityLabel===label);
@@ -121,19 +126,19 @@ test('transcript meaning is hidden by default, rows have no extra buttons, tap p
 
 test('large exploration pins the N2 paragraph until explicit return and restores transcript without seeking',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
- const tree=await mount(el());await press(byLabel(tree,'대본 열기'));await press(byText(tree,'큰 글자'));
+ const tree=await mount(el());await press(byLabel(tree,'대본 열기'));await setSetting(tree,'큰 글자',true);
  const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장');await renderer.act(async()=>current.parent.props.onTouchStart());
  mockPlayer.state=snap({status:'playing',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
  expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 문장'))).toBe(n2.sentences[0].ja);
  await press(byText(tree,'지금 문장으로'));expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장'))).toBe(n2.sentences[1].ja);
- await press(byText(tree,'작게'));expect(row(tree,'2번째 문장')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
+ await setSetting(tree,'큰 글자',false);expect(row(tree,'2번째 문장')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
 test('original N3 keeps its sentence unit and transport bounds',async()=>{
  const n3=require('../lib/longRadio').longRadioPrograms()[0];mockPlayer.state=snap({status:'playing',sentence:n3.sentences[0],index:0,total:n3.sentences.length});
  const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n3.title);expect(byLabel(tree,'이전 문장').props.disabled).toBe(true);expect(byLabel(tree,'다음 문장').props.disabled).toBe(false);
- await press(byLabel(tree,'대본 열기'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(byText(tree,'읽기 보기')).toBeTruthy();
+ await press(byLabel(tree,'대본 열기'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(await settingSwitch(tree,'읽기 보기')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -165,5 +170,15 @@ test('long-press drag on transcript text selects a span, opens the bottom sheet 
  await press(byText(tree,'단어장에 저장'));
  expect(update).toHaveBeenCalledTimes(1);expect(mockRoutine.data.words.some((w:any)=>w.front===word&&w.back==='테스트 뜻')).toBe(true);
  expect(texts(tree).join(' ')).toContain('단어장에 저장했어요');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('#LRWD3 한글 뜻 보기 shows every sentence meaning, not only the current one; #T35SF no "n / total" line above the transcript',async()=>{
+ const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
+ const tree=await mount(el());await press(byLabel(tree,'대본 열기'));
+ expect(texts(tree)).not.toContain(`문장 1 / ${n2.sentences.length}`);
+ await setSetting(tree,'한글 뜻 보기',true);
+ const all=texts(tree).join(' ');expect(all).toContain(n2.sentences[0].ko);expect(all).toContain(n2.sentences[2].ko);
  await renderer.act(async()=>tree.unmount());
 });
