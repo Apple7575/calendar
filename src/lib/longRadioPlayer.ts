@@ -20,6 +20,8 @@ export const LONG_GAP_MS = 300;
 export const STALL_MS = 6000;
 const DOG_MS = 2000;
 const av = (): typeof AudioType => require('expo-av').Audio;
+/** Keep the voice's pitch when the speed changes: iOS otherwise defaults to Varispeed (faster = higher, like a sped-up record). Spectral (High) is the best algorithm for speech. */
+export const speechPitch=()=>av().PitchCorrectionQuality?.High;
 
 let status: LongRadioStatus = 'idle', index = 0, queue: readonly LongSentence[] = [], resolver: LongResolver = () => null;
 let rate = 1, stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog: ReturnType<typeof setInterval> | null = null;
@@ -102,7 +104,7 @@ async function playFrom(start: number, token: number) {
     if (token !== run) return;
     if (!found) continue; // no sound for this sentence: skip it
     try {
-      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: false, rate, shouldCorrectPitch: true, ...(found.volume !== undefined ? {volume: found.volume} : {})});
+      const {sound} = await av().Sound.createAsync(found.source, {shouldPlay: false, rate, shouldCorrectPitch: true, pitchCorrectionQuality: speechPitch(), ...(found.volume !== undefined ? {volume: found.volume} : {})});
       if (token !== run) { await sound.unloadAsync().catch(() => {}); return; }
       clip = sound; clipFake = found.maxMs !== undefined;
       watch(sound, i, token, found.maxMs);
@@ -189,7 +191,7 @@ export function setLongRate(value: number) {
   if(!(LONG_RATES as readonly number[]).includes(value))return Promise.resolve();
   return command(async()=>{
     const previous=rate;rate=value;
-    try{await clip?.setRateAsync(value,true)}catch{rate=previous;mediaError='배속을 바꾸지 못했어요. 다시 선택해 주세요.'}
+    try{await clip?.setRateAsync(value,true,speechPitch())}catch{rate=previous;mediaError='배속을 바꾸지 못했어요. 다시 선택해 주세요.'}
     changed();
   });
 }

@@ -1,8 +1,8 @@
 // Generated from the supplied manifest. Run node scripts/generate-animal-registry.cjs.
 import manifest from '../../../assets/animals/runtime/manifest.json';
 export type AnimalCharacterId="C01"|"C02"|"C03"|"C04"|"C05"|"C06"|"C07"|"C08"|"C09"|"C10"|"C11"|"C12"|"C13"|"C14"|"C15"|"C16"|"C17";
-export type AnimalActionId="A01"|"A02"|"A03"|"A04"|"A05"|"A06"|"A07"|"A08"|"A09"|"A10"|"A11"|"A12"|"A13"|"A14"|"A15"|"A16"|"A17"|"A18"|"A19"|"A20"|"A21"|"A22"|"A23"|"A24"|"A25"|"A26"|"A27"|"A28"|"A29"|"A30"|"A31"|"A32"|"A33"|"A34"|"A35"|"A36"|"A37"|"A38"|"A39"|"A40"|"A41"|"A42"|"A43"|"A44"|"A45"|"A46"|"A47"|"A48"|"A49"|"A50"|"A51"|"A52"|"A53"|"A54"|"A55"|"A56"|"A57"|"A58"|"A59"|"A60";
-export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean;approved_source_sha256?:string;approved_source?:string;approval_scope?:string};
+export type AnimalActionId="A01"|"A02"|"A03"|"A04"|"A05"|"A06"|"A07"|"A08"|"A09"|"A10"|"A11"|"A12"|"A13"|"A14"|"A15"|"A16"|"A17"|"A18"|"A19"|"A20"|"A21"|"A22"|"A23"|"A24"|"A25"|"A26"|"A27"|"A28"|"A29"|"A30"|"A31"|"A32"|"A33"|"A34"|"A35"|"A36"|"A37"|"A38"|"A39"|"A40"|"A41"|"A42"|"A43"|"A44"|"A45"|"A46"|"A47"|"A48"|"A49"|"A50"|"A51"|"A52"|"A53"|"A54"|"A55"|"A56"|"A57"|"A58"|"A59"|"A60"|"A61"|"A62"|"A63"|"A64"|"A65"|"A66";
+export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean;approved_source_sha256?:string;approved_source?:string;approval_scope?:string;approval_basis?:string};
 export type AnimalCharacter={id:AnimalCharacterId;name:string;actions:Partial<Record<AnimalActionId,AnimalClip>>&{A01:AnimalClip}};
 export const animalCharacters=manifest as AnimalCharacter[];
 const loaders:Record<AnimalCharacterId,Partial<Record<AnimalActionId,()=>ReturnType<typeof require>>>>={
@@ -315,6 +315,12 @@ A57:()=>require('../../../assets/animals/runtime/C05/black_cat_sit.json'),
 A58:()=>require('../../../assets/animals/runtime/C05/black_cat_look_back.json'),
 A59:()=>require('../../../assets/animals/runtime/C05/black_cat_sit.json'),
 A60:()=>require('../../../assets/animals/runtime/C05/black_cat_wave.json'),
+A61:()=>require('../../../assets/animals/runtime/C05/black_cat_run.json'),
+A62:()=>require('../../../assets/animals/runtime/C05/black_cat_running_leap.json'),
+A63:()=>require('../../../assets/animals/runtime/C05/black_cat_land.json'),
+A64:()=>require('../../../assets/animals/runtime/C05/black_cat_tiptoe.json'),
+A65:()=>require('../../../assets/animals/runtime/C05/black_cat_rub_eye.json'),
+A66:()=>require('../../../assets/animals/runtime/C05/black_cat_prepare_to_pounce.json'),
 },
 C06:{
 A01:()=>require('../../../assets/animals/runtime/C06/dog_idle_highlight_43d1ed8bccfd.json'),

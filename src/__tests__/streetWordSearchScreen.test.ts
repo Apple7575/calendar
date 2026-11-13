@@ -17,12 +17,13 @@ const deck=validatePublishedDeck({schema:'routine.japanese-deck.v1',id:'n3',name
 function setup(){mockContext={dayKey:'2026-11-09',data:planStudy({...mergePublishedDeck(emptyData(),deck,now),newLimit:1},'2026-11-09'),updateNow:jest.fn(async(fn:any)=>{mockContext.data=fn(mockContext.data)})};}
 const element=()=>React.createElement(StreetWordSearch);
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[].concat(t.props.children).join('')).join('|');
-async function open(query:string){let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText(query));return tree;}
+async function open(query:string){let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText(query));await renderer.act(async()=>jest.advanceTimersByTime(250));return tree;}
 async function press(tree:any,label:string){const b=tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&n.props.onPress)[0];await renderer.act(async()=>b.props.onPress());await renderer.act(async()=>tree.update(element()));}
 const mark=()=>mockContext.data.words.find((w:any)=>w.front==='切符').learnFirstAt;
 
 beforeAll(async()=>{setup();await warmRender(element)},WARM_TIMEOUT);
-beforeEach(setup);
+beforeEach(()=>{setup();jest.useFakeTimers();});
+afterEach(()=>jest.useRealTimers());
 
 test('shows nothing until something is typed',async()=>{
  let tree:any;await renderer.act(async()=>{tree=renderer.create(element())});
@@ -56,4 +57,53 @@ test('when only a wider match exists, it says the word is not the same',async()=
 });
 test('a plain match does not show that line',async()=>{
  expect(texts(await open('きっぷ'))).not.toContain('비슷한 단어');
+});
+
+test('debounces rapid typing, hides stale actions, and clears immediately',async()=>{
+ jest.useFakeTimers();
+ let tree:any;
+ try{
+  await renderer.act(async()=>{tree=renderer.create(element())});
+  const type=async(q:string)=>{await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText(q));};
+  await type('き');
+  await renderer.act(async()=>jest.advanceTimersByTime(200));
+  await type('きっぷ');
+  expect(tree.root.findByType(TextInput).props.value).toBe('きっぷ');
+  expect(texts(tree)).not.toContain('切符');
+  expect(texts(tree)).not.toContain('없는 단어');
+  await renderer.act(async()=>jest.advanceTimersByTime(249));
+  expect(texts(tree)).not.toContain('切符');
+  await renderer.act(async()=>jest.advanceTimersByTime(1));
+  expect(texts(tree)).toContain('切符');
+  await type('新幹線');
+  expect(texts(tree)).not.toContain('내일 먼저');
+  await type('');
+  expect(texts(tree)).toBe('');
+  await renderer.act(async()=>jest.advanceTimersByTime(300));
+  expect(texts(tree)).toBe('');
+ }finally{if(tree)await renderer.act(async()=>tree.unmount());jest.useRealTimers();}
+});
+
+test('prepares 6,000 words in bounded slices and cancels preparation on unmount',async()=>{
+ const base=mockContext.data.words[0];
+ mockContext.data={...mockContext.data,words:Array.from({length:6000},(_,i)=>({...base,id:`big:${i}`,front:`word${i}`}))};
+ const search=jest.spyOn(require('../lib/streetWord'),'searchStreetWords');
+ const prepare=jest.spyOn(require('../lib/streetWord'),'prepareStreetWords');
+ let tree:any;
+ try{
+  await renderer.act(async()=>{tree=renderer.create(element())});
+  expect(prepare).toHaveBeenCalledTimes(1);
+  await renderer.act(async()=>tree.root.findByType(TextInput).props.onChangeText('word5999'));
+  await renderer.act(async()=>jest.advanceTimersByTime(250));
+  expect(prepare).toHaveBeenCalledTimes(40);
+  expect(prepare.mock.calls.every((args:any[])=>args[2]-args[1]===150)).toBe(true);
+  expect(search.mock.calls.filter((args:any[])=>args[1]==='word5999')).toHaveLength(1);
+  expect(texts(tree)).toContain('word5999');
+  mockContext.data={...mockContext.data,words:[...mockContext.data.words]};
+  await renderer.act(async()=>tree.update(element()));
+  const before=prepare.mock.calls.length;
+  await renderer.act(async()=>tree.unmount());tree=null;
+  await renderer.act(async()=>jest.advanceTimersByTime(1000));
+  expect(prepare).toHaveBeenCalledTimes(before);
+ }finally{if(tree)await renderer.act(async()=>tree.unmount());search.mockRestore();prepare.mockRestore();}
 });

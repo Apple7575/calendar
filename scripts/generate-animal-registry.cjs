@@ -2,12 +2,12 @@ const fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'../assets/animals/runtime'),manifest=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8'));
 const {verifyApprovedClip}=require('./lib/animal-approval.cjs');
 for(const character of manifest.filter(c=>Number(c.id.slice(1))>=6))for(const [slot,clip]of Object.entries(character.actions))verifyApprovedClip(character.id,clip,root,slot);
-const characters=manifest.map(c=>c.id),actions=Object.keys(manifest[0].actions);
+const characters=manifest.map(c=>c.id),actions=[...new Set(manifest.flatMap(c=>Object.keys(c.actions)))];
 const out=["// Generated from the supplied manifest. Run node scripts/generate-animal-registry.cjs.",
  "import manifest from '../../../assets/animals/runtime/manifest.json';",
  'export type AnimalCharacterId='+characters.map(JSON.stringify).join('|')+';',
  'export type AnimalActionId='+actions.map(JSON.stringify).join('|')+';',
- 'export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean;approved_source_sha256?:string;approved_source?:string;approval_scope?:string};',
+ 'export type AnimalClip={slug:string;name:string;frames:number;loop:boolean;duration_seconds:number;json:string;poster_frame:number;bytes:number;bitmap_assets:number;hold_first_frame?:boolean;approved_source_sha256?:string;approved_source?:string;approval_scope?:string;approval_basis?:string};',
  'export type AnimalCharacter={id:AnimalCharacterId;name:string;actions:Partial<Record<AnimalActionId,AnimalClip>>&{A01:AnimalClip}};',
  'export const animalCharacters=manifest as AnimalCharacter[];',
  'const loaders:Record<AnimalCharacterId,Partial<Record<AnimalActionId,()=>ReturnType<typeof require>>>>={'];

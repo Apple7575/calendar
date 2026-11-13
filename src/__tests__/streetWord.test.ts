@@ -1,7 +1,7 @@
 import { Rating } from 'ts-fsrs';
 import { validatePublishedDeck } from '../lib/japaneseDeck';
 import { answerWord, emptyData, flagWord, getDay, mergePublishedDeck, nextStudyWord, pendingWords, planStudy, RoutineData, routineDay } from '../lib/routineModel';
-import { searchStreetWords, setLearnFirst } from '../lib/streetWord';
+import { prepareStreetWords, searchStreetWords, setLearnFirst } from '../lib/streetWord';
 
 const now = new Date('2026-11-09T09:00:00+09:00');
 const today = routineDay(now);
@@ -17,6 +17,29 @@ const rows: [string, string, string][] = [
 const seed = (limit = 2): RoutineData => ({ ...mergePublishedDeck(emptyData(), deck('n3', rows), now), newLimit: limit });
 const idOf = (data: RoutineData, front: string) => data.words.find(w => w.front === front)!.id;
 const search = (data: RoutineData, q: string) => searchStreetWords(data, q, today);
+
+test('6,000 words keep ranking, bounded rows, and refreshed immutable word edits', () => {
+  const base = seed();
+  const words = Array.from({length:6000}, (_,i) => ({...base.words[0],id:`large:${i}`,front:`単語${i}`,back:`meaning ${i}`}));
+  const data = {...base,words};
+  let maxSlice=0;
+  for(let offset=0;offset<words.length;offset+=150){
+    const sliceStart=performance.now();
+    prepareStreetWords(words,offset,offset+150);
+    maxSlice=Math.max(maxSlice,performance.now()-sliceStart);
+  }
+  const started = performance.now();
+  expect(searchStreetWords(data,'単語5999',today,5)[0].word.id).toBe('large:5999');
+  const cold = performance.now()-started;
+  const warmStart = performance.now();
+  for (let i=0;i<30;i++) expect(searchStreetWords(data,`meaning ${i}`,today,5).length).toBeLessThanOrEqual(5);
+  const warmAverage = (performance.now()-warmStart)/30;
+  console.info(`BL-103 synthetic 6000: max-preparation-slice=${maxSlice.toFixed(1)}ms prepared-search=${cold.toFixed(1)}ms warm-average=${warmAverage.toFixed(1)}ms (desktop Jest, not iPhone)`);
+  const edited = {...data,words:words.map((w,i)=>i===5999?{...w,front:'編集済',back:'고침'}:w)};
+  expect(searchStreetWords(edited,'単語5999',today,5).some(r=>r.word.id==='large:5999')).toBe(false);
+  expect(searchStreetWords(edited,'고침',today,5)[0].word.id).toBe('large:5999');
+  expect(searchStreetWords(data,'単語',today,0)).toEqual([]);
+});
 
 describe('길에서 만난 단어 검색', () => {
   it('finds a word by its kanji, reading or meaning', () => {

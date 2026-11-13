@@ -25,6 +25,8 @@ export type RootStackParamList = {
   PriorityPlan:{day?:string}|undefined;
   PriorityPause:undefined;
   GoalDetail:{goalId:string;open?:'links'|'edit'};
+  /** 배움 링크 한 개(행동·복습 카드·메모) */
+  LearnLinkDetail:{id:string};
   WeekCheck:undefined;
   NightReflection:undefined;
   NextStudy:{id:string};
@@ -68,7 +70,7 @@ export type RootStackParamList = {
   StudyPreferences:undefined;
   DeckCards:{deckId:string};
   FriendAlbum: undefined;
-  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'}|undefined;
+  SavedStudy: {filter?:'favorite'|'issue'|'lapse'|'fixed'|'slow'}|undefined;
   Recall: undefined;
   CommuteRadio: undefined;
   LongRadio: undefined;
@@ -153,6 +155,8 @@ export type MainTabParamList = {
   Study: {section?:'word'|'focus'|'speak'|'content'}|undefined;
   More: undefined;
   GoalTab:undefined;
+  /** 배움 링크 */
+  Learn:undefined;
   Records:{section?:'calendar'|'diary'|'stats'}|undefined;
 };
 

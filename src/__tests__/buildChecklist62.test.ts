@@ -7,8 +7,8 @@ const b62=BUILD_CHECKS.find(b=>b.build===62)!;
 const now=b62.items.filter(i=>!i.later),later=b62.items.filter(i=>i.later);
 
 describe('빌드 62 확인표',()=>{
- it('맨 위에 있고 최신 빌드다',()=>{
-  expect(BUILD_CHECKS[0].build).toBe(62);expect(latestBuild()).toBe(62);
+ it('목록에 남아 있다',()=>{
+  expect(BUILD_CHECKS.some(b=>b.build===62)).toBe(true);expect(latestBuild()).toBeGreaterThanOrEqual(62);
  });
  it('지금 볼 줄은 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now.map(i=>Number(i.title.split(' · ')[0]))).toEqual(Array.from({length:now.length},(_,k)=>k+1));

@@ -9,6 +9,8 @@ jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:mock
 jest.mock('../features/routine/Celebration',()=>({celebrate:()=>{}}));
 jest.mock('../features/routine/StartTimeMap',()=>({StartTimeMap:()=>null}));
 jest.mock('../features/routine/DeskPhoto',()=>({DeskPhotoNightCard:()=>null}));
+// 종이 루틴 카드(사진·AsyncStorage)는 자기 테스트가 있다. 여기서는 약속 칸만 본다.
+jest.mock('../features/paperRoutine/PaperRoutineCard',()=>({PaperRoutineCard:()=>null}));
 jest.mock('../lib/dailyTimeline',()=>({dailyTimeline:()=>({totals:{studySeconds:0,playSeconds:null,earnedMinutes:0}}),durationLabel:()=>'0분'}));
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');return {Segments:({items,onChange}:{items:{id:string;label:string}[];onChange:(v:string)=>void})=>R.createElement(V,null,items.map((i:{id:string;label:string})=>R.createElement(P,{key:i.id,onPress:()=>onChange(i.id),accessibilityLabel:i.label},R.createElement(T,null,i.label))))};});
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Pressable:P,Text:T,View:V}=require('react-native');const box=({children}:{children?:React.ReactNode})=>R.createElement(V,null,children);
