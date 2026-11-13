@@ -9,7 +9,7 @@ import {playbackAudioMode} from '../../lib/focusNoise';
 import {useTheme} from '../../theme/ThemeContext';
 import {radioTranscriptMatches,shadowLines} from './radioPodcast';
 import {createRadioSpeechSession,radioSpeechModule,type RadioSpeechSession} from './radioShadowSpeech';
-import {createRadioSentenceReader} from './radioSentenceReader';
+import {createRadioSentenceReader,radioSentenceClip} from './radioSentenceReader';
 import {RadioIconButton} from './RadioPodcastUI';
 import {Copy,Notice} from './ui';
 
@@ -37,10 +37,11 @@ export function RadioShadowing({program,initialIndex,canStart,onExit,onOriginal}
  useEffect(()=>{if(!listening)return;const timer=setTimeout(()=>{cancel();setListening(false);setError('연습을 멈췄어요. 들린 말을 확인하거나 다시 시도해 주세요.')},30000);return()=>clearTimeout(timer)},[listening,cancel]);
  const line=lines[at];
  if(!line)return <Notice tone="info">따라 말할 원문이 없어요.</Notice>;
+ const clip=radioSentenceClip(program,line),hasClip=clip!==undefined;
  const replay=async()=>{
   const stopping=cancel(),token=commandEpoch.current;setReading(false);setListening(false);setError('');setHeard('');setPhase('ready');if(!canStart)return;setPending(true);
-  try{if(!await stopping||!alive.current||token!==commandEpoch.current)return;await pauseLongRadio();await stopRadio();if(!alive.current||token!==commandEpoch.current)return;await reader.current!.read(line.text,{onStart:()=>{if(alive.current)setReading(true)},onDone:()=>{if(alive.current){setReading(false);setPhase('listened')}},onError:message=>{if(alive.current){setReading(false);setError(message)}}})}
-  catch(e){if(alive.current)setError(e instanceof Error?e.message:'기기 읽기를 시작하지 못했어요.')}
+  try{if(!await stopping||!alive.current||token!==commandEpoch.current)return;await pauseLongRadio();await stopRadio();if(!alive.current||token!==commandEpoch.current)return;await reader.current!.read(line.text,{onStart:()=>{if(alive.current)setReading(true)},onDone:()=>{if(alive.current){setReading(false);setPhase('listened')}},onError:message=>{if(alive.current){setReading(false);setError(message)}}},clip)}
+  catch(e){if(alive.current)setError(e instanceof Error?e.message:hasClip?'한 문장 듣기를 시작하지 못했어요.':'기기 읽기를 시작하지 못했어요.')}
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
  };
  const begin=async()=>{
@@ -60,12 +61,13 @@ export function RadioShadowing({program,initialIndex,canStart,onExit,onOriginal}
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
  };
  const next=()=>{cancel();void pauseLongRadio();setListening(false);setPending(false);setHeard('');setError('');setPhase('ready');setAt(n=>Math.min(n+1,lines.length-1))};
- const label=reading?'기기 읽기 멈추기':phase==='ready'?'일본어 한 문장 기기 읽기':phase==='confirmed'?'일본어 한 문장 다시 기기 읽기':listening||heard?'들린 말 확인':'일본어 따라 말하기 시작';
+ const listen=hasClip?{stop:'멈추기',once:'한 문장 듣기',again:'한 문장 다시 듣기'}:{stop:'기기 읽기 멈추기',once:'일본어 한 문장 기기 읽기',again:'일본어 한 문장 다시 기기 읽기'};
+ const label=reading?listen.stop:phase==='ready'?listen.once:phase==='confirmed'?listen.again:listening||heard?'들린 말 확인':'일본어 따라 말하기 시작';
  const icon=reading?'pause':phase==='ready'?'play':phase==='confirmed'?'refresh':listening||heard?'checkmark':'mic';
  return <View style={s.root}>
   <View style={s.row}><Text accessibilityRole="header" style={[s.title,{color:c.text}]}>따라 말하기</Text><Pressable accessibilityRole="button" accessibilityLabel="연습 끝내기" accessibilityHint="재생 화면으로 돌아가요" onPress={()=>{cancel();onExit()}} hitSlop={6} style={[s.exit,{borderColor:c.border}]}><Text style={{color:c.text,fontSize:15,fontWeight:'600'}}>연습 끝내기</Text></Pressable></View>
-  <View style={s.row}><Copy muted size={12}>{listening?'기기 내 음성 인식 중':reading?'일본어 기기 읽기 중':pending?'준비 중':'기기 읽기 · 음성 파일 저장 안 함'}</Copy><RadioIconButton label={info?'연습 안내 접기':'연습 안내 보기'} icon="information-circle-outline" onPress={()=>setInfo(v=>!v)}/></View>
-  {info?<><Copy muted>한 문장 듣기는 일본어 기기 목소리예요. 원본 분리 녹음이 아니며 N2 문장별 녹음은 준비 중이에요. 원본은 {line.parentIndex+1}번째 {program.unit??'문장'}에서 확인할 수 있어요. 인식된 말은 이 화면에만 표시하고 정확도·발음 평가나 보상을 지급하지 않아요.</Copy>{onOriginal?<Pressable accessibilityRole="button" accessibilityLabel="원본 구간으로 돌아가기" onPress={()=>{void cancel().then(stopped=>{if(stopped&&alive.current)onOriginal(line.parentIndex)})}} style={s.cancel}><Text style={{color:c.primary}}>원본 구간으로 돌아가기</Text></Pressable>:null}</>:null}
+  <View style={s.row}><Copy muted size={12}>{listening?'기기 내 음성 인식 중':reading?(hasClip?'문장 녹음 듣는 중':'일본어 기기 읽기 중'):pending?'준비 중':hasClip?'문장 녹음 · 음성 파일 저장 안 함':'기기 읽기 · 음성 파일 저장 안 함'}</Copy><RadioIconButton label={info?'연습 안내 접기':'연습 안내 보기'} icon="information-circle-outline" onPress={()=>setInfo(v=>!v)}/></View>
+  {info?<><Copy muted>{hasClip?'한 문장 듣기는 이 문장만 따로 녹음한 소리예요.':'한 문장 듣기는 일본어 기기 목소리예요. 원본 분리 녹음이 아니에요.'} 원본은 {line.parentIndex+1}번째 {program.unit??'문장'}에서 확인할 수 있어요. 인식된 말은 이 화면에만 표시하고 정확도·발음 평가나 보상을 지급하지 않아요.</Copy>{onOriginal?<Pressable accessibilityRole="button" accessibilityLabel="원본 구간으로 돌아가기" onPress={()=>{void cancel().then(stopped=>{if(stopped&&alive.current)onOriginal(line.parentIndex)})}} style={s.cancel}><Text style={{color:c.primary}}>원본 구간으로 돌아가기</Text></Pressable>:null}</>:null}
   <Copy muted>{at+1} / {lines.length} · 원본 {line.parentIndex+1}{program.unit??'문장'}</Copy>
   <Text selectable style={[s.original,{color:c.text,backgroundColor:c.primarySoft,borderColor:c.primary}]}>{line.text}</Text>
   {line.ko?<><View style={s.row}><Copy muted size={13}>문장 뜻 보기</Copy><Switch accessibilityLabel="문장 뜻 보기" value={showKo} onValueChange={setShowKo}/></View>{showKo?<Copy muted>{line.ko}</Copy>:null}</>:null}
@@ -74,8 +76,8 @@ export function RadioShadowing({program,initialIndex,canStart,onExit,onOriginal}
   {heard&&!radioTranscriptMatches(line.text,heard)?<Copy muted>원문과 인식된 글자가 달라요. 들린 말을 확인해 주세요. 발음 정확도 점수가 아니에요.</Copy>:null}
   {error?<Notice tone="warning">{error}</Notice>:null}
   <View style={s.actions}>
-   <RadioIconButton label="일본어 한 문장 다시 기기 읽기" icon="refresh" disabled={!canStart||pending||listening||reading} onPress={()=>void replay()}/>
-   <RadioIconButton label={label} icon={icon} primary size={76} disabled={!canStart||pending} onPress={()=>{if(reading){void reader.current!.stop().then(()=>{setReading(false);setPhase('ready')}).catch(()=>setError('기기 읽기를 멈추지 못했어요.'))}else if(phase==='ready'||phase==='confirmed')void replay();else if(listening||heard)void confirm();else void begin()}}/>
+   <RadioIconButton label={listen.again} icon="refresh" disabled={!canStart||pending||listening||reading} onPress={()=>void replay()}/>
+   <RadioIconButton label={label} icon={icon} primary size={76} disabled={!canStart||pending} onPress={()=>{if(reading){void reader.current!.stop().then(()=>{setReading(false);setPhase('ready')}).catch(()=>setError(hasClip?'한 문장 듣기를 멈추지 못했어요.':'기기 읽기를 멈추지 못했어요.'))}else if(phase==='ready'||phase==='confirmed')void replay();else if(listening||heard)void confirm();else void begin()}}/>
    <RadioIconButton label="다음 연습 문장" icon="play-skip-forward" disabled={pending||listening||reading||at>=lines.length-1} onPress={next}/>
   </View>
   {listening||pending?<Pressable accessibilityRole="button" accessibilityLabel="발화 취소" onPress={()=>{cancel();setPending(false);setListening(false);setHeard('');setError('취소했어요.')}} style={s.cancel}><Text style={{color:c.text}}>취소</Text></Pressable>:null}
