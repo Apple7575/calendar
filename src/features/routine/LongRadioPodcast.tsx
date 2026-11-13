@@ -8,6 +8,7 @@ import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,resumeLo
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {LongRadioWordSheet} from './LongRadioWordSheet';
+import {LongRadioWordPrep} from './LongRadioWordPrep';
 import {LongRadioTranscriptRow,type RadioTextRange} from './LongRadioTranscriptRow';
 import type {RadioWordSource} from './longRadioWordCapture';
 import {radioCollections} from './radioPodcast';
@@ -88,7 +89,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
     <Action label={active?.id===selected.id?'이어서 듣기':'이 에피소드 듣기'} icon="play" disabled={!canStart||busy} onPress={()=>start(selected)}/>
     <Action secondary label="대본과 함께 듣기" disabled={!canStart||busy} onPress={()=>start(selected,true)}/>
     <Text style={[s.section,{color:c.text}]}>듣기 전 단어</Text>
-    {previewWords(data,selected).length?previewWords(data,selected).map(word=><View key={word.word} style={[s.word,{borderColor:c.border}]}><Text style={[s.title,{color:c.text}]}>{word.word} <Text style={{fontSize:14,color:c.textMuted}}>{word.reading}</Text></Text><Copy muted>{word.meaning}</Copy></View>):<Copy muted>오늘은 따로 익힐 단어가 없어요. 바로 들어도 돼요.</Copy>}
+    <LongRadioWordPrep program={selected}/>
    </>:null}
   </Page>;
  }

@@ -16,7 +16,17 @@ export function radioCollections(programs:LongProgram[]):RadioCollection[]{
 }
 export type RadioPracticeLine={parentIndex:number;start:number;end:number;spanUnit:'unicode-code-point'|'utf16';text:string;key:string;ko?:string};
 /** Reviewed stable-ID text only. Audio is never inferred from translation readiness. */
+/** Sentence-unit N2 (one clip per sentence): a split sentence is its own line; a paragraph still on its grouped clip keeps its reviewed sentences. */
+function splitShadowLines(program:LongProgram):RadioPracticeLine[]{
+ const reviewed=translations.entries.filter(entry=>entry.programId===program.id);
+ return program.sentences.flatMap((item,parentIndex)=>{
+  if(item.paragraph!==undefined)return [{parentIndex,start:0,end:Array.from(item.ja).length,spanUnit:'unicode-code-point' as const,text:item.ja,key:String(item.id),ko:item.ko}];
+  return reviewed.filter(entry=>String(entry.legacyParagraphId)===String(item.id)&&entry.legacyAudioKey===item.audio&&entry.reviewed===true&&Array.from(item.ja).slice(entry.sourceSpan.start,entry.sourceSpan.end).join('')===entry.ja)
+   .map(entry=>({parentIndex,start:entry.sourceSpan.start,end:entry.sourceSpan.end,spanUnit:'unicode-code-point' as const,text:entry.ja,key:entry.sentenceId,ko:entry.ko}));
+ });
+}
 export function shadowLines(program:LongProgram):RadioPracticeLine[]{
+ if(program.sentences.some(item=>item.paragraph!==undefined))return splitShadowLines(program);
  const reviewed=translations.entries.filter(entry=>entry.programId===program.id);
  if(reviewed.length){
   const mapped=reviewed.map(entry=>{
