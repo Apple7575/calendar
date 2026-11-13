@@ -10,7 +10,7 @@ jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
- return {CardView:box,Page:({title,children}:any)=>R.createElement(View,null,R.createElement(Text,null,title),children),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),
+ return {CardView:box,Page:({title,children,footer}:any)=>R.createElement(View,null,R.createElement(Text,null,title),children,footer),Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children),
   Action:({label,disabled,onPress}:any)=>R.createElement(Text,{testID:'action',disabled,onPress},label),Link:({label,onPress}:any)=>R.createElement(Text,{testID:'link',onPress},label),
   IconAction:({label,onPress}:any)=>R.createElement(Text,{testID:'icon-action',accessibilityRole:'button',accessibilityLabel:label,onPress},label),Icon:()=>null};
 });
@@ -74,7 +74,9 @@ test('screen: while playing it shows the word and pause / stop',async()=>{
  mockPlayer.state={status:'playing',index:1,total:4,card:1,cards:2,step:{wordId:'w',noteId:'n',kind:'sentence',front:'会社'}};
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
  const t=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''));
- expect(t).toEqual(expect.arrayContaining(['듣는 중','1 / 2장 · 예문','会社','그만 듣기']));
+ expect(t).toEqual(expect.arrayContaining(['1 / 2장 · 예문','会社','그만 듣기']));
+ // #L67NF: 녹음 준비 중·듣는 중 표시는 없앴다.
+ expect(t).not.toContain('듣는 중');expect(t).not.toContain('녹음 준비 중');
  expect(play(tree).props.accessibilityLabel).toBe('일시정지');
  await renderer.act(async()=>tree.unmount());
 });
