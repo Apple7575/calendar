@@ -7,7 +7,7 @@ import {warmRender,WARM_TIMEOUT} from './warmRender';
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
-// BL-36: 끝맺음 한 장. 숫자는 goalWrapUp 그대로 보여 주고, 버튼은 부르는 쪽(기존 끝내기·고치기)으로 넘긴다.
+// BL-36: 끝맺음 한 장. '닫기'는 글자 대신 X 버튼(CloseControl)이라 접근성 이름으로 찾는다. 숫자는 goalWrapUp 그대로 보여 주고, 버튼은 부르는 쪽(기존 끝내기·고치기)으로 넘긴다.
 const renderer=require('react-test-renderer');
 const wrap:GoalWrapUp={startedOn:'2026-10-20',endedOn:'2026-11-01',days:13,studiedDays:4,totalSeconds:7200,bestWeek:{weekKey:'2026-10-26',seconds:4800},why:'이직하려고',finished:false};
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
@@ -18,7 +18,7 @@ async function step(props:object){
  await renderer.act(async()=>{tree=renderer.create(React.createElement(GoalWrapStep,{title:'정보처리기사',wrap,...props}))});
  const label=(t:any)=>[t.props.children].flat().join('');
  const texts=()=>tree.root.findAllByType(Text).map(label) as string[];
- const press=async(name:string)=>{let n=tree.root.findAllByType(Text).find((t:any)=>label(t)===name);if(!n)throw new Error('no '+name+' in '+texts().join(' | '));while(!n.props.onPress)n=n.parent;await renderer.act(async()=>n.props.onPress())};
+ const press=async(name:string)=>{let n=tree.root.findAllByType(Text).find((t:any)=>label(t)===name)??tree.root.findAll((t:any)=>t.props.accessibilityLabel===name&&typeof t.props.onPress==='function')[0];if(!n)throw new Error('no '+name+' in '+texts().join(' | '));while(!n.props.onPress)n=n.parent;await renderer.act(async()=>n.props.onPress())};
  return {texts,press,done:()=>renderer.act(async()=>tree.unmount())};
 }
 

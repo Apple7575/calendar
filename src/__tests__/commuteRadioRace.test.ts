@@ -2,7 +2,7 @@ const mockSounds:any[]=[];
 let mockLoadDelay:{promise:Promise<void>;resolve:()=>void}|null=null;
 const mockCreateErrors=new Set<string>();
 const deferred=()=>{let resolve!:()=>void;const promise=new Promise<void>(r=>resolve=r);return {promise,resolve}};
-jest.mock('expo-av',()=>({Audio:{setAudioModeAsync:jest.fn(async()=>{}),Sound:{createAsync:jest.fn(async(source:any,status:any)=>{
+jest.mock('expo-av',()=>({Audio:{PitchCorrectionQuality:{High:'spectral'},setAudioModeAsync:jest.fn(async()=>{}),Sound:{createAsync:jest.fn(async(source:any,status:any)=>{
  if(mockCreateErrors.has(source))throw Error('decode failed');
  if(source==='a-word')await mockLoadDelay?.promise;
  const sound:any={source,playing:!!status.shouldPlay,listener:null,status,pauseDelay:null,playError:false,
@@ -42,7 +42,7 @@ test('long-radio release and commute release do not clear the other owner',async
 });
 test('rate changes the current clip and is applied to subsequent loads, invalid rates are ignored',async()=>{
  await setRadioRate(1.2);await startRadio(steps,notes,'keepalive');const clip=mockSounds.find(s=>s.source==='a-word');expect(clip.status).toMatchObject({rate:1.2,shouldCorrectPitch:true});
- await setRadioRate(1.5);expect(clip.setRateAsync).toHaveBeenCalledWith(1.5,true);await setRadioRate(99);expect(radioState().rate).toBe(1.5);await setRadioRate(1);
+ await setRadioRate(1.5);expect(clip.setRateAsync).toHaveBeenCalledWith(1.5,true,'spectral');await setRadioRate(99);expect(radioState().rate).toBe(1.5);await setRadioRate(1);
 });
 test('native interruption updates the snapshot instead of leaving a silent playing label',async()=>{
  await startRadio(steps,notes,'keepalive');const clip=mockSounds.find(s=>s.source==='a-word');clip.listener({isLoaded:true,isPlaying:false,isBuffering:false,shouldPlay:false});await tick();

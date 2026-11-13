@@ -1,0 +1,40 @@
+// One static diagnostic page capture; no Metro, new Lottie rendering, server, or full-app claim.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto'),vm=require('node:vm');
+const {createRequire}=require('node:module');
+const {chromium}=require('C:/Users/SSAFY/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
+const ts=require('typescript');
+const root=path.resolve(__dirname,'..'),runtime=path.join(root,'assets/animals/runtime');
+const out=path.join(root,'docs/black-cat-six-20261112/web-evidence');
+const company='C:/Users/SSAFY/Desktop/routine-portfolio/team-reports/design/theo-c05-six-20261112';
+const june=JSON.parse(fs.readFileSync('C:/Users/SSAFY/Desktop/routine-portfolio/team-reports/orders/june-c05-six-technical-20261112.json','utf8'));
+const fixed=require('../assets/animals/runtime/approved-black-cat-six.json');
+const sha=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+fs.mkdirSync(out,{recursive:true});fs.mkdirSync(company,{recursive:true});
+const filename=path.join(root,'src/features/routine/animalAssets.ts');
+const compiled=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true}}).outputText;
+const realRequire=createRequire(filename),calls=[],moduleExports={};
+vm.runInNewContext(compiled,{exports:moduleExports,require:name=>{calls.push(name);return realRequire(name)}});
+assert.deepEqual(calls,['../../../assets/animals/runtime/manifest.json'],'Lottie sources eagerly required at startup');
+const rows=fixed.rows.map(row=>{
+ const clip=moduleExports.animalClip('C05',row.slot),first=moduleExports.loadAnimalClip('C05',row.slot),second=moduleExports.loadAnimalClip('C05',row.slot);
+ assert.strictEqual(first,second,'Existing JSON module cache identity changed');
+ assert.equal(clip.approved_source_sha256,row.sha256);assert.equal(sha(fs.readFileSync(path.join(runtime,clip.json))),row.sha256);
+ const prior=june.results.find(item=>item.action===row.action);
+ const png=path.join(prior.existing_theo_render.evidence_directory,'frame-0-light.png');assert(fs.existsSync(png));
+ return {...row,existing_png:png,png_sha256:sha(fs.readFileSync(png)),data:'data:image/png;base64,'+fs.readFileSync(png).toString('base64')};
+});
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const markup=`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>C05 six registration diagnostic</title><style>*{box-sizing:border-box}body{margin:0;padding:16px;background:#f6f5ee;color:#253128;font:14px system-ui}h1{font-size:20px}article{border:1px solid #c7cabe;border-radius:12px;padding:12px;margin:12px 0;background:white}img{display:block;width:180px;height:180px;object-fit:contain;margin:auto}code{display:block;overflow-wrap:anywhere;font-size:10px}small{color:#536050}</style><h1>C05 정확 6개 등록 대조</h1><p>June 기술 PASS + 대표님 결정3 · 다음 빌드 재승인 대기 · 빌드61 제외</p><p><b>등록 소스/실제 loader 진단 + 기존 동일 SHA의 f0 PNG예요. 실제 RN 앱 화면·새 재생·시각최종 PASS가 아니에요.</b></p><p>기존60슬롯 보존 · A61~A66만 추가 · chase_tail 제외 · 기존29→35 고유 동작(새 표준30 대상32)</p>${rows.map(row=>`<article data-action="${row.action}"><h2>${row.slot} · ${row.action}</h2><img alt="${row.action} existing same SHA frame0" src="${row.data}"><code>${escape(row.runtime)}</code><code>${row.sha256}</code><small>실제 lazy loader/hash/module cache 확인 · 기존 PNG f0 · native 미검증</small></article>`).join('')}</html>`;
+fs.writeFileSync(path.join(company,'index.html'),markup);fs.writeFileSync(path.join(out,'index.html'),markup);
+(async()=>{let browser;const errors=[];try{
+ browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage({viewport:{width:390,height:844}});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8300/design-files/theo-c05-six-20261112/index.html',{waitUntil:'load'});
+ await page.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+ assert.equal(await page.locator('article').count(),6);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await page.screenshot({path:path.join(out,'registration-390.png'),fullPage:true});assert.deepEqual(errors,[]);
+ const result={scope:'Exact generated-loader module + static existing-frame diagnostic; not an RN app runtime test',registered_six:rows.map(({data,...row})=>row),startup_required_only_manifest:true,module_cache_preserved:true,width:390,overflow:false,page_errors:errors,new_lottie_renderer_runs:0,native_iphone_verified:false};
+ fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2)+'\n');
+ for(const name of ['registration-390.png','result.json'])fs.copyFileSync(path.join(out,name),path.join(company,name));
+ console.log(JSON.stringify({registeredSix:6,startupEagerLottie:0,moduleCachePreserved:true,webCapture:path.join(out,'registration-390.png'),newLottieRendererRuns:0,errors}));
+ }finally{if(browser)await browser.close();}})().catch(error=>{console.error(error);process.exitCode=1;});

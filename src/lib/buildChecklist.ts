@@ -13,6 +13,25 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ {build:63,notes:[
+  '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
+  '배움 탭 GPT 정리와 단어 뜻 자동 채우기는 서버 함수를 배포한 뒤에 동작해요. 배포 전이면 나중에 칸에서 확인해요.',
+ ],items:[
+  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 63이 나오고 필요한 모듈이 모두 들어 있나요?'},
+  {id:'radio-podcast',title:'2 · 팟캐스트형 긴 라디오',how:'긴 라디오를 열면 프로그램 목록·회차 상세·플레이어로 나뉘고, 회차마다 다른 표지가 보이나요?'},
+  {id:'radio-sentence-clips',title:'3 · 한 문장씩 재생',how:'N2 회차 대본에서 문장을 누르면 그 문장부터 바로 재생되고, 한 번에 한 문장씩 들리나요? "여기서 듣기" 버튼이 없나요?'},
+  {id:'radio-prep-words',title:'4 · 듣기 전 어려운 단어',how:'회차 상세에서 어려운 단어를 펼치면 뜻·예문이 있고, 단어·예문·나오는 문장 소리가 나나요?'},
+  {id:'radio-drag-word',title:'5 · 꾹 눌러 단어 고르기',how:'대본에서 글자를 꾹 누른 뒤 끌면 단어가 칠해지고, 손을 떼면 아래에서 단어 저장 시트가 올라오나요? 스크롤과 섞이지 않나요?'},
+  {id:'radio-shadowing',title:'6 · 따라 말하기',how:'닫기가 "연습 끝내기" 하나이고, 한 문장 듣기가 그 문장 녹음으로 나오나요?'},
+  {id:'radio-speed-pitch',title:'7 · 배속 목소리',how:'통근·긴 라디오에서 1.5배 이상으로 올려도 목소리가 높아지지 않나요?'},
+  {id:'learn-tab',title:'8 · 배움 탭',how:'아래 탭에 배움이 있고, 유튜브·인스타 링크를 저장할 수 있나요? 인스타는 캡션 붙여넣기 칸이 나오나요?'},
+  {id:'slow-words',title:'9 · 오래 걸린 단어',how:'모아둔 단어에서 "맞혔지만 오래 걸린 단어"를 고르면 목록이 나오나요?'},
+  {id:'black-cat-six',title:'10 · 검은 고양이 새 동작',how:'검은 고양이를 친구로 골랐을 때 새 동작 여섯 개가 어색하지 않게 나오나요?'},
+  {id:'handwriting-failed-photo',title:'11 · 못 읽은 손글씨 사진',how:'손글씨 사진을 못 읽었을 때 그 사진을 지우고 다시 찍을 수 있나요?'},
+  {id:'korean-line-break',title:'12 · 한국어 줄바꿈',how:'긴 안내 글이 단어 중간이 아니라 단어 사이에서 줄이 바뀌나요?'},
+  {id:'later-learn-gpt',title:'나중에 · 배움 GPT 정리',how:'서버 함수 배포 뒤 유튜브 링크를 저장하면 내 행동·복습 카드·메모 칸이 채워지나요? 1·3·7일 뒤 복습 카드가 오나요?',later:true},
+  {id:'later-word-meaning',title:'나중에 · 단어 뜻 자동 채우기',how:'서버 함수 배포 뒤 단어 저장 시트에 "GPT 추천 · 고쳐도 돼요" 뜻이 채워지나요?',later:true},
+ ]},
  {build:62,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
   '나중에 할 것은 평소 사용하는 중 확인하고, 바로 확인하는 수에 넣지 않아요.',
