@@ -7,19 +7,20 @@ import {LAPSE_MIN,lapseCount,lapseWords,wordMemoText} from '../../lib/lapseWords
 import {WordMemoEditor} from './WordMemoEditor';
 import {fixedWords} from '../../lib/issueFixed';
 import {FixedNotice} from './FixedNotice';
+import {SlowWordsPanel} from './SlowWordsPanel';
 import { RootScreenProps } from '../../navigation/types';
 import { useRoutine } from './RoutineProvider';
 import {saveBehind} from './saveBehind';
 import { StudyCard } from './StudyCard';
 import { Action,CardView,Copy,Link,Page } from './ui';
 
-type Filter='favorite'|'issue'|'lapse'|'fixed';
-const FILTER_LABEL:Record<Filter,string>={favorite:'즐겨찾기',issue:'확인 필요',lapse:'자꾸 잊는',fixed:'고쳐진'};
-const EMPTY:Record<Filter,string>={fixed:'아직 고쳐진 카드가 없어요. 확인 필요로 표시한 카드가 고쳐지면 여기에 모여요.',favorite:'아직 저장한 단어가 없어요. 카드의 … 메뉴에서 표시해 보세요.',issue:'확인할 단어가 없어요. 카드의 … 메뉴에서 표시해 보세요.',lapse:`아직 ${LAPSE_MIN}번 이상 잊은 단어가 없어요. 잘 기억하고 있어요. 외운 카드를 복습에서 '다시'로 고를 때마다 한 번씩 세요.`};
+type Filter='favorite'|'issue'|'lapse'|'fixed'|'slow';
+const FILTER_LABEL:Record<Filter,string>={favorite:'즐겨찾기',issue:'확인 필요',lapse:'자꾸 잊는',fixed:'고쳐진',slow:'오래 걸린'};
+const EMPTY:Record<Exclude<Filter,'slow'>,string>={fixed:'아직 고쳐진 카드가 없어요. 확인 필요로 표시한 카드가 고쳐지면 여기에 모여요.',favorite:'아직 저장한 단어가 없어요. 카드의 … 메뉴에서 표시해 보세요.',issue:'확인할 단어가 없어요. 카드의 … 메뉴에서 표시해 보세요.',lapse:`아직 ${LAPSE_MIN}번 이상 잊은 단어가 없어요. 잘 기억하고 있어요. 외운 카드를 복습에서 '다시'로 고를 때마다 한 번씩 세요.`};
 export function SavedStudyScreen({navigation,route}:RootScreenProps<'SavedStudy'>){
   const {data,update,updateNow,dayKey}=useRoutine();
   const [filter,setFilter]=useState<Filter>(route.params?.filter??'favorite'),[opened,setOpened]=useState<string|null>(null),[revealed,setRevealed]=useState(false);
-  const pick=(value:Filter):Word[]=>value==='fixed'?fixedWords(data):value==='lapse'?lapseWords(data):data.words.filter(w=>value==='favorite'?w.favorite:!!w.issue);
+  const pick=(value:Filter):Word[]=>value==='slow'?[]:value==='fixed'?fixedWords(data):value==='lapse'?lapseWords(data):data.words.filter(w=>value==='favorite'?w.favorite:!!w.issue);
   const words=pick(filter);
   const [copied,setCopied]=useState('');
   const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -41,9 +42,11 @@ export function SavedStudyScreen({navigation,route}:RootScreenProps<'SavedStudy'
   };
   const removeButton=(id:string)=><Link label={filter==='favorite'?'즐겨찾기 해제':'확인 필요 해제'} disabled={busy} onPress={()=>void removeMark(id)}/>;
   const copy=async(selected=words)=>{try{const text=studyIssueText(selected,data.decks);if(!text)return;await Clipboard.setStringAsync(text);setCopied(`${selected.filter(w=>w.issue).length}건을 복사했어요. 카카오톡이나 ChatGPT에 붙여넣어 주세요.`);}catch{setCopied('복사하지 못했어요. 다시 시도해 주세요.');}};
+  const filters=(<View style={{flexDirection:'row',gap:8,flexWrap:'wrap'}}>{(['favorite','issue','lapse','slow',...(fixedWords(data).length||filter==='fixed'?['fixed']as const:[])]as const).map(value=><View key={value} style={{flexGrow:1,flexBasis:'30%',minWidth:90}}><Action compact secondary={filter!==value} label={`${FILTER_LABEL[value]}
+${value==='slow'?'':pick(value).length}`} onPress={()=>{setFilter(value);setOpened(null);setRevealed(false)}}/></View>)}</View>);
+  if(filter==='slow')return <Page title="모아둔 단어" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>{filters}<SlowWordsPanel data={data}/></Page>;
   return <Page title="모아둔 단어" right={<Link label="닫기" onPress={()=>navigation.goBack()}/>}>
-    <View style={{flexDirection:'row',gap:8}}>{(['favorite','issue','lapse',...(fixedWords(data).length||filter==='fixed'?['fixed']as const:[])]as const).map(value=><View key={value} style={{flex:1}}><Action compact secondary={filter!==value} label={`${FILTER_LABEL[value]}
-${pick(value).length}`} onPress={()=>{setFilter(value);setOpened(null);setRevealed(false)}}/></View>)}</View>
+    {filters}
     <Copy muted size={13}>{filter==='fixed'?'확인 필요로 표시했던 카드 중 검수한 고침이 들어간 카드예요. 최근 것부터 보여요.':filter==='lapse'?`복습에서 ${LAPSE_MIN}번 이상 잊은 카드예요. 많이 잊은 순서로 보여요. 여기서 카드를 봐도 복습 일정은 바뀌지 않아요.`:'표시를 해제해도 단어와 복습 진도는 그대로예요.'}</Copy>
     {filter==='issue'&&words.length?<Action secondary label={`신고 전체 복사 · ${words.length}건`} onPress={()=>void copy()}/>:null}
     {copied?<Copy size={13}>{copied}</Copy>:null}
