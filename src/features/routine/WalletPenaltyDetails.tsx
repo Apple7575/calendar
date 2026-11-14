@@ -1,20 +1,53 @@
 import React from 'react';
+import {View} from 'react-native';
 import type {RoutineData} from '../../lib/routineModel';
 import type {ScreenTimeStatus} from '../../lib/screenTime';
-import {walletPenaltyDetails} from '../../lib/walletPenaltyDetails';
+import {dayLabel,pastPenaltyDays,walletPenaltyDetails} from '../../lib/walletPenaltyDetails';
 import {CardView,Copy} from './ui';
 
+type Details=ReturnType<typeof walletPenaltyDetails>;type Carry=NonNullable<Details['carry']>;type Row=Details['rows'][number];
+const money=(won:number|null)=>won===null?'금액 미확인':won?`${won.toLocaleString('ko-KR')}원`:'0원';
+/** One penalty: time, kind, minutes, money, and what caused it. */
+function PenaltyLine({row}:{row:Row}){
+ return <View style={{gap:1}}>
+  <Copy>{`${row.at?row.at+' · ':''}${row.kind} −${row.minutes}분 · ${money(row.won)}`}</Copy>
+  <Copy muted size={12}>{row.why}</Copy>
+ </View>;
+}
+/** The phone carries a shortfall, not only penalties: what the day could not cover moves on, up to 60 minutes. */
+export function carryText(c:Carry,today:string){
+ const from=dayLabel(c.from,today),parts=[`벌점 ${c.penalty}분`,...(c.before?[`그 전날에서 넘어온 ${c.before}분`]:[]),`쓴 시간 ${c.used}분`];
+ const sum=`${from} ${parts.join(' + ')} − 모은 시간 ${c.earned}분 = ${c.raw}분${c.capped?' (최대 60분까지만 넘어와요)':''}`;
+ return c.penalty===0?[sum,'벌점은 없었어요. 모은 시간보다 더 써서 모자란 만큼이 넘어왔어요.']:[sum];
+}
 /** A read-only history: no ledger entries or receipts are created here. */
 export function WalletPenaltyDetails({data,dayKey,native}:{data:RoutineData;dayKey:string;native:ScreenTimeStatus|null}){
- const details=walletPenaltyDetails(data,dayKey,native);
- if(!details.rows.length&&details.nativeMinutes===0&&details.carriedMinutes===0)return null;
+ const details=walletPenaltyDetails(data,dayKey,native),past=pastPenaltyDays(data,dayKey);
+ const today=details.rows.length>0||!!details.nativeMinutes||!!details.carriedMinutes;
+ if(!today&&!past.length)return null;
+ const c=details.carry;
  return <CardView>
-  <Copy variant="heading">벌점이 생긴 내역</Copy>
-  <Copy>{details.nativeMinutes===undefined?'오늘 기기 벌점 합계 확인 중':`오늘 기기 벌점 합계 ${details.nativeMinutes}분`}</Copy>
-  {details.rows.map((row,index)=><Copy key={row.kind+':'+row.id+':'+index}>{`${row.kind} · ${row.minutes}분 · ${row.won===null?'금액 미확인':row.won.toLocaleString('ko-KR')+'원'}`}</Copy>)}
-  {details.unexplainedMinutes>0?<Copy>{`기기 합계 중 세부 미확인 ${details.unexplainedMinutes}분`}</Copy>:null}
-  {details.mismatch&&details.unexplainedMinutes===0?<Copy>{`앱 기록 합계 ${details.recordedMinutes}분과 기기 합계가 달라요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
-  <Copy>{details.carriedMinutes===undefined?'어제에서 넘어온 분은 기기 확인 중':`어제에서 넘어온 벌점 ${details.carriedMinutes}분 · 오늘 벌점과 별도예요`}</Copy>
+  <Copy variant="heading">벌점·넘어온 시간 기록</Copy>
+  {today?<View style={{gap:8}}>
+   <Copy weight="700">오늘</Copy>
+   <Copy>{details.nativeMinutes===undefined?'오늘 기기 벌점 합계 확인 중':`오늘 기기 벌점 합계 ${details.nativeMinutes}분`}</Copy>
+   {details.rows.map((row,index)=><PenaltyLine key={row.kind+':'+row.id+':'+index} row={row}/>)}
+   {details.unexplainedMinutes>0?<Copy>{`기기 합계 중 세부 미확인 ${details.unexplainedMinutes}분`}</Copy>:null}
+   {details.mismatch&&details.unexplainedMinutes===0?<Copy>{`앱 기록 합계 ${details.recordedMinutes}분과 기기 합계가 달라요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
+   {details.carriedMinutes===undefined?<Copy>어제에서 넘어온 분은 기기 확인 중</Copy>:details.carriedMinutes>0?<View style={{gap:1}}>
+    <Copy>{`어제에서 넘어온 부족분 ${details.carriedMinutes}분 · 오늘 벌점과 별도예요`}</Copy>
+    {c?carryText(c,dayKey).map(line=><Copy key={line} muted size={12}>{line}</Copy>):<Copy muted size={12}>어제 쓴 시간 기록이 없어 왜 넘어왔는지 다시 계산하지 못했어요.</Copy>}
+    {c&&c.carried!==details.carriedMinutes?<Copy muted size={12}>{`폰 계산은 ${details.carriedMinutes}분, 앱 기록으로 다시 계산하면 ${c.carried}분이에요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
+   </View>:null}
+  </View>:null}
+  {past.length?<View style={{gap:10,marginTop:today?6:0}}>
+   <Copy weight="700">지난 14일</Copy>
+   {past.map(d=><View key={d.day} style={{gap:4}}>
+    <Copy weight="700" size={14}>{`${dayLabel(d.day,dayKey)}${d.rows.length?` · 벌점 ${d.minutes}분${d.won?` · ${d.won.toLocaleString('ko-KR')}원`:''}`:''}`}</Copy>
+    {d.rows.map((row,index)=><PenaltyLine key={row.kind+':'+row.id+':'+index} row={row}/>)}
+    {d.carry?<View style={{gap:1}}><Copy size={13}>{`넘어온 부족분 ${d.carry.carried}분`}</Copy>{carryText(d.carry,dayKey).map(line=><Copy key={line} muted size={12}>{line}</Copy>)}</View>:null}
+   </View>)}
+  </View>:null}
   <Copy muted size={12}>기록에 저장된 분·원이에요. 이 내역을 열어도 다시 차감하지 않아요.</Copy>
  </CardView>;
 }
