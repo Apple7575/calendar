@@ -1,0 +1,1520 @@
+{
+ "level": "C1",
+ "programs": [
+  {
+   "id": "en-c1-01",
+   "title": "지루함과 주의력 경제",
+   "subtitle": "Boredom in the Attention Economy · C1",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello and welcome back, everyone, and thank you for spending the next few minutes with me instead of with whatever is buzzing in your pocket.",
+     "ko": "안녕하세요, 여러분. 주머니 속에서 울리는 무언가 대신 앞으로 몇 분을 저와 함께해 주셔서 고맙습니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "Today I want to talk about something we have almost engineered out of existence, and that is boredom.",
+     "ko": "오늘은 우리가 거의 사라지게 만들어 버린 것, 바로 지루함에 대해 이야기해 보려고 합니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It sounds like a strange thing to miss, but bear with me.",
+     "ko": "그리워하기엔 이상한 대상처럼 들리겠지만, 조금만 참고 들어 주세요."
+    },
+    {
+     "id": 4,
+     "p": 2,
+     "en": "Think about the last time you were waiting for a bus or standing in a queue at the supermarket.",
+     "ko": "마지막으로 버스를 기다리거나 마트에서 줄을 서 있던 때를 떠올려 보세요."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Chances are, you reached for your phone before the faintest flicker of restlessness had a chance to register.",
+     "ko": "아마 아주 희미한 초조함조차 느껴지기도 전에 휴대전화부터 집어 들었을 겁니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "That reflex is not entirely our fault, because a great many apps are designed specifically to capture and hold our attention for as long as possible.",
+     "ko": "그 반사적인 행동이 전적으로 우리 탓은 아닙니다. 수많은 앱이 우리의 주의를 최대한 오래 붙잡도록 일부러 설계되어 있으니까요."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "In what is often called the attention economy, our focus is the product being bought and sold.",
+     "ko": "흔히 '주의력 경제'라고 부르는 곳에서는 우리의 집중력이 사고파는 상품입니다."
+    },
+    {
+     "id": 8,
+     "p": 3,
+     "en": "Seen in that light, boredom becomes a kind of market failure, a gap that someone, somewhere, is eager to fill.",
+     "ko": "그렇게 보면 지루함은 일종의 시장 실패, 어딘가의 누군가가 채우고 싶어 안달하는 빈틈이 됩니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "And fill it they do, with endless feeds, autoplaying videos and notifications that arrive at precisely the moment our minds begin to wander.",
+     "ko": "실제로 그들은 그 틈을 채웁니다. 끝없는 피드, 자동 재생 영상, 그리고 마음이 막 딴 데로 흐르려는 바로 그 순간에 도착하는 알림으로요."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "The result is that many of us can go days without experiencing a single unclaimed minute.",
+     "ko": "그 결과 우리 중 많은 사람이 아무것에도 빼앗기지 않은 1분조차 없이 며칠을 보내기도 합니다."
+    },
+    {
+     "id": 11,
+     "p": 4,
+     "en": "So why should we care, you might ask, if boredom is unpleasant anyway?",
+     "ko": "그렇다면 지루함은 어차피 불쾌한 건데 왜 신경 써야 하느냐고 물으실 수도 있겠죠."
+    },
+    {
+     "id": 12,
+     "p": 4,
+     "en": "Well, arguably, boredom is less an enemy than a messenger.",
+     "ko": "글쎄요, 지루함은 적이라기보다는 전령에 가깝다고 할 수 있습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "It tells us, rather bluntly, that what we are doing right now is not meeting our needs, and it nudges us to look for something more meaningful.",
+     "ko": "지루함은 지금 하는 일이 우리에게 필요한 것을 채워 주지 못한다고 꽤 직설적으로 알려 주고, 더 의미 있는 무언가를 찾도록 슬며시 등을 떠밉니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "When we silence that message instantly, we also lose the push it was meant to give us.",
+     "ko": "그 메시지를 곧바로 꺼 버리면, 그것이 주려던 추진력도 함께 잃게 됩니다."
+    },
+    {
+     "id": 15,
+     "p": 5,
+     "en": "There is also the matter of what happens inside an idle mind.",
+     "ko": "한가한 마음속에서 무슨 일이 일어나는지도 생각해 볼 문제입니다."
+    },
+    {
+     "id": 16,
+     "p": 5,
+     "en": "Many people notice that their best ideas surface in the shower, on a long walk or while staring out of a train window.",
+     "ko": "많은 사람이 가장 좋은 아이디어가 샤워할 때, 오래 걸을 때, 혹은 기차 창밖을 멍하니 바라볼 때 떠오른다는 걸 알아차립니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "These are moments when nothing is demanding our attention, so the mind is free to make loose, unexpected connections.",
+     "ko": "이런 순간에는 아무것도 우리의 주의를 요구하지 않기 때문에 마음이 느슨하고 뜻밖의 연결을 자유롭게 만들어 냅니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "To some extent, daydreaming is how we digest our experiences and rehearse our plans.",
+     "ko": "어느 정도는, 공상이야말로 우리가 경험을 소화하고 계획을 미리 연습하는 방식입니다."
+    },
+    {
+     "id": 19,
+     "p": 6,
+     "en": "Of course, I am not suggesting that we romanticise every dull afternoon.",
+     "ko": "물론 지루한 오후를 하나하나 낭만적으로 포장하자는 말은 아닙니다."
+    },
+    {
+     "id": 20,
+     "p": 6,
+     "en": "Chronic boredom, the kind that comes from feeling trapped or purposeless, is genuinely corrosive and deserves to be taken seriously.",
+     "ko": "갇혀 있거나 목적이 없다는 느낌에서 오는 만성적인 지루함은 정말로 사람을 좀먹으니 진지하게 다뤄야 합니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "What I am talking about is the ordinary, low-grade boredom of a few empty minutes.",
+     "ko": "제가 말하는 건 몇 분의 빈 시간에서 오는 평범하고 가벼운 지루함입니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "That kind of boredom is not a problem to be solved but a space to be inhabited.",
+     "ko": "그런 지루함은 해결해야 할 문제가 아니라 머물러 지낼 공간입니다."
+    },
+    {
+     "id": 23,
+     "p": 7,
+     "en": "The tricky part is that tolerating it has become a skill, and like any skill, it fades if we never practise it.",
+     "ko": "까다로운 점은 그걸 견디는 일이 하나의 기술이 되었고, 다른 기술처럼 연습하지 않으면 시들어 버린다는 겁니다."
+    },
+    {
+     "id": 24,
+     "p": 7,
+     "en": "If you have ever felt a jolt of anxiety when your phone battery died, you know exactly what I mean.",
+     "ko": "휴대전화 배터리가 꺼졌을 때 불안이 덜컥 밀려온 적이 있다면, 제 말이 무슨 뜻인지 정확히 아실 겁니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "The silence that follows can feel oddly loud, as if the mind does not quite know what to do with itself.",
+     "ko": "그다음에 찾아오는 고요는 이상하게 시끄럽게 느껴지기도 합니다. 마치 마음이 스스로를 어떻게 해야 할지 잘 모르는 것처럼요."
+    },
+    {
+     "id": 26,
+     "p": 8,
+     "en": "So how might we reclaim a little boredom without throwing our devices into the sea?",
+     "ko": "그렇다면 기기를 바다에 던져 버리지 않고도 지루함을 조금 되찾으려면 어떻게 해야 할까요?"
+    },
+    {
+     "id": 27,
+     "p": 8,
+     "en": "One modest approach is to choose a few small windows each day and leave them deliberately unfilled.",
+     "ko": "소박한 방법 하나는 매일 작은 틈 몇 개를 골라 일부러 비워 두는 겁니다."
+    },
+    {
+     "id": 28,
+     "p": 8,
+     "en": "You might walk to the station without headphones, or wait for the kettle to boil without checking your messages.",
+     "ko": "이어폰 없이 역까지 걸어가거나, 메시지를 확인하지 않고 주전자 물이 끓기를 기다려 볼 수도 있겠죠."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "At first, it will probably feel uncomfortable, perhaps even a little pointless.",
+     "ko": "처음에는 아마 불편하고, 어쩌면 조금 쓸모없게 느껴질 겁니다."
+    },
+    {
+     "id": 30,
+     "p": 9,
+     "en": "But give it a week or two, and you may find that your thoughts start to stretch out and wander in more interesting directions.",
+     "ko": "하지만 한두 주만 지나면 생각이 길게 뻗어 나가 더 흥미로운 방향으로 흘러가기 시작한다는 걸 알게 될지도 모릅니다."
+    },
+    {
+     "id": 31,
+     "p": 9,
+     "en": "Another idea is to notice the urge to reach for your phone and simply name it before acting on it.",
+     "ko": "또 다른 방법은 휴대전화로 손이 가려는 충동을 알아차리고, 행동하기 전에 그 충동에 이름을 붙여 보는 겁니다."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "That brief pause can be enough to turn an automatic habit back into a conscious choice.",
+     "ko": "그 짧은 멈춤만으로도 자동적인 습관을 다시 의식적인 선택으로 돌려놓기에 충분할 수 있습니다."
+    },
+    {
+     "id": 33,
+     "p": 10,
+     "en": "In the end, the question is not whether technology is good or bad, but who gets to decide where our attention goes.",
+     "ko": "결국 문제는 기술이 좋으냐 나쁘냐가 아니라, 우리의 주의가 어디로 향할지를 누가 정하느냐입니다."
+    },
+    {
+     "id": 34,
+     "p": 10,
+     "en": "Boredom, oddly enough, is one of the few moments when that decision is still entirely ours.",
+     "ko": "묘하게도 지루함은 그 결정이 아직 온전히 우리 몫인 몇 안 되는 순간 중 하나입니다."
+    },
+    {
+     "id": 35,
+     "p": 10,
+     "en": "So the next time you find yourself with nothing to do, try to resist the temptation to fill the gap straight away.",
+     "ko": "그러니 다음에 할 일이 아무것도 없는 순간을 맞이하면, 그 틈을 곧바로 채우고 싶은 유혹을 참아 보세요."
+    },
+    {
+     "id": 36,
+     "p": 10,
+     "en": "Thank you for listening, and until next time, I hope you enjoy a few wonderfully empty minutes.",
+     "ko": "들어 주셔서 고맙습니다. 다음 시간까지 멋지게 텅 빈 몇 분을 즐기시길 바랍니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "bear with me",
+     "meaning": "조금만 참고 들어 주세요",
+     "pos": "숙어",
+     "example": {
+      "en": "Bear with me while I find the right file.",
+      "ko": "제가 맞는 파일을 찾는 동안 잠시만 기다려 주세요."
+     },
+     "sentence": 3
+    },
+    {
+     "word": "Chances are",
+     "meaning": "아마 ~일 것이다",
+     "pos": "숙어",
+     "example": {
+      "en": "Chances are, the shop will be closed by the time we arrive.",
+      "ko": "우리가 도착할 때쯤이면 아마 가게는 문을 닫았을 거예요."
+     },
+     "sentence": 5
+    },
+    {
+     "word": "nudges",
+     "meaning": "슬쩍 밀다, 부드럽게 유도하다",
+     "pos": "동사",
+     "example": {
+      "en": "My coach nudges me to stretch before every run.",
+      "ko": "코치는 달리기 전마다 스트레칭을 하라고 슬며시 권합니다."
+     },
+     "sentence": 13
+    },
+    {
+     "word": "romanticise",
+     "meaning": "낭만적으로 미화하다",
+     "pos": "동사",
+     "example": {
+      "en": "It is easy to romanticise the past when you forget its hardships.",
+      "ko": "과거의 고생을 잊으면 과거를 미화하기 쉽습니다."
+     },
+     "sentence": 19
+    },
+    {
+     "word": "corrosive",
+     "meaning": "서서히 좀먹는, 해로운",
+     "pos": "형용사",
+     "example": {
+      "en": "Constant criticism can have a corrosive effect on a friendship.",
+      "ko": "끊임없는 비판은 우정을 서서히 좀먹을 수 있습니다."
+     },
+     "sentence": 20
+    },
+    {
+     "word": "low-grade",
+     "meaning": "가벼운, 낮은 정도의",
+     "pos": "형용사",
+     "example": {
+      "en": "She had a low-grade headache all afternoon.",
+      "ko": "그녀는 오후 내내 가벼운 두통에 시달렸습니다."
+     },
+     "sentence": 21
+    },
+    {
+     "word": "reclaim",
+     "meaning": "되찾다",
+     "pos": "동사",
+     "example": {
+      "en": "He decided to reclaim his weekends by switching off work email.",
+      "ko": "그는 업무 메일을 꺼서 주말을 되찾기로 했습니다."
+     },
+     "sentence": 26
+    }
+   ]
+  },
+  {
+   "id": "en-c1-02",
+   "title": "앉고 싶은 도시",
+   "subtitle": "Cities That Invite Us to Sit · C1",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello, everyone, and welcome to another episode, where today we are going to talk about something wonderfully ordinary: places to sit.",
+     "ko": "안녕하세요, 여러분. 새로운 에피소드에 오신 걸 환영합니다. 오늘은 아주 평범한 것, 바로 앉을 자리에 대해 이야기해 보겠습니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "It may not sound like the stuff of deep reflection, but where we can and cannot sit says a great deal about the kind of city we live in.",
+     "ko": "깊이 생각할 거리처럼 들리지 않을 수도 있지만, 어디에 앉을 수 있고 없는지는 우리가 사는 도시가 어떤 곳인지 많은 것을 말해 줍니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "A bench, after all, is a quiet invitation to stay.",
+     "ko": "결국 벤치는 머물러도 된다는 조용한 초대니까요."
+    },
+    {
+     "id": 4,
+     "p": 2,
+     "en": "Picture a square with shaded benches, low walls at just the right height and a few movable chairs scattered around a fountain.",
+     "ko": "그늘진 벤치와 딱 알맞은 높이의 낮은 담, 분수 주변에 흩어진 움직일 수 있는 의자 몇 개가 있는 광장을 떠올려 보세요."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Before long, it fills with people eating lunch, chatting, reading or simply watching the world go by.",
+     "ko": "머지않아 그곳은 점심을 먹고, 수다를 떨고, 책을 읽거나, 그냥 오가는 사람들을 구경하는 이들로 채워집니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "Now picture a plaza of polished stone with nowhere to rest except the ground itself.",
+     "ko": "이번에는 땅바닥 말고는 쉴 곳이 전혀 없는 반들반들한 돌 광장을 떠올려 보세요."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "People cross it briskly, eyes down, and it remains empty for most of the day.",
+     "ko": "사람들은 고개를 숙인 채 빠르게 가로지르고, 그곳은 하루 대부분 텅 비어 있습니다."
+    },
+    {
+     "id": 8,
+     "p": 3,
+     "en": "The difference between these two spaces is rarely accidental.",
+     "ko": "이 두 공간의 차이는 우연인 경우가 드뭅니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "Designers make countless small decisions that, taken together, either welcome people to linger or gently move them along.",
+     "ko": "디자이너들은 수많은 작은 결정을 내리는데, 그 결정들이 모여 사람들이 머물도록 반기거나 슬며시 지나가게 만듭니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "Sometimes the message is subtle, such as a ledge that slopes just enough to be uncomfortable.",
+     "ko": "때로는 그 메시지가 미묘합니다. 앉기 불편할 만큼만 살짝 기울어진 턱처럼요."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "Sometimes it is far more blunt, like metal studs on a low wall or armrests placed so that nobody can lie down.",
+     "ko": "때로는 훨씬 노골적입니다. 낮은 담 위의 금속 돌기나, 아무도 누울 수 없도록 배치한 팔걸이처럼요."
+    },
+    {
+     "id": 12,
+     "p": 4,
+     "en": "This approach is often described as hostile or defensive design, and it tends to provoke strong feelings.",
+     "ko": "이런 방식은 흔히 적대적 디자인 또는 방어적 디자인이라고 불리며, 강한 반응을 불러일으키곤 합니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Its defenders argue that it keeps public spaces tidy, safe and usable for their intended purpose.",
+     "ko": "옹호하는 사람들은 그것이 공공장소를 깔끔하고 안전하게, 그리고 본래 목적에 맞게 쓸 수 있도록 지켜 준다고 주장합니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "Its critics counter that it quietly pushes away people who have nowhere else to go, without ever addressing why they are there.",
+     "ko": "비판하는 사람들은 그것이 갈 곳 없는 사람들을, 그들이 왜 거기 있는지는 한 번도 따져 보지 않은 채 조용히 밀어낸다고 반박합니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "To some extent, both sides have a point, which is precisely what makes the issue so thorny.",
+     "ko": "어느 정도는 양쪽 모두 일리가 있고, 바로 그 점이 이 문제를 그렇게 까다롭게 만듭니다."
+    },
+    {
+     "id": 16,
+     "p": 5,
+     "en": "What is often overlooked, though, is that defensive design rarely affects only its intended targets.",
+     "ko": "그런데 흔히 간과되는 점은 방어적 디자인이 원래 겨냥한 사람들에게만 영향을 주는 경우는 드물다는 겁니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "A bench without a backrest is hard on an elderly person who needs to catch their breath halfway up a hill.",
+     "ko": "등받이 없는 벤치는 언덕을 오르다 중간에 숨을 골라야 하는 어르신에게 힘듭니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "A station with no seating is exhausting for a pregnant woman, a tired parent with a toddler or anyone recovering from an injury.",
+     "ko": "앉을 곳이 없는 역은 임신부, 어린아이를 데린 지친 부모, 부상에서 회복 중인 누구에게나 고단합니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "In trying to exclude a few, we end up making the city less hospitable for almost everyone.",
+     "ko": "몇몇을 배제하려다가 결국 거의 모든 사람에게 덜 친절한 도시를 만들게 되는 셈이죠."
+    },
+    {
+     "id": 20,
+     "p": 6,
+     "en": "Seating also shapes how we relate to strangers.",
+     "ko": "앉을 자리는 우리가 낯선 사람과 관계 맺는 방식에도 영향을 줍니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "When people can sit comfortably in public, they tend to stay longer, and the longer they stay, the more likely they are to notice one another.",
+     "ko": "사람들이 공공장소에서 편히 앉을 수 있으면 더 오래 머무는 경향이 있고, 오래 머물수록 서로를 알아볼 가능성도 커집니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "A nod becomes a greeting, a greeting becomes a short conversation, and gradually a neighbourhood starts to feel like a community.",
+     "ko": "고개 끄덕임이 인사가 되고, 인사가 짧은 대화가 되고, 그렇게 서서히 동네가 공동체처럼 느껴지기 시작합니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "Arguably, a good bench does more for social cohesion than many expensive campaigns ever could.",
+     "ko": "좋은 벤치 하나가 비싼 캠페인 여러 개보다 사회적 결속에 더 많은 일을 해낸다고 볼 수도 있습니다."
+    },
+    {
+     "id": 24,
+     "p": 7,
+     "en": "There are also the people who sit for reasons that have nothing to do with leisure.",
+     "ko": "여가와 전혀 상관없는 이유로 앉는 사람들도 있습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "Delivery riders waiting for their next order, shop workers on a ten-minute break and students between classes all need somewhere to pause.",
+     "ko": "다음 주문을 기다리는 배달 기사, 10분 휴식 중인 가게 직원, 수업 사이의 학생 모두 잠시 멈출 곳이 필요합니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "When a city provides that somewhere, it is effectively saying that these people belong in it too.",
+     "ko": "도시가 그런 장소를 마련해 준다면, 사실상 이 사람들도 도시의 일원이라고 말하는 셈입니다."
+    },
+    {
+     "id": 27,
+     "p": 8,
+     "en": "So what makes a place genuinely inviting to sit in?",
+     "ko": "그렇다면 무엇이 어떤 장소를 정말로 앉고 싶게 만들까요?"
+    },
+    {
+     "id": 28,
+     "p": 8,
+     "en": "Comfort matters, of course, but so do shade in summer, shelter from the wind and a pleasant view of something happening.",
+     "ko": "물론 편안함도 중요하지만, 여름의 그늘, 바람을 막아 주는 곳, 그리고 무언가 벌어지는 모습이 보이는 기분 좋은 풍경도 중요합니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "People also like to have their backs covered, which is why the edges of a square often fill up long before the middle.",
+     "ko": "사람들은 등 뒤가 막혀 있는 걸 좋아하는데, 그래서 광장의 가장자리가 한가운데보다 훨씬 먼저 찹니다."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "Movable chairs are a particularly clever touch, because they let people adjust their position and, in a small way, take ownership of the space.",
+     "ko": "움직일 수 있는 의자는 특히 영리한 장치입니다. 사람들이 자리를 조정하고, 작게나마 그 공간을 자기 것으로 여길 수 있게 해 주니까요."
+    },
+    {
+     "id": 31,
+     "p": 9,
+     "en": "The next time you walk through your city, try paying attention to where you could sit and where you could not.",
+     "ko": "다음에 도시를 걸을 때는 어디에 앉을 수 있고 어디에 앉을 수 없는지 주의를 기울여 보세요."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "You may be surprised by how many surfaces have been quietly designed to keep you on your feet.",
+     "ko": "얼마나 많은 곳이 여러분을 계속 서 있게 하려고 조용히 설계되었는지 알고 놀랄지도 모릅니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "And you may also discover a few hidden gems, little corners where someone clearly thought about how it feels to rest.",
+     "ko": "그리고 쉬는 기분이 어떤지를 누군가 분명히 고민한 작은 구석, 숨은 보석 같은 곳도 몇 군데 발견할 수 있을 겁니다."
+    },
+    {
+     "id": 34,
+     "p": 10,
+     "en": "Cities, in the end, are not just collections of buildings but expressions of who we think deserves to be there.",
+     "ko": "결국 도시는 건물의 모음이 아니라, 누가 그곳에 있을 자격이 있다고 우리가 생각하는지를 드러내는 표현입니다."
+    },
+    {
+     "id": 35,
+     "p": 10,
+     "en": "A humble bench may be one of the clearest answers to that question.",
+     "ko": "소박한 벤치 하나가 그 질문에 대한 가장 분명한 답 중 하나일지도 모릅니다."
+    },
+    {
+     "id": 36,
+     "p": 10,
+     "en": "Thanks so much for listening, and I hope you find a good seat somewhere today.",
+     "ko": "들어 주셔서 정말 고맙습니다. 오늘 어딘가에서 좋은 자리를 찾으시길 바랍니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "linger",
+     "meaning": "(떠나지 않고) 머물다",
+     "pos": "동사",
+     "example": {
+      "en": "We lingered over coffee long after the meal was finished.",
+      "ko": "우리는 식사가 끝나고도 한참 동안 커피를 마시며 머물렀습니다."
+     },
+     "sentence": 9
+    },
+    {
+     "word": "hostile",
+     "meaning": "적대적인",
+     "pos": "형용사",
+     "example": {
+      "en": "The new manager faced a hostile reaction from the staff.",
+      "ko": "새 관리자는 직원들의 적대적인 반응에 부딪혔습니다."
+     },
+     "sentence": 12
+    },
+    {
+     "word": "counter",
+     "meaning": "반박하다",
+     "pos": "동사",
+     "example": {
+      "en": "When I said it was too expensive, she countered that it would last for years.",
+      "ko": "제가 너무 비싸다고 하자 그녀는 몇 년은 쓸 거라고 반박했습니다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "thorny",
+     "meaning": "까다로운, 곤란한",
+     "pos": "형용사",
+     "example": {
+      "en": "Deciding who pays for the repairs is a thorny question.",
+      "ko": "수리비를 누가 낼지 정하는 건 까다로운 문제입니다."
+     },
+     "sentence": 15
+    },
+    {
+     "word": "hospitable",
+     "meaning": "(사람이 지내기에) 친절한, 쾌적한",
+     "pos": "형용사",
+     "example": {
+      "en": "The hotel staff made the old building feel warm and hospitable.",
+      "ko": "호텔 직원들 덕분에 오래된 건물이 따뜻하고 편안하게 느껴졌습니다."
+     },
+     "sentence": 19
+    },
+    {
+     "word": "social cohesion",
+     "meaning": "사회적 결속",
+     "pos": "명사",
+     "example": {
+      "en": "Local festivals can strengthen social cohesion in small towns.",
+      "ko": "지역 축제는 작은 마을의 사회적 결속을 강화할 수 있습니다."
+     },
+     "sentence": 23
+    },
+    {
+     "word": "take ownership of",
+     "meaning": "~을 자기 것으로 여기고 책임지다",
+     "pos": "숙어",
+     "example": {
+      "en": "The students were encouraged to take ownership of their project.",
+      "ko": "학생들은 자기 프로젝트를 주도적으로 책임지라는 격려를 받았습니다."
+     },
+     "sentence": 30
+    },
+    {
+     "word": "hidden gems",
+     "meaning": "숨은 보석(잘 알려지지 않은 좋은 곳)",
+     "pos": "명사",
+     "example": {
+      "en": "This guidebook lists the hidden gems that most tourists miss.",
+      "ko": "이 안내서에는 관광객 대부분이 놓치는 숨은 명소들이 실려 있습니다."
+     },
+     "sentence": 33
+    }
+   ]
+  },
+  {
+   "id": "en-c1-03",
+   "title": "중고 구매의 윤리",
+   "subtitle": "The Ethics of Buying Second-Hand · C1",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello, and welcome back to the show, where today we are going to rummage through a topic that is more complicated than it first appears: buying second-hand.",
+     "ko": "안녕하세요, 다시 찾아 주셔서 반갑습니다. 오늘은 처음 보기보다 복잡한 주제, 중고 구매를 함께 뒤적여 보려고 합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "For many of us, picking up a used jacket or a pre-loved bookshelf feels like an unambiguously good thing to do.",
+     "ko": "우리 중 많은 사람에게 중고 재킷이나 누군가 아끼던 책장을 사는 건 의심할 여지 없이 좋은 일처럼 느껴집니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It saves money, it keeps objects out of landfill and it often comes with a pleasing sense of discovery.",
+     "ko": "돈을 아끼고, 물건이 매립지로 가지 않게 하고, 종종 무언가를 발견하는 즐거움까지 안겨 주니까요."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "And yet, as with most things that seem simple, there are a few wrinkles worth examining.",
+     "ko": "그런데 단순해 보이는 대부분의 일이 그렇듯, 따져 볼 만한 복잡한 구석이 몇 가지 있습니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Let us start with the obvious case for it.",
+     "ko": "먼저 분명한 장점부터 살펴보죠."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "Every new product carries a hidden history of materials, energy, water and labour, much of which we never see.",
+     "ko": "모든 새 제품에는 재료, 에너지, 물, 노동이라는 숨은 이력이 담겨 있고, 그 대부분을 우리는 결코 보지 못합니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "When we buy something that already exists, we are, in effect, extending the life of that investment rather than demanding a fresh one.",
+     "ko": "이미 존재하는 물건을 사면, 사실상 새로운 투입을 요구하는 대신 이미 들인 투자의 수명을 늘리는 셈입니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "On that basis alone, second-hand shopping is arguably one of the most straightforward ways to consume more responsibly.",
+     "ko": "그 점 하나만 봐도 중고 쇼핑은 더 책임감 있게 소비하는 가장 간단한 방법 중 하나라고 할 만합니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "But here is the first complication.",
+     "ko": "그런데 여기서 첫 번째 문제가 생깁니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "As second-hand goods have become fashionable, some people have started buying used items not instead of new ones but in addition to them.",
+     "ko": "중고 물건이 유행하면서 어떤 사람들은 새 물건 대신이 아니라 새 물건에 더해 중고를 사기 시작했습니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "A cheap find can make it easier to justify yet another purchase, and the wardrobe keeps growing regardless.",
+     "ko": "싸게 건진 물건은 또 하나의 구매를 정당화하기 쉽게 만들고, 옷장은 그와 상관없이 계속 불어납니다."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "In other words, the label on the item matters less than the overall habit behind it.",
+     "ko": "다시 말해 물건에 붙은 꼬리표보다 그 뒤에 있는 전반적인 습관이 더 중요합니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "The second complication concerns who second-hand markets were originally for.",
+     "ko": "두 번째 문제는 중고 시장이 원래 누구를 위한 것이었느냐와 관련 있습니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "For a long time, charity shops and flea markets were lifelines for people on tight budgets who simply could not afford new clothes or furniture.",
+     "ko": "오랫동안 자선 가게와 벼룩시장은 새 옷이나 가구를 살 형편이 안 되는 빠듯한 살림의 사람들에게 생명줄 같은 곳이었습니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "When better-off shoppers arrive in large numbers, prices can creep up and the best items may be snapped up before those who need them most even get a look.",
+     "ko": "형편이 넉넉한 쇼핑객이 대거 몰려들면 가격이 슬금슬금 오르고, 정말 필요한 사람들이 구경하기도 전에 좋은 물건이 순식간에 팔려 나갈 수 있습니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "Some people also buy cheaply in bulk with the sole intention of reselling at a profit, which raises the question of where thrift ends and opportunism begins.",
+     "ko": "또 어떤 사람들은 오로지 이익을 남기고 되팔 생각으로 싸게 대량 구매를 하는데, 이는 알뜰함이 어디서 끝나고 기회주의가 어디서 시작되는지 묻게 만듭니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "I do not think this means comfortable shoppers should feel guilty about walking into a charity shop.",
+     "ko": "그렇다고 해서 형편이 괜찮은 쇼핑객이 자선 가게에 들어가는 걸 죄스럽게 여겨야 한다는 뜻은 아니라고 생각합니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "After all, their money supports the charity, and their donations keep the shelves stocked.",
+     "ko": "어쨌든 그들의 돈은 자선 단체를 돕고, 그들의 기부는 진열대를 채워 주니까요."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "It simply means being a little more mindful, perhaps leaving the children's winter coats for families who may need them more.",
+     "ko": "단지 조금 더 마음을 쓰자는 뜻입니다. 예를 들어 아이들 겨울 외투는 더 필요할지도 모르는 가족들을 위해 남겨 두는 식으로요."
+    },
+    {
+     "id": 20,
+     "p": 6,
+     "en": "The third complication is less about other people and more about our own expectations.",
+     "ko": "세 번째 문제는 다른 사람보다 우리 자신의 기대와 더 관련이 있습니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "Second-hand items sometimes come without guarantees, and they may need repairs, cleaning or a bit of patience.",
+     "ko": "중고 물건은 때때로 보증이 없고, 수리나 세탁, 혹은 약간의 인내가 필요할 수 있습니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "If we buy them on a whim and then discard them as soon as they disappoint us, we have only delayed their journey to the bin.",
+     "ko": "충동적으로 샀다가 실망하자마자 버린다면, 우리는 그 물건이 쓰레기통으로 가는 여정을 미뤘을 뿐입니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "The real ethical value lies in actually using things, caring for them and passing them on again when we are done.",
+     "ko": "진짜 윤리적 가치는 물건을 실제로 쓰고, 아끼고, 다 쓰고 나면 다시 다른 사람에게 물려주는 데 있습니다."
+    },
+    {
+     "id": 24,
+     "p": 7,
+     "en": "There is also something quietly meaningful about owning an object that has a past.",
+     "ko": "과거가 있는 물건을 갖는다는 것에는 조용한 의미도 있습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "A chair with worn armrests or a novel with someone else's notes in the margin reminds us that things can outlast their owners.",
+     "ko": "팔걸이가 닳은 의자나 여백에 다른 사람의 메모가 적힌 소설은 물건이 주인보다 오래 살아남을 수 있다는 걸 일깨워 줍니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "That awareness can, to some extent, change how we treat our belongings, encouraging us to see ourselves as temporary custodians rather than final owners.",
+     "ko": "그런 인식은 어느 정도 우리가 소지품을 대하는 방식을 바꿔, 스스로를 마지막 주인이 아니라 잠시 맡아 두는 사람으로 여기게 해 줍니다."
+    },
+    {
+     "id": 27,
+     "p": 8,
+     "en": "So where does all of this leave us?",
+     "ko": "그렇다면 이 모든 이야기는 우리를 어디로 이끌까요?"
+    },
+    {
+     "id": 28,
+     "p": 8,
+     "en": "My own rough rule of thumb is to ask three questions before buying anything, whether new or used.",
+     "ko": "제 나름의 대략적인 원칙은 새것이든 중고든 무언가를 사기 전에 세 가지 질문을 해 보는 겁니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "Do I genuinely need this, will I look after it, and is someone else likely to need it more than I do?",
+     "ko": "이게 정말 필요한가, 내가 잘 관리할 것인가, 그리고 나보다 이게 더 필요한 사람이 있을 것 같은가?"
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "If the answers are yes, yes and no, then a second-hand purchase is very likely a good one.",
+     "ko": "답이 '예, 예, 아니요'라면 그 중고 구매는 좋은 선택일 가능성이 아주 높습니다."
+    },
+    {
+     "id": 31,
+     "p": 9,
+     "en": "None of this is meant to take the joy out of hunting for treasures in a dusty shop.",
+     "ko": "이 모든 이야기가 먼지 쌓인 가게에서 보물을 찾는 즐거움을 빼앗으려는 건 아닙니다."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "On the contrary, I think the hunt becomes more satisfying when we know our choices are thoughtful rather than merely trendy.",
+     "ko": "오히려 우리의 선택이 그저 유행을 따르는 게 아니라 사려 깊다는 걸 알 때 그 탐색이 더 만족스러워진다고 생각합니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "Buying second-hand is not a moral badge we earn automatically; it is a practice we can do well or badly.",
+     "ko": "중고 구매는 자동으로 얻는 도덕적 훈장이 아니라, 잘할 수도 못할 수도 있는 하나의 실천입니다."
+    },
+    {
+     "id": 34,
+     "p": 10,
+     "en": "Thank you, as always, for spending this time with me.",
+     "ko": "언제나처럼 이 시간을 함께해 주셔서 고맙습니다."
+    },
+    {
+     "id": 35,
+     "p": 10,
+     "en": "Whatever you happen to buy next, I hope it is something you will cherish for a long time.",
+     "ko": "다음에 무엇을 사시든, 오래도록 아낄 수 있는 물건이길 바랍니다."
+    },
+    {
+     "id": 36,
+     "p": 10,
+     "en": "Take care, and I will talk to you soon.",
+     "ko": "건강하시고, 곧 또 만나요."
+    }
+   ],
+   "words": [
+    {
+     "word": "rummage through",
+     "meaning": "~을 뒤적이다, 샅샅이 뒤지다",
+     "pos": "숙어",
+     "example": {
+      "en": "She rummaged through her bag looking for her keys.",
+      "ko": "그녀는 열쇠를 찾으려고 가방을 뒤적였습니다."
+     },
+     "sentence": 1
+    },
+    {
+     "word": "wrinkles",
+     "meaning": "(사소하지만 따져 볼) 문제점, 복잡한 점",
+     "pos": "명사",
+     "example": {
+      "en": "There are still a few wrinkles in the plan that we need to iron out.",
+      "ko": "계획에는 아직 해결해야 할 문제점이 몇 가지 남아 있습니다."
+     },
+     "sentence": 4
+    },
+    {
+     "word": "lifelines",
+     "meaning": "생명줄, 의지가 되는 것",
+     "pos": "명사",
+     "example": {
+      "en": "For many elderly people, the local bus is a lifeline.",
+      "ko": "많은 노인에게 동네 버스는 생명줄과 같습니다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "snapped up",
+     "meaning": "(좋은 물건이) 잽싸게 팔려 나가다",
+     "pos": "숙어",
+     "example": {
+      "en": "The concert tickets were snapped up within minutes.",
+      "ko": "콘서트 표는 몇 분 만에 동났습니다."
+     },
+     "sentence": 15
+    },
+    {
+     "word": "on a whim",
+     "meaning": "충동적으로, 즉흥적으로",
+     "pos": "숙어",
+     "example": {
+      "en": "We booked the trip on a whim and had a wonderful time.",
+      "ko": "우리는 즉흥적으로 여행을 예약했고 정말 즐거웠습니다."
+     },
+     "sentence": 22
+    },
+    {
+     "word": "outlast",
+     "meaning": "~보다 오래가다",
+     "pos": "동사",
+     "example": {
+      "en": "A well-made coat can easily outlast several cheap ones.",
+      "ko": "잘 만든 외투 한 벌은 싸구려 여러 벌보다 쉽게 오래갑니다."
+     },
+     "sentence": 25
+    },
+    {
+     "word": "custodians",
+     "meaning": "관리인, 보관자",
+     "pos": "명사",
+     "example": {
+      "en": "The villagers see themselves as custodians of the old forest.",
+      "ko": "마을 사람들은 스스로를 오래된 숲의 관리인으로 여깁니다."
+     },
+     "sentence": 26
+    },
+    {
+     "word": "rule of thumb",
+     "meaning": "경험에서 나온 대략적인 원칙",
+     "pos": "숙어",
+     "example": {
+      "en": "As a rule of thumb, I leave home ten minutes earlier when it rains.",
+      "ko": "대략적인 원칙으로, 비가 오면 저는 10분 일찍 집을 나섭니다."
+     },
+     "sentence": 28
+    }
+   ]
+  },
+  {
+   "id": "en-c1-04",
+   "title": "기억은 녹화가 아니다",
+   "subtitle": "Memory Is Not a Recording · C1",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello, everyone, and welcome to today's episode, in which I want to question an assumption most of us carry around without ever noticing it.",
+     "ko": "안녕하세요, 여러분. 오늘 에피소드에서는 우리 대부분이 알아차리지도 못한 채 품고 다니는 가정 하나를 의심해 보려 합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "It is the idea that memory works like a video camera, faithfully recording events so that we can play them back later.",
+     "ko": "바로 기억이 비디오카메라처럼 일을 충실하게 녹화해 두었다가 나중에 다시 재생할 수 있게 해 준다는 생각입니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It is a tidy metaphor, and it feels right, but it is almost certainly wrong.",
+     "ko": "깔끔한 비유이고 그럴듯하게 느껴지지만, 거의 확실히 틀렸습니다."
+    },
+    {
+     "id": 4,
+     "p": 2,
+     "en": "A better way to think about remembering is as an act of reconstruction.",
+     "ko": "기억해 내는 일을 재구성하는 행위로 생각하는 편이 더 낫습니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Rather than retrieving a complete file, the mind gathers a handful of fragments, such as an image, a feeling or a snatch of conversation, and then fills in the gaps.",
+     "ko": "마음은 완전한 파일을 꺼내 오는 대신 이미지, 감정, 대화 한 토막 같은 조각 몇 개를 모은 다음 빈틈을 채웁니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "It fills them in with what seems plausible, drawing on general knowledge, expectations and even things we learned long after the event itself.",
+     "ko": "그 빈틈은 그럴듯해 보이는 것으로 채워지는데, 일반적인 지식과 기대, 심지어 그 일이 있고 한참 뒤에 알게 된 것까지 끌어다 씁니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "The result feels seamless and vivid, which is precisely why we rarely suspect it.",
+     "ko": "그 결과물은 매끄럽고 생생하게 느껴지고, 바로 그래서 우리는 좀처럼 그것을 의심하지 않습니다."
+    },
+    {
+     "id": 8,
+     "p": 3,
+     "en": "You can probably test this with a memory from your own childhood.",
+     "ko": "아마 여러분의 어린 시절 기억으로 이걸 시험해 볼 수 있을 겁니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "Try recalling a birthday party or a family trip, and notice whether you see the scene through your own eyes or from the outside, as if watching yourself.",
+     "ko": "생일 파티나 가족 여행을 떠올려 보고, 그 장면을 자기 눈으로 보는지 아니면 마치 자신을 지켜보듯 바깥에서 보는지 살펴보세요."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "Many people find that they can see themselves in the picture, which is a strong hint that the memory has been rebuilt rather than simply stored.",
+     "ko": "많은 사람이 그 장면 속에 있는 자기 모습을 볼 수 있다는 걸 알게 되는데, 이는 그 기억이 단순히 저장된 게 아니라 다시 지어졌다는 강력한 단서입니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "After all, we never actually saw ourselves from across the room.",
+     "ko": "어쨌든 우리는 방 건너편에서 자기 자신을 실제로 본 적이 없으니까요."
+    },
+    {
+     "id": 12,
+     "p": 4,
+     "en": "Things get even more interesting when we consider how often we revisit our memories.",
+     "ko": "우리가 기억을 얼마나 자주 다시 꺼내 보는지 생각해 보면 이야기는 더 흥미로워집니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Each time we tell a story, we are not reading from an original copy but from the most recent version, complete with whatever details we added last time.",
+     "ko": "이야기를 할 때마다 우리는 원본이 아니라 가장 최근 버전을 읽고 있는 것이고, 거기에는 지난번에 덧붙인 세부 사항까지 고스란히 담겨 있습니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "Over the years, a family anecdote can be polished, exaggerated and rearranged until it bears only a passing resemblance to what actually happened.",
+     "ko": "세월이 흐르면서 집안의 일화는 다듬어지고 부풀려지고 재배열되어, 결국 실제로 일어난 일과 겉보기에만 조금 닮게 되기도 합니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "Nobody is lying, exactly, yet the story has quietly drifted.",
+     "ko": "딱히 누가 거짓말을 하는 건 아닌데도, 이야기는 조용히 흘러가 버린 거죠."
+    },
+    {
+     "id": 16,
+     "p": 5,
+     "en": "Other people can also shape what we remember, often without anyone intending to.",
+     "ko": "다른 사람들도 우리가 기억하는 것에 영향을 줄 수 있는데, 대개는 아무도 그럴 의도가 없습니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "If a friend describes a shared evening slightly differently, their version may gradually seep into ours.",
+     "ko": "친구가 함께 보낸 저녁을 조금 다르게 이야기하면, 그 친구의 버전이 서서히 우리 기억에 스며들 수 있습니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "Even the wording of a question can tilt a memory in one direction or another, which is why careful interviewers try hard to avoid leading questions.",
+     "ko": "질문의 표현 하나만으로도 기억이 한쪽으로 기울 수 있고, 그래서 신중한 면담자들은 유도 질문을 피하려고 무척 애씁니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "To some extent, remembering is a social activity as much as a private one.",
+     "ko": "어느 정도는 기억하는 일이 개인적인 활동인 만큼 사회적인 활동이기도 합니다."
+    },
+    {
+     "id": 20,
+     "p": 6,
+     "en": "At this point, you might reasonably feel a little unsettled.",
+     "ko": "여기까지 들으면 조금 불안해지는 게 당연할 수도 있습니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "If memory is so malleable, can we trust anything we remember at all?",
+     "ko": "기억이 그렇게 쉽게 바뀐다면, 우리가 기억하는 것 중 믿을 수 있는 게 있기나 할까요?"
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "The honest answer is that we can trust the gist far more than the fine details.",
+     "ko": "솔직한 답은, 세세한 부분보다는 요지를 훨씬 더 믿을 수 있다는 겁니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "You probably do remember that your grandmother was kind, even if you cannot be sure what she was wearing on a particular afternoon.",
+     "ko": "할머니가 어느 오후에 무엇을 입고 계셨는지는 확신할 수 없어도, 할머니가 다정하셨다는 건 아마 정말로 기억하실 겁니다."
+    },
+    {
+     "id": 24,
+     "p": 7,
+     "en": "There is also a case to be made that a reconstructive memory is a feature rather than a flaw.",
+     "ko": "재구성하는 기억은 결함이 아니라 하나의 장점이라고 주장할 여지도 있습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "A perfect recording would be enormous, rigid and, arguably, rather useless for planning the future.",
+     "ko": "완벽한 녹화본은 어마어마하게 크고 융통성이 없으며, 어쩌면 미래를 계획하는 데는 꽤 쓸모가 없을 겁니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "A flexible memory, by contrast, lets us recombine past experiences to imagine situations we have never encountered.",
+     "ko": "반면 유연한 기억은 과거의 경험을 다시 조합해 한 번도 겪어 보지 못한 상황을 상상하게 해 줍니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "The same machinery that occasionally misleads us is what allows us to anticipate, to empathise and to dream.",
+     "ko": "가끔 우리를 오도하는 바로 그 장치가 우리로 하여금 예측하고, 공감하고, 꿈꾸게 해 줍니다."
+    },
+    {
+     "id": 28,
+     "p": 8,
+     "en": "So what should we take away from all this?",
+     "ko": "그렇다면 이 모든 이야기에서 무엇을 얻어 가야 할까요?"
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "For one thing, a little humility goes a long way when we disagree with someone about what happened.",
+     "ko": "우선, 무슨 일이 있었는지를 두고 누군가와 의견이 다를 때 약간의 겸손이 큰 도움이 됩니다."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "Insisting that your version is the definitive record is rarely as convincing as it feels from the inside.",
+     "ko": "내 버전이 확정적인 기록이라고 우기는 건 속으로 느끼는 것만큼 설득력 있는 경우가 드뭅니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "It can be far more productive to say that this is how you remember it, while acknowledging that memory is fallible.",
+     "ko": "기억은 틀릴 수 있다는 걸 인정하면서 '내 기억으로는 이렇다'고 말하는 편이 훨씬 생산적일 수 있습니다."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "For another, if certain moments truly matter to you, it is worth capturing them while they are fresh, in a journal, a letter or even a quick voice note.",
+     "ko": "또한 어떤 순간이 정말 소중하다면, 그 기억이 생생할 때 일기나 편지, 아니면 짧은 음성 메모로라도 남겨 둘 가치가 있습니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "Reading those words years later can be a fascinating, sometimes humbling, glimpse of how much your memory has been revised in the meantime.",
+     "ko": "몇 년 뒤 그 글을 읽으면, 그사이 기억이 얼마나 많이 고쳐졌는지를 엿보는 흥미롭고 때로는 겸허해지는 경험을 할 수 있습니다."
+    },
+    {
+     "id": 34,
+     "p": 10,
+     "en": "Memory, then, is less like an archive and more like a storyteller who never quite tells the same tale twice.",
+     "ko": "그러니 기억은 기록 보관소라기보다, 같은 이야기를 결코 똑같이 두 번 들려주지 않는 이야기꾼에 가깝습니다."
+    },
+    {
+     "id": 35,
+     "p": 10,
+     "en": "That may be slightly disconcerting, but it is also part of what makes our inner lives so rich.",
+     "ko": "조금 당황스러울 수 있지만, 그것이 우리의 내면을 그토록 풍요롭게 만드는 이유 중 하나이기도 합니다."
+    },
+    {
+     "id": 36,
+     "p": 10,
+     "en": "Thank you for listening, and I hope today's episode is one you will remember, more or less accurately.",
+     "ko": "들어 주셔서 고맙습니다. 오늘 에피소드를, 어느 정도는 정확하게, 기억해 주시길 바랍니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "seamless",
+     "meaning": "매끄러운, 이음매 없는",
+     "pos": "형용사",
+     "example": {
+      "en": "The switch to the new system was surprisingly seamless.",
+      "ko": "새 시스템으로의 전환은 놀라울 만큼 매끄러웠습니다."
+     },
+     "sentence": 7
+    },
+    {
+     "word": "a passing resemblance",
+     "meaning": "약간 닮은 점",
+     "pos": "숙어",
+     "example": {
+      "en": "The film bears only a passing resemblance to the original novel.",
+      "ko": "그 영화는 원작 소설과 겨우 조금 닮았을 뿐입니다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "seep into",
+     "meaning": "~에 스며들다",
+     "pos": "숙어",
+     "example": {
+      "en": "Her worries began to seep into her dreams.",
+      "ko": "그녀의 걱정이 꿈속으로까지 스며들기 시작했습니다."
+     },
+     "sentence": 17
+    },
+    {
+     "word": "leading questions",
+     "meaning": "유도 질문",
+     "pos": "명사",
+     "example": {
+      "en": "The lawyer was warned not to ask leading questions.",
+      "ko": "변호사는 유도 질문을 하지 말라는 경고를 받았습니다."
+     },
+     "sentence": 18
+    },
+    {
+     "word": "malleable",
+     "meaning": "쉽게 변하는, 잘 바뀌는",
+     "pos": "형용사",
+     "example": {
+      "en": "Young children's habits are fairly malleable.",
+      "ko": "어린아이들의 습관은 꽤 쉽게 바뀝니다."
+     },
+     "sentence": 21
+    },
+    {
+     "word": "gist",
+     "meaning": "요지, 골자",
+     "pos": "명사",
+     "example": {
+      "en": "I missed the details, but I got the gist of the lecture.",
+      "ko": "세부 내용은 놓쳤지만 강의의 요지는 파악했습니다."
+     },
+     "sentence": 22
+    },
+    {
+     "word": "goes a long way",
+     "meaning": "큰 도움이 되다",
+     "pos": "숙어",
+     "example": {
+      "en": "A sincere apology goes a long way after an argument.",
+      "ko": "말다툼 뒤에는 진심 어린 사과가 큰 도움이 됩니다."
+     },
+     "sentence": 29
+    },
+    {
+     "word": "fallible",
+     "meaning": "틀릴 수 있는",
+     "pos": "형용사",
+     "example": {
+      "en": "Even experienced doctors are fallible and sometimes need a second opinion.",
+      "ko": "경험 많은 의사도 틀릴 수 있어서 때로는 다른 의견이 필요합니다."
+     },
+     "sentence": 31
+    }
+   ]
+  },
+  {
+   "id": "en-c1-05",
+   "title": "원격 팀의 신뢰 쌓기",
+   "subtitle": "Building Trust in Remote Teams · C1",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello, everyone, and welcome back to the programme, where today we are turning our attention to the way many of us now work.",
+     "ko": "안녕하세요, 여러분. 다시 찾아 주셔서 반갑습니다. 오늘은 요즘 많은 사람이 일하는 방식으로 눈을 돌려 보겠습니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "Specifically, I want to explore how trust is built in teams whose members rarely, if ever, share the same room.",
+     "ko": "구체적으로는, 구성원들이 같은 공간에 있는 일이 거의 없는 팀에서 신뢰가 어떻게 쌓이는지 살펴보고 싶습니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It is a question that sounds technical but turns out to be deeply human.",
+     "ko": "기술적인 질문처럼 들리지만 알고 보면 지극히 인간적인 질문입니다."
+    },
+    {
+     "id": 4,
+     "p": 2,
+     "en": "In a traditional office, a surprising amount of trust is built almost by accident.",
+     "ko": "전통적인 사무실에서는 놀라울 만큼 많은 신뢰가 거의 우연히 쌓입니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "You overhear a colleague handling a difficult call with grace, or you notice that someone always stays late before a deadline.",
+     "ko": "동료가 까다로운 통화를 품위 있게 처리하는 걸 우연히 듣기도 하고, 누군가가 마감 전에는 늘 늦게까지 남아 있다는 걸 알아차리기도 하죠."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "Over time, these small observations add up to a sense of who can be relied upon.",
+     "ko": "시간이 지나면서 이런 작은 관찰들이 쌓여 누구에게 기댈 수 있는지에 대한 감각이 생깁니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "When everyone works from different places, most of those clues simply vanish.",
+     "ko": "모두가 서로 다른 곳에서 일하게 되면 그런 단서 대부분이 그냥 사라져 버립니다."
+    },
+    {
+     "id": 8,
+     "p": 3,
+     "en": "What remains is largely the work itself, along with a stream of messages that can be easy to misread.",
+     "ko": "남는 건 주로 일 그 자체와, 오해하기 쉬운 메시지의 흐름 정도입니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "A brief reply that was meant to be efficient can come across as cold, and a delayed response can look like indifference when it is really just a busy afternoon.",
+     "ko": "효율적이려고 짧게 보낸 답장이 차갑게 받아들여질 수 있고, 늦은 답장은 사실 그저 바쁜 오후였을 뿐인데도 무관심처럼 보일 수 있습니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "Without tone of voice or body language, people tend to fill the silence with their own anxieties.",
+     "ko": "목소리 톤이나 몸짓이 없으면 사람들은 그 침묵을 자기 불안으로 채우는 경향이 있습니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "This is why, arguably, remote teams need to be far more deliberate about trust than teams that share an office.",
+     "ko": "그래서 원격 팀은 사무실을 함께 쓰는 팀보다 신뢰에 대해 훨씬 더 의도적이어야 한다고 할 수 있습니다."
+    },
+    {
+     "id": 12,
+     "p": 4,
+     "en": "One useful distinction is between trust in someone's competence and trust in their intentions.",
+     "ko": "유용한 구분 하나는 누군가의 능력에 대한 신뢰와 그 사람의 의도에 대한 신뢰를 나누는 것입니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Competence trust grows when people consistently do what they said they would do, on time and to a reasonable standard.",
+     "ko": "능력에 대한 신뢰는 사람들이 하겠다고 한 일을 제때, 적당한 수준으로 꾸준히 해낼 때 자랍니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "Intention trust is subtler, because it rests on the belief that a colleague has your back and will not throw you under the bus when something goes wrong.",
+     "ko": "의도에 대한 신뢰는 더 미묘합니다. 동료가 내 편이 되어 주고, 일이 잘못되었을 때 나를 희생양으로 삼지 않을 거라는 믿음에 기대고 있기 때문입니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "Remote teams often manage the first kind reasonably well while neglecting the second.",
+     "ko": "원격 팀은 흔히 첫 번째 신뢰는 꽤 잘 관리하면서 두 번째는 소홀히 합니다."
+    },
+    {
+     "id": 16,
+     "p": 5,
+     "en": "So how can a dispersed team strengthen both?",
+     "ko": "그렇다면 흩어져 있는 팀은 어떻게 둘 다 강화할 수 있을까요?"
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "A good starting point is to make work visible without turning it into surveillance.",
+     "ko": "좋은 출발점은 일을 감시로 바꾸지 않으면서도 눈에 보이게 만드는 것입니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "Sharing progress openly, including the parts that are stuck, gives colleagues a realistic picture and invites help before problems escalate.",
+     "ko": "막힌 부분까지 포함해 진행 상황을 솔직하게 공유하면, 동료들이 현실적인 그림을 볼 수 있고 문제가 커지기 전에 도움을 받을 수 있습니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "By contrast, tracking keystrokes or demanding constant status updates tends to signal suspicion, which quietly erodes the very trust it claims to protect.",
+     "ko": "반대로 키 입력을 추적하거나 끊임없이 상황 보고를 요구하면 의심의 신호를 보내게 되고, 그것은 지키겠다던 바로 그 신뢰를 조용히 갉아먹습니다."
+    },
+    {
+     "id": 20,
+     "p": 6,
+     "en": "Another practice is to set clear expectations about communication.",
+     "ko": "또 하나의 방법은 소통에 대한 기대치를 분명히 정하는 것입니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "If a team agrees that messages do not require an instant reply, nobody needs to read anything sinister into a few hours of silence.",
+     "ko": "메시지에 즉시 답할 필요가 없다고 팀이 합의해 두면, 몇 시간의 침묵에서 불길한 뜻을 읽어 낼 필요가 없습니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "Likewise, agreeing which conversations belong in writing and which deserve a call can prevent a great deal of friction.",
+     "ko": "마찬가지로 어떤 대화는 글로 하고 어떤 대화는 통화로 할지 정해 두면 많은 마찰을 막을 수 있습니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "These conventions may seem trivial, but they remove much of the guesswork that breeds misunderstanding.",
+     "ko": "이런 약속은 사소해 보일 수 있지만, 오해를 낳는 짐작을 상당 부분 없애 줍니다."
+    },
+    {
+     "id": 24,
+     "p": 7,
+     "en": "Then there is the matter of informal connection, which is easy to dismiss as a nice extra.",
+     "ko": "그다음은 비공식적인 교류의 문제인데, 이건 그냥 있으면 좋은 덤 정도로 치부하기 쉽습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "In my view, a few minutes of unstructured chat at the start of a meeting can do more for a team than an elaborate away day once a year.",
+     "ko": "제 생각에는 회의 시작 때 몇 분간 나누는 자유로운 잡담이 1년에 한 번 하는 거창한 야외 워크숍보다 팀에 더 큰 도움이 될 수 있습니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "It gives people a chance to see one another as whole human beings rather than as names attached to tasks.",
+     "ko": "그 시간은 서로를 업무에 붙은 이름이 아니라 온전한 사람으로 볼 기회를 줍니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "Once you know that a colleague is juggling a sick child or a noisy renovation next door, their late reply suddenly makes a lot more sense.",
+     "ko": "동료가 아픈 아이를 돌보느라 정신이 없거나 옆집 공사 소음에 시달리고 있다는 걸 알게 되면, 늦은 답장이 갑자기 훨씬 이해가 됩니다."
+    },
+    {
+     "id": 28,
+     "p": 8,
+     "en": "Leaders, of course, have a particular role to play here.",
+     "ko": "물론 리더들은 여기서 특별한 역할을 맡습니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "When a manager openly admits a mistake or says that they do not know the answer, it sends a powerful signal that honesty is safe.",
+     "ko": "관리자가 실수를 솔직히 인정하거나 답을 모른다고 말하면, 솔직해도 괜찮다는 강력한 신호가 됩니다."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "To some extent, trust flows downhill, and teams tend to mirror the vulnerability, or the defensiveness, that they see at the top.",
+     "ko": "어느 정도 신뢰는 위에서 아래로 흐르고, 팀은 윗사람에게서 보이는 솔직한 약함이나 방어적인 태도를 그대로 닮아 가는 경향이 있습니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "A leader who micromanages from a distance should not be surprised if people start hiding problems instead of raising them.",
+     "ko": "멀리서 사사건건 간섭하는 리더라면, 사람들이 문제를 꺼내는 대신 숨기기 시작해도 놀라서는 안 됩니다."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "Finally, it is worth remembering that trust is rebuilt in much the same way it is built: slowly and through small, consistent actions.",
+     "ko": "마지막으로, 신뢰는 쌓일 때와 거의 같은 방식으로, 즉 작고 꾸준한 행동을 통해 천천히 다시 쌓인다는 걸 기억할 필요가 있습니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "A single broken promise can cast a long shadow, but a steady record of keeping your word will eventually outweigh it.",
+     "ko": "깨진 약속 하나가 긴 그림자를 드리울 수 있지만, 약속을 꾸준히 지켜 온 기록이 결국 그것을 넘어설 겁니다."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "Whether we work across a desk or across time zones, reliability and goodwill remain the foundation of any team worth belonging to.",
+     "ko": "책상을 사이에 두고 일하든 시간대를 넘나들며 일하든, 믿음직함과 선의는 몸담을 가치가 있는 모든 팀의 토대로 남습니다."
+    },
+    {
+     "id": 35,
+     "p": 10,
+     "en": "Thank you very much for listening today.",
+     "ko": "오늘 들어 주셔서 정말 고맙습니다."
+    },
+    {
+     "id": 36,
+     "p": 10,
+     "en": "Wherever you happen to be working from, I hope your team feels a little closer after this, and I will see you next time.",
+     "ko": "어디에서 일하고 계시든, 이 방송을 듣고 팀이 조금 더 가깝게 느껴지길 바라며, 다음 시간에 뵙겠습니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "has your back",
+     "meaning": "네 편이 되어 주다, 든든히 지켜 주다",
+     "pos": "숙어",
+     "example": {
+      "en": "Don't worry about the meeting, because I have your back.",
+      "ko": "회의는 걱정 마세요. 제가 편들어 드릴게요."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "throw you under the bus",
+     "meaning": "(자기 살려고) 남을 희생양으로 삼다",
+     "pos": "숙어",
+     "example": {
+      "en": "He threw his teammate under the bus to avoid blame.",
+      "ko": "그는 비난을 피하려고 팀 동료를 희생양으로 삼았습니다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "escalate",
+     "meaning": "(문제가) 커지다, 악화되다",
+     "pos": "동사",
+     "example": {
+      "en": "The argument escalated quickly into a shouting match.",
+      "ko": "말다툼은 순식간에 고함치는 싸움으로 번졌습니다."
+     },
+     "sentence": 18
+    },
+    {
+     "word": "erodes",
+     "meaning": "서서히 약화시키다, 갉아먹다",
+     "pos": "동사",
+     "example": {
+      "en": "Constant lateness slowly erodes people's patience.",
+      "ko": "잦은 지각은 사람들의 인내심을 서서히 갉아먹습니다."
+     },
+     "sentence": 19
+    },
+    {
+     "word": "sinister",
+     "meaning": "불길한, 나쁜 의도가 있는",
+     "pos": "형용사",
+     "example": {
+      "en": "There was nothing sinister about his silence; he was simply tired.",
+      "ko": "그의 침묵에 나쁜 뜻은 없었습니다. 그냥 피곤했을 뿐이에요."
+     },
+     "sentence": 21
+    },
+    {
+     "word": "breeds",
+     "meaning": "(좋지 않은 것을) 낳다, 키우다",
+     "pos": "동사",
+     "example": {
+      "en": "Secrecy often breeds rumours in a small office.",
+      "ko": "작은 사무실에서는 비밀주의가 흔히 소문을 낳습니다."
+     },
+     "sentence": 23
+    },
+    {
+     "word": "micromanages",
+     "meaning": "사사건건 간섭하다",
+     "pos": "동사",
+     "example": {
+      "en": "Nobody enjoys working for a boss who micromanages every email.",
+      "ko": "이메일 하나하나까지 간섭하는 상사 밑에서 일하고 싶은 사람은 없습니다."
+     },
+     "sentence": 31
+    },
+    {
+     "word": "cast a long shadow",
+     "meaning": "오래도록 나쁜 영향을 남기다",
+     "pos": "숙어",
+     "example": {
+      "en": "The scandal cast a long shadow over the company's reputation.",
+      "ko": "그 추문은 회사 평판에 오래도록 그림자를 드리웠습니다."
+     },
+     "sentence": 33
+    }
+   ]
+  }
+ ]
+}

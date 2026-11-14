@@ -13,11 +13,13 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
- {build:64,notes:[
+ // 빌드 64는 EAS 한도로 올리지 못해 그 내용을 65에 함께 담는다(새 Expo 계정으로 빌드).
+ {build:65,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
+  '빌드 64 내용(라디오 피드백·링크 라디오)도 이번 빌드에 함께 들어 있어요.',
   '링크 라디오는 서버 함수(ai-helper)를 배포해 둬서 바로 써 볼 수 있어요. 한 편 만들 때 AI 사용료가 나와요.',
  ],items:[
-  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 64가 나오고 필요한 모듈이 모두 들어 있나요?'},
+  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 65가 나오고 필요한 모듈이 모두 들어 있나요?'},
   {id:'commute-bottom-bar',title:'2 · 통근 라디오 하단 고정',how:'통근 라디오 재생 버튼 줄이 맨 아래에 고정돼서, 예문이 나오고 사라져도 위아래로 움직이지 않나요? "녹음 준비 중·듣는 중" 표시가 없나요?'},
   {id:'long-radio-smooth',title:'3 · 긴 라디오 문장 넘김',how:'대본을 보면서 들을 때 다음 문장으로 넘어가도 화면이 버벅이거나 밀리지 않나요?'},
   {id:'long-radio-settings',title:'4 · 긴 라디오 보기 설정',how:'대본 위 "18/30" 줄과 "문장을 누르면…" 안내가 없고, 재생바 설정 버튼에 한글 뜻·읽기·큰 글자가 있나요? 한글 뜻을 켜면 모든 문장에 뜻이 나오나요? 토글이 앱 색인가요?'},
@@ -25,6 +27,10 @@ export const BUILD_CHECKS:BuildChecklist[]=[
   {id:'link-radio-make',title:'6 · 링크로 라디오 만들기',how:'첫 화면 오른쪽 위 +로 유튜브 링크를 넣고 프로그램·길이를 고르면, AI 대본이 한 블록에 한 문장씩 나오나요? 고치고 표지를 고른 뒤 라디오 생성 → 지금 듣기가 되나요?'},
   {id:'link-radio-program',title:'7 · 만든 라디오 위치',how:'고른 프로그램(내 링크 라디오·N2·새 프로그램)에 회차가 들어가고, 고른 표지로 보이나요?'},
   {id:'strange-sheet',title:'8 · 이상해요 남기기',how:'두 손가락으로 연 창의 메모 칸이 여러 줄이고, 지금 화면에 "LongRadio > 대본"처럼 안쪽 화면까지 나오나요?'},
+  {id:'english-radio',title:'9 · 영어 긴 라디오',how:'긴 라디오 목록에 영어 B2 · C1 · C2가 5편씩 있고, 대본이 한 블록에 한 문장씩 나오며 한글 뜻도 보이나요?'},
+  {id:'english-radio-words',title:'10 · 영어 단어 고르기·따라 말하기',how:'영어 대본에서 꾹 눌러 끌면 단어 단위로 칠해지나요? 듣기 전 단어 카드와 따라 말하기가 영어로 되나요?'},
+  {id:'radio-sound',title:'11 · 라디오 음질',how:'일본어·영어 긴 라디오 문장 소리에 지지직거림 없이 깨끗하게 들리나요? 앞뒤가 잘리거나 빈 시간이 길지 않나요?'},
+  {id:'backup-once',title:'12 · 백업',how:'설정에서 "지금 백업"을 누르면 성공하고, 백업 복구로 최신 백업이 열리나요?'},
   {id:'later-link-no-captions',title:'나중에 · 자막 없는 영상',how:'자막이 없는 영상 링크를 넣으면 내용 붙여 넣기 칸이 나오고, 붙여 넣은 내용으로 대본이 만들어지나요?',later:true},
  ]},
  {build:63,notes:[

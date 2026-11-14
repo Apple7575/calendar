@@ -5,7 +5,9 @@ test('all ten N2 episodes and the original N3 remain in distinct browsable colle
  const programs=longRadioPrograms(),collections=radioCollections(programs);
  expect(collections.find(c=>c.id==='n2')?.episodes).toHaveLength(10);
  expect(collections.find(c=>c.id==='original')?.episodes[0]).toBe(programs[0]);
- expect(collections.flatMap(c=>c.episodes)).toEqual([...programs.slice(1),programs[0]]);
+ // 일본어 묶음(N2 → N3) 뒤에 영어 B2 · C1 · C2가 온다.
+ const ja=programs.filter(p=>p.lang!=='en'),en=programs.filter(p=>p.lang==='en');
+ expect(collections.flatMap(c=>c.episodes)).toEqual([...ja.slice(1),ja[0],...en]);
 });
 test('practice display sentences retain exact parent/offsets and do not invent sentence audio or Korean',()=>{
  const program=longRadioPrograms().find(p=>p.id==='n2-09')!,lines=shadowLines(program);

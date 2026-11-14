@@ -41,7 +41,8 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
  useEffect(()=>{
   const id=++req.current,term=word.trim().normalize('NFC'),ja=sentence?.ja??'',immediate=firstAsk.current;firstAsk.current=false;
   setFinding(false);
-  if(saved||touched.current||!term||term.length>WORD_LIMIT||!ja.normalize('NFC').includes(term)||known(term))return;
+  // 단어 뜻 AI(word_meaning)는 일본어용이라 영어 라디오에서는 부르지 않는다(듣기 전 단어 뜻은 그대로 채워짐).
+  if(source.program.lang==='en'||saved||touched.current||!term||term.length>WORD_LIMIT||!ja.normalize('NFC').includes(term)||known(term))return;
   const timer=setTimeout(()=>{
    if(!alive.current||req.current!==id)return;
    setFinding(true);

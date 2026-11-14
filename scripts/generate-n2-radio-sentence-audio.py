@@ -31,7 +31,12 @@ MANIFEST = RADIO / 'radio-sentence-audio-manifest.json'
 CACHE = ROOT / '.cache/radio-tts/raw'
 MODEL = os.environ.get('RADIO_TTS_MODEL', 'gpt-4o-mini-tts-2025-12-15')  # GMS only serves the undated alias: RADIO_TTS_MODEL=gpt-4o-mini-tts
 VOICE = 'cedar'
-SPEED = .95
+# 11/14 대표님 음질 비교(A/B/C): 0.95배 + MP3 재압축(A)은 지지직, 1.0배 원본(B)이 깨끗했다.
+# 그래서 무손실 WAV로 받아 앞뒤만 자르고 MP3는 한 번만 만든다(128k). 속도는 단어카드처럼 1.0.
+SPEED = float(os.environ.get('RADIO_TTS_SPEED', '1.0'))
+FORMAT = 'wav'
+MP3_BITRATE = '128k'
+STALE_CLIP = re.compile(r'^(s\d{3}|w\d\d|e\d\d)-[0-9a-f]{12}\.mp3$')
 # Same narrator as the grouped clips (generate-n2-radio-audio.py), told it is one sentence of a longer talk.
 SENTENCE_INSTRUCTIONS = '標準的な日本語の落ち着いたラジオの語り手として、自然な抑揚で読んでください。中上級の日本語学習者向けです。これは長い話の中の一文です。本文だけを一度読み、前置き、説明、翻訳、繰り返しを追加しないでください。句読点に自然な短い間を置き、単語ごとに区切らないでください。'
 # Same wording as the word deck audio (n2-generate-corpus-audio.mjs).
@@ -63,7 +68,7 @@ def request_hash(payload: dict) -> str:
 def build_jobs(only: str, programs_filter: set[str] | None) -> list[dict]:
     jobs = []
     def add(kind, key, program, stem, text, instructions, folder):
-        payload = dict(model=MODEL, voice=VOICE, input=text, instructions=instructions, response_format='mp3', speed=SPEED)
+        payload = dict(model=MODEL, voice=VOICE, input=text, instructions=instructions, response_format=FORMAT, speed=SPEED)
         digest = request_hash(payload)
         dest = folder / f'{stem}-{digest[:12]}.mp3'
         jobs.append(dict(kind=kind, key=key, program=program, payload=payload, hash=digest, dest=dest))
@@ -124,9 +129,25 @@ def trim(raw: Path, dest: Path, minimum: float):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix('.tmp.mp3')
     checked(['ffmpeg', '-v', 'error', '-y', '-i', str(raw), '-ss', str(start), '-t', str(end - start), '-ar', '24000', '-ac', '1',
-             '-codec:a', 'libmp3lame', '-b:a', '96k', '-write_xing', '1', str(tmp)])
+             '-codec:a', 'libmp3lame', '-b:a', MP3_BITRATE, '-write_xing', '1', str(tmp)])
     checked(['ffmpeg', '-v', 'error', '-i', str(tmp), '-f', 'null', '-'])
     tmp.replace(dest)
+
+
+def raw_path(job: dict) -> Path:
+    return CACHE / f"{job['hash']}.{job['payload'].get('response_format', 'mp3')}"
+
+
+def prune_stale(jobs: list[dict]) -> int:
+    """Remove an older clip only when the current clip for the same stem is ready in the same folder."""
+    current = {j['dest'] for j in jobs}
+    ready_stems = {(j['dest'].parent, j['dest'].name.split('-')[0]) for j in jobs if j['dest'].exists()}
+    removed = 0
+    for folder in {j['dest'].parent for j in jobs}:
+        for f in folder.glob('*.mp3'):
+            if STALE_CLIP.match(f.name) and f not in current and (folder, f.name.split('-')[0]) in ready_stems:
+                f.unlink(); removed += 1
+    return removed
 
 
 def manifest_row(job: dict, generated: bool) -> dict:
@@ -156,7 +177,7 @@ def main():
     cps = chars_per_second()
     ready = [j for j in jobs if j['dest'].exists()]
     pending = [j for j in jobs if not j['dest'].exists()]
-    cached = [j for j in pending if (CACHE / f"{j['hash']}.mp3").exists()]
+    cached = [j for j in pending if raw_path(j).exists()]
     summary = dict(mode='generate' if args.generate else 'dry-run', only=args.only, charsPerSecond=round(cps, 2),
                    all=estimate(jobs, cps), ready=len(ready), pending=estimate(pending, cps), rawCached=len(cached),
                    byKind={k: estimate([j for j in pending if j['kind'] == k], cps) for k in ('sentence', 'word', 'example')})
@@ -187,7 +208,7 @@ def main():
     lock, spent, created, failures = threading.Lock(), [0.0], [0], []
 
     def run(job):
-        raw = CACHE / f"{job['hash']}.mp3"
+        raw = raw_path(job)
         generated = False
         if not raw.exists():
             cost = estimate([job], cps)['estimatedUSD']
@@ -243,6 +264,7 @@ def main():
                     save()
             print(f"{created[0]}/{len(nxt)} {row['key']} {row['duration']:.1f}s", flush=True)
     save()
+    print('old clips removed:', prune_stale(jobs))
     subprocess.run([sys.executable, str(ROOT / 'scripts/build-radio-sentence-audio-map.py')], check=True)
     left = len([j for j in jobs if not j['dest'].exists()])
     print(json.dumps(dict(created=created[0], failed=len(failures), estimatedSpentUSD=round(spent[0], 3), stillPending=left), indent=1))
