@@ -1,4 +1,4 @@
-import {dayStats,guessKind,isLive,LIMITS,normalizeJudgement,parseIsoDuration,parseRss,placeDay,swapIn,videoDayKey,type Candidate,type Placement,type Verdict,type VideoKind,type WatchRow} from '../../supabase/functions/_shared/videoCuration';
+import {candidateFromRow,countToday,dayStats,guessKind,hasInterests,isLive,judgePatches,judgePrompt,JUDGE_SCHEMA,LIMITS,normalizeJudgement,VIDEO_CATEGORIES,type InterestProfile,parseIsoDuration,parseRss,placeDay,swapIn,videoDayKey,type Candidate,type Placement,type Verdict,type VideoKind,type WatchRow} from '../../supabase/functions/_shared/videoCuration';
 
 const cand=(i:number,kind:VideoKind,o:Partial<Candidate>={}):Candidate=>({videoId:`${kind}${i}`,channelId:'c',kind,publishedAt:new Date(Date.UTC(2026,10,1,0,0,i)).toISOString(),verdict:null,score:0,...o});
 const pl=(id:string,kind:VideoKind,slot:'today'|'review'='today'):Placement=>({videoId:id,kind,slot,reason:slot==='review'?'overflow':null,aiRank:null});
@@ -117,27 +117,110 @@ describe('dayStats',()=>{
    {videoId:'4',kind:'normal',status:'done',watchedS:30,category:'과학'},
    {videoId:'5',kind:'shorts',status:'done',watchedS:20,category:'x'},
    {videoId:'6',kind:'shorts',status:'unwatched',watchedS:5,category:null},
+   {videoId:'7',kind:'normal',status:'watching',watchedS:7,category:''},
   ];
-  expect(dayStats(rows)).toEqual({normal:{done:2,total:3,watchedS:180},shorts:{done:1,watchedS:25},byCategory:{'과학':130,'기타':50}});
+  expect(dayStats(rows)).toEqual({normal:{done:2,total:4,watchedS:187},shorts:{done:1,watchedS:25},byCategory:{'과학':130,'기타':57}});
  });
 });
 
 describe('normalizeJudgement',()=>{
  it('정리',()=>{
   const r=normalizeJudgement({items:[
-   {id:'a',verdict:'fit',score:150.7,category:' 과학 ',topic:' T ',summary:'S',relevance:'R'},
+   {id:'a',verdict:'fit',score:150.7,category:' 우주 / 과학 ',topic:' T ',summary:'S',relevance:'R'},
    {id:'b',verdict:'wow',score:-5,category:'x',topic:'',summary:'S',relevance:'R'},
    {id:'zzz',verdict:'fit',score:1,category:'x',topic:'t',summary:'s',relevance:'r'},
    {id:'c',verdict:'unfit',score:'oops',category:5,topic:'t'.repeat(400),summary:'s',relevance:null},
   ]},['a','b','c']);
   expect(Object.keys(r).sort()).toEqual(['a','b','c']);
-  expect(r.a).toEqual({verdict:'fit',score:100,category:'과학',preview:{topic:'T',summary:'S',relevance:'R'}});
-  expect(r.b).toMatchObject({verdict:'unsure',score:0,preview:null});
+  expect(r.a).toEqual({verdict:'fit',score:100,category:'우주 / 과학',preview:{topic:'T',summary:'S',relevance:'R'}});
+  expect(r.b).toMatchObject({verdict:'unsure',score:0,preview:null,category:'기타'});
   expect(r.c.score).toBe(0);
+  expect(r.c.category).toBe('기타');
   expect(r.c.preview?.topic).toHaveLength(300);
   expect(r.c.preview?.relevance).toBe('');
  });
  it('모양이 틀리면 {}',()=>{
   for(const v of [null,undefined,'x',5,{},{items:'no'},[]])expect(normalizeJudgement(v,['a'])).toEqual({});
+ });
+});
+
+describe('judgePrompt',()=>{
+ const p:InterestProfile={categories:['AI / 딥러닝'],likes:'강화학습',formats:'강의',excludes:'코인',extra:'20분 이상'};
+ const item=(id:string,o:Partial<Parameters<typeof judgePrompt>[1][number]>={})=>({id,title:'제목'+id,description:'설명',channel:'채널',durationS:600,kind:'normal' as VideoKind,...o});
+ it('system은 고정 원칙과 출력 모양을 말한다',()=>{
+  const {system}=judgePrompt(p,[item('a')]);
+  expect(system).toContain('사용자가 직접 적은 관심사만 기준으로 판단한다. 관심사를 넓히거나 추측하지 않는다. 제목·설명에 없는 내용은 쓰지 않는다. 판단이 어려우면 unsure.');
+  for(const k of ['verdict','score','category','topic','summary','relevance','shorts'])expect(system).toContain(k);
+  for(const c of VIDEO_CATEGORIES)expect(system).toContain(c);
+ });
+ it('user에는 관심사와 영상이 들어가고 설명은 1500자로 자른다',()=>{
+  const {user}=judgePrompt(p,[item('a',{description:'가'.repeat(2000)}),item('b',{kind:'shorts',durationS:30})]);
+  const j=JSON.parse(user);
+  expect(j.interests).toEqual({categories:['AI / 딥러닝'],likes:'강화학습',formats:'강의',excludes:'코인',extra:'20분 이상'});
+  expect(j.videos).toHaveLength(2);
+  expect(j.videos[0]).toMatchObject({id:'a',title:'제목a',channel:'채널',durationS:600,kind:'normal'});
+  expect(j.videos[0].description).toHaveLength(1500);
+  expect(j.videos[1].kind).toBe('shorts');
+ });
+});
+
+describe('JUDGE_SCHEMA',()=>{
+ it('strict json_schema에 맞게 모든 칸이 required',()=>{
+  const it=JUDGE_SCHEMA.schema.properties.items.items;
+  expect(JUDGE_SCHEMA.schema.required).toEqual(['items']);
+  expect([...it.required].sort()).toEqual(Object.keys(it.properties).sort());
+  expect(it.additionalProperties).toBe(false);
+  expect(it.properties.verdict.enum).toEqual(['fit','unsure','unfit']);
+  expect(it.properties.category.enum).toEqual([...VIDEO_CATEGORIES]);
+ });
+});
+
+describe('hasInterests',()=>{
+ const empty:InterestProfile={categories:[],likes:'',formats:'',excludes:'',extra:''};
+ it('카테고리나 글이 하나라도 있으면 true',()=>{
+  expect(hasInterests(empty)).toBe(false);
+  expect(hasInterests({...empty,likes:'   '})).toBe(false);
+  expect(hasInterests(null)).toBe(false);
+  expect(hasInterests({...empty,categories:['여행']})).toBe(true);
+  expect(hasInterests({...empty,extra:'x'})).toBe(true);
+ });
+});
+
+describe('judgePatches',()=>{
+ const now='2026-11-15T00:00:00.000Z';
+ const judged={
+  a:{verdict:'fit' as Verdict,score:80,category:'여행',preview:{topic:'t',summary:'s',relevance:'r'}},
+  s:{verdict:'fit' as Verdict,score:70,category:'여행',preview:{topic:'t',summary:'s',relevance:'r'}},
+ };
+ it('판정은 저장하고, 쇼츠 미리보기는 비우고, 답이 없으면 ai_error',()=>{
+  const r=judgePatches(judged,[{id:'a',kind:'normal'},{id:'s',kind:'shorts'},{id:'m',kind:'normal'}],now,null);
+  expect(r.a).toEqual({verdict:'fit',score:80,category:'여행',preview:{topic:'t',summary:'s',relevance:'r'},judged_at:now,ai_error:null});
+  expect(r.s).toMatchObject({preview:null});
+  expect(r.m).toEqual({ai_error:'missing'});
+ });
+ it('묶음이 실패하면 모두 ai_error',()=>{
+  expect(judgePatches({},[{id:'a',kind:'normal'}],now,'budget')).toEqual({a:{ai_error:'budget'}});
+  expect(judgePatches(judged,[{id:'a',kind:'normal'}],now,'http')).toEqual({a:{ai_error:'http'}});
+ });
+});
+
+describe('candidateFromRow',()=>{
+ const row={videoId:'v',channelId:'c',kind:'normal' as VideoKind,publishedAt:'2026-11-14T00:00:00Z',verdict:null,score:null,judgedAt:null,aiError:null};
+ it('AI 없이는 그대로 후보',()=>{
+  expect(candidateFromRow(row,false)).toEqual({videoId:'v',channelId:'c',kind:'normal',publishedAt:'2026-11-14T00:00:00Z',verdict:null,score:0,aiFailed:false});
+ });
+ it('AI로 고를 때 아직 판정 전이면 다음 실행까지 기다린다',()=>{
+  expect(candidateFromRow(row,true)).toBeNull();
+ });
+ it('판정됐으면 점수와 판정, 실패했으면 aiFailed',()=>{
+  expect(candidateFromRow({...row,verdict:'fit',score:90,judgedAt:'x'},true)).toMatchObject({verdict:'fit',score:90,aiFailed:false});
+  expect(candidateFromRow({...row,aiError:'http'},true)).toMatchObject({aiFailed:true,verdict:null});
+ });
+});
+
+describe('countToday',()=>{
+ it('관심 없음 영상은 오늘 개수에서 뺀다',()=>{
+  const rows=[{videoId:'a',kind:'normal' as VideoKind},{videoId:'b',kind:'normal' as VideoKind},{videoId:'s',kind:'shorts' as VideoKind},{videoId:'x',kind:'weird' as any}];
+  expect(countToday(rows,new Set(['b']))).toEqual({normal:1,shorts:1});
  });
 });

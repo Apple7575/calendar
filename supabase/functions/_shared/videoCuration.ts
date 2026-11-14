@@ -9,6 +9,7 @@ export type Placement={videoId:string;kind:VideoKind;slot:'today'|'review';reaso
 export type RssEntry={videoId:string;channelId:string;title:string;publishedAt:string};
 export type VideoMeta={videoId:string;durationS:number|null;liveBroadcastContent:string|null;hasLiveDetails:boolean};
 export type WatchRow={videoId:string;kind:VideoKind;status:WatchStatus;watchedS:number;category:string|null};
+export const VIDEO_CATEGORIES=['AI / 딥러닝','프로그래밍','로봇 / 피지컬 AI','우주 / 과학','여행','경제 / 비즈니스','기타'] as const;
 export type DayStats={normal:{done:number;total:number;watchedS:number};shorts:{done:number;watchedS:number};byCategory:Record<string,number>};
 
 const HOUR=3600000;
@@ -108,7 +109,7 @@ export function dayStats(rows:WatchRow[]):DayStats{
    s.normal.total+=1;
    if(r.status==='done')s.normal.done+=1;
    s.normal.watchedS+=r.watchedS;
-   const k=r.category??'기타';
+   const k=r.category||'기타';
    s.byCategory[k]=(s.byCategory[k]??0)+r.watchedS;
   }else{
    if(r.status==='done')s.shorts.done+=1;
@@ -118,7 +119,8 @@ export function dayStats(rows:WatchRow[]):DayStats{
  return s;
 }
 
-type Judged={verdict:Verdict;score:number;category:string;preview:{topic:string;summary:string;relevance:string}|null};
+export type Judged={verdict:Verdict;score:number;category:string;preview:{topic:string;summary:string;relevance:string}|null};
+const CATEGORY_SET=new Set<string>(VIDEO_CATEGORIES);
 
 const str=(v:unknown)=>typeof v==='string'?v.trim().slice(0,300):'';
 
@@ -136,7 +138,8 @@ export function normalizeJudgement(raw:unknown,ids:string[]):Record<string,Judge
   const score=Math.round(Math.min(100,Math.max(0,n)));
   const topic=str(o.topic);
   const summary=str(o.summary);
-  out[o.id]={verdict,score,category:str(o.category),preview:topic&&summary?{topic,summary,relevance:str(o.relevance)}:null};
+  const cat=str(o.category);
+  out[o.id]={verdict,score,category:CATEGORY_SET.has(cat)?cat:'기타',preview:topic&&summary?{topic,summary,relevance:str(o.relevance)}:null};
  }
  return out;
 }
@@ -172,4 +175,103 @@ export function planRun(cands:Candidate[],opts:{blocked:Set<string>;useAi:boolea
   used[p.kind]+=1;
   return {...p,aiRank:used[p.kind]};
  });
+}
+
+// ── AI 판단(Task 9) ─────────────────────────────────────
+
+export type InterestProfile={categories:string[];likes:string;formats:string;excludes:string;extra:string};
+export type JudgeItem={id:string;title:string;description:string;channel:string;durationS:number|null;kind:VideoKind};
+export const JUDGE_BATCH=20;
+export const JUDGE_DESC_LIMIT=1500;
+
+/** 관심사 칸이 하나라도 차 있으면 AI로 고른다. 비어 있으면 최신순(설정 안내는 앱에서). */
+export function hasInterests(p:InterestProfile|null|undefined):boolean{
+ if(!p)return false;
+ return (p.categories??[]).length>0||[p.likes,p.formats,p.excludes,p.extra].some(t=>typeof t==='string'&&t.trim()!=='');
+}
+
+const JUDGE_RULES='사용자가 직접 적은 관심사만 기준으로 판단한다. 관심사를 넓히거나 추측하지 않는다. 제목·설명에 없는 내용은 쓰지 않는다. 판단이 어려우면 unsure.';
+
+export function judgePrompt(p:InterestProfile,items:JudgeItem[]):{system:string;user:string}{
+ const system=[
+  '너는 사용자가 구독한 유튜브 채널의 새 영상을 사용자의 관심사에 맞는지 판단하는 도우미다.',
+  JUDGE_RULES,
+  "'빼고 싶은 것'에 해당하면 unfit.",
+  '출력: {"items":[...]} JSON. 영상마다 하나씩, 입력의 id를 그대로 쓴다.',
+  '- id: 입력 영상의 id',
+  '- verdict: fit(관심사에 맞음) | unsure(애매함) | unfit(맞지 않음)',
+  '- score: 0~100 정수, 관심사와 맞는 정도',
+  `- category: 다음 중 하나 — ${VIDEO_CATEGORIES.join(', ')}`,
+  '- topic: 핵심 주제 한 줄(한국어)',
+  '- summary: 제목·설명에 있는 내용만으로 2~3문장 요약(한국어)',
+  '- relevance: 사용자가 적은 관심사와 어떻게 연결되는지 한 문장(한국어). 연결이 없으면 빈 문자열',
+  'kind가 shorts인 영상은 topic·summary·relevance를 빈 문자열로 둔다.',
+ ].join('\n');
+ const user=JSON.stringify({
+  interests:{categories:p.categories,likes:p.likes,formats:p.formats,excludes:p.excludes,extra:p.extra},
+  videos:items.map(i=>({id:i.id,title:i.title,description:(i.description??'').slice(0,JUDGE_DESC_LIMIT),channel:i.channel,durationS:i.durationS,kind:i.kind})),
+ });
+ return {system,user};
+}
+
+/** chat completions response_format용 json_schema(strict: 모든 칸 required, additionalProperties false). */
+export const JUDGE_SCHEMA={
+ name:'video_judgements',
+ schema:{
+  type:'object',
+  additionalProperties:false,
+  required:['items'],
+  properties:{
+   items:{
+    type:'array',
+    items:{
+     type:'object',
+     additionalProperties:false,
+     required:['id','verdict','score','category','topic','summary','relevance'],
+     properties:{
+      id:{type:'string'},
+      verdict:{type:'string',enum:['fit','unsure','unfit']},
+      score:{type:'integer'},
+      category:{type:'string',enum:[...VIDEO_CATEGORIES]},
+      topic:{type:'string'},
+      summary:{type:'string'},
+      relevance:{type:'string'},
+     },
+    },
+   },
+  },
+ },
+};
+
+export type JudgePatch={verdict:Verdict;score:number;category:string;preview:Judged['preview'];judged_at:string;ai_error:null}|{ai_error:string};
+
+/** 묶음 결과를 videos에 저장할 patch로. failure가 있으면 묶음 전체가 실패, 답이 빠진 영상은 'missing'. 쇼츠는 미리보기 없음. */
+export function judgePatches(judged:Record<string,Judged>,items:{id:string;kind:VideoKind}[],now:string,failure:string|null):Record<string,JudgePatch>{
+ const out:Record<string,JudgePatch>={};
+ for(const it of items){
+  const j=failure?undefined:judged[it.id];
+  if(failure)out[it.id]={ai_error:failure};
+  else if(!j)out[it.id]={ai_error:'missing'};
+  else out[it.id]={verdict:j.verdict,score:j.score,category:j.category,preview:it.kind==='shorts'?null:j.preview,judged_at:now,ai_error:null};
+ }
+ return out;
+}
+
+export type CandidateRow={videoId:string;channelId:string;kind:VideoKind;publishedAt:string;verdict:Verdict|null;score:number|null;judgedAt:string|null;aiError:string|null};
+
+/** videos 줄을 후보로. AI로 고를 때 아직 판정도 실패도 없는 영상은 null(다음 실행까지 기다린다). */
+export function candidateFromRow(r:CandidateRow,useAi:boolean):Candidate|null{
+ const aiFailed=!r.judgedAt&&!!r.aiError;
+ if(useAi&&!r.judgedAt&&!aiFailed)return null;
+ return {videoId:r.videoId,channelId:r.channelId,kind:r.kind,publishedAt:r.publishedAt,verdict:r.verdict??null,score:r.score??0,aiFailed};
+}
+
+/** 오늘 today 개수. 관심 없음(blocked) 영상은 오늘에서 빠진 것이라 세지 않는다. */
+export function countToday(rows:{videoId:string;kind:VideoKind}[],blocked:Set<string>):Record<VideoKind,number>{
+ const n:Record<VideoKind,number>={normal:0,shorts:0};
+ for(const r of rows){
+  if(blocked.has(r.videoId))continue;
+  if(r.kind==='normal'||r.kind==='shorts')n[r.kind]+=1;
+ }
+ return n;
 }

@@ -1,17 +1,26 @@
-// 오늘의 영상 모으기 Edge Function (1단계: AI 없이).
+// 오늘의 영상 모으기 Edge Function.
 //  1) 인증: x-video-cron 헤더가 VIDEO_CRON_SECRET과 같으면 예약 모드(채널이 있는 모든 사용자),
 //     아니면 Authorization JWT의 사용자 하나. DB는 service role client로만 읽고 쓴다.
 //  2) 사용자마다: video_runs running → RSS로 새 영상 모으기 → videos.list로 길이·생방송 확인
-//     → (Task 9: AI 판정 자리) → 오늘 목록 만들기 → video_runs done/failed.
+//     → AI 판정(관심사가 있을 때만) → 오늘 목록 만들기 → video_runs done/failed.
 //  응답: { ok: true, day, added: { today, review } }
 //
 // 배포(아직 안 함):
-//   supabase secrets set VIDEO_CRON_SECRET=...   (GOOGLE_CLIENT_ID/SECRET은 google-token-refresh와 공유)
+//   supabase secrets set VIDEO_CRON_SECRET=...   (GOOGLE_CLIENT_ID/SECRET은 google-token-refresh와 공유,
+//   OPENAI_API_KEY·HELPER_MODEL은 ai-helper와 공유)
 //   supabase functions deploy video-curate
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
+  candidateFromRow,
+  countToday,
   freshEntries,
+  hasInterests,
+  judgePatches,
+  judgePrompt,
+  normalizeJudgement,
+  JUDGE_BATCH,
+  JUDGE_SCHEMA,
   guessKind,
   isLive,
   parseIsoDuration,
@@ -20,10 +29,15 @@ import {
   videoDayKey,
   type Candidate,
   type ChannelRow,
+  type InterestProfile,
+  type JudgeItem,
   type RssEntry,
   type VideoKind,
 } from "../_shared/videoCuration.ts";
 import { accessTokenFor } from "../_shared/googleAccess.ts";
+import { meterFor } from "../_shared/aiUsageClient.ts";
+import type { Meter } from "../_shared/aiUsage.ts";
+import { effortFor, modelFor } from "../_shared/models.ts";
 
 type Admin = SupabaseClient;
 type Added = { today: number; review: number };
@@ -35,6 +49,9 @@ const META_BATCH = 50;
 const UNCHECKED_LIMIT = 500;
 const CANDIDATE_LIMIT = 300; // 최근 확인된 영상 중 이만큼만 후보로 본다(PostgREST 1000줄 상한 아래)
 const IN_CHUNK = 100;
+const JUDGE_LIMIT = 100; // 한 번 실행에 판정할 영상 수(20개씩 5번). 남은 영상은 다음 실행에서
+const JUDGE_MAX_TOKENS = 12000;
+const JUDGE_TIMEOUT_MS = 90000;
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -252,8 +269,116 @@ async function checkMeta(admin: Admin, userId: string): Promise<void> {
   }
 }
 
-// ── (Task 9 자리) AI 판정 ──────────────────────────────────
-// checkMeta 다음, buildDay 앞에서 judged_at 없는 영상을 판정하고 buildDay를 useAi:true로 부른다.
+// ── 5b. AI 판정 ──────────────────────────────────────────
+
+async function loadInterests(admin: Admin, userId: string): Promise<InterestProfile | null> {
+  const row = must(
+    await admin.from("video_interests").select("categories, likes, formats, excludes, extra").eq("user_id", userId).maybeSingle(),
+    "video_interests"
+  ) as { categories: string[] | null; likes: string | null; formats: string | null; excludes: string | null; extra: string | null } | null;
+  if (!row) return null;
+  return {
+    categories: row.categories ?? [],
+    likes: row.likes ?? "",
+    formats: row.formats ?? "",
+    excludes: row.excludes ?? "",
+    extra: row.extra ?? "",
+  };
+}
+
+/** ai-helper의 requestOpenAI와 같은 모양: chat completions + json_schema, 저장 안 함, 사용량 기록. */
+async function requestOpenAI(
+  options: { system: string; user: string; maxTokens: number; jsonSchema: { name: string; schema: unknown } },
+  meter: Meter
+): Promise<string> {
+  const model = modelFor("helper", (k) => Deno.env.get(k));
+  const res = await fetchWithTimeout("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}`,
+    },
+    body: JSON.stringify({
+      model,
+      store: false,
+      max_completion_tokens: options.maxTokens,
+      reasoning_effort: effortFor(model, "lightest"),
+      response_format: { type: "json_schema", json_schema: { ...options.jsonSchema, strict: true } },
+      messages: [
+        { role: "system", content: options.system },
+        { role: "user", content: options.user },
+      ],
+    }),
+  }, JUDGE_TIMEOUT_MS);
+  const body = await res.json();
+  await meter.record(model, body);
+  if (!res.ok) throw new Error(body?.error?.message ?? `openai_http_${res.status}`);
+  return body?.choices?.[0]?.message?.content ?? "";
+}
+
+type JudgeRow = { video_id: string; channel_id: string; kind: VideoKind; title: string; description: string | null; duration_s: number | null };
+
+/** 아직 목록에 없는 영상 중 판정도 실패도 없는 것을 20개씩 판정해 videos에 저장한다. 한도에 막히면 ai_error 'budget'. */
+async function judgeVideos(admin: Admin, userId: string, interests: InterestProfile): Promise<void> {
+  const rows = must(
+    await admin
+      .from("videos")
+      .select("video_id, channel_id, kind, title, description, duration_s")
+      .eq("user_id", userId)
+      .not("checked_at", "is", null)
+      .eq("live", false)
+      .not("kind", "is", null)
+      .is("judged_at", null)
+      .is("ai_error", null)
+      .order("published_at", { ascending: false })
+      .limit(JUDGE_LIMIT),
+    "videos(unjudged)"
+  ) as JudgeRow[];
+  if (rows.length === 0) return;
+
+  const placed = new Set<string>();
+  for (const part of chunks(rows.map((r) => r.video_id), IN_CHUNK)) {
+    const items = must(
+      await admin.from("video_items").select("video_id").eq("user_id", userId).in("video_id", part),
+      "video_items(placed)"
+    ) as { video_id: string }[];
+    items.forEach((r) => placed.add(r.video_id));
+  }
+  const todo = rows.filter((r) => !placed.has(r.video_id));
+  if (todo.length === 0) return;
+
+  const channels = must(
+    await admin.from("video_channels").select("channel_id, title").eq("user_id", userId),
+    "video_channels(titles)"
+  ) as { channel_id: string; title: string }[];
+  const channelTitle = new Map(channels.map((c) => [c.channel_id, c.title]));
+
+  for (const batch of chunks(todo, JUDGE_BATCH)) {
+    const items: JudgeItem[] = batch.map((r) => ({
+      id: r.video_id,
+      title: r.title,
+      description: r.description ?? "",
+      channel: channelTitle.get(r.channel_id) ?? "",
+      durationS: r.duration_s,
+      kind: r.kind,
+    }));
+    const ids = items.map((i) => i.id);
+    let failure: string | null = null;
+    let raw: unknown = null;
+    const meter = await meterFor(userId, "video-curate", { checkAllowList: false });
+    if (meter.blocked) failure = "budget";
+    else {
+      try {
+        const { system, user } = judgePrompt(interests, items);
+        raw = JSON.parse(await requestOpenAI({ system, user, maxTokens: JUDGE_MAX_TOKENS, jsonSchema: JUDGE_SCHEMA }, meter));
+      } catch (e) {
+        failure = (e instanceof Error ? e.message : String(e)).slice(0, 200) || "openai_error";
+      }
+    }
+    const patches = judgePatches(normalizeJudgement(raw, ids), items, new Date().toISOString(), failure);
+    await pool(ids, FEED_PARALLEL, (id) => updateVideo(admin, userId, id, patches[id]));
+  }
+}
 
 // ── 6. 오늘 목록 만들기 ───────────────────────────────────
 
@@ -262,7 +387,7 @@ async function buildDay(admin: Admin, userId: string, day: string, opts: { useAi
   const vids = must(
     await admin
       .from("videos")
-      .select("video_id, channel_id, kind, published_at, verdict, score")
+      .select("video_id, channel_id, kind, published_at, verdict, score, judged_at, ai_error")
       .eq("user_id", userId)
       .not("checked_at", "is", null)
       .eq("live", false)
@@ -270,7 +395,16 @@ async function buildDay(admin: Admin, userId: string, day: string, opts: { useAi
       .order("published_at", { ascending: false })
       .limit(CANDIDATE_LIMIT),
     "videos(candidates)"
-  ) as { video_id: string; channel_id: string; kind: VideoKind; published_at: string; verdict: Candidate["verdict"]; score: number | null }[];
+  ) as {
+    video_id: string;
+    channel_id: string;
+    kind: VideoKind;
+    published_at: string;
+    verdict: Candidate["verdict"];
+    score: number | null;
+    judged_at: string | null;
+    ai_error: string | null;
+  }[];
   if (vids.length === 0) return { today: 0, review: 0 };
 
   const ids = vids.map((v) => v.video_id);
@@ -289,26 +423,41 @@ async function buildDay(admin: Admin, userId: string, day: string, opts: { useAi
     watch.forEach((r) => blocked.add(r.video_id));
   }
 
+  // AI로 고를 때 아직 판정 전인 영상은 넣지 않고 다음 실행까지 기다린다.
   const cands: Candidate[] = vids
     .filter((v) => !placed.has(v.video_id))
-    .map((v) => ({
-      videoId: v.video_id,
-      channelId: v.channel_id,
-      kind: v.kind,
-      publishedAt: v.published_at,
-      verdict: v.verdict ?? null,
-      score: v.score ?? 0,
-    }));
+    .map((v) =>
+      candidateFromRow(
+        {
+          videoId: v.video_id,
+          channelId: v.channel_id,
+          kind: v.kind,
+          publishedAt: v.published_at,
+          verdict: v.verdict ?? null,
+          score: v.score,
+          judgedAt: v.judged_at,
+          aiError: v.ai_error,
+        },
+        opts.useAi
+      )
+    )
+    .filter((c): c is Candidate => c !== null);
   if (cands.length === 0) return { today: 0, review: 0 };
 
   const todayRows = must(
-    await admin.from("video_items").select("kind").eq("user_id", userId).eq("day", day).eq("slot", "today"),
+    await admin.from("video_items").select("video_id, kind").eq("user_id", userId).eq("day", day).eq("slot", "today"),
     "video_items(today)"
-  ) as { kind: VideoKind }[];
-  const todayCount: Record<VideoKind, number> = { normal: 0, shorts: 0 };
-  todayRows.forEach((r) => {
-    if (r.kind === "normal" || r.kind === "shorts") todayCount[r.kind] += 1;
-  });
+  ) as { video_id: string; kind: VideoKind }[];
+  // 관심 없음으로 오늘에서 뺀 영상은 자리를 차지하지 않는다.
+  const gone = new Set<string>();
+  for (const part of chunks(todayRows.map((r) => r.video_id), IN_CHUNK)) {
+    const watch = must(
+      await admin.from("video_watch").select("video_id").eq("user_id", userId).eq("status", "not_interested").in("video_id", part),
+      "video_watch(today gone)"
+    ) as { video_id: string }[];
+    watch.forEach((r) => gone.add(r.video_id));
+  }
+  const todayCount = countToday(todayRows.map((r) => ({ videoId: r.video_id, kind: r.kind })), gone);
 
   const plan = planRun(cands, { blocked, useAi: opts.useAi, todayCount });
   if (plan.length === 0) return { today: 0, review: 0 };
@@ -359,7 +508,10 @@ async function runForUser(admin: Admin, userId: string, day: string): Promise<Ad
     await setRun(admin, userId, day, "running", null);
     await collectFeeds(admin, userId);
     await checkMeta(admin, userId);
-    const added = await buildDay(admin, userId, day, { useAi: false });
+    const interests = await loadInterests(admin, userId);
+    const useAi = hasInterests(interests);
+    if (interests && useAi) await judgeVideos(admin, userId, interests);
+    const added = await buildDay(admin, userId, day, { useAi });
     await setRun(admin, userId, day, "done", null);
     return added;
   } catch (e) {

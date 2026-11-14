@@ -153,3 +153,10 @@ it('loadVideo finds one card by id with its watch row, today slot first, null wh
  expect(await loadVideo('a')).toMatchObject({videoId:'a',title:'Ta',slot:'today',day:'2026-11-15',status:'watching',positionS:42,watchedS:50});
  expect(await loadVideo('zz')).toBeNull();
 });
+it('moveToToday does not count a not_interested video toward the full check',async()=>{
+ mockDb.video_items=[...Array.from({length:30},(_,i)=>item('n'+i,{ai_rank:i+1})),item('r',{slot:'review',reason:'uncertain',day:'2026-11-14',ai_rank:null})];
+ mockDb.video_watch=[{user_id:'u1',video_id:'n5',status:'not_interested',position_s:0,watched_s:0}];
+ await moveToToday('r',null,'2026-11-15');
+ expect(mockDb.video_items.find(r=>r.video_id==='r')).toMatchObject({slot:'today',day:'2026-11-15'});
+ expect(mockDb.video_items.filter(r=>r.slot==='review')).toHaveLength(0);
+});

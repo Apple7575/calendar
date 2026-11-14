@@ -1,14 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from '../supabase';
 import {getAccessToken} from '../googleTokens';
-import {swapIn} from '../../../supabase/functions/_shared/videoCuration';
+import {swapIn,VIDEO_CATEGORIES} from '../../../supabase/functions/_shared/videoCuration';
 import type {VideoKind,ReviewReason,WatchStatus,Placement,DayStats} from '../../../supabase/functions/_shared/videoCuration';
 
 export type VideoCard={videoId:string;title:string;channelTitle:string;thumb:string|null;durationS:number|null;kind:VideoKind;status:WatchStatus;positionS:number;watchedS:number;slot:'today'|'review';reason:ReviewReason|null;day:string;rank:number;preview:{topic:string;summary:string;relevance:string}|null;category:string|null};
 export type SubscriptionChannel={channelId:string;title:string;thumb:string|null};
 export type Interests={categories:string[];likes:string;formats:string;excludes:string;extra:string};
 export type DaySummary={day:string;stats:DayStats;briefing:string|null;seenAt:string|null};
-export const VIDEO_CATEGORIES=['AI / 딥러닝','프로그래밍','로봇 / 피지컬 AI','우주 / 과학','여행','경제 / 비즈니스','기타'] as const;
+export {VIDEO_CATEGORIES};
 
 type Row=Record<string,any>;
 type WatchPatch={status?:WatchStatus;positionS?:number;watchedS?:number};
@@ -126,7 +126,11 @@ export async function moveToToday(videoId:string,outId:string|null,day:string):P
  const inc=(incRows??[])[0];
  if(!inc)throw new Error('영상을 찾을 수 없어요.');
  const today:Placement[]=(todayRows??[]).filter((r:Row)=>r.video_id!==videoId).map((r:Row)=>({videoId:r.video_id,kind:r.kind,slot:'today',reason:null,aiRank:r.ai_rank??null}));
- const res=swapIn(today,{videoId,kind:inc.kind,slot:'review',reason:inc.reason??null,aiRank:inc.ai_rank??null},outId);
+ // 관심 없음으로 오늘에서 뺀 영상은 자리를 차지하지 않는다.
+ const ids=today.map(p=>p.videoId);
+ const {data:gone,error:e5}=ids.length?await supabase.from('video_watch').select('video_id').eq('status','not_interested').in('video_id',ids):{data:[],error:null};check(e5);
+ const blocked=new Set((gone??[]).map((r:Row)=>r.video_id as string));
+ const res=swapIn(today.filter(p=>!blocked.has(p.videoId)),{videoId,kind:inc.kind,slot:'review',reason:inc.reason??null,aiRank:inc.ai_rank??null},outId);
  if(res.toReview){
   const {error:e3}=await supabase.from('video_items').update({slot:'review',reason:'overflow',user_rank:null}).eq('video_id',res.toReview.videoId);check(e3);
  }
