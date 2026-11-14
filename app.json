@@ -2,7 +2,7 @@
   "expo": {
     "name": "루틴 친구들",
     "slug": "calendar-app-shawn",
-    "owner": "shawn777",
+    "owner": "moneybetter",
     "version": "1.0.0",
     "scheme": "calendarapp",
     "orientation": "default",
@@ -238,7 +238,7 @@
       "supabaseUrl": "https://qlurqptsnvxvlbsvpjie.supabase.co",
       "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFsdXJxcHRzbnZ4dmxic3ZwamllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0ODg2NjEsImV4cCI6MjA5OTA2NDY2MX0.rQhKMJAZ10hUClgLbmDR6qejnhPQo8dxCR3Qe8Pur9c",
       "eas": {
-        "projectId": "1fd50862-86cc-4140-80b4-cba6f7a9ad69",
+        "projectId": "f099817c-b080-4786-a83a-19b0fff1fa58",
         "build": {
           "experimental": {
             "ios": {
@@ -272,7 +272,7 @@
       "policy": "fingerprint"
     },
     "updates": {
-      "url": "https://u.expo.dev/1fd50862-86cc-4140-80b4-cba6f7a9ad69"
+      "url": "https://u.expo.dev/f099817c-b080-4786-a83a-19b0fff1fa58"
     }
   }
 }
