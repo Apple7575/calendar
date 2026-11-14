@@ -26,7 +26,7 @@ spec = importlib.util.spec_from_file_location('n2audio', ROOT / 'scripts/generat
 n2 = importlib.util.module_from_spec(spec); spec.loader.exec_module(n2)  # shared helpers: trim, estimate, request_hash ...
 
 VOICE = 'cedar'
-SPEED = {'B2': .95, 'C1': 1.0, 'C2': 1.0}
+SPEED = {'B2': 1.0, 'C1': 1.0, 'C2': 1.0}  # 11/14 음질 비교: 1.0배가 깨끗했다
 SENTENCE_INSTRUCTIONS = ('Read as a warm, calm radio host speaking natural standard American English to upper-intermediate and advanced learners. '
                          'This is one sentence of a longer talk. Read only the text, exactly once, with natural intonation and short pauses at commas. '
                          'Do not add any introduction, explanation, or repetition.')
@@ -45,7 +45,7 @@ def programs():
 def build_jobs(only, programs_filter):
     jobs = []
     def add(kind, key, program, folder, stem, text, instructions, speed):
-        payload = dict(model=n2.MODEL, voice=VOICE, input=text, instructions=instructions, response_format='mp3', speed=speed)
+        payload = dict(model=n2.MODEL, voice=VOICE, input=text, instructions=instructions, response_format=n2.FORMAT, speed=speed)
         digest = n2.request_hash(payload)
         jobs.append(dict(kind=kind, key=key, program=program, payload=payload, hash=digest, dest=folder / f'{stem}-{digest[:12]}.mp3'))
     for level, p in programs():
