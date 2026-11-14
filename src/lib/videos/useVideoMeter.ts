@@ -22,11 +22,14 @@ const storeKey=(day:string)=>`videoUseSeconds:${day}`;
 export function useVideoMeter(day:string):{tick(playing:boolean):void;remaining:number|null;exhausted:boolean}{
  const {native,refreshNative}=useRoutine();
  const nativeMinutes=Math.max(0,native?.videoUseByDay?.[day]??native?.videoUseMinutes??0);
- const state=useRef<MeterState>({seconds:0,sentMinutes:0}),seeded=useRef(false),refresh=useRef(refreshNative);
- refresh.current=refreshNative;
+ const state=useRef<MeterState>({seconds:0,sentMinutes:0}),seeded=useRef(false),refresh=useRef(refreshNative),nativeNow=useRef(nativeMinutes);
+ refresh.current=refreshNative;nativeNow.current=nativeMinutes;
  useEffect(()=>{
-  // 네이티브가 새로 받은 분은 다시 보내지 않는다.
-  if(nativeMinutes>state.current.sentMinutes)state.current={...state.current,sentMinutes:nativeMinutes};
+  // 네이티브가 새로 받은 분은 다시 보내지 않고, 초도 그만큼은 올려 둔다(늦게 온 네이티브 값보다 작은 수를 보내지 않게).
+  // 씨앗을 불러오기 전이면 씨앗이 최신 값을 읽으니 여기서는 건드리지 않는다(두 번 더하지 않게).
+  if(!seeded.current)return;
+  const s=state.current;
+  if(nativeMinutes>s.sentMinutes||nativeMinutes*60>s.seconds)state.current={seconds:Math.max(s.seconds,nativeMinutes*60),sentMinutes:Math.max(s.sentMinutes,nativeMinutes)};
  },[nativeMinutes]);
  useEffect(()=>{
   let live=true;
@@ -37,12 +40,11 @@ export function useVideoMeter(day:string):{tick(playing:boolean):void;remaining:
    if(!live)return;
    // 불러오는 동안 센 초는 새로 본 초라 위에 더한다.
    const s=state.current;
-   state.current={seconds:Math.max(local,nativeMinutes*60)+s.seconds,sentMinutes:Math.max(s.sentMinutes,nativeMinutes)};
+   const nm=nativeNow.current;
+   state.current={seconds:Math.max(local,nm*60)+s.seconds,sentMinutes:Math.max(s.sentMinutes,nm)};
    seeded.current=true;
   })();
   return ()=>{live=false;};
-  // nativeMinutes는 처음 값만 씨앗으로 쓰고, 뒤의 변화는 위 effect가 받는다.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[day]);
  const tick=useCallback((playing:boolean)=>{
   if(!playing)return;

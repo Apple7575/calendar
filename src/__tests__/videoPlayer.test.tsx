@@ -49,6 +49,7 @@ describe('youtubeEmbed',()=>{
   expect(h).toContain('"abc_DEF-12"');
   for(const s of ['playsinline:1','rel:0','modestbranding:1','start:95','autoplay:1',`origin:"${EMBED_ORIGIN}"`])expect(h.replace(/\s/g,'')).toContain(s);
   expect(h).toContain('ReactNativeWebView.postMessage');
+  expect(embedHtml('x',0,false).replace(/\s/g,'')).toContain('autoplay:0');
   expect(embedHtml('</script><b>',0)).not.toContain('</script><b>');
  });
  test('parseEmbedMessage reads the three kinds and rejects the rest',()=>{
@@ -114,6 +115,20 @@ describe('player screen',()=>{
   await renderer.act(async()=>{jest.advanceTimersByTime(10000)});
   expect(saveWatch).toHaveBeenCalledWith('v1',{status:'watching',positionS:130,watchedS:60});
  });
+ test('a button press while its save is still running never sends a later watching write',async()=>{
+  await open();
+  await post({type:'state',state:1});
+  await renderer.act(async()=>{jest.advanceTimersByTime(9000)});
+  expect(saveWatch).not.toHaveBeenCalled();
+  for(const status of ['done','not_interested']){
+   (saveWatch as jest.Mock).mockClear();
+   (saveWatch as jest.Mock).mockImplementationOnce(()=>new Promise(()=>{}));
+   await renderer.act(async()=>button(status==='done'?'시청 완료':'관심 없음').props.onPress());
+   await renderer.act(async()=>{jest.advanceTimersByTime(25000)});
+   expect((saveWatch as jest.Mock).mock.calls.map(([,p]:any)=>p.status)).toEqual([status]);
+   if(status==='done'){await renderer.act(async()=>tree.unmount());tree=null;await open();await post({type:'state',state:1});await renderer.act(async()=>{jest.advanceTimersByTime(9000)});}
+  }
+ });
  test('the end asks for 시청 완료 and does not complete by itself',async()=>{
   await open();
   await post({type:'state',state:0});
@@ -128,6 +143,11 @@ describe('player screen',()=>{
   mockInject.mockClear();
   await post({type:'state',state:1});
   expect(mockInject).toHaveBeenCalledWith(expect.stringContaining('pauseVideo'));
+ });
+ test('opening with no time left does not autoplay',async()=>{
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:30,consumedMinutes:30};
+  await open();
+  expect(web().props.source.html.replace(/\s/g,'')).toContain('autoplay:0');
  });
  test('without reward mode there is no balance line and nothing pauses',async()=>{
   mockNative={enabled:true,rewardMode:false,grantedMinutes:0,consumedMinutes:30};

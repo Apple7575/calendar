@@ -64,6 +64,16 @@ describe('useVideoMeter',()=>{
   expect(send).toHaveBeenCalledWith(day,5);
   expect(send.mock.calls.every(([,m]:any)=>m>=4)).toBe(true);
  });
+ test('native minutes that arrive after the start also raise the seconds',async()=>{
+  await mount();
+  await tick(true);
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:10,videoUseMinutes:4,videoUseByDay:{[day]:4}};
+  await renderer.act(async()=>tree.update(React.createElement(Probe)));
+  await tick(true,59);
+  expect(send).not.toHaveBeenCalled();
+  await tick(true);
+  expect(send).toHaveBeenCalledWith(day,5);
+ });
  test('remaining is granted minus consumed only in reward mode',async()=>{
   mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:15};
   await mount();

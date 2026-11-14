@@ -9,7 +9,8 @@ export type EmbedMessage={type:'state';state:number}|{type:'time';t:number}|{typ
 /** JSON 문자열을 <script> 안에 그대로 넣어도 닫는 태그가 생기지 않게 한다. */
 const literal=(v:unknown)=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
 
-export function embedHtml(videoId:string,startS:number):string{
+/** autoplay=false는 남은 시간 없이 열 때. 재생이 잠깐 비치지 않게 한다. */
+export function embedHtml(videoId:string,startS:number,autoplay=true):string{
  const start=Number.isFinite(startS)&&startS>0?Math.floor(startS):0;
  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}#player{position:absolute;inset:0;width:100%;height:100%}</style></head>
@@ -18,7 +19,7 @@ export function embedHtml(videoId:string,startS:number):string{
 function send(m){try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}}
 function onYouTubeIframeAPIReady(){
  window.player=new YT.Player('player',{width:'100%',height:'100%',videoId:${literal(videoId)},
-  playerVars:{playsinline:1,rel:0,modestbranding:1,start:${start},autoplay:1,origin:${literal(EMBED_ORIGIN)}},
+  playerVars:{playsinline:1,rel:0,modestbranding:1,start:${start},autoplay:${autoplay?1:0},origin:${literal(EMBED_ORIGIN)}},
   events:{
    onStateChange:function(e){send({type:'state',state:e.data})},
    onError:function(e){send({type:'error',code:e.data})}

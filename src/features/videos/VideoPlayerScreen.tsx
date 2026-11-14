@@ -6,7 +6,7 @@ import type {RootStackParamList} from '../../navigation/types';
 import {loadVideo,saveWatch,type VideoCard} from '../../lib/videos/videoApi';
 import {PAUSE_JS,EMBED_ORIGIN,allowEmbedNavigation,embedHtml,parseEmbedMessage} from '../../lib/videos/youtubeEmbed';
 import {useVideoMeter} from '../../lib/videos/useVideoMeter';
-import {space} from '../../theme/tokens';
+import {radii,space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,Copy,EmptyState,Link,LoadingState,Notice,Page} from '../routine/ui';
 
@@ -58,6 +58,8 @@ export function VideoPlayerScreen({route,navigation}:Props){
 
  useEffect(()=>{
   const id=setInterval(()=>{
+   // 버튼을 누른 뒤에는 저장 중이라도 'watching'을 다시 쓰지 않는다(완료·관심 없음을 덮지 않게).
+   if(left.current)return;
    const on=playing.current&&!exhausted.current;
    tick.current(on);
    if(!on)return;
@@ -86,7 +88,7 @@ export function VideoPlayerScreen({route,navigation}:Props){
 
  const finish=async(next:WatchStatus)=>{
   if(busy)return;
-  setBusy(true);left.current=true;
+  setBusy(true);left.current=true;playing.current=false;
   try{await saveWatch(videoId,{status:next,positionS:position.current,watchedS:watched.current});}catch{}
   navigation.goBack();
  };
@@ -96,7 +98,7 @@ export function VideoPlayerScreen({route,navigation}:Props){
  if(card===null)return <Page title="영상 재생" right={close}><EmptyState title="영상을 찾을 수 없어요"/></Page>;
  return <Page title="영상 재생" right={close}>
   <PlayerBox shorts={card.kind==='shorts'} height={height} blocked={meter.exhausted}>
-   <EmbedView ref={web} videoId={videoId} startS={startFor(card)} onMessage={onMessage}/>
+   <EmbedView ref={web} videoId={videoId} startS={startFor(card)} autoplay={!meter.exhausted} onMessage={onMessage}/>
   </PlayerBox>
   <View style={{gap:space.xs}}>
    <Copy variant="section">{card.title}</Copy>
@@ -116,17 +118,18 @@ export function VideoPlayerScreen({route,navigation}:Props){
 /** 일반 영상은 폭에 맞춘 16:9, 쇼츠는 화면 높이 70%의 9:16. 남은 시간이 없으면 위를 덮어 다시 누를 수 없게 한다. */
 function PlayerBox({shorts,height,blocked,children}:{shorts:boolean;height:number;blocked:boolean;children:React.ReactNode}){
  const size=shorts?{height:Math.round(height*0.7),aspectRatio:9/16,alignSelf:'center' as const}:{width:'100%' as const,aspectRatio:16/9};
- return <View style={[size,{backgroundColor:'#000',borderRadius:12,overflow:'hidden'}]}>
+ return <View style={[size,{backgroundColor:'#000',borderRadius:radii.card,overflow:'hidden'}]}>
   {children}
   {blocked?<View testID="video-blocked" style={{position:'absolute',top:0,left:0,right:0,bottom:0,backgroundColor:'rgba(0,0,0,0.6)'}}/>:null}
  </View>;
 }
 
-type EmbedProps={videoId:string;startS:number;onMessage:(e:EmbedEvent)=>void};
+type EmbedProps={videoId:string;startS:number;autoplay:boolean;onMessage:(e:EmbedEvent)=>void};
 /** html은 처음 위치로 한 번만 만든다. 화면이 다시 그려져도 플레이어가 새로 뜨지 않게. */
-const EmbedView=React.memo(React.forwardRef<WebView,EmbedProps>(function EmbedView({videoId,startS,onMessage},ref){
- const [start]=useState(startS);
- const source=useMemo(()=>({html:embedHtml(videoId,start),baseUrl:EMBED_ORIGIN}),[videoId,start]);
+const EmbedView=React.memo(React.forwardRef<WebView,EmbedProps>(function EmbedView({videoId,startS,autoplay,onMessage},ref){
+ // 처음 값으로 한 번만 만든다. 남은 시간 없이 열면 자동 재생하지 않는다.
+ const [start]=useState(startS),[auto]=useState(autoplay);
+ const source=useMemo(()=>({html:embedHtml(videoId,start,auto),baseUrl:EMBED_ORIGIN}),[videoId,start,auto]);
  return <WebView ref={ref} source={source} originWhitelist={['*']} style={{flex:1,backgroundColor:'#000'}}
   allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo allowsLinkPreview={false}
   onShouldStartLoadWithRequest={req=>allowEmbedNavigation(req.url,req.isTopFrame!==false)} onMessage={onMessage}/>;
