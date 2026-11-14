@@ -44,6 +44,7 @@ afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=nul
 describe('useVideoMeter',()=>{
  test('stores playing seconds for the day and sends a minute after 60 of them',async()=>{
   mockStore[`videoUseSeconds:${day}`]='58';
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:0};
   await mount();
   await tick(false,5);
   expect(mockStore[`videoUseSeconds:${day}`]).toBe('58');
@@ -65,6 +66,7 @@ describe('useVideoMeter',()=>{
   expect(send.mock.calls.every(([,m]:any)=>m>=4)).toBe(true);
  });
  test('native minutes that arrive after the start also raise the seconds',async()=>{
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:10};
   await mount();
   await tick(true);
   mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:10,videoUseMinutes:4,videoUseByDay:{[day]:4}};
@@ -73,6 +75,36 @@ describe('useVideoMeter',()=>{
   expect(send).not.toHaveBeenCalled();
   await tick(true);
   expect(send).toHaveBeenCalledWith(day,5);
+ });
+ test('native minutes of yesterday are not carried into a new day',async()=>{
+  // 날이 바뀐 직후: 네이티브의 오늘은 아직 어제라 videoUseMinutes(30)는 어제 값이다.
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:0,day:'2026-11-14',videoUseMinutes:30,videoUseByDay:{'2026-11-14':30}};
+  await mount();
+  await tick(true,59);
+  expect(send).not.toHaveBeenCalled();
+  await tick(true);
+  expect(send).toHaveBeenCalledWith(day,1);
+  expect(send.mock.calls.some(([,m]:any)=>m>=30)).toBe(false);
+ });
+ test('native minutes count when the native day is this day',async()=>{
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:0,day,videoUseMinutes:3,videoUseByDay:{}};
+  await mount();
+  await tick(true,59);
+  expect(send).not.toHaveBeenCalled();
+  await tick(true);
+  expect(send).toHaveBeenCalledWith(day,4);
+ });
+ test('seconds are not counted while reward mode is off, so turning it on later charges nothing for them',async()=>{
+  mockNative={enabled:true,rewardMode:false,grantedMinutes:0,consumedMinutes:0};
+  await mount();
+  await tick(true,120);
+  expect(send).not.toHaveBeenCalled();
+  expect(mockStore[`videoUseSeconds:${day}`]).toBeUndefined();
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:0};
+  await renderer.act(async()=>tree.update(React.createElement(Probe)));
+  await tick(true,60);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledWith(day,1);
  });
  test('remaining is granted minus consumed only in reward mode',async()=>{
   mockNative={enabled:true,rewardMode:true,grantedMinutes:60,consumedMinutes:15};

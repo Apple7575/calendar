@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Switch,View} from 'react-native';
 import {useTheme} from '../../theme/ThemeContext';
 import {signInWithGoogle} from '../../lib/auth';
@@ -18,6 +18,8 @@ export function VideoSettingsTab(){
  const [loading,setLoading]=useState(true),[channels,setChannels]=useState<Saved[]>([]),[subs,setSubs]=useState<SubscriptionChannel[]>([]);
  const [linkNeeded,setLinkNeeded]=useState(false),[subsError,setSubsError]=useState(''),[open,setOpen]=useState(false),[added,setAdded]=useState(false),[error,setError]=useState('');
  const [interests,setInterests]=useState<Interests>(EMPTY),[saving,setSaving]=useState(false),[savedMsg,setSavedMsg]=useState(false);
+ // 추가 중인 채널: 빠르게 두 번 눌러도 한 번만 저장한다(상태보다 먼저 ref로 막는다).
+ const [adding,setAdding]=useState<string[]>([]),addingRef=useRef(new Set<string>()),channelsRef=useRef(channels);channelsRef.current=channels;
 
  const loadSubs=useCallback(async()=>{
   setLinkNeeded(false);setSubsError('');
@@ -48,8 +50,15 @@ export function VideoSettingsTab(){
   catch(e){setChannels(list=>list.map(x=>x.channelId===ch.channelId?{...x,enabled:!enabled}:x));setError(e instanceof Error?e.message:'채널을 바꾸지 못했어요.');}
  };
  const add=async(ch:SubscriptionChannel)=>{
-  try{await saveChannel(ch,true);setChannels(list=>[...list,{...ch,enabled:true}]);setAdded(true);}
+  const id=ch.channelId;
+  if(addingRef.current.has(id)||channelsRef.current.some(x=>x.channelId===id))return;
+  addingRef.current.add(id);setAdding(a=>[...a,id]);
+  try{
+   await saveChannel(ch,true);
+   setChannels(list=>list.some(x=>x.channelId===id)?list:[...list,{...ch,enabled:true}]);setAdded(true);
+  }
   catch(e){setError(e instanceof Error?e.message:'채널을 추가하지 못했어요.');}
+  finally{addingRef.current.delete(id);setAdding(a=>a.filter(x=>x!==id));}
  };
  const patch=(p:Partial<Interests>)=>{setSavedMsg(false);setInterests(i=>({...i,...p}));};
  const toggleCategory=(cat:string)=>patch({categories:interests.categories.includes(cat)?interests.categories.filter(x=>x!==cat):[...interests.categories,cat]});
@@ -79,7 +88,7 @@ export function VideoSettingsTab(){
    {fresh.length>0?<Link label={`새 구독 채널 ${fresh.length}개`} onPress={()=>setOpen(o=>!o)}/>:null}
    {open?fresh.map(s=><View key={s.channelId} style={{flexDirection:'row',alignItems:'center',gap:8,minHeight:44}}>
     <View style={{flex:1}}><Copy numberOfLines={1}>{s.title}</Copy></View>
-    <Action compact secondary label="추가" accessibilityLabel={`${s.title} 추가`} onPress={()=>void add(s)}/>
+    <Action compact secondary label="추가" accessibilityLabel={`${s.title} 추가`} disabled={adding.includes(s.channelId)} onPress={()=>void add(s)}/>
    </View>):null}
   </CardView>
   <CardView>

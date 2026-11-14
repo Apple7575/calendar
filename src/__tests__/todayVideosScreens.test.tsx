@@ -56,6 +56,14 @@ describe('배움 card',()=>{
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosCard/>)});
   expect(tree.root.findByType('NavCard').props.title).toBe('오늘 목록을 아직 못 만들었어요');
  });
+ test('a youtube_scope run says the link is needed and opens the settings tab',async()=>{
+  mLoad.mockResolvedValue({normal:[],shorts:[],run:{status:'failed',error:'youtube_scope'}});
+  await renderer.act(async()=>{tree=renderer.create(<TodayVideosCard/>)});
+  const c=tree.root.findByType('NavCard');
+  expect(c.props.title).toBe('유튜브 연결이 필요해요');
+  await renderer.act(async()=>c.props.onPress());
+  expect(mockNav.navigate).toHaveBeenCalledWith('TodayVideos',{tab:'settings'});
+ });
  test('an unseen summary adds a small dot',async()=>{
   mLoad.mockResolvedValue({normal:[],shorts:[],run:{status:'done',error:null}});
   (loadUnseenSummary as jest.Mock).mockResolvedValue({day:'2026-11-14',stats:{},briefing:null,seenAt:null});
@@ -79,7 +87,7 @@ describe('hub and the today tab',()=>{
   expect(mLoad).not.toHaveBeenCalled();
  });
  test('summary numbers, remaining balance and the progress bar',async()=>{
-  mockNative={enabled:true,rewardMode:true,grantedMinutes:90,consumedMinutes:35};
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:90,consumedMinutes:35,day:DAY()};
   mLoad.mockResolvedValue({normal:[card('a',{durationS:1800,positionS:600}),card('b',{durationS:1200,status:'done'})],shorts:[],run:{status:'done',error:null}});
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:undefined} as any} navigation={mockNav as any}/>)});
   const t=texts();
@@ -89,6 +97,21 @@ describe('hub and the today tab',()=>{
   expect(t).toContain('남은 시간 55분');
   expect(t).toContain('10분부터 이어보기');
   expect(tree.root.findByType('Progress').props.value).toBe(0.5);
+ });
+ test('no balance while the native day is still yesterday',async()=>{
+  mockNative={enabled:true,rewardMode:true,grantedMinutes:90,consumedMinutes:35,day:'2000-01-01'};
+  mLoad.mockResolvedValue({normal:[card('a')],shorts:[],run:{status:'done',error:null}});
+  await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:undefined} as any} navigation={mockNav as any}/>)});
+  expect(texts()).not.toContain('남은 시간');
+ });
+ test('a youtube_scope run asks for the YouTube link and leads to the settings tab',async()=>{
+  mLoad.mockResolvedValue({normal:[],shorts:[],run:{status:'failed',error:'youtube_scope'}});
+  await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:undefined} as any} navigation={mockNav as any}/>)});
+  const empty=tree.root.findByType('Empty');
+  expect(empty.props.title).toBe('유튜브 연결이 필요해요');
+  expect(texts()).not.toContain('오늘은 새 영상이 없어요');
+  await renderer.act(async()=>empty.props.onAction());
+  expect(tree.root.findAllByType('SettingsTab')).toHaveLength(1);
  });
  test('no remaining time without reward mode',async()=>{
   mockNative={enabled:true,rewardMode:false,grantedMinutes:90,consumedMinutes:35};

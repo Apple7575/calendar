@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {supabase} from '../supabase';
 import {getAccessToken} from '../googleTokens';
-import {swapIn,VIDEO_CATEGORIES} from '../../../supabase/functions/_shared/videoCuration';
+import {runView,swapIn,VIDEO_CATEGORIES} from '../../../supabase/functions/_shared/videoCuration';
 import type {VideoKind,ReviewReason,WatchStatus,Placement,DayStats} from '../../../supabase/functions/_shared/videoCuration';
 
 export type VideoCard={videoId:string;title:string;channelTitle:string;thumb:string|null;durationS:number|null;kind:VideoKind;status:WatchStatus;positionS:number;watchedS:number;slot:'today'|'review';reason:ReviewReason|null;day:string;rank:number;preview:{topic:string;summary:string;relevance:string}|null;category:string|null};
@@ -62,20 +62,63 @@ async function writeWatch(videoId:string,patch:WatchPatch):Promise<void>{
 async function readQueue():Promise<{videoId:string;patch:WatchPatch}[]>{
  try{const raw=await AsyncStorage.getItem(QUEUE_KEY);const v=raw?JSON.parse(raw):[];return Array.isArray(v)?v:[];}catch{return [];}
 }
-export async function saveWatch(videoId:string,patch:WatchPatch):Promise<void>{
- try{await writeWatch(videoId,patch);}
- catch{
-  const q=await readQueue();q.push({videoId,patch});
-  try{await AsyncStorage.setItem(QUEUE_KEY,JSON.stringify(q));}catch{}
- }
+async function writeQueue(q:{videoId:string;patch:WatchPatch}[]):Promise<void>{
+ try{if(q.length)await AsyncStorage.setItem(QUEUE_KEY,JSON.stringify(q));else await AsyncStorage.removeItem(QUEUE_KEY);}catch{}
 }
-export async function flushWatchQueue():Promise<void>{
+/** 완료·관심 없음은 끝난 상태: 밀린 'watching'이 덮지 못한다. */
+const isFinal=(s:WatchStatus|undefined|null)=>s==='done'||s==='not_interested';
+/** 밀린 저장과 새 저장이 겹쳐 순서가 섞이지 않게 줄 세운다. */
+let queueTurn:Promise<void>=Promise.resolve();
+function inTurn<T>(fn:()=>Promise<T>):Promise<T>{
+ const r=queueTurn.then(fn,fn);
+ queueTurn=r.then(()=>undefined,()=>undefined);
+ return r;
+}
+async function serverStatus(videoId:string):Promise<WatchStatus|null>{
+ const {data,error}=await supabase.from('video_watch').select('status').eq('video_id',videoId).maybeSingle();check(error);
+ return (data?.status??null) as WatchStatus|null;
+}
+async function flushNow():Promise<void>{
  const q=await readQueue();
  if(!q.length)return;
  const left:typeof q=[];
- for(const e of q){try{await writeWatch(e.videoId,e.patch);}catch{left.push(e);}}
- try{if(left.length)await AsyncStorage.setItem(QUEUE_KEY,JSON.stringify(left));else await AsyncStorage.removeItem(QUEUE_KEY);}catch{}
+ for(const e of q){
+  // 같은 영상의 앞선 저장이 아직 밀려 있으면 순서를 지키려고 이것도 남긴다.
+  if(left.some(l=>l.videoId===e.videoId)){left.push(e);continue;}
+  try{
+   // 밀린 'watching'은 이미 끝난 영상(완료·관심 없음)을 되돌리지 않는다. 위치도 옛 값이라 통째로 버린다.
+   if(e.patch.status==='watching'&&isFinal(await serverStatus(e.videoId)))continue;
+   await writeWatch(e.videoId,e.patch);
+  }catch{left.push(e);}
+ }
+ await writeQueue(left);
 }
+/** 앞 저장 위에 뒤 저장을 얹는다. 위치·본 초는 뒤 값, 상태는 뒤 값이되 'watching'은 끝난 상태를 덮지 않는다. */
+export function mergeWatchPatch(prev:WatchPatch,next:WatchPatch):WatchPatch{
+ const out:WatchPatch={...prev,...next};
+ if(next.status===undefined||(next.status==='watching'&&isFinal(prev.status)))out.status=prev.status;
+ if(out.status===undefined)delete out.status;
+ return out;
+}
+export function saveWatch(videoId:string,patch:WatchPatch):Promise<void>{
+ return inTurn(async()=>{
+  // 밀린 저장을 먼저 보내, 나중 저장(예: 완료)이 옛 저장에 덮이지 않게 한다.
+  await flushNow();
+  const q=await readQueue();
+  const queued=q.filter(e=>e.videoId===videoId);
+  // 아직 못 보낸 같은 영상의 저장은 이번 저장에 합쳐 한 번에 쓴다(끝난 상태는 지킨다).
+  const full=mergeWatchPatch(queued.reduce((acc,e)=>mergeWatchPatch(acc,e.patch),{} as WatchPatch),patch);
+  try{
+   await writeWatch(videoId,full);
+   // 바로 쓰기가 되면 같은 영상의 밀린 저장은 더 옛 값이라 버린다.
+   if(queued.length)await writeQueue(q.filter(e=>e.videoId!==videoId));
+  }catch{
+   q.push({videoId,patch});
+   await writeQueue(q);
+  }
+ });
+}
+export function flushWatchQueue():Promise<void>{return inTurn(flushNow);}
 
 export async function loadToday(day:string){
  await flushWatchQueue();
@@ -84,7 +127,7 @@ export async function loadToday(day:string){
  const {data:runRow,error:e2}=await supabase.from('video_runs').select('*').eq('day',day).maybeSingle();check(e2);
  return {
   normal:cards.filter(c=>c.kind==='normal'),shorts:cards.filter(c=>c.kind==='shorts'),
-  run:runRow?{status:runRow.status as 'running'|'done'|'failed',error:(runRow.error??null) as string|null}:null,
+  run:runRow?runView(runRow,Date.now()):null,
  };
 }
 export async function loadReview():Promise<VideoCard[]>{

@@ -23,6 +23,6 @@ export function TodayVideosScreen({route}:NativeStackScreenProps<RootStackParamL
     <Copy variant="label" weight={on?'700':'500'} style={on?{color:c.primary}:undefined}>{t.label}</Copy>
    </Pressable>;})}
   </View>
-  {tab==='today'?<VideoTodayTab/>:tab==='review'?<VideoReviewTab/>:tab==='archive'?<VideoArchiveTab/>:<VideoSettingsTab/>}
+  {tab==='today'?<VideoTodayTab onOpenSettings={()=>setTab('settings')}/>:tab==='review'?<VideoReviewTab/>:tab==='archive'?<VideoArchiveTab/>:<VideoSettingsTab/>}
  </Page>;
 }

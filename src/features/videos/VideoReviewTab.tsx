@@ -21,34 +21,42 @@ export function VideoReviewTab(){
  const [list,setList]=useState<VideoCard[]|null>(null),[failed,setFailed]=useState(false);
  const [note,setNote]=useState<{tone:'success'|'error';text:string}|null>(null),[busy,setBusy]=useState(false);
  const [swap,setSwap]=useState<{incoming:VideoCard;options:VideoCard[]}|null>(null);
- const live=useRef(true);
+ const live=useRef(true),busyRef=useRef(false);
+ /** 빠르게 두 번 눌러도 한 번만: 상태보다 먼저 ref로 잠근다(오늘 30/10개를 넘지 않게). */
+ const lock=()=>{if(busyRef.current)return false;busyRef.current=true;setBusy(true);return true;};
+ const unlock=()=>{busyRef.current=false;if(live.current)setBusy(false);};
  const load=useCallback(async()=>{
   try{const r=await loadReview();if(live.current){setList(r);setFailed(false);}}
   catch{if(live.current)setFailed(true);}
  },[]);
  useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
 
- const move=async(incoming:VideoCard,outId:string|null)=>{
-  const day=dayKey;
-  setBusy(true);setNote(null);
+ /** 잠근 상태에서 부른다. */
+ const doMove=async(incoming:VideoCard,outId:string|null)=>{
+  setNote(null);
   try{
-   await moveToToday(incoming.videoId,outId,day);
+   await moveToToday(incoming.videoId,outId,dayKey);
    if(!live.current)return;
    setSwap(null);setNote({tone:'success',text:'오늘 목록에 넣었어요'});
    await load();
   }catch(e){if(live.current){setSwap(null);setNote({tone:'error',text:e instanceof Error?e.message:'오늘 목록에 넣지 못했어요.'});}}
-  finally{if(live.current)setBusy(false);}
+ };
+ const move=async(incoming:VideoCard,outId:string|null)=>{
+  if(!lock())return;
+  try{await doMove(incoming,outId);}finally{unlock();}
  };
  const addToday=async(v:VideoCard)=>{
-  if(busy)return;
-  setNote(null);
-  let today;
-  try{today=await loadToday(dayKey);}
-  catch(e){if(live.current)setNote({tone:'error',text:e instanceof Error?e.message:'오늘 목록을 불러오지 못했어요.'});return;}
-  if(!live.current)return;
-  const same=v.kind==='shorts'?today.shorts:today.normal;
-  if(same.length<LIMITS[v.kind])return move(v,null);
-  setSwap({incoming:v,options:same});
+  if(!lock())return;
+  try{
+   setNote(null);
+   let today;
+   try{today=await loadToday(dayKey);}
+   catch(e){if(live.current)setNote({tone:'error',text:e instanceof Error?e.message:'오늘 목록을 불러오지 못했어요.'});return;}
+   if(!live.current)return;
+   const same=v.kind==='shorts'?today.shorts:today.normal;
+   if(same.length<LIMITS[v.kind]){await doMove(v,null);return;}
+   setSwap({incoming:v,options:same});
+  }finally{unlock();}
  };
 
  if(failed&&!list)return <Notice tone="error" actionLabel="다시 불러오기" onAction={()=>void load()}>검토함을 불러오지 못했어요.</Notice>;

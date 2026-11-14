@@ -49,6 +49,11 @@ describe('미리보기',()=>{
   expect(button('3분부터 이어보기')).toHaveLength(1);
   expect(button('재생')).toHaveLength(0);
  });
+ test('쇼츠는 미리보기가 없다고 하지 않고 바로 본다고 말한다',async()=>{
+  await open(card('a',{kind:'shorts',durationS:40}));
+  expect(texts()).toContain('쇼츠는 미리보기 없이 바로 봐요');
+  expect(texts()).not.toContain('아직 미리보기가 없어요');
+ });
  test('없는 영상',async()=>{
   await open(null);
   expect(tree.root.findByType('Empty').props.title).toBe('영상을 찾을 수 없어요');
@@ -107,6 +112,21 @@ describe('검토함',()=>{
   await renderer.act(async()=>button('취소')[0].props.onPress());
   expect(texts()).not.toContain('어떤 영상과 바꿀까요?');
   expect(moveToToday).not.toHaveBeenCalled();
+ });
+ test('빠르게 두 번 눌러도 한 번만 넣는다(30개를 넘지 않게)',async()=>{
+  (loadReview as jest.Mock).mockResolvedValue([card('u'),card('u2')]);
+  let release:(v:any)=>void=()=>{};
+  (loadToday as jest.Mock).mockImplementationOnce(()=>new Promise(r=>{release=r;}));
+  await render();
+  await renderer.act(async()=>{
+   button('오늘에 넣기')[0].props.onPress();
+   button('오늘에 넣기')[1].props.onPress();
+  });
+  expect(loadToday).toHaveBeenCalledTimes(1);
+  expect(button('오늘에 넣기').every((b:any)=>b.props.disabled)).toBe(true);
+  await renderer.act(async()=>release({normal:Array.from({length:29},(_,i)=>card('n'+i,{slot:'today'})),shorts:[],run:null}));
+  expect(moveToToday).toHaveBeenCalledTimes(1);
+  expect(moveToToday).toHaveBeenCalledWith('u',null,mockDayKey);
  });
  test('넣다가 실패하면 알려 준다',async()=>{
   (loadReview as jest.Mock).mockResolvedValue([card('u')]);

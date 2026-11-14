@@ -52,9 +52,40 @@ describe('youtubeEmbed',()=>{
   expect(embedHtml('x',0,false).replace(/\s/g,'')).toContain('autoplay:0');
   expect(embedHtml('</script><b>',0)).not.toContain('</script><b>');
  });
+ test('the page sends back to this video when another one loads, and closes the end screen',()=>{
+  // 만든 페이지의 스크립트를 가짜 YT 플레이어로 돌려 본다.
+  const html=embedHtml('mine',30);
+  const script=html.slice(html.indexOf('<script>')+8,html.indexOf('</script>'));
+  const sent:any[]=[];let tickFn:()=>void=()=>{};let events:any;
+  const player:any={vid:'mine',t:42,getVideoData:()=>({video_id:player.vid}),getCurrentTime:()=>player.t,cueVideoById:jest.fn((o:any)=>{player.vid=o.videoId;}),stopVideo:jest.fn()};
+  const win:any={ReactNativeWebView:{postMessage:(m:string)=>sent.push(JSON.parse(m))}};
+  const YT={Player:function(_id:string,o:any){events=o.events;return player;}};
+  const ready=new Function('window','YT','setInterval',script+';return onYouTubeIframeAPIReady;')(win,YT,(f:()=>void)=>{tickFn=f;});
+  ready();
+  events.onStateChange({target:player,data:1});
+  tickFn();
+  expect(sent).toEqual([{type:'state',state:1,v:'mine'},{type:'time',t:42,v:'mine'}]);
+  sent.length=0;
+  // 일시정지 화면에서 다른 영상을 눌렀다: 그 영상의 상태·시간은 보내지 않고 이 영상으로 되돌린다.
+  player.vid='other';player.t=500;
+  events.onStateChange({target:player,data:1});
+  expect(player.cueVideoById).toHaveBeenCalledWith({videoId:'mine',startSeconds:42});
+  player.vid='other';
+  tickFn();
+  expect(sent).toEqual([{type:'state',state:2}]);
+  expect(sent.some(m=>m.type==='time'||m.v==='other')).toBe(false);
+  sent.length=0;
+  // 끝나면 끝을 알리고 stopVideo로 관련 영상 끝 화면을 닫는다. 그 뒤 0초 같은 시간은 보내지 않는다.
+  player.vid='mine';player.t=600;
+  events.onStateChange({target:player,data:0});
+  expect(player.stopVideo).toHaveBeenCalled();
+  player.t=0;tickFn();
+  expect(sent).toEqual([{type:'state',state:0,v:'mine'}]);
+ });
  test('parseEmbedMessage reads the three kinds and rejects the rest',()=>{
   expect(parseEmbedMessage('{"type":"state","state":1}')).toEqual({type:'state',state:1});
   expect(parseEmbedMessage('{"type":"time","t":12.5}')).toEqual({type:'time',t:12.5});
+  expect(parseEmbedMessage('{"type":"time","t":3,"v":"abc"}')).toEqual({type:'time',t:3,v:'abc'});
   expect(parseEmbedMessage('{"type":"error","code":150}')).toEqual({type:'error',code:150});
   expect(parseEmbedMessage('{"type":"time","t":"x"}')).toBeNull();
   expect(parseEmbedMessage('{"type":"other"}')).toBeNull();
@@ -154,6 +185,20 @@ describe('player screen',()=>{
   await open();
   expect(texts()).not.toContain('남은 시간');
   expect(mockInject).not.toHaveBeenCalled();
+ });
+ test('time and state of another video are never saved against this one',async()=>{
+  await open();
+  await post({type:'state',state:1,v:'v1'});
+  await post({type:'time',t:130,v:'v1'});
+  await post({type:'time',t:999,v:'other'});
+  await renderer.act(async()=>button('나중에 이어보기').props.onPress());
+  expect(saveWatch).toHaveBeenLastCalledWith('v1',expect.objectContaining({positionS:130}));
+ });
+ test('나중에 이어보기 on a done video keeps it done (no status sent)',async()=>{
+  await open(card({status:'done',positionS:0}));
+  await post({type:'time',t:40});
+  await renderer.act(async()=>button('나중에 이어보기').props.onPress());
+  expect(saveWatch).toHaveBeenLastCalledWith('v1',{positionS:40,watchedS:50});
  });
  test('a blocked embed says it cannot play inside the app',async()=>{
   await open();

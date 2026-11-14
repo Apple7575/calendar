@@ -78,18 +78,22 @@ export function VideoPlayerScreen({route,navigation}:Props){
  const onMessage=useCallback((e:EmbedEvent)=>{
   const m=parseEmbedMessage(e.nativeEvent.data);
   if(!m)return;
+  // 다른 영상(플레이어 안에서 누른 관련 영상)의 시간·상태는 이 영상에 남기지 않는다.
+  if(m.type!=='error'&&m.v!==undefined&&m.v!==videoId){playing.current=false;return;}
   if(m.type==='time'){position.current=m.t;return;}
   if(m.type==='error'){playing.current=false;setErrorCode(m.code);return;}
   playing.current=m.state===PLAYING&&!exhausted.current;
   if(m.state===PLAYING&&exhausted.current)pause();
   if(m.state===ENDED)setEnded(true);
   else if(m.state===PLAYING)setEnded(false);
- },[pause]);
+ },[pause,videoId]);
 
  const finish=async(next:WatchStatus)=>{
   if(busy)return;
   setBusy(true);left.current=true;playing.current=false;
-  try{await saveWatch(videoId,{status:next,positionS:position.current,watchedS:watched.current});}catch{}
+  // 다 본 영상에서 '나중에 이어보기'는 완료를 지우지 않고 위치·본 초만 남긴다.
+  const keepDone=next==='watching'&&status.current==='done';
+  try{await saveWatch(videoId,{...(keepDone?{}:{status:next}),positionS:position.current,watchedS:watched.current});}catch{}
   navigation.goBack();
  };
 

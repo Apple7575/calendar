@@ -77,6 +77,19 @@ describe('video settings',()=>{
   expect(saveChannel).toHaveBeenCalledWith(sub('b'),true);
   expect(texts()).toContain('추가한 뒤 올라온 영상부터 모아요');
  });
+ test('a quick double tap on 추가 saves the channel once and lists it once',async()=>{
+  (fetchSubscriptions as jest.Mock).mockResolvedValue([sub('b')]);
+  let release:()=>void=()=>{};
+  (saveChannel as jest.Mock).mockImplementationOnce(()=>new Promise<void>(r=>{release=r;}));
+  await mount();
+  await renderer.act(async()=>byLabel('새 구독 채널 1개').props.onPress());
+  const add=()=>tree.root.findAll((n:any)=>n.props.label==='추가'&&typeof n.props.onPress==='function')[0];
+  await renderer.act(async()=>{add().props.onPress();add().props.onPress();});
+  expect(saveChannel).toHaveBeenCalledTimes(1);
+  expect(add().props.disabled).toBe(true);
+  await renderer.act(async()=>release());
+  expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='채널 b 켜기'&&typeof n.props.onValueChange==='function')).toHaveLength(1);
+ });
  test('interests: category chips, four fields and save',async()=>{
   (loadInterests as jest.Mock).mockResolvedValue({...emptyInterests,categories:['여행'],likes:'로봇'});
   await mount();

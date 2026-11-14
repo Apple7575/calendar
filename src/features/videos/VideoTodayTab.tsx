@@ -7,7 +7,7 @@ import {finishDay,loadSummary,loadToday,markSummarySeen,reorder,runCurate,type D
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
-import {NOT_MADE} from './TodayVideosCard';
+import {NOT_MADE,NEEDS_YOUTUBE,needsYoutube} from './TodayVideosCard';
 import {ShortTile,VideoRow,formatMinutes,remainingSeconds} from './VideoRow';
 import {VideoSummaryCard} from './VideoSummaryCard';
 
@@ -15,7 +15,7 @@ type Nav=NativeStackNavigationProp<RootStackParamList>;
 type Today=Awaited<ReturnType<typeof loadToday>>;
 
 /** '오늘' 탭: 요약, 일반 영상 목록(화살표로 순서 바꾸기), 쇼츠 2열, 맨 끝 [오늘 시청 마치기]와 결산. 일반 영상을 모두 끝내면 결산을 한 번 자동으로 만든다. */
-export function VideoTodayTab(){
+export function VideoTodayTab({onOpenSettings}:{onOpenSettings?:()=>void}={}){
  const nav=useNavigation<Nav>(),{native,dayKey}=useRoutine();
  const [data,setData]=useState<Today|null>(null),[failed,setFailed]=useState(false),[error,setError]=useState(''),[rebuilding,setRebuilding]=useState(false);
  const [summary,setSummary]=useState<DaySummary|null>(null),[finishing,setFinishing]=useState(false),[nothing,setNothing]=useState(false);
@@ -63,16 +63,21 @@ export function VideoTodayTab(){
  if(!data)return <LoadingState label="오늘 영상을 불러오는 중…"/>;
  const {normal,shorts}=data;
  const errorNote=error?<Notice tone="error">{error}</Notice>:null;
+ // 유튜브 권한이 없어 확인을 못 했으면 '새 영상 없음' 대신 연결을 안내한다.
+ const scope=needsYoutube(data.run);
  if(!normal.length&&!shorts.length)return <View style={{gap:space.md}}>
   {errorNote}
-  <EmptyState title={data.run?.status==='done'?'오늘은 새 영상이 없어요':NOT_MADE} actionLabel={rebuilding?undefined:'다시 만들기'} onAction={()=>void rebuild()}/>
+  {scope?<EmptyState title={NEEDS_YOUTUBE} description="설정 탭에서 Google로 다시 로그인해 주세요." actionLabel={onOpenSettings?'설정으로 가기':undefined} onAction={onOpenSettings}/>
+  :<EmptyState title={data.run?.status==='done'?'오늘은 새 영상이 없어요':NOT_MADE} actionLabel={rebuilding?undefined:'다시 만들기'} onAction={()=>void rebuild()}/>}
   {rebuilding?<LoadingState label="목록을 만드는 중…"/>:null}
  </View>;
  const done=normal.filter(v=>v.status==='done').length,left=normal.reduce((s,v)=>s+remainingSeconds(v),0)/60;
- const balance=native?.enabled&&native.rewardMode?Math.max(0,native.grantedMinutes-native.consumedMinutes):null;
+ // 네이티브의 오늘이 이 day일 때만(날이 바뀐 직후 어제 잔액을 보이지 않게).
+ const balance=native?.enabled&&native.rewardMode&&native.day===dayKey?Math.max(0,native.grantedMinutes-native.consumedMinutes):null;
  const open=(v:VideoCard)=>v.kind==='shorts'?nav.navigate('VideoPlayer',{videoId:v.videoId}):nav.navigate('VideoPreview',{videoId:v.videoId});
  return <View style={{gap:space.md}}>
   {errorNote}
+  {scope?<Notice tone="warning" actionLabel={onOpenSettings?'설정으로 가기':undefined} onAction={onOpenSettings}>{NEEDS_YOUTUBE}</Notice>:null}
   <CardView>
    <Copy variant="section">{`일반 영상 ${normal.length}개 · 약 ${formatMinutes(left)}`}</Copy>
    <Progress value={normal.length?done/normal.length:0} label={`완료 ${done}/${normal.length}`}/>

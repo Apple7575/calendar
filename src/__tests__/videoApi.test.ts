@@ -1,13 +1,13 @@
 type Row=Record<string,any>;
 const mockDb:Record<string,Row[]>={};
 const mockCalls:{table:string;op:string;payload?:any;opts?:any;filters:any[]}[]=[];
-let mockFail=false;
+let mockFail=false,mockFailTimes=0;
 jest.mock('../lib/supabase',()=>{
  const make=(table:string)=>{
   const st:{op:string;payload?:any;opts?:any;filters:any[];order?:any;lim?:number}={op:'select',filters:[]};
   const run=()=>{
    mockCalls.push({table,op:st.op,payload:st.payload,opts:st.opts,filters:st.filters});
-   if(st.op!=='select'&&mockFail)return {data:null,error:{message:'offline'}};
+   if(st.op!=='select'&&(mockFail||(mockFailTimes>0&&(mockFailTimes--,true))))return {data:null,error:{message:'offline'}};
    let rows=(mockDb[table]??[]).filter(r=>st.filters.every(([k,f,v]:any)=>f==='eq'?r[k]===v:f==='in'?v.includes(r[k]):f==='lt'?r[k]<v:f==='lte'?r[k]<=v:f==='is'?(r[k]??null)===v:true));
    if(st.op==='select'){
     if(st.order)rows=[...rows].sort((a,b)=>(a[st.order.c]<b[st.order.c]?-1:1)*(st.order.asc?1:-1));
@@ -34,14 +34,14 @@ jest.mock('../lib/googleTokens',()=>({getAccessToken:jest.fn(async()=>'tok')}));
 const mockStore:Record<string,string>={};
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:jest.fn(async(k:string)=>mockStore[k]??null),setItem:jest.fn(async(k:string,v:string)=>{mockStore[k]=v}),removeItem:jest.fn(async(k:string)=>{delete mockStore[k]})}}));
 import {supabase} from '../lib/supabase';
-import {loadToday,saveWatch,moveToToday,fetchSubscriptions,flushWatchQueue,reorder,runCurate,finishDay,saveChannel,loadReview,loadArchive,loadVideo,loadSummary,loadUnseenSummary,markSummarySeen} from '../lib/videos/videoApi';
+import {mergeWatchPatch,loadToday,saveWatch,moveToToday,fetchSubscriptions,flushWatchQueue,reorder,runCurate,finishDay,saveChannel,loadReview,loadArchive,loadVideo,loadSummary,loadUnseenSummary,markSummarySeen} from '../lib/videos/videoApi';
 
 const vid=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,channel_id:'c1',title:'T'+id,thumb:null,duration_s:60,kind:'normal',category:'',preview:null,...extra});
 const item=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,day:'2026-11-15',kind:'normal',slot:'today',reason:null,ai_rank:1,user_rank:null,...extra});
 beforeEach(()=>{
  for(const k of Object.keys(mockDb))delete mockDb[k];
  for(const k of Object.keys(mockStore))delete mockStore[k];
- mockCalls.length=0;mockFail=false;
+ mockCalls.length=0;mockFail=false;mockFailTimes=0;
  mockDb.video_channels=[{user_id:'u1',channel_id:'c1',title:'Chan',thumb:null,enabled:true,registered_at:'x'}];
 });
 
@@ -100,6 +100,57 @@ it('saveWatch queues on failure and flush retries',async()=>{
  await flushWatchQueue();
  expect(mockStore.videoWatchQueue==null||JSON.parse(mockStore.videoWatchQueue).length===0).toBe(true);
  expect(mockCalls.filter(x=>x.op==='upsert')).toHaveLength(1);
+});
+const upserts=()=>mockCalls.filter(x=>x.op==='upsert'&&x.table==='video_watch').map(x=>x.payload);
+const queue=()=>mockStore.videoWatchQueue==null?[]:JSON.parse(mockStore.videoWatchQueue);
+it('a queued watching save is sent before a later done, so done is the last write',async()=>{
+ mockFail=true;
+ await saveWatch('a',{status:'watching',positionS:100,watchedS:100});
+ expect(queue()).toHaveLength(1);
+ mockFail=false;mockCalls.length=0;
+ await saveWatch('a',{status:'done',positionS:590,watchedS:590});
+ await flushWatchQueue();
+ expect(upserts().map(p=>[p.status,p.position_s])).toEqual([['watching',100],['done',590]]);
+ expect(queue()).toEqual([]);
+});
+it('offline: watching then done stay in order and the flush ends on done',async()=>{
+ mockFail=true;
+ await saveWatch('a',{status:'watching',positionS:100});
+ await saveWatch('a',{status:'done',positionS:590});
+ expect(queue().map((e:any)=>e.patch.status)).toEqual(['watching','done']);
+ mockFail=false;mockCalls.length=0;
+ await flushWatchQueue();
+ expect(upserts().map(p=>p.status)).toEqual(['watching','done']);
+ expect(queue()).toEqual([]);
+});
+it('the flush drops a queued watching when the server already has done or not_interested',async()=>{
+ for(const status of ['done','not_interested']){
+  mockCalls.length=0;
+  mockDb.video_watch=[{user_id:'u1',video_id:'a',status,position_s:590,watched_s:590}];
+  mockStore.videoWatchQueue=JSON.stringify([{videoId:'a',patch:{status:'watching',positionS:3}}]);
+  await flushWatchQueue();
+  expect(upserts()).toEqual([]);
+  expect(queue()).toEqual([]);
+ }
+});
+it('a direct write that succeeds takes in and drops the queued saves of the same video, keeping done',async()=>{
+ mockStore.videoWatchQueue=JSON.stringify([{videoId:'a',patch:{status:'done',positionS:590}},{videoId:'b',patch:{positionS:7}}]);
+ mockFailTimes=2; // 밀린 두 개는 이번 flush에서도 실패, 바로 쓰기는 성공
+ await saveWatch('a',{status:'watching',positionS:30,watchedS:40});
+ expect(upserts()[upserts().length-1]).toMatchObject({video_id:'a',status:'done',position_s:30,watched_s:40});
+ expect(queue().map((e:any)=>e.videoId)).toEqual(['b']);
+});
+it('mergeWatchPatch: later values win, but watching never replaces done or not_interested',()=>{
+ expect(mergeWatchPatch({status:'done',positionS:5},{status:'watching',positionS:9})).toEqual({status:'done',positionS:9});
+ expect(mergeWatchPatch({status:'not_interested'},{status:'watching'})).toEqual({status:'not_interested'});
+ expect(mergeWatchPatch({status:'watching',positionS:5},{status:'done'})).toEqual({status:'done',positionS:5});
+ expect(mergeWatchPatch({positionS:5},{watchedS:3})).toEqual({positionS:5,watchedS:3});
+});
+it('loadToday reports a running row older than 10 minutes as a failed (stale) run',async()=>{
+ mockDb.video_runs=[{user_id:'u1',day:'2026-11-15',status:'running',error:null,started_at:new Date(Date.now()-11*60000).toISOString()}];
+ expect((await loadToday('2026-11-15')).run).toEqual({status:'failed',error:'stale'});
+ mockDb.video_runs=[{user_id:'u1',day:'2026-11-15',status:'running',error:null,started_at:new Date(Date.now()-60000).toISOString()}];
+ expect((await loadToday('2026-11-15')).run).toEqual({status:'running',error:null});
 });
 it('loadToday flushes the queue first',async()=>{
  mockStore.videoWatchQueue=JSON.stringify([{videoId:'a',patch:{positionS:3}}]);

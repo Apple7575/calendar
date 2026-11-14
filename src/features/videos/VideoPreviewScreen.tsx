@@ -47,7 +47,7 @@ export function VideoPreviewScreen({route,navigation}:NativeStackScreenProps<Roo
       <Section title="핵심 주제" body={p.topic}/>
       <Section title="요약" body={p.summary}/>
       {p.relevance?<Section title="내 관심사와의 연관성" body={p.relevance}/>:null}
-     </>:<Copy variant="body" muted>아직 미리보기가 없어요</Copy>}
+     </>:<Copy variant="body" muted>{card.kind==='shorts'?'쇼츠는 미리보기 없이 바로 봐요':'아직 미리보기가 없어요'}</Copy>}
     </View>
    </CardView>
    <Action label={resumeMin?`${resumeMin}분부터 이어보기`:'재생'} icon="play" onPress={()=>navigation.navigate('VideoPlayer',{videoId:card.videoId})}/>

@@ -17,11 +17,14 @@ const storeKey=(day:string)=>`videoUseSeconds:${day}`;
 /**
  * 앱 안 영상 사용 시간을 센다. 하루 누적 초는 폰(AsyncStorage)에 두고, 1분이 찰 때마다 스크린타임 지갑에 하루 누적 분을 보낸다(네이티브는 큰 값만 남김).
  * 시작 값은 폰에 남은 초와 네이티브 분×60 중 큰 쪽이라 다시 깔거나 다시 켜도 더 작은 수를 보내지 않는다.
- * remaining: 보상 모드가 켜져 있을 때만 받은 분 − 쓴 분. 아니면 null(차감 없음).
+ * remaining: 보상 모드가 켜져 있을 때만 받은 분 − 쓴 분. 아니면 null(차감 없음) — 그동안은 초를 세지 않아 나중에 켜도 차감되지 않는다.
+ * 네이티브 분: 네이티브의 오늘(native.day)이 이 day일 때만 videoUseMinutes를 쓴다. 날이 바뀐 직후 어제 분이 오늘로 넘어오지 않게.
  */
 export function useVideoMeter(day:string):{tick(playing:boolean):void;remaining:number|null;exhausted:boolean}{
  const {native,refreshNative}=useRoutine();
- const nativeMinutes=Math.max(0,native?.videoUseByDay?.[day]??native?.videoUseMinutes??0);
+ const nativeMinutes=Math.max(0,native?.day===day?(native.videoUseMinutes??native.videoUseByDay?.[day]??0):(native?.videoUseByDay?.[day]??0));
+ const remaining=native?.enabled&&native.rewardMode?native.grantedMinutes-native.consumedMinutes:null;
+ const counting=useRef(remaining!==null);counting.current=remaining!==null;
  const state=useRef<MeterState>({seconds:0,sentMinutes:0}),seeded=useRef(false),refresh=useRef(refreshNative),nativeNow=useRef(nativeMinutes);
  refresh.current=refreshNative;nativeNow.current=nativeMinutes;
  useEffect(()=>{
@@ -47,13 +50,12 @@ export function useVideoMeter(day:string):{tick(playing:boolean):void;remaining:
   return ()=>{live=false;};
  },[day]);
  const tick=useCallback((playing:boolean)=>{
-  if(!playing)return;
+  if(!playing||!counting.current)return;
   if(!seeded.current){state.current={...state.current,seconds:state.current.seconds+1};return;}
   const next=nextMeter(state.current,true);
   state.current={seconds:next.seconds,sentMinutes:next.sentMinutes};
   AsyncStorage.setItem(storeKey(day),String(next.seconds)).catch(()=>{});
   if(next.send!==null)setScreenTimeVideoUse(day,next.send).then(()=>refresh.current()).catch(()=>{});
  },[day]);
- const remaining=native?.enabled&&native.rewardMode?native.grantedMinutes-native.consumedMinutes:null;
  return {tick,remaining,exhausted:remaining!==null&&remaining<=0};
 }
