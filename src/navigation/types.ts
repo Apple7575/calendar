@@ -27,6 +27,10 @@ export type RootStackParamList = {
   GoalDetail:{goalId:string;open?:'links'|'edit'};
   /** 배움 링크 한 개(행동·복습 카드·메모) */
   LearnLinkDetail:{id:string};
+  /** 오늘의 영상(배움 안쪽): 위쪽 탭 4개 */
+  TodayVideos:{tab?:'today'|'review'|'archive'|'settings'}|undefined;
+  VideoPreview:{videoId:string};
+  VideoPlayer:{videoId:string};
   WeekCheck:undefined;
   NightReflection:undefined;
   NextStudy:{id:string};
