@@ -18,6 +18,7 @@ import { settleBookTimer } from "../../lib/bookStudy";
 import { receiveDecks } from "../../lib/deckCloud";
 import { advanceBoriGrowth } from "../../lib/boriGrowth";
 import { isCloudAccount,latestRoutineBackup,uploadRoutineBackup } from "../../lib/routineBackup";
+import { autoBackupDue } from "../../lib/routineBackupPolicy";
 import { migrateN3Deck, mergeStudyDeck } from "../../lib/n3Deck";
 import {advanceHabitOrder,initializeHabitOrder} from '../../lib/habitOrder';
 import {wordDailyCap} from '../../lib/studyRewards';
@@ -241,11 +242,14 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     await update(s=>{const plan=planRestore(s);result={back:plan.back,stay:plan.stay};return plan.next;},undefined,{restoreGeneration:generation});
     return result;
   },[update,key,userId]);
+  // 자동 백업: 바뀐 뒤 5초 기다렸다가, 마지막 자동 백업에서 6시간이 지났을 때만 올린다(11/14 용량 초과 사고). 시각은 기기에 남겨 앱을 다시 켜도 이어진다.
+  const autoAt=useRef<number|null|undefined>(undefined);
+  useEffect(()=>{autoAt.current=undefined;if(!userId)return;void AsyncStorage.getItem(`${key}.auto-backup-at`).then(v=>{autoAt.current=v?Number(v):null}).catch(()=>{autoAt.current=null});},[key,userId]);
   useEffect(()=>{
-    if(!ready||!cloudChecked.current||!isCloudAccount(userId)||data===lastBackedUp.current)return;
-    const timer=setTimeout(()=>{void backupNow().catch(()=>{});},5000);
+    if(!ready||!cloudChecked.current||!isCloudAccount(userId)||data===lastBackedUp.current||autoAt.current===undefined||!autoBackupDue(autoAt.current))return;
+    const timer=setTimeout(()=>{if(!autoBackupDue(autoAt.current??null))return;void backupNow().then(()=>{const at=Date.now();autoAt.current=at;void AsyncStorage.setItem(`${key}.auto-backup-at`,String(at)).catch(()=>{});}).catch(()=>{});},5000);
     return()=>clearTimeout(timer);
-  },[ready,userId,data,backupNow,backupState.busy]);
+  },[ready,userId,data,backupNow,backupState.busy,key]);
   const dayKey = expectedDay;
   const syncDecks = useCallback(async () => {
     if (!userId || loadedIdentity.current!==userId || !ready || receiving.current) return 0;

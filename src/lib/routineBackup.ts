@@ -5,6 +5,8 @@ import { repairSavedData } from './commitments';
 
 export type RoutineBackup={schema:'routine.backup.v1';userId:string;createdAt:string;data:RoutineData};
 const LIMIT=20*1024*1024;
+import {BACKUP_KEEP,backupsToDelete} from './routineBackupPolicy';
+export {AUTO_BACKUP_EVERY_MS,BACKUP_KEEP,autoBackupDue,backupsToDelete} from './routineBackupPolicy';
 export const isCloudAccount=(id?:string)=>!!id&&/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(id);
 function checkOwner(input:unknown,userId:string):RoutineBackup{
  const b=input as RoutineBackup;
@@ -33,6 +35,22 @@ async function requireOwner(userId:string){
  if(error||!data.user||data.user.id!==userId)throw new Error('백업할 계정에 다시 로그인해 주세요.');
 }
 const bucket=()=>supabase.storage.from('diary-photos');
+/** 내 루틴 백업 중 최근 keep개만 남긴다(본인 파일만 지울 수 있는 정책 "diary photos delete own"). 실패해도 백업 자체는 성공으로 둔다. */
+export async function pruneRoutineBackups(userId:string,keep=BACKUP_KEEP):Promise<number>{
+ const folder=`${userId}/routine-backups`,names:string[]=[];
+ for(let offset=0;;offset+=100){
+  const {data,error}=await bucket().list(folder,{limit:100,offset,sortBy:{column:'name',order:'desc'}});
+  if(error)throw new Error(error.message);
+  names.push(...(data??[]).map(f=>f.name));
+  if(!data||data.length<100)break;
+ }
+ const doomed=backupsToDelete(names,keep);
+ for(let i=0;i<doomed.length;i+=100){
+  const {error}=await bucket().remove(doomed.slice(i,i+100).map(n=>`${folder}/${n}`));
+  if(error)throw new Error(error.message);
+ }
+ return doomed.length;
+}
 export async function uploadRoutineBackup(data:RoutineData,userId:string):Promise<string>{
  await requireOwner(userId);
  const backup=makeBackup(data,userId),body=JSON.stringify(backup);
@@ -41,6 +59,7 @@ export async function uploadRoutineBackup(data:RoutineData,userId:string):Promis
  const name=`${Date.now()}-${Math.random().toString(36).slice(2,10)}.json`;
  const {error}=await bucket().upload(`${userId}/routine-backups/${name}`,body,{contentType:'application/json',upsert:false});
  if(error)throw new Error(`백업을 저장하지 못했어요: ${error.message}`);
+ await pruneRoutineBackups(userId).catch(()=>{/* 다음 백업 때 다시 정리 */});
  return backup.createdAt;
 }
 export async function latestRoutineBackup(userId:string):Promise<RoutineBackup|null>{
