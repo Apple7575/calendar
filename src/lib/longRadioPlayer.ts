@@ -183,7 +183,8 @@ export function stopLongRadio() {
 /** The fake sound for the test period: the quiet noise file, cut short per sentence. */
 export const fakeLongResolver: LongResolver = () => ({source: require('../../assets/sounds/noise/white.m4a'), maxMs: FAKE_SENTENCE_MS, volume: 0.15});
 /** The bundled sentence files (assets/radio): `sentence.audio` is the key, e.g. "ep01/014". */
-export const realLongResolver: LongResolver = s => { const source = s.audio ? longRadioAudio[s.audio] : undefined; return source === undefined ? null : {source}; };
+// 링크 라디오 문장 음성은 기기 문서 폴더의 파일(file://)이다.
+export const realLongResolver: LongResolver = s => { if (s.audio?.startsWith('file:')) return {source: {uri: s.audio}}; const source = s.audio ? longRadioAudio[s.audio] : undefined; return source === undefined ? null : {source}; };
 
 /** CEO exact rates. Serialize with clip transitions, preserve pitch, and use the same rate on subsequent clips. */
 export const LONG_RATES = [1, 1.25, 1.5, 1.75, 2] as const;

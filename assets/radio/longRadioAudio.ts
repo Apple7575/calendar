@@ -1,10 +1,12 @@
 // BL-124: sentence audio bundled with the app (ep01, 51 sentences, ~4 MB). Generated from team-reports/assets/japanese-radio/ep01; one static require per file (Metro needs literals).
 import {n2RadioAudio} from './n2RadioAudio';
 import {n2SentenceAudio} from './n2SentenceAudio';
+import {enRadioAudio} from './en/enRadioAudio';
 // Grouped N2 clips ("n2-01/001") stay as the fallback; one-sentence clips ("n2-01/s001") are added when generated.
 export const longRadioAudio: Record<string, number> = {
   ...n2RadioAudio,
   ...n2SentenceAudio,
+  ...enRadioAudio,
   "ep01/001": require("./ep01/001.mp3"),
   "ep01/002": require("./ep01/002.mp3"),
   "ep01/003": require("./ep01/003.mp3"),

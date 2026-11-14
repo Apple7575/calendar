@@ -5,7 +5,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {grabScreen} from '../../lib/strangeCapture';
 import {onStrangeOpen,openStrange} from '../../lib/strangeHub';
 import {hintSeen,loadCorner,markHintSeen,subscribeCorner} from '../../lib/strangeInbox';
-import {currentTrailScreen} from '../../lib/trail';
+import {currentTrailPlace,currentTrailScreen} from '../../lib/trail';
 import {createTwoFingerHold,pointsOf} from '../../lib/twoFingerHold';
 import {useTheme} from '../../theme/ThemeContext';
 import {space} from '../../theme/tokens';
@@ -29,7 +29,7 @@ export const NO_TWO_FINGER=new Set(['UseGate']);
 
 export function StrangeHost({children,navigate,screen}:{children:React.ReactNode;navigate:(route:'StrangeList')=>void;screen:string|null}){
  const {colors:c}=useTheme(),insets=useSafeAreaInsets(),reduced=useReducedMotion();
- const [open,setOpen]=useState<{where:string;screen:string|null;shot:string|null}|null>(null);
+ const [open,setOpen]=useState<{where:string;screen:string|null;place:string|null;shot:string|null}|null>(null);
  const [corner,setCorner]=useState(false),[hiding,setHiding]=useState(false),[toast,setToast]=useState<StrangeDone|null>(null),[hint,setHint]=useState(false);
  useHoldButtonNudge(hint||!!open);
  const busy=useRef(false);
@@ -39,7 +39,7 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
    setHiding(true);
    await new Promise(r=>setTimeout(r,0)); // 구석 버튼이 사라진 뒤 찍는다
    const shot=await grabScreen();
-   setOpen({where,screen:currentTrailScreen(),shot});
+   setOpen({where,screen:currentTrailScreen(),place:currentTrailPlace(),shot});
   }finally{setHiding(false);busy.current=false;}
  },[]);
  useEffect(()=>onStrangeOpen(where=>{void show(where);}),[show]);
@@ -68,7 +68,7 @@ export function StrangeHost({children,navigate,screen}:{children:React.ReactNode
     <Text style={{color:c.background,fontWeight:'600'}}>{toast.text}{toast.kind==='saved'?'  목록 보기 ›':''}</Text>
    </Pressable>
   </View>:null}
-  <StrangeSheet visible={!!open} where={open?.where??''} screen={open?.screen??null} shot={open?.shot??null} onClose={close} onDone={done} onList={toList}/>
+  <StrangeSheet visible={!!open} where={open?.where??''} screen={open?.screen??null} place={open?.place??null} shot={open?.shot??null} onClose={close} onDone={done} onList={toList}/>
   <Modal supportedOrientations={['portrait','landscape']} visible={hint} transparent animationType="fade" onRequestClose={seen}>
    <View style={{flex:1,justifyContent:'center',padding:space.lg,backgroundColor:'rgba(20,30,25,0.35)'}}>
     <View testID="strange-hint" style={{padding:space.lg,borderRadius:24,backgroundColor:c.background,gap:space.sm}}>

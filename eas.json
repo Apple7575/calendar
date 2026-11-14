@@ -31,7 +31,10 @@
   "submit": {
     "production": {
       "ios": {
-        "ascAppId": "6789025200"
+        "ascAppId": "6789025200",
+        "ascApiKeyPath": "C:/Users/SSAFY/Desktop/expo-keys/AuthKey_3M2D2BR3CS.p8",
+        "ascApiKeyIssuerId": "6f0108ae-556c-443d-813b-54c2f855d9d3",
+        "ascApiKeyId": "3M2D2BR3CS"
       }
     }
   }

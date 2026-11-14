@@ -1,0 +1,1500 @@
+{
+ "level": "C2",
+ "programs": [
+  {
+   "id": "en-c2-01",
+   "title": "선택의 역설, 다시 보기",
+   "subtitle": "The Paradox of Choice, Revisited · C2",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Good evening, and welcome back to the programme where we take an idea everyone thinks they understand and turn it over until it looks unfamiliar again.",
+     "ko": "안녕하세요, 누구나 안다고 생각하는 생각 하나를 낯설어 보일 때까지 이리저리 뒤집어 보는 프로그램에 다시 오신 것을 환영합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "Tonight's subject is the so-called paradox of choice, the notion that having more options can leave us not freer but more anxious and less content.",
+     "ko": "오늘 밤의 주제는 이른바 선택의 역설, 즉 선택지가 많아질수록 더 자유로워지기는커녕 더 불안하고 덜 만족하게 된다는 생각입니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It is an idea that has become something of a cultural commonplace, repeated so often that it now carries the faintly stale air of received wisdom.",
+     "ko": "이 생각은 일종의 문화적 상식이 되어, 하도 자주 되풀이된 탓에 이제는 통념 특유의 약간 김빠진 느낌마저 풍깁니다."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "So I want to revisit it, not to debunk it outright, but to ask whether we have been telling ourselves a slightly too tidy story.",
+     "ko": "그래서 저는 이 생각을 대놓고 반박하려는 것이 아니라, 우리가 스스로에게 조금 지나치게 깔끔한 이야기를 들려줘 온 건 아닌지 묻기 위해 다시 들여다보려 합니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "The familiar version runs roughly like this: confronted with an aisle of endless jams, we freeze, dither, and eventually walk away with nothing at all.",
+     "ko": "익숙한 버전은 대략 이렇습니다: 끝없이 늘어선 잼 진열대 앞에서 우리는 얼어붙고, 우물쭈물하다가, 결국 아무것도 사지 않고 돌아선다는 것이죠."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "Or, if we do manage to choose, we are haunted by the nagging suspicion that one of the jars we passed over would have suited us better.",
+     "ko": "설령 고르는 데 성공하더라도, 지나쳐 온 병 가운데 하나가 더 나았을지 모른다는 찜찜한 의심에 시달리게 된다는 겁니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "Abundance, in other words, is said to breed paralysis on the way in and regret on the way out.",
+     "ko": "다시 말해 풍요는 들어갈 때는 마비를, 나올 때는 후회를 낳는다는 것입니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "There is undeniably something to this, and anyone who has scrolled through a streaming menu for longer than the film itself would last will recognise the predicament.",
+     "ko": "분명 일리가 있는 말이고, 영화 한 편 길이보다 더 오래 스트리밍 메뉴를 넘겨 본 분이라면 누구나 이 곤경을 알아보실 겁니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "Yet the more closely one looks, the more the paradox seems to depend on who is choosing and what exactly is at stake.",
+     "ko": "그런데 자세히 들여다볼수록, 이 역설은 누가 고르는지, 그리고 정확히 무엇이 걸려 있는지에 따라 달라지는 것처럼 보입니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "For the seasoned enthusiast, a wide selection is not a burden but a playground, a chance to exercise a discernment they have spent years cultivating.",
+     "ko": "노련한 애호가에게 폭넓은 선택지는 짐이 아니라 놀이터이며, 수년간 길러 온 안목을 발휘할 기회입니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "It is the novice, lacking any settled criteria, who finds the same array bewildering, because every option looks equally plausible and equally arbitrary.",
+     "ko": "같은 진열대를 보고 당황하는 쪽은 확고한 기준이 없는 초보자인데, 모든 선택지가 똑같이 그럴듯하고 똑같이 임의적으로 보이기 때문입니다."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "In that light, the trouble lies less in the sheer number of choices than in the absence of a framework for telling them apart.",
+     "ko": "그렇게 보면 문제는 선택지의 수 자체보다는 그것들을 구별할 틀이 없다는 데 있습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "There is also a distinction worth drawing between two temperaments, which one might loosely call the maximiser and the satisficer.",
+     "ko": "또 두 가지 기질을 구분해 볼 만한데, 대략 극대화자와 만족자라고 부를 수 있겠습니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "The maximiser is bent on securing the very best outcome, and so treats every decision as an exhaustive audit that can never quite be closed.",
+     "ko": "극대화자는 반드시 최선의 결과를 얻으려 하기에, 모든 결정을 결코 끝맺을 수 없는 철저한 감사처럼 다룹니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "The satisficer, by contrast, decides in advance what would count as good enough, and stops searching the moment something clears that bar.",
+     "ko": "반면 만족자는 무엇이 충분히 좋은지를 미리 정해 두고, 그 기준을 넘는 것이 나타나는 순간 탐색을 멈춥니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "It will hardly come as a surprise that the latter tend to sleep rather more soundly, even if, on paper, their choices are no better.",
+     "ko": "서류상으로는 선택이 더 나을 게 없더라도, 후자가 대체로 더 편히 잠든다는 사실은 그리 놀랍지 않을 겁니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "What strikes me as the most interesting twist, however, is that the paradox may not be about choice at all, but about responsibility.",
+     "ko": "하지만 제게 가장 흥미로운 반전은, 이 역설이 사실은 선택이 아니라 책임에 관한 것일지 모른다는 점입니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "When options are few, a disappointing result can be blamed on circumstance, on the meagre menu the world happened to offer us.",
+     "ko": "선택지가 적을 때는 실망스러운 결과를 상황 탓으로, 세상이 마침 내놓은 빈약한 메뉴 탓으로 돌릴 수 있습니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "When options are almost limitless, there is nowhere left to lay the blame, and every disappointment becomes, implicitly, a verdict on our own judgement.",
+     "ko": "선택지가 거의 무한할 때는 탓할 곳이 남지 않고, 모든 실망은 은연중에 우리 자신의 판단에 대한 판결이 됩니다."
+    },
+    {
+     "id": 20,
+     "p": 5,
+     "en": "Abundance, then, does not merely tire us out; it quietly strips away the alibi that scarcity once so generously provided.",
+     "ko": "그러니 풍요는 우리를 지치게 할 뿐 아니라, 한때 결핍이 그토록 너그럽게 마련해 주던 알리바이를 조용히 빼앗아 갑니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "None of this is to suggest that we ought to pine for a world of meagre shelves and single, take-it-or-leave-it options.",
+     "ko": "그렇다고 텅 빈 진열대와 받든지 말든지 식의 단 하나뿐인 선택지가 있던 세상을 그리워해야 한다는 말은 아닙니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "Few of us would willingly trade the freedom to choose a career, a partner, or a city for the narrow certainties our grandparents often had to accept.",
+     "ko": "직업이나 배우자, 살 도시를 고를 자유를 우리 조부모 세대가 흔히 받아들여야 했던 좁은 확실성과 기꺼이 맞바꿀 사람은 거의 없을 겁니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "The point is rather that freedom of choice is a skill as much as a gift, and like any skill it can be exercised clumsily or with grace.",
+     "ko": "요점은 오히려 선택의 자유가 선물인 동시에 기술이며, 여느 기술처럼 서툴게도, 우아하게도 쓸 수 있다는 것입니다."
+    },
+    {
+     "id": 24,
+     "p": 6,
+     "en": "To be handed a thousand doors is a privilege, but it does not come with instructions on which ones are worth knocking on.",
+     "ko": "천 개의 문을 건네받는 것은 특권이지만, 어느 문을 두드릴 가치가 있는지 알려 주는 설명서까지 따라오지는 않습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "So what might a more graceful relationship with choice look like in practice?",
+     "ko": "그렇다면 선택과 좀 더 우아하게 지내는 방식은 실제로 어떤 모습일까요?"
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "One approach is to ration deliberation, reserving our agonising for the handful of decisions that genuinely shape a life and treating the rest with cheerful indifference.",
+     "ko": "한 가지 방법은 숙고를 아껴 쓰는 것으로, 삶을 정말로 좌우하는 몇 안 되는 결정에만 고뇌를 남겨 두고 나머지는 유쾌한 무관심으로 대하는 것입니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "Another is to make certain choices binding, since there is a curious contentment that arrives once a door has been firmly closed behind us.",
+     "ko": "또 다른 방법은 어떤 선택은 되돌릴 수 없게 만드는 것인데, 등 뒤로 문이 확실히 닫히고 나면 묘한 만족감이 찾아오기 때문입니다."
+    },
+    {
+     "id": 28,
+     "p": 7,
+     "en": "People who cannot return a purchase, it seems, often come to appreciate it more, precisely because the question of whether to keep it has been settled for them.",
+     "ko": "환불할 수 없는 물건을 산 사람들이 오히려 그 물건을 더 아끼게 되는 경우가 많은 듯한데, 간직할지 말지의 문제가 이미 정해져 버렸기 때문이겠지요."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "And perhaps the subtlest remedy is simply to forgive ourselves in advance for the roads we will inevitably not take.",
+     "ko": "그리고 어쩌면 가장 섬세한 처방은, 어차피 가지 않게 될 길들에 대해 미리 스스로를 용서하는 것일지도 모릅니다."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "Every choice is, by its very nature, a renunciation, and to dwell endlessly on the alternatives is to mistake the cost of living for a personal failing.",
+     "ko": "모든 선택은 본질적으로 포기이며, 대안들을 끝없이 곱씹는 것은 살아가는 데 드는 비용을 개인의 실패로 착각하는 일입니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "The poet's wood is always going to have two paths, and the traveller is always going to wonder, however briefly, about the other one.",
+     "ko": "시인의 숲에는 언제나 두 갈래 길이 있을 것이고, 나그네는 잠깐이라도 언제나 다른 길을 궁금해할 것입니다."
+    },
+    {
+     "id": 32,
+     "p": 8,
+     "en": "The trick is to wonder without lingering, and to walk on with something closer to curiosity than regret.",
+     "ko": "요령은 머뭇거리지 않고 궁금해하는 것, 그리고 후회보다는 호기심에 가까운 마음으로 계속 걸어가는 것입니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "That, I suspect, is the paradox of choice revisited: not that freedom makes us miserable, but that it asks more of us than we were ever taught to give.",
+     "ko": "제 생각에 다시 본 선택의 역설은 이렇습니다: 자유가 우리를 불행하게 만든다는 것이 아니라, 우리가 한 번도 배운 적 없는 만큼을 자유가 요구한다는 것이죠."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "Thank you, as ever, for choosing to spend these few minutes with me, out of all the things you might have been listening to instead.",
+     "ko": "대신 들으실 수도 있었던 그 많은 것들 가운데 저와 함께하는 이 몇 분을 선택해 주셔서 언제나처럼 감사드립니다."
+    },
+    {
+     "id": 35,
+     "p": 9,
+     "en": "Until next time, choose well, or at least choose kindly, and take care.",
+     "ko": "다음 시간까지, 잘 고르시거나 적어도 너그럽게 고르시고, 건강하세요."
+    }
+   ],
+   "words": [
+    {
+     "word": "commonplace",
+     "meaning": "흔한 생각, 상식",
+     "pos": "명사",
+     "example": {
+      "en": "It has become a commonplace that travel broadens the mind.",
+      "ko": "여행이 견문을 넓힌다는 것은 이제 흔한 말이 되었다."
+     },
+     "sentence": 3
+    },
+    {
+     "word": "received wisdom",
+     "meaning": "통념",
+     "pos": "숙어",
+     "example": {
+      "en": "Received wisdom says you should never go shopping when you are hungry.",
+      "ko": "통념에 따르면 배고플 때는 장을 보러 가면 안 된다."
+     },
+     "sentence": 3
+    },
+    {
+     "word": "dither",
+     "meaning": "우물쭈물하다, 망설이다",
+     "pos": "동사",
+     "example": {
+      "en": "Stop dithering and book the tickets before they sell out.",
+      "ko": "그만 망설이고 매진되기 전에 표를 예매해."
+     },
+     "sentence": 5
+    },
+    {
+     "word": "predicament",
+     "meaning": "곤경, 난처한 처지",
+     "pos": "명사",
+     "example": {
+      "en": "She was in an awkward predicament when two friends invited her to dinner on the same night.",
+      "ko": "두 친구가 같은 날 저녁 식사에 초대하자 그녀는 난처한 처지에 놓였다."
+     },
+     "sentence": 8
+    },
+    {
+     "word": "discernment",
+     "meaning": "안목, 분별력",
+     "pos": "명사",
+     "example": {
+      "en": "Choosing a good wine takes a discernment that only comes with experience.",
+      "ko": "좋은 와인을 고르려면 경험으로만 생기는 안목이 필요하다."
+     },
+     "sentence": 10
+    },
+    {
+     "word": "alibi",
+     "meaning": "알리바이, 핑계",
+     "pos": "명사",
+     "example": {
+      "en": "The bad weather gave him a convenient alibi for skipping the meeting.",
+      "ko": "궂은 날씨는 그가 회의에 빠질 편리한 핑계가 되었다."
+     },
+     "sentence": 20
+    },
+    {
+     "word": "ration",
+     "meaning": "아껴 쓰다, 제한하다",
+     "pos": "동사",
+     "example": {
+      "en": "During exam season, I ration my coffee to two cups a day.",
+      "ko": "시험 기간에는 커피를 하루 두 잔으로 제한한다."
+     },
+     "sentence": 26
+    },
+    {
+     "word": "renunciation",
+     "meaning": "포기, 단념",
+     "pos": "명사",
+     "example": {
+      "en": "Becoming a monk involves the renunciation of worldly comforts.",
+      "ko": "수도승이 된다는 것은 세속적인 안락을 포기하는 것을 뜻한다."
+     },
+     "sentence": 30
+    }
+   ]
+  },
+  {
+   "id": "en-c2-02",
+   "title": "언어가 생각을 만들까",
+   "subtitle": "Does Language Shape Thought? · C2",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Hello, and welcome to another evening of slow thinking, the kind that refuses to be hurried toward a tidy conclusion.",
+     "ko": "안녕하세요, 깔끔한 결론을 향해 서두르기를 거부하는 느린 생각의 저녁에 다시 오신 것을 환영합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "Tonight I want to wade into one of the most seductive and most contested questions there is: whether the language we speak shapes the way we think.",
+     "ko": "오늘 밤에는 가장 매혹적이면서도 가장 논란이 많은 질문 하나에 발을 들여 보려 합니다: 우리가 쓰는 언어가 우리의 사고방식을 만드는가 하는 질문입니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It is a question that tends to provoke either breathless enthusiasm or weary eye-rolling, and I confess I have felt both at different times.",
+     "ko": "이 질문은 숨 가쁜 열광이나 지겹다는 듯한 한숨을 불러일으키곤 하는데, 고백하자면 저도 때에 따라 둘 다 느껴 보았습니다."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "So let us try to steer a course between the two, which is, as it happens, where most of the interesting territory lies.",
+     "ko": "그러니 그 둘 사이로 길을 잡아 보도록 하지요, 공교롭게도 흥미로운 영역은 대부분 그곳에 있으니까요."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "The bold version of the claim holds that language is a kind of prison, that we can only think the thoughts our grammar and vocabulary permit.",
+     "ko": "대담한 버전의 주장은 언어가 일종의 감옥이어서, 우리는 문법과 어휘가 허락하는 생각만 할 수 있다고 봅니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "On this view, a people without a word for a particular concept would be quite literally unable to grasp it, as though the mind stopped at the edge of the dictionary.",
+     "ko": "이 관점에 따르면 어떤 개념을 가리키는 단어가 없는 사람들은 말 그대로 그것을 이해할 수 없게 되는데, 마치 마음이 사전의 가장자리에서 멈춰 버리는 것처럼 말입니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "Put so starkly, the idea collapses almost at once, because we are forever thinking things we struggle to put into words.",
+     "ko": "이렇게 노골적으로 말하면 이 생각은 거의 곧바로 무너지는데, 우리는 말로 옮기기 힘든 것들을 늘 생각하고 있기 때문입니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "Every infant who understands the world before it can speak, and every adult groping for the right phrase, is a quiet rebuttal to the strong hypothesis.",
+     "ko": "말을 하기 전에 세상을 이해하는 모든 아기와 알맞은 표현을 더듬어 찾는 모든 어른이 이 강한 가설에 대한 조용한 반박입니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "And yet dismissing the whole notion would be throwing the baby out with the bathwater.",
+     "ko": "그렇다고 이 생각 전체를 내던지는 것은 빈대 잡으려다 초가삼간 태우는 격일 겁니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "A far more modest and far more plausible claim is that language nudges our attention, making certain distinctions habitual and others easy to overlook.",
+     "ko": "훨씬 소박하고 훨씬 그럴듯한 주장은, 언어가 우리의 주의를 슬쩍 이끌어 어떤 구분은 습관이 되게 하고 다른 구분은 놓치기 쉽게 만든다는 것입니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "Consider languages that oblige speakers to mark, every time they describe an event, whether they witnessed it themselves or merely heard about it.",
+     "ko": "어떤 사건을 묘사할 때마다 그것을 직접 목격했는지 아니면 그저 전해 들었는지를 반드시 표시해야 하는 언어들을 생각해 보세요."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "A speaker of such a language need not be cleverer about evidence, but they may well become more reflexively attuned to the question of how they know what they know.",
+     "ko": "그런 언어를 쓰는 사람이 증거에 대해 더 영리할 필요는 없지만, 자신이 아는 것을 어떻게 알게 되었는가 하는 질문에 반사적으로 더 민감해질 수는 있습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Or think of the way some languages carve up colour, drawing a firm boundary between shades that another language lumps together under a single name.",
+     "ko": "또 어떤 언어들이 색을 나누는 방식을 생각해 보세요, 다른 언어라면 한 이름으로 뭉뚱그릴 색조들 사이에 뚜렷한 경계를 긋지요."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "Speakers who habitually name two blues may become slightly quicker at telling them apart, not because their eyes differ, but because their words have rehearsed the difference.",
+     "ko": "두 가지 파랑에 습관적으로 다른 이름을 붙이는 사람들은 둘을 조금 더 빨리 구별할 수도 있는데, 눈이 달라서가 아니라 단어가 그 차이를 미리 연습시켜 두었기 때문입니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "The effect, where it appears, is usually subtle rather than dramatic, more a gentle tilt of the table than a wall built across the room.",
+     "ko": "그런 효과가 나타난다 해도 대개 극적이기보다는 미묘해서, 방을 가로지르는 벽이라기보다 탁자를 살짝 기울이는 정도에 가깝습니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "It is precisely this subtlety, I think, that makes the debate so maddening, because subtle effects are easy both to exaggerate and to wave away.",
+     "ko": "제 생각에 이 논쟁을 그토록 애태우게 만드는 것이 바로 이 미묘함인데, 미묘한 효과는 과장하기도 쉽고 무시해 버리기도 쉽기 때문입니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "There is also the curious matter of grammatical gender, which assigns nouns to categories that have nothing whatever to do with biology.",
+     "ko": "문법적 성이라는 흥미로운 문제도 있는데, 이는 생물학과는 전혀 상관없는 범주에 명사를 나눠 넣습니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "It has been suggested that speakers may unconsciously lend a bridge or a key some of the qualities associated with its grammatical gender, describing it in faintly masculine or feminine terms.",
+     "ko": "화자들이 다리나 열쇠 같은 사물에 그 문법적 성과 연결된 특성을 무의식적으로 부여해, 은근히 남성적이거나 여성적인 말로 묘사할지도 모른다는 주장이 나온 적이 있습니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "Whether such findings survive closer scrutiny is still a matter of lively and occasionally ill-tempered disagreement.",
+     "ko": "그런 결과가 더 면밀한 검토를 견뎌 낼지는 여전히 활발하고 때로는 날 선 논쟁거리입니다."
+    },
+    {
+     "id": 20,
+     "p": 5,
+     "en": "I mention it less to settle the matter than to show how strangely intimate the relationship between words and impressions might turn out to be.",
+     "ko": "제가 이 이야기를 꺼내는 것은 결론을 내리기 위해서라기보다, 말과 인상의 관계가 얼마나 기묘하게 긴밀할 수 있는지 보여 드리기 위해서입니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "For those of us who live in more than one language, of course, none of this feels entirely abstract.",
+     "ko": "물론 둘 이상의 언어로 살아가는 우리에게 이 모든 이야기는 그저 추상적으로만 느껴지지 않습니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "Many bilingual people report that they feel subtly different in each tongue, more formal in one, more playful or more blunt in the other.",
+     "ko": "많은 이중 언어 사용자들은 언어마다 자신이 미묘하게 달라진다고 말하는데, 한 언어에서는 더 격식을 차리고 다른 언어에서는 더 장난스럽거나 더 직설적이 된다고 합니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "Some of that is surely a matter of the settings in which each language was learned, the classroom versus the kitchen table, rather than of grammar itself.",
+     "ko": "그중 일부는 분명 문법 자체보다는 각 언어를 배운 환경, 이를테면 교실이냐 부엌 식탁이냐의 문제일 겁니다."
+    },
+    {
+     "id": 24,
+     "p": 6,
+     "en": "But the experience is real enough, and it hints that a language is not merely a code for thoughts but a whole repertoire of ways of being in company.",
+     "ko": "하지만 그 경험은 분명히 실재하며, 언어가 단지 생각을 담는 암호가 아니라 사람들과 어울리는 방식의 온전한 레퍼토리임을 암시합니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "If you are learning English as you listen to this, you may already have noticed the phenomenon at work.",
+     "ko": "지금 이 방송을 들으며 영어를 배우고 계신다면, 이미 이런 현상을 눈치채셨을지도 모르겠습니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "Perhaps you find yourself more willing to venture a direct opinion in English, or, conversely, more hesitant, more inclined to hedge every claim with a cautious perhaps.",
+     "ko": "영어로는 직설적인 의견을 더 선뜻 내놓게 되거나, 반대로 더 망설이며 모든 주장에 조심스러운 아마도를 덧붙이게 될지도 모르지요."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "Neither reaction is a flaw to be corrected, since both are signs that the new language is beginning to furnish you with an additional vantage point.",
+     "ko": "어느 쪽 반응도 고쳐야 할 결점이 아닌데, 둘 다 새 언어가 여러분에게 또 하나의 관점을 마련해 주기 시작했다는 신호이기 때문입니다."
+    },
+    {
+     "id": 28,
+     "p": 7,
+     "en": "To acquire a language, on this more generous reading, is not to swap one cage for another but to add a window to the house you already live in.",
+     "ko": "이렇게 너그럽게 보면, 언어를 익힌다는 것은 한 우리를 다른 우리로 바꾸는 일이 아니라 이미 살고 있는 집에 창문 하나를 더 내는 일입니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "So where does that leave the grand question with which we began?",
+     "ko": "그렇다면 처음에 던진 거창한 질문은 어떻게 되는 걸까요?"
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "My own tentative answer is that language does not dictate what we are capable of thinking, but it does shape what we are likely to think about, and how readily.",
+     "ko": "제 잠정적인 답은, 언어가 우리가 생각할 수 있는 것을 좌우하지는 않지만, 우리가 무엇을 생각하기 쉬운지, 그리고 얼마나 쉽게 생각하는지는 빚어낸다는 것입니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "It is less a prison than a well-worn path, one that makes certain journeys effortless while leaving others perfectly possible for anyone willing to step off it.",
+     "ko": "언어는 감옥이라기보다 잘 다져진 길에 가까워서, 어떤 여정은 수월하게 만들면서도 길을 벗어날 의지가 있는 사람에게는 다른 여정도 얼마든지 열어 둡니다."
+    },
+    {
+     "id": 32,
+     "p": 8,
+     "en": "And there is something rather hopeful in that conclusion, because paths, unlike prison walls, can be widened, rerouted, and walked in new directions.",
+     "ko": "그리고 그 결론에는 꽤 희망적인 데가 있는데, 감옥의 벽과 달리 길은 넓힐 수도, 돌릴 수도, 새로운 방향으로 걸을 수도 있기 때문입니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "Thank you for lingering with me over a question that, fittingly enough, is surprisingly hard to put into words.",
+     "ko": "공교롭게도 말로 옮기기가 놀랄 만큼 어려운 질문에 저와 함께 머물러 주셔서 감사합니다."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "Until next time, pay a little attention to the words you reach for, and to the thoughts they quietly carry with them.",
+     "ko": "다음 시간까지, 여러분이 고르는 단어들과 그 단어들이 조용히 실어 나르는 생각들에 조금만 더 주의를 기울여 보세요."
+    },
+    {
+     "id": 35,
+     "p": 9,
+     "en": "Goodbye for now.",
+     "ko": "그럼 오늘은 이만 인사드립니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "seductive",
+     "meaning": "매혹적인, 솔깃한",
+     "pos": "형용사",
+     "example": {
+      "en": "The idea of getting rich overnight is seductive but rarely realistic.",
+      "ko": "하룻밤 사이에 부자가 된다는 생각은 솔깃하지만 현실적인 경우는 드물다."
+     },
+     "sentence": 2
+    },
+    {
+     "word": "starkly",
+     "meaning": "노골적으로, 극명하게",
+     "pos": "부사",
+     "example": {
+      "en": "The two reports starkly contradict each other.",
+      "ko": "두 보고서는 서로 극명하게 모순된다."
+     },
+     "sentence": 7
+    },
+    {
+     "word": "rebuttal",
+     "meaning": "반박",
+     "pos": "명사",
+     "example": {
+      "en": "The lawyer prepared a detailed rebuttal to every accusation.",
+      "ko": "변호사는 모든 혐의에 대해 상세한 반박을 준비했다."
+     },
+     "sentence": 8
+    },
+    {
+     "word": "throwing the baby out with the bathwater",
+     "meaning": "빈대 잡으려다 초가삼간 태우기",
+     "pos": "숙어",
+     "example": {
+      "en": "Banning phones from class entirely might be throwing the baby out with the bathwater.",
+      "ko": "수업 중 휴대폰을 전면 금지하는 것은 빈대 잡으려다 초가삼간 태우는 격일 수 있다."
+     },
+     "sentence": 9
+    },
+    {
+     "word": "attuned",
+     "meaning": "(~에) 민감한, 익숙한",
+     "pos": "형용사",
+     "example": {
+      "en": "After years abroad, she is attuned to small cultural differences.",
+      "ko": "수년간 해외에서 지낸 그녀는 작은 문화 차이에도 민감하다."
+     },
+     "sentence": 12
+    },
+    {
+     "word": "scrutiny",
+     "meaning": "면밀한 검토",
+     "pos": "명사",
+     "example": {
+      "en": "The new policy will come under close scrutiny from the public.",
+      "ko": "새 정책은 대중의 면밀한 검토를 받게 될 것이다."
+     },
+     "sentence": 19
+    },
+    {
+     "word": "repertoire",
+     "meaning": "레퍼토리, 보유 목록",
+     "pos": "명사",
+     "example": {
+      "en": "The chef has a vast repertoire of regional dishes.",
+      "ko": "그 요리사는 지역 요리를 폭넓게 할 줄 안다."
+     },
+     "sentence": 24
+    },
+    {
+     "word": "vantage point",
+     "meaning": "관점, 유리한 위치",
+     "pos": "숙어",
+     "example": {
+      "en": "Living abroad gave me a new vantage point on my own culture.",
+      "ko": "해외 생활은 내 문화를 바라보는 새로운 관점을 주었다."
+     },
+     "sentence": 27
+    }
+   ]
+  },
+  {
+   "id": "en-c2-03",
+   "title": "고쳐 쓴 것의 아름다움",
+   "subtitle": "The Beauty of Mended Things · C2",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Good evening, and welcome to a programme that, tonight at least, is going to sing the praises of the chipped, the cracked, and the visibly repaired.",
+     "ko": "안녕하세요, 적어도 오늘 밤만큼은 이 빠지고, 금 가고, 눈에 띄게 수선된 것들을 예찬할 프로그램에 오신 것을 환영합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "We live in an age that prizes the flawless surface, the seamless finish, the product that arrives sealed in plastic and looks exactly like its photograph.",
+     "ko": "우리는 흠 없는 표면, 이음새 없는 마감, 비닐에 싸여 도착해 사진과 똑같아 보이는 물건을 귀하게 여기는 시대에 살고 있습니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "And yet many of us, if we are honest, reserve our deepest affection for objects that bear the marks of a long and somewhat battered life.",
+     "ko": "그런데도 솔직히 말하면 우리 중 많은 이들은 길고 다소 험한 삶의 흔적을 지닌 물건에 가장 깊은 애정을 쏟습니다."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "I want to spend the next few minutes asking why that should be, and what it might say about how we regard ourselves.",
+     "ko": "앞으로 몇 분 동안 왜 그런지, 그리고 그것이 우리가 스스로를 바라보는 방식에 대해 무엇을 말해 주는지 물어보고 싶습니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "There is a tradition in Japan of mending broken pottery with lacquer dusted in gold, so that the repaired seams gleam rather than hide.",
+     "ko": "일본에는 깨진 도자기를 금가루를 뿌린 옻칠로 수선해, 고친 이음새가 숨는 대신 반짝이게 하는 전통이 있습니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "The philosophy behind it is disarmingly simple: the fracture is not an embarrassment to be concealed but part of the bowl's history, worthy of being illuminated.",
+     "ko": "그 바탕의 철학은 허를 찌를 만큼 단순합니다: 깨진 자국은 감춰야 할 부끄러움이 아니라 그릇의 역사 일부이며, 환히 드러낼 가치가 있다는 것이죠."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "A bowl mended in this way is often considered more precious than it was before it fell, which turns our usual arithmetic of damage and value on its head.",
+     "ko": "이렇게 고친 그릇은 떨어지기 전보다 더 귀하게 여겨지곤 하는데, 이는 손상과 가치에 대한 우리의 평소 셈법을 뒤집어 놓습니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "It is a gesture that quietly rebukes the throwaway habits so many of us have slipped into almost without noticing.",
+     "ko": "그것은 우리 중 많은 이들이 거의 알아채지도 못한 채 빠져든 쓰고 버리는 습관을 조용히 꾸짖는 몸짓입니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "Closer to home, think of a grandmother's darned sweater, the elbows patched in a wool that never quite matched the original.",
+     "ko": "좀 더 가까운 예로, 원래 실과 끝내 색이 맞지 않는 털실로 팔꿈치를 덧대 기운 할머니의 스웨터를 떠올려 보세요."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "Nobody would mistake it for a new garment, but that is precisely its charm, for every patch is a small testament to someone's patience and refusal to give up on a thing.",
+     "ko": "누구도 그것을 새 옷으로 착각하진 않겠지만 바로 그 점이 매력인데, 덧댄 조각 하나하나가 누군가의 인내와 물건을 포기하지 않으려는 마음을 보여 주는 작은 증거이기 때문입니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "Mending, in this sense, is an act of loyalty as much as of thrift, a declaration that this object is worth the trouble.",
+     "ko": "이런 의미에서 수선은 절약인 동시에 충성의 행위이며, 이 물건은 수고를 들일 가치가 있다는 선언입니다."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "There is a tenderness in that refusal to discard, a tenderness that no factory, however efficient, can manufacture.",
+     "ko": "버리기를 거부하는 그 마음에는 다정함이 있고, 그 다정함은 아무리 효율적인 공장이라도 만들어 낼 수 없습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Part of the appeal, I suspect, is that imperfection makes an object legible.",
+     "ko": "제 생각에 그 매력의 일부는 불완전함이 물건을 읽어 낼 수 있게 만든다는 데 있습니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "A flawless thing tells us almost nothing, whereas a worn step, a scuffed table, or a faded spine on a bookshelf speaks volumes about the lives that have brushed against it.",
+     "ko": "흠 없는 물건은 거의 아무것도 말해 주지 않지만, 닳은 계단이나 긁힌 탁자, 책장에 꽂힌 바랜 책등은 그것을 스쳐 간 삶들에 대해 많은 것을 말해 줍니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "We read such traces almost involuntarily, piecing together a story of use and attention from a few scratches and stains.",
+     "ko": "우리는 그런 흔적을 거의 저절로 읽어 내며, 몇 개의 긁힘과 얼룩에서 쓰임과 보살핌의 이야기를 짜 맞춥니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "Perfection, by contrast, is curiously mute, and the more polished the surface, the less it seems to have to say.",
+     "ko": "반면 완벽함은 묘하게 말이 없어서, 표면이 매끈할수록 할 말이 적어 보입니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "There is also, I think, an element of consolation in our fondness for mended things.",
+     "ko": "또 고친 물건을 좋아하는 마음에는 위로의 요소도 있다고 생각합니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "Few of us arrive at middle age without a few cracks of our own, some of them visible, most of them carefully hidden from view.",
+     "ko": "중년에 이르기까지 금 하나 없이 오는 사람은 드물며, 그중 일부는 눈에 보이지만 대부분은 조심스레 감춰져 있습니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "To admire a repaired bowl is, at some level, to entertain the possibility that our own repairs might be admired rather than pitied.",
+     "ko": "수선된 그릇을 아름답게 본다는 것은 어느 차원에서는 우리 자신의 수선 자국도 동정이 아니라 감탄의 대상이 될 수 있다는 가능성을 품는 일입니다."
+    },
+    {
+     "id": 20,
+     "p": 5,
+     "en": "It is a gentle rebuke to the notion that a life is diminished by its breakages rather than enriched by the way it has been put back together.",
+     "ko": "그것은 삶이 다시 붙여진 방식으로 풍요로워지는 것이 아니라 깨진 일들로 줄어든다는 생각을 부드럽게 꾸짖습니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "Of course, one should be wary of romanticising damage for its own sake.",
+     "ko": "물론 손상 그 자체를 낭만화하는 것은 경계해야 합니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "Not every crack is beautiful, and there is a certain kind of fashionable distressing, the jeans torn at the factory, that rather misses the point.",
+     "ko": "모든 금이 아름다운 것은 아니며, 공장에서 찢어 나온 청바지 같은 유행성 낡음 연출은 요점을 다소 놓치고 있습니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "What moves us is not the flaw in isolation but the evidence of care that surrounds it, the visible effort of someone who decided the thing was worth saving.",
+     "ko": "우리를 움직이는 것은 흠 그 자체가 아니라 그것을 둘러싼 돌봄의 증거, 이 물건은 살릴 가치가 있다고 결정한 누군가의 눈에 보이는 노력입니다."
+    },
+    {
+     "id": 24,
+     "p": 6,
+     "en": "A deliberately manufactured imperfection is, in the end, just another species of flawlessness wearing a clever disguise.",
+     "ko": "일부러 만들어 낸 불완전함은 결국 영리하게 변장한 또 하나의 완벽함일 뿐입니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "So perhaps the real lesson lies less in admiring imperfection than in rediscovering the humble art of maintenance.",
+     "ko": "그러니 진짜 교훈은 불완전함을 감상하는 데보다 손보며 쓰는 소박한 기술을 다시 발견하는 데 있을지도 모릅니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "To sew on a button, glue a broken handle, or reseat a wobbly chair leg is to enter into a modest but meaningful relationship with the material world.",
+     "ko": "단추를 달고, 부러진 손잡이를 붙이고, 흔들리는 의자 다리를 다시 맞추는 것은 물질세계와 소박하지만 의미 있는 관계를 맺는 일입니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "These small acts of repair resist the relentless churn of buying and discarding, and they lend our possessions a continuity that nothing new can replicate.",
+     "ko": "이런 작은 수선은 사고 버리는 끝없는 순환에 저항하며, 새것은 흉내 낼 수 없는 연속성을 우리의 물건에 부여합니다."
+    },
+    {
+     "id": 28,
+     "p": 7,
+     "en": "They also, rather wonderfully, tend to make us fonder of the very things we have taken the trouble to mend.",
+     "ko": "그리고 꽤 근사하게도, 우리는 수고를 들여 고친 바로 그 물건을 더 좋아하게 되곤 합니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "The same, I would venture, holds true for friendships, which are rarely strengthened by perfection and often deepened by a quarrel honestly repaired.",
+     "ko": "감히 말하자면 우정에도 같은 이치가 통하는데, 우정은 완벽함으로 단단해지는 일은 드물고 솔직하게 풀어낸 다툼으로 깊어지는 일이 많습니다."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "A friendship that has weathered a rift and survived carries a kind of golden seam, a reminder that both people chose to stay.",
+     "ko": "틈이 벌어졌다가도 이를 견디고 살아남은 우정에는 일종의 금빛 이음새가 있어, 두 사람 모두 곁에 남기로 선택했음을 일깨워 줍니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "It may never look quite as it did at the start, but it is, in some hard-to-define way, sturdier for having been broken and made whole again.",
+     "ko": "처음과 똑같아 보이지는 않겠지만, 말로 정의하기 어려운 방식으로, 한 번 깨졌다가 다시 온전해졌기에 더 튼튼합니다."
+    },
+    {
+     "id": 32,
+     "p": 9,
+     "en": "So the next time something you love chips or tears, you might pause before consigning it to the bin.",
+     "ko": "그러니 다음에 아끼는 물건이 이가 빠지거나 찢어지면, 쓰레기통에 넣기 전에 잠시 멈춰 보셔도 좋겠습니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "It may be asking not to be replaced, but to be mended, and to wear its repair with a certain quiet pride.",
+     "ko": "그 물건은 교체가 아니라 수선을 바라고 있을지도, 그리고 그 수선 자국을 조용한 자부심으로 지니고 싶어 할지도 모릅니다."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "Thank you for listening, and for keeping company with this small hymn to the imperfect.",
+     "ko": "들어 주셔서, 그리고 불완전한 것에 바치는 이 작은 찬가와 함께해 주셔서 감사합니다."
+    },
+    {
+     "id": 35,
+     "p": 9,
+     "en": "Until next time, be gentle with your cracks, and with everyone else's.",
+     "ko": "다음 시간까지, 여러분의 금에도, 다른 이들의 금에도 너그러우시길 바랍니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "battered",
+     "meaning": "낡은, 많이 상한",
+     "pos": "형용사",
+     "example": {
+      "en": "He still carries the battered suitcase he bought as a student.",
+      "ko": "그는 학생 때 산 낡은 여행 가방을 아직도 들고 다닌다."
+     },
+     "sentence": 3
+    },
+    {
+     "word": "disarmingly",
+     "meaning": "(경계심이 풀릴 만큼) 의외로, 천진하게",
+     "pos": "부사",
+     "example": {
+      "en": "The child's question was disarmingly honest.",
+      "ko": "아이의 질문은 경계심이 풀릴 만큼 솔직했다."
+     },
+     "sentence": 6
+    },
+    {
+     "word": "rebukes",
+     "meaning": "꾸짖다, 질책하다",
+     "pos": "동사",
+     "example": {
+      "en": "The teacher gently rebukes students who interrupt others.",
+      "ko": "선생님은 다른 사람의 말을 끊는 학생을 부드럽게 꾸짖는다."
+     },
+     "sentence": 8
+    },
+    {
+     "word": "darned",
+     "meaning": "(구멍을) 기운, 꿰맨",
+     "pos": "형용사",
+     "example": {
+      "en": "He wore darned socks to save money.",
+      "ko": "그는 돈을 아끼려고 기운 양말을 신었다."
+     },
+     "sentence": 9
+    },
+    {
+     "word": "testament",
+     "meaning": "증거, 증명",
+     "pos": "명사",
+     "example": {
+      "en": "The packed hall was a testament to her popularity.",
+      "ko": "꽉 찬 강당은 그녀의 인기를 보여 주는 증거였다."
+     },
+     "sentence": 10
+    },
+    {
+     "word": "legible",
+     "meaning": "읽을 수 있는, 알아볼 수 있는",
+     "pos": "형용사",
+     "example": {
+      "en": "Please make sure your handwriting is legible.",
+      "ko": "글씨를 알아볼 수 있게 써 주세요."
+     },
+     "sentence": 13
+    },
+    {
+     "word": "speaks volumes",
+     "meaning": "많은 것을 말해 주다",
+     "pos": "숙어",
+     "example": {
+      "en": "The fact that he never called back speaks volumes.",
+      "ko": "그가 끝내 다시 전화하지 않았다는 사실이 많은 것을 말해 준다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "consigning",
+     "meaning": "(버리듯) 넘기다, 처분하다",
+     "pos": "동사",
+     "example": {
+      "en": "She hesitated before consigning her old letters to the fire.",
+      "ko": "그녀는 옛 편지들을 불 속에 던져 넣기 전에 망설였다."
+     },
+     "sentence": 32
+    }
+   ]
+  },
+  {
+   "id": "en-c2-04",
+   "title": "도덕적 운이라는 문제",
+   "subtitle": "Moral Luck · C2",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Good evening, and welcome to a programme that tonight wanders into one of philosophy's more uncomfortable corners.",
+     "ko": "안녕하세요, 오늘 밤 철학의 좀 더 불편한 구석으로 걸어 들어가 볼 프로그램에 오신 것을 환영합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "The subject is moral luck, a phrase that sounds almost like a contradiction, since we tend to assume that morality is precisely the part of life where luck ought not to intrude.",
+     "ko": "주제는 도덕적 운인데, 거의 모순처럼 들리는 말입니다, 우리는 도덕이야말로 삶에서 운이 끼어들어서는 안 되는 영역이라고 여기니까요."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "Surely, we tell ourselves, people should be judged only for what lies within their control, for their intentions, their care, and their choices.",
+     "ko": "우리는 사람이란 오로지 자신이 통제할 수 있는 것, 즉 의도와 조심성과 선택으로만 판단받아야 한다고 스스로에게 말합니다."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "And yet, as I hope to show, our actual judgements betray us at almost every turn.",
+     "ko": "하지만 앞으로 보여 드리겠지만, 우리의 실제 판단은 거의 매번 그 믿음을 배반합니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Imagine two drivers who, on the same evening, glance down at their phones for the same reckless couple of seconds.",
+     "ko": "같은 날 저녁, 똑같이 무모한 몇 초 동안 휴대폰을 내려다보는 두 운전자를 상상해 보세요."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "The first looks up to find an empty road and arrives home without incident, perhaps faintly ashamed, perhaps not even that.",
+     "ko": "첫 번째 운전자는 고개를 들어 텅 빈 도로를 보고 아무 일 없이 집에 도착하며, 어쩌면 약간 부끄러워하거나 어쩌면 그조차 느끼지 않습니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "The second looks up to find a child stepping off the kerb, and a single moment of carelessness becomes the defining catastrophe of two lives.",
+     "ko": "두 번째 운전자는 고개를 들어 인도에서 내려서는 아이를 보게 되고, 한순간의 부주의가 두 사람의 삶을 규정하는 참사가 됩니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "Their conduct was identical, their negligence equal, and yet we would hardly regard them with the same degree of condemnation.",
+     "ko": "그들의 행동은 똑같았고 과실도 같았지만, 우리는 두 사람을 같은 정도로 비난하지는 않을 겁니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "The second driver may face prosecution, public censure, and a lifetime of private torment, while the first is unlikely to give the matter a second thought.",
+     "ko": "두 번째 운전자는 기소와 공개적인 비난, 평생의 내적 고통을 마주할 수 있지만, 첫 번째 운전자는 그 일을 다시 떠올리지도 않을 가능성이 큽니다."
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "If we take our principle seriously, this seems indefensible, since the only difference between them is a stroke of fortune neither one commanded.",
+     "ko": "우리의 원칙을 진지하게 받아들인다면 이는 정당화할 수 없어 보이는데, 둘의 유일한 차이는 누구도 좌우하지 못한 우연이기 때문입니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "But if we abandon the principle, we seem to be conceding that blame can be handed out by something as arbitrary as the timing of a child's footsteps.",
+     "ko": "그러나 원칙을 버린다면, 아이의 발걸음 타이밍처럼 자의적인 것이 비난을 나눠 줄 수 있다고 인정하는 셈이 됩니다."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "This is the uncomfortable bind at the heart of moral luck, and it does not yield easily to clever argument.",
+     "ko": "이것이 도덕적 운의 핵심에 놓인 불편한 딜레마이며, 영리한 논증으로도 쉽게 풀리지 않습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Philosophers have tended to distinguish several varieties of the phenomenon, of which outcome luck is merely the most conspicuous.",
+     "ko": "철학자들은 이 현상을 몇 가지로 구분해 왔는데, 결과의 운은 그중 가장 눈에 띄는 것일 뿐입니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "There is also the luck of circumstance, the sheer accident of being placed in a situation that tests us in ways others are never tested.",
+     "ko": "상황의 운도 있는데, 다른 사람들은 결코 겪지 않는 방식으로 우리를 시험하는 상황에 놓이게 되는 순전한 우연입니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "Many people who lived quiet, blameless lives might have behaved disgracefully had history handed them a different time and place.",
+     "ko": "조용하고 흠 없는 삶을 산 많은 사람들도 역사가 다른 시간과 장소를 건넸다면 부끄러운 행동을 했을지 모릅니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "And there is the luck of constitution, the temperament and upbringing we did not choose but which shape, from the outset, the kind of people we become.",
+     "ko": "그리고 기질의 운이 있습니다, 우리가 고르지 않았지만 처음부터 우리가 어떤 사람이 될지를 빚어내는 성격과 양육 말입니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "Once we follow this line of thought to its conclusion, the territory of pure, unadulterated responsibility begins to shrink alarmingly.",
+     "ko": "이 생각을 끝까지 따라가면, 순수하고 온전한 책임의 영역은 놀라울 만큼 줄어들기 시작합니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "It can start to look as though very little of what we praise or condemn in one another was ever truly up to anyone at all.",
+     "ko": "우리가 서로에게서 칭찬하거나 비난하는 것 가운데 정말로 누군가에게 달려 있던 것은 거의 없는 것처럼 보이기 시작할 수 있습니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "Some find this liberating, a reason for compassion; others find it vertiginous, as though the ground of moral life had given way beneath their feet.",
+     "ko": "어떤 이들은 이것을 해방이자 연민의 이유로 여기고, 다른 이들은 도덕적 삶의 땅이 발밑에서 꺼진 듯 아찔하게 느낍니다."
+    },
+    {
+     "id": 20,
+     "p": 5,
+     "en": "I suspect the truth lies somewhere in the uneasy middle, and that we must learn to live with a degree of tension we cannot entirely resolve.",
+     "ko": "제 생각에 진실은 그 불편한 중간 어딘가에 있으며, 우리는 완전히 해소할 수 없는 어느 정도의 긴장과 함께 사는 법을 배워야 합니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "For one thing, outcomes are not morally meaningless, even when they are partly a matter of chance.",
+     "ko": "우선, 결과는 부분적으로 우연의 문제라 해도 도덕적으로 무의미하지 않습니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "The driver who caused harm has a relationship to that harm which the lucky driver does not, and it would be strange, even callous, if they felt no particular remorse.",
+     "ko": "피해를 일으킨 운전자는 운 좋은 운전자에게는 없는 방식으로 그 피해와 이어져 있으며, 그가 아무런 후회도 느끼지 않는다면 이상하고 심지어 냉담한 일일 겁니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "Taking responsibility for what flowed from our actions, including what we did not fully intend, is part of what it means to be a serious moral agent.",
+     "ko": "온전히 의도하지 않은 것까지 포함해 우리 행동에서 비롯된 일에 책임을 지는 것은 진지한 도덕적 행위자가 된다는 것의 일부입니다."
+    },
+    {
+     "id": 24,
+     "p": 6,
+     "en": "The mistake lies not in feeling the weight of outcomes but in letting that weight wholly eclipse the question of what a person actually did.",
+     "ko": "잘못은 결과의 무게를 느끼는 데 있는 것이 아니라, 그 무게가 그 사람이 실제로 무엇을 했는가 하는 질문을 완전히 가려 버리게 두는 데 있습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "This matters, I think, far beyond the seminar room, because we pass verdicts on one another all the time, in our workplaces, our families, and our newspapers.",
+     "ko": "이것은 세미나실을 훨씬 넘어서는 문제라고 생각하는데, 우리는 직장에서, 가족 안에서, 신문에서 늘 서로에게 판결을 내리기 때문입니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "We lionise the entrepreneur whose gamble happened to pay off and pillory the one whose equally sensible bet went sour.",
+     "ko": "우리는 도박이 마침 성공한 기업가를 떠받들고, 똑같이 합리적인 베팅이 틀어진 기업가는 공개적으로 망신을 줍니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "We are quick to call a decision brilliant or foolish in hindsight, as though the outcome had been written plainly on the wall for anyone to read.",
+     "ko": "우리는 결과가 누구나 읽을 수 있게 벽에 또렷이 쓰여 있기라도 했던 것처럼, 지나고 나서 어떤 결정을 훌륭하다거나 어리석다고 쉽게 부릅니다."
+    },
+    {
+     "id": 28,
+     "p": 7,
+     "en": "A little awareness of moral luck might temper such verdicts, prompting us to ask what could reasonably have been foreseen before we reach for praise or blame.",
+     "ko": "도덕적 운을 조금만 의식해도 그런 판결이 누그러져, 칭찬이나 비난을 하기 전에 무엇을 합리적으로 예견할 수 있었는지 묻게 될지 모릅니다."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "It might also make us a touch more humble about our own virtue, which may owe rather more to fortunate circumstance than we care to admit.",
+     "ko": "또 우리 자신의 미덕에 대해 조금 더 겸손해질 수도 있는데, 그 미덕은 우리가 인정하고 싶은 것보다 운 좋은 환경 덕을 더 많이 보았을지 모르니까요."
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "Many of us have simply never been tested in the ways that broke other people, and there is no particular credit in passing an exam one never sat.",
+     "ko": "우리 중 많은 이들은 다른 사람들을 무너뜨린 방식으로 시험받아 본 적이 없을 뿐이며, 치르지도 않은 시험에 합격했다고 해서 특별한 공이 있는 것은 아닙니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "To recognise that is not to excuse wrongdoing, but to approach it with a sobriety that leaves room for mercy.",
+     "ko": "이를 인정한다고 잘못을 눈감아 주는 것은 아니지만, 자비가 들어설 여지를 남기는 냉철함으로 그것을 대하게 됩니다."
+    },
+    {
+     "id": 32,
+     "p": 8,
+     "en": "There but for the grace of fortune, as the old saying almost goes, go many of us.",
+     "ko": "옛말을 살짝 바꿔 말하자면, 운이 따르지 않았다면 우리 중 많은 이들도 그 자리에 있었을 겁니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "I do not pretend to have untangled the paradox tonight, and I am not convinced anyone ever fully will.",
+     "ko": "오늘 밤 이 역설을 다 풀었다고 말할 생각은 없으며, 누군가 완전히 풀어낼 수 있을지도 확신하지 못합니다."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "But perhaps it is enough to carry the question with us, the next time we are tempted to judge someone solely by how things happened to turn out.",
+     "ko": "하지만 다음에 누군가를 그저 일이 어떻게 풀렸는지만으로 판단하고 싶어질 때, 이 질문을 품고 가는 것만으로도 충분할지 모릅니다."
+    },
+    {
+     "id": 35,
+     "p": 9,
+     "en": "Thank you for listening, and until next time, may your luck be good and your judgements generous.",
+     "ko": "들어 주셔서 감사합니다, 다음 시간까지 여러분의 운은 좋고 판단은 너그럽기를 바랍니다."
+    }
+   ],
+   "words": [
+    {
+     "word": "negligence",
+     "meaning": "과실, 부주의",
+     "pos": "명사",
+     "example": {
+      "en": "The accident was caused by the landlord's negligence.",
+      "ko": "그 사고는 집주인의 과실로 일어났다."
+     },
+     "sentence": 8
+    },
+    {
+     "word": "censure",
+     "meaning": "비난, 견책",
+     "pos": "명사",
+     "example": {
+      "en": "The minister faced public censure for his careless remarks.",
+      "ko": "그 장관은 경솔한 발언 때문에 공개적인 비난을 받았다."
+     },
+     "sentence": 9
+    },
+    {
+     "word": "indefensible",
+     "meaning": "정당화할 수 없는, 변명의 여지가 없는",
+     "pos": "형용사",
+     "example": {
+      "en": "Cheating on the exam was an indefensible choice.",
+      "ko": "시험에서 부정행위를 한 것은 변명의 여지가 없는 선택이었다."
+     },
+     "sentence": 10
+    },
+    {
+     "word": "unadulterated",
+     "meaning": "순수한, 섞인 것 없는",
+     "pos": "형용사",
+     "example": {
+      "en": "The trip was three days of unadulterated joy.",
+      "ko": "그 여행은 순수한 기쁨으로 가득한 사흘이었다."
+     },
+     "sentence": 17
+    },
+    {
+     "word": "vertiginous",
+     "meaning": "아찔한, 현기증 나는",
+     "pos": "형용사",
+     "example": {
+      "en": "The view from the cliff edge was vertiginous.",
+      "ko": "절벽 끝에서 내려다본 풍경은 아찔했다."
+     },
+     "sentence": 19
+    },
+    {
+     "word": "lionise",
+     "meaning": "치켜세우다, 떠받들다",
+     "pos": "동사",
+     "example": {
+      "en": "The media tends to lionise young founders who succeed early.",
+      "ko": "언론은 일찍 성공한 젊은 창업자들을 떠받드는 경향이 있다."
+     },
+     "sentence": 26
+    },
+    {
+     "word": "pillory",
+     "meaning": "공개적으로 비난하다, 망신 주다",
+     "pos": "동사",
+     "example": {
+      "en": "Critics were quick to pillory the director's latest film.",
+      "ko": "비평가들은 그 감독의 신작을 재빨리 혹평했다."
+     },
+     "sentence": 26
+    },
+    {
+     "word": "sobriety",
+     "meaning": "냉철함, 진지함",
+     "pos": "명사",
+     "example": {
+      "en": "She discussed the crisis with calm sobriety.",
+      "ko": "그녀는 위기 상황을 침착하고 냉철하게 논의했다."
+     },
+     "sentence": 31
+    }
+   ]
+  },
+  {
+   "id": "en-c2-05",
+   "title": "향수는 왜 잘 팔릴까",
+   "subtitle": "The Nostalgia Trade · C2",
+   "sentences": [
+    {
+     "id": 1,
+     "p": 1,
+     "en": "Good evening, and welcome back to the programme, where tonight we turn our attention to a feeling that is at once deeply private and remarkably lucrative.",
+     "ko": "안녕하세요, 프로그램에 다시 오신 것을 환영합니다, 오늘 밤에는 지극히 사적이면서도 놀랄 만큼 돈이 되는 감정에 주목해 보려 합니다."
+    },
+    {
+     "id": 2,
+     "p": 1,
+     "en": "I am speaking of nostalgia, that bittersweet ache for a past which, on closer inspection, may never quite have existed in the form we remember.",
+     "ko": "바로 향수, 그러니까 자세히 들여다보면 우리가 기억하는 모습으로는 결코 존재하지 않았을지도 모르는 과거를 향한 달콤씁쓸한 그리움입니다."
+    },
+    {
+     "id": 3,
+     "p": 1,
+     "en": "It was once regarded as something close to an illness, a melancholy afflicting homesick soldiers and wanderers far from their native valleys.",
+     "ko": "향수는 한때 거의 질병처럼 여겨져, 고향을 그리는 병사들과 태어난 골짜기에서 멀리 떠난 방랑자들을 괴롭히는 우울증으로 취급되었습니다."
+    },
+    {
+     "id": 4,
+     "p": 1,
+     "en": "Today it is less a malady than a marketing strategy, and a remarkably reliable one at that.",
+     "ko": "오늘날 그것은 병이라기보다 마케팅 전략이며, 그것도 놀랄 만큼 믿음직한 전략입니다."
+    },
+    {
+     "id": 5,
+     "p": 2,
+     "en": "Look around almost any shop, and you will find the past being sold back to us with an assiduous, almost tender attention to detail.",
+     "ko": "거의 어느 가게든 둘러보면, 과거가 꼼꼼하고 거의 다정하기까지 한 세심함으로 우리에게 되팔리고 있는 것을 보게 됩니다."
+    },
+    {
+     "id": 6,
+     "p": 2,
+     "en": "There are reissued sneakers from our school days, soft drinks in the fonts of decades gone by, and video games that deliberately mimic the blocky graphics we once longed to see improved.",
+     "ko": "학창 시절의 운동화가 재출시되고, 수십 년 전 글씨체를 두른 음료가 나오며, 한때 좋아지기만을 바랐던 투박한 그래픽을 일부러 흉내 내는 비디오 게임도 있습니다."
+    },
+    {
+     "id": 7,
+     "p": 2,
+     "en": "Films and series resurrect beloved characters, dust off old theme tunes, and trade on the sheer pleasure of recognition.",
+     "ko": "영화와 드라마는 사랑받던 캐릭터를 되살리고, 옛 주제곡의 먼지를 털고, 알아보는 순간의 순수한 기쁨을 밑천으로 삼습니다."
+    },
+    {
+     "id": 8,
+     "p": 2,
+     "en": "Even brand-new products are frequently dressed in a borrowed patina, as though they had been quietly waiting in an attic for us to rediscover them.",
+     "ko": "완전히 새로운 제품조차 빌려 온 세월의 손때를 입고 나오는 경우가 많은데, 마치 다락방에서 우리가 다시 찾아 주기를 조용히 기다려 온 것처럼 말입니다."
+    },
+    {
+     "id": 9,
+     "p": 3,
+     "en": "Why should the past prove such an irresistible commodity?",
+     "ko": "과거는 왜 이토록 거부할 수 없는 상품이 되는 걸까요?"
+    },
+    {
+     "id": 10,
+     "p": 3,
+     "en": "Part of the answer lies in the peculiar comfort of the familiar, which asks nothing of us and promises no unpleasant surprises.",
+     "ko": "답의 일부는 익숙한 것이 주는 독특한 위안에 있는데, 그것은 우리에게 아무것도 요구하지 않고 불쾌한 놀라움도 약속하지 않습니다."
+    },
+    {
+     "id": 11,
+     "p": 3,
+     "en": "In an age of relentless novelty, where every device seems to demand a fresh round of learning, a reminder of simpler days can feel like a warm bath for the nerves.",
+     "ko": "모든 기기가 새로 배우기를 요구하는 듯한 끝없는 새로움의 시대에, 더 단순했던 날들을 떠올리게 하는 것은 지친 신경을 위한 따뜻한 목욕처럼 느껴질 수 있습니다."
+    },
+    {
+     "id": 12,
+     "p": 3,
+     "en": "There is also the fact that memory is an incorrigible editor, smoothing away boredom and anxiety until only the golden afternoons remain.",
+     "ko": "또 기억은 못 말리는 편집자여서, 지루함과 불안을 매끄럽게 지워 황금빛 오후만 남겨 둔다는 사실도 있습니다."
+    },
+    {
+     "id": 13,
+     "p": 4,
+     "en": "Nostalgia, in other words, is not a faithful record of the past but a flattering portrait of it, painted by a fond and somewhat unreliable artist.",
+     "ko": "다시 말해 향수는 과거의 충실한 기록이 아니라, 애정 어리지만 다소 믿기 어려운 화가가 그린, 과거를 미화한 초상화입니다."
+    },
+    {
+     "id": 14,
+     "p": 4,
+     "en": "Marketers did not invent this tendency, but they have become extraordinarily adept at exploiting it.",
+     "ko": "마케터들이 이 성향을 만들어 낸 것은 아니지만, 그것을 이용하는 데는 놀랄 만큼 능숙해졌습니다."
+    },
+    {
+     "id": 15,
+     "p": 4,
+     "en": "They understand that what they are selling is rarely the object itself, but the fleeting sensation of being, for a moment, the person we were when we first encountered it.",
+     "ko": "그들은 자신들이 파는 것이 물건 자체인 경우는 드물고, 그것을 처음 만났을 때의 우리로 잠시 돌아가는 덧없는 감각이라는 것을 압니다."
+    },
+    {
+     "id": 16,
+     "p": 4,
+     "en": "A can of fizzy drink in an old-fashioned design is, in this sense, a time machine with a remarkably modest price tag.",
+     "ko": "이런 의미에서 옛날식 디자인의 탄산음료 한 캔은 놀랄 만큼 저렴한 타임머신입니다."
+    },
+    {
+     "id": 17,
+     "p": 5,
+     "en": "It would be easy to sneer at all this as a cynical manipulation of our sentimental weaknesses, and sometimes it surely is.",
+     "ko": "이 모든 것을 우리의 감상적인 약점을 냉소적으로 조종하는 일이라며 비웃기는 쉽고, 때로는 실제로 그렇기도 합니다."
+    },
+    {
+     "id": 18,
+     "p": 5,
+     "en": "Yet I am reluctant to dismiss nostalgia altogether, because the feeling itself seems to serve some genuinely useful purposes.",
+     "ko": "하지만 저는 향수를 통째로 무시하기가 망설여지는데, 그 감정 자체가 꽤 쓸모 있는 역할을 하는 것 같기 때문입니다."
+    },
+    {
+     "id": 19,
+     "p": 5,
+     "en": "Recalling cherished moments can bolster a sense of continuity, reminding us that the person who laughed at that cartoon and the person listening now are, in some meaningful way, the same.",
+     "ko": "소중한 순간을 떠올리면 연속성의 감각이 단단해져, 그 만화를 보며 웃던 사람과 지금 듣고 있는 사람이 어떤 의미 있는 방식으로 같은 사람임을 일깨워 줍니다."
+    },
+    {
+     "id": 20,
+     "p": 5,
+     "en": "It can also strengthen our bonds with others, since shared memories are a kind of social glue, and few conversations warm up faster than one beginning with do you remember.",
+     "ko": "또 다른 사람들과의 유대도 강하게 해 주는데, 공유된 기억은 일종의 사회적 접착제이고, 그거 기억나로 시작하는 대화만큼 빨리 무르익는 대화도 드뭅니다."
+    },
+    {
+     "id": 21,
+     "p": 6,
+     "en": "The danger arises when nostalgia hardens from a pleasant visit into a permanent residence.",
+     "ko": "위험은 향수가 즐거운 방문에서 영구적인 거주로 굳어질 때 생깁니다."
+    },
+    {
+     "id": 22,
+     "p": 6,
+     "en": "A culture that endlessly recycles its own past may find itself strangely short of the confidence required to imagine anything genuinely new.",
+     "ko": "자신의 과거를 끝없이 재활용하는 문화는 정말로 새로운 것을 상상하는 데 필요한 자신감이 이상하리만치 부족해질 수 있습니다."
+    },
+    {
+     "id": 23,
+     "p": 6,
+     "en": "And on a personal level, the rose-tinted gaze backward can quietly sour the present, making today seem perpetually inferior to a yesterday that was never quite so golden.",
+     "ko": "개인의 차원에서도, 장밋빛으로 뒤를 돌아보는 시선은 현재를 조용히 시들게 해, 오늘을 결코 그만큼 황금빛이지 않았던 어제보다 늘 못한 것처럼 보이게 할 수 있습니다."
+    },
+    {
+     "id": 24,
+     "p": 6,
+     "en": "There is a fine line between savouring the past and being held hostage by it.",
+     "ko": "과거를 음미하는 것과 과거에 볼모로 잡히는 것 사이에는 아슬아슬한 경계가 있습니다."
+    },
+    {
+     "id": 25,
+     "p": 7,
+     "en": "Curiously, nostalgia also seems to be arriving sooner than it used to.",
+     "ko": "묘하게도 향수는 예전보다 더 빨리 찾아오는 것 같습니다."
+    },
+    {
+     "id": 26,
+     "p": 7,
+     "en": "Things that were ordinary only a decade or so ago are already being repackaged as retro, as though the shelf life of the present had shortened along with our attention spans.",
+     "ko": "불과 십여 년 전만 해도 평범했던 것들이 벌써 레트로로 다시 포장되고 있는데, 마치 현재의 유통 기한이 우리의 집중 시간과 함께 짧아진 것 같습니다."
+    },
+    {
+     "id": 27,
+     "p": 7,
+     "en": "One sometimes has the dizzying impression of being nostalgic for a moment that has scarcely finished happening.",
+     "ko": "때로는 이제 막 지나간 순간에 향수를 느끼고 있는 듯한 어지러운 인상을 받기도 합니다."
+    },
+    {
+     "id": 28,
+     "p": 7,
+     "en": "Perhaps that is the inevitable consequence of living at such speed, where yesterday recedes so quickly that it acquires a sepia tint almost overnight.",
+     "ko": "어쩌면 그것은 이렇게 빠르게 사는 데서 오는 불가피한 결과일지도 모르는데, 어제가 너무 빨리 멀어져 거의 하룻밤 사이에 세피아 빛을 띠게 되니까요."
+    },
+    {
+     "id": 29,
+     "p": 8,
+     "en": "So how might we enjoy nostalgia without being entirely at its mercy?",
+     "ko": "그렇다면 어떻게 하면 향수에 완전히 휘둘리지 않고 즐길 수 있을까요?"
+    },
+    {
+     "id": 30,
+     "p": 8,
+     "en": "One modest suggestion is simply to notice when the feeling is being summoned on our behalf, by a jingle, a typeface, or a carefully chosen shade of faded orange.",
+     "ko": "소박한 제안 하나는, 짧은 광고 음악이나 글꼴, 정성껏 고른 바랜 주황색 같은 것들이 우리 대신 그 감정을 불러낼 때 그저 알아차리는 것입니다."
+    },
+    {
+     "id": 31,
+     "p": 8,
+     "en": "That small moment of recognition does not spoil the pleasure, but it does restore a measure of choice, allowing us to indulge knowingly rather than reflexively.",
+     "ko": "그 작은 알아차림의 순간이 즐거움을 망치지는 않지만, 선택의 여지를 어느 정도 되돌려 주어 반사적으로가 아니라 알면서 즐길 수 있게 해 줍니다."
+    },
+    {
+     "id": 32,
+     "p": 8,
+     "en": "And another is to remember that today, with all its irritations, is busily becoming someone's cherished past.",
+     "ko": "또 하나는, 온갖 짜증스러운 일이 있는 오늘도 누군가의 소중한 과거가 되느라 분주하다는 것을 기억하는 것입니다."
+    },
+    {
+     "id": 33,
+     "p": 9,
+     "en": "Years from now, some clever marketer may well try to sell us a perfectly reconstructed version of this very ordinary week.",
+     "ko": "몇 년 뒤, 어느 영리한 마케터가 이 지극히 평범한 한 주를 완벽하게 재현해 우리에게 팔려고 할지도 모릅니다."
+    },
+    {
+     "id": 34,
+     "p": 9,
+     "en": "Thank you for spending part of it with me, and I hope you will look back on these few minutes with a little fondness, whether or not anyone ever tries to sell them back to you.",
+     "ko": "그 한 주의 일부를 저와 함께 보내 주셔서 감사드리며, 누가 이 몇 분을 되팔려 하든 말든 여러분이 이 시간을 조금은 애틋하게 돌아보시길 바랍니다."
+    },
+    {
+     "id": 35,
+     "p": 9,
+     "en": "Until next time, take care, and savour the present while it is still merely the present.",
+     "ko": "다음 시간까지 건강하시고, 현재가 아직 그저 현재일 때 마음껏 음미하세요."
+    }
+   ],
+   "words": [
+    {
+     "word": "lucrative",
+     "meaning": "수익성이 좋은, 돈이 되는",
+     "pos": "형용사",
+     "example": {
+      "en": "He left teaching for a more lucrative career in finance.",
+      "ko": "그는 교직을 떠나 수입이 더 좋은 금융계로 옮겼다."
+     },
+     "sentence": 1
+    },
+    {
+     "word": "malady",
+     "meaning": "병, 병폐",
+     "pos": "명사",
+     "example": {
+      "en": "Loneliness has been called the malady of modern cities.",
+      "ko": "외로움은 현대 도시의 병폐라고 불려 왔다."
+     },
+     "sentence": 4
+    },
+    {
+     "word": "assiduous",
+     "meaning": "꼼꼼한, 근면한",
+     "pos": "형용사",
+     "example": {
+      "en": "Thanks to her assiduous practice, she passed the audition.",
+      "ko": "꾸준하고 성실한 연습 덕분에 그녀는 오디션에 합격했다."
+     },
+     "sentence": 5
+    },
+    {
+     "word": "patina",
+     "meaning": "(세월이 만든) 윤기, 손때",
+     "pos": "명사",
+     "example": {
+      "en": "The old wooden desk had a beautiful patina.",
+      "ko": "그 오래된 나무 책상에는 아름다운 손때가 배어 있었다."
+     },
+     "sentence": 8
+    },
+    {
+     "word": "incorrigible",
+     "meaning": "구제 불능의, 못 말리는",
+     "pos": "형용사",
+     "example": {
+      "en": "My uncle is an incorrigible optimist.",
+      "ko": "우리 삼촌은 못 말리는 낙천가다."
+     },
+     "sentence": 12
+    },
+    {
+     "word": "adept",
+     "meaning": "능숙한",
+     "pos": "형용사",
+     "example": {
+      "en": "She is adept at calming down angry customers.",
+      "ko": "그녀는 화난 손님을 진정시키는 데 능숙하다."
+     },
+     "sentence": 14
+    },
+    {
+     "word": "sneer",
+     "meaning": "비웃다, 냉소하다",
+     "pos": "동사",
+     "example": {
+      "en": "Nobody should sneer at a beginner's first attempt.",
+      "ko": "누구도 초보자의 첫 시도를 비웃어서는 안 된다."
+     },
+     "sentence": 17
+    },
+    {
+     "word": "held hostage",
+     "meaning": "볼모로 잡히다",
+     "pos": "숙어",
+     "example": {
+      "en": "Many workers feel held hostage by their endless inboxes.",
+      "ko": "많은 직장인이 끝없는 받은편지함에 볼모로 잡힌 기분을 느낀다."
+     },
+     "sentence": 24
+    }
+   ]
+  }
+ ]
+}

@@ -2,7 +2,7 @@ import {tabPerformanceLines} from './tabPerformance';
 import {Dimensions,Keyboard,Platform} from 'react-native';
 import type {ScreenTimeStatus} from './screenTime';
 import {buildStrangeReport,recentStrangeErrors,type StrangeDevice} from './strangeReport';
-import {currentTrailScreen,recentTrail} from './trail';
+import {currentTrailPlace,recentTrail} from './trail';
 
 /**
  * "이상해요" 복사 (BL-31). 누를 때만 무거운 부품(자동 확인·클립보드)을 불러서, 타이머 메뉴처럼 가벼워야 하는 화면도 이 파일만 가져다 쓴다.
@@ -26,7 +26,8 @@ export function strangeDevice():StrangeDevice{
  return {orientation,keyboard,sound};
 }
 
-export function strangeReportText(where:string,routine:StrangeRoutine|null,now=new Date()):string{
+/** place: 이상해요 창을 열기 직전의 "화면 > 보기 > 창". 없으면 지금 값을 읽는다. */
+export function strangeReportText(where:string,routine:StrangeRoutine|null,now=new Date(),place?:string|null):string{
  const {latestBuild}=require('./buildChecklist') as typeof import('./buildChecklist');
  const {evaluateSelfCheck}=require('./selfCheck') as typeof import('./selfCheck');
  const {collectSelfCheckProbe}=require('./selfCheckProbe') as typeof import('./selfCheckProbe');
@@ -34,7 +35,7 @@ export function strangeReportText(where:string,routine:StrangeRoutine|null,now=n
  const probe=collectSelfCheckProbe({checklistBuild,native:routine?.native??null,ready:routine?.ready??false,error:routine?.error??null});
  const selfCheck=evaluateSelfCheck(probe).filter(r=>routine||r.id!=='records');
  const report=buildStrangeReport({now,where,installedBuild:probe.installedBuild,checklistBuild,platform:Platform.OS,osVersion:Platform.Version??null,
-  screen:currentTrailScreen(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors(),device:strangeDevice()});
+  screen:place??currentTrailPlace(),trail:recentTrail(),selfCheck,errors:recentStrangeErrors(),device:strangeDevice()});
  return [report,...tabPerformanceLines()].join('\n');
 }
 

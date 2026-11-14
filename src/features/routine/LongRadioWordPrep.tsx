@@ -4,7 +4,10 @@ import {n2SentenceById,prepWordsFor,previewWords,type LongProgram,type PrepWord}
 import {longRadioState,playWordSound,subscribeLongRadio} from '../../lib/longRadioPlayer';
 import {addMyWord} from '../../lib/myWords';
 import type {RoutineData} from '../../lib/routineModel';
-import {n2SentenceAudio,radioPrepAudio} from '../../../assets/radio/n2SentenceAudio';
+import {radioPrepAudio} from '../../../assets/radio/n2SentenceAudio';
+import {longRadioAudio} from '../../../assets/radio/longRadioAudio';
+// 영어 라디오의 단어·예문 음성(en-prep/...)과 문장 음성은 longRadioAudio에 함께 들어 있다.
+const prepClip=(key:string)=>radioPrepAudio[key]??longRadioAudio[key];
 import {useTheme} from '../../theme/ThemeContext';
 import {InfoTip} from './InfoTip';
 import {useRoutine} from './RoutineProvider';
@@ -15,7 +18,7 @@ const clean=(s:string)=>s.trim().normalize('NFC');
 /** Same duplicate rule as the radio word sheet: any active card whose front or deck word is this word. */
 export const wordInDeck=(data:RoutineData,word:string)=>data.words.some(w=>w.active!==false&&[w.front,w.fields?.Word].some(v=>typeof v==='string'&&clean(v)===clean(word)));
 /** The card back saved to my words: reading first, then the meaning (front is the word itself). */
-export const prepCardBack=(w:PrepWord)=>w.reading===w.word?w.meaning:`${w.reading} · ${w.meaning}`;
+export const prepCardBack=(w:PrepWord)=>!w.reading||w.reading===w.word?w.meaning:`${w.reading} · ${w.meaning}`;
 
 /**
  * Episode detail, "듣기 전 단어": curated hard words for an N2 episode (n2-prep-words.json).
@@ -52,17 +55,17 @@ export function LongRadioWordPrep({program}:{program:LongProgram}){
       <Text style={[s.title,{color:c.text}]}>{w.word} <Text style={{fontSize:14,fontWeight:'400',color:c.textMuted}}>{w.reading}</Text></Text>
       <Copy muted>{w.meaning}{w.pos?` · ${w.pos}`:''}</Copy>
      </Pressable>
-     {sound(`${w.word} 발음 듣기`,radioPrepAudio[w.audio.word])}
+     {sound(`${w.word} 발음 듣기`,prepClip(w.audio.word))}
      <Icon name={expanded?'chevron-up':'chevron-down'} size={20} color={c.textMuted}/>
     </View>
     {expanded?<View style={s.body}>
      {line?<View style={s.block}>
-      <View style={s.row}><Copy muted size={12}>이 이야기에서 · {line.n}번째 문장</Copy>{sound(`${w.word}가 나오는 문장 듣기`,n2SentenceAudio[w.audio.sentence])}</View>
+      <View style={s.row}><Copy muted size={12}>이 이야기에서 · {line.n}번째 문장</Copy>{sound(`${w.word}가 나오는 문장 듣기`,longRadioAudio[w.audio.sentence])}</View>
       <Text style={[s.ja,{color:c.text}]}>{cut<0?line.ja:<>{line.ja.slice(0,cut)}<Text style={{fontWeight:'800',color:c.primary}}>{w.surface}</Text>{line.ja.slice(cut+w.surface.length)}</>}</Text>
       <Copy muted>{line.ko}</Copy>
      </View>:null}
      <View style={s.block}>
-      <View style={s.row}><Copy muted size={12}>예문</Copy>{sound(`${w.word} 예문 듣기`,radioPrepAudio[w.audio.example])}</View>
+      <View style={s.row}><Copy muted size={12}>예문</Copy>{sound(`${w.word} 예문 듣기`,prepClip(w.audio.example))}</View>
       <Text style={[s.ja,{color:c.text}]}>{w.example.ja}</Text>
       <Copy muted>{w.example.ko}</Copy>
      </View>

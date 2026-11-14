@@ -3,17 +3,27 @@ import translations from '../../../assets/radio/translations/n2-jp-ko-reviewed-2
 export const RADIO_PODCAST_RATES=[1,1.25,1.5,1.75,2] as const;
 /** Text comparison only; never a pronunciation/accuracy score or a reward verdict. */
 export function radioTranscriptMatches(original:string,heard:string){
- const normalize=(value:string)=>value.normalize('NFC').replace(/[\s\p{P}\p{S}]/gu,'');
+ const normalize=(value:string)=>value.normalize('NFC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
  return !!normalize(heard)&&normalize(original)===normalize(heard);
 }
 
-export type RadioCollection={id:'n2'|'original';title:string;description:string;episodes:LongProgram[]};
-export function radioCollections(programs:LongProgram[]):RadioCollection[]{
+export type RadioCollection={id:string;title:string;description:string;episodes:LongProgram[];/** 표지 그림 키. 없으면 program:<id> */cover?:string;/** 표지 배지 앞말(N2·N3) */level:string;/** 링크 라디오 프로그램(+로 만든 회차가 들어감) */link?:boolean};
+/** 프로그램 묶음. 링크 라디오는 고른 프로그램(N2 이야기 뒤·내 링크 라디오·사용자 프로그램)에 들어간다. 내 링크 라디오는 비어 있어도 보인다. */
+import {EN_COLLECTION,EN_LEVELS} from '../../lib/enRadio';
+export function radioCollections(programs:LongProgram[],custom:readonly {id:string;title:string;cover:string}[]=[]):RadioCollection[]{
+ const linkIn=(id:string)=>programs.filter(p=>p.link&&p.collection===id);
  return [
-  {id:'n2' as const,title:'일본어 긴 라디오 · N2',description:'일상 속 생각을 일본어 이야기로 들어요.',episodes:programs.filter(p=>p.id.startsWith('n2-'))},
-  {id:'original' as const,title:'아침 산책 · N3',description:'익숙한 아침 이야기부터 가볍게 들어요.',episodes:programs.filter(p=>!p.id.startsWith('n2-'))},
- ].filter(c=>c.episodes.length>0);
+  {id:'n2',level:'N2',title:'일본어 긴 라디오 · N2',description:'일상 속 생각을 일본어 이야기로 들어요.',episodes:[...programs.filter(p=>!p.link&&p.id.startsWith('n2-')),...linkIn('n2')]},
+  {id:'original',level:'N3',title:'아침 산책 · N3',description:'익숙한 아침 이야기부터 가볍게 들어요.',episodes:programs.filter(p=>!p.link&&p.lang!=='en'&&!p.id.startsWith('n2-'))},
+  ...EN_LEVELS.map(level=>({...EN_COLLECTION[level],level,episodes:programs.filter(p=>p.lang==='en'&&p.level===level)})),
+  {id:'mine',level:'N2',link:true,cover:'n2-04',title:'내 링크 라디오',description:'본 영상을 N2 라디오로 만들어 들어요.',episodes:linkIn('mine')},
+  ...custom.map(p=>({id:p.id,level:'N2',link:true,cover:p.cover,title:p.title,description:'내가 만든 프로그램',episodes:linkIn(p.id)})),
+ ].filter(c=>c.episodes.length>0||c.id==='mine');
 }
+/** 회차 작은 글씨: N2 · N2-04 / N2 · 링크 */
+export const episodeTag=(p:LongProgram)=>p.link?'N2 · 링크':p.lang==='en'?`영어 ${p.level} · ${p.id.toUpperCase()}`:`${p.id.startsWith('n2-')?'N2':'N3'} · ${p.id.toUpperCase()}`;
+export const coverOf=(p:LongProgram)=>p.cover??p.id;
+export const collectionOf=(p:LongProgram)=>p.link?p.collection??'mine':p.lang==='en'?`en-${(p.level??'b2').toLowerCase()}`:p.id.startsWith('n2-')?'n2':'original';
 export type RadioPracticeLine={parentIndex:number;start:number;end:number;spanUnit:'unicode-code-point'|'utf16';text:string;key:string;ko?:string};
 /** Reviewed stable-ID text only. Audio is never inferred from translation readiness. */
 /** Sentence-unit N2 (one clip per sentence): a split sentence is its own line; a paragraph still on its grouped clip keeps its reviewed sentences. */

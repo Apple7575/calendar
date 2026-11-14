@@ -1,0 +1,92 @@
+// 링크 라디오(대표님 11/13): 유튜브 영상 → AI가 N2 일본어 라디오 대본 → 직접 고침 → 문장 음성 → 긴 라디오에서 듣기.
+// 이 파일은 순수 함수만 둔다(저장·네트워크는 linkRadioStore.ts).
+import type {LongProgram,LongWord} from './longRadio';
+
+export type LinkSpeaker='하루'|'소라';
+export type LinkLine={id:string;speaker:LinkSpeaker;ja:string;ko:string;/** 기기에 저장한 문장 음성(file://). 아직 없으면 비움. */audio?:string};
+/** 링크 에피소드를 넣을 프로그램. mine=내 링크 라디오, n2=기존 N2 이야기 라디오 뒤, 그 밖은 사용자가 만든 프로그램 id. */
+export type LinkProgramId='mine'|'n2'|string;
+export type LinkCustomProgram={id:string;title:string;cover:string};
+export type LinkEpisode={
+ id:string;program:LinkProgramId;title:string;titleJa:string;cover:string;sourceUrl:string;sourceTitle:string;
+ minutes:LinkMinutes;summary:string[];lines:LinkLine[];words:LongWord[];createdAt:number;
+ /** draft=편집 중, making=음성 만드는 중, ready=다 됨 */
+ status:'draft'|'making'|'ready';
+};
+export const LINK_MINUTES=[3,6,10] as const;
+export type LinkMinutes=typeof LINK_MINUTES[number];
+export const LINK_MINUTES_LABEL:Record<LinkMinutes,string>={3:'짧게 · 3분',6:'보통 · 6분',10:'길게 · 10분'};
+/** 우리 라디오 표지(RadioCovers의 그림) 중에서 고른다. */
+export const LINK_COVERS=['n2-01','n2-02','n2-03','n2-04','n2-05','n2-06','n2-07','n2-08','n2-09','n2-10','program:n2'] as const;
+export const LINK_DEFAULT_COVER='n2-04';
+export const LINK_LINE_LIMIT=200;
+export const MINE_PROGRAM_TITLE='내 링크 라디오';
+
+const OPEN='「『（(“',CLOSE='」』）)”',END='。！？!?';
+/** 일본어 글을 문장마다 나눈다. 。！？!? 와 줄바꿈이 끝. 「」·（） 안의 ？는 끝으로 보지 않고, 끝 뒤 닫는 괄호는 앞 문장에 붙인다. */
+export function splitJapaneseSentences(text:string):string[]{
+ const out:string[]=[];let cur='',depth=0;
+ const flush=()=>{const t=cur.trim();if(t)out.push(t);cur=''};
+ const chars=Array.from(text);
+ for(let i=0;i<chars.length;i++){
+  const ch=chars[i];
+  if(ch==='\n'){flush();depth=0;continue}
+  cur+=ch;
+  if(OPEN.includes(ch))depth++;
+  else if(CLOSE.includes(ch))depth=Math.max(0,depth-1);
+  else if(depth===0&&END.includes(ch)){
+   while(i+1<chars.length&&(END.includes(chars[i+1])||CLOSE.includes(chars[i+1])))cur+=chars[++i];
+   flush();
+  }
+ }
+ flush();
+ return out;
+}
+
+let seq=0;
+export const newLinkId=(prefix:string)=>`${prefix}-${Date.now().toString(36)}-${(seq++).toString(36)}`;
+
+/** 한 블록에 여러 문장이 들어 있으면 문장마다 블록으로 나눈다. 첫 블록이 원래 id·해석을 이어받고, 나머지는 해석을 비운다(만들 때 AI가 채움). */
+export function splitLineAt(lines:readonly LinkLine[],index:number):LinkLine[]{
+ const line=lines[index];if(!line)return [...lines];
+ const parts=splitJapaneseSentences(line.ja);
+ if(parts.length<2)return [...lines];
+ const pieces=parts.map((ja,k)=>k===0?{...line,ja,audio:undefined}:{id:newLinkId('l'),speaker:line.speaker,ja,ko:''});
+ return [...lines.slice(0,index),...pieces,...lines.slice(index+1)];
+}
+
+const str=(v:unknown,max:number)=>typeof v==='string'?v.trim().slice(0,max):'';
+/** AI 응답을 믿을 수 있는 꼴로: 한 줄 = 한 문장(AI가 합쳐 보내도 다시 나눔), 빈 줄 빼기, 단어는 대본에 실제로 나온 것만. */
+export function normalizeLinkScript(raw:unknown):{titleKo:string;titleJa:string;summary:string[];lines:LinkLine[];words:LongWord[]}{
+ const r=(raw??{}) as {titleKo?:unknown;titleJa?:unknown;summary?:unknown;lines?:unknown;words?:unknown};
+ const lines:LinkLine[]=[];
+ for(const item of Array.isArray(r.lines)?r.lines:[]){
+  const x=(item??{}) as {speaker?:unknown;ja?:unknown;ko?:unknown};
+  const speaker:LinkSpeaker=x.speaker==='소라'?'소라':'하루';
+  const parts=splitJapaneseSentences(str(x.ja,LINK_LINE_LIMIT*3));
+  parts.forEach((ja,k)=>lines.push({id:newLinkId('l'),speaker,ja:ja.slice(0,LINK_LINE_LIMIT),ko:k===0&&parts.length===1?str(x.ko,300):''}));
+ }
+ if(!lines.length)throw new Error('대본을 만들지 못했어요. 다시 정리해 주세요.');
+ const script=lines.map(l=>l.ja).join('');
+ const words=(Array.isArray(r.words)?r.words:[]).map(w=>{const x=(w??{}) as {word?:unknown;reading?:unknown;meaning?:unknown};return {word:str(x.word,40),reading:str(x.reading,40),meaning:str(x.meaning,60)}})
+  .filter(w=>w.word&&w.meaning&&script.includes(w.word)).slice(0,8)
+  .map(w=>({...w,firstSentence:lines.find(l=>l.ja.includes(w.word))?.id}));
+ const summary=(Array.isArray(r.summary)?r.summary:[]).map(v=>str(v,80)).filter(Boolean).slice(0,3);
+ return {titleKo:str(r.titleKo,40)||'새 링크 라디오',titleJa:str(r.titleJa,50),summary,lines,words};
+}
+
+/** 만들 준비: 빈 문장은 빼고, 남은 블록 중 여러 문장인 것은 나눈다. */
+export function cleanLines(lines:readonly LinkLine[]):LinkLine[]{
+ let out=lines.filter(l=>l.ja.trim()).map(l=>({...l,ja:l.ja.trim()}));
+ for(let i=out.length-1;i>=0;i--)out=splitLineAt(out,i);
+ return out;
+}
+export const linesNeedingKo=(lines:readonly LinkLine[])=>lines.map((l,i)=>l.ko.trim()?-1:i).filter(i=>i>=0);
+export const linesNeedingAudio=(lines:readonly LinkLine[])=>lines.map((l,i)=>l.audio?-1:i).filter(i=>i>=0);
+
+/** 긴 라디오 플레이어가 그대로 쓰는 꼴로 바꾼다. 음성이 있는 문장만 넣는다. */
+export function linkEpisodeProgram(ep:LinkEpisode):LongProgram&{cover:string;link:true;collection:LinkProgramId}{
+ const sentences=ep.lines.filter(l=>l.audio).map(l=>({id:l.id,ja:l.ja,ko:l.ko||undefined,audio:l.audio}));
+ const durationSeconds=Math.round(sentences.reduce((n,s)=>n+s.ja.length,0)/5);
+ return {id:ep.id,title:ep.title,subtitle:ep.titleJa||undefined,unit:'문장',durationSeconds,words:ep.words,sentences,cover:ep.cover,link:true,collection:ep.program};
+}

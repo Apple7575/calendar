@@ -18,7 +18,7 @@ type Lease={id:symbol;issued:boolean;acknowledged:boolean;ended:boolean;blocked:
 // even when getStateAsync reports inactive early. Never transfer a timed-out lease to B.
 const owners=new WeakMap<Speech,Lease>();
 
-export function createRadioSpeechSession(module:Speech,onText:(text:string)=>void,onError:(text:string)=>void,onEnd:()=>void){
+export function createRadioSpeechSession(module:Speech,onText:(text:string)=>void,onError:(text:string)=>void,onEnd:()=>void,lang='ja-JP'){
  let cancelled=false,attempted=false,heard='',lease:Lease|undefined,requested:'stop'|'abort'|'native'|null=null,sent=false;
  let listeners:{remove:()=>void}[]=[],timer:ReturnType<typeof setTimeout>|undefined;
  let resolveStart:(active:boolean)=>void=()=>{},rejectStart:(error:Error)=>void=()=>{};
@@ -100,7 +100,7 @@ export function createRadioSpeechSession(module:Speech,onText:(text:string)=>voi
     })()}),
    ];
    lease.issued=true;deadline(RADIO_STT_START_TIMEOUT_MS);
-   try{module.start({lang:'ja-JP',interimResults:true,continuous:false,requiresOnDeviceRecognition:true,recordingOptions:{persist:false},iosCategory:{category:'playAndRecord',categoryOptions:['defaultToSpeaker','allowBluetooth'],mode:'default'}})}catch{quarantine()}
+   try{module.start({lang,interimResults:true,continuous:false,requiresOnDeviceRecognition:true,recordingOptions:{persist:false},iosCategory:{category:'playAndRecord',categoryOptions:['defaultToSpeaker','allowBluetooth'],mode:'default'}})}catch{quarantine()}
    return starting;
   },
  };
