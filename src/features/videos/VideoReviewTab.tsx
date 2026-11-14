@@ -76,7 +76,7 @@ export function VideoReviewTab(){
     </View>)}
    </View>;
   })}
-  <Modal visible={!!swap} transparent animationType="slide" onRequestClose={()=>setSwap(null)}>
+  <Modal supportedOrientations={['portrait','landscape']} visible={!!swap} transparent animationType="slide" onRequestClose={()=>setSwap(null)}>
    <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,0.4)'}}>
     <View style={{maxHeight:'80%',gap:space.sm,padding:space.md,paddingBottom:space.xxl,borderTopLeftRadius:radii.card,borderTopRightRadius:radii.card,backgroundColor:c.background}}>
      <Copy variant="section">어떤 영상과 바꿀까요?</Copy>
