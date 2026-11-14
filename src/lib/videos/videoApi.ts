@@ -189,6 +189,11 @@ export async function loadUnseenSummary():Promise<DaySummary|null>{
  const r=(data??[])[0];
  return r?toSummary(r):null;
 }
+/** 그 day와 그 전의 안 본 결산을 본 것으로. 이미 본 날의 seen_at은 그대로 둔다. */
 export async function markSummarySeen(day:string):Promise<void>{
- const {error}=await supabase.from('video_summaries').update({seen_at:new Date().toISOString()}).eq('day',day);check(error);
+ const {error}=await supabase.from('video_summaries').update({seen_at:new Date().toISOString()}).lte('day',day).is('seen_at',null);check(error);
+}
+export async function loadSummary(day:string):Promise<DaySummary|null>{
+ const {data,error}=await supabase.from('video_summaries').select('*').eq('day',day).maybeSingle();check(error);
+ return data?toSummary(data):null;
 }

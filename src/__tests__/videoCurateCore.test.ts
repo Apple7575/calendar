@@ -62,3 +62,75 @@ describe('googleAccess 응답 읽기',()=>{
   expect(isInvalidGrant({httpOk:true,body:{error:'invalid_grant'}})).toBe(false);
  });
 });
+
+// ── 결산(Task 10) ────────────────────────────────────────
+import {watchRowsFor,prevDayKey,canFinishDay,briefingPrompt,BRIEFING_SCHEMA,normalizeBriefing,dayStats} from '../../supabase/functions/_shared/videoCuration';
+
+describe('watchRowsFor',()=>{
+ it('그날 today 항목에 시청 기록과 카테고리를 붙인다. 기록이 없으면 안 본 것, 영상 줄이 없으면 카테고리 null',()=>{
+  const rows=watchRowsFor(
+   [{videoId:'a',kind:'normal'},{videoId:'b',kind:'normal'},{videoId:'s',kind:'shorts'}],
+   [{videoId:'a',category:'여행'},{videoId:'s',category:''}],
+   [{videoId:'a',status:'done',watchedS:600},{videoId:'s',status:'watching',watchedS:30},{videoId:'zz',status:'done',watchedS:9}],
+  );
+  expect(rows).toEqual([
+   {videoId:'a',kind:'normal',status:'done',watchedS:600,category:'여행'},
+   {videoId:'b',kind:'normal',status:'unwatched',watchedS:0,category:null},
+   {videoId:'s',kind:'shorts',status:'watching',watchedS:30,category:''},
+  ]);
+  expect(dayStats(rows)).toEqual({normal:{done:1,total:2,watchedS:600},shorts:{done:0,watchedS:30},byCategory:{'여행':600,'기타':0}});
+ });
+ it('이상한 시청 시간은 0',()=>{
+  expect(watchRowsFor([{videoId:'a',kind:'normal'}],[],[{videoId:'a',status:'done',watchedS:-5 as any}])[0].watchedS).toBe(0);
+  expect(watchRowsFor([{videoId:'a',kind:'normal'}],[],[{videoId:'a',status:'done',watchedS:null as any}])[0].watchedS).toBe(0);
+ });
+});
+
+describe('prevDayKey / canFinishDay',()=>{
+ it('하루 전 날짜(달·해 넘김 포함)',()=>{
+  expect(prevDayKey('2026-11-15')).toBe('2026-11-14');
+  expect(prevDayKey('2026-03-01')).toBe('2026-02-28');
+  expect(prevDayKey('2027-01-01')).toBe('2026-12-31');
+ });
+ it('마치기는 오늘이나 지난 날짜만, 형식이 맞아야 한다',()=>{
+  expect(canFinishDay('2026-11-15','2026-11-15')).toBe(true);
+  expect(canFinishDay('2026-11-01','2026-11-15')).toBe(true);
+  expect(canFinishDay('2026-11-16','2026-11-15')).toBe(false);
+  expect(canFinishDay('2026-13-01','2026-11-15')).toBe(false);
+  expect(canFinishDay('2026-11-1','2026-11-15')).toBe(false);
+  expect(canFinishDay(20261115,'2026-11-15')).toBe(false);
+  expect(canFinishDay(undefined,'2026-11-15')).toBe(false);
+ });
+});
+
+describe('briefingPrompt',()=>{
+ const stats={normal:{done:2,total:5,watchedS:3900},shorts:{done:3,watchedS:120},byCategory:{'AI / 딥러닝':3000,'여행':900}};
+ it('본 시간이 있으면 통계와 본 영상 제목(최대 10개)을 넘긴다',()=>{
+  const p=briefingPrompt(stats,Array.from({length:12},(_,i)=>`제목${i}`))!;
+  expect(p.system).toContain('한 문장');
+  expect(p.system).toContain('요');
+  const u=JSON.parse(p.user);
+  expect(u.normal).toEqual({done:2,total:5,watchedMinutes:65});
+  expect(u.shorts).toEqual({done:3,watchedMinutes:2});
+  expect(u.categoryMinutes).toEqual({'AI / 딥러닝':50,'여행':15});
+  expect(u.doneTitles).toHaveLength(10);
+ });
+ it('아무것도 안 봤으면 AI를 부르지 않는다(null)',()=>{
+  expect(briefingPrompt({normal:{done:0,total:3,watchedS:0},shorts:{done:0,watchedS:0},byCategory:{}},[])).toBeNull();
+ });
+ it('schema는 briefing 하나',()=>{
+  expect(BRIEFING_SCHEMA.schema.required).toEqual(['briefing']);
+  expect(BRIEFING_SCHEMA.schema.additionalProperties).toBe(false);
+ });
+});
+
+describe('normalizeBriefing',()=>{
+ it('문자열을 다듬고 200자로 자른다. 비었거나 모양이 틀리면 null',()=>{
+  expect(normalizeBriefing({briefing:'  오늘은 AI 영상을 많이 봤어요.  '})).toBe('오늘은 AI 영상을 많이 봤어요.');
+  expect(normalizeBriefing({briefing:'가'.repeat(300)})).toHaveLength(200);
+  expect(normalizeBriefing({briefing:'   '})).toBeNull();
+  expect(normalizeBriefing({briefing:5})).toBeNull();
+  expect(normalizeBriefing(null)).toBeNull();
+  expect(normalizeBriefing('x')).toBeNull();
+ });
+});

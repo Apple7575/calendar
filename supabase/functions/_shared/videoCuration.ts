@@ -275,3 +275,69 @@ export function countToday(rows:{videoId:string;kind:VideoKind}[],blocked:Set<st
  }
  return n;
 }
+
+// ── 결산(Task 10) ───────────────────────────────────────
+
+/** 그날 today 항목에 시청 기록·카테고리를 붙여 dayStats 입력으로. 기록이 없으면 안 본 것. */
+export function watchRowsFor(
+ items:{videoId:string;kind:VideoKind}[],
+ videos:{videoId:string;category:string|null}[],
+ watch:{videoId:string;status:WatchStatus;watchedS:number}[],
+):WatchRow[]{
+ const cat=new Map(videos.map(v=>[v.videoId,v.category]));
+ const w=new Map(watch.map(x=>[x.videoId,x]));
+ return items.map(it=>{
+  const x=w.get(it.videoId);
+  const s=typeof x?.watchedS==='number'&&Number.isFinite(x.watchedS)?Math.max(0,x.watchedS):0;
+  return {videoId:it.videoId,kind:it.kind,status:x?.status??'unwatched',watchedS:s,category:cat.get(it.videoId)??null};
+ });
+}
+
+/** "YYYY-MM-DD"의 하루 전. */
+export function prevDayKey(day:string):string{
+ return new Date(Date.parse(day+'T00:00:00Z')-24*HOUR).toISOString().slice(0,10);
+}
+
+/** 마치기 요청의 day: 형식이 맞고 오늘(영상 하루 기준) 이전이거나 같아야 한다. */
+export function canFinishDay(day:unknown,today:string):day is string{
+ if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day))return false;
+ const t=Date.parse(day+'T00:00:00Z');
+ if(Number.isNaN(t)||new Date(t).toISOString().slice(0,10)!==day)return false;
+ return day<=today;
+}
+
+const minutes=(s:number)=>Math.round(s/60);
+const BRIEFING_TITLES=10;
+
+/** 결산 한 줄 브리핑 프롬프트. 본 시간이 하나도 없으면 null(AI를 부르지 않는다). */
+export function briefingPrompt(stats:DayStats,doneTitles:string[]):{system:string;user:string}|null{
+ if(stats.normal.watchedS<=0&&stats.shorts.watchedS<=0)return null;
+ const system=[
+  '너는 사용자가 하루 동안 본 유튜브 영상 기록을 보고 한 문장으로 짧게 정리해 주는 도우미다.',
+  '한국어 한 문장, 60자 안팎, 부드러운 존댓말(~요)로 쓴다.',
+  '입력에 있는 숫자·카테고리·제목만 쓴다. 없는 내용을 지어내지 않는다. 훈계·평가·다음 할 일 권유는 하지 않는다.',
+  '출력: {"briefing":"..."} JSON.',
+ ].join('\n');
+ const categoryMinutes:Record<string,number>={};
+ for(const [k,v] of Object.entries(stats.byCategory))if(v>0)categoryMinutes[k]=minutes(v);
+ const user=JSON.stringify({
+  normal:{done:stats.normal.done,total:stats.normal.total,watchedMinutes:minutes(stats.normal.watchedS)},
+  shorts:{done:stats.shorts.done,watchedMinutes:minutes(stats.shorts.watchedS)},
+  categoryMinutes,
+  doneTitles:doneTitles.slice(0,BRIEFING_TITLES).map(t=>t.slice(0,120)),
+ });
+ return {system,user};
+}
+
+export const BRIEFING_SCHEMA={
+ name:'video_briefing',
+ schema:{type:'object',additionalProperties:false,required:['briefing'],properties:{briefing:{type:'string'}}},
+};
+
+export function normalizeBriefing(raw:unknown):string|null{
+ if(!raw||typeof raw!=='object')return null;
+ const b=(raw as {briefing?:unknown}).briefing;
+ if(typeof b!=='string')return null;
+ const t=b.trim().slice(0,200);
+ return t||null;
+}

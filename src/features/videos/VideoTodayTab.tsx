@@ -4,25 +4,46 @@ import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {todayKey} from '../../lib/dateUtils';
-import {loadToday,reorder,runCurate,type VideoCard} from '../../lib/videos/videoApi';
+import {finishDay,loadSummary,loadToday,markSummarySeen,reorder,runCurate,type DaySummary,type VideoCard} from '../../lib/videos/videoApi';
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
-import {CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
+import {Action,CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
 import {NOT_MADE} from './TodayVideosCard';
 import {ShortTile,VideoRow,formatMinutes,remainingSeconds} from './VideoRow';
+import {VideoSummaryCard} from './VideoSummaryCard';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
 type Today=Awaited<ReturnType<typeof loadToday>>;
 
-/** '오늘' 탭: 요약, 일반 영상 목록(화살표로 순서 바꾸기), 쇼츠 2열. */
+/** '오늘' 탭: 요약, 일반 영상 목록(화살표로 순서 바꾸기), 쇼츠 2열, 맨 끝 [오늘 시청 마치기]와 결산. 일반 영상을 모두 끝내면 결산을 한 번 자동으로 만든다. */
 export function VideoTodayTab(){
  const nav=useNavigation<Nav>(),{native}=useRoutine();
  const [data,setData]=useState<Today|null>(null),[failed,setFailed]=useState(false),[error,setError]=useState(''),[rebuilding,setRebuilding]=useState(false);
- const live=useRef(true),day=todayKey();
+ const [summary,setSummary]=useState<DaySummary|null>(null),[finishing,setFinishing]=useState(false);
+ const live=useRef(true),autoFinished=useRef(false),finishingRef=useRef(false),day=todayKey();
+ const show=useCallback((s:DaySummary|null)=>{
+  if(!live.current)return;
+  setSummary(s);
+  if(s&&!s.seenAt)markSummarySeen(s.day).catch(()=>{});
+ },[]);
+ const finish=useCallback(async()=>{
+  if(finishingRef.current)return;
+  finishingRef.current=true;setFinishing(true);setError('');
+  try{await finishDay(day);show(await loadSummary(day));}
+  catch{if(live.current)setError('결산을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');}
+  finally{finishingRef.current=false;if(live.current)setFinishing(false);}
+ },[day,show]);
  const load=useCallback(async()=>{
-  try{const t=await loadToday(day);if(live.current){setData(t);setFailed(false);}}
+  try{
+   const [t,s]=await Promise.all([loadToday(day),loadSummary(day).catch(()=>null)]);
+   if(!live.current)return;
+   setData(t);setFailed(false);show(s);
+   // 일반 영상을 모두 끝냈는데 결산이 없거나 그 뒤에 더 끝냈으면 한 번만 자동으로 만든다.
+   const done=t.normal.filter(v=>v.status==='done').length;
+   if(t.normal.length&&done===t.normal.length&&!autoFinished.current&&(!s||(s.stats?.normal?.done??0)<done)){autoFinished.current=true;void finish();}
+  }
   catch{if(live.current)setFailed(true);}
- },[day]);
+ },[day,finish,show]);
  useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
  const rebuild=async()=>{
   if(rebuilding)return;
@@ -70,6 +91,7 @@ export function VideoTodayTab(){
     {shorts.map(v=><ShortTile key={v.videoId} card={v} onPress={()=>open(v)}/>)}
    </View>
   </View>:null}
-  {/* '오늘 시청 마치기'는 3단계(결산)에서 연결한다. 1단계에는 두지 않는다. */}
+  <Action label="오늘 시청 마치기" secondary loading={finishing} disabled={finishing} onPress={()=>void finish()}/>
+  {summary?<VideoSummaryCard summary={summary} title="오늘 결산"/>:null}
  </View>;
 }

@@ -14,7 +14,7 @@ jest.mock('../features/routine/ui',()=>{
   Icon:({name}:any)=>R.createElement('Icon',{name}),Page:({children,title}:any)=>R.createElement('Page',{title},children),u:{between:{},row:{}}};
 });
 jest.mock('../features/videos/VideoSettingsTab',()=>({VideoSettingsTab:()=>require('react').createElement('SettingsTab')}));
-jest.mock('../lib/videos/videoApi',()=>({loadToday:jest.fn(),reorder:jest.fn(async()=>{}),runCurate:jest.fn(async()=>{}),loadUnseenSummary:jest.fn(async()=>null)}));
+jest.mock('../lib/videos/videoApi',()=>({loadToday:jest.fn(),reorder:jest.fn(async()=>{}),runCurate:jest.fn(async()=>{}),loadUnseenSummary:jest.fn(async()=>null),loadSummary:jest.fn(async()=>null),finishDay:jest.fn(async()=>{}),markSummarySeen:jest.fn(async()=>{}),loadArchive:jest.fn(async()=>[])}));
 
 import {TodayVideosCard} from '../features/videos/TodayVideosCard';
 import {TodayVideosScreen} from '../features/videos/TodayVideosScreen';
@@ -64,7 +64,7 @@ describe('배움 card',()=>{
 });
 
 describe('hub and the today tab',()=>{
- test('four top tabs; the other three are empty for now',async()=>{
+ test('four top tabs; an empty archive says so',async()=>{
   mLoad.mockResolvedValue({normal:[],shorts:[],run:{status:'done',error:null}});
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:undefined} as any} navigation={mockNav as any}/>)});
   expect(tree.root.findByType('Page').props.title).toBe('오늘의 영상');
@@ -107,7 +107,7 @@ describe('hub and the today tab',()=>{
   expect(mockNav.navigate).toHaveBeenCalledWith('VideoPreview',{videoId:'a'});
   await renderer.act(async()=>pressable('짧은 영상').props.onPress());
   expect(mockNav.navigate).toHaveBeenCalledWith('VideoPlayer',{videoId:'s'});
-  expect(texts()).not.toContain('오늘 시청 마치기');
+  expect(texts()).toContain('오늘 시청 마치기');
  });
  test('a missing list offers 다시 만들기, which runs curation and reloads',async()=>{
   mLoad.mockResolvedValueOnce({normal:[],shorts:[],run:null}).mockResolvedValue({normal:[card('a')],shorts:[],run:{status:'done',error:null}});

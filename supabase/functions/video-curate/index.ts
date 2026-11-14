@@ -3,7 +3,10 @@
 //     아니면 Authorization JWT의 사용자 하나. DB는 service role client로만 읽고 쓴다.
 //  2) 사용자마다: video_runs running → RSS로 새 영상 모으기 → videos.list로 길이·생방송 확인
 //     → AI 판정(관심사가 있을 때만) → 오늘 목록 만들기 → video_runs done/failed.
+//     그 전에 어제 결산(video_summaries)이 없으면 만든다(실패해도 목록 만들기는 계속).
 //  응답: { ok: true, day, added: { today, review } }
+//  본문 { action: 'finish', day }: JWT 사용자만. 그 day 결산을 만들거나 다시 계산한다(seen_at 유지).
+//  응답: { ok: true, day, summary: { stats, briefing } | null }
 //
 // 배포(아직 안 함):
 //   supabase secrets set VIDEO_CRON_SECRET=...   (GOOGLE_CLIENT_ID/SECRET은 google-token-refresh와 공유,
@@ -12,7 +15,14 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import {
+  BRIEFING_SCHEMA,
+  briefingPrompt,
+  canFinishDay,
   candidateFromRow,
+  dayStats,
+  normalizeBriefing,
+  prevDayKey,
+  watchRowsFor,
   countToday,
   freshEntries,
   hasInterests,
@@ -33,6 +43,7 @@ import {
   type JudgeItem,
   type RssEntry,
   type VideoKind,
+  type WatchStatus,
 } from "../_shared/videoCuration.ts";
 import { accessTokenFor } from "../_shared/googleAccess.ts";
 import { meterFor } from "../_shared/aiUsageClient.ts";
@@ -52,6 +63,7 @@ const IN_CHUNK = 100;
 const JUDGE_LIMIT = 100; // 한 번 실행에 판정할 영상 수(20개씩 5번). 남은 영상은 다음 실행에서
 const JUDGE_MAX_TOKENS = 12000;
 const JUDGE_TIMEOUT_MS = 90000;
+const BRIEFING_MAX_TOKENS = 2000;
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -104,11 +116,17 @@ async function resolveUsers(req: Request, admin: Admin): Promise<string[] | null
     const rows = must(await admin.from("video_channels").select("user_id"), "video_channels") as { user_id: string }[];
     return [...new Set(rows.map((r) => r.user_id))];
   }
+  const id = await jwtUser(req, admin);
+  return id ? [id] : null;
+}
+
+/** Authorization JWT의 사용자. 없거나 틀리면 null. */
+async function jwtUser(req: Request, admin: Admin): Promise<string | null> {
   const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!jwt) return null;
   const { data, error } = await admin.auth.getUser(jwt);
   if (error || !data.user) return null;
-  return [data.user.id];
+  return data.user.id;
 }
 
 // ── 3. RSS로 새 영상 모으기 ────────────────────────────────
@@ -482,8 +500,83 @@ async function buildDay(admin: Admin, userId: string, day: string, opts: { useAi
   };
 }
 
-// ── (Task 10 자리) 전날 요약 ───────────────────────────────
-// runForUser 맨 앞에서 전날 video_summaries를 만들고, 본문 { action: 'finish', day }는 Deno.serve에서 따로 갈라 처리한다.
+// ── 결산 ──────────────────────────────────────────────
+
+type Summary = { stats: ReturnType<typeof dayStats>; briefing: string | null };
+
+/** AI 한 줄 브리핑. 한도·오류·빈 답이면 null — 결산은 AI 없이도 저장한다. */
+async function briefingFor(userId: string, stats: Summary["stats"], doneTitles: string[]): Promise<string | null> {
+  const prompt = briefingPrompt(stats, doneTitles);
+  if (!prompt) return null;
+  try {
+    const meter = await meterFor(userId, "video-curate", { checkAllowList: false });
+    if (meter.blocked) return null;
+    const text = await requestOpenAI({ ...prompt, maxTokens: BRIEFING_MAX_TOKENS, jsonSchema: BRIEFING_SCHEMA }, meter);
+    return normalizeBriefing(JSON.parse(text));
+  } catch {
+    return null;
+  }
+}
+
+/** 그 day의 today 항목·시청 기록·카테고리로 통계를 만든다. 항목이 없으면 null. */
+async function computeSummary(admin: Admin, userId: string, day: string): Promise<Summary | null> {
+  const items = must(
+    await admin.from("video_items").select("video_id, kind").eq("user_id", userId).eq("day", day).eq("slot", "today"),
+    "video_items(summary)"
+  ) as { video_id: string; kind: VideoKind }[];
+  if (items.length === 0) return null;
+  const videos: { videoId: string; category: string | null; title: string }[] = [];
+  const watch: { videoId: string; status: WatchStatus; watchedS: number }[] = [];
+  for (const part of chunks(items.map((i) => i.video_id), IN_CHUNK)) {
+    const vs = must(
+      await admin.from("videos").select("video_id, category, title").eq("user_id", userId).in("video_id", part),
+      "videos(summary)"
+    ) as { video_id: string; category: string | null; title: string | null }[];
+    vs.forEach((v) => videos.push({ videoId: v.video_id, category: v.category, title: v.title ?? "" }));
+    const ws = must(
+      await admin.from("video_watch").select("video_id, status, watched_s").eq("user_id", userId).in("video_id", part),
+      "video_watch(summary)"
+    ) as { video_id: string; status: WatchStatus; watched_s: number }[];
+    ws.forEach((w) => watch.push({ videoId: w.video_id, status: w.status, watchedS: w.watched_s }));
+  }
+  const rows = watchRowsFor(items.map((i) => ({ videoId: i.video_id, kind: i.kind })), videos, watch);
+  const stats = dayStats(rows);
+  const title = new Map(videos.map((v) => [v.videoId, v.title]));
+  const doneTitles = rows.filter((r) => r.status === "done" && r.kind === "normal").map((r) => title.get(r.videoId) ?? "").filter(Boolean);
+  return { stats, briefing: await briefingFor(userId, stats, doneTitles) };
+}
+
+/** 예약/요청 실행: 어제 결산이 없을 때만 만든다. */
+async function ensureSummary(admin: Admin, userId: string, day: string): Promise<void> {
+  const existing = must(
+    await admin.from("video_summaries").select("day").eq("user_id", userId).eq("day", day).maybeSingle(),
+    "video_summaries(exists)"
+  );
+  if (existing) return;
+  const s = await computeSummary(admin, userId, day);
+  if (!s) return;
+  must(
+    await admin.from("video_summaries").upsert(
+      { user_id: userId, day, stats: s.stats, briefing: s.briefing },
+      { onConflict: "user_id,day", ignoreDuplicates: true }
+    ),
+    "video_summaries(insert)"
+  );
+}
+
+/** 오늘 시청 마치기: 그 day 결산을 만들거나 다시 계산한다. seen_at은 건드리지 않고, 브리핑이 실패하면 이전 브리핑을 남긴다. */
+async function finishSummary(admin: Admin, userId: string, day: string): Promise<Summary | null> {
+  const s = await computeSummary(admin, userId, day);
+  if (!s) return null;
+  const row: Record<string, unknown> = { user_id: userId, day, stats: s.stats };
+  if (s.briefing !== null) row.briefing = s.briefing;
+  must(await admin.from("video_summaries").upsert(row, { onConflict: "user_id,day" }), "video_summaries(upsert)");
+  const saved = must(
+    await admin.from("video_summaries").select("stats, briefing").eq("user_id", userId).eq("day", day).maybeSingle(),
+    "video_summaries(read)"
+  ) as Summary | null;
+  return saved ?? s;
+}
 
 // ── 2·7. 사용자 하나 처리 ─────────────────────────────────
 
@@ -504,6 +597,11 @@ async function setRun(admin: Admin, userId: string, day: string, status: "runnin
 }
 
 async function runForUser(admin: Admin, userId: string, day: string): Promise<Added> {
+  try {
+    await ensureSummary(admin, userId, prevDayKey(day));
+  } catch {
+    // 결산이 실패해도 오늘 목록은 만든다. 다음 실행 때 다시 시도한다.
+  }
   try {
     await setRun(admin, userId, day, "running", null);
     await collectFeeds(admin, userId);
@@ -527,6 +625,33 @@ async function runForUser(admin: Admin, userId: string, day: string): Promise<Ad
 
 Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  let body: { action?: unknown; day?: unknown } = {};
+  try {
+    const parsed = await req.json();
+    if (parsed && typeof parsed === "object") body = parsed;
+  } catch {
+    // 본문이 없으면 보통 실행
+  }
+
+  if (body.action === "finish") {
+    // 마치기는 앱의 사용자 요청만(예약 헤더로는 안 된다).
+    let userId: string | null;
+    try {
+      userId = await jwtUser(req, admin);
+    } catch {
+      return json({ error: "db_error" }, 500);
+    }
+    if (!userId) return json({ error: "unauthorized" }, 401);
+    const finishDay = body.day;
+    if (!canFinishDay(finishDay, videoDayKey(Date.now()))) return json({ error: "bad_day" }, 400);
+    try {
+      const summary = await finishSummary(admin, userId, finishDay);
+      return json({ ok: true, day: finishDay, summary }, 200);
+    } catch {
+      return json({ error: "db_error" }, 500);
+    }
+  }
 
   let users: string[] | null;
   try {
