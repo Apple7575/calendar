@@ -44,7 +44,7 @@ test('N2 can be selected, completed and not reissued on the same day without alt
 
 test('10 original radio programs are reachable alongside the existing program, and every segment has real bundled audio',()=>{
  expect(radio.programs).toHaveLength(10);
- expect(longRadioPrograms()).toHaveLength(11);
+ expect(longRadioPrograms().filter((p:{lang?:string})=>p.lang!=="en")).toHaveLength(11); // 영어 15편은 enRadio.test에서 센다
  expect(longRadioPrograms()[0]).toBe(EP01_PROGRAM);
  const map=fs.readFileSync(path.join(__dirname,'../../assets/radio/n2RadioAudio.ts'),'utf8');
  for(const p of radio.programs){
