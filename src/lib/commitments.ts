@@ -235,10 +235,16 @@ export function promiseOutcomesOn(data:RoutineData,day:string):PromiseOutcomeRow
 /* Interest on unused time. */
 const consumedOn=(data:RoutineData,key:string)=>{const v=(data.playLog as {consumed?:Record<string,unknown>}|undefined)?.consumed?.[key];return whole(v)?v:undefined};
 /** What the phone carried into a day: the same rule as its 04:00 rollover, capped at 60. Unknown days carry nothing. */
-function carriedDebt(data:RoutineData,key:string,depth=7):number{
+export function carriedDebt(data:RoutineData,key:string,depth=7):number{
  if(depth<=0)return 0;
  const prev=addDays(key,-1),used=consumedOn(data,prev);if(used===undefined)return 0;
  return Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,penaltyMinutesOnDay(data,prev)+carriedDebt(data,prev,depth-1)+used-earned(getDay(data,prev))));
+}
+/** The same sum as carriedDebt, split into its parts so the wallet can say why minutes moved into a day. Unknown use: undefined. */
+export function carryBreakdown(data:RoutineData,key:string){
+ const from=addDays(key,-1),used=consumedOn(data,from);if(used===undefined)return undefined;
+ const penalty=penaltyMinutesOnDay(data,from),before=carriedDebt(data,from),gained=earned(getDay(data,from)),raw=penalty+before+used-gained;
+ return {from,penalty,before,used,earned:gained,raw,carried:Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,raw)),capped:raw>QUIT_PENALTY.debtMinutes};
 }
 export function weeklyInterest(data:RoutineData,weekKey:string){
  const all=interestDays(data),days=weekDays(weekKey).filter(k=>all[k]).map(k=>({dayKey:k,...all[k]}));
