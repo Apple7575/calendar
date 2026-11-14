@@ -10,7 +10,7 @@ const NAMES:Record<string,string>={
  EmergencyUnlock:'긴급 해제',SpeakingSession:'말하기',SpeakingPack:'내 질문 묶음',SpeakingImport:'외부 대화 등록',DiaryDetail:'일기',DailyTimeline:'하루 기록',
  GuidedRoutine:'루틴 따라 하기',RoutineSetup:'아침·저녁 루틴',RoutineScreenTime:'제한 앱과 권한',RoutineBackup:'백업·복구',
  StudySettings:'내 단어장',DeckCards:'단어 카드',SavedStudy:'모아둔 단어',FriendAlbum:'친구 앨범',Recall:'다시 꺼내기',CommuteRadio:'통근 라디오',LongRadio:'긴 라디오',StudyPreferences:'보상·학습 규칙',
- PriorityPlan:'중요한 공부·첫 행동',GoalDetail:'목표 자세히',LearnLinkDetail:'배움 링크',DailyLook:'오늘의 모습',RecallWrite:'3줄 쓰기',StrangeList:'내가 남긴 이상해요',StrangeDetail:'이상해요',
+ PriorityPlan:'중요한 공부·첫 행동',GoalDetail:'목표 자세히',LearnLinkDetail:'배움 링크',TodayVideos:'오늘의 영상',VideoPreview:'영상 미리보기',VideoPlayer:'영상 재생',DailyLook:'오늘의 모습',RecallWrite:'3줄 쓰기',StrangeList:'내가 남긴 이상해요',StrangeDetail:'이상해요',
  RoutineStudySession:'단어 공부',DiaryEdit:'일기 쓰기',DiaryListen:'일기 듣기',RoutineWorkout:'운동 루틴',RoutineMorning:'아침 루틴',
  EarnedReward:'보상 받기',Camera:'카메라',PhotoViewer:'사진 보기',Gallery:'사진첩',PriorityPause:'잠깐 멈춤',DayDetail:'하루 자세히',
  Calendar:'달력',RoutineHistory:'루틴 기록',RoutineReward:'루틴 보상',RoutinePlayer:'루틴 재생',Routines:'이전 캘린더 루틴',

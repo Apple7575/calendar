@@ -7,6 +7,7 @@ const mockNav={navigate:jest.fn(),goBack:jest.fn()},mockUpdate=jest.fn(async(_fn
 jest.mock('@react-native-async-storage/async-storage',()=>({getItem:jest.fn(async(k:string)=>mockStore.get(k)??null),setItem:jest.fn(async(k:string,v:string)=>{mockStore.set(k,v)})}));
 jest.mock('../lib/aiHelper',()=>({invokeHelper:jest.fn()}));
 jest.mock('expo-clipboard',()=>({getStringAsync:jest.fn(async()=>'https://youtu.be/dQw4w9WgXcQ')}));
+jest.mock('../features/videos/TodayVideosCard',()=>({TodayVideosCard:()=>null}));
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({update:mockUpdate})}));

@@ -20,6 +20,9 @@ import {RestAlarmGate} from '../features/routine/RestAlarmGate';
 import {FocusActivityGate} from '../features/routine/FocusActivityGate';
 import {RoutineStepActivityGate} from '../features/routine/RoutineStepActivityGate';
 import {UseGateScreen} from '../features/routine/UseGateScreen';
+import {TodayVideosScreen} from '../features/videos/TodayVideosScreen';
+import {VideoPreviewScreen} from '../features/videos/VideoPreviewScreen';
+import {VideoPlayerScreen} from '../features/videos/VideoPlayerScreen';
 import {UseGateSync} from '../features/routine/UseGateSync';
 import {FeatureBoundary} from '../features/routine/FeatureBoundary';
 import {CelebrationHost} from '../features/routine/Celebration';
@@ -110,7 +113,7 @@ import {NightReconcile} from "../features/routine/NightReconcile";
 import {ShowcaseBadge,showcaseLayout} from "../features/routine/ShowcaseViews";
 // BL-25: 큰 화면마다 오류 칸막이. 멈추면 그 화면만 "잠시 쉬어요"로 바뀌고 저장(RoutineProvider)은 그대로다.
 const LearnLinkDetailGuarded=guardScreen('screen.LearnLinkDetail',LearnLinkDetailScreen);
-const Guarded={UseGate:guardScreen('screen.UseGate',UseGateScreen),FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen)};
+const Guarded={UseGate:guardScreen('screen.UseGate',UseGateScreen),FocusTimer:guardScreen('screen.FocusTimer',FocusTimerScreen),BookStudy:guardScreen('screen.BookStudy',BookStudyScreen),NightReflection:guardScreen('screen.NightReflection',NightReflectionScreen),MoneyWallet:guardScreen('screen.MoneyWallet',MoneyWalletScreen),TimeWallet:guardScreen('screen.TimeWallet',TimeWalletScreen),WeekCheck:guardScreen('screen.WeekCheck',WeekCheckScreen),NextStudy:guardScreen('screen.NextStudy',NextStudyScreen),GuidedRoutine:guardScreen('screen.GuidedRoutine',GuidedRoutineScreen),BuildCheck:guardScreen('screen.BuildCheck',BuildCheckScreen),SettingsHub:guardScreen('screen.SettingsHub',SettingsHubScreen),DailyTimeline:guardScreen('screen.DailyTimeline',DailyTimelineScreen),RoutineBackup:guardScreen('screen.RoutineBackup',BackupScreen),TodayVideos:guardScreen('screen.TodayVideos',TodayVideosScreen),VideoPreview:guardScreen('screen.VideoPreview',VideoPreviewScreen),VideoPlayer:guardScreen('screen.VideoPlayer',VideoPlayerScreen)};
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -161,6 +164,9 @@ export function RootNavigator() {
           <Stack.Screen name="PriorityPlan" component={PriorityPlanScreen} options={{headerShown:false}}/>
           <Stack.Screen name="GoalDetail" component={GoalDetailScreen} options={{headerShown:false}}/>
           <Stack.Screen name="LearnLinkDetail" component={LearnLinkDetailGuarded} options={{headerShown:false}}/>
+          <Stack.Screen name="TodayVideos" component={Guarded.TodayVideos} options={{headerShown:false}}/>
+          <Stack.Screen name="VideoPreview" component={Guarded.VideoPreview} options={{headerShown:false}}/>
+          <Stack.Screen name="VideoPlayer" component={Guarded.VideoPlayer} options={{headerShown:false}}/>
           <Stack.Screen name="WeekCheck" component={Guarded.WeekCheck} options={{headerShown:false}}/>
           <Stack.Screen name="NightReflection" component={Guarded.NightReflection} options={{headerShown:false}}/>
           <Stack.Screen name="NextStudy" component={Guarded.NextStudy} options={{headerShown:false,presentation:"modal"}}/>

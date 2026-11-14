@@ -1,0 +1,75 @@
+import React,{useCallback,useRef,useState} from 'react';
+import {View} from 'react-native';
+import {useFocusEffect,useNavigation} from '@react-navigation/native';
+import {NativeStackNavigationProp} from '@react-navigation/native-stack';
+import {RootStackParamList} from '../../navigation/types';
+import {todayKey} from '../../lib/dateUtils';
+import {loadToday,reorder,runCurate,type VideoCard} from '../../lib/videos/videoApi';
+import {space} from '../../theme/tokens';
+import {useRoutine} from '../routine/RoutineProvider';
+import {CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
+import {NOT_MADE} from './TodayVideosCard';
+import {ShortTile,VideoRow,formatMinutes,remainingSeconds} from './VideoRow';
+
+type Nav=NativeStackNavigationProp<RootStackParamList>;
+type Today=Awaited<ReturnType<typeof loadToday>>;
+
+/** '오늘' 탭: 요약, 일반 영상 목록(화살표로 순서 바꾸기), 쇼츠 2열. */
+export function VideoTodayTab(){
+ const nav=useNavigation<Nav>(),{native}=useRoutine();
+ const [data,setData]=useState<Today|null>(null),[failed,setFailed]=useState(false),[error,setError]=useState(''),[rebuilding,setRebuilding]=useState(false);
+ const live=useRef(true),day=todayKey();
+ const load=useCallback(async()=>{
+  try{const t=await loadToday(day);if(live.current){setData(t);setFailed(false);}}
+  catch{if(live.current)setFailed(true);}
+ },[day]);
+ useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
+ const rebuild=async()=>{
+  if(rebuilding)return;
+  setRebuilding(true);setError('');
+  try{await runCurate();await load();}
+  catch(e){if(live.current)setError(e instanceof Error?e.message:'다시 만들지 못했어요.');}
+  finally{if(live.current)setRebuilding(false);}
+ };
+ const move=(i:number,d:-1|1)=>{
+  if(!data)return;
+  const list=[...data.normal],j=i+d;
+  if(j<0||j>=list.length)return;
+  [list[i],list[j]]=[list[j],list[i]];
+  setData({...data,normal:list});
+  reorder(day,'normal',list.map(v=>v.videoId)).catch(e=>{if(live.current){setError(e instanceof Error?e.message:'순서를 저장하지 못했어요.');void load();}});
+ };
+ if(failed&&!data)return <Notice tone="error" actionLabel={rebuilding?undefined:'다시 만들기'} onAction={()=>void rebuild()}>{NOT_MADE}</Notice>;
+ if(!data)return <LoadingState label="오늘 영상을 불러오는 중…"/>;
+ const {normal,shorts}=data;
+ const errorNote=error?<Notice tone="error">{error}</Notice>:null;
+ if(!normal.length&&!shorts.length)return <View style={{gap:space.md}}>
+  {errorNote}
+  <EmptyState title={data.run?.status==='done'?'오늘은 새 영상이 없어요':NOT_MADE} actionLabel={rebuilding?undefined:'다시 만들기'} onAction={()=>void rebuild()}/>
+  {rebuilding?<LoadingState label="목록을 만드는 중…"/>:null}
+ </View>;
+ const done=normal.filter(v=>v.status==='done').length,left=normal.reduce((s,v)=>s+remainingSeconds(v),0)/60;
+ const balance=native?.enabled&&native.rewardMode?Math.max(0,native.grantedMinutes-native.consumedMinutes):null;
+ const open=(v:VideoCard)=>v.kind==='shorts'?nav.navigate('VideoPlayer',{videoId:v.videoId}):nav.navigate('VideoPreview',{videoId:v.videoId});
+ return <View style={{gap:space.md}}>
+  {errorNote}
+  <CardView>
+   <Copy variant="section">{`일반 영상 ${normal.length}개 · 약 ${formatMinutes(left)}`}</Copy>
+   <Progress value={normal.length?done/normal.length:0} label={`완료 ${done}/${normal.length}`}/>
+   <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+    <Copy variant="caption" muted>{`완료 ${done}/${normal.length}`}</Copy>
+    {balance!=null?<Copy variant="caption" muted>{`남은 시간 ${balance}분`}</Copy>:null}
+   </View>
+  </CardView>
+  {normal.length?<View style={{gap:space.xs}}>
+   {normal.map((v,i)=><VideoRow key={v.videoId} card={v} onPress={()=>open(v)} onUp={i>0?()=>move(i,-1):undefined} onDown={i<normal.length-1?()=>move(i,1):undefined}/>)}
+  </View>:null}
+  {shorts.length?<View style={{gap:space.xs}}>
+   <Copy variant="section">{`쇼츠 ${shorts.length}개`}</Copy>
+   <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:space.sm}}>
+    {shorts.map(v=><ShortTile key={v.videoId} card={v} onPress={()=>open(v)}/>)}
+   </View>
+  </View>:null}
+  {/* '오늘 시청 마치기'는 3단계(결산)에서 연결한다. 1단계에는 두지 않는다. */}
+ </View>;
+}
