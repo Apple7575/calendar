@@ -22,6 +22,8 @@ export type ScreenTimeStatus = {
   lastEvent: string;
   lastEventAt: number;
   rewardMode?: boolean;supportsPlayLog?:boolean;playLogSince?:number;playLog?:import('./playLog').PlayNativeRow[];consumedByDay?:Record<string,number>;
+  /** 오늘의 영상: minutes watched inside the app, taken from the balance and the carried debt (setVideoUse). */
+  supportsVideoUse?:boolean;videoUseMinutes?:number;videoUseByDay?:Record<string,number>;
 };
 
 type NativeScreenTime = {
@@ -37,6 +39,7 @@ type NativeScreenTime = {
   startEmergencyUnlock(id:string,minutes:number,penalty:number):Promise<{until:number}>;
   startRewardUse():Promise<void>;pauseRewardUse():Promise<void>;setFocusWindow(until:number):Promise<void>;
   setUseGate(on:boolean):Promise<void>;startPass(minutes:number):Promise<void>;setRestWindow(until:number):Promise<void>;
+  setVideoUse(day:string,minutes:number):Promise<void>;
   syncRewards(day: string, paid: Record<string, number>): Promise<void>;
   adjustStudyRewards(day:string,previous:Record<string,number>,target:Record<string,number>):Promise<void>;
 };
@@ -44,7 +47,7 @@ type NativeScreenTime = {
 const native = Platform.OS === "ios"
   ? requireOptionalNativeModule<NativeScreenTime>("RoutineScreenTime") : null;
 
-export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow">;
+export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow" | "setVideoUse">;
 
 /** BL-55: the device switch for the gate. Older builds without it: nothing to do. */
 export async function setScreenTimeUseGate(on:boolean):Promise<void>{
@@ -55,6 +58,12 @@ export async function setScreenTimeUseGate(on:boolean):Promise<void>{
 export async function startScreenTimePass(minutes:number):Promise<void>{
   if(!native||typeof native.startPass!=="function")throw new Error("이 기능이 포함된 새 아이폰 빌드를 설치해 주세요.");
   await native.startPass(minutes);
+}
+
+/** 오늘의 영상: today's in-app video minutes so far (the phone keeps the larger). Older builds without it: nothing to do. */
+export async function setScreenTimeVideoUse(day:string,minutes:number):Promise<void>{
+  if(!native||typeof native.setVideoUse!=="function")return;
+  await ledgerOperation(()=>native.setVideoUse(day,minutes));
 }
 
 export function isScreenTimeInstalled(): boolean {

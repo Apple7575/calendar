@@ -44,6 +44,10 @@ struct ScreenTimeState: Codable {
   var playLog: [PlayInterval]? = nil
   var playLogSince: Double? = nil
   var consumedByDay: [String: Int]? = nil
+  /// 오늘의 영상: minutes watched inside the app today. Kept apart from consumed, which capConsumedToOpenUse caps to
+  /// minutes the shield was open. Taken from the balance and from what the day carries over.
+  var videoUse: Int? = nil
+  var videoUseByDay: [String: Int]? = nil
   /// 1 once the one-time repair of the debt carried in from the day before has run (11/8, build 55).
   var openUseRepair: Int? = nil
   /// BL-55 (decision #49): with reward use on, the apps stay shielded until a pass from the in-app gate.
@@ -105,13 +109,17 @@ enum ScreenTimeStorage {
       // What the day could not cover moves to the next day, up to 60 minutes. Skipped days roll over once.
       if state.rewardMode == true {
         let total = (state.paid ?? [:]).values.reduce(0, +)
-        state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + state.consumed - total))
+        state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + state.consumed + (state.videoUse ?? 0) - total))
         state.penalty = nil
         // Display only: a copy for the daily record, read by nothing above.
         var used = state.consumedByDay ?? [:]
         used[state.day] = state.consumed
         for key in used.keys.sorted().dropLast(consumedDayLimit) { used[key] = nil }
         state.consumedByDay = used
+        var video = state.videoUseByDay ?? [:]
+        if (state.videoUse ?? 0) > 0 { video[state.day] = state.videoUse ?? 0 }
+        for key in video.keys.sorted().dropLast(consumedDayLimit) { video[key] = nil }
+        state.videoUseByDay = video
       }
       state.day = dayKey()
       state.session = state.rewardMode == true ? "\(productionActivity).\(state.day)" : nil
@@ -123,6 +131,7 @@ enum ScreenTimeStorage {
       state.paid = [:]
       state.usingRewards = false
       state.passUntil = nil
+      state.videoUse = nil
       mark(&state, "새벽 4시 초기화 · 아침 루틴 대기")
     }
     if state.rewardMode == true && !(state.session?.hasPrefix("\(productionActivity).\(state.day)") ?? false) {
@@ -252,7 +261,7 @@ enum ScreenTimeStorage {
   }
 
   static func netGranted(_ state: ScreenTimeState) -> Int {
-    max(0, (state.paid ?? [:]).values.reduce(0, +) - (state.penalty ?? 0) - (state.debtIn ?? 0))
+    max(0, (state.paid ?? [:]).values.reduce(0, +) - (state.penalty ?? 0) - (state.debtIn ?? 0) - (state.videoUse ?? 0))
   }
 
   static func mark(_ state: inout ScreenTimeState, _ message: String) {
@@ -380,6 +389,9 @@ enum ScreenTimeStorage {
       "debtMinutes": state.debtIn ?? 0,
       "supportsPlayLog": true,
       "consumedByDay": state.consumedByDay ?? [:],
+      "supportsVideoUse": true,
+      "videoUseMinutes": state.videoUse ?? 0,
+      "videoUseByDay": state.videoUseByDay ?? [:],
       "playLogSince": (state.playLogSince ?? 0) * 1000,
       "playLog": (state.playLog ?? []).map { row -> [String: Any] in
         var item: [String: Any] = ["start": row.s * 1000]

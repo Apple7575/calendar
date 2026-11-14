@@ -6,7 +6,7 @@ export type PlayRow={start:number;end:number;emergency?:boolean};
 export type PlayNativeRow={start:number;end?:number;emergency?:boolean};
 /** Stretches the phone was recording. A day outside these is unknown, which is not the same as zero. */
 export type PlayCoverage={from:number;to:number};
-export type PlayLog={rows:PlayRow[];coverage:PlayCoverage[];nativeSince?:number;floor?:number;consumed?:Record<string,number>};
+export type PlayLog={rows:PlayRow[];coverage:PlayCoverage[];nativeSince?:number;floor?:number;consumed?:Record<string,number>;videoUse?:Record<string,number>};
 export type PlayDayState={state:'none'}|{state:'full'}|{state:'partial';since?:number};
 
 /** About a year at eight stretches a day, roughly 130 KB. Older rows go and their days read as unknown. */
@@ -24,7 +24,7 @@ const validCoverage=(c:PlayCoverage|null|undefined):c is PlayCoverage=>!!c&&fini
 /** Saved values are never trusted: broken rows count as nothing and never block loading. */
 export function readPlayLog(data:RoutineData):PlayLog{
  const log=data.playLog as PlayLog|undefined;
- return {rows:Array.isArray(log?.rows)?log!.rows.filter(validRow):[],coverage:Array.isArray(log?.coverage)?log!.coverage.filter(validCoverage):[],...(finite(log?.nativeSince)?{nativeSince:log!.nativeSince}:{}),...(finite(log?.floor)?{floor:log!.floor}:{}),consumed:cleanConsumed(log?.consumed)};
+ return {rows:Array.isArray(log?.rows)?log!.rows.filter(validRow):[],coverage:Array.isArray(log?.coverage)?log!.coverage.filter(validCoverage):[],...(finite(log?.nativeSince)?{nativeSince:log!.nativeSince}:{}),...(finite(log?.floor)?{floor:log!.floor}:{}),consumed:cleanConsumed(log?.consumed),...(log?.videoUse!==undefined?{videoUse:cleanConsumed(log.videoUse)}:{})};
 }
 
 /** The phone reports 0 until a connected write has set the start of its record. */
@@ -52,11 +52,13 @@ export function mergePlayLog(data:RoutineData,status:ScreenTimeStatus|null|undef
  }
  const consumed={...log.consumed};
  for(const [day,minutes] of Object.entries(cleanConsumed(status.consumedByDay)))if(consumed[day]!==minutes){consumed[day]=minutes;changed=true;}
+ // 오늘의 영상: in-app video minutes per day, copied and trimmed the same way.
+ const videoUse={...(log.videoUse??{})};
+ for(const [day,minutes] of Object.entries(cleanConsumed(status.videoUseByDay)))if(videoUse[day]!==minutes){videoUse[day]=minutes;changed=true;}
  if(!changed)return data;
- const days=Object.keys(consumed).sort();
- for(const day of days.slice(0,Math.max(0,days.length-CONSUMED_DAY_LIMIT)))delete consumed[day];
+ for(const record of [consumed,videoUse]){const days=Object.keys(record).sort();for(const day of days.slice(0,Math.max(0,days.length-CONSUMED_DAY_LIMIT)))delete record[day];}
  const sorted=[...byStart.values()].sort((a,b)=>a.start-b.start),rows=sorted.slice(-PLAY_LOG_LIMIT),floor=sorted.length>rows.length?rows[0].start:log.floor;
- return {...data,playLog:{rows,coverage,...(nativeSince!==undefined?{nativeSince}:{}),...(floor!==undefined?{floor}:{}),...(Object.keys(consumed).length?{consumed}:{})}};
+ return {...data,playLog:{rows,coverage,...(nativeSince!==undefined?{nativeSince}:{}),...(floor!==undefined?{floor}:{}),...(Object.keys(consumed).length?{consumed}:{}),...(Object.keys(videoUse).length?{videoUse}:{})}};
 }
 
 const dayBounds=(key:string)=>{const [y,m,d]=key.split('-').map(Number);return {start:new Date(y,m-1,d,4).getTime(),end:new Date(y,m-1,d+1,4).getTime()}};

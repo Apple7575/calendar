@@ -16,7 +16,7 @@ function PenaltyLine({row}:{row:Row}){
 }
 /** The phone carries a shortfall, not only penalties: what the day could not cover moves on, up to 60 minutes. */
 export function carryText(c:Carry,today:string){
- const from=dayLabel(c.from,today),parts=[`벌점 ${c.penalty}분`,...(c.before?[`그 전날에서 넘어온 ${c.before}분`]:[]),`쓴 시간 ${c.used}분`];
+ const from=dayLabel(c.from,today),parts=[`벌점 ${c.penalty}분`,...(c.before?[`그 전날에서 넘어온 ${c.before}분`]:[]),`쓴 시간 ${c.used}분`,...(c.video>0?[`앱 안 영상 ${c.video}분`]:[])];
  const sum=`${from} ${parts.join(' + ')} − 모은 시간 ${c.earned}분 = ${c.raw}분${c.capped?' (최대 60분까지만 넘어와요)':''}`;
  return c.penalty===0?[sum,'벌점은 없었어요. 모은 시간보다 더 써서 모자란 만큼이 넘어왔어요.']:[sum];
 }
