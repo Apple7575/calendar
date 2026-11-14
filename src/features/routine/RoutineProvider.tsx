@@ -18,7 +18,7 @@ import { settleBookTimer } from "../../lib/bookStudy";
 import { receiveDecks } from "../../lib/deckCloud";
 import { advanceBoriGrowth } from "../../lib/boriGrowth";
 import { isCloudAccount,latestRoutineBackup,uploadRoutineBackup } from "../../lib/routineBackup";
-import { autoBackupDue } from "../../lib/routineBackupPolicy";
+import { AUTO_BACKUP_RETRY_MS,autoBackupDue } from "../../lib/routineBackupPolicy";
 import { migrateN3Deck, mergeStudyDeck } from "../../lib/n3Deck";
 import {advanceHabitOrder,initializeHabitOrder} from '../../lib/habitOrder';
 import {wordDailyCap} from '../../lib/studyRewards';
@@ -214,16 +214,21 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       return next;
     });
   },[update,expectedDay,native?.enabled,native?.rewardMode,native?.supportsStudyUndo,native?.supportsOrderBonus]);
-  const backupNow=useCallback(async()=>{
+  // 마지막으로 올린 백업 내용의 지문(기기에 남김). 자동 백업은 이것과 같으면 새 파일을 만들지 않는다.
+  const autoFingerprint=useRef<string|null>(null);
+  /** 백업 한 번. auto면 내용이 지난번에 올린 것과 같을 때 건너뛴다. 동시에 두 번 돌지 않는다(backupBusy). */
+  const runBackup=useCallback(async(auto:boolean):Promise<void>=>{
     if(!isCloudAccount(userId))throw new Error('실제 앱 계정으로 로그인하면 백업할 수 있어요.');
     if(!ready||backupBusy.current)return;
     backupBusy.current=true;setBackupState(s=>({...s,busy:true,error:null}));const snapshot=current.current;
     try{
       if(!cloudChecked.current){const previous=await latestRoutineBackup(userId!);if(previous)throw new Error('기존 백업이 있어요. 먼저 백업 복구로 확인해 주세요.');cloudChecked.current=true;}
-      const at=await uploadRoutineBackup(snapshot,userId!);if(identity.current===userId){lastBackedUp.current=snapshot;setBackupState({busy:false,lastAt:at,error:null});}}
+      const at=await uploadRoutineBackup(snapshot,userId!,{skipIfFingerprint:auto?autoFingerprint.current:null,onFingerprint:f=>{autoFingerprint.current=f;void AsyncStorage.setItem(`${key}.auto-backup-hash`,f).catch(()=>{});}});
+      if(identity.current===userId){lastBackedUp.current=snapshot;setBackupState(s=>({busy:false,lastAt:at??s.lastAt,error:null}));}}
     catch(e){if(identity.current===userId)setBackupState(s=>({...s,busy:false,error:e instanceof Error?e.message:'백업 실패'}));throw e;}
     finally{backupBusy.current=false;}
-  },[userId,ready]);
+  },[userId,ready,key]);
+  const backupNow=useCallback(()=>runBackup(false),[runBackup]);
   const restoreBackup=useCallback(async()=>{
     const generation=settlementFeedbackGeneration.current;
     if(!isCloudAccount(userId))throw new Error('백업한 계정으로 로그인해 주세요.');
@@ -243,13 +248,16 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     return result;
   },[update,key,userId]);
   // 자동 백업: 바뀐 뒤 5초 기다렸다가, 마지막 자동 백업에서 6시간이 지났을 때만 올린다(11/14 용량 초과 사고). 시각은 기기에 남겨 앱을 다시 켜도 이어진다.
-  const autoAt=useRef<number|null|undefined>(undefined);
-  useEffect(()=>{autoAt.current=undefined;if(!userId)return;void AsyncStorage.getItem(`${key}.auto-backup-at`).then(v=>{autoAt.current=v?Number(v):null}).catch(()=>{autoAt.current=null});},[key,userId]);
+  // 내용이 지난번에 올린 것과 같으면(지문 비교) 새 파일 없이 시각만 남긴다. 실패하면 30분 쉬었다가 다시 해 본다.
+  const autoAt=useRef<number|null|undefined>(undefined),autoRetryAt=useRef(0);
+  useEffect(()=>{autoAt.current=undefined;autoFingerprint.current=null;autoRetryAt.current=0;if(!userId)return;
+    void AsyncStorage.multiGet([`${key}.auto-backup-at`,`${key}.auto-backup-hash`]).then(rows=>{const v=Object.fromEntries(rows);autoFingerprint.current=v[`${key}.auto-backup-hash`]||null;const at=v[`${key}.auto-backup-at`];autoAt.current=at?Number(at):null}).catch(()=>{autoAt.current=null});},[key,userId]);
   useEffect(()=>{
-    if(!ready||!cloudChecked.current||!isCloudAccount(userId)||data===lastBackedUp.current||autoAt.current===undefined||!autoBackupDue(autoAt.current))return;
-    const timer=setTimeout(()=>{if(!autoBackupDue(autoAt.current??null))return;void backupNow().then(()=>{const at=Date.now();autoAt.current=at;void AsyncStorage.setItem(`${key}.auto-backup-at`,String(at)).catch(()=>{});}).catch(()=>{});},5000);
+    const due=()=>autoAt.current!==undefined&&autoBackupDue(autoAt.current)&&Date.now()>=autoRetryAt.current;
+    if(!ready||!cloudChecked.current||!isCloudAccount(userId)||data===lastBackedUp.current||!due())return;
+    const timer=setTimeout(()=>{if(!due())return;void runBackup(true).then(()=>{const at=Date.now();autoAt.current=at;void AsyncStorage.setItem(`${key}.auto-backup-at`,String(at)).catch(()=>{});}).catch(()=>{autoRetryAt.current=Date.now()+AUTO_BACKUP_RETRY_MS;});},5000);
     return()=>clearTimeout(timer);
-  },[ready,userId,data,backupNow,backupState.busy,key]);
+  },[ready,userId,data,runBackup,backupState.busy,key]);
   const dayKey = expectedDay;
   const syncDecks = useCallback(async () => {
     if (!userId || loadedIdentity.current!==userId || !ready || receiving.current) return 0;
