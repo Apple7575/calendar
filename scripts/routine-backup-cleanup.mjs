@@ -28,6 +28,7 @@ const SAFE_PATH=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/
 const args=process.argv.slice(2);
 const flag=n=>args.includes(n),opt=n=>{const i=args.indexOf(n);return i>=0?args[i+1]:undefined};
 if(!KEY){console.error('SUPABASE_SERVICE_ROLE_KEY 환경변수가 없어요. 자기 터미널에서만 넣어 주세요(저장소에 넣지 마세요).');process.exit(2);}
+if(!/^(eyJ[\w-]+\.[\w-]+\.[\w-]+|sb_secret_\w+)$/.test(KEY)){console.error('키 모양이 service_role(eyJ…) 또는 secret(sb_secret_…)이 아니에요. 다시 복사해 주세요. 아무것도 하지 않았어요.');process.exit(2);}
 const supabase=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 const bucket=()=>supabase.storage.from(BUCKET);
 const stamp=new Date().toISOString().replace(/[:.]/g,'-');
@@ -161,6 +162,8 @@ async function apply(planPath){
 }
 
 const planArg=opt('--apply');
+// --apply 뒤에 계획 파일이 없으면(명령이 줄바꿈으로 잘린 경우 등) 미리보기로 넘어가지 않고 멈춘다.
+if(flag('--apply')&&(!planArg||planArg.startsWith('--')||!fs.existsSync(planArg))){console.error('--apply 뒤에 plan.json 경로가 없거나 파일이 없어요. 아무것도 하지 않았어요.');process.exit(2);}
 if(planArg)await apply(planArg);
 else if(flag('--totals-only'))await totals(await userFolders());
 else await dryRun();
