@@ -1,0 +1,148 @@
+type Row=Record<string,any>;
+const mockDb:Record<string,Row[]>={};
+const mockCalls:{table:string;op:string;payload?:any;opts?:any;filters:any[]}[]=[];
+let mockFail=false;
+jest.mock('../lib/supabase',()=>{
+ const make=(table:string)=>{
+  const st:{op:string;payload?:any;opts?:any;filters:any[];order?:any;lim?:number}={op:'select',filters:[]};
+  const run=()=>{
+   mockCalls.push({table,op:st.op,payload:st.payload,opts:st.opts,filters:st.filters});
+   if(st.op!=='select'&&mockFail)return {data:null,error:{message:'offline'}};
+   let rows=(mockDb[table]??[]).filter(r=>st.filters.every(([k,f,v]:any)=>f==='eq'?r[k]===v:f==='in'?v.includes(r[k]):f==='lt'?r[k]<v:f==='is'?(r[k]??null)===v:true));
+   if(st.op==='select'){
+    if(st.order)rows=[...rows].sort((a,b)=>(a[st.order.c]<b[st.order.c]?-1:1)*(st.order.asc?1:-1));
+    if(st.lim)rows=rows.slice(0,st.lim);
+    return {data:rows,error:null};
+   }
+   if(st.op==='insert')(mockDb[table]??=[]).push(...([] as any[]).concat(st.payload));
+   if(st.op==='update')rows.forEach(r=>Object.assign(r,st.payload));
+   return {data:null,error:null};
+  };
+  const q:any={
+   select:()=>q,eq:(k:string,v:any)=>(st.filters.push([k,'eq',v]),q),in:(k:string,v:any)=>(st.filters.push([k,'in',v]),q),
+   lt:(k:string,v:any)=>(st.filters.push([k,'lt',v]),q),is:(k:string,v:any)=>(st.filters.push([k,'is',v]),q),
+   order:(c:string,o:any)=>(st.order={c,asc:o?.ascending!==false},q),limit:(n:number)=>(st.lim=n,q),
+   upsert:(p:any,o:any)=>(st.op='upsert',st.payload=p,st.opts=o,q),insert:(p:any)=>(st.op='insert',st.payload=p,q),update:(p:any)=>(st.op='update',st.payload=p,q),
+   maybeSingle:()=>Promise.resolve((()=>{const r=run();return {data:(r.data as any[]|null)?.[0]??null,error:r.error};})()),
+   then:(res:any,rej:any)=>Promise.resolve(run()).then(res,rej),
+  };
+  return q;
+ };
+ return {supabase:{from:(t:string)=>make(t),auth:{getUser:jest.fn(async()=>({data:{user:{id:'u1'}}}))},functions:{invoke:jest.fn(async()=>({data:null,error:null}))}}};
+});
+jest.mock('../lib/googleTokens',()=>({getAccessToken:jest.fn(async()=>'tok')}));
+const mockStore:Record<string,string>={};
+jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:jest.fn(async(k:string)=>mockStore[k]??null),setItem:jest.fn(async(k:string,v:string)=>{mockStore[k]=v}),removeItem:jest.fn(async(k:string)=>{delete mockStore[k]})}}));
+import {supabase} from '../lib/supabase';
+import {loadToday,saveWatch,moveToToday,fetchSubscriptions,flushWatchQueue,reorder,runCurate,finishDay,saveChannel,loadReview,loadArchive} from '../lib/videos/videoApi';
+
+const vid=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,channel_id:'c1',title:'T'+id,thumb:null,duration_s:60,kind:'normal',category:'',preview:null,...extra});
+const item=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,day:'2026-11-15',kind:'normal',slot:'today',reason:null,ai_rank:1,user_rank:null,...extra});
+beforeEach(()=>{
+ for(const k of Object.keys(mockDb))delete mockDb[k];
+ for(const k of Object.keys(mockStore))delete mockStore[k];
+ mockCalls.length=0;mockFail=false;
+ mockDb.video_channels=[{user_id:'u1',channel_id:'c1',title:'Chan',thumb:null,enabled:true,registered_at:'x'}];
+});
+
+it('loadToday sorts by user_rank then ai_rank, drops not_interested, maps fields',async()=>{
+ mockDb.videos=[vid('a'),vid('b'),vid('c'),vid('d')];
+ mockDb.video_items=[item('a',{ai_rank:1}),item('b',{ai_rank:2,user_rank:0.5}),item('c',{ai_rank:3}),item('d',{ai_rank:4})];
+ mockDb.video_watch=[{user_id:'u1',video_id:'c',status:'not_interested',position_s:0,watched_s:0},{user_id:'u1',video_id:'a',status:'watching',position_s:5,watched_s:7}];
+ mockDb.video_runs=[{user_id:'u1',day:'2026-11-15',status:'done',error:null}];
+ const r=await loadToday('2026-11-15');
+ expect(r.normal.map(v=>v.videoId)).toEqual(['b','a','d']);
+ expect(r.normal[1]).toMatchObject({channelTitle:'Chan',status:'watching',positionS:5,watchedS:7,category:null,slot:'today'});
+ expect(r.normal[0].status).toBe('unwatched');
+ expect(r.run).toEqual({status:'done',error:null});
+});
+it('loadToday splits shorts and returns null run',async()=>{
+ mockDb.videos=[vid('s',{kind:'shorts'})];mockDb.video_items=[item('s',{kind:'shorts'})];
+ const r=await loadToday('2026-11-15');
+ expect(r.shorts.map(v=>v.videoId)).toEqual(['s']);expect(r.normal).toEqual([]);expect(r.run).toBeNull();
+});
+it('loadReview returns review-slot cards with reasons',async()=>{
+ mockDb.videos=[vid('r')];mockDb.video_items=[item('r',{slot:'review',reason:'overflow'})];
+ const r=await loadReview();
+ expect(r[0]).toMatchObject({videoId:'r',slot:'review',reason:'overflow'});
+});
+it('loadArchive groups past days into done and missed with the summary',async()=>{
+ mockDb.videos=[vid('a'),vid('b'),vid('c')];
+ mockDb.video_items=[item('a',{day:'2026-11-14'}),item('b',{day:'2026-11-14'}),item('c',{day:'2026-11-15'})];
+ mockDb.video_watch=[{user_id:'u1',video_id:'a',status:'done',position_s:0,watched_s:9}];
+ mockDb.video_summaries=[{user_id:'u1',day:'2026-11-14',stats:{normal:{done:1,total:2,watchedS:9},shorts:{done:0,watchedS:0},byCategory:{}},briefing:'hi',seen_at:null}];
+ const r=await loadArchive('2026-11-15');
+ expect(r).toHaveLength(1);
+ expect(r[0].day).toBe('2026-11-14');
+ expect(r[0].done.map(v=>v.videoId)).toEqual(['a']);
+ expect(r[0].missed.map(v=>v.videoId)).toEqual(['b']);
+ expect(r[0].summary).toMatchObject({day:'2026-11-14',briefing:'hi',seenAt:null});
+});
+it('saveWatch upserts with user_id and completed_at when done',async()=>{
+ await saveWatch('a',{status:'done',watchedS:30});
+ const c=mockCalls.find(x=>x.op==='upsert')!;
+ expect(c.table).toBe('video_watch');
+ expect(c.payload).toMatchObject({user_id:'u1',video_id:'a',status:'done',watched_s:30});
+ expect(typeof c.payload.completed_at).toBe('string');
+ expect(c.opts).toEqual({onConflict:'user_id,video_id'});
+ await saveWatch('b',{positionS:9});
+ const d=mockCalls.filter(x=>x.op==='upsert')[1];
+ expect(d.payload.completed_at).toBeUndefined();expect(d.payload.status).toBeUndefined();
+});
+it('saveWatch queues on failure and flush retries',async()=>{
+ mockFail=true;
+ await expect(saveWatch('a',{positionS:4})).resolves.toBeUndefined();
+ expect(JSON.parse(mockStore.videoWatchQueue)).toHaveLength(1);
+ await flushWatchQueue();
+ expect(JSON.parse(mockStore.videoWatchQueue)).toHaveLength(1);
+ mockFail=false;
+ mockCalls.length=0;
+ await flushWatchQueue();
+ expect(mockStore.videoWatchQueue==null||JSON.parse(mockStore.videoWatchQueue).length===0).toBe(true);
+ expect(mockCalls.filter(x=>x.op==='upsert')).toHaveLength(1);
+});
+it('loadToday flushes the queue first',async()=>{
+ mockStore.videoWatchQueue=JSON.stringify([{videoId:'a',patch:{positionS:3}}]);
+ await loadToday('2026-11-15');
+ expect(mockCalls[0]).toMatchObject({table:'video_watch',op:'upsert'});
+});
+it('reorder writes user_rank=index+1',async()=>{
+ mockDb.video_items=[item('a'),item('b')];
+ await reorder('2026-11-15','normal',['b','a']);
+ expect(mockDb.video_items.find(r=>r.video_id==='b')!.user_rank).toBe(1);
+ expect(mockDb.video_items.find(r=>r.video_id==='a')!.user_rank).toBe(2);
+});
+it('moveToToday just adds when there is room',async()=>{
+ mockDb.video_items=[item('a'),item('r',{slot:'review',reason:'uncertain',day:'2026-11-14',ai_rank:null})];
+ await moveToToday('r',null,'2026-11-15');
+ expect(mockDb.video_items.find(r=>r.video_id==='r')).toMatchObject({slot:'today',reason:null,day:'2026-11-15'});
+});
+it('moveToToday swaps the chosen video out to review when full',async()=>{
+ mockDb.video_items=[...Array.from({length:30},(_,i)=>item('n'+i,{ai_rank:i+1})),item('r',{slot:'review',reason:'uncertain',day:'2026-11-14',ai_rank:null})];
+ await expect(moveToToday('r','zzz','2026-11-15')).rejects.toThrow();
+ await moveToToday('r','n3','2026-11-15');
+ expect(mockDb.video_items.find(r=>r.video_id==='n3')).toMatchObject({slot:'review',reason:'overflow'});
+ expect(mockDb.video_items.find(r=>r.video_id==='r')).toMatchObject({slot:'today',day:'2026-11-15'});
+});
+it('fetchSubscriptions follows page tokens',async()=>{
+ const f=jest.fn()
+  .mockResolvedValueOnce({ok:true,json:async()=>({nextPageToken:'p2',items:[{snippet:{title:'A',resourceId:{channelId:'1'},thumbnails:{default:{url:'u1'}}}}]})})
+  .mockResolvedValueOnce({ok:true,json:async()=>({items:[{snippet:{title:'B',resourceId:{channelId:'2'}}}]})});
+ (global as any).fetch=f;
+ const r=await fetchSubscriptions();
+ expect(r).toEqual([{channelId:'1',title:'A',thumb:'u1'},{channelId:'2',title:'B',thumb:null}]);
+ expect(f.mock.calls[0][0]).toContain('mine=true');
+ expect(f.mock.calls[1][0]).toContain('pageToken=p2');
+ expect(f.mock.calls[0][1].headers.Authorization).toBe('Bearer tok');
+});
+it('saveChannel sets registered_at only on first insert',async()=>{
+ await saveChannel({channelId:'new',title:'N',thumb:null},true);
+ expect(typeof mockDb.video_channels.find(r=>r.channel_id==='new')!.registered_at).toBe('string');
+ await saveChannel({channelId:'c1',title:'Chan',thumb:null},false);
+ const c1=mockDb.video_channels.find(r=>r.channel_id==='c1')!;
+ expect(c1.registered_at).toBe('x');expect(c1.enabled).toBe(false);
+});
+it('invokes the server function',async()=>{
+ await runCurate();await finishDay('2026-11-15');
+ expect((supabase.functions.invoke as jest.Mock).mock.calls).toEqual([['video-curate',{body:{}}],['video-curate',{body:{action:'finish',day:'2026-11-15'}}]]);
+});
