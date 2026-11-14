@@ -166,7 +166,7 @@ it('loadSummary reads one day, null when missing',async()=>{
  expect(await loadSummary('2026-11-15')).toMatchObject({day:'2026-11-15',briefing:null,seenAt:null,stats:{normal:{done:1}}});
  expect(await loadSummary('2026-11-14')).toBeNull();
 });
-it('markSummarySeen marks that day and older unseen days, keeps earlier seen_at and later days',async()=>{
+it('markSummarySeen marks only that day; other unseen days stay for the next launch',async()=>{
  const st={normal:{done:0,total:0,watchedS:0},shorts:{done:0,watchedS:0},byCategory:{}};
  mockDb.video_summaries=[
   {user_id:'u1',day:'2026-11-12',stats:st,briefing:null,seen_at:'old'},
@@ -178,7 +178,12 @@ it('markSummarySeen marks that day and older unseen days, keeps earlier seen_at 
  await markSummarySeen('2026-11-14');
  const seen=Object.fromEntries(mockDb.video_summaries.map(r=>[r.day,r.seen_at]));
  expect(seen['2026-11-12']).toBe('old');
- expect(typeof seen['2026-11-13']).toBe('string');
+ expect(seen['2026-11-13']).toBeNull();
  expect(typeof seen['2026-11-14']).toBe('string');
  expect(seen['2026-11-15']).toBeNull();
+ expect((await loadUnseenSummary())?.day).toBe('2026-11-15');
+ await markSummarySeen('2026-11-15');
+ expect((await loadUnseenSummary())?.day).toBe('2026-11-13');
+ await markSummarySeen('2026-11-14');
+ expect(mockDb.video_summaries.find(r=>r.day==='2026-11-14')!.seen_at).toBe(seen['2026-11-14']);
 });

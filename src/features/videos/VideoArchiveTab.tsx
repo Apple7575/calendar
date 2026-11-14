@@ -3,9 +3,9 @@ import {View} from 'react-native';
 import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
-import {todayKey} from '../../lib/dateUtils';
 import {loadArchive,type VideoCard} from '../../lib/videos/videoApi';
 import {space} from '../../theme/tokens';
+import {useRoutine} from '../routine/RoutineProvider';
 import {Copy,EmptyState,LoadingState,Notice} from '../routine/ui';
 import {VideoRow} from './VideoRow';
 import {VideoSummaryCard,shortDayLabel} from './VideoSummaryCard';
@@ -16,13 +16,13 @@ const ARCHIVE_DAYS=14;
 
 /** '보관함' 탭: 지난 14일을 날짜별로 — 결산, 시청 기록(완료), 지난 영상(미완료). 누르면 바로 재생(같은 차감). */
 export function VideoArchiveTab(){
- const nav=useNavigation<Nav>();
+ const nav=useNavigation<Nav>(),{dayKey}=useRoutine();
  const [data,setData]=useState<Archive|null>(null),[failed,setFailed]=useState(false),live=useRef(true);
  const load=useCallback(async()=>{
   setFailed(false);
-  try{const a=await loadArchive(todayKey(),ARCHIVE_DAYS);if(live.current)setData(a);}
+  try{const a=await loadArchive(dayKey,ARCHIVE_DAYS);if(live.current)setData(a);}
   catch{if(live.current)setFailed(true);}
- },[]);
+ },[dayKey]);
  useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
  if(failed&&!data)return <Notice tone="error" actionLabel="다시 불러오기" onAction={()=>void load()}>보관함을 불러오지 못했어요.</Notice>;
  if(!data)return <LoadingState label="보관함을 불러오는 중…"/>;

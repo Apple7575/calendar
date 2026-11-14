@@ -63,7 +63,7 @@ const IN_CHUNK = 100;
 const JUDGE_LIMIT = 100; // 한 번 실행에 판정할 영상 수(20개씩 5번). 남은 영상은 다음 실행에서
 const JUDGE_MAX_TOKENS = 12000;
 const JUDGE_TIMEOUT_MS = 90000;
-const BRIEFING_MAX_TOKENS = 2000;
+const BRIEFING_MAX_TOKENS = 300; // 한 문장(ai-helper week_line과 같은 크기)
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {

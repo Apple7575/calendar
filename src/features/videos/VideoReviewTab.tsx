@@ -3,11 +3,11 @@ import {Modal,Pressable,ScrollView,View} from 'react-native';
 import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import type {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../navigation/types';
-import {todayKey} from '../../lib/dateUtils';
 import {loadReview,loadToday,moveToToday,type VideoCard} from '../../lib/videos/videoApi';
 import {LIMITS,type ReviewReason} from '../../../supabase/functions/_shared/videoCuration';
 import {useTheme} from '../../theme/ThemeContext';
 import {control,radii,space} from '../../theme/tokens';
+import {useRoutine} from '../routine/RoutineProvider';
 import {Action,Copy,EmptyState,LoadingState,Notice} from '../routine/ui';
 import {VideoRow,lengthLabel} from './VideoRow';
 
@@ -17,7 +17,7 @@ const groupOf=(c:VideoCard):ReviewReason=>c.reason??'uncertain';
 
 /** '검토함' 탭: 이유별 묶음. [오늘에 넣기]는 자리가 있으면 바로, 꽉 찼으면 같은 종류의 오늘 영상 하나와 바꾼다. */
 export function VideoReviewTab(){
- const nav=useNavigation<Nav>(),{colors:c}=useTheme();
+ const nav=useNavigation<Nav>(),{colors:c}=useTheme(),{dayKey}=useRoutine();
  const [list,setList]=useState<VideoCard[]|null>(null),[failed,setFailed]=useState(false);
  const [note,setNote]=useState<{tone:'success'|'error';text:string}|null>(null),[busy,setBusy]=useState(false);
  const [swap,setSwap]=useState<{incoming:VideoCard;options:VideoCard[]}|null>(null);
@@ -29,7 +29,7 @@ export function VideoReviewTab(){
  useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
 
  const move=async(incoming:VideoCard,outId:string|null)=>{
-  const day=todayKey();
+  const day=dayKey;
   setBusy(true);setNote(null);
   try{
    await moveToToday(incoming.videoId,outId,day);
@@ -43,7 +43,7 @@ export function VideoReviewTab(){
   if(busy)return;
   setNote(null);
   let today;
-  try{today=await loadToday(todayKey());}
+  try{today=await loadToday(dayKey);}
   catch(e){if(live.current)setNote({tone:'error',text:e instanceof Error?e.message:'오늘 목록을 불러오지 못했어요.'});return;}
   if(!live.current)return;
   const same=v.kind==='shorts'?today.shorts:today.normal;

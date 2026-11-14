@@ -4,6 +4,8 @@ const renderer=require('react-test-renderer');
 
 const mockNav={navigate:jest.fn(),goBack:jest.fn()};
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useFocusEffect:(cb:any)=>require('react').useEffect(()=>cb(),[])}));
+let mockDayKey='2026-11-15';
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({native:null,dayKey:mockDayKey})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:new Proxy({},{get:()=>'#111111'})})}));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),box=({children}:any)=>R.createElement('View',null,children),button=({label,onPress,disabled}:any)=>R.createElement('Button',{label,onPress,disabled},label);
@@ -16,7 +18,6 @@ jest.mock('../lib/videos/videoApi',()=>({loadVideo:jest.fn(),loadReview:jest.fn(
 import {VideoPreviewScreen} from '../features/videos/VideoPreviewScreen';
 import {VideoReviewTab} from '../features/videos/VideoReviewTab';
 import {loadVideo,loadReview,loadToday,moveToToday} from '../lib/videos/videoApi';
-import {todayKey} from '../lib/dateUtils';
 
 const card=(id:string,o:any={})=>({videoId:id,title:`영상 ${id}`,channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'unwatched',positionS:0,watchedS:0,slot:'review',reason:'uncertain',day:'2026-11-14',rank:1,preview:null,category:null,...o});
 let tree:any;
@@ -78,8 +79,8 @@ describe('검토함',()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('t1',{slot:'today'})],shorts:[],run:null});
   await render();
   await renderer.act(async()=>button('오늘에 넣기')[0].props.onPress());
-  expect(loadToday).toHaveBeenCalledWith(todayKey());
-  expect(moveToToday).toHaveBeenCalledWith('u',null,todayKey());
+  expect(loadToday).toHaveBeenCalledWith(mockDayKey);
+  expect(moveToToday).toHaveBeenCalledWith('u',null,mockDayKey);
   expect(loadReview).toHaveBeenCalledTimes(2);
   expect(texts()).toContain('오늘 목록에 넣었어요');
  });
@@ -94,7 +95,7 @@ describe('검토함',()=>{
   expect(texts()).toContain('어떤 영상과 바꿀까요?');
   expect(pressable('영상 s1 대신 넣기')).toBeUndefined();
   await renderer.act(async()=>pressable('영상 n3 대신 넣기').props.onPress());
-  expect(moveToToday).toHaveBeenCalledWith('u','n3',todayKey());
+  expect(moveToToday).toHaveBeenCalledWith('u','n3',mockDayKey);
   expect(texts()).not.toContain('어떤 영상과 바꿀까요?');
  });
  test('바꾸기를 취소하면 아무것도 안 바뀐다',async()=>{

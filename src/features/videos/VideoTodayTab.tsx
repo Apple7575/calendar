@@ -3,7 +3,6 @@ import {View} from 'react-native';
 import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
-import {todayKey} from '../../lib/dateUtils';
 import {finishDay,loadSummary,loadToday,markSummarySeen,reorder,runCurate,type DaySummary,type VideoCard} from '../../lib/videos/videoApi';
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
@@ -17,10 +16,10 @@ type Today=Awaited<ReturnType<typeof loadToday>>;
 
 /** '오늘' 탭: 요약, 일반 영상 목록(화살표로 순서 바꾸기), 쇼츠 2열, 맨 끝 [오늘 시청 마치기]와 결산. 일반 영상을 모두 끝내면 결산을 한 번 자동으로 만든다. */
 export function VideoTodayTab(){
- const nav=useNavigation<Nav>(),{native}=useRoutine();
+ const nav=useNavigation<Nav>(),{native,dayKey}=useRoutine();
  const [data,setData]=useState<Today|null>(null),[failed,setFailed]=useState(false),[error,setError]=useState(''),[rebuilding,setRebuilding]=useState(false);
- const [summary,setSummary]=useState<DaySummary|null>(null),[finishing,setFinishing]=useState(false);
- const live=useRef(true),autoFinished=useRef(false),finishingRef=useRef(false),day=todayKey();
+ const [summary,setSummary]=useState<DaySummary|null>(null),[finishing,setFinishing]=useState(false),[nothing,setNothing]=useState(false);
+ const live=useRef(true),autoFinished=useRef(false),finishingRef=useRef(false),day=dayKey;
  const show=useCallback((s:DaySummary|null)=>{
   if(!live.current)return;
   setSummary(s);
@@ -28,8 +27,8 @@ export function VideoTodayTab(){
  },[]);
  const finish=useCallback(async()=>{
   if(finishingRef.current)return;
-  finishingRef.current=true;setFinishing(true);setError('');
-  try{await finishDay(day);show(await loadSummary(day));}
+  finishingRef.current=true;setFinishing(true);setError('');setNothing(false);
+  try{await finishDay(day);const s=await loadSummary(day);show(s);if(live.current)setNothing(!s);}
   catch{if(live.current)setError('결산을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');}
   finally{finishingRef.current=false;if(live.current)setFinishing(false);}
  },[day,show]);
@@ -92,6 +91,6 @@ export function VideoTodayTab(){
    </View>
   </View>:null}
   <Action label="오늘 시청 마치기" secondary loading={finishing} disabled={finishing} onPress={()=>void finish()}/>
-  {summary?<VideoSummaryCard summary={summary} title="오늘 결산"/>:null}
+  {summary?<VideoSummaryCard summary={summary} title="오늘 결산"/>:nothing?<Notice>아직 결산할 영상이 없어요</Notice>:null}
  </View>;
 }

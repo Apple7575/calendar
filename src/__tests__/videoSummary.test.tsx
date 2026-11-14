@@ -2,8 +2,10 @@ import React from 'react';
 const renderer=require('react-test-renderer');
 
 const mockNav={navigate:jest.fn(),goBack:jest.fn()};
+let mockDayKey:string|null='2026-11-15';
+const DAY=()=>mockDayKey??require('../lib/routineModel').routineDay();
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useFocusEffect:(cb:any)=>require('react').useEffect(()=>cb(),[])}));
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({native:null})}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({native:null,dayKey:mockDayKey??require('../lib/routineModel').routineDay()})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:new Proxy({},{get:()=>'#111111'})})}));
 jest.mock('../features/routine/ExperienceModal',()=>({ExperienceModal:({visible,children,onRequestClose}:any)=>visible===false?null:require('react').createElement('Modal',{onRequestClose},children)}));
 jest.mock('../features/routine/ui',()=>{
@@ -21,9 +23,8 @@ import {VideoSummaryPopup} from '../features/videos/VideoSummaryPopup';
 import {VideoArchiveTab} from '../features/videos/VideoArchiveTab';
 import {VideoTodayTab} from '../features/videos/VideoTodayTab';
 import {finishDay,loadArchive,loadSummary,loadToday,loadUnseenSummary,markSummarySeen} from '../lib/videos/videoApi';
-import {todayKey} from '../lib/dateUtils';
 
-const card=(id:string,o:any={})=>({videoId:id,title:`영상 ${id}`,channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'unwatched',positionS:0,watchedS:0,slot:'today',reason:null,day:todayKey(),rank:1,preview:null,category:null,...o});
+const card=(id:string,o:any={})=>({videoId:id,title:`영상 ${id}`,channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'unwatched',positionS:0,watchedS:0,slot:'today',reason:null,day:DAY(),rank:1,preview:null,category:null,...o});
 const stats=(o:any={})=>({normal:{done:2,total:3,watchedS:3900},shorts:{done:4,watchedS:300},byCategory:{'AI / 딥러닝':3000,'여행':900,'기타':10},...o});
 const summary=(day:string,o:any={})=>({day,stats:stats(),briefing:'AI 영상을 오래 봤어요.',seenAt:null,...o});
 let tree:any;
@@ -33,7 +34,7 @@ const button=(label:string)=>tree.root.findAll((n:any)=>n.props.label===label&&t
 const textsIn=(node:any)=>JSON.stringify(node.findAllByType('Text').map((n:any)=>n.props.children));
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
-beforeEach(()=>{jest.clearAllMocks();(loadSummary as jest.Mock).mockResolvedValue(null);(loadUnseenSummary as jest.Mock).mockResolvedValue(null);(loadArchive as jest.Mock).mockResolvedValue([]);});
+beforeEach(()=>{jest.clearAllMocks();mockDayKey='2026-11-15';(loadSummary as jest.Mock).mockResolvedValue(null);(loadUnseenSummary as jest.Mock).mockResolvedValue(null);(loadArchive as jest.Mock).mockResolvedValue([]);});
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=null});
 
 describe('summary card',()=>{
@@ -97,7 +98,7 @@ describe('archive tab',()=>{
    {day:'2026-11-13',summary:null,done:[],missed:[card('d',{day:'2026-11-13'})]},
   ]);
   await renderer.act(async()=>{tree=renderer.create(<VideoArchiveTab/>)});
-  expect(loadArchive).toHaveBeenCalledWith(todayKey(),14);
+  expect(loadArchive).toHaveBeenCalledWith(DAY(),14);
   const t1=textsIn(tree.root.findAll((n:any)=>n.props.testID==='video-archive-2026-11-14')[0]);
   expect(t1).toContain('11월 14일 (토)');
   expect(t1).toContain('결산');
@@ -130,27 +131,27 @@ describe('archive tab',()=>{
 describe('finishing the day',()=>{
  test('the button finishes the day and shows the summary, marking it seen',async()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a'),card('b',{status:'done'})],shorts:[],run:{status:'done',error:null}});
-  (loadSummary as jest.Mock).mockResolvedValueOnce(null).mockResolvedValue(summary(todayKey()));
+  (loadSummary as jest.Mock).mockResolvedValueOnce(null).mockResolvedValue(summary(DAY()));
   await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
   expect(finishDay).not.toHaveBeenCalled();
   expect(texts()).not.toContain('오늘 결산');
   await renderer.act(async()=>button('오늘 시청 마치기').props.onPress());
-  expect(finishDay).toHaveBeenCalledWith(todayKey());
+  expect(finishDay).toHaveBeenCalledWith(DAY());
   expect(texts()).toContain('오늘 결산');
   expect(texts()).toContain('일반 영상 2개 완료');
-  expect(markSummarySeen).toHaveBeenCalledWith(todayKey());
+  expect(markSummarySeen).toHaveBeenCalledWith(DAY());
  });
  test('all normal videos done calls finishDay automatically, once',async()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a',{status:'done'}),card('b',{status:'done'})],shorts:[card('s',{kind:'shorts'})],run:{status:'done',error:null}});
-  (loadSummary as jest.Mock).mockResolvedValueOnce(null).mockResolvedValue(summary(todayKey(),{stats:stats({normal:{done:1,total:2,watchedS:60}})}));
+  (loadSummary as jest.Mock).mockResolvedValueOnce(null).mockResolvedValue(summary(DAY(),{stats:stats({normal:{done:1,total:2,watchedS:60}})}));
   await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
   expect(finishDay).toHaveBeenCalledTimes(1);
-  expect(finishDay).toHaveBeenCalledWith(todayKey());
+  expect(finishDay).toHaveBeenCalledWith(DAY());
   expect(texts()).toContain('오늘 결산');
  });
  test('an up-to-date summary does not finish again; not all done does not finish',async()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a',{status:'done'}),card('b',{status:'done'})],shorts:[],run:{status:'done',error:null}});
-  (loadSummary as jest.Mock).mockResolvedValue(summary(todayKey(),{seenAt:'x'}));
+  (loadSummary as jest.Mock).mockResolvedValue(summary(DAY(),{seenAt:'x'}));
   await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
   expect(finishDay).not.toHaveBeenCalled();
   expect(markSummarySeen).not.toHaveBeenCalled();
@@ -160,6 +161,28 @@ describe('finishing the day',()=>{
   (loadSummary as jest.Mock).mockResolvedValue(null);
   await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
   expect(finishDay).not.toHaveBeenCalled();
+ });
+ test('finishing a day with nothing to sum up says so',async()=>{
+  (loadToday as jest.Mock).mockResolvedValue({normal:[],shorts:[card('s',{kind:'shorts'})],run:{status:'done',error:null}});
+  await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
+  await renderer.act(async()=>button('오늘 시청 마치기').props.onPress());
+  expect(finishDay).toHaveBeenCalledWith('2026-11-15');
+  expect(tree.root.findByType('Notice').props.children).toBe('아직 결산할 영상이 없어요');
+ });
+ test('at 03:00 the video day is still the previous day (04:00 boundary, same as the server)',async()=>{
+  jest.useFakeTimers({doNotFake:['nextTick','setImmediate','queueMicrotask']});
+  jest.setSystemTime(new Date(2026,10,15,3,0,0));
+  try{
+   mockDayKey=null;
+   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a',{day:'2026-11-14'})],shorts:[],run:{status:'done',error:null}});
+   await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
+   expect(loadToday).toHaveBeenCalledWith('2026-11-14');
+   await renderer.act(async()=>button('오늘 시청 마치기').props.onPress());
+   expect(finishDay).toHaveBeenCalledWith('2026-11-14');
+   await renderer.act(async()=>tree.unmount());tree=null;
+   await renderer.act(async()=>{tree=renderer.create(<VideoArchiveTab/>)});
+   expect(loadArchive).toHaveBeenCalledWith('2026-11-14',14);
+  }finally{jest.useRealTimers();}
  });
  test('a failed finish says so',async()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a')],shorts:[],run:{status:'done',error:null}});

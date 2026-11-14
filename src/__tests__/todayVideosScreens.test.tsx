@@ -3,8 +3,10 @@ const renderer=require('react-test-renderer');
 
 const mockNav={navigate:jest.fn(),goBack:jest.fn()};
 let mockNative:any=null;
+let mockDayKey:string|null='2026-11-15';
+const DAY=()=>mockDayKey??require('../lib/routineModel').routineDay();
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useFocusEffect:(cb:any)=>require('react').useEffect(()=>cb(),[])}));
-jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({native:mockNative})}));
+jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({native:mockNative,dayKey:mockDayKey??require('../lib/routineModel').routineDay()})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({isDark:false,colors:new Proxy({},{get:()=>'#111111'})})}));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),box=({children}:any)=>R.createElement('View',null,children),button=({label,onPress,disabled}:any)=>R.createElement('Text',{label,onPress,disabled},label);
@@ -19,9 +21,8 @@ jest.mock('../lib/videos/videoApi',()=>({loadToday:jest.fn(),reorder:jest.fn(asy
 import {TodayVideosCard} from '../features/videos/TodayVideosCard';
 import {TodayVideosScreen} from '../features/videos/TodayVideosScreen';
 import {loadToday,reorder,runCurate,loadUnseenSummary} from '../lib/videos/videoApi';
-import {todayKey} from '../lib/dateUtils';
 
-const card=(id:string,o:any={})=>({videoId:id,title:`영상 ${id}`,channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'unwatched',positionS:0,watchedS:0,slot:'today',reason:null,day:todayKey(),rank:1,preview:null,category:null,...o});
+const card=(id:string,o:any={})=>({videoId:id,title:`영상 ${id}`,channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'unwatched',positionS:0,watchedS:0,slot:'today',reason:null,day:DAY(),rank:1,preview:null,category:null,...o});
 const mLoad=loadToday as jest.Mock;
 let tree:any;
 const texts=()=>JSON.stringify(tree.toJSON());
@@ -35,7 +36,7 @@ describe('배움 card',()=>{
  test('summarises today: count, remaining length, watched',async()=>{
   mLoad.mockResolvedValue({normal:[card('a',{durationS:3600}),card('b',{durationS:3600,positionS:600}),card('c',{status:'done'})],shorts:[card('s',{kind:'shorts'})],run:{status:'done',error:null}});
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosCard/>)});
-  expect(mLoad).toHaveBeenCalledWith(todayKey());
+  expect(mLoad).toHaveBeenCalledWith(DAY());
   const nav=tree.root.findByType('NavCard');
   expect(nav.props.title).toBe('오늘의 영상 3개 · 약 1시간 50분 · 1개 봤어요');
   await renderer.act(async()=>nav.props.onPress());
@@ -99,9 +100,9 @@ describe('hub and the today tab',()=>{
   mLoad.mockResolvedValue({normal:[card('a'),card('b'),card('c')],shorts:[card('s',{kind:'shorts',title:'짧은 영상'})],run:{status:'done',error:null}});
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:undefined} as any} navigation={mockNav as any}/>)});
   await renderer.act(async()=>pressable('영상 b 위로').props.onPress());
-  expect(reorder).toHaveBeenCalledWith(todayKey(),'normal',['b','a','c']);
+  expect(reorder).toHaveBeenCalledWith(DAY(),'normal',['b','a','c']);
   await renderer.act(async()=>pressable('영상 b 아래로').props.onPress());
-  expect(reorder).toHaveBeenLastCalledWith(todayKey(),'normal',['a','b','c']);
+  expect(reorder).toHaveBeenLastCalledWith(DAY(),'normal',['a','b','c']);
   expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='영상 a 위로')[0].props.disabled).toBe(true);
   await renderer.act(async()=>pressable('영상 a').props.onPress());
   expect(mockNav.navigate).toHaveBeenCalledWith('VideoPreview',{videoId:'a'});
