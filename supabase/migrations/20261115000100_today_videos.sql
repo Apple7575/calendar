@@ -94,6 +94,7 @@ create table public.video_runs (
   day date,
   status text not null check (status in ('running','done','failed')),
   error text,
+  started_at timestamptz,
   finished_at timestamptz,
   primary key (user_id, day)
 );

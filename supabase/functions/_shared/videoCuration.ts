@@ -177,6 +177,50 @@ export function planRun(cands:Candidate[],opts:{blocked:Set<string>;useAi:boolea
  });
 }
 
+/** 켜진 채널 id. 꺼진 채널의 영상은 판정도 목록 넣기도 하지 않는다. */
+export function enabledChannelIds(channels:{channelId:string;enabled:boolean}[]):Set<string>{
+ return new Set(channels.filter(c=>c.enabled).map(c=>c.channelId));
+}
+/** 켜진 채널의 줄만 남긴다. */
+export function onEnabledChannels<T extends {channel_id:string}>(rows:T[],enabled:Set<string>):T[]{
+ return rows.filter(r=>enabled.has(r.channel_id));
+}
+
+// ── 실행 시간(Edge Function 벽시계 한도 아래) ─────────────────
+
+/** 한 번 요청(예약이면 모든 사용자)에서 무거운 일(확인·AI 판정)에 쓸 시간. 넘으면 남은 영상은 다음 실행에서. */
+export const RUN_BUDGET_MS=90000;
+/** videos.list·쇼츠 확인은 이 시간까지만 새 묶음을 시작한다. */
+export const META_BUDGET_MS=40000;
+/** AI 판정 한 번의 최대 시간과, 이보다 적게 남으면 시작하지 않는 시간. */
+export const JUDGE_TIMEOUT_MS=90000;
+export const JUDGE_MIN_MS=20000;
+/** 이만큼 넘게 'running'이면 멈춘 실행으로 본다. */
+export const RUN_STALE_MS=10*60000;
+/** videos.list가 403(유튜브 권한 없음)일 때 video_runs.error. */
+export const YOUTUBE_SCOPE_ERROR='youtube_scope';
+
+/** 남은 실행 시간 안에서 AI 판정 한 번에 줄 시간(ms). 모자라면 null — 판정을 멈추고 다음 실행에 남긴다. */
+export function judgeTimeoutMs(elapsedMs:number):number|null{
+ const left=RUN_BUDGET_MS-elapsedMs;
+ return left<JUDGE_MIN_MS?null:Math.min(JUDGE_TIMEOUT_MS,left);
+}
+/** 확인(videos.list·쇼츠) 묶음을 새로 시작해도 되는지. */
+export function metaHasTime(elapsedMs:number):boolean{
+ return elapsedMs<META_BUDGET_MS;
+}
+
+export type RunView={status:'running'|'done'|'failed';error:string|null};
+/** video_runs 줄을 앱에 보일 상태로. started_at이 RUN_STALE_MS보다 오래된 'running'은 멈춘 것이라 실패('stale')로 본다. */
+export function runView(row:{status:string;error?:string|null;started_at?:string|null},nowMs:number):RunView{
+ const status=row.status==='done'||row.status==='failed'?row.status:'running';
+ if(status==='running'){
+  const t=row.started_at?Date.parse(row.started_at):NaN;
+  if(!Number.isNaN(t)&&nowMs-t>RUN_STALE_MS)return {status:'failed',error:'stale'};
+ }
+ return {status,error:row.error??null};
+}
+
 // ── AI 판단(Task 9) ─────────────────────────────────────
 
 export type InterestProfile={categories:string[];likes:string;formats:string;excludes:string;extra:string};
@@ -196,6 +240,7 @@ export function judgePrompt(p:InterestProfile,items:JudgeItem[]):{system:string;
  const system=[
   '너는 사용자가 구독한 유튜브 채널의 새 영상을 사용자의 관심사에 맞는지 판단하는 도우미다.',
   JUDGE_RULES,
+  "입력 interests의 칸: '관심 분야'(고른 분야), '좋아하는 주제', '선호 형식', '빼고 싶은 것', '기타 조건'.",
   "'빼고 싶은 것'에 해당하면 unfit.",
   '출력: {"items":[...]} JSON. 영상마다 하나씩, 입력의 id를 그대로 쓴다.',
   '- id: 입력 영상의 id',
@@ -208,7 +253,7 @@ export function judgePrompt(p:InterestProfile,items:JudgeItem[]):{system:string;
   'kind가 shorts인 영상은 topic·summary·relevance를 빈 문자열로 둔다.',
  ].join('\n');
  const user=JSON.stringify({
-  interests:{categories:p.categories,likes:p.likes,formats:p.formats,excludes:p.excludes,extra:p.extra},
+  interests:{'관심 분야':p.categories,'좋아하는 주제':p.likes,'선호 형식':p.formats,'빼고 싶은 것':p.excludes,'기타 조건':p.extra},
   videos:items.map(i=>({id:i.id,title:i.title,description:(i.description??'').slice(0,JUDGE_DESC_LIMIT),channel:i.channel,durationS:i.durationS,kind:i.kind})),
  });
  return {system,user};

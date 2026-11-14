@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import {enabledChannelIds,onEnabledChannels,judgeTimeoutMs,metaHasTime,runView,JUDGE_MIN_MS,JUDGE_TIMEOUT_MS,META_BUDGET_MS,RUN_BUDGET_MS,RUN_STALE_MS,YOUTUBE_SCOPE_ERROR} from '../../supabase/functions/_shared/videoCuration';
 import {freshEntries,LIMITS,planRun,type Candidate,type ChannelRow,type RssEntry,type VideoKind} from '../../supabase/functions/_shared/videoCuration';
 import {accessTokenFrom,isInvalidGrant} from '../../supabase/functions/_shared/googleAccess';
 
@@ -132,5 +135,66 @@ describe('normalizeBriefing',()=>{
   expect(normalizeBriefing({briefing:5})).toBeNull();
   expect(normalizeBriefing(null)).toBeNull();
   expect(normalizeBriefing('x')).toBeNull();
+ });
+});
+
+describe('켜진 채널만',()=>{
+ const set=enabledChannelIds([{channelId:'on',enabled:true},{channelId:'off',enabled:false}]);
+ it('켜진 채널 id만 모은다',()=>{expect([...set]).toEqual(['on']);});
+ it('꺼진 채널의 영상은 판정·목록에서 뺀다',()=>{
+  const rows=[{video_id:'a',channel_id:'on'},{video_id:'b',channel_id:'off'},{video_id:'c',channel_id:'gone'}];
+  expect(onEnabledChannels(rows,set).map(r=>r.video_id)).toEqual(['a']);
+ });
+});
+
+describe('실행 시간',()=>{
+ it('판정은 남은 시간 안에서만, 모자라면 null(다음 실행)',()=>{
+  expect(judgeTimeoutMs(0)).toBe(Math.min(JUDGE_TIMEOUT_MS,RUN_BUDGET_MS));
+  expect(judgeTimeoutMs(RUN_BUDGET_MS-30000)).toBe(30000);
+  expect(judgeTimeoutMs(RUN_BUDGET_MS-JUDGE_MIN_MS+1)).toBeNull();
+  expect(judgeTimeoutMs(RUN_BUDGET_MS+1000)).toBeNull();
+  expect(RUN_BUDGET_MS).toBeLessThanOrEqual(90000);
+ });
+ it('확인 묶음은 META_BUDGET_MS 전에만 시작',()=>{
+  expect(metaHasTime(0)).toBe(true);
+  expect(metaHasTime(META_BUDGET_MS)).toBe(false);
+ });
+});
+
+describe('runView',()=>{
+ const now=Date.parse('2026-11-15T10:00:00Z');
+ it('10분 넘은 running은 실패(stale), 아니면 그대로',()=>{
+  expect(runView({status:'running',started_at:new Date(now-RUN_STALE_MS-1).toISOString()},now)).toEqual({status:'failed',error:'stale'});
+  expect(runView({status:'running',started_at:new Date(now-60000).toISOString()},now)).toEqual({status:'running',error:null});
+  expect(runView({status:'running',started_at:null},now)).toEqual({status:'running',error:null});
+  expect(runView({status:'failed',error:YOUTUBE_SCOPE_ERROR},now)).toEqual({status:'failed',error:'youtube_scope'});
+  expect(runView({status:'done',error:null,started_at:new Date(now-RUN_STALE_MS*3).toISOString()},now)).toEqual({status:'done',error:null});
+ });
+});
+
+describe('video-curate 함수 원문 확인',()=>{
+ const src=fs.readFileSync(path.resolve(__dirname,'../../supabase/functions/video-curate/index.ts'),'utf8');
+ const body=(name:string)=>{const i=src.indexOf(`async function ${name}(`);const end=/\r?\n\}\r?\n/.exec(src.slice(i));return src.slice(i,i+(end?end.index:src.length));};
+ it('판정과 목록 넣기는 켜진 채널만 본다',()=>{
+  for(const f of ['judgeVideos','buildDay']){
+   expect(body(f)).toContain('enabledChannels(admin, userId)');
+   expect(body(f)).toContain('.in("channel_id", [...enabled])');
+   expect(body(f)).toContain('onEnabledChannels(');
+  }
+ });
+ it('판정·확인은 실행 시간 안에서만, 시작 때 started_at을 쓴다',()=>{
+  expect(body('judgeVideos')).toContain('judgeTimeoutMs(elapsed(clock))');
+  expect(body('checkMeta')).toContain('metaHasTime(elapsed(clock))');
+  expect(body('setRun')).toContain('started_at');
+ });
+ it('403은 youtube_scope 실패로 남긴다',()=>{
+  expect(body('checkMeta')).toContain('res.status === 403');
+  expect(body('runForUser')).toContain('scopeError ? "failed" : "done"');
+ });
+ it('JWT 확인 없이 배포해도 비밀·사용자 JWT가 없으면 401',()=>{
+  expect(src).toContain('--no-verify-jwt');
+  expect((src.match(/json\(\{ error: "unauthorized" \}, 401\)/g)||[]).length).toBe(2);
+  expect(body('jwtUser')).toContain('if (!jwt) return null;');
+  expect(body('jwtUser')).toContain('admin.auth.getUser(jwt)');
  });
 });

@@ -152,11 +152,13 @@ describe('judgePrompt',()=>{
   expect(system).toContain('사용자가 직접 적은 관심사만 기준으로 판단한다. 관심사를 넓히거나 추측하지 않는다. 제목·설명에 없는 내용은 쓰지 않는다. 판단이 어려우면 unsure.');
   for(const k of ['verdict','score','category','topic','summary','relevance','shorts'])expect(system).toContain(k);
   for(const c of VIDEO_CATEGORIES)expect(system).toContain(c);
+  for(const k of ['관심 분야','좋아하는 주제','선호 형식','빼고 싶은 것','기타 조건'])expect(system).toContain(`'${k}'`);
  });
  it('user에는 관심사와 영상이 들어가고 설명은 1500자로 자른다',()=>{
   const {user}=judgePrompt(p,[item('a',{description:'가'.repeat(2000)}),item('b',{kind:'shorts',durationS:30})]);
   const j=JSON.parse(user);
-  expect(j.interests).toEqual({categories:['AI / 딥러닝'],likes:'강화학습',formats:'강의',excludes:'코인',extra:'20분 이상'});
+  // 칸 이름은 설정 화면·system 문장과 같은 한국어 이름이다.
+  expect(j.interests).toEqual({'관심 분야':['AI / 딥러닝'],'좋아하는 주제':'강화학습','선호 형식':'강의','빼고 싶은 것':'코인','기타 조건':'20분 이상'});
   expect(j.videos).toHaveLength(2);
   expect(j.videos[0]).toMatchObject({id:'a',title:'제목a',channel:'채널',durationS:600,kind:'normal'});
   expect(j.videos[0].description).toHaveLength(1500);
