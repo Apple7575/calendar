@@ -13,6 +13,7 @@ jest.mock('../features/routine/ui',()=>{
   NavCard:({title,subtitle,onPress,right}:any)=>R.createElement('NavCard',{title,subtitle,onPress},right),Progress:({value,label}:any)=>R.createElement('Progress',{value,label}),
   Icon:({name}:any)=>R.createElement('Icon',{name}),Page:({children,title}:any)=>R.createElement('Page',{title},children),u:{between:{},row:{}}};
 });
+jest.mock('../features/videos/VideoSettingsTab',()=>({VideoSettingsTab:()=>require('react').createElement('SettingsTab')}));
 jest.mock('../lib/videos/videoApi',()=>({loadToday:jest.fn(),reorder:jest.fn(async()=>{}),runCurate:jest.fn(async()=>{}),loadUnseenSummary:jest.fn(async()=>null)}));
 
 import {TodayVideosCard} from '../features/videos/TodayVideosCard';
@@ -73,7 +74,7 @@ describe('hub and the today tab',()=>{
  });
  test('opens on the tab from params',async()=>{
   await renderer.act(async()=>{tree=renderer.create(<TodayVideosScreen route={{params:{tab:'settings'}} as any} navigation={mockNav as any}/>)});
-  expect(tree.root.findByType('Empty').props.title).toBe('아직 비어 있어요');
+  expect(tree.root.findAllByType('SettingsTab')).toHaveLength(1);
   expect(mLoad).not.toHaveBeenCalled();
  });
  test('summary numbers, remaining balance and the progress bar',async()=>{
