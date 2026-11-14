@@ -140,3 +140,36 @@ export function normalizeJudgement(raw:unknown,ids:string[]):Record<string,Judge
  }
  return out;
 }
+
+export type ChannelRow={channelId:string;registeredAt:string;enabled:boolean};
+
+/** RSS에서 새로 받을 영상: 켜진 채널, 등록 시각 이후 게시, 이미 videos에 있는 영상과 중복은 뺀다. */
+export function freshEntries(entries:RssEntry[],channels:ChannelRow[],known:Set<string>):RssEntry[]{
+ const since=new Map<string,number>();
+ for(const c of channels){
+  const t=Date.parse(c.registeredAt);
+  if(c.enabled&&!Number.isNaN(t))since.set(c.channelId,t);
+ }
+ const seen=new Set<string>();
+ const out:RssEntry[]=[];
+ for(const e of entries){
+  const from=since.get(e.channelId);
+  const t=Date.parse(e.publishedAt);
+  if(from===undefined||Number.isNaN(t)||t<from)continue;
+  if(known.has(e.videoId)||seen.has(e.videoId))continue;
+  seen.add(e.videoId);
+  out.push(e);
+ }
+ return out;
+}
+
+/** placeDay 뒤 오늘 자리 맞추기: 이미 오늘 today인 개수를 빼고 남은 자리만 today, 나머지는 review/overflow. */
+export function planRun(cands:Candidate[],opts:{blocked:Set<string>;useAi:boolean;todayCount:Record<VideoKind,number>}):Placement[]{
+ const used:Record<VideoKind,number>={normal:opts.todayCount.normal,shorts:opts.todayCount.shorts};
+ return placeDay(cands,opts).map(p=>{
+  if(p.slot!=='today')return p;
+  if(used[p.kind]>=LIMITS[p.kind])return {videoId:p.videoId,kind:p.kind,slot:'review',reason:'overflow',aiRank:null};
+  used[p.kind]+=1;
+  return {...p,aiRank:used[p.kind]};
+ });
+}
