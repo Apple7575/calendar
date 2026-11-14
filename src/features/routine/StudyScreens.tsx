@@ -54,6 +54,8 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
   const additional = route.params.mode === "additional";
   const level: Level = route.params.level;
   const [revealedKey, setRevealedKey] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  // 11/14: the card just answered, hidden while its scoring waits one frame so the next card can show first.
+  const [skipKey,setSkipKey]=useState<string|null>(null);
   const [clock, setClock] = useState(() => new Date());
   const [error, setError] = useState<string | null>(null);
   const [addedMinutes,setAddedMinutes]=useState(0);
@@ -68,8 +70,8 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
   const extra=additionalPlan(data,dayKey,deckId);
   const reward=additionalRewardStatus(data,dayKey);
   const progress = additional ? additionalProgress(data,dayKey,deckId) : studyDeckProgress(data,dayKey,deckId);
-  const pending = additional ? pendingAdditionalWords(data,dayKey,deckId) : pendingWords(data, dayKey, level,deckId);
-  const candidate = additional ? nextAdditionalWord(data,dayKey,clock,deckId) : nextStudyWord(data, dayKey, level, clock,deckId);
+  const pending = additional ? pendingAdditionalWords(data,dayKey,deckId,skipKey??undefined) : pendingWords(data, dayKey, level,deckId,skipKey??undefined);
+  const candidate = additional ? nextAdditionalWord(data,dayKey,clock,deckId,skipKey??undefined) : nextStudyWord(data, dayKey, level, clock,deckId,skipKey??undefined);
   const lastEvent=data.reviewHistory?.at(-1);
   const restored=lastEvent?.voidedAt&&lastEvent.day===dayKey&&(lastEvent.mode==='additional')===additional&&(!deckId||lastEvent.deckId===deckId)?{id:lastEvent.wordId,reps:lastEvent.before.reps,token:lastEvent.id}:undefined;
   const word=usePresentedStudyWord(`${dayKey}:${additional}:${level}:${deckId??'all'}`,pending,candidate,restored);
@@ -105,11 +107,21 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     finally { setBusy(false); }
   };
   // The next card shows at once and the save runs behind it (BL-109). The time and seconds are fixed here so a later re-count gives the same result.
+  // 11/14: the scoring itself (rewards, plans, progress) also waits one frame, so the tap is not held by it. When no other card
+  // is waiting the answer may bring this card back or finish the session, so that case scores at once as before.
   const answer = (grade: Grade) => {
     if (!word || busy || answeredKey.current===wordKey) return;
     answeredKey.current=wordKey; answeredAt.current=Date.now(); setError(null);
     const at=new Date(), seconds=(Date.now()-startedAt.current)/1000;
     const ticket=secondsBoundary.current.capture(),toastToken=toast.capture(dayKey);
+    const key=wordKey,nextUp=additional?nextAdditionalWord(data,dayKey,at,deckId,key):nextStudyWord(data,dayKey,level,at,deckId,key);
+    if(!nextUp){score(grade,at,seconds,ticket,toastToken,key,false);return;}
+    setSkipKey(key);setRevealedKey(null);startedAt.current=Date.now();
+    setEncouragement(grade===Rating.Again?'다시 만나는 것도 공부예요. 편하게 기억을 확인해요.':'');
+    requestAnimationFrame(()=>setTimeout(()=>score(grade,at,seconds,ticket,toastToken,key,true),0));
+  };
+  const score=(grade:Grade,at:Date,seconds:number,ticket:ReturnType<typeof secondsBoundary.current.capture>,toastToken:ReturnType<typeof toast.capture>,wordKey:string,deferred:boolean)=>{
+    if(!word)return;
     let secondsReceipt:StudySecondsReceipt|null=null;
     let target = 0, previous = 0, completed=0, previousDone=0, total=0, batch='';
     try {
@@ -128,7 +140,8 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
         target=getDay(next,dayKey).paid.words;
         return next;
       });
-      setRevealedKey(null); startedAt.current = Date.now(); setClock(new Date());
+      setSkipKey(k=>k===wordKey?null:k); setClock(new Date());
+      if(!deferred){setRevealedKey(null); startedAt.current = Date.now();}
       setEncouragement(grade===Rating.Again?'다시 만나는 것도 공부예요. 편하게 기억을 확인해요.':'');
       void saved.then(()=>{
         if(!secondsBoundary.current.isCurrent(ticket,currentStudyToastDay()))return;
@@ -154,7 +167,7 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
           celebrate({kind:'wordStep',minutes:gained,character:'C02',...(receipt?{title:studySecondsWordStepTitle(gained,receipt)}:{})});
         }else reportSeconds();
       },()=>{if(answeredKey.current===wordKey)answeredKey.current=null;if(!secondsBoundary.current.isCurrent(ticket,currentStudyToastDay()))return;setError('방금 채점을 저장하지 못해 되돌렸어요. 다시 채점해 주세요.');});
-    } catch (e) { answeredKey.current=null;setError(e instanceof Error ? e.message : "응답을 저장하지 못했어요."); }
+    } catch (e) { setSkipKey(k=>k===wordKey?null:k);answeredKey.current=null;setError(e instanceof Error ? e.message : "응답을 저장하지 못했어요."); }
   };
   // A double tap on a grade must not open the next card's answer now that the buttons no longer wait.
   const reveal=()=>{if(Date.now()-answeredAt.current>=300)setRevealedKey(wordKey);};

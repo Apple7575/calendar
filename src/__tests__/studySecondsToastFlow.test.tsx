@@ -24,7 +24,8 @@ jest.mock('../lib/haptics',()=>({tapSuccess:jest.fn()}));
 jest.mock('../features/routine/useStudyFeedback',()=>({useStudyFeedback:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{const R=require('react');const Box=({children}:any)=>R.createElement('View',null,children);return {Page:({children,footer}:any)=>R.createElement('View',null,children,footer),Copy:Box,CardView:Box,Action:Box,Link:Box,Mascot:Box,Progress:Box,u:{}}});
 jest.mock('../features/routine/StudyRatingBar',()=>({StudyRatingBar:(p:any)=>{mockRating=p;return null}}));
-jest.mock('../features/routine/StudyCard',()=>({StudyCard:()=>null}));
+let mockCardWord='';
+jest.mock('../features/routine/StudyCard',()=>({StudyCard:(p:any)=>{mockCardWord=p.word.front;return null}}));
 jest.mock('../features/routine/AccountConnection',()=>({AccountConnection:()=>null}));
 jest.mock('../features/routine/AdditionalStudyChooser',()=>({AdditionalStudyChooser:()=>null}));
 jest.mock('../features/routine/AdditionalCompletionCard',()=>({AdditionalCompletionCard:()=>null}));
@@ -33,14 +34,15 @@ const renderer=require('react-test-renderer'),time=new Date('2026-11-12T09:00:00
 const props:any={navigation:{setParams:jest.fn(),goBack:jest.fn()},route:{params:{level:'full'}}};
 const screen=()=>React.createElement(RoutineStudySessionScreen,props);
 async function mount(count=12){mockData=addDeck(emptyData(),'d',Array.from({length:count},(_,i)=>({front:`w${i}`,back:'뜻'})),'d',time);mockData.newLimit=count;mockData=planStudy(mockData,mockDay);mockSaved=mockData;await renderer.act(async()=>{mockTree=renderer.create(screen())})}
-async function press(grade=Rating.Easy){await renderer.act(async()=>{mockRating.onAnswer(grade)})}
+// 11/14: the next card shows first and scoring runs one frame later, so each press lets that frame pass.
+async function press(grade=Rating.Easy){await renderer.act(async()=>{mockRating.onAnswer(grade);jest.advanceTimersByTime(40)})}
 async function redraw(){await renderer.act(async()=>mockTree.update(screen()))}
 async function ack(fail=false){const pending=mockPending.shift()!;await renderer.act(async()=>{if(fail){mockData=pending.before;pending.reject(Error('disk'))}else{mockSaved=pending.next;pending.resolve()}});await redraw()}
 beforeEach(()=>{jest.useFakeTimers();jest.setSystemTime(time);connectGradeSwitch(()=>true);mockAccount='a';mockDay=routineDay(time);mockFocused=true;mockPending=[];mockReward.mockClear();mockShow.mockReset().mockReturnValue(true);mockCelebrate.mockClear();(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 afterEach(async()=>{await renderer.act(async()=>mockTree?.unmount());mockListeners.clear();jest.useRealTimers()});
 
 test('actual leaf waits for saved acknowledgement, uses actual +1 and rejects double click',async()=>{
- await mount();const answer=mockRating.onAnswer;await renderer.act(async()=>{answer(Rating.Good);answer(Rating.Good)});expect(mockPending).toHaveLength(1);expect(mockReward).not.toHaveBeenCalled();await ack();
+ await mount();const answer=mockRating.onAnswer;await renderer.act(async()=>{answer(Rating.Good);answer(Rating.Good);jest.advanceTimersByTime(40)});expect(mockPending).toHaveLength(1);expect(mockReward).not.toHaveBeenCalled();await ack();
  expect(mockReward).toHaveBeenCalledTimes(1);expect(mockReward.mock.calls[0][1]).toMatchObject({text:'+1초 적립',savedDeltaSeconds:1,coveredByExistingFeedback:false});
 });
 test.each([Rating.Again,Rating.Hard])('actual zero reward %s has no toast',async grade=>{await mount();await press(grade);await ack();expect(mockReward).not.toHaveBeenCalled()});
@@ -65,4 +67,19 @@ test.each([true,false])('completion detail displays actual seconds and only acce
  await mount(1);mockShow.mockReturnValue(accepted);await press();await ack();
  expect(mockShow).toHaveBeenCalledTimes(1);expect(mockShow.mock.calls[0][0].detail).toContain('+2초 적립');
  expect(mockReward.mock.calls[0][1]).toMatchObject({savedDeltaSeconds:2,coveredByExistingFeedback:accepted});expect(mockCelebrate).not.toHaveBeenCalled();
+});
+
+// 11/14 대표님: "누르자마자 다음 카드" — 다음 카드가 먼저 뜨고, 채점 계산은 한 프레임 뒤에 돈다.
+test('the next card is on screen before the scoring runs',async()=>{
+ await mount();const first=mockCardWord;
+ await renderer.act(async()=>{mockRating.onAnswer(Rating.Good)});
+ expect(mockPending).toHaveLength(0);expect(mockCardWord).not.toBe(first);
+ await renderer.act(async()=>{jest.advanceTimersByTime(40)});
+ expect(mockPending).toHaveLength(1);expect(mockCardWord).not.toBe(first);
+ await ack();expect(mockCardWord).not.toBe(first);
+});
+test('the last card scores at once, since its answer may bring it back or end the session',async()=>{
+ await mount(1);
+ await renderer.act(async()=>{mockRating.onAnswer(Rating.Again)});
+ expect(mockPending).toHaveLength(1);
 });

@@ -155,7 +155,8 @@ export function RootNavigator() {
     >
       {session ? (
         <>
-          <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
+          {/* 11/14: 위에 다른 화면(단어 학습 등)이 열려 있는 동안 탭 화면들은 멈춰 둔다. 채점마다 안 보이는 화면까지 다시 그리지 않게. 돌아오면 최신 내용으로 한 번 그린다. */}
+          <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false, freezeOnBlur: true }} />
           <Stack.Screen name="PriorityPause" component={PriorityPauseScreen} options={{headerShown:false}}/>
           <Stack.Screen name="PriorityPlan" component={PriorityPlanScreen} options={{headerShown:false}}/>
           <Stack.Screen name="GoalDetail" component={GoalDetailScreen} options={{headerShown:false}}/>
