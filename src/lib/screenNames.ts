@@ -4,7 +4,7 @@
  */
 const NAMES:Record<string,string>={
  Today:'오늘',Study:'학습',GoalTab:'목표',Learn:'배움',Records:'기록',
- SettingsHub:'나의 설정',BuildCheck:'이번 빌드 확인',UseGate:'앱 열기 전 관문',SpeechBench:'말하기 인식 시험',AiUsage:'AI 사용·비용',ExperienceSettings:'소리와 화면',
+ SettingsHub:'나의 설정',BuildCheck:'이번 빌드 확인',UseGate:'입장 체크',SpeechBench:'말하기 인식 시험',AiUsage:'AI 사용·비용',ExperienceSettings:'소리와 화면',
  FocusTimer:'큰 타이머',BookStudy:'책 공부',NightReflection:'밤 돌아보기',NextStudy:'다음 공부 예약',
  TimeWallet:'시간 보관함',MoneyWallet:'돈 보상 지갑',StreakDetail:'연속 실천',WeekCheck:'주간 확인',
  EmergencyUnlock:'긴급 해제',SpeakingSession:'말하기',SpeakingPack:'내 질문 묶음',SpeakingImport:'외부 대화 등록',DiaryDetail:'일기',DailyTimeline:'하루 기록',

@@ -24,7 +24,7 @@ const fixture={data,native:{supportsUseGate:true,useGate:true,usingRewards:true,
 function Preview(){
  return <SafeAreaProvider><ThemeOverride theme={getTheme(params.get('theme')==='light'?'routine':'dark')}><RoutineContext.Provider value={fixture}>
   <NavigationContainer initialState={{index:1,routes:[{name:'PreviewHome'},{name:'UseGate'}]}}><Stack.Navigator screenOptions={{headerShown:false}}>
-   <Stack.Screen name="PreviewHome" component={()=> <View><Text>관문을 닫았어요 · 검수 예시</Text></View>}/>
+   <Stack.Screen name="PreviewHome" component={()=> <View><Text>입장 체크를 닫았어요 · 검수 예시</Text></View>}/>
    <Stack.Screen name="UseGate" component={UseGateScreen as React.ComponentType<any>}/>
   </Stack.Navigator></NavigationContainer>
  </RoutineContext.Provider></ThemeOverride></SafeAreaProvider>;

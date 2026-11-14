@@ -19,7 +19,7 @@ export function timeUseStatus(wallet:ReturnType<typeof timeWallet>,key:string,na
   :native.locked===false?'제한 앱 열림'
   :!on?'시간 사용 설정 꺼짐 · 제한 앱 잠김'
   :priority?'첫 공부 상태 확인 · 제한 앱 잠김'
-  :gateReady&&passLeft===0?'관문 대기 · 제한 앱 잠김'
+  :gateReady&&passLeft===0?'입장 체크 전 · 제한 앱 잠김'
   :wallet.reason+' · 제한 앱 잠김';
  return {on,totalMinutes:wallet.balance,gateActive,passLeft,gateReady,access};
 }
