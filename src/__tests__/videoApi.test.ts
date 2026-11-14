@@ -34,7 +34,7 @@ jest.mock('../lib/googleTokens',()=>({getAccessToken:jest.fn(async()=>'tok')}));
 const mockStore:Record<string,string>={};
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:jest.fn(async(k:string)=>mockStore[k]??null),setItem:jest.fn(async(k:string,v:string)=>{mockStore[k]=v}),removeItem:jest.fn(async(k:string)=>{delete mockStore[k]})}}));
 import {supabase} from '../lib/supabase';
-import {loadToday,saveWatch,moveToToday,fetchSubscriptions,flushWatchQueue,reorder,runCurate,finishDay,saveChannel,loadReview,loadArchive} from '../lib/videos/videoApi';
+import {loadToday,saveWatch,moveToToday,fetchSubscriptions,flushWatchQueue,reorder,runCurate,finishDay,saveChannel,loadReview,loadArchive,loadVideo} from '../lib/videos/videoApi';
 
 const vid=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,channel_id:'c1',title:'T'+id,thumb:null,duration_s:60,kind:'normal',category:'',preview:null,...extra});
 const item=(id:string,extra:Row={})=>({user_id:'u1',video_id:id,day:'2026-11-15',kind:'normal',slot:'today',reason:null,ai_rank:1,user_rank:null,...extra});
@@ -145,4 +145,11 @@ it('saveChannel sets registered_at only on first insert',async()=>{
 it('invokes the server function',async()=>{
  await runCurate();await finishDay('2026-11-15');
  expect((supabase.functions.invoke as jest.Mock).mock.calls).toEqual([['video-curate',{body:{}}],['video-curate',{body:{action:'finish',day:'2026-11-15'}}]]);
+});
+it('loadVideo finds one card by id with its watch row, today slot first, null when missing',async()=>{
+ mockDb.videos=[vid('a')];
+ mockDb.video_items=[item('a',{slot:'review',reason:'overflow',day:'2026-11-14'}),item('a',{day:'2026-11-15'})];
+ mockDb.video_watch=[{user_id:'u1',video_id:'a',status:'watching',position_s:42,watched_s:50}];
+ expect(await loadVideo('a')).toMatchObject({videoId:'a',title:'Ta',slot:'today',day:'2026-11-15',status:'watching',positionS:42,watchedS:50});
+ expect(await loadVideo('zz')).toBeNull();
 });

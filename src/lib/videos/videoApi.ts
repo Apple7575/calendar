@@ -91,6 +91,14 @@ export async function loadReview():Promise<VideoCard[]>{
  const {data,error}=await supabase.from('video_items').select('*').eq('slot','review');check(error);
  return (await cardsFor(data??[])).map(strip).filter(c=>c.status!=='not_interested').sort(byRank);
 }
+/** One card by id for the player: today's slot first, then the newest day. Null when the video is not in any list. */
+export async function loadVideo(videoId:string):Promise<VideoCard|null>{
+ await flushWatchQueue();
+ const {data,error}=await supabase.from('video_items').select('*').eq('video_id',videoId);check(error);
+ const cards=(await cardsFor(data??[])).map(strip);
+ cards.sort((a,b)=>(a.slot===b.slot?0:a.slot==='today'?-1:1)||(a.day<b.day?1:a.day>b.day?-1:0));
+ return cards[0]??null;
+}
 function toSummary(r:Row):DaySummary{return {day:r.day,stats:r.stats,briefing:r.briefing??null,seenAt:r.seen_at??null};}
 export async function loadArchive(beforeDay:string,limitDays=14):Promise<{day:string;done:VideoCard[];missed:VideoCard[];summary:DaySummary|null}[]>{
  const {data,error}=await supabase.from('video_items').select('*').eq('slot','today').lt('day',beforeDay).order('day',{ascending:false});check(error);
