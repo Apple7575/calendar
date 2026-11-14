@@ -55,7 +55,7 @@ describe('when the time-use card shows the gate',()=>{
   expect(gateView({useGate:true,usingRewards:true})).toEqual({active:false});
   expect(gateView({supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:3.6})).toEqual({active:true,passLeft:3});
  });
- test('an off switch named for the settings list',()=>expect(SWITCHES.useGate).toMatchObject({kind:'feature',title:'앱 열기 전 관문'}));
+ test('an off switch named for the settings list',()=>expect(SWITCHES.useGate).toMatchObject({kind:'feature',title:'앱 입장 체크'}));
 });
 
 describe('mirror of the Swift lock rule',()=>{
@@ -96,10 +96,10 @@ describe('the big timer button (Felix review: rests are when the apps open)',()=
  const {gateTimerButton}=require('../lib/useGate');
  const on={supportsUseGate:true,useGate:true,usingRewards:true};
  test('gate on, use on, no pass: the button goes to the gate',()=>{
-  expect(gateTimerButton({...on,passMinutesLeft:0},10)).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
+  expect(gateTimerButton({...on,passMinutesLeft:0},10)).toEqual({kind:'gate',label:'체크하고 10분 열기'});
  });
  test('a pass left: still the off button, saying how much is left',()=>{
-  expect(gateTimerButton({...on,passMinutesLeft:4},10)).toEqual({kind:'left',label:'스크린타임 끄기 · 통행권 4분 남음'});
+  expect(gateTimerButton({...on,passMinutesLeft:4},10)).toEqual({kind:'left',label:'스크린타임 끄기 · 입장권 4분 남음'});
  });
  test('gate off, use off, or an older build: the button stays as it was',()=>{
   for(const n of [null,{...on,useGate:false},{...on,usingRewards:false},{useGate:true,usingRewards:true}])expect(gateTimerButton(n,10)).toBeNull();
@@ -116,8 +116,8 @@ describe('BL-59 (decision #51): a rest earned by study opens without the gate',(
  const on={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
  test('during a rest the timer button stays the plain on/off; after it, the gate again',()=>{
   expect(gateTimerButton(on,10,'break')).toBeNull();
-  expect(gateTimerButton(on,10,'focus')).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
-  expect(gateTimerButton(on,10,'idle')).toEqual({kind:'gate',label:'관문 지나고 10분 열기'});
+  expect(gateTimerButton(on,10,'focus')).toEqual({kind:'gate',label:'체크하고 10분 열기'});
+  expect(gateTimerButton(on,10,'idle')).toEqual({kind:'gate',label:'체크하고 10분 열기'});
  });
  test('the phone is told when a running rest ends; a paused, ended or other phase sends 0',()=>{
   const now=1_000_000;

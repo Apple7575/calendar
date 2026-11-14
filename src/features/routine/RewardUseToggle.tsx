@@ -65,7 +65,7 @@ function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()
  const [minutes,setMinutes]=React.useState(passMinutes());
  React.useEffect(()=>{const off=onPassMinutes(setMinutes);void loadPassMinutes().then(setMinutes);return off;},[]);
  if(!status.gateActive)return null;
- return status.passLeft>0?<Copy size={12} muted>{`이번 통행권 ${status.passLeft}분 남음 · 총 잔액 ${status.totalMinutes}분`}</Copy>:status.gateReady?<Link label={`관문 지나기 · 잔액 안에서 최대 ${Math.min(minutes,status.totalMinutes)}분`} onPress={open}/>:null;
+ return status.passLeft>0?<Copy size={12} muted>{`입장권 ${status.passLeft}분 남음 · 총 잔액 ${status.totalMinutes}분`}</Copy>:status.gateReady?<Link label={`입장 체크 · 잔액 안에서 최대 ${Math.min(minutes,status.totalMinutes)}분`} onPress={open}/>:null;
 }
 export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean}){
  const {colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -107,7 +107,7 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
    };
    const beforeView=readyForGate(before);
    if(!owner.accountId||!before||before.day!==dayKey||!beforeView.wallet.connected||!beforeView.wallet.morning||beforeView.wallet.balance<=0||before.sleepLocked||(before.focusUntil??0)>Date.now()||use.gate.blocked||before.priorityRequired&&!before.priorityComplete)throw new Error('기기 잠금 조건이 바뀌었어요. 상태를 다시 확인해 주세요.');
-   if(before.useGate===true&&before.supportsUseGate!==true)throw new Error('관문을 지원하는 아이폰 빌드에서 다시 확인해 주세요.');
+   if(before.useGate===true&&before.supportsUseGate!==true)throw new Error('입장 체크를 지원하는 아이폰 빌드에서 다시 확인해 주세요.');
    if(!before.usingRewards){if(await change(true,stillHere,before)!==true)return;prepared=true;}
    const actual=await readHome();if(!stillHere()){await restorePreparation();return;}
    if(!actual||actual.day!==dayKey||actual.usingRewards!==true)throw new Error('시간 사용 설정을 기기에서 확인하지 못했어요.');
@@ -115,7 +115,7 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
    if(readyForGate(actual).status.gateReady){navigation.navigate('UseGate',{homeUse:{restoreOff:!before.usingRewards,day:dayKey,accountId:owner.accountId}});prepared=false;return;}
    // Preparation did not reach the gate. Restore only our new, still-locked setting.
    await restorePreparation();
-   throw new Error('지금은 관문을 열 수 없어요. 표시된 기기 잠금 상태를 확인해 주세요.');
+   throw new Error('지금은 입장 체크를 열 수 없어요. 표시된 기기 잠금 상태를 확인해 주세요.');
   }catch(e){let message=e instanceof Error?e.message:'시간 사용 상태를 확인하지 못했어요.';try{await restorePreparation()}catch(restoreError){message=restoreError instanceof Error?restoreError.message:message}if(stillHere())setHomeError(message);}
   finally{if(homeFlight.current===owner.generation)homeFlight.current=null;if(live.current&&current.current.generation===owner.generation)setHomeBusy(false);}
  };
@@ -125,7 +125,7 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44}}>
    <Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{`남은 총 시간 ${wallet.balance}분 · 사용 설정 ${readFailed?'확인 필요':on?'켜짐':'꺼짐'}`}</Copy><Copy size={11} muted>{readFailed?'기기 상태를 다시 확인해 주세요.':status.access}</Copy></Pressable>
    {readFailed?<Link label="상태 다시 확인" onPress={()=>void readHome().catch(()=>{})}/>:<Pressable testID="reward-use-switch-area" accessible={false} disabled={controlBusy} onPress={()=>void changeHome(!on)} style={{minHeight:44,minWidth:64,alignItems:'flex-end',justifyContent:'center'}}>{control}</Pressable>}
-  </View>{shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="관문 열기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">관문 열기</Copy></Pressable>:null}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
+  </View>{shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="입장 체크하기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">입장 체크하기</Copy></Pressable>:null}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
  </View>;
  if(inline)return <View style={{backgroundColor:c.card,borderRadius:20,padding:16,gap:7,borderWidth:1,borderColor:c.border}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:14}}>

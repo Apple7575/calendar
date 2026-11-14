@@ -17,6 +17,8 @@ jest.mock('../features/routine/ui',()=>{
  const Copy=({children}:any)=>{R.useLayoutEffect(()=>{if(typeof children==='string')mockCommittedCopies.push(children)});return R.createElement(Text,null,children)};
  return {CardView:box,Page:({title,children,footer,right}:any)=>R.createElement(View,null,R.createElement(Text,null,title),right,children,footer),Copy,Notice:({children}:any)=>R.createElement(Text,null,children),Action:btn,Link:btn};
 });
+// The ticket drawing is checked in gateTicket.test.tsx; here only the flow matters.
+jest.mock('../features/routine/GateTicket',()=>{const R=require('react'),{Text,View}=require('react-native');return {TicketCard:({children,...p}:any)=>R.createElement(View,p,children),TicketTear:()=>null,HoldSlots:()=>null,PassTicket:({minutes,rules}:any)=>R.createElement(Text,null,`ticket ${minutes} ${rules.join(' ')}`)}});
 let mockSetMode:((m:string)=>void)|undefined;
 let mockSegments=0;
 jest.mock('../features/routine/UseGateModes',()=>({UseGateModes:({onChange}:any)=>{mockSegments+=1;mockSetMode=onChange;return null}}));
@@ -117,8 +119,8 @@ test('9.9 seconds does not pass, 10 seconds passes once; lifting a finger starts
  expect(mockPass).toHaveBeenCalledWith(10);
  await renderer.act(async()=>{jest.advanceTimersByTime(20_000)});
  expect(mockPass).toHaveBeenCalledTimes(1);
- expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
- expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('남은 총시간 범위에서만'); // ⓘ 뒤
+ expect(texts(tree)).toContain('10분 입장권이 나왔어요');
+ expect(texts(tree)).toContain('ticket 10 남은 총시간 안에서만 쓸 수 있어요.'); // B안: 규칙은 ⓘ 대신 입장권에 바로 보인다
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -198,7 +200,7 @@ test('last word keeps one in-flight pass and a failed attempt can be explicitly 
  expect(texts(tree)).toContain('다시 열어 주세요');
  await press(tree,/다시 시도/);
  expect(mockPass).toHaveBeenCalledTimes(2);
- expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
+ expect(texts(tree)).toContain('10분 입장권이 나왔어요');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -206,7 +208,7 @@ test('refresh failure after a successful pass never issues a second pass',async(
  mockRoutine.data={words:[word(0)]};mockRoutine.refreshNative.mockRejectedValueOnce(new Error('조회 실패'));
  const tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
  await press(tree,/다 봤어요/);
- expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
+ expect(mockPass).toHaveBeenCalledTimes(1);expect(texts(tree)).toContain('10분 입장권이 나왔어요');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -261,8 +263,8 @@ test('a selected pass is an upper bound, not a promise to add to a smaller balan
  const before=JSON.stringify(mockRoutine.data),tree=await mount();await renderer.act(async()=>mockSetMode!('words'));
  await press(tree,/다 봤어요/);
  expect(mockPass).toHaveBeenCalledWith(10);
- expect(texts(tree)).toContain('최대 10분 통행권을 받았어요');
- expect([].concat(...tree.root.findAll((n:any)=>n.type==='InfoTip').map((n:any)=>n.props.text)).join(' ')).toContain('남은 총시간 범위에서만'); // ⓘ 뒤
+ expect(texts(tree)).toContain('10분 입장권이 나왔어요');
+ expect(texts(tree)).toContain('ticket 10 남은 총시간 안에서만 쓸 수 있어요.'); // B안: 규칙은 ⓘ 대신 입장권에 바로 보인다
  expect(JSON.stringify(mockRoutine.data)).toBe(before);
  await renderer.act(async()=>tree.unmount());
 });

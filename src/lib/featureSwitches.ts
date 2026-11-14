@@ -21,7 +21,7 @@ export const SWITCHES={
  goalVoice:{kind:'feature',title:'내 목소리로 듣는 목표 이유',description:'목표를 만들거나 고칠 때 이유를 15초까지 녹음하고, 긴급 해제 화면에서 눌러 들어요. 녹음은 우리 서버로 보내지 않아요. 끄면 녹음 줄과 듣기 버튼이 숨겨지고 녹음은 그대로예요.',row:true},
  goalWrap:{kind:'feature',title:'목표 끝맺음 한 장',description:'목표를 끝낼 때 기간·공부한 날·총 시간을 한 장으로 보여 줘요. 끄면 바로 끝내요.',row:true},
  japaneseQuiz:{kind:'feature',title:'문장 문제',description:'학습 > 단어에 일본어 문장 문제 5개 줄이 생겨요. 끄면 줄과 화면을 숨기고 푼 기록은 그대로예요.',row:true},
- useGate:{kind:'feature',title:'앱 열기 전 관문',description:`시간 사용을 켜도 관문(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)을 지나야 최대 정한 분의 통행권을 받아요. 남은 총시간 범위에서만 쓸 수 있어요. 끄면 예전처럼 바로 열려요.`,row:true},
+ useGate:{kind:'feature',title:'앱 입장 체크',description:`시간 사용을 켜도 입장 체크(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)를 해야 최대 정한 분의 입장권을 받아요. 남은 총시간 범위에서만 쓸 수 있어요. 끄면 예전처럼 바로 열려요.`,row:true},
  commuteRadio:{kind:'feature',title:'통근 라디오',description:'학습 > 단어에서 오늘 복습 카드의 일본어 녹음을 단어 → 예문 순서로 이어 들어요. 화면을 꺼도 계속 나요.',row:true},
  reviewBalance:{kind:'feature',title:'복습 분량 고르게',description:'복습이 한 날에 몰리지 않게 다음 복습일을 조금 조정하고, 많이 쌓인 날은 일부를 1~3일 뒤로 나눠요. 끄면 예전처럼 계산해요.',row:true},
  longRadio:{kind:'feature',title:'긴 라디오',description:'학습 > 단어에서 문장별 음성으로 된 긴 일본어 글을 이어 들어요. 듣기 전에 어려운 단어를 먼저 봐요. 화면을 꺼도 계속 나요.',row:true},

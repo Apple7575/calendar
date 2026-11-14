@@ -6,7 +6,7 @@ const day={...emptyDay(),paid:{morning:10,words:20,gym:0}};
 const base:any={supported:true,authorized:true,enabled:true,rewardMode:true,day:key,morningComplete:true,policyVersion:2,usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0,grantedMinutes:30,consumedMinutes:0,locked:true};
 const view=(patch={})=>{const native={...base,...patch};return timeUseStatus(timeWallet(day,key,native,now),key,native,now)};
 test('ON with no pass preserves total balance and describes the closed gate',()=>{
- expect(view()).toMatchObject({on:true,totalMinutes:30,passLeft:0,gateReady:true,access:'관문 대기 · 제한 앱 잠김'});
+ expect(view()).toMatchObject({on:true,totalMinutes:30,passLeft:0,gateReady:true,access:'입장 체크 전 · 제한 앱 잠김'});
 });
 test('a pass is separate from total balance and never promises more than the balance',()=>{
  expect(view({passMinutesLeft:10,locked:false})).toMatchObject({totalMinutes:30,passLeft:10,access:'제한 앱 열림'});

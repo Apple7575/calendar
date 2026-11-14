@@ -28,7 +28,7 @@ test('home uses fresh morning true instead of stale false for both gate intents'
  for(const alreadyOn of [true,false]){
   const fresh=setup(false,true,alreadyOn);let tree:any;
   await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
-  const gate=tree.root.findByProps({accessibilityLabel:'관문 열기'});expect(gate.props.disabled).toBe(false);
+  const gate=tree.root.findByProps({accessibilityLabel:'입장 체크하기'});expect(gate.props.disabled).toBe(false);
   await renderer.act(async()=>{if(alreadyOn)await gate.props.onPress();else await tree.root.findByType(Switch).props.onValueChange(true)});
   expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:!alreadyOn,day:mockContext.dayKey,accountId:'home-owner'}});
   expect(Alert.alert).not.toHaveBeenCalled();expect(mockContext.native.morningComplete).toBe(false);expect(fresh.usingRewards).toBe(true);
@@ -42,7 +42,7 @@ test('home refuses fresh morning false despite stale true without starting or na
  for(const alreadyOn of [true,false]){
   setup(true,false,alreadyOn);let tree:any;
   await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
-  await renderer.act(async()=>{if(alreadyOn)await tree.root.findByProps({accessibilityLabel:'관문 열기'}).props.onPress();else await tree.root.findByType(Switch).props.onValueChange(true)});
+  await renderer.act(async()=>{if(alreadyOn)await tree.root.findByProps({accessibilityLabel:'입장 체크하기'}).props.onPress();else await tree.root.findByType(Switch).props.onValueChange(true)});
   expect(mockNavigate).not.toHaveBeenCalled();expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
   expect(mockContext.native.morningComplete).toBe(true);
   await renderer.act(async()=>tree.unmount());
