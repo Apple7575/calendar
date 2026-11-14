@@ -52,3 +52,6 @@ scripts/ai-bench/private/
 
 # TTS raw downloads (scripts/generate-n2-radio-sentence-audio.py)
 .cache/
+
+# 루틴 백업 정리 도구 결과(개인 기록 사본) — 커밋하지 않는다
+backup-cleanup-*/
