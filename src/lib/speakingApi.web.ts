@@ -26,3 +26,11 @@ export async function askSpeakingQuestion(day:string,topic:string,brief?:string,
  if(brief?.includes('résumé'))return '[Sample] How did you measure that, and which part of it did you do yourself?';
  return topic==='일본어 말하기'?'[例] 週末はどのように過ごすことが多いですか。':'[예시] '+topic+'에 대해 가장 중요하다고 생각하는 점을 설명해 주세요.';
 }
+export const QUESTIONS_NOT_READY='링크로 질문 만들기는 아직 준비 중이에요. 질문 직접 입력은 지금 쓸 수 있어요.';
+export const clipQuestionSource=(text:string)=>text.trim().slice(0,20000);
+export async function askLinkQuestions(day:string,input:{source:string;count:number}):Promise<{title:string;questions:string[]}>{
+ if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
+ await wait();
+ return {title:'[예시] 읽은 글 질문',questions:Array.from({length:input.count},(_,i)=>'[예시] 이 글의 '+(i+1)+'번째 생각을 내 말로 설명해 주세요.')};
+}
+
