@@ -24,8 +24,8 @@ export function TimeWalletScreen({navigation}:RootScreenProps<'TimeWallet'>){
  return <Page title="시간 보관함">
   <MetricHero kind="time" label="남은 총 시간" value={wallet.balance}>
    <Copy muted size={13}>{use.access}</Copy>
-   <View style={u.between}><View style={[u.row,{gap:2}]}><Copy muted>지금 바로 사용 가능</Copy><InfoTip text="시간 사용 설정을 켜도 관문이나 다른 잠금이 남으면 앱은 열리지 않아요." label="바로 사용 도움말" style={{marginVertical:-6}}/></View><Copy>{wallet.available}분</Copy></View>
-   {use.gateActive?<View style={u.between}><Copy muted>이번 통행권 남은 시간</Copy><Copy>{use.passLeft}분</Copy></View>:null}
+   <View style={u.between}><View style={[u.row,{gap:2}]}><Copy muted>지금 바로 사용 가능</Copy><InfoTip text="시간 사용 설정을 켜도 입장 체크 전이거나 다른 잠금이 남으면 앱은 열리지 않아요." label="바로 사용 도움말" style={{marginVertical:-6}}/></View><Copy>{wallet.available}분</Copy></View>
+   {use.gateActive?<View style={u.between}><Copy muted>이번 입장권 남은 시간</Copy><Copy>{use.passLeft}분</Copy></View>:null}
    <View style={u.between}><Copy muted>사용 조건 대기</Copy><Copy>{wallet.held}분</Copy></View><View style={u.between}><Copy muted>{wallet.connected?'기기 반영 대기':'연결 전 실천 적립'}</Copy><Copy>{wallet.pending}분</Copy></View>
    {!day.paid.morning?<Action label="아침 루틴 하러 가기" onPress={()=>navigation.navigate('GuidedRoutine',{slot:'morning'})}/>:null}
   </MetricHero>

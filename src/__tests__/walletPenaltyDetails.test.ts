@@ -1,7 +1,7 @@
 import {emptyData} from '../lib/routineModel';
-import {walletPenaltyDetails} from '../lib/walletPenaltyDetails';
+import {pastPenaltyDays,walletPenaltyDetails} from '../lib/walletPenaltyDetails';
 import React from 'react';
-import {WalletPenaltyDetails} from '../features/routine/WalletPenaltyDetails';
+import {carryText,WalletPenaltyDetails} from '../features/routine/WalletPenaltyDetails';
 jest.mock('../features/routine/ui',()=>{const React=require('react'),{Text,View}=require('react-native');return {Copy:({children}:any)=>React.createElement(Text,null,children),CardView:({children}:any)=>React.createElement(View,null,children)}});
 const day='2026-11-11',at='2026-11-11T10:00:00+09:00';
 const record=()=>({...emptyData(),focusPenalties:[{id:'penalty:a',timerId:'a',day,at,minutes:10,won:500}],emergencyUnlocks:[{id:'b',at,day,until:0,reason:'',minutes:30,won:0,order:1}],dayPromises:{'2026-11-10':{startAt:'10:00',outcome:{status:'missed' as const,day,at,minutes:10,won:1000}}}} as any);
@@ -31,6 +31,29 @@ test('an unexplained device 60 and carried 60 are displayed separately without f
  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
  const renderer=require('react-test-renderer');let tree:any;
  await renderer.act(async()=>{tree=renderer.create(React.createElement(WalletPenaltyDetails,{data:emptyData(),dayKey:day,native:{day,penaltyMinutes:60,debtMinutes:60} as any}))});
- const text=JSON.stringify(tree.toJSON());expect(text).toContain('기기 합계 중 세부 미확인 60분');expect(text).toContain('어제에서 넘어온 벌점 60분');expect(text).not.toContain('공부 중단');
+ const text=JSON.stringify(tree.toJSON());expect(text).toContain('기기 합계 중 세부 미확인 60분');expect(text).toContain('어제에서 넘어온 부족분 60분');expect(text).not.toContain('공부 중단');
  await renderer.act(async()=>tree.unmount());
+});
+
+// 11/14 대표님: "어쩌다가 벌점 받았는지도, 언제 받은지도 모르겠어" — 시간·이유와 넘어온 분의 계산을 보여 준다.
+test('each penalty shows its time and cause',()=>{
+ const rows=walletPenaltyDetails(record(),day,null).rows;
+ expect(rows.map(r=>r.at)).toEqual(['10:00','10:00','10:00']);
+ expect(rows[0].why).toContain('그만뒀어요');expect(rows[2].why).toContain('10:00에 시작하기로 한 약속');
+});
+test('a carried shortfall is split into penalty, earlier carry, use and earnings from the app record',()=>{
+ const data={...emptyData(),playLog:{consumed:{'2026-11-10':95}}} as any;
+ const r=walletPenaltyDetails(data,day,{day,penaltyMinutes:0,debtMinutes:60} as any);
+ expect(r.carry).toMatchObject({from:'2026-11-10',penalty:0,before:0,used:95,earned:0,raw:95,carried:60,capped:true});
+ const lines=carryText(r.carry!,day);
+ expect(lines[0]).toBe('어제 벌점 0분 + 쓴 시간 95분 − 모은 시간 0분 = 95분 (최대 60분까지만 넘어와요)');
+ expect(lines[1]).toContain('벌점은 없었어요');
+ expect(walletPenaltyDetails(emptyData(),day,null).carry).toBeUndefined();
+});
+test('past days list penalties and carries newest first, skipping quiet days',()=>{
+ const data={...record(),playLog:{consumed:{'2026-11-11':20}}} as any;
+ const past=pastPenaltyDays(data,'2026-11-13');
+ expect(past.map(d=>d.day)).toEqual(['2026-11-12','2026-11-11']);
+ expect(past[0].rows).toEqual([]);expect(past[0].carry).toMatchObject({penalty:50,used:20,carried:60});
+ expect(past[1]).toMatchObject({minutes:50,won:1500});
 });

@@ -13,6 +13,23 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ // 빌드 66: 비디오 탭(오늘의 영상) + 입장 체크 표 모양·벌점 기록·단어 카드 속도.
+ {build:66,notes:[
+  '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
+  '비디오 탭은 Google에 다시 로그인해 유튜브 읽기 권한을 줘야 채널을 불러와요. 새벽 4시 목록 만들기 서버는 배포해 두었어요.',
+ ],items:[
+  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 66이 나오고 필요한 모듈이 모두 들어 있나요?'},
+  {id:'video-tab',title:'2 · 비디오 탭',how:'아래 탭의 배움 자리에 비디오(▶)가 있고, 누르면 바로 오늘·검토함·보관함·설정이 나오나요? 포인트 색이 유튜브 빨강인가요?'},
+  {id:'video-link-plus',title:'3 · 링크 저장 +',how:'비디오 화면 오른쪽 위 +를 누르면 링크 저장 화면이 열리고, 예전처럼 링크 저장·저장한 링크·복습 카드가 보이나요?'},
+  {id:'video-connect',title:'4 · 유튜브 연결·채널',how:'Google 다시 로그인 뒤 설정에서 구독 채널을 켜고, 오늘 탭 [다시 만들기]를 누르면 오늘 목록이 생기나요?'},
+  {id:'video-play',title:'5 · 앱 안 재생',how:'영상이 앱 안에서 재생되고, 제목·유튜브 로고·끝 화면의 다른 영상을 눌러도 유튜브로 나가지 않나요? 다시 열면 보던 위치부터 나오나요?'},
+  {id:'video-time',title:'6 · 남은 시간 차감',how:'영상을 보는 동안 시간 보관함의 남은 시간이 1분씩 줄고, 0분이 되면 재생이 멈추나요?'},
+  {id:'gate-ticket',title:'7 · 입장 체크',how:'제한 앱을 열 때 화면 이름이 입장 체크이고, 두 손가락 누르기와 받은 창이 표(티켓) 모양인가요?'},
+  {id:'penalty-history',title:'8 · 벌점 기록',how:'시간 보관함에서 벌점과 이월 시간이 언제·왜 생겼는지 보이나요? 영상을 봤다면 "앱 안 영상" 줄도 있나요?'},
+  {id:'card-speed',title:'9 · 단어 카드 속도',how:'단어 학습에서 답을 누르면 다음 카드가 바로 나오나요?'},
+  {id:'later-video-summary',title:'나중에 · 영상 결산',how:'다음 날 앱을 열면 어제 영상 결산이 한 번 뜨고, 보관함에서 다시 볼 수 있나요?',later:true},
+  {id:'later-video-4am',title:'나중에 · 새벽 4시 목록',how:'다음 날 아침 [다시 만들기]를 누르지 않아도 오늘 목록이 이미 만들어져 있나요?',later:true},
+ ]},
  // 빌드 64는 EAS 한도로 올리지 못해 그 내용을 65에 함께 담는다(새 Expo 계정으로 빌드).
  {build:65,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',

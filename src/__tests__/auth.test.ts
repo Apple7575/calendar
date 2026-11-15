@@ -38,3 +38,7 @@ it("signs out this device without ending the computer's session",async()=>{
   expect(supabase.auth.signOut).toHaveBeenCalledWith({scope:"local"});
   expect(clearTokenCache).toHaveBeenCalledTimes(1);
 });
+it("asks for the calendar and YouTube read scopes together",async()=>{
+  await signInWithGoogle();
+  expect(supabase.auth.signInWithOAuth).toHaveBeenCalledWith(expect.objectContaining({options:expect.objectContaining({scopes:"https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/youtube.readonly"})}));
+});

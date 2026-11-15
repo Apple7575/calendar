@@ -37,7 +37,7 @@ test('the list adds up to the total: every bonus in earned() has a row (rest sta
  const day=withDay(emptyData(),key,d=>({...d,paid:{morning:10,words:45,gym:10},bonus:{words:5,book:5,quick:2,order:60,freeStudy:5,handwriting:3,focusBreak:7,promise:10,speaking:5,content:60,reservation:5} as never,gradeBonus:{seconds:125,ids:['a','b']}})).days[key];
  const rows=walletRows(day,{penaltyMinutes:10,debtMinutes:60} as never);
  expect(rows.filter(([,n])=>n>0).reduce((a,[,n])=>a+n,0)).toBe(earned(day));
- expect(rows).toEqual(expect.arrayContaining([['집중 단계(휴식 때 받은 분)',7],['지킨 약속',10],['단어 좋음·쉬움',2],['오늘 벌점',-10],['어제에서 넘어온 벌점',-60]]));
+ expect(rows).toEqual(expect.arrayContaining([['집중 단계(휴식 때 받은 분)',7],['지킨 약속',10],['단어 좋음·쉬움',2],['오늘 벌점',-10],['어제에서 넘어온 부족분',-60]]));
 });
 /**
  * earned()가 읽는 칸을 소스에서 찾아 하나씩 채운다. 새 보상 칸이 earned에 더해지면(예: gradeBonus, bonus.recall)

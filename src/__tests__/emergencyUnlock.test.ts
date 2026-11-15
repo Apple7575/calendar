@@ -266,7 +266,7 @@ describe('the penalty is taken once, on both sides',()=>{
 describe('the 60 minute carry-over limit stays as it is',()=>{
  const swift=read('modules/routine-screen-time/ios/ScreenTimeState.swift');
  test('the rule is unchanged',()=>{
-  expect(swift).toContain('state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + state.consumed - total))');
+  expect(swift).toContain('state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + state.consumed + (state.videoUse ?? 0) - total))'); // 오늘의 영상: in-app video minutes count as use, same 60 cap
  });
  test('minutes past it do not move on, while the money is taken in full',()=>{
   let d=wallet();for(let i=0;i<3;i++)d=open(d,'r'+i,at+i*20*min);

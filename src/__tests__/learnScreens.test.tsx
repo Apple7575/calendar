@@ -39,7 +39,7 @@ afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=nul
 
 test('empty tab: link field, save button, empty state, no review area',async()=>{
  await renderer.act(async()=>{tree=renderer.create(<LearnHomeScreen/>)});
- expect(tree.root.findByType('Page').props.title).toBe('배움');
+ expect(tree.root.findByType('Page').props.title).toBe('링크 저장');
  expect(tree.root.findAllByType('Empty')).toHaveLength(1);
  expect(texts()).not.toContain('오늘 복습할 카드');
  expect(byLabel('저장')[0].props.disabled).toBe(true);

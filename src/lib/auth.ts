@@ -8,6 +8,7 @@ import { invalidateGoogleCache } from "../hooks/useGoogleEvents";
 WebBrowser.maybeCompleteAuthSession();
 
 const GOOGLE_CALENDAR_SCOPE = "https://www.googleapis.com/auth/calendar.events";
+const GOOGLE_YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 
 export type SignInResult = { canceled: boolean };
 
@@ -25,7 +26,7 @@ export async function signInWithGoogle(options: { selectAccount?: boolean } = {}
     options: {
       redirectTo,
       skipBrowserRedirect: true,
-      scopes: GOOGLE_CALENDAR_SCOPE,
+      scopes: `${GOOGLE_CALENDAR_SCOPE} ${GOOGLE_YOUTUBE_SCOPE}`,
       queryParams: {
         access_type: "offline",
         prompt: options.selectAccount ? "select_account consent" : "consent",

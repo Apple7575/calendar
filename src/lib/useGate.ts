@@ -60,7 +60,7 @@ export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:nu
  const v=gateView(native);
  // BL-59 (decision #51): a rest earned by study opens without the gate, so during a rest the button stays as it was.
  if(!v.active||phase==='break')return null;
- return v.passLeft>0?{kind:'left',label:`스크린타임 끄기 · 통행권 ${v.passLeft}분 남음`}:{kind:'gate',label:`관문 지나고 ${minutes}분 열기`};
+ return v.passLeft>0?{kind:'left',label:`스크린타임 끄기 · 입장권 ${v.passLeft}분 남음`}:{kind:'gate',label:`체크하고 ${minutes}분 열기`};
 }
 /**
  * BL-59 (decision #51): when the rest earned by study ends, for the phone (0 when there is no running rest). A paused rest

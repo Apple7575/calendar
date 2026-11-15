@@ -5,11 +5,15 @@ import {RootScreenProps} from '../../navigation/types';
 import {getScreenTimeStatus,runScreenTimeAction,startScreenTimePass,type ScreenTimeStatus} from '../../lib/screenTime';
 import {gateView,gateWords,HOLD_SECONDS,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {useTheme} from '../../theme/ThemeContext';
-import {radii,space} from '../../theme/tokens';
+import {space} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {UseGateModes} from './UseGateModes';
-import {Action,CardView,Copy,Link,Notice,Page} from './ui';
+import {Action,Copy,Link,Notice,Page} from './ui';
 import {InfoTip} from './InfoTip';
+import {HoldSlots,PassTicket,TicketCard,TicketTear} from './GateTicket';
+
+const TITLE='입장 체크';
+const RULES:[string,string]=['남은 총시간 안에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠지고, 다 쓰면 다시 잠겨요.'];
 
 type Mode='hold'|'words';
 type Disclosure={revision:ReturnType<typeof useRoutine>['data']['words'];id:string;front:string;back:string};
@@ -85,7 +89,7 @@ export function UseGateScreen({navigation,route}:RootScreenProps<'UseGate'>){
   passed.current=true;inFlight.current=true;setBusy(true);setError('');setRefreshError(false);resetHold();
   let opened=false;
   try{await startScreenTimePass(minutes);opened=true;homePassOpened.current=true;if(live.current)setDone(minutes)}
-  catch(e){passed.current=false;if(live.current)setError((e instanceof Error?e.message:'통행권을 열지 못했어요.')+(source==='hold'?' 손을 뗀 뒤 다시 눌러 주세요.':' 다시 시도해 주세요.'))}
+  catch(e){passed.current=false;if(live.current)setError((e instanceof Error?e.message:'입장권을 받지 못했어요.')+(source==='hold'?' 손을 뗀 뒤 다시 눌러 주세요.':' 다시 시도해 주세요.'))}
   finally{
    // Refresh failure must never turn a successful native pass into a retry that opens it twice.
    try{await refreshNative()}catch{if(live.current&&opened)setRefreshError(true)}
@@ -110,31 +114,45 @@ export function UseGateScreen({navigation,route}:RootScreenProps<'UseGate'>){
  const reveal=()=>{if(inFlight.current||!word)return;setFlipped({revision:data.words,id:word.id,front:word.front,back:word.back});AccessibilityInfo.announceForAccessibility?.('한국어 뜻을 공개했어요')};
  const close=<Link label="닫기" disabled={busy} onPress={()=>{resetHold();navigation.goBack()}}/>;
 
- if(done!==null)return <Page title="앱 열기 전 관문" right={close}><CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="section">{`최대 ${done}분 통행권을 받았어요`}</Copy></View><InfoTip text={['남은 총시간 범위에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠지고, 통행권이나 총시간을 다 쓰면 다시 잠겨요.']} label="통행권 도움말"/></View>{refreshError?<Notice>통행권은 받았지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}</CardView><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
- if(!view.active)return <Page title="앱 열기 전 관문" right={close}><Notice tone="warning">{home.current&&error?error:'시간 사용을 켜야 관문을 지날 수 있어요.'}</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
+ if(done!==null)return <Page title={TITLE} right={close} footer={<Action label="돌아가기" onPress={()=>navigation.goBack()}/>}>
+  <Copy variant="section">{`${done}분 입장권이 나왔어요`}</Copy>
+  <PassTicket minutes={done} rules={RULES}/>
+  {refreshError?<Notice>입장권은 나왔지만 남은 시간을 새로 확인하지 못했어요. 다시 열지 말고 돌아가서 확인해 주세요.</Notice>:null}
+ </Page>;
+ if(!view.active)return <Page title={TITLE} right={close}><Notice tone="warning">{home.current&&error?error:'시간 사용을 켜야 입장 체크를 할 수 있어요.'}</Notice><Action label="돌아가기" onPress={()=>navigation.goBack()}/></Page>;
 
  const wordActions=mode==='words'&&word?<View style={{gap:space.xs}}>
   {meaningVisible?<Copy variant="caption" muted>한국어 뜻을 보고 있어요</Copy>:<Action secondary label="한국어 뜻 보기" disabled={busy} onPress={reveal}/>}
-  <Action label={busy?'통행권 여는 중…':error?`다시 시도 · ${minutes}분 열기`:shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음 단어'} disabled={busy} loading={busy} onPress={nextWord}/>
+  <Action label={busy?'입장권 받는 중…':error?`다시 시도 · ${minutes}분 열기`:shown+1>=total?`다 봤어요 · ${minutes}분 열기`:'다음 단어'} disabled={busy} loading={busy} onPress={nextWord}/>
  </View>:undefined;
- return <Page title="앱 열기 전 관문" right={close} scrollEnabled={mode!=='hold'} footer={wordActions}>
-  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy>{`지나면 최대 ${minutes}분 통행권을 받아요.`}</Copy></View><InfoTip text={['남은 총시간 범위에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠져요.','채점·보상은 없어요.']} label="통행권 도움말"/></View>
-  {view.passLeft>0?<Notice tone="info">{`지금 통행권이 ${view.passLeft}분 남아 있어요.`}</Notice>:null}
-  {total?<UseGateModes value={mode} disabled={busy} onChange={chooseMode} items={[{id:'hold',label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words',label:`단어 ${total}장 보기`}]}/>:<Notice>{`아직 본 단어가 없어요. 두 손가락 ${HOLD_SECONDS}초로 지나갈 수 있어요.`}</Notice>}
+ return <Page title={TITLE} right={close} scrollEnabled={mode!=='hold'} footer={wordActions}>
+  <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy>{`체크하면 최대 ${minutes}분 입장권을 받아요.`}</Copy></View><InfoTip text={['남은 총시간 범위에서만 쓸 수 있어요.','쓴 만큼 남은 시간에서 빠져요.','채점·보상은 없어요.']} label="입장권 도움말"/></View>
+  {view.passLeft>0?<Notice tone="info">{`지금 입장권이 ${view.passLeft}분 남아 있어요.`}</Notice>:null}
+  {total?<UseGateModes value={mode} disabled={busy} onChange={chooseMode} items={[{id:'hold',label:`두 손가락 ${HOLD_SECONDS}초`},{id:'words',label:`단어 ${total}장 보기`}]}/>:<Notice>{`아직 본 단어가 없어요. 두 손가락 ${HOLD_SECONDS}초로 체크할 수 있어요.`}</Notice>}
   {error?<Notice tone="error">{error}</Notice>:null}
   {mode==='hold'?<View testID="gate-hold-area" accessible accessibilityLabel={`두 손가락으로 ${HOLD_SECONDS}초 누르기, ${Math.ceil(HOLD_SECONDS-held)}초 남음`} accessibilityValue={{min:0,max:HOLD_SECONDS,now:Math.floor(held),text:`${Math.ceil(HOLD_SECONDS-held)}초 남음`}} onTouchStart={e=>touches(e,true)} onTouchMove={e=>touches(e)} onTouchEnd={e=>touches(e)} onTouchCancel={resetHold}
-   style={{minHeight:280,borderRadius:radii.stage,borderWidth:2,borderColor:fingers>=2?c.primary:c.border,backgroundColor:c.card,alignItems:'center',justifyContent:'center',gap:space.sm,padding:space.lg}}>
-   <Copy size={44} weight="800">{busy?'통행권 여는 중…':`${Math.ceil(HOLD_SECONDS-held)}초`}</Copy>
-   <Copy muted>{fingers>=2?'그대로 두세요. 손을 떼면 처음부터예요.':'두 손가락을 여기에 대고 있어요.'}</Copy>
-   <View style={{height:8,alignSelf:'stretch',borderRadius:4,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:8,width:`${(held/HOLD_SECONDS)*100}%`,backgroundColor:c.primary}}/></View>
+   style={{minHeight:300}}>
+   <TicketCard highlight={fingers>=2} style={{flexGrow:1}}>
+    <View style={{minHeight:170,alignItems:'center',justifyContent:'center',gap:4}}>
+     <Copy variant="caption" muted weight="800" style={{letterSpacing:1}}>입장 체크</Copy>
+     <Copy size={busy?28:60} weight="800" style={{lineHeight:busy?40:66,fontVariant:['tabular-nums']}}>{busy?'입장권 받는 중…':`${Math.ceil(HOLD_SECONDS-held)}초`}</Copy>
+     <Copy muted>{fingers>=2?'그대로 두세요':'두 손가락을 대고 있어요'}</Copy>
+    </View>
+    <TicketTear inset={22}/>
+    <View style={{gap:space.xs,paddingTop:space.xs}}>
+     <HoldSlots filled={Math.floor(held)} total={HOLD_SECONDS}/>
+     <Copy variant="caption" muted>{fingers>=2?'손을 떼면 처음부터예요.':`${HOLD_SECONDS}칸이 다 차면 입장권이 나와요.`}</Copy>
+    </View>
+   </TicketCard>
   </View>:null}
   {mode==='words'&&word?<View style={{gap:space.sm}}>
    <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:space.xs}}><Copy variant="label">{`${shown+1} / ${total}장`}</Copy><Copy variant="caption" muted>{meaningVisible?'한국어 뜻 공개됨':'단어'}</Copy></View>
    <View accessibilityRole="progressbar" accessibilityLabel="단어 보기 진행" accessibilityValue={{min:0,max:total,now:shown+1,text:`${shown+1} / ${total}장`}} style={{height:4,borderRadius:2,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:4,width:`${((shown+1)/total)*100}%`,backgroundColor:c.primary}}/></View>
-   <CardView style={{padding:space.xl,borderRadius:radii.stage,gap:space.md}}>
+   <TicketCard>
     <Copy size={40} weight="800" style={{lineHeight:52}}>{word.front}</Copy>
-    {meaningVisible?<View style={{gap:space.xxs}}><Copy variant="caption" muted>한국어 뜻</Copy><Copy size={24} weight="700" style={{lineHeight:34}}>{word.back.trim()||'등록된 한국어 뜻이 없어요.'}</Copy></View>:<Copy>한국어 뜻을 가렸어요</Copy>}
-   </CardView>
+    <TicketTear inset={22}/>
+    {meaningVisible?<View style={{gap:space.xxs,paddingTop:space.xs}}><Copy variant="caption" muted>한국어 뜻</Copy><Copy size={24} weight="700" style={{lineHeight:34}}>{word.back.trim()||'등록된 한국어 뜻이 없어요.'}</Copy></View>:<Copy style={{paddingTop:space.xs}}>한국어 뜻을 가렸어요</Copy>}
+   </TicketCard>
   </View>:null}
  </Page>;
 }
