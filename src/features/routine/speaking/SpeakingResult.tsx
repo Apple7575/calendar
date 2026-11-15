@@ -3,7 +3,10 @@ import {Animated,Easing,Pressable,ScrollView,StyleSheet,Text,View} from 'react-n
 import {LinearGradient} from 'expo-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import Svg,{Circle} from 'react-native-svg';
-import type {ArchiveAttempt,AttemptScores} from '../../../lib/speakingArchive';
+import type {ArchiveAttempt,ArchiveModelPart,AttemptScores} from '../../../lib/speakingArchive';
+import type {SpeakingGuide,StructureCheckItem} from '../../../../supabase/functions/_shared/speakingGuides';
+import type {FuriganaLevel,RubySeg} from '../../../../supabase/functions/_shared/speakingRuby';
+import {RubyText} from './RubyText';
 import type {SpeakingRecord} from '../../../lib/speaking';
 import {useReducedMotion} from '../motion';
 import {coverTint} from '../RadioCovers';
@@ -20,7 +23,16 @@ import {deltaLabel,scoreDeltas} from './speakingViewModel';
 
 export type ResultTab='coach'|'improved'|'model'|'mine';
 export type ReadKind='improved'|'model';
-const TABS:{id:ResultTab;label:string}[]=[{id:'coach',label:'코치'},{id:'improved',label:'고친 답'},{id:'model',label:'모범답안'},{id:'mine',label:'내 말'}];
+const tabsFor=(modelTitle:string):{id:ResultTab;label:string}[]=>[{id:'coach',label:'코치'},{id:'improved',label:'고친 답'},{id:'model',label:modelTitle},{id:'mine',label:'내 말'}];
+const CHECK_MARK:Record<StructureCheckItem['state'],string>={yes:'✓',partial:'△',no:'✕'};
+const CHECK_WORD:Record<StructureCheckItem['state'],string>={yes:'있음',partial:'조금',no:'없음'};
+const CHECK_COLOR:Record<StructureCheckItem['state'],string>={yes:'#7AD68A',partial:'#FFCF5C',no:'#FF8A80'};
+/** 모범답안 전체의 요미가나: 서버가 준 modelRuby, 없으면 문단마다 받은 것을 빈 줄로 이어 붙인다(글과 다르면 RubyText가 버린다). */
+export function wholeModelRuby(m:ResultModel):RubySeg[]|undefined{
+ if(m.ruby)return m.ruby;
+ if(!m.parts?.length||!m.parts.every(p=>p.ruby))return undefined;
+ return m.parts.flatMap((p,i)=>[...(i?[{t:'\n\n'}]:[]),...p.ruby!]);
+}
 const SCORES:[keyof AttemptScores,string][]=[['content','내용'],['structure','구조'],['delivery','전달력']];
 const UP='#7AD68A',DOWN='#FF8A80';
 
@@ -62,14 +74,19 @@ function ScoreRing({label,score,diff,run,order}:{label:string;score:number;diff:
  </View>;
 }
 
+/** 모범답안: parts(가이드 칸 이름 붙은 문단)·ruby는 새 서버에서만. 없으면 예전처럼 글 하나. */
+export type ResultModel={text:string;ko?:string;parts?:ArchiveModelPart[];ruby?:RubySeg[]};
 export type ResultBarAction={label:string;onPress:()=>void;disabled?:boolean;icon?:React.ComponentProps<typeof Icon>['name']};
 export type SpeakingResultProps={
  record:SpeakingRecord;attempt?:ArchiveAttempt;previousScores?:AttemptScores;cover:string;n:number;
  /** 머리 큰 글씨 · 그 아래 한 줄 */earnText:string;earnSub:string;uncounted?:string;
  tab:ResultTab;onTab:(t:ResultTab)=>void;
  /** 처음 결과가 나온 때(이 화면에서 받은 답변)만 움직인다. 기록에서 다시 열면 null. */animate:string|null;
- missedLabel:string;busy:boolean;modelBusy:boolean;model?:{text:string;ko?:string};onRetryModel?:()=>void;
- credited:{improved:boolean;model:boolean};onRead:(kind:ReadKind,text:string,ko?:string)=>void;readDisabled:boolean;
+ missedLabel:string;busy:boolean;modelBusy:boolean;model?:ResultModel;onRetryModel?:()=>void;
+ credited:{improved:boolean;model:boolean};onRead:(kind:ReadKind,text:string,ko?:string,ruby?:RubySeg[])=>void;readDisabled:boolean;
+ /** 11/16 이 주제 답 가이드: 모범답안 탭 이름(예시 답), "면접관이 보는 것". */guide?:SpeakingGuide;
+ /** 11/16 일본어 주제만: 요미가나 단계와 질문 요미가나. 없으면 요미가나를 그리지 않는다. */ruby?:{level:FuriganaLevel;question?:RubySeg[]};
+ /** 11/16 기타·내 질문 묶음: 서버가 고른 가이드("임원 면접 가이드로 썼어요"). */guideNote?:string;
  notices:React.ReactNode;onClose:()=>void;menu:{label:string;onPress:()=>void}[];
  /** 마치기 전: 기존 동작 버튼들(왼쪽 보조, 오른쪽 주). 마친 뒤: 다시 연습 별 + 한 번 더 말하기. */
  bar:{secondary?:ResultBarAction;primary?:ResultBarAction;mark?:{on:boolean;onPress:()=>void}};
@@ -82,12 +99,22 @@ export function SpeakingResult(p:SpeakingResultProps){
  const earn=p.animate?p.earnText.replace(/\d[\d,]*/g,m=>Math.round(Number(m.replace(/,/g,''))*count).toLocaleString('ko-KR')):p.earnText;
  const deltas=a?.scores?scoreDeltas(a.scores,p.previousScores):null;
  const readNote=(kind:ReadKind)=>{const pct=a?.readAloud?.[kind];const ok=p.credited[kind];return pct!==undefined||ok?[pct!==undefined?'따라 읽기 '+pct+'%':'',ok?'이번 회차 글자는 인정됐어요':''].filter(Boolean).join(' · '):''};
- const readPill=(kind:ReadKind,text:string,ko?:string)=><View style={s.readRow}>
-  <SpeakPill icon="mic-outline" text="소리 내어 따라 읽기" label={(kind==='improved'?'고친 버전':'모범답안')+' 소리 내어 따라 읽기'} disabled={p.readDisabled} onPress={()=>p.onRead(kind,text,ko)}/>
+ const modelTitle=p.guide?.modelTitle??'모범답안',TABS=tabsFor(modelTitle),ruby=p.ruby;
+ /** 일본어면 요미가나(조각이 글과 같을 때만), 아니면 그냥 글. */
+ const rubyOr=(segs:RubySeg[]|undefined,text:string,style:object,testID?:string)=>ruby?<RubyText testID={testID} segs={segs} text={text} level={ruby.level} style={style}/>:<Text testID={testID} style={style}>{text}</Text>;
+ const readPill=(kind:ReadKind,text:string,ko?:string,segs?:RubySeg[])=><View style={s.readRow}>
+  <SpeakPill icon="mic-outline" text="소리 내어 따라 읽기" label={(kind==='improved'?'고친 버전':modelTitle)+' 소리 내어 따라 읽기'} disabled={p.readDisabled} onPress={()=>p.onRead(kind,text,ko,ruby?segs:undefined)}/>
   {readNote(kind)?<Text style={s.meta}>{readNote(kind)}</Text>:null}
  </View>;
  const ko=(t?:string)=>t?<View testID="speaking-ko-line"><Text style={s.ko}>{t}</Text></View>:null;
+ const check=a?.structureCheck?.length?<View testID="structure-check" style={s.card}>
+   <Text style={s.cardLabel}>답 짜임 체크 · 이 주제 가이드 기준</Text>
+   <View style={s.chk}>{a.structureCheck.map(x=><View key={x.label} accessible accessibilityLabel={x.label+' '+CHECK_WORD[x.state]} style={s.chkItem}><Text style={[s.chkText,{color:CHECK_COLOR[x.state]}]}>{CHECK_MARK[x.state]+' '+x.label}</Text></View>)}</View>
+  </View>:null;
+ const asks=a?.interviewerAsk?<View testID="interviewer-ask" style={s.card}><Text style={s.cardLabel}>{p.guide?.key==='life'||p.guide?.key==='day'?'듣는 사람이라면':'면접관이라면'}</Text><Text style={s.body}>{a.interviewerAsk}</Text></View>:null;
+ const model=p.model,parts=model?.parts?.length?model.parts:undefined;
  const panel=p.tab==='coach'?<>
+   {fb?<>{check}{asks}</>:null}
    {fb?<>
     <View style={[s.card,s.follow]}>
      <Text style={[s.cardLabel,{color:SPEAKING_ACCENT}]}>{r.followUpAnswer?'되묻는 질문':'되묻는 질문 · 답하면 2배 인정'}</Text>
@@ -100,15 +127,22 @@ export function SpeakingResult(p:SpeakingResultProps){
     </View>
    </>:p.busy?<Text style={s.wait}>AI 답변을 기다리고 있어요</Text>:<Text style={s.wait}>아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Text>}
   </>
-  :p.tab==='improved'?(a?.improved?<View style={s.script}><Text style={s.scriptText}>{a.improved}</Text>{ko(a.improvedKo)}{readPill('improved',a.improved,a.improvedKo)}</View>
+  :p.tab==='improved'?(a?.improved?<View style={s.script}>{rubyOr(a.improvedRuby,a.improved,s.scriptText)}{ko(a.improvedKo)}{readPill('improved',a.improved,a.improvedKo,a.improvedRuby)}</View>
    :<Text style={s.wait}>{fb?'이번에는 고친 답이 오지 않았어요.':'AI 답변을 받으면 여기에 고친 답이 나와요.'}</Text>)
-  :p.tab==='model'?(p.model?<View style={s.script}><Text style={s.scriptText}>{p.model.text}</Text>{ko(p.model.ko)}{readPill('model',p.model.text,p.model.ko)}</View>
-   :p.modelBusy?<Text style={s.wait}>모범답안을 받고 있어요</Text>
-   :p.onRetryModel?<View style={s.script}><Text style={s.wait}>모범답안을 아직 받지 못했어요.</Text><SpeakPill icon="refresh" text="모범답안 다시 받기" disabled={p.readDisabled} onPress={p.onRetryModel}/></View>
-   :<Text style={s.wait}>AI 답변을 받은 뒤 모범답안이 와요.</Text>)
+  :p.tab==='model'?(model?<View style={s.script}>
+    {parts&&p.guideNote?<Text testID="guide-note" style={s.meta}>{p.guideNote}</Text>:null}
+    {parts?parts.map((pt,i)=><View key={i} testID="model-part" style={s.part}><Text style={s.partLabel}>{pt.label}</Text>{rubyOr(pt.ruby,pt.text,s.scriptText)}</View>)
+    :rubyOr(model.ruby,model.text,s.scriptText)}
+    {ko(model.ko)}
+    {parts&&p.guide?<View testID="model-looks" style={[s.card,{marginTop:4,marginBottom:0}]}><Text style={s.cardLabel}>면접관이 보는 것</Text>{p.guide.looks.map(l=><View key={l} style={s.lookRow}><Text style={s.lookDot}>·</Text><Text style={s.lookText}>{l}</Text></View>)}</View>:null}
+    {readPill('model',model.text,model.ko,wholeModelRuby(model))}
+   </View>
+   :p.modelBusy?<Text style={s.wait}>{modelTitle+'을 받고 있어요'}</Text>
+   :p.onRetryModel?<View style={s.script}><Text style={s.wait}>{modelTitle+'을 아직 받지 못했어요.'}</Text><SpeakPill icon="refresh" text={modelTitle+' 다시 받기'} disabled={p.readDisabled} onPress={p.onRetryModel}/></View>
+   :<Text style={s.wait}>{'AI 답변을 받은 뒤 '+modelTitle+'이 와요.'}</Text>)
   :<View style={s.script}>
    <Text style={s.meta}>{'내가 말한 내용 · '+(r.answerChars??0).toLocaleString('ko-KR')+'자'+((r.answerChars??0)>r.answer.length?' · 긴 답변은 앞부분만 저장해요':'')}</Text>
-   <Text style={s.mine}>{r.answer}</Text>
+   {rubyOr(a?.answerRuby,r.answer,s.mine)}
    {a?.audio?.length?<SpeakingAudioButton audio={a.audio} pill="soft" text={'내 목소리 '+mmss(audioSeconds(a))}/>:null}
   </View>;
  return <View style={s.fill}>
@@ -126,7 +160,7 @@ export function SpeakingResult(p:SpeakingResultProps){
      </View>
      {p.uncounted?<Text style={s.small}>{p.uncounted}</Text>:null}
      <Text style={s.small}>{p.earnSub}</Text>
-     <Text style={s.q}>{r.question}</Text>
+     <View style={{marginTop:10}}>{rubyOr(ruby?.question,r.question,[s.q,{marginTop:0}])}</View>
      {deltas?<Rise run={p.animate} order={0}><View style={s.rings}>{SCORES.map(([k,label],i)=><ScoreRing key={k} label={label} score={deltas[k].now} diff={deltas[k].diff} run={p.animate} order={i}/>)}</View></Rise>:null}
      {a?.progress?<Rise run={p.animate} order={1}><Text style={[s.small,{marginTop:8}]}>{'지난번과 비교 · '+a.progress}</Text></Rise>:null}
     </LinearGradient>
@@ -172,6 +206,9 @@ const s=StyleSheet.create({
  ko:{color:MUTED,fontSize:13,lineHeight:19},meta:{color:MUTED,fontSize:12},wait:{color:MUTED,fontSize:15,lineHeight:22,paddingVertical:16},
  script:{gap:10,paddingVertical:6},scriptText:{color:FG,fontSize:17,lineHeight:27,fontWeight:'600'},mine:{color:'rgba(255,255,255,0.85)',fontSize:15,lineHeight:23},
  readRow:{gap:6,marginTop:4},
+ chk:{flexDirection:'row',flexWrap:'wrap',gap:6,marginTop:4},chkItem:{paddingHorizontal:9,paddingVertical:4,borderRadius:10,backgroundColor:'rgba(255,255,255,0.08)'},chkText:{fontSize:12.5,fontWeight:'600'},
+ part:{gap:3},partLabel:{color:SPEAKING_ACCENT,fontSize:12,fontWeight:'700'},
+ lookRow:{flexDirection:'row',gap:6},lookDot:{color:SPEAKING_ACCENT,fontSize:14,lineHeight:20,fontWeight:'800'},lookText:{flex:1,color:FG,fontSize:14,lineHeight:20},
  bar:{position:'absolute',left:16,right:16,bottom:28,flexDirection:'row',alignItems:'center',gap:10,padding:6,borderRadius:30,overflow:'hidden',borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.16)'},
  star:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.12)'},
  second:{minHeight:48,paddingHorizontal:14,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.12)',maxWidth:190},secondText:{color:FG,fontSize:14,fontWeight:'700'},

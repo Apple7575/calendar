@@ -14,6 +14,7 @@ import {radioNowPlaying} from '../features/routine/radio/radioSession';
 import {RadioCover} from '../features/routine/RadioCovers';
 import {coverOf} from '../features/routine/radioPodcast';
 import {miniLine} from '../features/routine/radio/MiniPlayer';
+import {useStartLoading} from '../features/routine/radio/radioLoading';
 import {useRoutine} from '../features/routine/RoutineProvider';
 import {radioCanStart} from '../lib/commuteRadio';
 
@@ -30,7 +31,7 @@ const useLongRadio=()=>useSyncExternalStore(subscribeLongRadio,longRadioState,lo
 
 /** 접힌 막대 오른쪽의 작은 라디오 알약. 소리 나는(또는 멈춘) 회차가 없으면 아무것도 그리지 않는다. */
 function TabRadioMini({progress,collapsed,onOpen}:{progress:Animated.Value;collapsed:boolean;onOpen:()=>void}){
- const radio=useLongRadio(),{data}=useRoutine(),now=radio.status==='idle'?null:radioNowPlaying(radio);
+ const radio=useLongRadio(),{data}=useRoutine(),now=radio.status==='idle'?null:radioNowPlaying(radio),startLoading=useStartLoading(radio);
  if(!now)return null;
  const playing=radio.status==='playing',canStart=radioCanStart(data),off=!playing&&!canStart,web=Platform.OS==='web';
  return <Animated.View testID="tabbar-radio-mini" pointerEvents={collapsed?'box-none':'none'} accessibilityElementsHidden={!collapsed} importantForAccessibility={collapsed?'auto':'no-hide-descendants'}
@@ -40,7 +41,7 @@ function TabRadioMini({progress,collapsed,onOpen}:{progress:Animated.Value;colla
    <RadioCover id={coverOf(now.program)} label={now.program.title} size="small"/>
    <View style={s.miniText}>
     <Text numberOfLines={1} style={s.miniTitle}>{now.program.title}</Text>
-    <Text numberOfLines={1} style={s.miniSub}>{miniLine(now.program,now.programName,radio.index,radio.loading)}</Text>
+    <Text numberOfLines={1} style={s.miniSub}>{miniLine(now.program,now.programName,radio.index,startLoading)}</Text>
    </View>
   </Pressable>
   <Pressable accessibilityRole="button" accessibilityLabel={playing?'미니 일시정지':'미니 이어 듣기'} accessibilityState={{disabled:off}} disabled={off}

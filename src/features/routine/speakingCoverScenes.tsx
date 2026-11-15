@@ -79,6 +79,16 @@ export const speakingCoverScenes:Record<string,CoverScene>={
   <Line x1={32} y1={84} x2={90} y2={84} stroke="#0B1A24" strokeWidth={3} strokeLinecap="round"/><Line x1={32} y1={96} x2={78} y2={96} stroke="#7FA9C2" strokeWidth={3} strokeLinecap="round"/><Line x1={32} y1={108} x2={84} y2={108} stroke="#7FA9C2" strokeWidth={3} strokeLinecap="round"/>
   <Circle cx={100} cy={30} r={12} fill="#EAF8FF"/><Path d="M100 23 v14 M93 30 h14" stroke="#1E4A66" strokeWidth={3} strokeLinecap="round"/>
  </G>},
+ // 인성 면접: 표지는 검은 고양이 그림(assets/speaking-covers). 여기는 배경 색만 쓴다.
+ 'speaking:personality-interview':{sky:'#4A3424',ground:'#6B4E36',ink:'#FFFFFF',badge:'#E8C9A0',animal:'C05',draw:()=><G/>},
+ // 내 프로젝트 설명: 표지는 검은 고양이 그림(assets/speaking-covers). 여기는 배경 색만 쓴다.
+ 'speaking:my-project':{sky:'#2B1F4F',ground:'#41307A',ink:'#FFFFFF',badge:'#A98BFF',animal:'C05',draw:()=><G/>},
+ // 오늘 있었던 일: 표지는 검은 고양이 그림(assets/speaking-covers). 여기는 배경 색만 쓴다.
+ 'speaking:today-story':{sky:'#4A2410',ground:'#6E3818',ink:'#FFFFFF',badge:'#FFB070',animal:'C05',draw:()=><G/>},
+ // 1분 발표: 표지는 검은 고양이 그림(assets/speaking-covers). 여기는 배경 색만 쓴다.
+ 'speaking:one-minute':{sky:'#4A1414',ground:'#6E1E1E',ink:'#FFFFFF',badge:'#FF7A6B',animal:'C05',draw:()=><G/>},
+ // 영상 요약: 표지는 검은 고양이 그림(assets/speaking-covers). 여기는 배경 색만 쓴다.
+ 'speaking:video-summary':{sky:'#1A0A0A',ground:'#3A1010',ink:'#FFFFFF',badge:'#FF3B3B',animal:'C05',draw:()=><G/>},
  // 모르는 주제(지운 묶음 등): 마이크
  'speaking:default':{sky:'#2B3440',ground:'#38434F',ink:'#FFFFFF',badge:'#5EC8FF',animal:'C05',draw:()=><G>
   <Rect x={44} y={40} width={36} height={60} rx={18} fill="#D8DEEA"/>{[0,1,2].map(i=><Line key={i} x1={50} y1={58+i*12} x2={74} y2={58+i*12} stroke="#9AA5BD" strokeWidth={3}/>)}
@@ -90,6 +100,6 @@ export const speakingCoverScenes:Record<string,CoverScene>={
 export function speakingCoverId(topicId:string|undefined):string{
  if(!topicId)return 'speaking:default';
  if(topicId.startsWith('pack-'))return 'speaking:pack';
- const key=SPEAKING_COVER_PREFIX+topicId;
+ const key=SPEAKING_COVER_PREFIX+topicId.split('@')[0];
  return speakingCoverScenes[key]?key:'speaking:default';
 }

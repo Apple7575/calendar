@@ -69,6 +69,6 @@ describe('room for the longer Japanese reply (Sophie·Leo review)',()=>{
   expect(maxCompletionTokens('ja-JP')).toBe(2500);
   expect(maxCompletionTokens('ko-KR')).toBe(1500);
   expect(maxCompletionTokens(undefined)).toBe(1500);
-  expect(source).toContain('max_completion_tokens:tokenCap(mode,input.language,input.v)');
+  expect(source).toContain('max_completion_tokens:tokenCap(mode,input.language,input.v,wantsRuby(input))');
  });
 });

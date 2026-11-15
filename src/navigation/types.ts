@@ -47,6 +47,7 @@ export type RootStackParamList = {
   StreakDetail:undefined;
   EmergencyUnlock:undefined;
   SpeakingHome:undefined;
+  SpeakingTopic:{topicId:string};
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
   SpeakingCustomQuestion:undefined;
   SpeakingLinkQuestions:undefined;
