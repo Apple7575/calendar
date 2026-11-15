@@ -134,3 +134,31 @@ describe('decision #39 A: an emergency unlock costs its penalty only, not the ba
   expect(mod).toMatch(/state\.penalty = \(state\.penalty \?\? 0\) \+ penalty\s+state\.granted = ScreenTimeStorage\.netGranted\(state\)/);
  });
 });
+
+// 11/15 rule: use never makes a carry. repairDebtFromUse lowers, once, a carry an older build worked out with all of
+// yesterday's use in it. Mirrors the Swift and checks it gives the new rule's carry wherever it can know it.
+describe('one-time repair of a carry from use (useDebtRepair)',()=>{
+ const oldCarry=(x:number,u:number)=>Math.min(60,Math.max(0,x+u));
+ const newCarry=(x:number,u:number)=>Math.min(60,Math.max(0,x+Math.min(u,Math.max(0,-x))));
+ // x = penalty + earlier carry + video − paid, all cleared at 04:00; only the carry and yesterday's use are kept.
+ const repairUse=(debt:number,used:number|undefined)=>!(debt>0&&debt<60)||!used?debt:Math.min(debt,Math.max(0,debt-used));
+ test('below 60 it lands exactly on the new carry; at 60 it leaves the debt; it never raises',()=>{
+  for(let x=-120;x<=80;x++)for(let u=0;u<=120;u+=3){
+   const before=oldCarry(x,u),after=repairUse(before,u);
+   expect(after).toBeLessThanOrEqual(before);
+   expect(after).toBeGreaterThanOrEqual(newCarry(x,u));
+   if(before<60)expect(after).toBe(newCarry(x,u));
+  }
+ });
+ test('the Swift step runs once, after the rollover and the build 55 repair, and a new-rule rollover turns it off',()=>{
+  const update=swift.slice(swift.indexOf('static func update<T>'),swift.indexOf('static func dayStart'));
+  expect(update.indexOf('repairDebtFromUse(&state)')).toBeGreaterThan(update.indexOf('repairDebtFromClosedApps(&state)'));
+  expect(update.indexOf('state.useDebtRepair = 1')).toBeGreaterThan(update.indexOf('let usedForDebt'));
+  expect(update.indexOf('state.useDebtRepair = 1')).toBeLessThan(update.indexOf('repairDebtFromUse(&state)'));
+  expect(swift).toContain('var useDebtRepair: Int? = nil');
+  expect(swift).toMatch(/guard state\.useDebtRepair == nil else \{ return \}\s+state\.useDebtRepair = 1/);
+  expect(swift).toContain('let debt = state.debtIn, debt > 0, debt < 60');
+  expect(swift).toContain('let yesterday = (state.consumedByDay ?? [:]).keys.filter({ $0 < state.day }).max()');
+  expect(swift).toMatch(/let next = max\(0, debt - used\)\s+guard next < debt else \{ return \}\s+state\.debtIn = next\s+state\.granted = netGranted\(state\)/);
+ });
+});

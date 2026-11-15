@@ -27,7 +27,10 @@ export function walletPenaltyDetails(data:RoutineData,key:string,native:ScreenTi
  const carriedMinutes=current&&whole(native?.debtMinutes)?native.debtMinutes:undefined;
  const recordedMinutes=rows.reduce((n,row)=>n+row.minutes,0);
  // Why minutes moved in from yesterday: the phone keeps only the total, so the parts are worked out again from the app record.
- const carry=carryBreakdown(data,key);
+ // A phone on an older build may still have carried with the old rule (use counted) on the change day; when its total
+ // matches that, the old sum is what was charged, so it is shown instead of a mismatch.
+ const fresh=carryBreakdown(data,key),old=fresh&&fresh.rule==='new'&&carriedMinutes!==undefined&&carriedMinutes!==fresh.carried?carryBreakdown(data,key,'old'):undefined;
+ const carry=old&&old.carried===carriedMinutes?old:fresh;
  return {rows,recordedMinutes,nativeMinutes,carriedMinutes,carry,unexplainedMinutes:nativeMinutes===undefined?0:Math.max(0,nativeMinutes-recordedMinutes),mismatch:nativeMinutes!==undefined&&nativeMinutes!==recordedMinutes};
 }
 /** Earlier days with a penalty or a carried shortfall, newest first. Today is shown by walletPenaltyDetails. */
