@@ -8,6 +8,7 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { meterFor } from "../_shared/aiUsageClient.ts";
+import { isInvalidGrant, requestGoogleToken } from "../_shared/googleAccess.ts";
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -45,21 +46,12 @@ Deno.serve(async (req) => {
   const clientSecret = Deno.env.get("GOOGLE_CLIENT_SECRET");
   if (!clientId || !clientSecret) return json({ error: "server_not_configured" }, 500);
 
-  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      client_id: clientId,
-      client_secret: clientSecret,
-      refresh_token: row.refresh_token,
-      grant_type: "refresh_token",
-    }),
-  });
-  const tokenBody = await tokenRes.json();
+  const reply = await requestGoogleToken(row.refresh_token, clientId, clientSecret);
+  const tokenBody = reply.body;
 
-  if (!tokenRes.ok) {
-    // 사용자가 구글 계정 설정에서 권한을 회수한 경우 등 — 재연결 필요
-    if (tokenBody.error === "invalid_grant") {
+  if (!reply.httpOk) {
+    // 사용자가 구글 계정 설정에서 권한을 회수한 경우 등 — 재연결 필요(행 삭제는 이 함수에만 둔다)
+    if (isInvalidGrant(reply)) {
       await admin.from("google_tokens").delete().eq("user_id", userId);
       return json({ error: "reauth_required" }, 410);
     }

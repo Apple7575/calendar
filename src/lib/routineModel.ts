@@ -221,11 +221,12 @@ export function studyDeckProgress(data:RoutineData,key:string,deckId?:string){
  const ids=new Set(data.words.filter(w=>w.deckId===deckId).map(w=>w.id));
  return studyProgress({...day,complete:day.complete.filter(id=>ids.has(id)),plan:day.plan?{...day.plan,ids:day.plan.ids.filter(id=>ids.has(id)),reviewIds:day.plan.reviewIds.filter(id=>ids.has(id))}:undefined});
 }
-export function pendingWords(data: RoutineData, key: string, level: Level,deckId?:string): Word[] {
+/** skip: an `id:reps` card already answered on screen whose save has not run yet (StudyScreens shows the next card first). */
+export function pendingWords(data: RoutineData, key: string, level: Level,deckId?:string,skip?:string): Word[] {
   const day = getDay(data, key);
   const ids = new Set(level === "min" ? day.plan?.reviewIds : day.plan?.ids);
   // BL-128: review cards follow the mixed order saved in the plan.
-  const sorted = inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId))
+  const sorted = inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !day.complete.includes(w.id)&&(!deckId||w.deckId===deckId)&&(!skip||`${w.id}:${w.card.reps}`!==skip))
     .sort((a, b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id)), day.plan?.ids ?? []);
   // BL-93: marked words lead among the new cards only; each review card keeps its place.
   const fresh = sorted.filter(w => w.card.state === State.New).sort(firstMarkedOn(key));
@@ -233,8 +234,8 @@ export function pendingWords(data: RoutineData, key: string, level: Level,deckId
   return sorted.map(w => w.card.state === State.New ? fresh[next++] : w);
 }
 /** Finish ready/new/day-review cards first, then learn ahead within this routine day. */
-export function nextStudyWord(data: RoutineData, key: string, level: Level, now: Date,deckId?:string): Word | undefined {
-  const pending = pendingWords(data, key, level,deckId);
+export function nextStudyWord(data: RoutineData, key: string, level: Level, now: Date,deckId?:string,skip?:string): Word | undefined {
+  const pending = pendingWords(data, key, level,deckId,skip);
   const end = dayEnd(key);
   const ready = pending.find(w => w.card.state === State.New ||
     (w.card.state === State.Review && new Date(w.card.due) < end) || new Date(w.card.due) <= now);
@@ -256,14 +257,14 @@ export function additionalCandidates(data: RoutineData, key: string, kind: 'new'
 export function deferredReviewCount(data:RoutineData,key:string,deckId?:string):number{const deferred=new Set(deferredIdsOf(getDay(data,key))),end=dayEnd(key);return additionalCandidates(data,key,'review',deckId).filter(w=>deferred.has(w.id)&&new Date(w.card.due)<end).length;}
 export function additionalPlan(data:RoutineData,key:string,deckId?:string){return deckId?getDay(data,key).additionalByDeck?.[deckId]:getDay(data,key).additional;}
 function extraDay(day:Day,plan:AdditionalPlan,deckId?:string):Day{return deckId?{...day,additionalByDeck:{...day.additionalByDeck,[deckId]:plan}}:{...day,additional:plan};}
-export function pendingAdditionalWords(data: RoutineData, key: string,deckId?:string): Word[] {
+export function pendingAdditionalWords(data: RoutineData, key: string,deckId?:string,skip?:string): Word[] {
   const plan = additionalPlan(data,key,deckId);
   const ids = new Set(plan?.ids ?? []), done = new Set(plan?.complete ?? []);
-  return inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !done.has(w.id))
+  return inPlannedOrder(data.words.filter(w => ids.has(w.id) && canStudyWord(w,key) && !done.has(w.id)&&(!skip||`${w.id}:${w.card.reps}`!==skip))
     .sort((a,b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id)), plan?.ids ?? []);
 }
-export function nextAdditionalWord(data: RoutineData, key: string, now: Date,deckId?:string): Word | undefined {
-  const pending = pendingAdditionalWords(data,key,deckId);
+export function nextAdditionalWord(data: RoutineData, key: string, now: Date,deckId?:string,skip?:string): Word | undefined {
+  const pending = pendingAdditionalWords(data,key,deckId,skip);
   const ready = pending.find(w => w.card.state === State.New || new Date(w.card.due) <= now);
   return ready ?? pending.find(w => w.id !== additionalPlan(data,key,deckId)?.lastWordId) ?? pending[0];
 }

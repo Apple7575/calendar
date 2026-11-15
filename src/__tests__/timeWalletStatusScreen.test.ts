@@ -20,6 +20,6 @@ test('gate waiting keeps total 30 and immediate available 0 separately visible',
  const hero=tree.root.findByProps({testID:'hero'});
  const texts=hero.findAllByType(require('react-native').Text).map((node:any)=>node.props.children).flat().join(' ');
  expect(texts).toContain('남은 총 시간 30');expect(texts).toContain('지금 바로 사용 가능 0');
- expect(texts).toContain('관문 대기 · 제한 앱 잠김');expect(texts).toContain('이번 통행권 남은 시간 0');
+ expect(texts).toContain('입장 체크 전 · 제한 앱 잠김');expect(texts).toContain('이번 입장권 남은 시간 0');
  await renderer.act(async()=>tree.unmount());
 });

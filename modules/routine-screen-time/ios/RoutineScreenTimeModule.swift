@@ -20,6 +20,10 @@ public class RoutineScreenTimeModule: Module {
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       try ScreenTimeService.adjustStudyRewards(day: day, previous: previous, target: target)
     }
+    AsyncFunction("setVideoUse") { (day: String, minutes: Int) throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeService.setVideoUse(day: day, minutes: minutes)
+    }
 
     AsyncFunction("setPriorityGate") { (day: String, from: String, complete: Bool) throws -> Void in
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
@@ -195,6 +199,20 @@ private enum ScreenTimeService {
       if !wasMorningComplete && state.morningComplete {
         ScreenTimeStorage.mark(&state, "아침 루틴 완료 · 모은 시간 사용 가능")
       }
+      ScreenTimeStorage.apply(state)
+    }
+  }
+
+  /// 오늘의 영상: today's in-app video minutes so far. Only grows within a day, like the reward ledger; the balance
+  /// (netGranted) and the 04:00 carry take it off.
+  static func setVideoUse(day: String, minutes: Int) throws {
+    try requireAuthorization()
+    try ScreenTimeStorage.update { state in
+      guard day == state.day, state.enabled, state.rewardMode == true else { return }
+      guard minutes >= 0 else { throw ScreenTimeStorage.failure("영상 사용 시간을 확인해 주세요.") }
+      state.videoUse = max(state.videoUse ?? 0, minutes)
+      state.granted = ScreenTimeStorage.netGranted(state)
+      ScreenTimeStorage.dropExhaustedUse(&state)
       ScreenTimeStorage.apply(state)
     }
   }

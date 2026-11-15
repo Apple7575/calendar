@@ -234,11 +234,19 @@ export function promiseOutcomesOn(data:RoutineData,day:string):PromiseOutcomeRow
 
 /* Interest on unused time. */
 const consumedOn=(data:RoutineData,key:string)=>{const v=(data.playLog as {consumed?:Record<string,unknown>}|undefined)?.consumed?.[key];return whole(v)?v:undefined};
+/** 오늘의 영상: minutes watched inside the app that day. Kept apart from consumed, which the phone caps to minutes the shield was open. */
+const videoOn=(data:RoutineData,key:string)=>{const v=(data.playLog as {videoUse?:Record<string,unknown>}|undefined)?.videoUse?.[key];return whole(v)?v:0};
 /** What the phone carried into a day: the same rule as its 04:00 rollover, capped at 60. Unknown days carry nothing. */
-function carriedDebt(data:RoutineData,key:string,depth=7):number{
+export function carriedDebt(data:RoutineData,key:string,depth=7):number{
  if(depth<=0)return 0;
  const prev=addDays(key,-1),used=consumedOn(data,prev);if(used===undefined)return 0;
- return Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,penaltyMinutesOnDay(data,prev)+carriedDebt(data,prev,depth-1)+used-earned(getDay(data,prev))));
+ return Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,penaltyMinutesOnDay(data,prev)+carriedDebt(data,prev,depth-1)+used+videoOn(data,prev)-earned(getDay(data,prev))));
+}
+/** The same sum as carriedDebt, split into its parts so the wallet can say why minutes moved into a day. Unknown use: undefined. */
+export function carryBreakdown(data:RoutineData,key:string){
+ const from=addDays(key,-1),used=consumedOn(data,from);if(used===undefined)return undefined;
+ const penalty=penaltyMinutesOnDay(data,from),before=carriedDebt(data,from),gained=earned(getDay(data,from)),video=videoOn(data,from),raw=penalty+before+used+video-gained;
+ return {from,penalty,before,used,video,earned:gained,raw,carried:Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,raw)),capped:raw>QUIT_PENALTY.debtMinutes};
 }
 export function weeklyInterest(data:RoutineData,weekKey:string){
  const all=interestDays(data),days=weekDays(weekKey).filter(k=>all[k]).map(k=>({dayKey:k,...all[k]}));
@@ -253,7 +261,7 @@ function settleInterest(data:RoutineData,now:number):RoutineData{
   // BL-25: 그날 한 번이라도 이자 규칙이 꺼져 있었으면 그날은 정산하지 않는다.
   if(ruleOffDuring(next,'interest',dayEnd(addDays(key,-1)).getTime(),dayEnd(key).getTime()))continue;
   const used=consumedOn(next,key);if(used===undefined)continue;
-  const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used),emergency=emergencyUnlocksOn(next,key).length>0;
+  const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used-videoOn(next,key)),emergency=emergencyUnlocksOn(next,key).length>0;
   const room=Math.max(0,P.interest.weeklyCapWon-weeklyInterest(next,weekKeyOf(key)).won);
   const won=next.money&&!emergency?Math.min(room,Math.floor(unusedMinutes/P.interest.perMinutes)*P.interest.won):0;
   next={...next,interestDays:{...interestDays(next),[key]:{unusedMinutes,won,emergency}}};

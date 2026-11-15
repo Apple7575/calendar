@@ -79,7 +79,7 @@ export function LearnLinkDetailScreen({route,navigation}:RootScreenProps<'LearnL
     {link.actions.map(action=><ActionRow key={action.id} linkId={id} action={action}/>)}
    </View>:null}
    {link.cards.length?<View style={{gap:space.xs}}>
-    <SectionTitle title="복습 카드" tip={['눌러서 답을 보세요.','저장하고 1·3·7일 뒤 배움 탭 위에 다시 나와요.']}/>
+    <SectionTitle title="복습 카드" tip={['눌러서 답을 보세요.','저장하고 1·3·7일 뒤 링크 저장 화면 위에 다시 나와요.']}/>
     {link.cards.map(card=><LearnFlipCard key={card.id} q={card.q} a={card.a}/>)}
    </View>:null}
   </>:null}

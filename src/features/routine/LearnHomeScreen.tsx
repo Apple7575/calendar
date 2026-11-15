@@ -35,7 +35,7 @@ export function LearnHomeScreen(){
   finally{setSaving(false);}
  };
  const paste=async()=>{try{const text=await Clipboard.getStringAsync();if(text)setInput(text.trim());}catch{}};
- return <Page title="배움">
+ return <Page title="링크 저장">
   <LearnReviewSection items={due} onDone={item=>{void updateLearnLinks(list=>markReviewed(list,item.linkId,item.card.id,today)).catch(()=>{});}}/>
   <CardView>
    <View style={u.between}>
