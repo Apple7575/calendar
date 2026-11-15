@@ -20,6 +20,6 @@ export function SpeakingModelCards({attempt,model,modelBusy,onRetryModel,credite
   {attempt?.improved?<CardView><Copy variant="label">{READ_ALOUD_LABEL.improved}</Copy><Copy>{attempt.improved}</Copy>{attempt.improvedKo?<Copy variant="caption" muted>{attempt.improvedKo}</Copy>:null}{read('improved',attempt.improved,attempt.improvedKo)}</CardView>:null}
   {model?<CardView><Copy variant="label">{READ_ALOUD_LABEL.model}</Copy><Copy>{model.text}</Copy>{model.ko?<Copy variant="caption" muted>{model.ko}</Copy>:null}{read('model',model.text,model.ko)}</CardView>
    :modelBusy?<LoadingState label="모범답안을 받고 있어요"/>
-   :onRetryModel?<CardView><Copy variant="caption" muted>모범답안을 아직 받지 못했어요.</Copy><Link label="모범답안 다시 받기" disabled={disabled} onPress={onRetryModel}/></CardView>:null}
+   :onRetryModel?<CardView><Copy variant="caption" muted>모범답안을 아직 받지 못했어요.</Copy><Link label="모범답안 다시 받기" disabled={disabled||modelBusy} onPress={onRetryModel}/></CardView>:null}
  </>;
 }

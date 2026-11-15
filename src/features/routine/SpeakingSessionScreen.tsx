@@ -52,7 +52,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
  const [draft,setDraft]=useState<Draft|null>(null),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
- const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>());
+ const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
@@ -79,17 +79,20 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(message)setError(message);
  },[]);
  const listen=async(kind:'answer'|'followUp',before='',secondsBefore=0)=>{
-  if(listening||busy||reading)return;
+  if(starting.current||listening||busy||reading)return;
+  starting.current=true;
   setError('');setDraft(null);setReadNote('');
   if(!before)audio.current=[];
   const onText=(text:string)=>setSpeaking(s=>s&&!s.held?{...s,text}:s),onStopped=(reason:SpeakingStop)=>{stopper.current=null;void hold(STOP_TEXT[reason])},hint={question:kind==='followUp'?record?.feedback?.followUp:question,topic:shownTopic?.title};
   // Only the main answer is recorded (its files are named by the attempt id). A recorder that will not start never blocks speaking.
-  const rec=kind==='answer'&&archive.settings.record;
+  // Read from the store, not the hook: before the archive has loaded the hook shows the default (on).
+  let rec=false;if(kind==='answer'){try{rec=(await loadArchive()).settings.record}catch{rec=archive.settings.record}}
   try{
    try{stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:rec})}
    catch(e){if(!rec)throw e;stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:false})}
    setSpeaking({kind,before,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
+  finally{starting.current=false}
  };
  /** Leaving mid-answer holds what was heard instead of dropping it. */
  const endReadingRef=useRef<()=>Promise<void>>(async()=>{});
@@ -98,12 +101,14 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
 
  /** The fixed model answer: asked once per question, after the first feedback, and kept in the archive. */
  const fetchModel=async(key:string,asking:string)=>{
+  // Claimed before any await, so a double tap or a retry racing the first ask never asks twice.
   if(modelAsked.current.has(key))return;
-  let has=false;try{has=!!(await loadArchive()).questions[key]?.model}catch{}
-  if(has)return;
   modelAsked.current.add(key);setModelBusy(true);
-  try{const m=await askModelAnswer(dayKey,asking,style);setGotModel({key,text:m.model,ko:m.modelKo});await toArchive(a=>setModelAnswer(a,key,m.model,m.modelKo))}
-  catch{modelAsked.current.delete(key)}
+  try{
+   let has=false;try{has=!!(await loadArchive()).questions[key]?.model}catch{}
+   if(has){modelAsked.current.delete(key);return}
+   const m=await askModelAnswer(dayKey,asking,style);setGotModel({key,text:m.model,ko:m.modelKo});await toArchive(a=>setModelAnswer(a,key,m.model,m.modelKo));
+  }catch{modelAsked.current.delete(key)}
   finally{setModelBusy(false)}
  };
 
@@ -116,7 +121,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress}));
   }catch(e){setError(e instanceof Error?e.message:'AI 답변을 받지 못했어요. 말한 내용은 남아 있어요.')}
   finally{setBusy(false)}
-  if(ok)await fetchModel(key,asking);
+  if(ok&&speakingCallsLeft(dayKey)>0)await fetchModel(key,asking);
  };
  /** Ends the session. A retry after a failure lands here again, and the record pays once. */
  const finish=async(r:SpeakingRecord,followUpAnswer?:string)=>{
@@ -163,20 +168,21 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    const r=record,answer=edited.slice(0,P.storeFollowUpChars);
    setDraft(null);
    await update(s=>saveSpeakingFollowUp(s,r.id,edited,d.heard));
-   await toArchive(a=>upsertAttempt(a,{id:r.id,followUpAnswer:answer}));
    await finish(r,answer);
   }
  };
 
  /** Reading aloud: no recording, the topic's language. Ends by the button, a stop, or leaving the screen. */
  const startReading=async(kind:ReadAloudKind,source:string,sourceKo?:string)=>{
-  if(!record||listening||busy||reading)return;
+  if(starting.current||!record||listening||busy||reading||!canStartSpeaking(data))return;
+  starting.current=true;
   setError('');setReadNote('');
   const next:Reading={kind,id:record.id,source,sourceKo,text:'',credited:!!record.readAloud?.[kind]};
   try{
    readStopper.current=await startSpeakingCapture('answer',language,text=>{if(readNow.current)readNow.current={...readNow.current,text};setReading(r=>r?{...r,text}:r)},()=>{readStopper.current=null;void endReadingRef.current()},{topic:shownTopic?.title},{record:false});
    readNow.current=next;setReading(next);
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
+  finally{starting.current=false}
  };
  endReadingRef.current=async()=>{
   const now=readNow.current;if(!now)return;readNow.current=null;
@@ -221,7 +227,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  }
  const attempt=record?archive.attempts.find(a=>a.id===record.id):undefined,key=record?questionKey(record.topicId,record.question):'',saved=key?archive.questions[key]:undefined;
  const model=saved?.model?{text:saved.model,ko:saved.modelKo}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko}:undefined;
- const cards=record?<SpeakingModelCards attempt={attempt} model={model} modelBusy={modelBusy} onRetryModel={record.feedback&&callsLeft?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}} onRead={(kind,text,ko)=>void startReading(kind,text,ko)} disabled={busy}/>:null;
+ const blocked=!canStartSpeaking(data),blockedNotice=blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null;
+ const cards=record?<SpeakingModelCards attempt={attempt} model={model} modelBusy={modelBusy} onRetryModel={record.feedback&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}} onRead={(kind,text,ko)=>void startReading(kind,text,ko)} disabled={busy||blocked}/>:null;
  if(!record&&!topic)return <Page title="말하기" right={close}><CardView><Copy>이 말하기를 찾지 못했어요.</Copy></CardView></Page>;
  if(!speakingCaptureAvailable())return <Page title="말하기" right={close}><Notice tone="warning">말하기는 새 아이폰 빌드에서 쓸 수 있어요.</Notice></Page>;
 
@@ -238,6 +245,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    </CardView>
    {cards}
    {readNote?<Notice tone="info">{readNote}</Notice>:null}
+   {blockedNotice}
    {error?<Notice tone="error">{error}</Notice>:null}
    {saved?<CardView><Copy variant="caption" muted>{marked?'다시 연습할 질문이에요. 3일 뒤와 7일 뒤에 다시 보여 드려요.':'이 질문을 나중에 다시 연습하고 싶으면 표시해 두세요.'}</Copy><Action compact secondary label={marked?'다시 연습 표시 풀기':'다시 연습할래요'} onPress={()=>void toArchive(a=>setMarked(a,key,!marked,dayKey))}/></CardView>:null}
   </Page>;
@@ -252,6 +260,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
     <CardView><Copy variant="label">잘한 점</Copy><Copy>{fb.good}</Copy>{fb.goodKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.goodKo}</Copy></View>:null}<Copy variant="label">{missedLabel}</Copy><Copy>{fb.missed}</Copy>{fb.missedKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.missedKo}</Copy></View>:null}</CardView>
     {cards}
     {readNote?<Notice tone="info">{readNote}</Notice>:null}
+    {blockedNotice}
    </>:busy?null:<Notice tone="warning">아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Notice>}
    {!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
@@ -259,7 +268,6 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    <CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy variant="caption" muted>{'내가 말한 내용 · '+(record.answerChars??spokenChars(record.answer)).toLocaleString('ko-KR')+'자'}</Copy>{(record.answerChars??0)>record.answer.length?<InfoTip text={['긴 답변은 앞부분만 저장해요.','글자 수는 말한 만큼 모두 인정해요.']} label="긴 답변 도움말" style={{marginVertical:-6}}/>:null}</View><Copy>{record.answer}</Copy></CardView>
   </Page>;
  }
- const blocked=!canStartSpeaking(data);
  const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||answering||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!topic.askTopic&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
  return <Page title="말하기" right={close} footer={start||another?<View style={{gap:space.xxs}}>{start}{another}</View>:undefined}>
   {questionCard}
@@ -271,7 +279,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    {topic?.notice?<Copy variant="caption" muted>{topic.notice}</Copy>:null}
   </CardView>
   {topic?.askTopic&&!question?<CardView><Field label={topic.ask?.label??'어떤 주제로 말할까요?'} value={customTopic} onChangeText={setCustomTopic} maxLength={topic.ask?.maxLength??40} placeholder={topic.ask?.placeholder??'예: 좋아하는 책'}/><Action label="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/></CardView>:null}
-  {blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
+  {blockedNotice}
   {!callsLeft?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 내일 다시 할 수 있어요.</Notice>:null}
   {error?<Notice tone="error">{error}</Notice>:null}
  </Page>;

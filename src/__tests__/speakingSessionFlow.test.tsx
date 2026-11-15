@@ -10,7 +10,8 @@ const renderer=require('react-test-renderer');
 
 const DAY=routineDay();
 const mockStore:{data:any;listeners:Set<()=>void>}={data:null,listeners:new Set()};
-const mockArchive:{a:any;listeners:Set<()=>void>}={a:null,listeners:new Set()};
+const mockArchive:{a:any;hook?:any;listeners:Set<()=>void>}={a:null,listeners:new Set()};
+const mockCalls={left:100};
 let mockSeq=0;
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
 jest.mock('expo-crypto',()=>({randomUUID:()=>`rec-${++mockSeq}`}));
@@ -26,11 +27,11 @@ jest.mock('../features/routine/RoutineProvider',()=>{const React=require('react'
 jest.mock('../lib/speakingArchiveStore',()=>{const React=require('react');return {
  loadArchive:async()=>mockArchive.a,
  updateArchive:async(fn:any)=>{mockArchive.a=fn(mockArchive.a);mockArchive.listeners.forEach(l=>l());return mockArchive.a},
- useSpeakingArchive:()=>{const [,set]=React.useState(0);React.useEffect(()=>{const l=()=>set((n:number)=>n+1);mockArchive.listeners.add(l);return ()=>{mockArchive.listeners.delete(l)}},[]);return {archive:mockArchive.a,ready:true,update:async()=>{}}},
+ useSpeakingArchive:()=>{const [,set]=React.useState(0);React.useEffect(()=>{const l=()=>set((n:number)=>n+1);mockArchive.listeners.add(l);return ()=>{mockArchive.listeners.delete(l)}},[]);return {archive:mockArchive.hook??mockArchive.a,ready:!mockArchive.hook,update:async()=>{}}},
  keepAudio:jest.fn(async(id:string,day:string,uris:string[])=>uris.map((_u,i)=>({file:`녹음/${day}/${id}-${i+1}.wav`,bytes:10}))),
 };});
 jest.mock('../lib/speakingCapture',()=>({SPEAKING_SAMPLE:false,speakingCaptureAvailable:()=>true,startSpeakingCapture:jest.fn()}));
-jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCallsLeft:()=>100}));
+jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCallsLeft:()=>mockCalls.left}));
 jest.mock('../lib/speakingApi',()=>({askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{
  const React=require('react'),{Text,View}=require('react-native');return {
@@ -50,7 +51,7 @@ const nav={replace:jest.fn(),goBack:jest.fn()};
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{
- mockStore.data=emptyData();mockArchive.a=emptyArchive();caps=[];mockSeq=0;jest.clearAllMocks();
+ mockStore.data=emptyData();mockArchive.a=emptyArchive();mockArchive.hook=undefined;mockCalls.left=100;caps=[];mockSeq=0;jest.clearAllMocks();
  capture.mockImplementation(async(_k:string,_l:string,onText:any,onStopped:any,_h:any,opts:any)=>{const c:Cap={onText,onStopped,opts,text:''};caps.push(c);return async()=>({text:c.text,audio:opts?.record?['file:///tmp/part-1.wav']:[]})});
  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜 그렇게 했나요?'},verdict:{relevant:true,repetitive:false},improved:IMPROVED,scores:{content:4,structure:3,delivery:5},progress:'지난번보다 구체적이에요'});
  model.mockResolvedValue({model:MODEL});
@@ -67,6 +68,9 @@ async function say(text:string){const c=caps[caps.length-1];await renderer.act(a
 async function edit(text:string){const f=root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0];await renderer.act(async()=>{f.props.onChangeText(text)});}
 const text=()=>JSON.stringify(root.toJSON());
 const rec=()=>speakingRecords(mockStore.data)[0];
+async function remount(params:any){await renderer.act(async()=>root.unmount());root=undefined;await mount(params);}
+async function setData(fn:(d:any)=>any){await renderer.act(async()=>{mockStore.data=fn(mockStore.data);mockStore.listeners.forEach(l=>l())});}
+const addDays=(day:string,n:number)=>{const [y,m,d]=day.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
 async function answerAndSend(heard=HEARD,edited=EDITED){await press('말로 답하기');await say(heard);await press('다 말했어요');await edit(edited);await press('보내기');}
 
 describe('speaking session flow',()=>{
@@ -102,7 +106,25 @@ describe('speaking session flow',()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   expect(model).toHaveBeenCalledTimes(1);expect(model.mock.calls[0][1]).toBe(Q);
   expect(mockArchive.a.questions[KEY].model).toBe(MODEL);expect(text()).toContain(MODEL);
-  expect(model).toHaveBeenCalledTimes(1);
+  // A second answer to the same question, on a new screen, uses the kept model answer.
+  await remount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(coach).toHaveBeenCalledTimes(2);expect(model).toHaveBeenCalledTimes(1);expect(text()).toContain(MODEL);
+ });
+ it('a double tap on 모범답안 다시 받기 asks only once',async()=>{
+  model.mockRejectedValueOnce(new Error('x'));
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  let release!:(v:any)=>void;model.mockImplementationOnce(()=>new Promise(r=>{release=r}));
+  const link=root.root.findAll((n:any)=>n.props.testID==='모범답안 다시 받기')[0];
+  await renderer.act(async()=>{link.props.onTouchEnd();link.props.onTouchEnd()});
+  await flush();
+  expect(model).toHaveBeenCalledTimes(2);expect(has('모범답안 다시 받기')).toBe(false);expect(text()).toContain('모범답안을 받고 있어요');
+  await renderer.act(async()=>{release({model:MODEL})});await flush();
+  expect(text()).toContain(MODEL);expect(model).toHaveBeenCalledTimes(2);
+ });
+ it('skips the automatic model answer when no AI calls are left',async()=>{
+  coach.mockImplementationOnce(async()=>{mockCalls.left=0;return {feedback:{good:'좋았어요',missed:'m',followUp:'f?'},verdict:{relevant:true,repetitive:false}}});
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(text()).toContain('좋았어요');expect(model).not.toHaveBeenCalled();
  });
  it('does not ask for a model answer the archive already has',async()=>{
   let a=upsertAttempt(emptyArchive(),{id:'old',at:'2026-11-01T00:00:00.000Z',day:'2026-11-01',topicId:TOPIC,topicTitle:'임원 면접',question:Q,answer:'지난번 답',answerChars:5,seconds:30});
@@ -136,6 +158,32 @@ describe('speaking session flow',()=>{
   expect(rec().readAloud?.model?.chars).toBe(spokenChars(MODEL));
   expect(mockArchive.a.attempts[0].readAloud.model).toBe(100);
  });
+ it('read-aloud waits while the focus timer runs, like answering',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  await setData(d=>({...d,bookTimer:{phase:'focus'}}));
+  const before=capture.mock.calls.length;
+  const b=root.root.findAll((n:any)=>n.props.testID==='고친 버전 소리 내어 따라 읽기')[0];
+  expect(b.props.onTouchEnd).toBeUndefined();
+  expect(text()).toContain('공부 타이머가 진행 중이에요');
+  expect(capture.mock.calls.length).toBe(before);
+ });
+ it('a double tap on read-aloud starts one capture',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  const before=capture.mock.calls.length,b=root.root.findAll((n:any)=>n.props.testID==='고친 버전 소리 내어 따라 읽기')[0];
+  await renderer.act(async()=>{b.props.onTouchEnd();b.props.onTouchEnd()});await flush();
+  expect(capture.mock.calls.length).toBe(before+1);
+ });
+ it('a double tap on 말로 답하기 starts one capture',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  const b=root.root.findAll((n:any)=>n.props.testID==='말로 답하기')[0];
+  await renderer.act(async()=>{b.props.onTouchEnd();b.props.onTouchEnd()});await flush();
+  expect(capture).toHaveBeenCalledTimes(1);
+ });
+ it('reads the recording setting from the store, not the hook default',async()=>{
+  mockArchive.a={...emptyArchive(),settings:{record:false}};mockArchive.hook=emptyArchive();
+  await mount({topicId:TOPIC,question:Q});await press('말로 답하기');
+  expect(capture.mock.calls[0][5]).toEqual({record:false});
+ });
  it('falls back to no recording when starting with recording fails',async()=>{
   capture.mockRejectedValueOnce(new Error('no recorder'));
   await mount({topicId:TOPIC,question:Q});await press('말로 답하기');
@@ -158,8 +206,18 @@ describe('speaking session flow',()=>{
   expect(mockArchive.a.attempts[0]).toMatchObject({followUpAnswer:r.followUpAnswer,creditedChars:r.creditedChars,minutes:r.minutes});
   expect(nav.replace).toHaveBeenCalledWith('EarnedReward',expect.objectContaining({id:r.id,kind:'speaking'}));
   await press('다시 연습할래요');
-  expect(mockArchive.a.questions[KEY].marked).toBe(true);
+  expect(mockArchive.a.questions[KEY]).toMatchObject({marked:true,reviewStage:0,dueDay:addDays(DAY,3)});
+  await press('다시 연습 표시 풀기');
+  expect(mockArchive.a.questions[KEY].marked).toBeUndefined();expect(mockArchive.a.questions[KEY].dueDay).toBeUndefined();
+  await press('다시 연습할래요');
   await press('같은 질문 다시 답하기');
   expect(nav.replace).toHaveBeenLastCalledWith('SpeakingSession',{topicId:TOPIC,question:Q});
+ });
+ it('finishing a due marked question moves it to the 7-day review',async()=>{
+  const a=upsertAttempt(emptyArchive(),{id:'old',at:'2026-11-01T00:00:00.000Z',day:'2026-11-01',topicId:TOPIC,topicTitle:'임원 면접',question:Q,answer:'지난번 답',answerChars:5,seconds:30});
+  mockArchive.a={...a,questions:{...a.questions,[KEY]:{...a.questions[KEY],marked:true,reviewStage:0,dueDay:addDays(DAY,-1)}}};
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();await press('건너뛰고 마치기');
+  expect(rec().status).toBe('settled');
+  expect(mockArchive.a.questions[KEY]).toMatchObject({marked:true,reviewStage:1,dueDay:addDays(DAY,7)});
  });
 });
