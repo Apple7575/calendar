@@ -3,13 +3,21 @@ jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native
 import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {DEFAULT_SPEECH_PROFILE,MAX_HINTS,RESTART_MS,speechHints,speechStartOptions} from '../lib/speechOptions';
+import {DEFAULT_SPEECH_PROFILE,MAX_HINTS,RESTART_MS,SPEAKING_SAMPLE_RATE,speechHints,speechStartOptions} from '../lib/speechOptions';
 import {loadSpeechLog,loadSpeechProfile,MAX_ENTRIES,saveSpeechLog,saveSpeechProfile,speechLogLines,type SpeechLogEntry} from '../lib/speechLog';
 
 const installed=(f:string)=>fs.readFileSync(path.join(__dirname,'../../node_modules/expo-speech-recognition',f),'utf8');
 
 describe('the settings',()=>{
- test('v1 is exactly what build 54 sent, and restarted after 300 ms',()=>{
+ test('record adds persisted pcm recordingOptions only when asked',()=>{
+ for(const p of ['v1','v2'] as const){
+  expect(speechStartOptions(p,'ko-KR')).not.toHaveProperty('recordingOptions');
+  expect(speechStartOptions(p,'ko-KR',[],true).recordingOptions).toEqual({persist:true,outputSampleRate:SPEAKING_SAMPLE_RATE,outputEncoding:'pcmFormatInt16'});
+ }
+ expect(SPEAKING_SAMPLE_RATE).toBe(8000);
+});
+
+test('v1 is exactly what build 54 sent, and restarted after 300 ms',()=>{
   expect(speechStartOptions('v1','ko-KR',['힌트'])).toEqual({lang:'ko-KR',interimResults:true,continuous:true});
   expect(RESTART_MS.v1).toBe(300);
  });

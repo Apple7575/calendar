@@ -40,7 +40,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const [question,setQuestion]=useState<string|undefined>(topic?nextSpeakingQuestion(data,topic,dayKey):undefined);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
- const stopper=useRef<(()=>Promise<string>)|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
+ const stopper=useRef<(()=>Promise<{text:string;audio:string[]}>)|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
  const listening=!!speaking&&!speaking.held;
  useKeepAwakeWhile(listening);
@@ -60,7 +60,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const hold=useCallback(async(message?:string)=>{
   const stop=stopper.current;stopper.current=null;
   let heard:string|undefined;
-  if(stop){try{heard=await stop()}catch{}}
+  if(stop){try{heard=(await stop()).text}catch{}}
   setSpeaking(s=>s&&!s.held?{...s,text:heard||s.text,secondsBefore:s.secondsBefore+(Date.now()-s.startedAt)/1000,held:true}:s);
   if(message)setError(message);
  },[]);
@@ -97,7 +97,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   const now=current.current;if(!now)return;
   const stop=stopper.current;stopper.current=null;
   let heard=now.text;
-  if(stop&&!now.held){setBusy(true);try{heard=(await stop())||heard}catch{}setBusy(false)}
+  if(stop&&!now.held){setBusy(true);try{heard=(await stop()).text||heard}catch{}setBusy(false)}
   const said=join(now.before,heard),seconds=now.secondsBefore+(now.held?0:(Date.now()-now.startedAt)/1000);
   if(spokenChars(said)<P.minChars){setSpeaking(null);setError('말한 내용이 거의 없어요. 다시 말해 주세요.');return}
   setSpeaking(null);
