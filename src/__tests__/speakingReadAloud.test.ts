@@ -17,6 +17,9 @@ describe('creditSpeakingReadAloud',()=>{
   expect(getDay(d,key).bonus?.speaking).toBe(5);
   expect(rec(d).readAloud?.improved).toEqual({chars:500,minutes:5,rewardDay:key});
  });
+ test('empty text changes nothing and keeps the credit',()=>{
+  const d=base();expect(creditSpeakingReadAloud(d,'a','improved','  ',at)).toBe(d);
+ });
  test('a second call for the same kind changes nothing',()=>{
   const d=creditSpeakingReadAloud(base(),'a','improved',text(500),at);
   expect(creditSpeakingReadAloud(d,'a','improved',text(500),at)).toBe(d);

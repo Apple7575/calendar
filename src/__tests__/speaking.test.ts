@@ -158,6 +158,15 @@ describe('spoken text',()=>{
  });
 });
 
+describe('typed text is not paid',()=>{
+ test('spoken empty pays nothing for the typed answer or follow-up',()=>{
+  let d=saveSpeakingAnswer(emptyData(),{id:'t',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:speech(800),spoken:'',seconds:60},at);
+  d=saveSpeakingFollowUp(d,'t',speech(400),'');
+  expect(record(d,'t')).toMatchObject({answerChars:0,followUpChars:0});
+  expect(record(settleSpeaking(d,'t',fine,at),'t').creditedChars).toBe(0);
+ });
+});
+
 describe('what is not counted',()=>{
  test('off the topic is paid',()=>{
   const d=settleSpeaking(answered(emptyData(),'a',1000,{relevant:false,repetitive:false}),'a',undefined,at);

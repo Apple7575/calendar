@@ -117,9 +117,9 @@ function whyUncounted(_data:RoutineData,_r:SpeakingRecord,_key:string):SpeakingU
  */
 export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:SpeakingVerdict,now=Date.now()):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
- const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=Math.floor((whole(r.answerChars)||spokenChars(r.answer))*weight);
+ const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=Math.floor((r.answerChars===undefined?spokenChars(r.answer):whole(r.answerChars))*weight);
  // Rounded down: English counts half, and a saved fraction would read back as 0 (whole()).
- const followUp=r.followUpAnswer?Math.floor((whole(r.followUpChars)||spokenChars(r.followUpAnswer))*SPEAKING_POLICY.followUpWeight*weight):0;
+ const followUp=r.followUpAnswer?Math.floor((r.followUpChars===undefined?spokenChars(r.followUpAnswer):whole(r.followUpChars))*SPEAKING_POLICY.followUpWeight*weight):0;
  const credited=uncounted?0:said+followUp;
  const {chars,steps,paid,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),credited);
  const settled:SpeakingRecord={...r,status:'settled',rewardDay:key,creditedChars:credited,stepsPaid:paid,minutes,...(followUpVerdict?{followUpVerdict}:{}),...(uncounted?{uncounted}:{})};
@@ -131,6 +131,7 @@ export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:Speak
 export function creditSpeakingReadAloud(data:RoutineData,id:string,kind:'improved'|'model',text:string,now=Date.now()):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.readAloud?.[kind])return data;
  const key=routineDay(new Date(now)),chars=Math.floor(spokenChars(text)*speakingCharWeight(r.topicId));
+ if(spokenChars(text)===0)return data;
  const {chars:left,steps,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),chars);
  const credit:SpeakingReadCredit={chars,minutes,rewardDay:key};
  const next:RoutineData={...data,speakingRecords:rows.map(x=>x===r?{...x,readAloud:{...x.readAloud,[kind]:credit}}:x)};
