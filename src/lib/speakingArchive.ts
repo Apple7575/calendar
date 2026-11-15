@@ -1,5 +1,5 @@
 import type {SpeakingFeedback,SpeakingRecord} from './speaking';
-import {spokenChars} from './speaking';
+import {spokenChars,letters as speechLetters} from './speaking';
 
 export const ARCHIVE_LIMITS={textWarnBytes:50*1024*1024,audioWarnBytes:2*1024**3,freeWarnBytes:5*1024**3,exportRemindDays:30,reviewFirstDays:3,reviewSecondDays:7} as const;
 export type AttemptScores={content:number;structure:number;delivery:number};
@@ -21,14 +21,53 @@ const num=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v);
 const validAttempt=(v:unknown):v is ArchiveAttempt=>isObj(v)&&str(v.id)&&str(v.at)&&str(v.day)&&str(v.topicId)&&str(v.topicTitle)&&str(v.question)&&str(v.answer)&&num(v.answerChars)&&num(v.seconds);
 const validQuestion=(v:unknown):v is ArchiveQuestion=>isObj(v)&&str(v.question)&&str(v.topicId)&&str(v.topicTitle);
 
+const nat=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0;
+const pct=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=100;
+const score=(v:unknown):v is number=>typeof v==='number'&&Number.isInteger(v)&&v>=1&&v<=5;
+function cleanFeedback(v:unknown):SpeakingFeedback|undefined{
+ if(!isObj(v)||!str(v.good)||!str(v.missed)||!str(v.followUp))return undefined;
+ return {good:v.good,missed:v.missed,followUp:v.followUp,...(str(v.goodKo)?{goodKo:v.goodKo}:{}),...(str(v.missedKo)?{missedKo:v.missedKo}:{}),...(str(v.followUpKo)?{followUpKo:v.followUpKo}:{})};
+}
+function cleanAudio(v:unknown):AttemptAudio[]|undefined{
+ if(!Array.isArray(v))return undefined;
+ const out:AttemptAudio[]=[];
+ for(const x of v)if(isObj(x)&&str(x.file)&&nat(x.bytes))out.push({file:x.file,bytes:x.bytes,...(num(x.seconds)?{seconds:x.seconds}:{})});
+ return out;
+}
+function cleanAttempt(v:unknown):ArchiveAttempt|null{
+ if(!validAttempt(v))return null;
+ const r=v as unknown as Record<string,unknown>,o:ArchiveAttempt={id:v.id,at:v.at,day:v.day,topicId:v.topicId,topicTitle:v.topicTitle,question:v.question,answer:v.answer,answerChars:v.answerChars,seconds:v.seconds};
+ if(str(r.spoken))o.spoken=r.spoken;
+ const fb=cleanFeedback(r.feedback);if(fb)o.feedback=fb;
+ if(str(r.improved))o.improved=r.improved;
+ if(str(r.progress))o.progress=r.progress;
+ if(str(r.followUpAnswer))o.followUpAnswer=r.followUpAnswer;
+ const sc=r.scores;if(isObj(sc)&&score(sc.content)&&score(sc.structure)&&score(sc.delivery))o.scores={content:sc.content,structure:sc.structure,delivery:sc.delivery};
+ const ra=r.readAloud;if(isObj(ra)){const k:{improved?:number;model?:number}={};if(pct(ra.improved))k.improved=ra.improved;if(pct(ra.model))k.model=ra.model;if(k.improved!==undefined||k.model!==undefined)o.readAloud=k;}
+ const au=cleanAudio(r.audio);if(au)o.audio=au;
+ if(nat(r.creditedChars))o.creditedChars=r.creditedChars;
+ if(nat(r.minutes))o.minutes=r.minutes;
+ return o;
+}
+function cleanQuestion(v:unknown):ArchiveQuestion|null{
+ if(!validQuestion(v))return null;
+ const r=v as unknown as Record<string,unknown>,o:ArchiveQuestion={key:questionKey(v.topicId,v.question),question:v.question,topicId:v.topicId,topicTitle:v.topicTitle};
+ if(str(r.model))o.model=r.model;
+ if(str(r.modelKo))o.modelKo=r.modelKo;
+ if(r.marked===true)o.marked=true;
+ if(r.reviewStage===0||r.reviewStage===1||r.reviewStage===2)o.reviewStage=r.reviewStage;
+ if(str(r.dueDay)&&/^\d{4}-\d{2}-\d{2}$/.test(r.dueDay))o.dueDay=r.dueDay;
+ return o;
+}
+
 export function parseArchive(raw:string|null):{archive:SpeakingArchive;broken:boolean}{
  if(raw===null)return {archive:emptyArchive(),broken:false};
  let j:unknown;try{j=JSON.parse(raw);}catch{return {archive:emptyArchive(),broken:true};}
  if(!isObj(j))return {archive:emptyArchive(),broken:true};
  const attempts:ArchiveAttempt[]=[],seen=new Set<string>();
- if(Array.isArray(j.attempts))for(const r of j.attempts)if(validAttempt(r)&&!seen.has(r.id)){seen.add(r.id);attempts.push(r);}
+ if(Array.isArray(j.attempts))for(const x of j.attempts){const r=cleanAttempt(x);if(r&&!seen.has(r.id)){seen.add(r.id);attempts.push(r);}}
  const questions:Record<string,ArchiveQuestion>={};
- if(isObj(j.questions))for(const [k,q] of Object.entries(j.questions))if(validQuestion(q))questions[k]={...q,key:k};
+ if(isObj(j.questions))for(const x of Object.values(j.questions)){const q=cleanQuestion(x);if(q&&!questions[q.key])questions[q.key]=q;}
  const s=isObj(j.settings)?j.settings:{};
  return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{})}};
 }
@@ -134,7 +173,7 @@ export function storageWarnings(s:{textBytes:number;audioBytes:number;freeBytes:
 }
 
 const LCS_CAP=2000;
-const letters=(t:string)=>Array.from(t.replace(/[\s\p{P}\p{S}]/gu,'').toLowerCase()).slice(0,LCS_CAP);
+const letters=(t:string)=>speechLetters(t.toLowerCase()).slice(0,LCS_CAP);
 /** 0-100: how much of the source letters were heard, in order (LCS / source letters). */
 export function readAloudMatch(source:string,heard:string):number{
  const s=letters(source),h=letters(heard);if(!s.length||!h.length)return 0;

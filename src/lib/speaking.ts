@@ -24,7 +24,7 @@ export const SPEAKING_UNCOUNTED_TEXT:Record<SpeakingUncounted,string>={
  unchecked:'AI 답변 없이 마쳐서 이번 글자는 인정되지 않았어요. 말한 내용은 남아요.',
 };
 
-const letters=(text:string)=>Array.from(text.replace(/[\s\p{P}\p{S}]/gu,''));
+export const letters=(text:string)=>Array.from(text.replace(/[\s\p{P}\p{S}]/gu,''));
 export const spokenChars=(text:string)=>letters(text).length;
 const whole=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0?n:0;
 /** Runs of 8 characters: long enough that natural speech seldom says the same one twice, even over many minutes. */

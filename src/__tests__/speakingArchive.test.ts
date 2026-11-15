@@ -23,7 +23,7 @@ describe('parseArchive',()=>{
   expect(parseArchive('{oops').archive).toEqual(emptyArchive());
  });
  it('skips broken attempts and questions',()=>{
-  const raw=JSON.stringify({version:1,attempts:[base(),{id:'x'},null,base({id:'a2',seconds:'no'})],questions:{[K]:{key:K,question:'q',topicId:'t',topicTitle:'T'},bad:{key:'bad'}},settings:{record:false},lastExportAt:'2026-10-01T00:00:00.000Z'});
+  const raw=JSON.stringify({version:1,attempts:[base(),{id:'x'},null,base({id:'a2',seconds:'no'})],questions:{[K]:{key:K,question:'What did you study?',topicId:'study',topicTitle:'공부'},bad:{key:'bad'}},settings:{record:false},lastExportAt:'2026-10-01T00:00:00.000Z'});
   const {archive,broken}=parseArchive(raw);
   expect(broken).toBe(false);
   expect(archive.attempts.map(a=>a.id)).toEqual(['a1']);
@@ -157,7 +157,7 @@ describe('exportMarkdown',()=>{
   let a=withA([base({scores:{content:4,structure:3,delivery:5},feedback:{good:'Nice',missed:'Detail',followUp:'Why?'},improved:'Better text'}),base({id:'a2',at:'2026-11-12T00:00:00.000Z',day:'2026-11-12'})]);
   a=setModelAnswer(a,K,'The model');
   const md=exportMarkdown(a);
-  for(const s of ['What did you study?','2026-11-10','2026-11-12','I studied math.','Nice','Detail','Better text','The model','12'])expect(md).toContain(s);
+  for(const s of ['What did you study?','2026-11-10','2026-11-12','I studied math.','Nice','Detail','Better text','The model','글자 12 · 30초'])expect(md).toContain(s);
   expect(md.indexOf('2026-11-10')).toBeLessThan(md.indexOf('2026-11-12'));
   expect(exportMarkdown(emptyArchive())).toEqual(expect.any(String));
  });
@@ -191,5 +191,30 @@ describe('readAloudMatch',()=>{
  it('caps long inputs',()=>{
   const s='a'.repeat(5000);
   expect(readAloudMatch(s,s)).toBe(100);
+ });
+});
+
+describe('parseArchive sanitizing',()=>{
+ it('drops malformed optional fields and never exports undefined',()=>{
+  const bad=base({feedback:{good:1,missed:'m',followUp:'f'},improved:5,progress:{},spoken:3,followUpAnswer:[],scores:{content:6,structure:3,delivery:3},readAloud:{improved:150,model:'x'},audio:[{file:'a.wav',bytes:-1},{file:'b.wav',bytes:1.5},{file:'ok.wav',bytes:9,seconds:2},null],creditedChars:-3,minutes:'5'});
+  const ok=base({id:'a2',feedback:{good:'g',missed:'m',followUp:'f',goodKo:7,missedKo:'미'},scores:{content:5,structure:1,delivery:3},readAloud:{improved:80},creditedChars:4,minutes:2});
+  const {archive}=parseArchive(JSON.stringify({version:1,attempts:[bad,ok]}));
+  const [b,g]=archive.attempts;
+  for(const f of ['feedback','improved','progress','spoken','followUpAnswer','scores','readAloud','creditedChars','minutes'])expect(b).not.toHaveProperty(f);
+  expect(b.audio).toEqual([{file:'ok.wav',bytes:9,seconds:2}]);
+  expect(g.feedback).toEqual({good:'g',missed:'m',followUp:'f',missedKo:'미'});
+  expect(g.scores).toEqual({content:5,structure:1,delivery:3});
+  expect(g.readAloud).toEqual({improved:80});
+  expect(g).toMatchObject({creditedChars:4,minutes:2});
+  expect(exportMarkdown(archive)).not.toContain('undefined');
+ });
+ it('derives question keys and cleans review fields',()=>{
+  const q={key:'wrong',question:'WHAT did you study?',topicId:'study',topicTitle:'공부',marked:'yes',reviewStage:7,dueDay:'soon',model:4};
+  const {archive}=parseArchive(JSON.stringify({version:1,attempts:[base()],questions:{whatever:q}}));
+  expect(Object.keys(archive.questions)).toEqual([K]);
+  const c=archive.questions[K];
+  expect(c.key).toBe(K);expect(c.marked).toBeUndefined();expect(c.reviewStage).toBeUndefined();expect(c.dueDay).toBeUndefined();expect(c.model).toBeUndefined();
+  const good=parseArchive(JSON.stringify({version:1,attempts:[base()],questions:{x:{...q,marked:true,reviewStage:1,dueDay:'2026-11-20'}}})).archive.questions[K];
+  expect(good).toMatchObject({marked:true,reviewStage:1,dueDay:'2026-11-20'});
  });
 });
