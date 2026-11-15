@@ -6,7 +6,7 @@ import {addLinkProgram,draftLinkEpisode,fetchLinkSource,makeLinkEpisode,saveLink
 import {useTheme} from '../../theme/ThemeContext';
 import {RadioCover} from './RadioCovers';
 import {useTrailView} from './useTrailView';
-import {Copy,Link,Notice,Page} from './ui';
+import {Copy,Icon,Link,Notice,Page} from './ui';
 import {GlassButton} from './radio/GlassButton';
 import {PillButton} from './radio/PillButton';
 
@@ -61,7 +61,7 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
   <View style={s.header}><GlassButton icon="chevron-back" label="뒤로" onPress={back}/>{step==='edit'?<Pressable accessibilityRole="switch" accessibilityState={{checked:showKo}} accessibilityLabel="한글 해석 보기" onPress={()=>setShowKo(v=>!v)} style={[s.small,{borderColor:c.border,backgroundColor:c.card}]}><Text style={{color:c.text,fontSize:13,fontWeight:'700'}}>{showKo?'한글 숨김':'한글 보기'}</Text></Pressable>:null}</View>
   <Text accessibilityRole="header" style={[s.big,{color:c.text}]}>{title}</Text>
  </View>;
- const choice=(on:boolean)=>[s.choice,{borderColor:on?c.primary:c.border,backgroundColor:on?c.primarySoft:c.card}]; // 고른 칸은 얇은 보라 테두리
+ const choice=(on:boolean)=>[s.choice,{borderColor:on?c.primary:c.border,borderWidth:on?1.5:StyleSheet.hairlineWidth*2,backgroundColor:isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.04)'}]; // 유리 카드: 고르면 보라 테두리+체크
 
  if(step==='link'){
   const programs:{id:LinkProgramId;title:string;sub:string}[]=[
@@ -86,11 +86,11 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
    <View accessibilityRole="radiogroup" style={{gap:8}}>
     {programs.map(p=><Pressable key={p.id} accessibilityRole="radio" accessibilityState={{checked:program===p.id}} onPress={()=>{setProgram(p.id);setAddingProgram(false)}} style={choice(program===p.id)}>
      <View style={{flex:1,gap:2}}><Text style={{color:c.text,fontSize:16,fontWeight:'700'}}>{p.title}</Text><Text style={{color:c.textMuted,fontSize:12}}>{p.sub}</Text></View>
-     <View style={[s.dot,program===p.id?{borderWidth:6,borderColor:c.primary,backgroundColor:onPrimary}:{borderWidth:2,borderColor:c.border}]}/>
+     {program===p.id?<Icon name="checkmark-circle" size={22} color={c.primary}/>:<View style={[s.dot,{borderWidth:2,borderColor:c.border}]}/>}
     </Pressable>)}
     <Pressable accessibilityRole="radio" accessibilityState={{checked:program==='new'}} onPress={()=>{setProgram('new');setAddingProgram(true)}} style={choice(program==='new')}>
      <View style={{flex:1,gap:2}}><Text style={{color:c.text,fontSize:16,fontWeight:'700'}}>+ 새 프로그램 만들기</Text><Text style={{color:c.textMuted,fontSize:12}}>이름을 정해요 (예: 경제 뉴스)</Text></View>
-     <View style={[s.dot,program==='new'?{borderWidth:6,borderColor:c.primary,backgroundColor:onPrimary}:{borderWidth:2,borderColor:c.border}]}/>
+     {program==='new'?<Icon name="checkmark-circle" size={22} color={c.primary}/>:<View style={[s.dot,{borderWidth:2,borderColor:c.border}]}/>}
     </Pressable>
     {addingProgram&&program==='new'?<TextInput accessibilityLabel="새 프로그램 이름" value={newName} onChangeText={setNewName} placeholder="프로그램 이름" placeholderTextColor={c.textMuted} maxLength={30} style={[s.input,{borderColor:c.border,backgroundColor:c.inputBg,color:c.text}]}/>:null}
    </View>

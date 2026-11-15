@@ -7,9 +7,10 @@ import {LongRadioTranscriptRow} from '../features/routine/LongRadioTranscriptRow
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
+jest.mock('../features/routine/radio/PillButton',()=>({PillButton:({label,accessibilityLabel,onPress,disabled,loading}:any)=>require('react').createElement(require('react-native').Text,{accessibilityLabel:accessibilityLabel??label,onPress:disabled||loading?undefined:onPress,disabled},label)}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:{text:'#111',textMuted:'#555',surface:'#fff',card:'#eee',border:'#aaa',primary:'#157',primarySoft:'#def',inputBg:'#eee'}})}));
-jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,View}=require('react-native');return {Copy:({children,...p}:any)=>R.createElement(Text,p,children),Notice:({children}:any)=>R.createElement(Text,null,children),CardView:({children}:any)=>R.createElement(View,null,children),Action:({label,accessibilityLabel,onPress,disabled,loading}:any)=>R.createElement(Text,{accessibilityLabel:accessibilityLabel??label,onPress:disabled||loading?undefined:onPress,disabled},label),Link:({label,onPress}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress},label)};});
+jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,View}=require('react-native');return {Copy:({children,...p}:any)=>R.createElement(Text,p,children),Notice:({children}:any)=>R.createElement(Text,null,children),CardView:({children}:any)=>R.createElement(View,null,children),Link:({label,onPress}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress},label)};});
 const mockRoutine:any={data:null,ready:true,accountId:'fake-account',update:jest.fn()};
 const mockSuggest=jest.fn();
 jest.mock('../lib/wordMeaningAI',()=>({WORD_LIMIT:40,suggestWordMeaning:(...a:any[])=>mockSuggest(...a)}));

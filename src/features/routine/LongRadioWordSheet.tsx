@@ -5,7 +5,8 @@ import {ExperienceModal as Modal} from './ExperienceModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
-import {Action,CardView,Copy,Notice} from './ui';
+import {CardView,Copy,Notice} from './ui';
+import {PillButton} from './radio/PillButton';
 import {InfoTip} from './InfoTip';
 import type {RadioTextRange} from './LongRadioTranscriptRow';
 import {getRadioWordPreview,radioWordMeaning,readRadioSelection,saveRadioWord,type RadioWordPreview,type RadioWordSource} from './longRadioWordCapture';
@@ -102,7 +103,7 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
       <InfoTip inline label="단어 저장 도움말" text={saved?['추가 보상은 없어요.','재생 위치는 바꾸지 않았어요.']:['내 단어에는 단어와 확인한 뜻만 저장해요.','원문은 여기서 참고해요.']}><Copy variant="section">단어 저장</Copy></InfoTip>
       {saved?<>
        <Notice tone="success">단어장에 저장했어요. 내 단어에서 공부할 수 있어요.</Notice>
-       <Action label="닫기" onPress={close}/>
+       <PillButton label="닫기" onPress={close}/>
       </>:<>
        <Copy muted>{source.program.title} · {source.index+1}번째 원문</Copy>
        {quick?<>
@@ -129,12 +130,12 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
        </>}
        {error?<Notice tone="error">{error}</Notice>:null}
        {!ready?<Copy muted>기록을 불러온 뒤 저장할 수 있어요.</Copy>:null}
-       {quick?<Action label={error?'다시 저장':'단어장에 저장'} loading={saving} disabled={!ready||saving||duplicate} onPress={saveNow}/>
+       {quick?<PillButton label={error?'다시 저장':'단어장에 저장'} loading={saving} disabled={!ready||saving||duplicate} onPress={saveNow}/>
        :preview?<>
-        <Action label={error?'다시 저장':'단어장에 저장'} loading={saving} disabled={!ready||saving} onPress={()=>void save()}/>
-        <Action secondary label="내용 수정" disabled={saving} onPress={()=>{setPreview(null);setError('')}}/>
-       </>:<Action label="저장 전 미리보기" disabled={!ready} onPress={inspect}/>}
-       <Action secondary label="취소" disabled={saving} onPress={close}/>
+        <PillButton label={error?'다시 저장':'단어장에 저장'} loading={saving} disabled={!ready||saving} onPress={()=>void save()}/>
+        <PillButton secondary label="내용 수정" disabled={saving} onPress={()=>{setPreview(null);setError('')}}/>
+       </>:<PillButton label="저장 전 미리보기" disabled={!ready} onPress={inspect}/>}
+       <PillButton secondary label="취소" disabled={saving} onPress={close}/>
       </>}
      </ScrollView>
     </SafeAreaView>
