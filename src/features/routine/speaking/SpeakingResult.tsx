@@ -12,6 +12,7 @@ import {GlassFill,GlassPopover,usePopoverAnchor} from '../radio/GlassPopover';
 import {mixHex} from '../radio/ArtBackdrop';
 import {Icon} from '../ui';
 import {SpeakingAudioButton} from '../SpeakingAudioButton';
+import {audioSeconds,mmss} from '../../../lib/speakingHistoryText';
 import {FG,MUTED,PopRow} from './SpeakingShell';
 import {SpeakPill} from './SpeakingRows';
 import {SPEAKING_ACCENT,SPEAKING_ACCENT_SOFT,SPEAKING_ON_ACCENT} from './speakingTheme';
@@ -108,7 +109,7 @@ export function SpeakingResult(p:SpeakingResultProps){
   :<View style={s.script}>
    <Text style={s.meta}>{'내가 말한 내용 · '+(r.answerChars??0).toLocaleString('ko-KR')+'자'+((r.answerChars??0)>r.answer.length?' · 긴 답변은 앞부분만 저장해요':'')}</Text>
    <Text style={s.mine}>{r.answer}</Text>
-   <SpeakingAudioButton audio={a?.audio}/>
+   {a?.audio?.length?<SpeakingAudioButton audio={a.audio} pill="soft" text={'내 목소리 '+mmss(audioSeconds(a))}/>:null}
   </View>;
  return <View style={s.fill}>
   <SafeAreaView edges={['top']} style={s.fill}>

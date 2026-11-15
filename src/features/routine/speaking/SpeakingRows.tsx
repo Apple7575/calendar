@@ -1,7 +1,11 @@
 import React from 'react';
 import {Pressable,StyleSheet,Text,View} from 'react-native';
 import {useTheme} from '../../../theme/ThemeContext';
-import {GlassFill} from '../radio/GlassPopover';
+import {LinearGradient} from 'expo-linear-gradient';
+import {GlassFill,measureAnchor,type Anchor} from '../radio/GlassPopover';
+import {GlassButton} from '../radio/GlassButton';
+import {mixHex} from '../radio/ArtBackdrop';
+import {coverTint} from '../RadioCovers';
 import {RadioCover} from '../RadioCovers';
 import {Icon} from '../ui';
 import {SPEAKING_ACCENT,SPEAKING_ON_ACCENT} from './speakingTheme';
@@ -47,7 +51,17 @@ export function GlassCard({children,style}:{children:React.ReactNode;style?:obje
  return <View style={[s.glass,style]}><GlassFill radius={18}/>{children}</View>;
 }
 
+/** 질문·회차 머리: 표지 대표색 → 검정 그라데이션, 글래스 ‹ ⋯. 아래 내용(children)은 그 위에. */
+export function TintHero({cover,onBack,onMore,moreLabel='메뉴',children}:{cover:string;onBack:()=>void;onMore?:(a:Anchor)=>void;moreLabel?:string;children:React.ReactNode}){
+ const ref=React.useRef<View>(null),tint=coverTint(cover);
+ return <View style={s.bleed}><LinearGradient colors={[tint,mixHex(tint,'#000000',.6),'#000000']} locations={[0,.8,1]} style={s.hero}>
+  <View style={s.heroTop}><GlassButton dark icon="chevron-back" label="뒤로" onPress={onBack}/>{onMore?<View ref={ref} collapsable={false}><GlassButton dark icon="ellipsis-horizontal" label={moreLabel} onPress={()=>measureAnchor(ref,onMore)}/></View>:null}</View>
+  {children}
+ </LinearGradient></View>;
+}
+
 const s=StyleSheet.create({
+ bleed:{marginHorizontal:-16},hero:{paddingHorizontal:16,paddingBottom:18,gap:8},heroTop:{flexDirection:'row',justifyContent:'space-between',paddingTop:4,marginBottom:6},
  pill:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,borderRadius:999,alignSelf:'flex-start'},pillBig:{alignSelf:'stretch'},
  headRow:{flexDirection:'row',alignItems:'center',gap:6},head:{fontSize:22,fontWeight:'700'},headCount:{fontSize:15,fontWeight:'600'},
  line:{flexDirection:'row',alignItems:'flex-start',gap:14,paddingVertical:14},lineText:{flex:1,minWidth:0,gap:3},lineRight:{alignItems:'flex-end',gap:6,flexDirection:'row'},

@@ -75,8 +75,20 @@ describe('내 질문 기록',()=>{
   expect(text()).toContain('오늘 다시 답해 볼 질문');
   await press('question-row:'+kb);
   expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingQuestion',{key:kb});
-  await press('말하기 설정');
+  await press('기록 메뉴');await press('말하기 설정');
   expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSettings');
+ });
+ it('filters to the marked questions and groups by topic, and answers a due one from its card',async()=>{
+  put(att('a1','오래된 표시 질문','2026-10-01T01:00:00.000Z'),att('c1','최근 질문','2026-11-14T01:00:00.000Z'));
+  mockArchive.a=setMarked(mockArchive.a,questionKey(T,'오래된 표시 질문'),true,addDays(DAY,-5));
+  await mount(<SpeakingHistoryScreen navigation={mockNav as any} route={route('SpeakingHistory')}/>);
+  expect(text()).toContain('전체 2');expect(text()).toContain('다시 연습 1');
+  await press('다시 연습 1');
+  expect(ids('question-row:')).toEqual(['question-row:'+questionKey(T,'오래된 표시 질문')]);
+  await press('주제별');
+  expect(ids('question-row:')).toHaveLength(2);
+  await press('오래된 표시 질문 답하기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{topicId:T,question:'오래된 표시 질문'});
  });
 });
 
@@ -86,15 +98,15 @@ describe('질문 상세',()=>{
   put(att('q1',Q,'2026-11-01T01:00:00.000Z',{scores:{content:2,structure:3,delivery:3}}),att('q2',Q,'2026-11-05T01:00:00.000Z'));
   await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);
   expect(has('score-chart')).toBe(false);
-  expect(ids('attempt-row:')).toEqual(['attempt-row:q1','attempt-row:q2']);
+  // newest first, like the radio episode list
+  expect(ids('attempt-row:')).toEqual(['attempt-row:q2','attempt-row:q1']);
   await renderer.act(async()=>{put({id:'q2',scores:{content:4,structure:4,delivery:3}});mockArchive.listeners.forEach(l=>l())});
   expect(has('score-chart')).toBe(true);
  });
  it('compares the first and latest answers and marks the new sentences',async()=>{
   put(att('q1',Q,'2026-11-01T01:00:00.000Z',{answer:'저는 일정을 맞췄어요.'}),att('q2',Q,'2026-11-03T01:00:00.000Z',{answer:'중간 답이에요.'}),att('q3',Q,'2026-11-09T01:00:00.000Z',{answer:'저는 일정을 맞췄어요. 매주 회의를 열었어요.'}));
   await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);
-  expect(has('speaking-compare')).toBe(false);
-  await press('1회차와 최근 회차 나란히 보기');
+  // 1회차와 최근 나란히는 늘 펼쳐 둔다(11/15)
   expect(has('speaking-compare')).toBe(true);
   const fresh=uniq(root.root.findAll((n:any)=>n.props.testID==='new-sentence').map((n:any)=>String(n.props.children).trim()));
   expect(fresh).toEqual(['매주 회의를 열었어요']);

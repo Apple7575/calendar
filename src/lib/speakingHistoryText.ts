@@ -14,3 +14,5 @@ export function durationLabel(seconds:number):string{
 export const audioBytes=(t:Pick<ArchiveAttempt,'audio'>)=>(t.audio??[]).reduce((n,a)=>n+a.bytes,0);
 /** Seconds of the kept recording; falls back to the speaking time when the pieces carry no length. */
 export const audioSeconds=(t:Pick<ArchiveAttempt,'audio'|'seconds'>)=>{const known=(t.audio??[]).every(a=>typeof a.seconds==='number');return known&&t.audio?.length?t.audio.reduce((n,a)=>n+(a.seconds??0),0):t.seconds;};
+/** 2:10 (녹음 알약 글) */
+export const mmss=(seconds:number)=>{const s=Math.max(0,Math.floor(seconds));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
