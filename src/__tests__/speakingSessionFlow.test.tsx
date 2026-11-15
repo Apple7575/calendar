@@ -341,6 +341,13 @@ describe('speaking session · new design (11/15)',()=>{
   await remount({recordId:rec().id});
   expect(result().props.animate).toBeNull();
  });
+ it('a double tap on 보내기 saves one answer and asks the coach once',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');
+  const b=tappable('보내기');
+  await renderer.act(async()=>{tap(b);tap(b)});await flush();
+  expect(speakingRecords(mockStore.data)).toHaveLength(1);expect(coach).toHaveBeenCalledTimes(1);
+ });
  it('처음부터 restarts reading without crediting what was read so far',async()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   await press('고친 답');await press('고친 버전 소리 내어 따라 읽기');

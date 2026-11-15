@@ -174,5 +174,5 @@ const s=StyleSheet.create({
  readRow:{gap:6,marginTop:4},
  bar:{position:'absolute',left:16,right:16,bottom:28,flexDirection:'row',alignItems:'center',gap:10,padding:6,borderRadius:30,overflow:'hidden',borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.16)'},
  star:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.12)'},
- second:{minHeight:48,paddingHorizontal:14,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.12)',maxWidth:170},secondText:{color:FG,fontSize:14,fontWeight:'700'},
+ second:{minHeight:48,paddingHorizontal:14,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.12)',maxWidth:190},secondText:{color:FG,fontSize:14,fontWeight:'700'},
 });

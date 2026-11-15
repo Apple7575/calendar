@@ -57,7 +57,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
  const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState<Anchor>(null),[tab,setTab]=useState<ResultTab>('coach'),[fresh,setFresh]=useState<string|null>(null),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
- const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false);
+ const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false),sending=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
@@ -180,7 +180,12 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   const nd:Draft={kind:now.kind,heard:said,text:join(now.beforeText??now.before,heard),seconds};setDraft(nd);keepDraft(nd);
  };
  /** Saves the fixed text for the record and the AI; the characters paid are the ones heard. */
+ /** A double tap on 보내기 saves once. */
  const send=async()=>{
+  if(sending.current)return;sending.current=true;
+  try{await sendNow()}finally{sending.current=false}
+ };
+ const sendNow=async()=>{
   const d=draft,edited=d?.text.trim();if(!d||!edited||busy)return;
   if(d.kind==='answer'){
    if(!question||!topic)return;
@@ -327,12 +332,12 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    {fb||settled?blockedNotice:null}
    {!settled&&!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
-   {busy&&!fb?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
+   {busy&&fb?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
   </>;
   const bar=settled?{mark:saved?{on:!!saved.marked,onPress:()=>void toArchive(a=>setMarked(a,key,!saved.marked,dayKey))}:undefined,primary:again?{label:'한 번 더 말하기',icon:'mic' as const,onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id})}:undefined}
-   :busy?{}:!fb?{primary:{label:'AI 답변 다시 받기',disabled:!callsLeft,onPress:()=>void askCoach(r.id,r.topicId,r.question,r.answer)},secondary:{label:'연습만 마치기',onPress:()=>void finish(r)}}
+   :busy?{}:!fb?{primary:{label:'AI 답변 다시 받기',disabled:!callsLeft,onPress:()=>void askCoach(r.id,r.topicId,r.question,r.answer)},secondary:{label:'글자 인정 없이 마치기',onPress:()=>void finish(r)}}
    :waiting?{primary:{label:'다시 확인하고 마치기',disabled:!callsLeft,onPress:()=>void finish(r,waiting)},secondary:{label:'되묻는 답변 빼고 마치기',onPress:()=>void finish(r)}}
-   :{primary:{label:'되묻는 질문에 답하기',icon:'mic' as const,disabled:!callsLeft||blocked,onPress:()=>void listen('followUp')},secondary:{label:'건너뛰고 마치기',onPress:()=>void finish(r)}};
+   :{primary:{label:'되묻는 질문에 답하기',icon:'mic' as const,disabled:!callsLeft,onPress:()=>void listen('followUp')},secondary:{label:'건너뛰고 마치기',onPress:()=>void finish(r)}};
   return <SpeakingThemed><SpeakingResult record={record} attempt={attempt} previousScores={prevScores} cover={cover} n={n} earnText={earnText} earnSub={earnSub} uncounted={settled&&record.uncounted?SPEAKING_UNCOUNTED_TEXT[record.uncounted]:undefined}
    tab={tab} onTab={setTab} animate={fresh===record.id+':'+record.status?fresh:null} missedLabel={missedLabel} busy={busy} modelBusy={modelBusy} model={model}
    onRetryModel={fb&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}}
@@ -357,6 +362,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
      <Text style={st.kicker}>이번 질문</Text>
      <Text {...koreanTitle.props} accessibilityRole="header" style={st.qbig}>{question}</Text>
      {times||marked?<View style={st.chips}>{times?<Chip text={times+'번 답했어요'}/>:null}{marked?<Chip on text="다시 연습 표시"/>:null}</View>:null}
+     {topic?.notice?<Text style={st.note}>{topic.notice}</Text>:null}
     </>
     :asking?<View style={{gap:8}}>
      <Text style={st.kicker}>{topic?.ask?.label??'어떤 주제로 말할까요?'}</Text>
