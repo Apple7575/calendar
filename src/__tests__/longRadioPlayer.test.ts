@@ -128,9 +128,7 @@ test('a real clip that stops moving (call, alarm) pauses the radio with a notice
     expect(longRadioState()).toMatchObject({status: 'paused', stalled: true, index: 0});
     await resumeLongRadio();
     expect(longRadioState()).toMatchObject({status: 'playing', stalled: false});
-    // Task R: the next sentence (b) was loaded ahead while a moved; the stall pause unloaded it without playing it
-    expect(clips().filter(s => s.playAsync.mock.calls.length).map(s => s.source)).toEqual(['file-a', 'file-a']);
-    for (const b of clips().filter(s => s.source === 'file-b')) { expect(b.unloadAsync).toHaveBeenCalled(); expect(b.playAsync).not.toHaveBeenCalled(); }
+    expect(clips().map(s => s.source)).toEqual(['file-a', 'file-a']);
   } finally { jest.useRealTimers(); }
 });
 

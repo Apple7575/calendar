@@ -35,7 +35,16 @@ export const speechPitch=()=>av().PitchCorrectionQuality?.High;
 let status: LongRadioStatus = 'idle', index = 0, queue: readonly LongSentence[] = [], resolver: LongResolver = () => null;
 let rate = 1, stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog: ReturnType<typeof setInterval> | null = null;
 /** Task R watch state: clip length, when buffering began, when the current load began (0 = not loading), the sentence already retried once. */
-let lastDur = 0, bufferSince = 0, loadingSince = 0, retried = -1;
+let lastDur = 0, bufferSince = 0, loadingSince = 0, retried = -1, moved = false;
+/** Watchdog skips in a row (reset by real progress or a user action), and when the silent loop was last retried. */
+let skips = 0, keepRetryAt = 0;
+/** Why the program last stopped: 'finished' = played to the end; 'failed' = nothing more would play; 'stuck' = the watchdog gave up (paused, not finished). null while on. */
+export type LongRadioEndReason = 'finished' | 'failed' | 'stuck' | null;
+let endReason: LongRadioEndReason = null;
+/** Task R: the watchdog skips at most this many stuck sentences in a row, then pauses with an error. */
+export const MAX_DOG_SKIPS = 2;
+/** Task R: the silent loop is retried at most once per this long. */
+export const KEEP_RETRY_MS = 30000;
 let clip: AudioType.Sound | null = null, clipFake = false, keep: AudioType.Sound | null = null, keepSource: Source | null = null, between = false, run = 0;
 const listeners = new Set<() => void>();
 let commands:Promise<void>=Promise.resolve(),media:RadioMediaSession|null=null;
@@ -72,10 +81,11 @@ async function until<T>(work: Promise<T>, token: number, late?: (value: T) => vo
   return Promise.race([kept, cancelled]) as Promise<T | typeof CANCELLED>;
 }
 /** Waits at most `ms` for native cleanup, so a stuck pause/unload cannot block the next sentence. */
-const soft = (work: unknown, ms = 1000) => new Promise<void>(done => {
-  const timer = setTimeout(done, ms);
-  Promise.resolve(work).then(() => { clearTimeout(timer); done(); }, () => { clearTimeout(timer); done(); });
+const settle = (work: unknown, ms = 1000) => new Promise<'ok' | 'fail' | 'timeout'>(done => {
+  const timer = setTimeout(() => done('timeout'), ms);
+  Promise.resolve(work).then(() => { clearTimeout(timer); done('ok'); }, () => { clearTimeout(timer); done('fail'); });
 });
+const soft = async (work: unknown, ms = 1000) => { await settle(work, ms); };
 const quiet = (sound: AudioType.Sound) => { try { sound.setOnPlaybackStatusUpdate(null); } catch { /* already gone */ } void Promise.resolve().then(() => sound.unloadAsync()).catch(() => {}); };
 
 // ---- Task R: the next sentence, loaded (paused, current speed) while this one plays. ----
@@ -138,10 +148,10 @@ async function mediaTransport(action:()=>Promise<void>,expected:LongRadioStatus)
   return success;
 }
 /** stalled: the radio stopped itself because the sound went quiet (call, alarm...); keepFailed: the silent loop would not start, so the screen-off play may break. */
-export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;error:string|null};
-let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError};
+export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;error:string|null;endReason:LongRadioEndReason};
+let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
 function changed() {
-  snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError};
+  snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
   media?.update({status,playing:mediaPlaying,loading:mediaLoading,title:mediaTitle,episode:`${mediaEpisode} · ${index+1}/${queue.length}`,index,total:queue.length,rate});
   for (const fn of listeners) fn();
 }
@@ -150,7 +160,7 @@ export function subscribeLongRadio(fn: () => void) { listeners.add(fn); return (
 
 async function setAlive(value: boolean) {
   setRadioKeepsAudioAlive(value);
-  await av().setAudioModeAsync({...playbackAudioMode(),...(value?{interruptionModeIOS:1}:{})}).catch(() => {});
+  await soft(av().setAudioModeAsync({...playbackAudioMode(),...(value?{interruptionModeIOS:1}:{})}), 2000);
 }
 async function unloadClip() {
   const old = clip; clip = null; clipFake = false; mediaPlaying=false;
@@ -159,6 +169,8 @@ async function unloadClip() {
 /** Task R: the silent loop failed earlier (keepFailed). Before the next sentence, set the audio mode again and try the loop once more. */
 async function ensureKeep(token: number) {
   if (!keepFailed || !keepSource || token !== run) return;
+  if (keepRetryAt && Date.now() - keepRetryAt < KEEP_RETRY_MS) return;
+  keepRetryAt = Date.now();
   note('keep-retry');
   await setAlive(true); if (token !== run) return;
   try {
@@ -166,7 +178,8 @@ async function ensureKeep(token: number) {
     if (made === CANCELLED) return;
     if (token !== run) { quiet(made.sound); return; }
     const old = keep; keep = made.sound; if (old) quiet(old);
-    await keep.playAsync();
+    const played = await settle(keep.playAsync(), 1500);
+    if (played !== 'ok') { note('keep-failed', played); return; }
     keepFailed = false; note('keep-ok'); changed();
   } catch { note('keep-failed'); }
 }
@@ -192,7 +205,7 @@ function advance(sound: AudioType.Sound, at: number, token: number, why: string)
 }
 function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number) {
   if (maxMs !== undefined) { setTimeout(() => { if (clip === sound) advance(sound, at, token, 'timer'); }, maxMs); return; }
-  lastAt = Date.now(); lastPos = -1; lastDur = 0; bufferSince = 0;
+  lastAt = Date.now(); lastPos = -1; lastDur = 0; bufferSince = 0; moved = false;
   sound.setOnPlaybackStatusUpdate(s => {
     if(token!==run||clip!==sound||status!=='playing')return;
     if (!s.isLoaded) { if (s.error) advance(sound, at, token, `error ${String(s.error).slice(0, 60)}`); return; }
@@ -201,6 +214,7 @@ function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number
     if (typeof s.durationMillis === 'number' && s.durationMillis > 0) lastDur = s.durationMillis;
     if (pos !== lastPos) {
       if (loadingSince && pos > 0) { note('first-pos', `${pos}ms`); loadingSince = 0; retried = -1; }
+      if (pos > 0) { moved = true; skips = 0; }
       lastPos = pos; lastAt = now; bufferSince = 0;
     } else if (s.isBuffering) {
       // Buffering counts as progress only for a while: a load that never starts must still be caught.
@@ -208,7 +222,7 @@ function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number
       if (now - bufferSince <= BUFFER_GRACE_MS) lastAt = now;
     }
     if (s.didJustFinish) { advance(sound, at, token, 'finish'); return; }
-    if (lastDur && lastDur - pos <= END_SLACK_MS && !s.isPlaying && !s.isBuffering && s.shouldPlay !== false) { advance(sound, at, token, `stopped-at-end pos=${pos} dur=${lastDur}`); return; }
+    if (moved && lastDur && lastDur - pos <= END_SLACK_MS && !s.isPlaying && !s.isBuffering && s.shouldPlay !== false) { advance(sound, at, token, `stopped-at-end pos=${pos} dur=${lastDur}`); return; }
     if(!mediaLoading&&!s.isPlaying&&!s.isBuffering&&s.shouldPlay===false){void pauseLongRadio();return}
     if (s.isPlaying && pos > 0) prepareNext(at, token);
   });
@@ -235,9 +249,20 @@ function startDog(token: number) {
 function recover() {
   const target = between ? index + 1 : index;
   if (retried !== target) { retried = target; note('dog-retry', `#${target}`); restart(target); return; }
-  retried = -1; note('dog-skip', `#${target}`); restart(target + 1);
+  retried = -1;
+  // Never skip forever, and never end the program by skipping past the last sentence: that is not a real finish.
+  if (skips >= MAX_DOG_SKIPS || target + 1 >= queue.length) { giveUp(target); return; }
+  skips++; note('dog-skip', `#${target} (${skips}/${MAX_DOG_SKIPS})`); restart(target + 1);
 }
-/** Like a seek, but from the watchdog: drops whatever load is hanging and starts `to` (past the end = the program ends). */
+/** The watchdog stops trying: paused on the stuck sentence with a notice. Resume loads it again. */
+function giveUp(at: number) {
+  const token = bump(); stopDog();
+  note('dog-give-up', `#${at}`);
+  status = 'paused'; stalled = true; endReason = 'stuck'; index = at; between = false; skips = 0; loadingSince = 0;
+  mediaPlaying = false; mediaLoading = false; mediaError = '소리를 불러오지 못해 멈췄어요. 이어 듣기를 눌러 주세요.'; changed();
+  void command(async () => { if (token !== run) return; await unloadClip(); await soft(keep?.pauseAsync()); if (token === run) await setAlive(false); });
+}
+/** Like a seek, but from the watchdog: drops whatever load is hanging and starts `to`. */
 function restart(to: number) {
   const token = bump();
   stalled = false; between = false; mediaPlaying = false; mediaLoading = true; mediaError = null; loadingSince = Date.now(); changed();
@@ -291,7 +316,7 @@ async function playFrom(start: number, token: number) {
     if (await playClip(sound, i, token, found.maxMs)) return;
     if (token !== run) return;
   }
-  if (token === run) {if(start<queue.length)mediaError='녹음을 재생하지 못했어요. 다시 시작해 주세요.';note('end-of-program');bump();stopDog();status='idle';index=0;queue=[];between=false;stalled=false;keepFailed=false;loadingSince=0;mediaPlaying=false;mediaLoading=false;changed();await clearSounds();await setAlive(false)}
+  if (token === run) {endReason=start<queue.length?'failed':'finished';if(start<queue.length)mediaError='녹음을 재생하지 못했어요. 다시 시작해 주세요.';note('end-of-program',endReason);bump();stopDog();status='idle';index=0;queue=[];between=false;stalled=false;keepFailed=false;loadingSince=0;mediaPlaying=false;mediaLoading=false;changed();await clearSounds();await setAlive(false)}
 }
 
 async function clearSounds(){await unloadClip();const old=keep;keep=null;if(old)await soft(old.unloadAsync())}
@@ -307,15 +332,15 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
     play:()=>mediaTransport(resumeLongRadio,'playing'),pause:()=>mediaTransport(pauseLongRadio,'paused'),
     next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(()=>seekLongRadio(index-1),'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
   const mediaSession=media;
-  queue = sentences; resolver = resolve; keepSource = keepalive; retried = -1; loadingSince = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  queue = sentences; resolver = resolve; keepSource = keepalive; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('start', `${sentences.length} sentences`);
   return command(async()=>{
-    try{await mediaSession.ready}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}
+    try{if(await until(mediaSession.ready,token)===CANCELLED)return}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}
     await clearSounds();if(token!==run)return;await setAlive(true);if(token!==run)return;
     try {
       const made=await until(av().Sound.createAsync(keepalive,{shouldPlay:false,isLooping:true,volume:0}),token,({sound})=>quiet(sound));
       if(made===CANCELLED)return;
-      if(token!==run){quiet(made.sound);return}keep=made.sound;await keep.playAsync();
+      if(token!==run){quiet(made.sound);return}keep=made.sound;if(await settle(keep.playAsync(),1500)!=='ok')throw Error('keepalive did not start');
     }catch{if(token===run){keepFailed=true;note('keep-failed');changed()}}
     if(token===run){startDog(token);await playFrom(index,token)}
   });
@@ -325,7 +350,7 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
 export function seekLongRadio(to: number) {
   if (status === 'idle' || to < 0 || to >= queue.length) return Promise.resolve();
   const token = bump();
-  status = 'playing'; stalled = false;between=false;retried=-1;index=to;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  status = 'playing'; stalled = false;between=false;retried=-1;skips=0;endReason=null;index=to;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('seek', `#${to}`);startDog(token);
   return command(async()=>{if(token!==run)return;await setAlive(true);if(token!==run)return;await soft(keep?.playAsync());await unloadClip();if(token===run)await playFrom(to,token)});
 }
@@ -334,7 +359,7 @@ export function pauseLongRadio() {
   if (status !== 'playing') return Promise.resolve();
   const token=bump();stopDog();status='paused';loadingSince=0;mediaPlaying=false;mediaLoading=false;mediaError=null;changed();
   note('pause');
-  return command(async()=>{if(token!==run)return;await clip?.pauseAsync().catch(()=>{});await keep?.pauseAsync().catch(()=>{});await setAlive(false)});
+  return command(async()=>{if(token!==run)return;await soft(clip?.pauseAsync(),2000);await soft(keep?.pauseAsync());await setAlive(false)});
 }
 
 /** Goes on from the same clip; a fake clip (ended by timer) or a pause in the gap plays the sentence / the next one again. */
@@ -342,7 +367,7 @@ export function resumeLongRadio() {
   if (status !== 'paused') return Promise.resolve();
   const token = bump();
   const reload = stalled; stalled = false;
-  status = 'playing';retried=-1;loadingSince=0;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  status = 'playing';retried=-1;skips=0;endReason=null;loadingSince=0;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('resume', reload ? 'reload' : '');startDog(token);
   return command(async()=>{
     if(token!==run)return;await setAlive(true);if(token!==run)return;await soft(keep?.playAsync());if(token!==run)return;
@@ -355,7 +380,7 @@ export function resumeLongRadio() {
 }
 
 export function stopLongRadio() {
-  const token=bump();stopDog();stalled = false; keepFailed = false;loadingSince=0;retried=-1;
+  const token=bump();stopDog();stalled = false; keepFailed = false;loadingSince=0;retried=-1;skips=0;endReason=null;
   const wasOn = status !== 'idle' || keep !== null;
   if (wasOn) note('stop');
   status = 'idle'; index = 0; queue = []; between = false;mediaPlaying=false;mediaLoading=false;mediaError=null;media?.clear();media=null;changed();

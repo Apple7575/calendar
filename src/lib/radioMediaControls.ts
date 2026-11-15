@@ -26,6 +26,8 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
   // The caller awaits ready before starting audio; failure must prevent overlapping engines.
   void ready.catch(()=>{});
   const epoch=++generation,sessionId=`${owner}:${epoch}:${boot}`;
+  // Task R: only the long radio keeps 'next' on during a load (its engine cancels the load). The commute radio keeps the old rule.
+  const nextWhileLoading=owner==='long-radio';
   let state:RadioMediaState|null=null,subscription:{remove():void}|undefined;
   const pending=new Set<string>(),seen=new Set<string>(),requests=new Map<string,string>(),cancelled=new Set<string>();
   const session:RadioMediaSession={supported:!!native,ready,
@@ -35,7 +37,7 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     if(next.status==='idle'||next.total<=0){session.clear();return}
     if(!session.supported)return;
     send(JSON.stringify({sessionId,...next,playing:next.status==='playing'&&next.playing&&!next.loading,
-     canPrevious:!next.loading&&next.index>0,canNext:next.index+1<next.total}));
+     canPrevious:!next.loading&&next.index>0,canNext:(nextWhileLoading||!next.loading)&&next.index+1<next.total}));
     // Task R: 'next' stays on while a sentence loads; pressing it drops that load and moves on.
    },
    clear(){
@@ -64,11 +66,14 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
    };
    const command=requested==='toggle'?(state.status==='playing'?'pause':'play'):requested;
    // A second 'next' while one is still loading is allowed: the engine cancels the first (its result is reported false).
-   if(!['play','pause','next','previous','stop'].includes(command)||(pending.has(command)&&command!=='next')){complete(false);return}
+   if(!['play','pause','next','previous','stop'].includes(command)||(pending.has(command)&&!(command==='next'&&nextWhileLoading))){complete(false);return}
    if(command==='play'&&state.status!=='paused'){complete(false);return}
    if(command==='pause'&&state.status!=='playing'){complete(false);return}
-   if(command==='next'&&state.index+1>=state.total){complete(false);return}
-   if(command==='previous'&&(state.loading||pending.has('next')||pending.has('previous')||state.index<=0)){complete(false);return}
+   if(command==='next'&&nextWhileLoading){if(state.index+1>=state.total){complete(false);return}}
+   else if(command==='next'||command==='previous'){
+    if(state.loading||pending.has('next')||pending.has('previous')||
+     (command==='next'?state.index+1>=state.total:state.index<=0)){complete(false);return}
+   }
    // Pause/stop are not queued behind a pending load: they must cancel its engine token immediately.
    pending.add(command);requests.set(commandId,command);
    const finished=()=>{requests.delete(commandId);if(!Array.from(requests.values()).includes(command))pending.delete(command);cancelled.delete(commandId)};

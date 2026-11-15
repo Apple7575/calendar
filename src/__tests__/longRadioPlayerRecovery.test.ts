@@ -17,7 +17,7 @@ jest.mock('expo-av', () => ({
   },
 }));
 import {setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {LONG_GAP_MS, STALL_MS, longRadioLog, longRadioState, pauseLongRadio, seekLongRadio, setLongRate, startLongRadio, stopLongRadio, type LongResolver} from '../lib/longRadioPlayer';
+import {KEEP_RETRY_MS, LONG_GAP_MS, STALL_MS, longRadioLog, longRadioState, pauseLongRadio, seekLongRadio, setLongRate, startLongRadio, stopLongRadio, type LongResolver} from '../lib/longRadioPlayer';
 
 const sentences = ['a', 'b', 'c'].map(id => ({id, ja: id}));
 const files: LongResolver = s => ({source: `file-${s.id}` as any});
@@ -174,4 +174,68 @@ test('the transition log keeps the last 200 lines with times', async () => {
   expect(log.some(l => l.includes('play'))).toBe(true);
   for (let i = 0; i < 150; i++) { await seekLongRadio(i % 3); }
   expect(longRadioLog().length).toBeLessThanOrEqual(200);
+});
+
+/** Log lines since the latest start (the log is shared across tests). */
+const sinceStart = () => { const log = longRadioLog(); const i = log.map(l => / start /.test(l)).lastIndexOf(true); return log.slice(Math.max(i, 0)); };
+const stuckAll = (ids: string[]) => { mockHold = src => (ids.some(id => src === `file-${id}`) ? new Promise<void>(() => {}) : undefined); };
+
+test('every sentence stuck: the watchdog skips at most 2 in a row, then pauses with an error (not a finish)', async () => {
+  const five = ['a', 'b', 'c', 'd', 'e'].map(id => ({id, ja: id}));
+  stuckAll(['a', 'b', 'c', 'd', 'e']);
+  void startLongRadio(five, files, 0, 'keepalive' as any); // its first load hangs: do not wait for it
+  await tick(30000);
+  const log = sinceStart();
+  expect(log.filter(l => l.includes('dog-skip')).length).toBe(2);
+  expect(log.some(l => l.includes('dog-give-up'))).toBe(true);
+  expect(longRadioState()).toMatchObject({status: 'paused', stalled: true, index: 2, endReason: 'stuck'});
+  expect(longRadioState().error).toBeTruthy();
+  expect(played()).toEqual([]);
+  const loads = clips().length;
+  await tick(30000);
+  expect(clips()).toHaveLength(loads);
+});
+
+test('a stuck last sentence is not skipped past the end: paused with an error, not a natural end', async () => {
+  stuckAll(['c']);
+  void startLongRadio(sentences, files, 2, 'keepalive' as any); // its first load hangs: do not wait for it
+  await tick(10000);
+  expect(longRadioState()).toMatchObject({status: 'paused', stalled: true, index: 2, endReason: 'stuck'});
+  expect(longRadioState().error).toBeTruthy();
+  expect(sinceStart().some(l => l.includes('dog-skip'))).toBe(false);
+});
+
+test('playing to the end is a natural end', async () => {
+  await startLongRadio(sentences, files, 2, 'keepalive' as any);
+  expect(longRadioState().endReason).toBeNull();
+  of('c')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 10);
+  expect(longRadioState()).toMatchObject({status: 'idle', endReason: 'finished', error: null});
+});
+
+test('a very short clip that never moved is not ended by the stopped-at-end rule', async () => {
+  await startLongRadio(sentences, files, 0, 'keepalive' as any);
+  of('a')[0].listener({isLoaded: true, isPlaying: false, isBuffering: false, shouldPlay: true, positionMillis: 0, durationMillis: 200}); await tick(LONG_GAP_MS + 10);
+  expect(longRadioState().index).toBe(0);
+  expect(played()).toEqual(['file-a']);
+});
+
+test('the silent loop is retried at most once per 30s', async () => {
+  const mod = require('expo-av').Audio.Sound.createAsync as jest.Mock;
+  const real = mod.getMockImplementation()!;
+  mod.mockImplementation(async (src: unknown, st: any) => { if (src === 'keepalive') throw new Error('no loop'); return real(src, st); });
+  try {
+    const five = ['a', 'b', 'c', 'd', 'e'].map(id => ({id, ja: id}));
+    await startLongRadio(five, files, 0, 'keepalive' as any);
+    const keepTries = () => mod.mock.calls.filter(c => c[0] === 'keepalive').length;
+    expect(keepTries()).toBe(1);
+    of('a')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 10);
+    expect(keepTries()).toBe(2);
+    of('b')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 10);
+    expect(keepTries()).toBe(2);
+    expect(longRadioState()).toMatchObject({index: 2, keepFailed: true});
+    for (let t = 1; t <= KEEP_RETRY_MS / 1000; t++) { moving(of('c')[0], t * 1000, 100000); await tick(1000); }
+    expect(longRadioState()).toMatchObject({status: 'playing', index: 2});
+    of('c')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 10);
+    expect(keepTries()).toBe(3);
+  } finally { mod.mockImplementation(real); }
 });
