@@ -7,7 +7,7 @@ import {dailyTimeline} from '../lib/dailyTimeline';
 import {pauseBookTimer,resumeBookTimer,startBookTimer,stopBookTimer} from '../lib/bookStudy';
 import {
  activeWeeklyRules,COMMITMENT_POLICY,dayPromise,repairSavedData,promiseOutcomesOn,placeWeeklyStake,reconcileCommitments,saveWeeklyReview,setTomorrowPromise,
- STUDY_DAY_FOCUS_MINUTES,studyDayKeys,weekKeyOf,weeklyInterest,weeklyStake,saveWeeklyNote,weeklyNote,
+ STUDY_DAY_FOCUS_MINUTES,studyDayKeys,weekKeyOf,weeklyInterest,weeklyStake,saveWeeklyNote,weeklyNote,carriedDebt,carryBreakdown,NO_USE_DEBT_SINCE,noUseDebtSince,
 } from '../lib/commitments';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
@@ -239,6 +239,93 @@ describe('telling the user once the result is in',()=>{
   expect(promiseOutcomesOn(reconcileCommitments(promised(emptyData()),t(13,8)),key(13))[0].label).toBe('11월 10일 약속(09:00)을 놓쳐서 −10분');
  });
 });
+// 11/15 대표님: "쓴 시간(초과 사용)으로는 벌점이 생기지 않게 한다." At 0 the shield closes the apps, so use past the
+// balance is a counting error. Only penalties, the earlier carry and in-app video move on.
+describe('use never makes a carry (carry into NO_USE_DEBT_SINCE and later)',()=>{
+ // Carries into 11/17 and 11/18: both on or after the rule change day.
+ const SAT='2026-11-16',SUN='2026-11-17',MON='2026-11-18';
+ const penalty=(d:RoutineData,day:string,minutes:number,id='p'+day+minutes)=>({...d,focusPenalties:[...(d.focusPenalties??[]),{id,timerId:id,at:day+'T12:00:00+09:00',day,minutes,won:0}]}) as RoutineData;
+ const video=(d:RoutineData,v:Record<string,number>)=>({...d,playLog:{...d.playLog!,videoUse:v}}) as RoutineData;
+ test('use past what was available carries nothing, and the breakdown says how much was left out',()=>{
+  const d=consumed(earnOn(emptyData(),SUN,30),{[SUN]:90});
+  expect(carriedDebt(d,MON)).toBe(0);
+  expect(carryBreakdown(d,MON)).toMatchObject({used:30,usedRaw:90,usedOver:60,raw:0,carried:0});
+ });
+ test('use with nothing earned carries nothing',()=>{
+  expect(carriedDebt(consumed(emptyData(),{[SUN]:95}),MON)).toBe(0);
+ });
+ test('a penalty at a 0 balance still carries',()=>{
+  const d=penalty(consumed(emptyData(),{[SUN]:25}),SUN,10);
+  expect(carriedDebt(d,MON)).toBe(10);
+  expect(carryBreakdown(d,MON)).toMatchObject({penalty:10,used:0,usedRaw:25,usedOver:25,carried:10});
+ });
+ test('in-app video past the balance carries, use after it does not',()=>{
+  const d=video(consumed(earnOn(emptyData(),SUN,10),{[SUN]:40}),{[SUN]:15});
+  expect(carriedDebt(d,MON)).toBe(5);
+  expect(carryBreakdown(d,MON)).toMatchObject({video:15,used:0,usedRaw:40,carried:5});
+ });
+ test('use inside the balance just brings it down, never below 0',()=>{
+  const d=penalty(consumed(earnOn(emptyData(),SUN,60),{[SUN]:30}),SUN,10);
+  expect(carryBreakdown(d,MON)).toMatchObject({used:30,usedRaw:30,usedOver:0,raw:-20,carried:0});
+ });
+ test('the earlier carry moves on and use the next day cannot add to it',()=>{
+  const d=penalty(consumed(emptyData(),{[SAT]:0,[SUN]:50}),SAT,10);
+  expect(carriedDebt(d,SUN)).toBe(10);
+  expect(carriedDebt(d,MON)).toBe(10);
+  expect(carryBreakdown(d,MON)).toMatchObject({before:10,used:0,usedRaw:50,carried:10});
+ });
+ test('penalties still stop at 60',()=>{
+  let d=consumed(emptyData(),{[SUN]:200});
+  for(let i=0;i<7;i++)d=penalty(d,SUN,10,'q'+i);
+  expect(carriedDebt(d,MON)).toBe(60);
+  expect(carryBreakdown(d,MON)).toMatchObject({penalty:70,used:0,raw:70,carried:60,capped:true});
+ });
+ test('interest: unchanged with no overuse, 0 with overuse, and overuse leaves no carry for the next day',()=>{
+  const ok=reconcileCommitments(consumed(earnOn(wallet(0),MON,45),{[MON]:10}),t(19,5));
+  expect(weeklyInterest(ok,'2026-11-16').days[0]).toMatchObject({dayKey:MON,unusedMinutes:35,won:900});
+  const over=reconcileCommitments(consumed(earnOn(wallet(0),MON,45),{[MON]:80}),t(19,5));
+  expect(weeklyInterest(over,'2026-11-16').days[0]).toMatchObject({unusedMinutes:0,won:0});
+  expect(carriedDebt(over,key(19))).toBe(0);
+ });
+});
+describe('history keeps what was charged before the phone switched rules',()=>{
+ const fine=(day:string,id:string)=>({id,timerId:id,at:day+'T12:00:00+09:00',day,minutes:10,won:0});
+ const withLog=(d:RoutineData,extra:object)=>({...d,playLog:{...d.playLog!,...extra}}) as RoutineData;
+ test('without a phone report the constant 11/16 is the switch day',()=>{
+  expect(NO_USE_DEBT_SINCE).toBe('2026-11-16');
+  expect(noUseDebtSince(emptyData())).toBe('2026-11-16');
+  const d=consumed(emptyData(),{'2026-11-14':50,'2026-11-15':5,'2026-11-16':30});
+  expect(carryBreakdown(d,'2026-11-15')).toMatchObject({rule:'old',used:50,carried:50});
+  // Switch day, old sum under 60: the phone's repair brings it to the new rule (only the 50 carried in moves on).
+  expect(carryBreakdown(d,'2026-11-16')).toMatchObject({rule:'new',before:50,used:0,usedRaw:5,carried:50});
+  expect(carryBreakdown(d,'2026-11-17')).toMatchObject({rule:'new',before:50,used:0,usedRaw:30,carried:50});
+ });
+ test('installed on a later day: old rule up to the reported switch day, repaired carry into it, new rule after',()=>{
+  const base=consumed(emptyData(),{'2026-11-18':40,'2026-11-19':30,'2026-11-20':25});
+  const d=withLog({...base,focusPenalties:[fine('2026-11-19','a')]},{noUseDebtSince:'2026-11-20'});
+  expect(noUseDebtSince(d)).toBe('2026-11-20');
+  expect(carryBreakdown(d,'2026-11-19')).toMatchObject({rule:'old',used:40,carried:40});
+  // 11/19: 10 penalty + 40 carried + 30 use = 80 by the old sum → kept at 60 by the phone (its repair leaves a 60).
+  expect(carryBreakdown(d,'2026-11-20')).toMatchObject({rule:'old',carried:60,capped:true});
+  // 11/21 starts from that 60: the 25 used on 11/20 adds nothing.
+  expect(carryBreakdown(d,'2026-11-21')).toMatchObject({rule:'new',before:60,used:0,usedRaw:25,carried:60});
+  const small=withLog(consumed(emptyData(),{'2026-11-19':30,'2026-11-20':25}),{noUseDebtSince:'2026-11-20'});
+  const smallFined={...small,focusPenalties:[fine('2026-11-19','b')]} as RoutineData;
+  // 10 penalty + 30 use = 40 by the old sum, under 60: the repair takes the use off, so 10 moves on.
+  expect(carryBreakdown(smallFined,'2026-11-20')).toMatchObject({rule:'new',penalty:10,used:0,usedRaw:30,carried:10});
+  expect(carriedDebt(smallFined,'2026-11-21')).toBe(10);
+ });
+ test('the phone\'s own carry is used as the day before when the app saw it',()=>{
+  const d=withLog(consumed(emptyData(),{'2026-11-20':25}),{noUseDebtSince:'2026-11-18',debtIn:{'2026-11-20':45}});
+  expect(carryBreakdown(d,'2026-11-21')).toMatchObject({before:45,used:0,carried:45});
+ });
+ test('the old rule asked for runs all the way down',()=>{
+  const d=consumed(emptyData(),{'2026-11-16':20,'2026-11-17':10});
+  expect(carryBreakdown(d,'2026-11-18')).toMatchObject({rule:'new',before:0,carried:0});
+  expect(carryBreakdown(d,'2026-11-18','old')).toMatchObject({rule:'old',before:20,used:10,carried:30});
+ });
+});
+
 describe('interest on unused time',()=>{
  const base=()=>wallet(0);
  test('each full 10 minutes left at 04:00 pays 300원; money only',()=>{
@@ -265,7 +352,7 @@ describe('interest on unused time',()=>{
  test('penalties and carried debt are not unused time',()=>{
   let d=consumed(earnOn(earnOn(base(),'2026-11-08',0),MON,50),{'2026-11-08':20,[MON]:0});
   d={...d,focusPenalties:[{id:'p',timerId:'x',at:new Date(t(9,12)).toISOString(),day:MON,minutes:10,won:0}]};
-  // Sunday used 20 with nothing earned, so 20 carried in; 50 − 10 − 20 = 20 left.
+  // Sunday used 20 with nothing earned, so 20 carried in (before NO_USE_DEBT_SINCE); 50 − 10 − 20 = 20 left.
   expect(weeklyInterest(reconcileCommitments(d,t(10,5)),MON).days[0]).toMatchObject({unusedMinutes:20,won:600});
  });
  test('a week stops at 5,000원 and the next week starts again at Monday 04:00',()=>{
