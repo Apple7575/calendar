@@ -7,8 +7,8 @@ const ANSWER='저는 AI가 코드를 빠르게 만들어 주는 시대일수록 
 const FOLLOW_UP='네, 지난 프로젝트에서 요청받은 기능을 바로 만들지 않고 사용자가 실제로 겪는 불편을 먼저 인터뷰로 확인했습니다. 그 결과 화면을 새로 만드는 대신 기존 흐름의 단계 하나를 줄이는 것으로 문제를 풀 수 있었고, 일정도 절반으로 줄었습니다.';
 const ENGLISH='I measured it with the CI timer before and after the change. I wrote the split plan and reviewed every pull request, while the agents wrote most of the code. The forty percent is the median of ten runs on the same machine.';
 const JAPANESE='私は週末によく近くの公園を散歩します。季節によって景色が変わるので、歩いているだけで気持ちが落ち着きます。最近は友だちと一緒にお弁当を持って行くこともあります。';
-export async function startSpeakingCapture(kind:'answer'|'followUp',language:SpeakingLanguage,onText:(text:string)=>void,_onStopped:(reason:SpeakingStop)=>void,_hint:{question?:string;topic?:string}={}):Promise<()=>Promise<string>>{
+export async function startSpeakingCapture(kind:'answer'|'followUp',language:SpeakingLanguage,onText:(text:string)=>void,_onStopped:(reason:SpeakingStop)=>void,_hint:{question?:string;topic?:string}={},_opts:{record?:boolean}={}):Promise<()=>Promise<{text:string;audio:string[]}>>{
  const source=language==='ja-JP'?JAPANESE:kind==='answer'?ANSWER:FOLLOW_UP;let shown=0;
  const said=language==='en-US'?ENGLISH:source,id=setInterval(()=>{shown=Math.min(said.length,shown+12);onText(said.slice(0,shown))},100);
- return async()=>{clearInterval(id);return said.slice(0,shown)};
+ return async()=>{clearInterval(id);return {text:said.slice(0,shown),audio:[]}};
 }

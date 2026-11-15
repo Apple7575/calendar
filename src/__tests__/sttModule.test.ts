@@ -44,7 +44,7 @@ describe('listening on the phone',()=>{
   const listening=await startContinuousLive(t=>heard.push(t),()=>{},'ko-KR');
   expect(mockModule56.requestPermissionsAsync).toHaveBeenCalled();
   expect(mockModule56.start).toHaveBeenCalledWith(speechStartOptions('v2','ko-KR'));
-  expect(mockModule56.addListener.mock.calls.map(c=>c[0]).sort()).toEqual(['audiostart','end','error','result']);
+  expect(mockModule56.addListener.mock.calls.map(c=>c[0]).sort()).toEqual(['audioend','audiostart','end','error','result']);
   emit('result',{results:[{transcript:'안녕하세요'}],isFinal:true});
   expect(heard.at(-1)).toBe('안녕하세요');
   const done=listening.stop();

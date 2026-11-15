@@ -17,9 +17,11 @@ export const DEFAULT_SPEECH_PROFILE:SpeechProfile='v2';
  * like silence (Felix review). The gap log shows whether 50 ms is enough on the phone. */
 export const RESTART_MS:Record<SpeechProfile,number>={v1:300,v2:50};
 export const MAX_HINTS=20;
+/** Sample rate of the saved answer audio; 16000 is the fallback if recognition accuracy drops on the device. */
+export const SPEAKING_SAMPLE_RATE=8000;
 
-export function speechStartOptions(profile:SpeechProfile,lang:string,hints:readonly string[]=[]):ExpoSpeechRecognitionOptions{
- const base:ExpoSpeechRecognitionOptions={lang,interimResults:true,continuous:true};
+export function speechStartOptions(profile:SpeechProfile,lang:string,hints:readonly string[]=[],record=false):ExpoSpeechRecognitionOptions{
+ const base:ExpoSpeechRecognitionOptions={lang,interimResults:true,continuous:true,...(record?{recordingOptions:{persist:true,outputSampleRate:SPEAKING_SAMPLE_RATE,outputEncoding:'pcmFormatInt16'}}:{})};
  if(profile==='v1')return base;
  return {
   ...base,

@@ -13,7 +13,9 @@ export const SPEAKING_POLICY={firstStepChars:500,stepGrowthChars:500,stepMinutes
 export type SpeakingFeedback={good:string;missed:string;followUp:string;goodKo?:string;missedKo?:string;followUpKo?:string};
 export type SpeakingVerdict={relevant:boolean;repetitive:boolean};
 export type SpeakingUncounted='off-topic'|'repeat'|'similar'|'unchecked';
-export type SpeakingRecord={id:string;at:string;day:string;topicId:string;topicTitle:string;question:string;answer:string;answerChars?:number;repeated?:boolean;seconds:number;feedback?:SpeakingFeedback;verdict?:SpeakingVerdict;followUpAnswer?:string;followUpChars?:number;followUpVerdict?:SpeakingVerdict;status:'answered'|'settled';rewardDay?:string;creditedChars?:number;stepsPaid?:number;minutes?:number;uncounted?:SpeakingUncounted};
+export type SpeakingRecord={id:string;at:string;day:string;topicId:string;topicTitle:string;question:string;answer:string;answerChars?:number;repeated?:boolean;seconds:number;feedback?:SpeakingFeedback;verdict?:SpeakingVerdict;followUpAnswer?:string;followUpChars?:number;followUpVerdict?:SpeakingVerdict;status:'answered'|'settled';rewardDay?:string;creditedChars?:number;stepsPaid?:number;minutes?:number;uncounted?:SpeakingUncounted;readAloud?:SpeakingReadAloud};
+export type SpeakingReadCredit={chars:number;minutes:number;rewardDay:string};
+export type SpeakingReadAloud={improved?:SpeakingReadCredit;model?:SpeakingReadCredit};
 export type SpeakingDayRewards={chars:number;steps:number};
 export const SPEAKING_UNCOUNTED_TEXT:Record<SpeakingUncounted,string>={
  'off-topic':'질문과 다른 이야기여서 이번 글자는 인정되지 않았어요.',
@@ -22,7 +24,7 @@ export const SPEAKING_UNCOUNTED_TEXT:Record<SpeakingUncounted,string>={
  unchecked:'AI 답변 없이 마쳐서 이번 글자는 인정되지 않았어요. 말한 내용은 남아요.',
 };
 
-const letters=(text:string)=>Array.from(text.replace(/[\s\p{P}\p{S}]/gu,''));
+export const letters=(text:string)=>Array.from(text.replace(/[\s\p{P}\p{S}]/gu,''));
 export const spokenChars=(text:string)=>letters(text).length;
 const whole=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0?n:0;
 /** Runs of 8 characters: long enough that natural speech seldom says the same one twice, even over many minutes. */
@@ -86,10 +88,10 @@ function keepRecent(rows:SpeakingRecord[]){
  return rows.filter(r=>r.status!=='settled'||extra--<=0);
 }
 /** Saved before the AI is asked, so a failed call never loses what was said. Calling again with the same id changes nothing. */
-export function saveSpeakingAnswer(data:RoutineData,input:{id:string;topicId:string;topicTitle:string;question:string;answer:string;seconds:number;feedback?:SpeakingFeedback;verdict?:SpeakingVerdict},now=Date.now()):RoutineData{
+export function saveSpeakingAnswer(data:RoutineData,input:{id:string;topicId:string;topicTitle:string;question:string;answer:string;seconds:number;feedback?:SpeakingFeedback;verdict?:SpeakingVerdict;spoken?:string},now=Date.now()):RoutineData{
  const rows=speakingRecords(data);if(rows.some(r=>r.id===input.id))return data;
- const date=new Date(now),repeated=isRepetitiveSpeech(input.answer);
- return {...data,speakingRecords:keepRecent([...rows,{...input,answer:input.answer.slice(0,SPEAKING_POLICY.storeAnswerChars),answerChars:spokenChars(input.answer),...(repeated?{repeated}:{}),seconds:Math.max(0,Math.round(input.seconds)),at:date.toISOString(),day:routineDay(date),status:'answered'}])};
+ const date=new Date(now),repeated=isRepetitiveSpeech(input.answer),{spoken,...rest}=input;
+ return {...data,speakingRecords:keepRecent([...rows,{...rest,answer:input.answer.slice(0,SPEAKING_POLICY.storeAnswerChars),answerChars:spokenChars(spoken??input.answer),...(repeated?{repeated}:{}),seconds:Math.max(0,Math.round(input.seconds)),at:date.toISOString(),day:routineDay(date),status:'answered'}])};
 }
 const cut=(v:string|undefined,max:number)=>typeof v==='string'?{v:v.slice(0,max)}:null;
 /** Cut every line to its length. The Korean lines (BL-44) are kept only when they came. */
@@ -101,15 +103,12 @@ export function attachSpeakingFeedback(data:RoutineData,id:string,feedback:Speak
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
  return {...data,speakingRecords:rows.map(x=>x===r?{...x,feedback:keepFeedback(feedback),verdict}:x)};
 }
-export function saveSpeakingFollowUp(data:RoutineData,id:string,answer:string):RoutineData{
+export function saveSpeakingFollowUp(data:RoutineData,id:string,answer:string,spoken?:string):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
- return {...data,speakingRecords:rows.map(x=>x===r?{...x,followUpAnswer:answer.slice(0,SPEAKING_POLICY.storeFollowUpChars),followUpChars:spokenChars(answer)}:x)};
+ return {...data,speakingRecords:rows.map(x=>x===r?{...x,followUpAnswer:answer.slice(0,SPEAKING_POLICY.storeFollowUpChars),followUpChars:spokenChars(spoken??answer)}:x)};
 }
-function whyUncounted(data:RoutineData,r:SpeakingRecord,key:string):SpeakingUncounted|undefined{
- if(!r.verdict)return 'unchecked';
- if(r.verdict.relevant===false)return 'off-topic';
- if(r.verdict.repetitive||r.repeated)return 'repeat';
- if(speakingRecords(data).some(p=>p.id!==r.id&&p.status==='settled'&&p.rewardDay===key&&whole(p.creditedChars)>0&&isSimilarSpeech(r.answer,p.answer)))return 'similar';
+/** Nothing disqualifies a new answer any more: what the bar shows while speaking is what is paid. Old rows keep their `uncounted` text. */
+function whyUncounted(_data:RoutineData,_r:SpeakingRecord,_key:string):SpeakingUncounted|undefined{
  return undefined;
 }
 /**
@@ -118,12 +117,24 @@ function whyUncounted(data:RoutineData,r:SpeakingRecord,key:string):SpeakingUnco
  */
 export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:SpeakingVerdict,now=Date.now()):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.status==='settled')return data;
- const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=Math.floor((whole(r.answerChars)||spokenChars(r.answer))*weight);
+ const key=routineDay(new Date(now)),uncounted=whyUncounted(data,r,key),weight=speakingCharWeight(r.topicId),said=Math.floor((r.answerChars===undefined?spokenChars(r.answer):whole(r.answerChars))*weight);
  // Rounded down: English counts half, and a saved fraction would read back as 0 (whole()).
- const followUp=!uncounted&&followUpVerdict&&r.followUpAnswer&&followUpVerdict.relevant&&!followUpVerdict.repetitive&&!isRepetitiveSpeech(r.followUpAnswer)&&!isSimilarSpeech(r.followUpAnswer,r.answer)?Math.floor((whole(r.followUpChars)||spokenChars(r.followUpAnswer))*SPEAKING_POLICY.followUpWeight*weight):0;
+ const followUp=r.followUpAnswer?Math.floor((r.followUpChars===undefined?spokenChars(r.followUpAnswer):whole(r.followUpChars))*SPEAKING_POLICY.followUpWeight*weight):0;
  const credited=uncounted?0:said+followUp;
  const {chars,steps,paid,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),credited);
  const settled:SpeakingRecord={...r,status:'settled',rewardDay:key,creditedChars:credited,stepsPaid:paid,minutes,...(followUpVerdict?{followUpVerdict}:{}),...(uncounted?{uncounted}:{})};
  const next:RoutineData={...data,speakingRecords:rows.map(x=>x.id===id?settled:x)};
  return credited?withDay(next,key,d=>({...d,speakingRewards:{chars,steps},...(minutes?{bonus:{...d.bonus,speaking:whole(d.bonus?.speaking)+minutes}}:{})})):next;
+}
+
+/** Reading the improved or model answer aloud pays once per kind per session: its characters count 1x (topic weight, no follow-up 2x). */
+export function creditSpeakingReadAloud(data:RoutineData,id:string,kind:'improved'|'model',text:string,now=Date.now(),cap=Infinity):RoutineData{
+ const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.readAloud?.[kind])return data;
+ const heard=Math.min(spokenChars(text),cap); // never more than the text that was to be read
+ const key=routineDay(new Date(now)),chars=Math.floor(heard*speakingCharWeight(r.topicId));
+ if(heard===0)return data;
+ const {chars:left,steps,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),chars);
+ const credit:SpeakingReadCredit={chars,minutes,rewardDay:key};
+ const next:RoutineData={...data,speakingRecords:rows.map(x=>x===r?{...x,readAloud:{...x.readAloud,[kind]:credit}}:x)};
+ return withDay(next,key,d=>({...d,speakingRewards:{chars:left,steps},...(minutes?{bonus:{...d.bonus,speaking:whole(d.bonus?.speaking)+minutes}}:{})}));
 }

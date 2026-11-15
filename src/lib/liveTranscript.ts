@@ -23,7 +23,7 @@ export type ListenStats={restarts:number;gapsMs:number[];firstAudioMs:number|nul
 export function continuousListen({start,stop,on,onText,onStopped,restartMs=RESTART_MS,now=Date.now}:ContinuousOptions){
  const transcript=liveTranscript(),startedAt=now();
  let restarts=0,endedAt:number|null=null,firstAudioMs:number|null=null,stoppedAt:number|null=null;
- const gapsMs:number[]=[];
+ const gapsMs:number[]=[],audio:string[]=[];
  const stats=():ListenStats=>({restarts,gapsMs:[...gapsMs],firstAudioMs,seconds:Math.max(0,((stoppedAt??now())-startedAt)/1000)});
  let stopping=false,finished=false,fatal=false,empty=0,restart:ReturnType<typeof setTimeout>|undefined,release:(()=>void)|undefined;
  const finish=()=>{if(finished)return;finished=true;if(restart)clearTimeout(restart);listeners.forEach(l=>l?.remove?.());release?.()};
@@ -35,6 +35,7 @@ export function continuousListen({start,stop,on,onText,onStopped,restartMs=RESTA
    transcript.heard(text,!!e?.isFinal);
    if(!stopping)onText(transcript.text());
   }),
+  on('audioend',e=>{if(typeof e?.uri==='string'&&e.uri)audio.push(e.uri)}),
   on('error',e=>{if(FATAL.has(e?.error))fatal=true}),
   on('audiostart',()=>{
    const t=now();
@@ -54,6 +55,8 @@ export function continuousListen({start,stop,on,onText,onStopped,restartMs=RESTA
  start();
  return {
   text:transcript.text,
+  /** Files saved by the finished tasks, in order (only when recording was asked for). Read after stop() resolves. */
+  audioUris:()=>[...audio],
   stats,
   /** Waits briefly for the last final result, since iOS only firms up the words after stopping. */
   stop():Promise<string>{
