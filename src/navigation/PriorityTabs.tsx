@@ -1,10 +1,8 @@
 import {EntryWelcomeBanner} from './EntryWelcomeBanner';
 import {TabTransitionFeedback} from './TabTransitionFeedback';
 import React,{useEffect} from 'react';
-import {Platform,Pressable,Text,View} from 'react-native';
+import {Platform} from 'react-native';
 import {BottomTabBarHeightCallbackContext,BottomTabBarProps,createBottomTabNavigator} from '@react-navigation/bottom-tabs';
-import {Ionicons} from '@expo/vector-icons';
-import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {DashboardScreen} from '../features/routine/DashboardScreen';
 import {StudyHomeScreen} from '../features/routine/StudyScreens';
 import {GoalHomeScreen} from '../features/routine/GoalHomeScreen';
@@ -17,7 +15,8 @@ import {useTheme} from '../theme/ThemeContext';
 import {MainTabParamList} from './types';
 import {maybeAutoBackup} from '../lib/backup';
 import {refreshRemoteSwitches} from '../lib/featureFlagsRemote';
-import {useReducedMotion} from '../features/routine/motion';
+import {GLASS_BAR,GlassTabBar,type GlassTabItem} from './GlassTabBar';
+import {TabBarScroll,createTabBarScrollStore} from './tabBarScroll';
 import {AchievementWatcher} from '../features/routine/Celebration';
 import {StreakFireWatcher} from '../features/routine/StreakRescue';
 import {MascotAutoMoves} from '../features/routine/mascotVisibility';
@@ -34,11 +33,14 @@ const LearnTab=()=> <MeasuredTabScreen name="Learn"><LearnScreen/></MeasuredTabS
 const Tab=createBottomTabNavigator<MainTabParamList>();
 // CEO CK7C9: no appear fade; tab press feedback remains unchanged.
 export const TAB_FADE_MS=0;
-const items:Record<string,{label:string;icon:keyof typeof Ionicons.glyphMap;active:keyof typeof Ionicons.glyphMap}>={Today:{label:'오늘',icon:'sunny-outline',active:'sunny'},Study:{label:'학습',icon:'layers-outline',active:'layers'},GoalTab:{label:'목표',icon:'flag-outline',active:'flag'},Learn:{label:'비디오',icon:'play-circle-outline',active:'play-circle'},Records:{label:'기록',icon:'journal-outline',active:'journal'}};
+const items:Record<string,GlassTabItem>={Today:{label:'오늘',icon:'sunny-outline',active:'sunny'},Study:{label:'학습',icon:'layers-outline',active:'layers'},GoalTab:{label:'목표',icon:'flag-outline',active:'flag'},Learn:{label:'비디오',icon:'play-circle-outline',active:'play-circle'},Records:{label:'기록',icon:'journal-outline',active:'journal'}};
 function TabBar({state,navigation}:BottomTabBarProps){
- const theme=useTheme(),c=theme.colors,videoRed=videoTheme(theme).colors.primary,insets=useSafeAreaInsets(),reduced=useReducedMotion();
+ const theme=useTheme(),c=theme.colors,videoRed=videoTheme(theme).colors.primary;
  // BL-52: 직접 그린 탭 막대라 실제 높이를 알려 준다. 안 알리면 BottomTabBarHeightContext가 라이브러리 추정값에 머문다.
+ // 11/15 글래스 막대는 화면 위에 떠 있으므로, 탭 화면의 Page가 이 높이만큼 아래를 비워 마지막 줄이 가리지 않게 한다.
  const onHeight=React.useContext(BottomTabBarHeightCallbackContext);
- return <View onLayout={e=>onHeight?.(e.nativeEvent.layout.height)} style={{backgroundColor:c.surface,borderTopWidth:1,borderTopColor:c.border,paddingHorizontal:12,paddingTop:6,paddingBottom:Math.max(insets.bottom,9),flexDirection:'row'}}>{state.routes.map((route,i)=>{const selected=i===state.index,item=items[route.name];return <Pressable accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{selected}} aria-selected={selected} key={route.key} onPress={()=>{const startedAt=performance.now();const event=navigation.emit({type:'tabPress',target:route.key,canPreventDefault:true});if(!selected&&!event.defaultPrevented){beginTabMeasurement(state.routes[state.index].name,route.name,startedAt);navigation.navigate(route.name,route.params)}}} onLongPress={()=>navigation.emit({type:'tabLongPress',target:route.key})} style={({pressed})=>({minHeight:57,flex:1,alignItems:'center',justifyContent:'center',gap:4,opacity:pressed?0.7:1,transform:[{scale:pressed&&!reduced?0.96:1}]})}><Ionicons name={selected?item.active:item.icon} color={selected?(route.name==='Learn'?videoRed:c.primary):c.textMuted} size={23}/><Text style={{fontSize:12,fontWeight:selected?'800':'500',color:selected?(route.name==='Learn'?videoRed:c.primary):c.textMuted}}>{item.label}</Text></Pressable>})}</View>;
+ const tint=(route:string,selected:boolean)=>selected?(route==='Learn'?videoRed:c.primary):GLASS_BAR.idle;
+ const press=(i:number)=>{const route=state.routes[i],selected=i===state.index,startedAt=performance.now();const event=navigation.emit({type:'tabPress',target:route.key,canPreventDefault:true});if(!selected&&!event.defaultPrevented){beginTabMeasurement(state.routes[state.index].name,route.name,startedAt);navigation.navigate(route.name,route.params)}};
+ return <GlassTabBar state={state} navigation={navigation} items={items} tint={tint} onPressTab={press} onLongPressTab={i=>navigation.emit({type:'tabLongPress',target:state.routes[i].key})} onLayout={e=>onHeight?.(e.nativeEvent.layout.height)}/>;
 }
-export function MainTabs(){const showcase=useShowcase();useEffect(()=>{if(showcase)return;void maybeAutoBackup();void refreshRemoteSwitches()},[showcase]);/* BL-39: 예시 모드에서는 자동 백업·원격 스위치를 부르지 않는다 */return <><EntryWelcomeBanner/><TabTransitionFeedback/><MascotAutoMoves.Provider value={true}><Tab.Navigator initialRouteName="Today" tabBar={props=><TabBar {...props}/>} detachInactiveScreens={Platform.OS!=='web'} screenOptions={{headerShown:false,freezeOnBlur:Platform.OS!=='web',animation:'none'}}><Tab.Screen name="Today" component={TodayTab}/><Tab.Screen name="Study" component={StudyTab}/><Tab.Screen name="GoalTab" component={GoalTab}/><Tab.Screen name="Learn" component={LearnTab}/><Tab.Screen name="Records" component={RecordsTab}/></Tab.Navigator></MascotAutoMoves.Provider>{showcase?null:<><AchievementWatcher/><StreakFireWatcher/><VideoThemed><VideoSummaryPopup/></VideoThemed></>}</>}
+export function MainTabs(){const showcase=useShowcase(),[tabScroll]=React.useState(createTabBarScrollStore);useEffect(()=>{if(showcase)return;void maybeAutoBackup();void refreshRemoteSwitches()},[showcase]);/* BL-39: 예시 모드에서는 자동 백업·원격 스위치를 부르지 않는다 */return <><EntryWelcomeBanner/><TabTransitionFeedback/><MascotAutoMoves.Provider value={true}><TabBarScroll.Provider value={tabScroll}><Tab.Navigator initialRouteName="Today" tabBar={props=><TabBar {...props}/>} detachInactiveScreens={Platform.OS!=='web'} screenOptions={{headerShown:false,freezeOnBlur:Platform.OS!=='web',animation:'none'}}><Tab.Screen name="Today" component={TodayTab}/><Tab.Screen name="Study" component={StudyTab}/><Tab.Screen name="GoalTab" component={GoalTab}/><Tab.Screen name="Learn" component={LearnTab}/><Tab.Screen name="Records" component={RecordsTab}/></Tab.Navigator></TabBarScroll.Provider></MascotAutoMoves.Provider>{showcase?null:<><AchievementWatcher/><StreakFireWatcher/><VideoThemed><VideoSummaryPopup/></VideoThemed></>}</>}
