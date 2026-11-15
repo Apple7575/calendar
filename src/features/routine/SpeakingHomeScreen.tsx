@@ -111,7 +111,7 @@ export function SpeakingHomeScreen({navigation:nav}:RootScreenProps<'SpeakingHom
     <Text style={[s.meta,{color:c.textMuted,marginTop:4}]}>오늘 말할 때 이 점을 넣어 보세요. 복습은 보상과 상관없어요.</Text>
    </GlassCard>:null}
    <SectionHead title="주제"/>
-   <View style={s.grid}>{topics.map(t=><TopicTile key={t.id} topic={t} disabled={!startable} onPress={()=>nav.navigate('SpeakingSession',{topicId:t.id})}/>)}</View>
+   <View style={s.grid}>{topics.map(t=><TopicTile key={t.id} topic={t} disabled={!startable} onPress={()=>nav.navigate('SpeakingTopic',{topicId:t.id})}/>)}</View>
    {packsBroken?<Copy variant="caption" muted>저장된 묶음을 읽지 못해 빈 목록으로 열었어요.</Copy>:null}
    <SectionHead title="최근 답한 질문" onPress={()=>nav.navigate('SpeakingHistory')} label={'내 질문 기록'+(due.length?' · 오늘 다시 답할 질문 '+due.length+'개':'')}/>
    {recent.length?<View>{recent.map((q,i)=>{const st=stats[q.key];return <QuestionLine key={q.key} testID={'recent-row:'+q.key} meta={shortDay(st.lastDay,dayKey)+' · '+q.topicTitle} title={q.question} desc={scoreTrail(st.count,st.first,st.last,st.lastChars)} cover={speakingCoverId(q.topicId)} divider={i<recent.length-1}

@@ -207,7 +207,9 @@ describe('말하기 첫 화면',()=>{
   await home();
   expect(has('임원 면접 표지')).toBe(true);
   await press('임원 면접');
-  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{topicId:T});
+  // 11/16: 표지는 바로 질문으로 가지 않고 주제 페이지를 연다.
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingTopic',{topicId:T});
+  expect(mockNav.navigate).not.toHaveBeenCalledWith('SpeakingSession',{topicId:T});
   await renderer.act(async()=>root.unmount());
   mockStore.data={...mockStore.data,bookTimer:{phase:'focus'}};mockNav.navigate.mockClear();
   await home();
