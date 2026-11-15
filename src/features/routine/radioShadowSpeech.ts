@@ -1,3 +1,4 @@
+import {SPEAKING_SAMPLE_RATE} from '../../lib/speechOptions';
 type NativeSpeech=typeof import('expo-speech-recognition')['ExpoSpeechRecognitionModule'];
 type Speech=Pick<NativeSpeech,'supportsOnDeviceRecognition'|'isRecognitionAvailable'|'requestPermissionsAsync'|'getStateAsync'|'start'|'stop'|'abort'|'addListener'>;
 
@@ -18,7 +19,11 @@ type Lease={id:symbol;issued:boolean;acknowledged:boolean;ended:boolean;blocked:
 // even when getStateAsync reports inactive early. Never transfer a timed-out lease to B.
 const owners=new WeakMap<Speech,Lease>();
 
-export function createRadioSpeechSession(module:Speech,onText:(text:string)=>void,onError:(text:string)=>void,onEnd:()=>void,lang='ja-JP'){
+/** record: also keep this turn's audio as a cache file (expo-speech-recognition persist) and hand its uri to onAudio.
+ * The caller owns the file and deletes it; nothing is uploaded. If the recording start throws, it starts again without recording. */
+export type RadioSpeechOptions={record?:boolean;onAudio?:(uri:string)=>void};
+export function createRadioSpeechSession(module:Speech,onText:(text:string)=>void,onError:(text:string)=>void,onEnd:()=>void,lang='ja-JP',options:RadioSpeechOptions={}){
+ let recording=!!options.record,errored=false,failed=false;
  let cancelled=false,attempted=false,heard='',lease:Lease|undefined,requested:'stop'|'abort'|'native'|null=null,sent=false;
  let listeners:{remove:()=>void}[]=[],timer:ReturnType<typeof setTimeout>|undefined;
  let resolveStart:(active:boolean)=>void=()=>{},rejectStart:(error:Error)=>void=()=>{};
@@ -52,6 +57,12 @@ export function createRadioSpeechSession(module:Speech,onText:(text:string)=>voi
  const cancel=()=>{cancelled=true;resolveStart(false);return terminate('abort')};
  return {
   text:()=>heard,
+  /** true while this turn asked for (and kept) a recording. */
+  recording:()=>recording,
+  /** A native error ended this turn (not our own cancel). Its words, if any, are not a finished answer. */
+  errored:()=>errored,
+  /** A non-'no-speech' native error while recording: the recorder may be the cause, so the next turn goes without it. */
+  failed:()=>failed,
   cancel,
   finish:async()=>{await terminate('stop');if(cancelled)throw new Error('취소했어요.');return heard.trim()},
   start:async():Promise<boolean>=>{
@@ -84,6 +95,7 @@ export function createRadioSpeechSession(module:Speech,onText:(text:string)=>voi
     module.addListener('error',event=>{
      if(!owns()||lease!.ended)return;
      if(!requested)requested='native';
+     if(!cancelled&&event.error!=='aborted'){errored=true;if(recording&&event.error!=='no-speech')failed=true}
      const message=event.error==='no-speech'?'들린 말이 없어요. 다시 시도해 주세요.':'음성 인식을 마쳤어요. 권한과 일본어 기기 내 인식 지원을 확인해 주세요.';
      if(!cancelled)onError(message);
      rejectStart(new Error(message));clearTimer();deadline(RADIO_STT_DRAIN_TIMEOUT_MS);
@@ -98,9 +110,14 @@ export function createRadioSpeechSession(module:Speech,onText:(text:string)=>voi
      if(!cancelled)onEnd();
      release();
     })()}),
+    // iOS reports a persisted turn's file (audioend) before the terminal 'end', so the caller holds the uri before finish() resolves.
+    ...(recording?[module.addListener('audioend',event=>{const uri=(event as {uri?:unknown})?.uri;if(typeof uri==='string'&&uri)options.onAudio?.(uri)})]:[]),
    ];
    lease.issued=true;deadline(RADIO_STT_START_TIMEOUT_MS);
-   try{module.start({lang,interimResults:true,continuous:false,requiresOnDeviceRecognition:true,recordingOptions:{persist:false},iosCategory:{category:'playAndRecord',categoryOptions:['defaultToSpeaker','allowBluetooth'],mode:'default'}})}catch{quarantine()}
+   const base={lang,interimResults:true,continuous:false,requiresOnDeviceRecognition:true,iosCategory:{category:'playAndRecord' as const,categoryOptions:['defaultToSpeaker' as const,'allowBluetooth' as const],mode:'default' as const}};
+   const plain=()=>{try{module.start({...base,recordingOptions:{persist:false}})}catch{quarantine()}};
+   if(!recording)plain();
+   else try{module.start({...base,recordingOptions:{persist:true,outputSampleRate:SPEAKING_SAMPLE_RATE,outputEncoding:'pcmFormatInt16'}})}catch{recording=false;plain()} // speaking still works without the recording
    return starting;
   },
  };

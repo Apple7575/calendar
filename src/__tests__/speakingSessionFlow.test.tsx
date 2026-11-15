@@ -17,7 +17,11 @@ let mockSeq=0;
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async(k:string)=>mockKv.get(k)??null,setItem:async(k:string,v:string)=>{mockKv.set(k,v)},removeItem:async(k:string)=>{mockKv.delete(k)}}}));
 jest.mock('expo-crypto',()=>({randomUUID:()=>`rec-${++mockSeq}`}));
 jest.mock('@react-navigation/native',()=>({useFocusEffect:()=>{}}));
-jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine')}));
+jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>require('../theme/themes').getTheme('dark')}));
+jest.mock('expo-blur',()=>{const {View}=require('react-native');return {BlurView:()=><View/>}});
+jest.mock('expo-linear-gradient',()=>{const {View}=require('react-native');return {LinearGradient:({children}:any)=><View>{children}</View>}});
+jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
+jest.mock('../features/routine/ExperienceModal',()=>{const {View}=require('react-native');return {ExperienceModal:({children,visible}:any)=>visible===false?null:<View>{children}</View>}});
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:()=>null}));
 jest.mock('../features/routine/SpeakingHome',()=>({SpeakingProgress:()=>null}));
 jest.mock('../features/routine/RoutineProvider',()=>{const React=require('react');return {useRoutine:()=>{
@@ -38,7 +42,7 @@ jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCal
 jest.mock('../lib/speakingApi',()=>({clipPrevious:(t:string)=>t,askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{
  const React=require('react'),{Text,View}=require('react-native');return {
- Page:({children,right,footer}:any)=><View>{right}{children}{footer}</View>,CardView:({children}:any)=><View>{children}</View>,Copy:({children}:any)=><Text>{children}</Text>,Notice:({children}:any)=><Text>{children}</Text>,LoadingState:({label}:any)=><Text>{label}</Text>,
+ Icon:()=>null,Page:({children,right,footer}:any)=><View>{right}{children}{footer}</View>,CardView:({children}:any)=><View>{children}</View>,Copy:({children}:any)=><Text>{children}</Text>,Notice:({children}:any)=><Text>{children}</Text>,LoadingState:({label}:any)=><Text>{label}</Text>,
  Field:({label,value,onChangeText,helper}:any)=><View testID={label} value={value} onChangeText={onChangeText}><Text>{helper}</Text></View>,
  Action:({label,onPress,disabled,accessibilityLabel}:any)=><View testID={accessibilityLabel??label} onTouchEnd={disabled?undefined:onPress}><Text>{label}</Text></View>,Link:({label,onPress,disabled}:any)=><View testID={label} onTouchEnd={disabled?undefined:onPress}><Text>{label}</Text></View>,
 };});
@@ -65,8 +69,12 @@ afterEach(async()=>{if(root)await renderer.act(async()=>root.unmount());root=und
 
 const flush=async()=>{for(let i=0;i<20;i++)await renderer.act(async()=>{await new Promise(r=>setTimeout(r,0))})};
 async function mount(params:any){await renderer.act(async()=>{root=renderer.create(<SpeakingSessionScreen route={{key:'s',name:'SpeakingSession',params} as any} navigation={nav as any}/>)});await flush();}
-const has=(id:string)=>root.root.findAll((n:any)=>n.props.testID===id).length>0;
-async function press(id:string){const b=root.root.findAll((n:any)=>n.props.testID===id)[0];expect(b).toBeDefined();expect(b.props.onTouchEnd).toBeDefined();await renderer.act(async()=>{b.props.onTouchEnd()});await flush();}
+const named=(id:string)=>(n:any)=>n.props.testID===id||n.props.accessibilityLabel===id;
+const has=(id:string)=>root.root.findAll(named(id)).length>0;
+/** The control with this name that can be pressed now (a disabled one has no handler). */
+const tappable=(id:string)=>root.root.findAll((n:any)=>named(id)(n)&&(typeof n.props.onTouchEnd==='function'||typeof n.props.onPress==='function'))[0];
+const tap=(b:any)=>(b.props.onTouchEnd??b.props.onPress)();
+async function press(id:string){const b=tappable(id);expect(b).toBeDefined();await renderer.act(async()=>{tap(b)});await flush();}
 async function say(text:string){const c=caps[caps.length-1];await renderer.act(async()=>{c.text=text;c.onText(text)});}
 async function edit(text:string){const f=root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0];await renderer.act(async()=>{f.props.onChangeText(text)});}
 const text=()=>JSON.stringify(root.toJSON());
@@ -142,7 +150,10 @@ describe('speaking session flow',()=>{
   expect(t).toMatchObject({id:rec().id,answer:EDITED,spoken:HEARD,answerChars:spokenChars(HEARD),improved:IMPROVED,scores:{content:4,structure:3,delivery:5}});
   expect(keepAudio).toHaveBeenCalledWith(rec().id,rec().day,['file:///tmp/part-1.wav']);
   expect(t.audio).toHaveLength(1);
-  expect(text()).toContain(IMPROVED);expect(text()).toContain('지난번보다 구체적이에요');
+  expect(text()).toContain('지난번보다 구체적이에요');
+  expect(text()).not.toContain(IMPROVED);
+  await press('고친 답');expect(text()).toContain(IMPROVED);
+  await press('내 말');expect(text()).toContain(EDITED);
  });
  it('다시 말하기 drops the heard text and listens again',async()=>{
   await mount({topicId:TOPIC,question:Q});
@@ -159,17 +170,18 @@ describe('speaking session flow',()=>{
  it('asks the model answer once per question and keeps it in the archive',async()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   expect(model).toHaveBeenCalledTimes(1);expect(model.mock.calls[0][1]).toBe(Q);
-  expect(mockArchive.a.questions[KEY].model).toBe(MODEL);expect(text()).toContain(MODEL);
+  expect(mockArchive.a.questions[KEY].model).toBe(MODEL);await press('모범답안');expect(text()).toContain(MODEL);
   // A second answer to the same question, on a new screen, uses the kept model answer.
   await remount({topicId:TOPIC,question:Q});await answerAndSend();
-  expect(coach).toHaveBeenCalledTimes(2);expect(model).toHaveBeenCalledTimes(1);expect(text()).toContain(MODEL);
+  expect(coach).toHaveBeenCalledTimes(2);expect(model).toHaveBeenCalledTimes(1);await press('모범답안');expect(text()).toContain(MODEL);
  });
  it('a double tap on 모범답안 다시 받기 asks only once',async()=>{
   model.mockRejectedValueOnce(new Error('x'));
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   let release!:(v:any)=>void;model.mockImplementationOnce(()=>new Promise(r=>{release=r}));
-  const link=root.root.findAll((n:any)=>n.props.testID==='모범답안 다시 받기')[0];
-  await renderer.act(async()=>{link.props.onTouchEnd();link.props.onTouchEnd()});
+  await press('모범답안');
+  const link=tappable('모범답안 다시 받기');
+  await renderer.act(async()=>{tap(link);tap(link)});
   await flush();
   expect(model).toHaveBeenCalledTimes(2);expect(has('모범답안 다시 받기')).toBe(false);expect(text()).toContain('모범답안을 받고 있어요');
   await renderer.act(async()=>{release({model:MODEL})});await flush();
@@ -184,18 +196,19 @@ describe('speaking session flow',()=>{
   let a=upsertAttempt(emptyArchive(),{id:'old',at:'2026-11-01T00:00:00.000Z',day:'2026-11-01',topicId:TOPIC,topicTitle:'임원 면접',question:Q,answer:'지난번 답',answerChars:5,seconds:30});
   a={...a,questions:{...a.questions,[KEY]:{...a.questions[KEY],model:'저장된 모범답안'}}};mockArchive.a=a;
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
-  expect(model).not.toHaveBeenCalled();expect(text()).toContain('저장된 모범답안');
+  expect(model).not.toHaveBeenCalled();await press('모범답안');expect(text()).toContain('저장된 모범답안');
  });
  it('shows the feedback and a retry link when the model answer fails',async()=>{
   model.mockRejectedValueOnce(new Error('x'));
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
-  expect(text()).toContain('좋았어요');expect(has('모범답안 다시 받기')).toBe(true);
+  expect(text()).toContain('좋았어요');await press('모범답안');expect(has('모범답안 다시 받기')).toBe(true);
   await press('모범답안 다시 받기');
   expect(model).toHaveBeenCalledTimes(2);expect(text()).toContain(MODEL);
  });
  it('reading aloud credits once per kind, with recording off',async()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   const before=caps.length;
+  await press('고친 답');
   await press('고친 버전 소리 내어 따라 읽기');
   expect(caps.length).toBe(before+1);expect(caps[caps.length-1].opts).toEqual({record:false});
   await say(IMPROVED);await press('다 읽었어요');
@@ -208,6 +221,8 @@ describe('speaking session flow',()=>{
   await say('다른 팀과');await press('다 읽었어요');
   expect(rec().readAloud?.improved).toEqual(first);
   expect(text()).toContain('이번 회차에서 이미 인정됐어요');
+  expect(root.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&n.props.accessibilityLabel==='고친 답')[0].props.accessibilityValue).toEqual({text:'따라 읽기 인정됨'});
+  await press('모범답안');
   await press('모범답안 소리 내어 따라 읽기');await say(MODEL);await press('다 읽었어요');
   expect(rec().readAloud?.model?.chars).toBe(spokenChars(MODEL));
   expect(mockArchive.a.attempts[0].readAloud.model).toBe(100);
@@ -216,21 +231,22 @@ describe('speaking session flow',()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
   await setData(d=>({...d,bookTimer:{phase:'focus'}}));
   const before=capture.mock.calls.length;
-  const b=root.root.findAll((n:any)=>n.props.testID==='고친 버전 소리 내어 따라 읽기')[0];
-  expect(b.props.onTouchEnd).toBeUndefined();
+  await press('고친 답');
+  expect(has('고친 버전 소리 내어 따라 읽기')).toBe(true);expect(tappable('고친 버전 소리 내어 따라 읽기')).toBeUndefined();
   expect(text()).toContain('공부 타이머가 진행 중이에요');
   expect(capture.mock.calls.length).toBe(before);
  });
  it('a double tap on read-aloud starts one capture',async()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();
-  const before=capture.mock.calls.length,b=root.root.findAll((n:any)=>n.props.testID==='고친 버전 소리 내어 따라 읽기')[0];
-  await renderer.act(async()=>{b.props.onTouchEnd();b.props.onTouchEnd()});await flush();
+  await press('고친 답');
+  const before=capture.mock.calls.length,b=tappable('고친 버전 소리 내어 따라 읽기');
+  await renderer.act(async()=>{tap(b);tap(b)});await flush();
   expect(capture.mock.calls.length).toBe(before+1);
  });
  it('a double tap on 말로 답하기 starts one capture',async()=>{
   await mount({topicId:TOPIC,question:Q});
-  const b=root.root.findAll((n:any)=>n.props.testID==='말로 답하기')[0];
-  await renderer.act(async()=>{b.props.onTouchEnd();b.props.onTouchEnd()});await flush();
+  const b=tappable('말로 답하기');
+  await renderer.act(async()=>{tap(b);tap(b)});await flush();
   expect(capture).toHaveBeenCalledTimes(1);
  });
  it('reads the recording setting from the store, not the hook default',async()=>{
@@ -264,7 +280,7 @@ describe('speaking session flow',()=>{
   await press('다시 연습 표시 풀기');
   expect(mockArchive.a.questions[KEY].marked).toBeUndefined();expect(mockArchive.a.questions[KEY].dueDay).toBeUndefined();
   await press('다시 연습할래요');
-  await press('같은 질문 다시 답하기');
+  await press('결과 메뉴');await press('같은 질문 다시 답하기');
   expect(nav.replace).toHaveBeenLastCalledWith('SpeakingSession',{topicId:TOPIC,question:Q});
  });
  it('finishing a due marked question moves it to the 7-day review',async()=>{
@@ -273,5 +289,72 @@ describe('speaking session flow',()=>{
   await mount({topicId:TOPIC,question:Q});await answerAndSend();await press('건너뛰고 마치기');
   expect(rec().status).toBe('settled');
   expect(mockArchive.a.questions[KEY]).toMatchObject({marked:true,reviewStage:1,dueDay:addDays(DAY,7)});
+ });
+});
+
+describe('speaking session · new design (11/15)',()=>{
+ it('A안: 이어 말하기 adds to the fixed text in place; the reward still counts only what was heard',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');
+  expect(text()).toContain('글자를 누르면 고쳐요');
+  await edit(EDITED);
+  await press('이어 말하기');
+  expect(capture).toHaveBeenCalledTimes(2);
+  // the stored draft stays until the new one replaces it
+  expect(JSON.parse(mockKv.get('speaking.draft.v1')!)).toMatchObject({text:EDITED});
+  expect(text()).toContain('다른 팀과 협업하며');
+  await say('그래서 매주 만났습니다');await press('다 말했어요');
+  const field=root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0];
+  expect(field.props.value).toBe(EDITED+' 그래서 매주 만났습니다');
+  await press('보내기');
+  expect(rec()).toMatchObject({answer:EDITED+' 그래서 매주 만났습니다',answerChars:spokenChars(HEARD+' 그래서 매주 만났습니다')});
+  expect(mockArchive.a.attempts[0].audio).toHaveLength(2);
+ });
+ it('잠시 멈춤 holds what was heard; the middle button carries on and 다 말했어요 still finishes',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);
+  await press('잠시 멈춤');
+  expect(text()).toContain('잠시 멈췄어요');expect(has('이어서 말하기')).toBe(true);
+  await press('이어서 말하기');
+  expect(capture).toHaveBeenCalledTimes(2);
+  await say('더 말했어요');await press('다 말했어요');
+  expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(HEARD+' 더 말했어요');
+ });
+ it('✕ while speaking asks first, then drops what was heard and leaves',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);
+  await press('닫기');expect(text()).toContain('말한 내용을 버릴까요?');
+  await press('계속 말하기');expect(text()).not.toContain('말한 내용을 버릴까요?');expect(nav.goBack).not.toHaveBeenCalled();
+  await press('닫기');await press('버리기');
+  expect(nav.goBack).toHaveBeenCalled();expect(mockKv.has('speaking.draft.v1')).toBe(false);expect(speakingRecords(mockStore.data)).toHaveLength(0);
+ });
+ it('the result opens on 코치 and shows one tab at a time; the first result animates, a reopened record does not',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  const tabs=()=>root.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&typeof n.props.onPress==='function').map((n:any)=>[n.props.accessibilityLabel,n.props.accessibilityState.selected]);
+  expect(tabs()).toEqual([['코치',true],['고친 답',false],['모범답안',false],['내 말',false]]);
+  expect(text()).toContain('왜 그렇게 했나요?');expect(text()).not.toContain(MODEL);
+  const result=()=>root.root.findAll((n:any)=>typeof n.props.animate!=='undefined'&&n.props.earnText)[0];
+  expect(result().props.animate).toBe(rec().id+':answered');
+  // the hero counts what was heard, like the reward
+  expect(result().props.earnText).toBe(spokenChars(HEARD).toLocaleString('ko-KR')+'자 말했어요');
+  await press('모범답안');expect(text()).toContain(MODEL);expect(text()).not.toContain('왜 그렇게 했나요?');
+  await remount({recordId:rec().id});
+  expect(result().props.animate).toBeNull();
+ });
+ it('a double tap on 보내기 saves one answer and asks the coach once',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');
+  const b=tappable('보내기');
+  await renderer.act(async()=>{tap(b);tap(b)});await flush();
+  expect(speakingRecords(mockStore.data)).toHaveLength(1);expect(coach).toHaveBeenCalledTimes(1);
+ });
+ it('처음부터 restarts reading without crediting what was read so far',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  await press('고친 답');await press('고친 버전 소리 내어 따라 읽기');
+  await say('다른 팀과');
+  await press('처음부터');
+  expect(caps.length).toBe(3);expect(rec().readAloud?.improved).toBeUndefined();
+  await say(IMPROVED);await press('다 읽었어요');
+  expect(rec().readAloud?.improved?.chars).toBe(spokenChars(IMPROVED));
  });
 });

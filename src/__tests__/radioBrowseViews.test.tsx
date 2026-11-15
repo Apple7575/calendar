@@ -108,6 +108,11 @@ test('+ button is kept and opens the link radio page',async()=>{
  const tree=await mount(el());
  await press(byLabel(tree,'링크로 새 라디오 만들기'));
  expect(texts(tree).join(' ')).toContain('AI로 대본 정리하기');
+ const {StyleSheet}=require('react-native');
+ const radios=tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function');
+ const border=(n:any)=>StyleSheet.flatten(n.props.style).borderColor;
+ const checked=radios.filter((n:any)=>n.props.accessibilityState?.checked);expect(checked.length).toBeGreaterThan(0);expect(checked.every((n:any)=>border(n)==='#0a0')).toBe(true); // the chosen item: thin purple(primary) border
+ expect(radios.filter((n:any)=>!n.props.accessibilityState?.checked).every((n:any)=>border(n)==='#ccc')).toBe(true);
  await renderer.act(async()=>tree.unmount());
 });
 

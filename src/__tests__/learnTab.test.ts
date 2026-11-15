@@ -19,6 +19,6 @@ test('link saving lives on its own stack screen',()=>{
  expect(root).toContain("LearnLinks:guardScreen('screen.LearnLinks',withVideoTheme(LearnHomeScreen))");
  expect(root).toContain('<Stack.Screen name="LearnLinks" component={Guarded.LearnLinks}');
 });
-test('the 비디오 tab item turns YouTube red when selected',()=>{
- expect(tabs).toContain("selected?(route.name==='Learn'?videoRed:c.primary):c.textMuted");
+test('the 비디오 tab item turns YouTube red when selected (others idle in glass white)',()=>{
+ expect(tabs).toContain("selected?(route==='Learn'?videoRed:c.primary):GLASS_BAR.idle");
 });

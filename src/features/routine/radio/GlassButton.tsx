@@ -16,7 +16,7 @@ export function GlassButton({label,onPress,icon,pill=false,text,size=44,disabled
   {icon?<Icon name={icon} size={pill?18:22} color={fg}/>:null}
   {pill&&text?<Text style={[s.text,{color:fg}]}>{text}</Text>:null}
  </View>;
- return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
+ return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={disabled?undefined:onPress}
   style={({pressed})=>[s.base,shape,{minWidth:box,minHeight:box,borderColor:isDark?'rgba(255,255,255,0.22)':'rgba(0,0,0,0.12)',opacity:disabled?.4:pressed?.7:1}]}>
   {web?<View style={[StyleSheet.absoluteFill,{backgroundColor:tint}]}/>:<BlurView intensity={40} tint={isDark?'dark':'light'} style={StyleSheet.absoluteFill}/>}
   {inner}

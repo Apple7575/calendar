@@ -24,6 +24,7 @@ import {resolveFriend} from './animalCast';
 import {animalActionForMood} from './animalScene';
 import {useFriendCast,type FriendScene} from '../../lib/animalPreference';
 import {CloseControl} from './CloseControl';
+import {useTabBarInset,useTabBarScroll} from '../../navigation/tabBarScroll';
 
 /** 오른쪽 링크로 지금 나갈 수 있으면 뒤로 화살표를 겹쳐 두지 않는다. 비활성이면 나가는 길이 없어지므로 화살표를 남긴다. */
 const EXIT_LABELS=['닫기','나가기','중단'];
@@ -42,14 +43,16 @@ export function Page({ title, right, children, footer, scrollable = true, floati
   const ownScroll=useRef<ScrollView>(null),scroller=scrollRef??ownScroll,offset=useRef(0);
   const pageScroll=useMemo(()=>({scrollBy:(dy:number)=>scroller.current?.scrollTo({y:offset.current+dy,animated:true})}),[scroller]);
   const reduced=useReducedMotion(),reducedNow=useRef(reduced);reducedNow.current=reduced;
+  // 11/15 글래스 탭 막대는 화면 위에 떠 있다. 탭 화면이면 그 높이만큼 아래를 비우고(탭 밖은 0), 스크롤로 막대를 접고 편다.
+  const tabPad=useTabBarInset(),tabScroll=useTabBarScroll();
   // 탭 화면에서 보던 탭을 한 번 더 누르면 맨 위로. 탭 밖(위로 쌓인 화면)에는 tabPress가 오지 않는다.
   useEffect(()=>embedded||!scrollable?undefined:scrollTopOnTabPress(nav as unknown as Parameters<typeof scrollTopOnTabPress>[0],()=>scroller.current,()=>offset.current,()=>reducedNow.current),[nav,embedded,scrollable,scroller]);
   if(embedded)return <View style={{gap:space.md}}>{children}</View>;
   const content = <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.surface }}>
     {showHeader?<View style={u.header}>{back?<Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={()=>nav.goBack()} style={{minWidth:control.touch,minHeight:control.touch,justifyContent:'center'}}><Icon name="arrow-back" size={23} color={c.text}/></Pressable>:null}<Pressable testID="page-title" accessible={false} onLongPress={()=>openStrange('title')} delayLongPress={600} style={{flex:1}}><Text accessibilityRole="header" accessibilityHint="길게 누르면 이상해요를 남겨요" style={[type.title, { color: c.text }]}>{title}</Text></Pressable>{right??(pushed?null:<ProfileButton/>)}</View>:null}
-    {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y;holdButtonNudge()}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
-      : <View style={{ flex: 1, minHeight: 0, paddingHorizontal: gutter, paddingBottom: space.sm }}>{children}</View>}
-    {footer ? floatingFooter ? <View style={{position:'absolute',left:gutter,right:gutter,bottom:0}}>{footer}</View> : <SafeAreaView edges={["bottom"]} style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, padding: gutter }}>{footer}</SafeAreaView> : null}
+    {scrollable ? <ScrollView ref={scroller} scrollEnabled={scrollEnabled} refreshControl={onRefresh?<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={c.textMuted} colors={[c.primary]}/>:undefined} automaticallyAdjustKeyboardInsets={keyboardInsets} onScroll={event=>{offset.current=event.nativeEvent.contentOffset.y;holdButtonNudge();tabScroll?.(event)}} scrollEventThrottle={16} keyboardDismissMode="interactive" keyboardShouldPersistTaps="handled" contentContainerStyle={[u.page, fillContent?{flexGrow:1}:null, footer ? { paddingBottom: floatingFooter ? fillContent?12:120 : space.xl } : null, tabPad?{paddingBottom:(footer?floatingFooter?fillContent?12:120:space.xl:space.xxl)+tabPad}:null]} showsVerticalScrollIndicator={false}>{children}</ScrollView>
+      : <View style={{ flex: 1, minHeight: 0, paddingHorizontal: gutter, paddingBottom: space.sm+tabPad }}>{children}</View>}
+    {footer ? floatingFooter ? <View style={{position:'absolute',left:gutter,right:gutter,bottom:tabPad}}>{footer}</View> : <SafeAreaView edges={tabPad?[]:["bottom"]} style={{ backgroundColor: c.surface, borderTopWidth: 1, borderColor: c.border, padding: gutter, marginBottom: tabPad }}>{footer}</SafeAreaView> : null}
   </SafeAreaView>;
   const screen=<PageScroll.Provider value={pageScroll}>{content}</PageScroll.Provider>;
   return Platform.OS === "web" ? <MotionEnter style={{ flex: 1, backgroundColor: c.surface }}>{screen}</MotionEnter> : screen;

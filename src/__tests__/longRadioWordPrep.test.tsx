@@ -49,7 +49,8 @@ test('play buttons appear only for clips that exist, and stay silent while the r
  expect(mockSound).toHaveBeenCalledWith(401);
  await renderer.act(async()=>tree.unmount());tree=null;
  mockState.status='playing';await mount(N2_PROGRAMS[0]);
- expect(byLabel(tree,`${first.word} 발음 듣기`).props.onPress).toBeUndefined();
+ const silent=tree.root.findAll((x:any)=>x.props?.accessibilityLabel===`${first.word} 발음 듣기`);
+ expect(silent.length).toBeGreaterThan(0);expect(silent.every((x:any)=>!x.props.onPress)).toBe(true);
 });
 
 test('단어장에 넣기 saves once to my words through the existing path, then shows it is there',async()=>{

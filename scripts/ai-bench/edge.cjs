@@ -14,6 +14,7 @@ function loadTs(file, context = {}) {
 const usage = loadTs('supabase/functions/_shared/aiUsage.ts').exports;   // PRICES, readUsage, costMicros
 const models = loadTs('supabase/functions/_shared/models.ts').exports;   // MODEL_ENV, effortFor, RETIRES
 const speakingFeedback = loadTs('supabase/functions/_shared/speakingFeedback.ts').exports;   // BL-44: feedbackSchema, languageStyle, validFeedback
+const speakingQuestions = loadTs('supabase/functions/_shared/speakingQuestions.ts').exports;   // 11/15 mode 'questions'
 
 // 가짜 Supabase: 로그인은 늘 'bench', DB는 비어 있음(ai-report 캐시 없음), 저장은 아무것도 안 함.
 const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: async () => ({data: null, error: null}), upsert: async () => ({error: null})}; return q; };
@@ -30,6 +31,7 @@ function loadFunction(name, {env, call, onRecord = () => {}}) {
       if (id === '../_shared/aiUsageClient.ts') return {meterFor: async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async () => {}})};
       if (id === '../_shared/models.ts') return models;
       if (id === '../_shared/speakingFeedback.ts') return speakingFeedback;
+      if (id === '../_shared/speakingQuestions.ts') return speakingQuestions;
       throw Error('모르는 import: ' + id);
     },
   });
