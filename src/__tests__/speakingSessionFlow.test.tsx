@@ -38,6 +38,9 @@ jest.mock('../lib/speakingArchiveStore',()=>{const React=require('react');return
  keepAudio:jest.fn(async(id:string,day:string,uris:string[])=>uris.map((_u,i)=>({file:`녹음/${day}/${id}-${i+1}.wav`,bytes:10}))),
 };});
 jest.mock('../lib/speakingCapture',()=>({SPEAKING_SAMPLE:false,speakingCaptureAvailable:()=>true,startSpeakingCapture:jest.fn()}));
+// 11/16 질문 읽어 주기: 서버·파일·소리는 lib 시험(questionVoice.test.ts)에서 보고, 여기서는 화면이 언제 읽고 멈추는지만 본다.
+const mockVoice={plays:[] as string[][],stops:0,disposed:0,radio:false};
+jest.mock('../lib/questionVoice',()=>({radioPlayingNow:()=>mockVoice.radio,createQuestionVoice:(_o:symbol,onState:(s:string)=>void)=>({play:async(t:string,l:string)=>{mockVoice.plays.push([t,l]);onState('playing')},stop:async()=>{mockVoice.stops++;onState('idle')},dispose:()=>{mockVoice.disposed++}})}));
 jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCallsLeft:()=>mockCalls.left}));
 jest.mock('../lib/speakingApi',()=>({clipPrevious:(t:string)=>t,askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{
@@ -58,7 +61,7 @@ const nav={replace:jest.fn(),goBack:jest.fn()};
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{
- mockStore.data=emptyData();mockArchive.a=emptyArchive();mockArchive.hook=undefined;mockCalls.left=100;mockCalls.fail=false;mockKv.clear();require('../lib/speakingDraft').resetDraftCache();caps=[];mockSeq=0;jest.clearAllMocks();
+ mockStore.data=emptyData();mockArchive.a=emptyArchive();mockArchive.hook=undefined;mockCalls.left=100;mockCalls.fail=false;mockKv.clear();require('../lib/speakingDraft').resetDraftCache();caps=[];mockSeq=0;mockVoice.plays=[];mockVoice.stops=0;mockVoice.disposed=0;mockVoice.radio=false;jest.clearAllMocks();
  capture.mockImplementation(async(_k:string,_l:string,onText:any,onStopped:any,_h:any,opts:any)=>{const c:Cap={onText,onStopped,opts,text:''};caps.push(c);return async()=>({text:c.text,audio:opts?.record?['file:///tmp/part-1.wav']:[]})});
  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜 그렇게 했나요?'},verdict:{relevant:true,repetitive:false},improved:IMPROVED,scores:{content:4,structure:3,delivery:5},progress:'지난번보다 구체적이에요'});
  model.mockResolvedValue({model:MODEL});
@@ -356,5 +359,38 @@ describe('speaking session · new design (11/15)',()=>{
   expect(caps.length).toBe(3);expect(rec().readAloud?.improved).toBeUndefined();
   await say(IMPROVED);await press('다 읽었어요');
   expect(rec().readAloud?.improved?.chars).toBe(spokenChars(IMPROVED));
+ });
+});
+
+describe('speaking session · 질문 읽어 주기 (11/16)',()=>{
+ it('reads a new question once by itself, in the topic language',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  expect(mockVoice.plays).toEqual([[Q,'ko-KR']]);
+  expect(has('질문 듣기')).toBe(false); // while playing the button is the stop button
+  expect(has('질문 읽기 멈추기')).toBe(true);expect(text()).toContain('읽는 중');
+ });
+ it('with 질문 읽어 주기 off it never reads by itself, but the speaker button still does',async()=>{
+  mockArchive.a={...emptyArchive(),settings:{record:true,readQuestion:false}};
+  await mount({topicId:TOPIC,question:Q});
+  expect(mockVoice.plays).toEqual([]);
+  await press('질문 듣기');
+  expect(mockVoice.plays).toEqual([[Q,'ko-KR']]);
+ });
+ it('waits for the setting to load before reading, and skips while a radio is playing',async()=>{
+  mockArchive.hook=emptyArchive(); // archive not ready yet
+  await mount({topicId:TOPIC,question:Q});
+  expect(mockVoice.plays).toEqual([]);
+  await remount({topicId:TOPIC,question:Q});expect(mockVoice.plays).toEqual([]);
+  mockVoice.radio=true;mockArchive.hook=undefined;
+  await remount({topicId:TOPIC,question:Q});
+  expect(mockVoice.plays).toEqual([]);expect(has('질문 듣기')).toBe(true);
+ });
+ it('tapping the mic ends the question voice (the capture also takes the audio lane first, see questionVoice.test)',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  expect(mockVoice.disposed).toBe(0);
+  await press('말로 답하기');
+  expect(caps.length).toBe(1);
+  expect(mockVoice.disposed).toBe(1); // the question view is gone: its voice is stopped and released
+  expect(has('질문 듣기')||has('질문 읽기 멈추기')).toBe(false);
  });
 });

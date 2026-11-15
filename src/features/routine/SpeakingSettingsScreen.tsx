@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {Switch,View} from 'react-native';
-import type {ArchiveAttempt} from '../../lib/speakingArchive';
+import {readsQuestion,type ArchiveAttempt} from '../../lib/speakingArchive';
 import {archiveBroken,archiveSaveFailed,deleteAudio,exportArchive,markExported,storageUsage,updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {audioBytes,sizeLabel} from '../../lib/speakingHistoryText';
 import {RootScreenProps} from '../../navigation/types';
@@ -31,6 +31,7 @@ export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSet
  useEffect(()=>{refresh()},[refresh,ready]);
  const recordings=useMemo(()=>archive.attempts.filter(t=>t.audio?.length).sort((a,b)=>audioBytes(b)-audioBytes(a)),[archive]);
  const setRecord=(on:boolean)=>{setError('');void updateArchive(a=>({...a,settings:{...a.settings,record:on}})).then(()=>{if(archiveSaveFailed())setError('설정을 저장하지 못했어요. 다시 눌러 주세요.')}).catch(()=>setError('설정을 저장하지 못했어요. 다시 눌러 주세요.'))};
+ const setReadQuestion=(on:boolean)=>{setError('');void updateArchive(a=>{const {readQuestion:_,...rest}=a.settings;return {...a,settings:on?rest:{...rest,readQuestion:false}}}).then(()=>{if(archiveSaveFailed())setError('설정을 저장하지 못했어요. 다시 눌러 주세요.')}).catch(()=>setError('설정을 저장하지 못했어요. 다시 눌러 주세요.'))};
  const remove=async(id:string)=>{setError('');setNote('');try{await deleteAudio(id);setNote('녹음을 지웠어요. 글 기록은 그대로 있어요.')}catch{setError('녹음을 지우지 못했어요. 다시 눌러 주세요.')}refresh()};
  const share=async()=>{setBusy(true);setError('');setNote('');try{await exportArchive();setNote('내보내기 창을 열었어요.')}catch(e){setError(e instanceof Error?e.message:'내보내지 못했어요.')}finally{setBusy(false)}};
  const moved=async()=>{setError('');try{await markExported();setNote('옮긴 날짜를 적어 두었어요.')}catch{setError('날짜를 적지 못했어요. 다시 눌러 주세요.')}};
@@ -45,6 +46,10 @@ export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSet
    <View style={{flexDirection:'row',alignItems:'center',gap:space.sm}}>
     <View style={{flex:1,gap:2}}><Copy variant="label">말하는 동안 녹음 저장</Copy><Copy variant="caption" muted>음성은 서버나 OpenAI로 보내지 않고 이 폰에 저장해요(아이폰 백업에는 포함될 수 있어요).</Copy></View>
     <Switch testID="녹음 저장" accessibilityLabel="말하는 동안 녹음 저장" disabled={!ready} value={archive.settings.record} onValueChange={setRecord} trackColor={{true:c.primary,false:c.border}}/>
+   </View>
+   <View style={{flexDirection:'row',alignItems:'center',gap:space.sm}}>
+    <View style={{flex:1,gap:2}}><Copy variant="label">질문 읽어 주기</Copy><Copy variant="caption" muted>새 질문이 나오면 한 번 읽어 줘요. 꺼도 질문 옆 스피커 버튼으로 들을 수 있어요. 서버로는 질문 글만 보내요.</Copy></View>
+    <Switch testID="질문 읽어 주기" accessibilityLabel="질문 읽어 주기" disabled={!ready} value={readsQuestion(archive)} onValueChange={setReadQuestion} trackColor={{true:c.primary,false:c.border}}/>
    </View>
   </CardView>
   <CardView>

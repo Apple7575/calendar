@@ -3,7 +3,7 @@ import {AppState,KeyboardAvoidingView,Platform,StyleSheet,Text,TextInput,View} f
 import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
 import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
-import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
+import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,readsQuestion,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
 import {ensureSpeakingArchiveMigrated,keepAudio,loadArchive,updateArchiveWith,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
@@ -23,6 +23,7 @@ import {speakingCoverId} from './speakingCoverScenes';
 import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_REC} from './speaking/speakingTheme';
 import {Chip,ControlRow,DIM,DockTimes,FG,MainButton,MUTED,PopRow,PopTitle,RewardSteps,SessionDock,SessionTopCard,SideButton,SpeakingShell} from './speaking/SpeakingShell';
 import {SpeakingResult,type ResultTab} from './speaking/SpeakingResult';
+import {QuestionVoiceButton} from './speaking/QuestionVoiceButton';
 import {liveLines,rewardCells,todayChars} from './speaking/speakingViewModel';
 
 const STOP_TEXT:Record<SpeakingStop,string>={denied:'마이크·음성 인식 권한이 필요해요. 설정에서 허용해 주세요. 지금까지 말한 내용은 남아 있어요.',silent:'한동안 말소리가 들리지 않아 잠시 멈췄어요. 지금까지 말한 내용은 남아 있어요.',failed:'음성 인식이 멈췄어요. 지금까지 말한 내용은 남아 있어요.'};
@@ -54,7 +55,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const {data,dayKey,update,ready}=useRoutine();
  const topic=route.params?.topicId?anySpeakingTopic(route.params.topicId):undefined;
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
- const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
+ const fixedQuestion=route.params?.question,{archive,ready:archiveReady}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
  const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState<Anchor>(null),[tab,setTab]=useState<ResultTab>('coach'),[fresh,setFresh]=useState<string|null>(null),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
  const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false),sending=useRef(false);
@@ -359,7 +360,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    <View style={st.center}>
     {answering?<LoadingState label="AI 답변을 기다리고 있어요"/>
     :question?<>
-     <Text style={st.kicker}>이번 질문</Text>
+     {/* 11/16 질문 읽어 주기: 설정을 읽은 뒤에만 저절로(꺼 두었으면 버튼으로만). 마이크를 열면 이 화면이 바뀌며 멈춘다. */}
+     <View style={st.kickerRow}><Text style={st.kicker}>이번 질문</Text><QuestionVoiceButton text={question} language={language} auto={archiveReady&&readsQuestion(archive)}/></View>
      <Text {...koreanTitle.props} accessibilityRole="header" style={st.qbig}>{question}</Text>
      {times||marked?<View style={st.chips}>{times?<Chip text={times+'번 답했어요'}/>:null}{marked?<Chip on text="다시 연습 표시"/>:null}</View>:null}
      {topic?.notice?<Text style={st.note}>{topic.notice}</Text>:null}
@@ -395,7 +397,7 @@ function HelpButton({lines}:{lines:string[]}){
 }
 const st=StyleSheet.create({
  center:{flex:1,justifyContent:'center',gap:12,paddingVertical:16},
- kicker:{color:MUTED,fontSize:13,fontWeight:'700'},qbig:{color:FG,fontSize:23,lineHeight:32,fontWeight:'700'},
+ kicker:{color:MUTED,fontSize:13,fontWeight:'700'},kickerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},qbig:{color:FG,fontSize:23,lineHeight:32,fontWeight:'700'},
  chips:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:4},
  askInput:{color:FG,fontSize:18,fontWeight:'600',minHeight:52,borderRadius:14,paddingHorizontal:14,borderWidth:1,borderColor:SPEAKING_ACCENT,backgroundColor:'rgba(255,255,255,0.06)'},
  listen:{flexDirection:'row',alignItems:'center',gap:8,marginTop:14},dot:{width:9,height:9,borderRadius:5},listenText:{color:FG,fontSize:14,fontWeight:'700'},clock:{marginLeft:'auto',color:FG,fontSize:15,fontWeight:'700',fontVariant:['tabular-nums']},

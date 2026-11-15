@@ -18,6 +18,8 @@ import {SpeakingThemed,SPEAKING_ACCENT_SOFT} from './speaking/speakingTheme';
 import {FG,MUTED} from './speaking/SpeakingShell';
 import {GlassCard,QuestionLine,SectionHead,SpeakPill,TintHero} from './speaking/SpeakingRows';
 import {shortDay} from './speaking/speakingViewModel';
+import {QuestionVoiceButton} from './speaking/QuestionVoiceButton';
+import {anySpeakingTopic} from '../../lib/speakingPacks';
 
 /** 글자 · 시간 · 분당 글자 · 군말 */
 export function attemptFacts(t:ArchiveAttempt):string{
@@ -55,7 +57,7 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
    <RadioCover id={cover} label={q.topicTitle} size="thumb"/>
    <Text style={s.small}>{q.topicTitle}</Text>
    <Text {...koreanTitle.props} accessibilityRole="header" style={[s.title,koreanTitle.style]}>{q.question}</Text>
-   <Text style={s.small}>{facts}</Text>
+   <View style={s.factRow}><QuestionVoiceButton text={q.question} language={anySpeakingTopic(q.topicId)?.language}/><Text style={[s.small,{flex:1}]}>{facts}</Text></View>
    <View style={s.acts}>
     <View style={{flex:1}}><SpeakPill big tone="white" icon="mic" text="다시 답하기" disabled={!routineReady||!!open||blocked} onPress={()=>navigation.navigate('SpeakingSession',{topicId:q.topicId,question:q.question})}/></View>
     <Pressable accessibilityRole="button" accessibilityLabel={marked?'다시 연습 표시 풀기':'다시 연습할래요'} accessibilityState={{selected:marked}} onPress={toggle} style={({pressed})=>[s.star,{opacity:pressed?.7:1}]}><Icon name={marked?'star':'star-outline'} size={22} color={marked?'#F3C84B':FG}/></Pressable>
@@ -92,6 +94,7 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
 }
 const s=StyleSheet.create({
  small:{color:MUTED,fontSize:13,fontWeight:'600'},title:{color:FG,fontSize:22,lineHeight:30,fontWeight:'800'},
+ factRow:{flexDirection:'row',alignItems:'center',gap:10},
  acts:{flexDirection:'row',alignItems:'center',gap:10,marginTop:6},
  star:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.14)',borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.22)'},
  dark:{borderRadius:16,padding:14},label:{color:MUTED,fontSize:12,fontWeight:'700'},compare:{color:FG,fontSize:14,lineHeight:21},
