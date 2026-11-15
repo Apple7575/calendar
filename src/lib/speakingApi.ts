@@ -1,6 +1,7 @@
 import {supabase} from './supabase';
 import {claimSpeakingCall,returnSpeakingCall} from './speakingCalls';
 import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
+import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
@@ -39,20 +40,20 @@ export type SpeakingScores={content:number;structure:number;delivery:number};
 export type SpeakingCoachResult={feedback:SpeakingFeedback;verdict:SpeakingVerdict;improved?:string;improvedKo?:string;scores?:SpeakingScores;progress?:string};
 const score=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=1&&n<=5;
 /** v2 fields (build 67+). Each is taken only when it is well formed, so an older server or one bad field still shows the feedback. */
-export function v2Fields(d:any,style:SpeakingCoachStyle):Pick<SpeakingCoachResult,'improved'|'improvedKo'|'scores'|'progress'>{
+export function v2Fields(d:any,style:SpeakingCoachStyle,sentPrevious=false):Pick<SpeakingCoachResult,'improved'|'improvedKo'|'scores'|'progress'>{
  const out:Pick<SpeakingCoachResult,'improved'|'improvedKo'|'scores'|'progress'>={};
  if(fine(d?.improved,1200))out.improved=d.improved;
  if(style.language==='ja-JP'&&fine(d?.improvedKo,300))out.improvedKo=d.improvedKo;
  const s=d?.scores;if(s&&score(s.content)&&score(s.structure)&&score(s.delivery))out.scores={content:s.content,structure:s.structure,delivery:s.delivery};
- if(fine(d?.progress,150))out.progress=d.progress;
+ if(sentPrevious&&fine(d?.progress,150))out.progress=d.progress;
  return out;
 }
 /** previous: the last attempt's improved answer (first 1000 characters), sent only when there is one. */
 export async function coachSpeakingAnswer(day:string,question:string,answer:string,style:SpeakingCoachStyle={},previous?:string):Promise<SpeakingCoachResult>{
- const prev=typeof previous==='string'&&previous.trim()?previous.slice(0,1000):undefined;
+ const prev=typeof previous==='string'&&previous.trim()?Array.from(previous).slice(0,V2_MAX.previous).join(''):undefined;
  const d=await call(day,{mode:'feedback',question,answer,...style,v:2,...(prev?{previous:prev}:{})});
  if(!fine(d?.good,400)||!fine(d?.missed,400)||!fine(d?.followUp,150)||typeof d?.relevant!=='boolean'||typeof d?.repetitive!=='boolean')throw badShape();
- return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2Fields(d,style)};
+ return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2Fields(d,style,!!prev)};
 }
 /** A fixed model answer for one question (asked once per question; counts as one AI call). modelKo only for Japanese. */
 export async function askModelAnswer(day:string,question:string,style:SpeakingCoachStyle={}):Promise<{model:string;modelKo?:string}>{

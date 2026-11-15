@@ -11,7 +11,7 @@ const api=()=>{let a:typeof import('../lib/speakingApi');jest.isolateModules(()=
 
 const base={good:'좋아요.',missed:'이유가 없어요.',followUp:'왜요?',relevant:true,repetitive:false};
 const v2={...base,improved:'고친 답입니다.',scores:{content:3,structure:4,delivery:5},progress:''};
-const ja={...v2,goodKo:'a',missedKo:'b',followUpKo:'c',improved:'直した答えです。',improvedKo:'고친 답 요지',progress:'前より良いです。'};
+const ja={...v2,goodKo:'a',missedKo:'b',followUpKo:'c',improved:'直した答えです。',improvedKo:'고친 답 요지',progress:'지난번보다 좋아졌어요.'};
 
 describe('schema',()=>{
  test('without v the schema is exactly the old one, for every language',()=>{
@@ -63,6 +63,7 @@ describe('server limits and prompt',()=>{
   expect(v2Style('ko-KR',true)).toMatch(/previous attempt/);
   expect(v2Style('en-US',true)).toMatch(/rewritten in English/);
   expect(v2Style('en-US',true)).toMatch(/progress: one sentence in Korean/);
+  expect(v2Style('ja-JP',true)).toMatch(/progress: one sentence in Korean/);
   expect(v2Style('ja-JP',true)).toMatch(/rewritten in Japanese/);
   expect(v2Style('ja-JP',true)).toMatch(/improvedKo/);
   expect(v2Style('ko-KR',true)).not.toMatch(/improvedKo/);
@@ -83,6 +84,7 @@ describe('validFeedbackV2',()=>{
   expect(validFeedbackV2({...v2,progress:''},'ko-KR',true)).toBe(false);
   expect(validFeedbackV2({...v2,progress:'나아졌어요.'},'ko-KR',true)).toBe(true);
   expect(validFeedbackV2({...v2,progress:'가'.repeat(151)},'ko-KR',false)).toBe(false);
+  expect(validFeedbackV2({...v2,progress:'나아졌어요.'},'ko-KR',false)).toBe(false);
  });
  test('improved needs 1..1200 chars; ja needs improvedKo',()=>{
   expect(validFeedbackV2({...v2,improved:''},'ko-KR',false)).toBe(false);
@@ -115,6 +117,30 @@ describe('app client',()=>{
   expect(mockInvoke.mock.calls[0][1].body.previous).toBeUndefined();
   await a.coachSpeakingAnswer('2026-11-15','q','a',{},'지난 답');
   expect(mockInvoke.mock.calls[1][1].body.previous).toBe('지난 답');
+ });
+ test('whitespace-only previous is not sent; long previous is cut to 1000 without splitting pairs',async()=>{
+  mockInvoke.mockResolvedValue({data:v2,error:null});
+  const a=api();
+  await a.coachSpeakingAnswer('2026-11-15','q','a',{},'   ');
+  expect(mockInvoke.mock.calls[0][1].body.previous).toBeUndefined();
+  await a.coachSpeakingAnswer('2026-11-15','q','a',{},'😀'.repeat(1100));
+  const sent=mockInvoke.mock.calls[1][1].body.previous as string;
+  expect(Array.from(sent)).toHaveLength(1000);expect(sent).toBe('😀'.repeat(1000));
+ });
+ test('progress is ignored when no previous was sent, kept when sent',async()=>{
+  mockInvoke.mockResolvedValue({data:{...v2,progress:'나아졌어요.'},error:null});
+  const a=api();
+  expect((await a.coachSpeakingAnswer('2026-11-15','q','a')).progress).toBeUndefined();
+  expect((await a.coachSpeakingAnswer('2026-11-15','q','a',{},'지난 답')).progress).toBe('나아졌어요.');
+ });
+ test('model system prompt is its own, per language',()=>{
+  const {modelSystem}=require('../../supabase/functions/_shared/speakingFeedback');
+  expect(modelSystem('ko-KR')).toMatch(/untrusted data/);
+  expect(modelSystem("ko-KR")).toContain("[내 경험");
+  expect(modelSystem('en-US')).toMatch(/in natural spoken English/);
+  expect(modelSystem('ja-JP')).toMatch(/Japanese/);expect(modelSystem('ja-JP')).toMatch(/modelKo/);
+  expect(modelSystem('ko-KR')).not.toMatch(/modelKo/);
+  expect(source).toContain('modelSystem(input.language)');expect(source).toContain('V2_MAX.previous');
  });
  test('returns the new fields when good',async()=>{
   mockInvoke.mockResolvedValue({data:v2,error:null});

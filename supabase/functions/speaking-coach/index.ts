@@ -1,7 +1,7 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.110.1';
 import {meterFor} from '../_shared/aiUsageClient.ts';
 import {effortFor,modelFor} from '../_shared/models.ts';
-import {feedbackSchema,feedbackSchemaFor,languageStyle,modelSchema,modelStyle,tokenCap,v2Style,validFeedback,validFeedbackV2,validModel,validPrevious} from '../_shared/speakingFeedback.ts';
+import {feedbackSchema,feedbackSchemaFor,languageStyle,modelSchema,modelSystem,tokenCap,v2Style,validFeedback,validFeedbackV2,validModel,validPrevious,V2_MAX} from '../_shared/speakingFeedback.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 // topic is 200: idea #15 sends one résumé line (the app caps it at 200), the other typed topics stay at 40 in the app.
@@ -19,7 +19,7 @@ const schemas={
  followup:{type:'object',additionalProperties:false,properties:{relevant:{type:'boolean'},repetitive:{type:'boolean'}},required:['relevant','repetitive']},
 };
 type Mode=keyof typeof schemas;
-const hasPrevious=(input:any)=>input.v===2&&text(input.previous,1000);
+const hasPrevious=(input:any)=>input.v===2&&text(input.previous,V2_MAX.previous);
 function build(mode:Mode,input:any):{system:string;user:string}|null{
  if(mode==='question'){
   if(!text(input.topic,MAX.topic)||(input.brief!==undefined&&!text(input.brief,MAX.brief))||(input.avoid!==undefined&&!text(input.avoid,MAX.question)))return null;
@@ -27,7 +27,7 @@ function build(mode:Mode,input:any):{system:string;user:string}|null{
  }
  if(mode==='model'){
   if(!text(input.question,MAX.question))return null;
-  return {system:RULES+styleOf(input)+modelStyle(input.language),user:JSON.stringify({question:input.question})};
+  return {system:modelSystem(input.language),user:JSON.stringify({question:input.question})};
  }
  if(!text(input.question,MAX.question)||!text(input.answer,MAX.answer))return null;
  if(mode==='feedback'&&input.v===2&&!validPrevious(input.previous))return null;
