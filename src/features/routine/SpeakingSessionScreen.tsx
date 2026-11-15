@@ -52,7 +52,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
- const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
+ const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState(false),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
  const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
@@ -68,14 +68,16 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(!ready||restored.current)return;restored.current=true;
   let on=true;
   void loadDraft().then(d=>{
-   if(!on||!d)return;
+   if(!on)return;
+   if(!d){setRestoreDone(true);return}
    const mine=d.kind==='followUp'?!!d.recordId&&(d.recordId===recordId||(!recordId&&records.current.some(x=>x.id===d.recordId))):!recordId&&!!topic&&d.topicId===topic.id&&(!fixedQuestion||fixedQuestion===d.question);
-   if(!mine)return;
+   if(!mine){setRestoreDone(true);return}
    if(d.kind==='followUp'&&d.recordId&&!recordId)setRecordId(d.recordId);
    if(d.kind==='answer'){if(d.question)setQuestion(d.question);if(d.customTopic)setCustomTopic(d.customTopic)}
    audio.current=d.audio;
    setDraft(x=>x??{kind:d.kind,heard:d.heard,text:d.text,seconds:d.seconds});
-  });
+   setRestoreDone(true);
+  }).catch(()=>setRestoreDone(true));
   return()=>{on=false};
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[ready]);
@@ -90,7 +92,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   setBusy(true);setError('');
   try{setQuestion(await askSpeakingQuestion(dayKey,about,topic.aiBrief,avoid))}catch(e){setError(e instanceof Error?e.message:'질문을 받지 못했어요.')}finally{setBusy(false)}
  },[topic,dayKey,customTopic]);
- useEffect(()=>{if(ready&&topic&&topic.aiBrief&&!topic.questions?.length&&!question&&!recordId&&!asked.current){asked.current=true;void fetchQuestion()}},[ready,topic,question,recordId,fetchQuestion]);
+ useEffect(()=>{if(ready&&restoreDone&&topic&&topic.aiBrief&&!topic.questions?.length&&!question&&!recordId&&!asked.current){asked.current=true;void fetchQuestion()}},[ready,restoreDone,topic,question,recordId,fetchQuestion]);
  const shownTopic=topic??(record?anySpeakingTopic(record.topicId):undefined),language=shownTopic?.language??'ko-KR',style={language:shownTopic?.language,coach:shownTopic?.coach},weight=speakingCharWeight(shownTopic?.id??'');
 
  /** Stops listening and keeps it all on screen to carry on or finish. Nothing is sent, so nothing can be lost here. */
@@ -192,7 +194,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    try{
     await clearDraft();
     await toArchive(a=>upsertAttempt(a,{id,at:rec.at,day:rec.day,topicId:rec.topicId,topicTitle:rec.topicTitle,question:rec.question,answer:edited,spoken:d.heard,answerChars:rec.answerChars??spokenChars(d.heard),seconds:rec.seconds}));
-    if(uris.length){try{const kept=await keepAudio(id,rec.day,uris);if(kept.length)await toArchive(a=>upsertAttempt(a,{id,audio:kept}))}catch{}}
+    if(uris.length){try{const kept=await keepAudio(id,rec.day,uris);if(kept.length)await toArchive(a=>upsertAttempt(a,{id,audio:kept}));if(kept.length<uris.length)setReadNote('녹음 일부를 찾지 못했어요')}catch{}}
     setRecordId(id);await askCoach(id,about.id,asking,edited);
    }finally{setAnswering(false)}
   }else if(record){

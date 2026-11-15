@@ -3,7 +3,7 @@ import {emptyData,routineDay} from '../lib/routineModel';
 import {emptyArchive,questionKey,upsertAttempt} from '../lib/speakingArchive';
 import {speakingRecords,spokenChars} from '../lib/speaking';
 import {startSpeakingCapture} from '../lib/speakingCapture';
-import {askModelAnswer,coachSpeakingAnswer,checkSpeakingFollowUp} from '../lib/speakingApi';
+import {askModelAnswer,askSpeakingQuestion,coachSpeakingAnswer,checkSpeakingFollowUp} from '../lib/speakingApi';
 import {keepAudio} from '../lib/speakingArchiveStore';
 import {SpeakingSessionScreen} from '../features/routine/SpeakingSessionScreen';
 const renderer=require('react-test-renderer');
@@ -77,6 +77,25 @@ const addDays=(day:string,n:number)=>{const [y,m,d]=day.split('-').map(Number);r
 async function answerAndSend(heard=HEARD,edited=EDITED){await press('말로 답하기');await say(heard);await press('다 말했어요');await edit(edited);await press('보내기');}
 
 describe('speaking session flow',()=>{
+ it('an AI-question topic restores its draft question and never fetches a new one',async()=>{
+  mockKv.set('speaking.draft.v1',JSON.stringify({kind:'answer',heard:HEARD,text:EDITED,seconds:5,audio:[],topicId:'tech-interview',question:'복원된 질문?'}));
+  (askSpeakingQuestion as jest.Mock).mockResolvedValue('새 질문?');
+  await mount({topicId:'tech-interview'});
+  expect(askSpeakingQuestion).not.toHaveBeenCalled();
+  expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(EDITED);
+  await press('보내기');
+  expect(coach.mock.calls[0][1]).toBe('복원된 질문?');
+ });
+ it('with no draft an AI-question topic still fetches its question once',async()=>{
+  (askSpeakingQuestion as jest.Mock).mockResolvedValue('새 질문?');
+  await mount({topicId:'tech-interview'});
+  expect(askSpeakingQuestion).toHaveBeenCalledTimes(1);expect(text()).toContain('새 질문?');
+ });
+ it('says so when some recordings could not be kept',async()=>{
+  (keepAudio as jest.Mock).mockResolvedValueOnce([]);
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(text()).toContain('녹음 일부를 찾지 못했어요');
+ });
  it('keeps the spoken answer on the phone until the save went through, and brings it back',async()=>{
   await mount({topicId:TOPIC,question:Q});
   await press('말로 답하기');await say(HEARD);await press('다 말했어요');await edit(EDITED);

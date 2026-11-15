@@ -72,7 +72,7 @@ export function loadArchive():Promise<SpeakingArchive>{
     try{
      if(bakFile.exists){
       const b=parseArchive(await bakFile.text());
-      if(!b.broken){r=b;broken=false;recoveredFromBak=!saveBlocked;}
+      if(!b.broken){r=b;broken=false;recoveredFromBak=!saveBlocked;if(recoveredFromBak)save(r.archive);} // rewrite archive.json once, so the corrupt file is not backed up again every launch
      }
     }catch{}
    }

@@ -243,21 +243,20 @@ test('updateArchiveWith adds a routine record the archive lacks before the patch
  expect(got).toMatchObject({id:'x1',answer:'옛 답',improved:'고친 답'});
 });
 
-test('corrupt archive.json falls back to archive.json.bak, keeps a broken copy, and the first save keeps the good .bak',async()=>{
+test('corrupt archive.json falls back to archive.json.bak, keeps a broken copy, and a failed rewrite keeps the good .bak',async()=>{
  const good={version:1,attempts:[attempt('g1')],questions:{},settings:{record:false}};
  mockFiles.set(DIR+'/archive.json','{bad');
  mockFiles.set(DIR+'/archive.json.bak',JSON.stringify(good));
- const s=load();
- const a=await s.loadArchive();
- expect(a.attempts.map(x=>x.id)).toEqual(['g1']);expect(s.archiveBroken()).toBe(false);
- expect(brokenNames().map(n=>mockFiles.get(n))).toEqual(['{bad']);
  const fs=require('expo-file-system');
  const orig=fs.File.prototype.move;
  const spy=jest.spyOn(fs.File.prototype,'move').mockImplementation(function(this:any,to:any){if(this.uri.endsWith('.tmp'))throw new Error('x');return orig.call(this,to);});
- await s.updateArchive(x=>({...x,attempts:[...x.attempts,attempt('g2') as any]}));
+ const s=load();
+ const a=await s.loadArchive(); // the rewrite after recovery fails here
+ expect(a.attempts.map(x=>x.id)).toEqual(['g1']);expect(s.archiveBroken()).toBe(false);
+ expect(brokenNames().map(n=>mockFiles.get(n))).toEqual(['{bad']);
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1);
  spy.mockRestore();
- expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1); // good .bak survived the failed save
- await s.updateArchive(x=>({...x}));
+ await s.updateArchive(x=>({...x,attempts:[...x.attempts,attempt('g2') as any]}));
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts.map((x:any)=>x.id)).toEqual(['g1','g2']);
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1);
 });
@@ -300,4 +299,13 @@ test('a broken archive.json with no usable .bak is remembered as recoveredBroken
  const again=await load().loadArchive();
  expect(again.recoveredBrokenAt).toBe(a.recoveredBrokenAt);expect(s.archiveBroken()).toBe(true);
  expect(load().archiveBroken()).toBe(false);
+});
+
+test('recovering from .bak rewrites archive.json at once, so the next launch makes no new broken copy',async()=>{
+ mockFiles.set(DIR+'/archive.json','{bad');
+ mockFiles.set(DIR+'/archive.json.bak',JSON.stringify({version:1,attempts:[attempt('g1')],questions:{},settings:{record:false}}));
+ await load().loadArchive();
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts).toHaveLength(1);
+ const s2=load();await s2.loadArchive();
+ expect(brokenNames()).toHaveLength(1);expect(s2.archiveBroken()).toBe(false);
 });
