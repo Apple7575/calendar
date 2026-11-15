@@ -1,7 +1,7 @@
 // 말하기 새 디자인(11/15): 주제마다 표지(SVG 장면 + 동물 포스터), 대표색은 말하는 화면 배경 시작색.
 import React from 'react';
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-import {coverTint,radioCoverAnimal,radioCoverKey,RadioCover} from '../features/routine/RadioCovers';
+import {coverTint,radioCoverAnimal,radioCoverKey,RadioCover,speakingCoverImage,SPEAKING_COVER_IMAGES} from '../features/routine/RadioCovers';
 import {speakingCoverId,speakingCoverScenes} from '../features/routine/speakingCoverScenes';
 import {SPEAKING_TOPICS} from '../lib/speakingTopics';
 import {SPEAKING_ACCENT,speakingTheme} from '../features/routine/speaking/speakingTheme';
@@ -36,5 +36,28 @@ describe('speaking covers',()=>{
    expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='임원 면접 표지').length).toBeGreaterThan(0);
    renderer.act(()=>tree.unmount());
   }
+ });
+ test('each topic id maps to its own image, packs and unknown topics to the default image, radio keys have none',()=>{
+  const ids=SPEAKING_TOPICS.map(t=>t.id);
+  const imgs=ids.map(id=>speakingCoverImage(speakingCoverId(id)));
+  for(const i of imgs)expect(i).not.toBeNull();
+  expect(new Set(imgs).size).toBe(ids.length);
+  const def=SPEAKING_COVER_IMAGES['speaking:default'];
+  expect(def).toBeDefined();
+  expect(imgs).not.toContain(def);
+  expect(speakingCoverImage(speakingCoverId('pack-ko-abc'))).toBe(def);
+  expect(speakingCoverImage(speakingCoverId('gone'))).toBe(def);
+  expect(speakingCoverImage('speaking:nope')).toBe(def);
+  expect(speakingCoverImage('ep01')).toBeNull();
+  expect(speakingCoverImage('program:n2')).toBeNull();
+ });
+ test('speaking cover renders an image without svg; radio cover still draws svg',()=>{
+  let t:any;renderer.act(()=>{t=renderer.create(<RadioCover id="speaking:life" label="일상" size="thumb"/>)});
+  expect(t.root.findAll((n:any)=>n.props.source===SPEAKING_COVER_IMAGES['speaking:life']).length).toBeGreaterThan(0);
+  expect(t.root.findAll((n:any)=>n.props.viewBox!==undefined).length).toBe(0);
+  renderer.act(()=>t.unmount());
+  renderer.act(()=>{t=renderer.create(<RadioCover id="ep01" label="아침" size="thumb"/>)});
+  expect(t.root.findAll((n:any)=>n.props.viewBox!==undefined).length).toBeGreaterThan(0);
+  renderer.act(()=>t.unmount());
  });
 });
