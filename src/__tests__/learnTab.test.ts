@@ -16,6 +16,9 @@ test('tab switch measurement knows the Learn tab',()=>{
 });
 test('link saving lives on its own stack screen',()=>{
  const root=fs.readFileSync(path.join(__dirname,'../navigation/RootNavigator.tsx'),'utf8');
- expect(root).toContain("LearnLinks:guardScreen('screen.LearnLinks',LearnHomeScreen)");
+ expect(root).toContain("LearnLinks:guardScreen('screen.LearnLinks',withVideoTheme(LearnHomeScreen))");
  expect(root).toContain('<Stack.Screen name="LearnLinks" component={Guarded.LearnLinks}');
+});
+test('the 비디오 tab item turns YouTube red when selected',()=>{
+ expect(tabs).toContain("selected?(route.name==='Learn'?videoRed:c.primary):c.textMuted");
 });
