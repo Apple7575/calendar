@@ -114,17 +114,18 @@ const scenes:Record<string,Scene>={
 };
 scenes['program:original']=scenes.ep01;
 export const radioCoverKey=(id:string)=>scenes[id]?id:'ep01';
-/** 아트 색 배경용 대표색(표지 바탕색). 모르는 표지는 어두운 중성색. */
+/** 표지 정보가 없을 때 쓰는 어두운 중성색(예비). */
 export const COVER_TINT_FALLBACK='#2B2B30';
-export const coverTint=(id:string):string=>scenes[id]?.sky??COVER_TINT_FALLBACK;
+/** 아트 색 배경용 대표색(표지 바탕색). 그려지는 표지와 같게 radioCoverKey로 고른다(모르는 id는 기본 표지 색). */
+export const coverTint=(id:string):string=>scenes[radioCoverKey(id)]?.sky??COVER_TINT_FALLBACK;
 export const radioCoverAnimal=(id:string)=>scenes[radioCoverKey(id)].animal;
 
-export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'thumb'|'mini';badge?:string}){
+export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'tile'|'thumb'|'mini';badge?:string}){
  const scene=scenes[radioCoverKey(id)],wide=size==='large';
- const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='thumb'?{width:76,height:76}:{width:46,height:46};
+ const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='tile'?{width:150,height:150}:size==='thumb'?{width:76,height:76}:{width:46,height:46};
  const view=wide?`-80 0 ${W+160} ${H}`:`0 0 ${W} ${H}`;
  const animal=wide?{right:'7%' as const,bottom:6,width:168,height:168}:{right:'-4%' as const,bottom:'-2%' as const,width:'62%' as const,height:'62%' as const};
- return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'?s.small:size==='thumb'?s.thumb:null,{backgroundColor:scene.sky}]}>
+ return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'?s.small:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
   <Svg width="100%" height="100%" viewBox={view} preserveAspectRatio="xMidYMid slice">
    <Rect x={-400} y={-10} width={1000} height={220} fill={scene.sky}/>
    <Ellipse cx={100} cy={196} rx={420} ry={34} fill={scene.ground}/>

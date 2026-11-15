@@ -4,6 +4,8 @@ import {Text,TextInput,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
 jest.mock('../lib/supabase',()=>({supabase:{}}));
+jest.mock('expo-blur',()=>{const R=require('react'),{View}=require('react-native');return {BlurView:({children}:any)=>R.createElement(View,null,children)}});
+jest.mock('expo-linear-gradient',()=>{const R=require('react'),{View}=require('react-native');return {LinearGradient:({children}:any)=>R.createElement(View,null,children)}});
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:{text:'#000',primary:'#0a0',primarySoft:'#cfc',border:'#ccc',card:'#fff',surface:'#fff',textMuted:'#666'}})}));
@@ -45,12 +47,12 @@ const rowText=(node:any)=>node.findAll((n:any)=>n.props.testID==='radio-row-text
 /** Quick touch on the Japanese text of a transcript row (tap = play from there). */
 const tapRow=async(node:any)=>{const text=rowText(node);await renderer.act(async()=>{text.props.onResponderGrant(touch(5,5));text.props.onResponderRelease(touch(5,5))})};
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
-beforeEach(()=>{setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.rate,mockPlayer.pause].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
+beforeEach(()=>{require('../features/routine/radio/radioProgressStore').resetRadioProgressForTest();setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.rate,mockPlayer.pause].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
 
 test('library exposes N2 and original N3 collections; program and episode navigation never starts audio',async()=>{
  const tree=await mount(el());
  expect(texts(tree).join(' ')).not.toContain('오늘의');expect(texts(tree).join(' ')).not.toContain('ROUTINE FRIENDS');
- expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='일본어 긴 라디오 표지').length).toBeGreaterThan(0);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='일본어 긴 라디오 · N2 표지').length).toBeGreaterThan(0);
  expect(byLabel(tree,'라디오 닫기')).toBeTruthy();
  await press(byLabel(tree,'일본어 긴 라디오 · N2 프로그램 소개'));
  const n2=require('../lib/longRadio').longRadioPrograms().filter((p:any)=>p.id.startsWith('n2-'));
@@ -58,7 +60,7 @@ test('library exposes N2 and original N3 collections; program and episode naviga
  await press(byLabel(tree,`${n2[8].title} 회차 상세`));
  expect(texts(tree).join(' ')).toContain(n2[8].title);expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel===`${n2[8].title} 표지`).length).toBeGreaterThan(0);
  expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.seek).not.toHaveBeenCalled();
- await press(byText(tree,'이 에피소드 듣기'));
+ await press(byLabel(tree,'이 에피소드 듣기'));
  expect(mockPlayer.start.mock.calls[0][0]).toEqual(n2[8].sentences);
  await renderer.act(async()=>tree.unmount());
 });
@@ -194,7 +196,7 @@ test('대표님 11/13 link radio: top-right + opens the link page; a ready link 
  await press(byLabel(tree,'내 링크 라디오 프로그램 소개'));
  expect(byLabel(tree,'습관 이야기 회차 상세')).toBeTruthy();
  expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='습관 이야기 표지').length).toBeGreaterThan(0);
- await press(byText(tree,'이 회차 듣기'));
+ await press(byLabel(tree,'습관 이야기 듣기'));
  expect(mockPlayer.start).toHaveBeenCalledWith([expect.objectContaining({ja:'こんにちは。',audio:'file:///docs/link-radio/link-a/l1.mp3'})],expect.anything(),0);
  resetLinkRadio();
  await renderer.act(async()=>tree.unmount());

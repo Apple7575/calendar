@@ -1,5 +1,5 @@
-import {continueList,newEpisodes,pillLabel,timeLabels,segmentBounds,nextInQueue,scrollHideReducer,episodeProgress,SCROLL_HIDE_PX,type RadioProgress} from '../features/routine/radio/radioPodcastModel';
-import {coverTint} from '../features/routine/RadioCovers';
+import {parseRadioProgress,resumeIndex,continueList,newEpisodes,pillLabel,timeLabels,segmentBounds,nextInQueue,scrollHideReducer,episodeProgress,SCROLL_HIDE_PX,type RadioProgress} from '../features/routine/radio/radioPodcastModel';
+import {coverTint,radioCoverKey} from '../features/routine/RadioCovers';
 import type {LongProgram} from '../lib/longRadio';
 
 const ep=(id:string,n=10,extra:Partial<LongProgram>={}):LongProgram=>({id,title:id,sentences:Array.from({length:n},(_,i)=>({id:i,ja:'あ'})),durationSeconds:n*18,...extra});
@@ -9,8 +9,8 @@ const all=[ep('n2-01'),ep('n2-02'),ep('n2-03'),ep('a'),ep('b')];
 describe('episodeProgress',()=>{
  test('no record = new; partial = listening with seconds by proportion; full = done',()=>{
   expect(episodeProgress(all[0],{})).toMatchObject({state:'new',fraction:0,totalSec:180,remainingSec:180});
-  expect(episodeProgress(all[0],{'n2-01':{heard:5,at:1}})).toMatchObject({state:'listening',fraction:.5,remainingSec:90});
-  expect(episodeProgress(all[0],{'n2-01':{heard:10,at:1}})).toMatchObject({state:'done',remainingSec:0});
+  expect(episodeProgress(all[0],{'n2-01':{pos:4,furthest:5,at:1}})).toMatchObject({state:'listening',fraction:.5,remainingSec:90});
+  expect(episodeProgress(all[0],{'n2-01':{pos:9,furthest:10,at:1}})).toMatchObject({state:'done',remainingSec:0});
  });
  test('without durationSeconds uses an approximate per-sentence length',()=>{
   expect(episodeProgress(ep('x',10,{durationSeconds:undefined}),{}).totalSec).toBeGreaterThan(0);
@@ -21,11 +21,11 @@ describe('continueList',()=>{
   expect(continueList(all,{}).map(p=>p.id)).toEqual(['n2-01','a']);
  });
  test('listening episode comes first (most recent first), then next unheard after a finished one',()=>{
-  const progress:RadioProgress={'n2-01':{heard:10,at:5},'a':{heard:3,at:9}};
+  const progress:RadioProgress={'n2-01':{pos:9,furthest:10,at:5},'a':{pos:2,furthest:3,at:9}};
   expect(continueList(all,progress).map(p=>p.id)).toEqual(['a','n2-02']);
  });
  test('finished last episode of a group yields nothing for it; limit applies',()=>{
-  const progress:RadioProgress={'a':{heard:10,at:1},'b':{heard:10,at:2}};
+  const progress:RadioProgress={'a':{pos:9,furthest:10,at:1},'b':{pos:9,furthest:10,at:2}};
   expect(continueList(all,progress).map(p=>p.id)).toEqual(['n2-01']);
   expect(continueList(all,{},1)).toHaveLength(1);
  });
@@ -34,9 +34,33 @@ describe('continueList',()=>{
   expect(continueList(many,{})).toHaveLength(6);
  });
 });
+describe('parseRadioProgress',()=>{
+ test('keeps valid records, clamps, migrates heard, drops junk',()=>{
+  expect(parseRadioProgress({a:{pos:3,furthest:5,at:7}})).toEqual({a:{pos:3,furthest:5,at:7}});
+  expect(parseRadioProgress({a:{heard:4,at:1}})).toEqual({a:{pos:0,furthest:4,at:1}});
+  expect(parseRadioProgress({a:{pos:-3,furthest:2.7,at:'x'}})).toEqual({a:{pos:0,furthest:2,at:0}});
+  expect(parseRadioProgress({a:{pos:9,furthest:2,at:1}}).a).toEqual({pos:9,furthest:9,at:1});
+  expect(parseRadioProgress({a:null,b:'x',c:{pos:NaN,furthest:Infinity}})).toEqual({});
+  expect(parseRadioProgress('junk')).toEqual({});expect(parseRadioProgress([1,2])).toEqual({});expect(parseRadioProgress(null)).toEqual({});
+ });
+});
+describe('resumeIndex',()=>{
+ test('listening resumes at saved pos (clamped); new and done start at 0',()=>{
+  expect(resumeIndex(all[0],{'n2-01':{pos:4,furthest:5,at:1}})).toBe(4);
+  expect(resumeIndex(all[0],{'n2-01':{pos:40,furthest:5,at:1}})).toBe(9);
+  expect(resumeIndex(all[0],{})).toBe(0);
+  expect(resumeIndex(all[0],{'n2-01':{pos:7,furthest:10,at:1}})).toBe(0);
+ });
+});
+describe('continueList extra',()=>{
+ test('every listening episode first (most recent first), then next after the furthest finished one',()=>{
+  const progress:RadioProgress={'n2-01':{pos:0,furthest:10,at:1},'n2-02':{pos:2,furthest:3,at:4},'n2-03':{pos:1,furthest:2,at:8},'a':{pos:0,furthest:10,at:2}};
+  expect(continueList(all,progress).map(p=>p.id)).toEqual(['n2-03','n2-02','b']);
+ });
+});
 describe('newEpisodes',()=>{
  test('only unheard episodes, newest (last in list) first, limit 5',()=>{
-  const progress:RadioProgress={'n2-02':{heard:1,at:1}};
+  const progress:RadioProgress={'n2-02':{pos:0,furthest:1,at:1}};
   expect(newEpisodes(all,progress).map(p=>p.id)).toEqual(['b','a','n2-03','n2-01']);
   expect(newEpisodes(all,{},2).map(p=>p.id)).toEqual(['b','a']);
  });
@@ -113,10 +137,11 @@ describe('scrollHideReducer',()=>{
  });
 });
 describe('coverTint',()=>{
- test('known ids give a hex, unknown gives neutral dark',()=>{
+ test('known ids give a hex; unknown ids use the same fallback cover that is drawn (radioCoverKey)',()=>{
   expect(coverTint('n2-01')).toMatch(/^#[0-9A-Fa-f]{6}$/);
   expect(coverTint('program:n2')).toBe('#2E3B5E');
   expect(coverTint('nope')).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  expect(coverTint('nope')).toBe(coverTint(radioCoverKey('nope')));
   expect(coverTint('nope')).not.toBe(coverTint('n2-01'));
  });
 });

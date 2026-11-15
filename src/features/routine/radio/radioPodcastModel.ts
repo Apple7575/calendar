@@ -4,63 +4,80 @@ import {collectionOf} from '../radioPodcast';
 /**
  * Pure display logic for the podcast-style long radio screens.
  *
- * Progress: the app does not persist listening progress anywhere today (longRadioPlayer keeps only the live
- * `index`; "Nothing is saved"). The storage format is therefore not touched here. `RadioProgress` is the plain
- * shape the screens hand in: per episode id, how many sentences were heard (`heard`, same unit as the player's
- * `index`) and when (`at`, ms). `parseRadioProgress` turns an unknown stored value into that shape defensively.
+ * Progress is saved by radioProgressStore (AsyncStorage 'radio.progress.v1'): per episode id,
+ * `pos` = sentence index to resume from (0-based, same unit as the player's `index`), `furthest` = most sentences
+ * reached (player index + 1, or the total once the last sentence finishes) and `at` (ms). Done = furthest >= total.
+ * Saved values are untrusted: `parseRadioProgress` parses them defensively (an older `heard` field reads as furthest).
  *
  * Seconds: progress is sentence-count based, so seconds are the episode's known approximate duration
- * (`durationSeconds`, e.g. "약 3분") scaled by heard / sentences. Without a duration we assume
+ * (`durationSeconds`, e.g. "약 3분") scaled by furthest / sentences. Without a duration we assume
  * FALLBACK_SENTENCE_SEC per sentence. These are approximations, never exact clip lengths.
  */
-export type EpisodeProgressRecord={heard:number;at:number};
+export type EpisodeProgressRecord={pos:number;furthest:number;at:number};
 export type RadioProgress=Record<string,EpisodeProgressRecord|undefined>;
 export type PillState='new'|'listening'|'done';
 export type EpisodeProgress={state:PillState;fraction:number;totalSec:number;remainingSec:number;elapsedSec:number};
 
 export const FALLBACK_SENTENCE_SEC=6;
 export const SCROLL_HIDE_PX=12;
+/** Upper bound for any saved count; real episodes are far shorter. */
+const MAX_COUNT=100000;
+const count=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)?Math.min(Math.max(Math.floor(v),0),MAX_COUNT):0;
 
 export function parseRadioProgress(raw:unknown):RadioProgress{
  const out:RadioProgress={};
- if(!raw||typeof raw!=='object')return out;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return out;
  for(const [id,v] of Object.entries(raw as Record<string,unknown>)){
-  const r=v as {heard?:unknown;at?:unknown}|null;
-  if(r&&typeof r.heard==='number'&&Number.isFinite(r.heard)&&r.heard>0)out[id]={heard:Math.floor(r.heard),at:typeof r.at==='number'&&Number.isFinite(r.at)?r.at:0};
+  if(!v||typeof v!=='object'||!id)continue;
+  const r=v as {pos?:unknown;furthest?:unknown;heard?:unknown;at?:unknown};
+  const furthest=count(r.furthest??r.heard),pos=count(r.pos);
+  if(furthest<=0&&pos<=0)continue;
+  out[id]={pos,furthest:Math.max(furthest,pos),at:typeof r.at==='number'&&Number.isFinite(r.at)?r.at:0};
  }
  return out;
 }
 
 export function episodeProgress(program:LongProgram,progress:RadioProgress):EpisodeProgress{
  const total=program.sentences.length,totalSec=program.durationSeconds??total*FALLBACK_SENTENCE_SEC;
- const heard=Math.min(Math.max(progress[program.id]?.heard??0,0),total);
+ const heard=Math.min(Math.max(progress[program.id]?.furthest??0,0),total);
  const fraction=total?heard/total:0,state:PillState=heard<=0?'new':heard>=total?'done':'listening';
  const elapsedSec=Math.round(totalSec*fraction);
  return {state,fraction,totalSec,elapsedSec,remainingSec:Math.max(totalSec-elapsedSec,0)};
 }
 
+/** Sentence index to start from: the saved position while listening (clamped), else the beginning. */
+export function resumeIndex(program:LongProgram,progress:RadioProgress):number{
+ const total=program.sentences.length;
+ if(!total||episodeProgress(program,progress).state!=='listening')return 0;
+ return Math.min(Math.max(progress[program.id]?.pos??0,0),total-1);
+}
+
 const stateOf=(p:LongProgram,progress:RadioProgress)=>episodeProgress(p,progress).state;
 
 /**
- * "이어 듣기": per program group (collectionOf) pick one episode: the one being listened to, else the next unheard
- * episode after the most recently touched one; groups with no record offer their first episode.
- * Groups with records come first (most recent first), untouched groups after, in list order.
+ * "이어 듣기": every episode being listened to (most recent first); then, for each program group (collectionOf) with
+ * progress, the next unheard episode after its furthest-in-list finished one (groups by recency); then each untouched
+ * group's first episode, in list order. No duplicates.
  */
 export function continueList(programs:LongProgram[],progress:RadioProgress,limit=6):LongProgram[]{
  const groups=new Map<string,LongProgram[]>();
  for(const p of programs){const k=collectionOf(p);groups.set(k,[...(groups.get(k)??[]),p])}
- const touched:{p:LongProgram;at:number}[]=[],fresh:LongProgram[]=[];
+ const at=(p:LongProgram)=>progress[p.id]?.at??0;
+ const listening=programs.filter(p=>stateOf(p,progress)==='listening').sort((a,b)=>at(b)-at(a));
+ const nexts:{p:LongProgram;at:number}[]=[],fresh:LongProgram[]=[];
  for(const eps of groups.values()){
-  let last:LongProgram|undefined;
-  for(const e of eps){const r=progress[e.id];if(r&&r.heard>0&&(!last||r.at>=progress[last.id]!.at))last=e}
-  if(!last){fresh.push(eps[0]);continue}
-  const at=progress[last.id]!.at;
-  if(stateOf(last,progress)==='listening'){touched.push({p:last,at});continue}
-  const next=eps.slice(eps.indexOf(last)+1).find(e=>stateOf(e,progress)==='new');
-  if(next)touched.push({p:next,at});
+  const touched=eps.filter(e=>stateOf(e,progress)!=='new');
+  if(!touched.length){fresh.push(eps[0]);continue}
+  const recent=Math.max(...touched.map(at));
+  const lastDone=eps.map(e=>stateOf(e,progress)).lastIndexOf('done');
+  if(lastDone<0)continue;
+  const next=eps.slice(lastDone+1).find(e=>stateOf(e,progress)==='new');
+  if(next)nexts.push({p:next,at:recent});
  }
- touched.sort((a,b)=>b.at-a.at);
- return [...touched.map(t=>t.p),...fresh].slice(0,limit);
+ nexts.sort((a,b)=>b.at-a.at);
+ const out:LongProgram[]=[];
+ for(const p of [...listening,...nexts.map(n=>n.p),...fresh])if(!out.includes(p))out.push(p);
+ return out.slice(0,limit);
 }
 
 /** "새로 나온": episodes never started. Newer episodes are later in the list, so they come first. */
