@@ -15,7 +15,7 @@ export function mixHex(a:string,b:string,t:number){
  */
 export function ArtBackdrop({tint,children,style,soft=false}:{tint:string;children?:React.ReactNode;style?:StyleProp<ViewStyle>;soft?:boolean}){
  const {colors:c,isDark}=useTheme(),end=isDark?'#000000':(c.background??'#FFFFFF');
- if(soft)return <LinearGradient colors={[tint,mixHex(tint,end,isDark?.4:.55),end]} locations={[0,.6,1]} style={[s.fill,style]}>{children}</LinearGradient>;
+ if(soft){const bg=c.background??(isDark?'#000000':'#FFFFFF');return <LinearGradient colors={[mixHex(tint,'#000000',isDark?.12:0),mixHex(tint,bg,.45),bg]} locations={[0,.35,.62]} style={[s.fill,style]}>{children}</LinearGradient>}
  return <LinearGradient colors={[tint,end]} locations={[0,.85]} style={[s.fill,style]}>{children}</LinearGradient>;
 }
 const s=StyleSheet.create({fill:{flex:1}});

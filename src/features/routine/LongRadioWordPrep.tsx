@@ -12,7 +12,8 @@ import {useTheme} from '../../theme/ThemeContext';
 import {InfoTip} from './InfoTip';
 import {useRoutine} from './RoutineProvider';
 import {GlassButton} from './radio/GlassButton';
-import {Action,Copy,Icon} from './ui';
+import {Copy,Icon} from './ui';
+import {PillButton} from './radio/PillButton';
 
 const clean=(s:string)=>s.trim().normalize('NFC');
 /** Same duplicate rule as the radio word sheet: any active card whose front or deck word is this word. */
@@ -69,7 +70,7 @@ export function LongRadioWordPrep({program}:{program:LongProgram}){
       <Text style={[s.ja,{color:c.text}]}>{w.example.ja}</Text>
       <Copy muted>{w.example.ko}</Copy>
      </View>
-     <Action compact secondary label={have?'단어장에 있어요':saving===w.id?'넣는 중…':'단어장에 넣기'} accessibilityLabel={have?`${w.word} 단어장에 있어요`:`${w.word} 단어장에 넣기`} disabled={have||!ready||saving!==null} onPress={()=>void save(w)}/>
+     <PillButton secondary label={have?'단어장에 있어요':saving===w.id?'넣는 중…':'단어장에 넣기'} accessibilityLabel={have?`${w.word} 단어장에 있어요`:`${w.word} 단어장에 넣기`} disabled={have||!ready||saving!==null} onPress={()=>void save(w)}/>
      {error?.id===w.id?<Copy muted size={12}>{error.text}</Copy>:null}
     </View>:null}
    </View>;

@@ -27,10 +27,11 @@ import {EpisodeDetailView} from './radio/EpisodeDetailView';
 import {FullPlayer,Handle,MinimizeArea,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
 import type {Anchor} from './radio/GlassPopover';
 import {MiniPlayer} from './radio/MiniPlayer';
+import {PillButton} from './radio/PillButton';
 import {PlayerMenu,type PlayerMenuActions} from './radio/PlayerMenu';
 import {QueueView} from './radio/QueueView';
 import {LyricsTranscript,TranscriptCard} from './radio/LyricsTranscript';
-import {Action,Copy,Link,Notice,Page} from './ui';
+import {Copy,Link,Notice,Page} from './ui';
 
 type Browse='library'|'program'|'episode'|'create';
 type PlayerView='listen'|'queue'|'transcript'|'shadow';
@@ -140,11 +141,11 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
    {menuEl}
    {browse==='library'?<LibraryView programs={programs} collections={collections} progress={progress} isPlaying={isPlaying} disabled={!canStart} notice={notice(true)} onClose={onClose} onCreate={()=>openCreate()} onOpenEpisode={choose} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onPlay={play} onMore={(p,a)=>openMenu(p,a)}/>
    :browse==='program'&&collection?<ProgramView collection={collection} progress={progress} isPlaying={isPlaying} disabled={!canStart} onBack={()=>back()} onPlay={play} onOpenEpisode={choose} onMore={(p,a)=>openMenu(p,a)}
-    before={<>{notice(true)}{collection.link?<Action secondary icon="add" label="링크로 새 라디오 만들기" onPress={()=>openCreate()}/>:null}
+    before={<>{notice(true)}{collection.link?<PillButton secondary icon="add" label="링크로 새 라디오 만들기" onPress={()=>openCreate()}/>:null}
      {link.episodes.filter(e=>e.status!=='ready'&&(collection.id==='n2'||collection.link)&&e.program===collection.id).map(e=><View key={e.id} style={[s.episode,{borderColor:c.border}]}>
       <Copy muted size={12}>{link.progress[e.id]&&!link.progress[e.id].error?`만드는 중 · ${link.progress[e.id].done} / ${link.progress[e.id].total}`:'편집 중'}</Copy>
       <Text lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{e.title}</Text>
-      <View style={s.between}><Action compact secondary label="이어서 만들기" onPress={()=>openCreate(e.id)}/><Link muted label="지우기" onPress={()=>void deleteLinkEpisode(e.id)}/></View>
+      <View style={s.between}><PillButton secondary label="이어서 만들기" onPress={()=>openCreate(e.id)}/><Link muted label="지우기" onPress={()=>void deleteLinkEpisode(e.id)}/></View>
      </View>)}</>}
     empty={<Copy muted>아직 없어요. 위의 링크로 새 라디오 만들기로 영상 링크를 붙여 만들어요.</Copy>}/>
    :selected?<EpisodeDetailView program={selected} programName={programName(selected)} progress={progress} playing={isPlaying(selected.id)} disabled={!canStart} onBack={()=>back()} onPlay={()=>play(selected)} onMore={a=>openMenu(selected,a)} notice={notice(true)}>
