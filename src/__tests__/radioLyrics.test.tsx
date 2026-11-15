@@ -111,8 +111,15 @@ test('Korean meaning (13pt, muted, current brighter) shows under each sentence o
  const sw=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='한글 뜻 보기'&&typeof n.props.onValueChange==='function').at(-1);
  await renderer.act(async()=>sw.props.onValueChange(true));await press(byLabel(tree,'보기 설정 닫기'));
  const ko=(i:number)=>tree.root.findAllByType(Text).find((n:any)=>n.props.children===ep.sentences[i].ko);
- expect(ko(0).props.style).toMatchObject({fontSize:13,color:row_.LYRIC_KO});
+ expect(ko(0).props.style).toMatchObject({fontSize:13,color:row_.LYRIC_KO_NEAR});
  expect(ko(1).props.style).toMatchObject({fontSize:13,color:row_.LYRIC_KO_CURRENT});
+ // 비현재 뜻은 일본어 줄(LYRIC_REST/NEAR)보다 흐려야 한다.
+ expect(row_.LYRIC_KO).toBe('rgba(255,255,255,0.24)');
+ expect(row_.LYRIC_KO_NEAR).toBe('rgba(255,255,255,0.34)');
+ expect(row_.LYRIC_KO_CURRENT).toBe('rgba(255,255,255,0.72)');
+ const a=(v:string)=>parseFloat(v.split(',')[3]);
+ expect(a(row_.LYRIC_KO)).toBeLessThanOrEqual(a(row_.LYRIC_REST));
+ expect(a(row_.LYRIC_KO_NEAR)).toBeLessThanOrEqual(a(row_.LYRIC_NEAR));
  expect(texts(tree).join(' ')).toContain(ep.sentences[3].ko);
  await renderer.act(async()=>tree.unmount());
 });
