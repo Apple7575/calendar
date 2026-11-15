@@ -20,6 +20,10 @@ import {GlassCard,QuestionLine,SectionHead,SpeakPill,TintHero} from './speaking/
 import {shortDay} from './speaking/speakingViewModel';
 import {QuestionVoiceButton} from './speaking/QuestionVoiceButton';
 import {anySpeakingTopic} from '../../lib/speakingPacks';
+import {furiganaLevel} from '../../lib/speakingSettings';
+import {topicGuide} from '../../../supabase/functions/_shared/speakingGuides';
+import {RubyText} from './speaking/RubyText';
+import {SPEAKING_ACCENT} from './speaking/speakingTheme';
 
 /** 글자 · 시간 · 분당 글자 · 군말 */
 export function attemptFacts(t:ArchiveAttempt):string{
@@ -50,13 +54,16 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
  if(!q||!list.length)return plain(<Copy>이 질문 기록을 찾지 못했어요.</Copy>);
  const scored=list.flatMap(t=>t.scores?[t.scores]:[]),first=list[0],latest=list[list.length-1],cover=speakingCoverId(q.topicId);
  const open=unsettledSpeaking(data),blocked=!canStartSpeaking(data),marked=!!q.marked;
+ // 11/16 일본어 요미가나, 가이드 모범답안(칸 이름 붙은 문단). 옛 기록은 예전 그대로 글 하나.
+ const ja=anySpeakingTopic(q.topicId)?.language==='ja-JP',level=furiganaLevel(archive),guide=topicGuide(q.topicId,q.guideKey);
  const toggle=()=>{setSaveError('');void updateArchive(a=>setMarked(a,key,!marked,dayKey)).then(()=>{if(archiveSaveFailed())setSaveError('표시를 저장하지 못했어요. 다시 눌러 주세요.')}).catch(()=>setSaveError('표시를 저장하지 못했어요. 다시 눌러 주세요.'))};
  const facts=[list.length+'회 답함','처음 '+shortDay(first.day,dayKey),marked&&q.dueDay?shortDay(q.dueDay,dayKey)+'에 다시 보여 드려요':''].filter(Boolean).join(' · ');
  return <SpeakingThemed><Page title="질문 기록" showHeader={false}>
   <TintHero cover={cover} onBack={()=>navigation.goBack()}>
    <RadioCover id={cover} label={q.topicTitle} size="thumb"/>
    <Text style={s.small}>{q.topicTitle}</Text>
-   <Text {...koreanTitle.props} accessibilityRole="header" style={[s.title,koreanTitle.style]}>{q.question}</Text>
+   {ja&&q.questionRuby?<RubyText segs={q.questionRuby} text={q.question} level={level} style={s.title}/>
+   :<Text {...koreanTitle.props} accessibilityRole="header" style={[s.title,koreanTitle.style]}>{q.question}</Text>}
    <View style={s.factRow}><QuestionVoiceButton text={q.question} language={anySpeakingTopic(q.topicId)?.language}/><Text style={[s.small,{flex:1}]}>{facts}</Text></View>
    <View style={s.acts}>
     <View style={{flex:1}}><SpeakPill big tone="white" icon="mic" text="다시 답하기" disabled={!routineReady||!!open||blocked} onPress={()=>navigation.navigate('SpeakingSession',{topicId:q.topicId,question:q.question})}/></View>
@@ -85,8 +92,11 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
    </View></GlassCard>
   </>:null}
   {q.model?<>
-   <SectionHead title="모범답안"/>
-   <Text style={[s.script,{color:c.text}]}>{q.model}</Text>
+   <SectionHead title={guide.modelTitle}/>
+   {q.parts?.length?q.parts.map((pt,i)=><View key={i} testID="model-part" style={{gap:3,marginBottom:10}}><Text style={s.partLabel}>{pt.label}</Text>
+    {ja&&pt.ruby?<RubyText segs={pt.ruby} text={pt.text} level={level} style={[s.script,{color:c.text}]}/>:<Text style={[s.script,{color:c.text}]}>{pt.text}</Text>}</View>)
+   :ja&&q.modelRuby?<RubyText segs={q.modelRuby} text={q.model} level={level} style={[s.script,{color:c.text}]}/>
+   :<Text style={[s.script,{color:c.text}]}>{q.model}</Text>}
    {q.modelKo?<Text style={s.small}>{q.modelKo}</Text>:null}
   </>:null}
   <View style={{height:24}}/>
@@ -98,5 +108,5 @@ const s=StyleSheet.create({
  acts:{flexDirection:'row',alignItems:'center',gap:10,marginTop:6},
  star:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.14)',borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.22)'},
  dark:{borderRadius:16,padding:14},label:{color:MUTED,fontSize:12,fontWeight:'700'},compare:{color:FG,fontSize:14,lineHeight:21},
- script:{fontSize:17,lineHeight:27,fontWeight:'600'},
+ script:{fontSize:17,lineHeight:27,fontWeight:'600'},partLabel:{color:SPEAKING_ACCENT,fontSize:12,fontWeight:'700'},
 });

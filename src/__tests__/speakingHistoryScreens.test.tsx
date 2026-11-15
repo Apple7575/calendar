@@ -257,3 +257,33 @@ describe('말하기 첫 화면',()=>{
   expect(text()).not.toContain('SSD로 옮겨 주세요');
  });
 });
+
+describe('11/16 요미가나·짜임 칩·가이드 모범답안',()=>{
+ it('말하기 설정: 짜임 칩 보이기와 요미가나 단계가 질문 읽어 주기 옆에 있고 저장된다',async()=>{
+  await mount(<SpeakingSettingsScreen navigation={mockNav as any} route={route('SpeakingSettings')}/>);
+  const sw=root.root.findAll((n:any)=>n.props.testID==='짜임 칩 보이기'&&n.props.onValueChange)[0];
+  expect(sw.props.value).toBe(true);
+  await renderer.act(async()=>{sw.props.onValueChange(false)});await flush();
+  expect(mockArchive.a.settings.structureChips).toBe(false);
+  const hard=root.root.findAll((n:any)=>n.props.accessibilityLabel==='요미가나 어려운 한자만'&&n.props.accessibilityState)[0];
+  expect(hard.props.accessibilityState.checked).toBe(true);
+  await press('요미가나 모든 한자');
+  expect(mockArchive.a.settings.furigana).toBe('all');
+  await press('요미가나 어려운 한자만');
+  expect(mockArchive.a.settings.furigana).toBeUndefined();
+ });
+ it('질문 상세: 가이드 모범답안은 칸 이름을 달고, 삶과 생각은 "예시 답", 옛 모범답안은 글 하나',async()=>{
+  const {setModelAnswer}=require('../lib/speakingArchive');
+  put({...att('l1','행복이란?','2026-11-10T01:00:00.000Z'),topicId:'life',topicTitle:'삶과 생각'},att('e1','옛 질문','2026-11-10T01:00:00.000Z'));
+  const lk=questionKey('life','행복이란?'),ek=questionKey(T,'옛 질문');
+  mockArchive.a=setModelAnswer(mockArchive.a,lk,'내 생각입니다.\n\n이유입니다.',undefined,{guideKey:'life',parts:[{label:'내 생각 한 문장',text:'내 생각입니다.'},{label:'이유',text:'이유입니다.'}]});
+  mockArchive.a=setModelAnswer(mockArchive.a,ek,'옛 모범답안 글');
+  await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:lk})}/>);
+  expect(text()).toContain('예시 답');expect(text()).toContain('내 생각 한 문장');
+  expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(2);
+  await renderer.act(async()=>root.unmount());
+  await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:ek})}/>);
+  expect(text()).toContain('모범답안');expect(text()).toContain('옛 모범답안 글');
+  expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(0);
+ });
+});

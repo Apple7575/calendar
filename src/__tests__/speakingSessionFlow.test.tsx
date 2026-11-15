@@ -3,7 +3,7 @@ import {emptyData,routineDay} from '../lib/routineModel';
 import {emptyArchive,questionKey,upsertAttempt} from '../lib/speakingArchive';
 import {speakingRecords,spokenChars} from '../lib/speaking';
 import {startSpeakingCapture} from '../lib/speakingCapture';
-import {askModelAnswer,askSpeakingQuestion,coachSpeakingAnswer,checkSpeakingFollowUp} from '../lib/speakingApi';
+import {askModelAnswer,askTopicQuestion,coachSpeakingAnswer,checkSpeakingFollowUp} from '../lib/speakingApi';
 import {keepAudio} from '../lib/speakingArchiveStore';
 import {SpeakingSessionScreen} from '../features/routine/SpeakingSessionScreen';
 const renderer=require('react-test-renderer');
@@ -42,7 +42,7 @@ jest.mock('../lib/speakingCapture',()=>({SPEAKING_SAMPLE:false,speakingCaptureAv
 const mockVoice={plays:[] as string[][],stops:0,disposed:0,radio:false};
 jest.mock('../lib/questionVoice',()=>({radioPlayingNow:()=>mockVoice.radio,createQuestionVoice:(_o:symbol,onState:(s:string)=>void)=>({play:async(t:string,l:string)=>{mockVoice.plays.push([t,l]);onState('playing')},stop:async()=>{mockVoice.stops++;onState('idle')},dispose:()=>{mockVoice.disposed++}})}));
 jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCallsLeft:()=>mockCalls.left}));
-jest.mock('../lib/speakingApi',()=>({clipPrevious:(t:string)=>t,askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
+jest.mock('../lib/speakingApi',()=>({clipPrevious:(t:string)=>t,askTopicQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{
  const React=require('react'),{Text,View}=require('react-native');return {
  Icon:()=>null,Page:({children,right,footer}:any)=><View>{right}{children}{footer}</View>,CardView:({children}:any)=><View>{children}</View>,Copy:({children}:any)=><Text>{children}</Text>,Notice:({children}:any)=><Text>{children}</Text>,LoadingState:({label}:any)=><Text>{label}</Text>,
@@ -90,17 +90,17 @@ async function answerAndSend(heard=HEARD,edited=EDITED){await press('말로 답�
 describe('speaking session flow',()=>{
  it('an AI-question topic restores its draft question and never fetches a new one',async()=>{
   mockKv.set('speaking.draft.v1',JSON.stringify({kind:'answer',heard:HEARD,text:EDITED,seconds:5,audio:[],topicId:'tech-interview',question:'복원된 질문?'}));
-  (askSpeakingQuestion as jest.Mock).mockResolvedValue('새 질문?');
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'새 질문?'});
   await mount({topicId:'tech-interview'});
-  expect(askSpeakingQuestion).not.toHaveBeenCalled();
+  expect(askTopicQuestion).not.toHaveBeenCalled();
   expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(EDITED);
   await press('보내기');
   expect(coach.mock.calls[0][1]).toBe('복원된 질문?');
  });
  it('with no draft an AI-question topic still fetches its question once',async()=>{
-  (askSpeakingQuestion as jest.Mock).mockResolvedValue('새 질문?');
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'새 질문?'});
   await mount({topicId:'tech-interview'});
-  expect(askSpeakingQuestion).toHaveBeenCalledTimes(1);expect(text()).toContain('새 질문?');
+  expect(askTopicQuestion).toHaveBeenCalledTimes(1);expect(text()).toContain('새 질문?');
  });
  it('says so when some recordings could not be kept',async()=>{
   (keepAudio as jest.Mock).mockResolvedValueOnce([]);
@@ -392,5 +392,125 @@ describe('speaking session · 질문 읽어 주기 (11/16)',()=>{
   expect(caps.length).toBe(1);
   expect(mockVoice.disposed).toBe(1); // the question view is gone: its voice is stopped and released
   expect(has('질문 듣기')||has('질문 읽기 멈추기')).toBe(false);
+ });
+});
+
+describe('speaking session · 답 가이드·질문 범위·요미가나 (11/16)',()=>{
+ const switchTo=async(id:string,on:boolean)=>{const sw=root.root.findAll((n:any)=>n.props.testID===id&&typeof n.props.onValueChange==='function')[0];expect(sw).toBeDefined();await renderer.act(async()=>{sw.props.onValueChange(on)});await flush();};
+ const JA_Q='週末はどう過ごしますか。',JA_RUBY=[{t:'週末',r:'しゅうまつ',lv:'h',m:'주말'},{t:'はどう'},{t:'過',r:'す',lv:'h',m:'보내다'},{t:'ごしますか。'}];
+ it('shows the structure chips under the question, hides them while speaking, and the ⋯ menu turns them off',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  expect(has('structure-chips')).toBe(true);
+  expect(text()).toContain('경험 하나');expect(text()).toContain('1분~1분 30초');
+  expect(has('말하기 도움말')).toBe(false);
+  await press('질문 메뉴');
+  expect(text()).toContain('답 가이드 보기');expect(text()).not.toContain('질문 범위 바꾸기');expect(text()).not.toContain('요미가나');
+  await switchTo('짜임 칩 보이기',false);
+  expect(mockArchive.a.settings.structureChips).toBe(false);expect(has('structure-chips')).toBe(false);
+  await switchTo('짜임 칩 보이기',true);
+  expect(has('structure-chips')).toBe(true);
+  await switchTo('질문 읽어 주기',false);
+  expect(mockArchive.a.settings.readQuestion).toBe(false);
+  await press('질문 메뉴 닫기');
+  await press('말로 답하기');
+  expect(has('structure-chips')).toBe(false);
+ });
+ it('the ⋯ menu opens the answer guide sheet and keeps the old help lines',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('질문 메뉴');await press('답 가이드 보기');
+  expect(text()).toContain('임원 면접 답 가이드');expect(text()).toContain('길이 1분~1분 30초(약 350~450자).');
+  await press('답 가이드 닫기');
+  await press('질문 메뉴');await press('말하기 도움말');
+  expect(text()).toContain('정답 여부로 깎지 않아요.');
+ });
+ it('an AI topic sends its topic id and the saved scope (with recent questions), shows it on the card, and the ⋯ menu changes it',async()=>{
+  const {setTopicScope}=require('../lib/speakingSettings');
+  mockArchive.a=upsertAttempt(setTopicScope(emptyArchive(),'tech-interview',{chips:['네트워크','데이터베이스'],level:'신입'}),{id:'old',at:'2026-11-01T01:00:00.000Z',day:'2026-11-01',topicId:'tech-interview',topicTitle:'기술 면접',question:'TCP와 UDP의 차이는?',answer:'답',answerChars:10,seconds:5});
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'인덱스의 원리는?'});
+  await mount({topicId:'tech-interview'});
+  expect((askTopicQuestion as jest.Mock).mock.calls[0][1]).toMatchObject({topicId:'tech-interview',topic:'기술 면접',scope:{chips:['네트워크','데이터베이스'],level:'신입',avoid:['TCP와 UDP의 차이는?']}});
+  expect(text()).toContain('범위: 네트워크 · 데이터베이스 · 신입');
+  await press('질문 메뉴');await press('질문 범위 바꾸기');
+  await press('보안');
+  expect(require('../lib/speakingSettings').topicScopeSetting(mockArchive.a,'tech-interview').chips).toEqual(['네트워크','데이터베이스','보안']);
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'XSS를 막는 법은?'});
+  await press('이 범위로 새 질문 받기');
+  expect(askTopicQuestion).toHaveBeenCalledTimes(2);
+  expect((askTopicQuestion as jest.Mock).mock.calls[1][1]).toMatchObject({avoid:'인덱스의 원리는?',scope:{chips:['네트워크','데이터베이스','보안']}});
+  expect(text()).toContain('XSS를 막는 법은?');
+ });
+ it('내 프로젝트 설명 asks only with saved project notes, and sends them',async()=>{
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'왜 Supabase를 골랐나요?'});
+  await mount({topicId:'my-project'});
+  expect(askTopicQuestion).not.toHaveBeenCalled();expect(text()).toContain('프로젝트 메모를 먼저 적어 주세요');
+  await renderer.act(async()=>root.unmount());root=undefined;
+  mockArchive.a=require('../lib/speakingSettings').setTopicProjects(emptyArchive(),'my-project',['가게 예약 앱']);
+  await mount({topicId:'my-project'});
+  expect((askTopicQuestion as jest.Mock).mock.calls[0][1]).toMatchObject({topicId:'my-project',projects:['가게 예약 앱']});
+ });
+ it('Japanese: the question has furigana (hard kanji only by default), a tapped word shows its meaning, the level is in the ⋯ menu, and the question ruby is kept',async()=>{
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:JA_Q,questionRuby:JA_RUBY});
+  await mount({topicId:'japanese'});
+  expect((askTopicQuestion as jest.Mock).mock.calls[0][1]).toMatchObject({topicId:'japanese',language:'ja-JP'});
+  expect(has('question-ruby')).toBe(true);expect(text()).toContain('しゅうまつ');
+  await press('ruby-word:週末');
+  expect(has('ruby-bubble')).toBe(true);expect(text()).toContain('주말');
+  await press('단어 뜻 닫기');
+  await press('질문 메뉴');
+  expect(text()).toContain('요미가나');
+  await press('요미가나 끄기');
+  expect(mockArchive.a.settings.furigana).toBe('off');expect(has('ruby-word:週末')).toBe(false);expect(has('question-ruby')).toBe(true);
+  await press('질문 메뉴 닫기');
+  await answerAndSend('週末はたいてい家で料理をしたり友達と映画を見たりします','週末はたいてい家で料理をしたり友達と映画を見たりします');
+  const key=questionKey('japanese',JA_Q);
+  expect(mockArchive.a.questions[key].questionRuby).toEqual(JA_RUBY);
+  expect(coach.mock.calls[0][3]).toMatchObject({language:'ja-JP',topicId:'japanese'});
+ });
+ it('furigana is never drawn for a non-Japanese topic, even if ruby came',async()=>{
+  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜?'},verdict:{relevant:true,repetitive:false},improved:IMPROVED,improvedRuby:[{t:IMPROVED,r:'かな',lv:'h'}]});
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  await press('고친 답');
+  expect(text()).toContain(IMPROVED);expect(text()).not.toContain('かな');
+ });
+ it('result: structure check and 면접관이라면 on top of the coach tab; labelled model parts with what the interviewer looks for',async()=>{
+  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜 그렇게 했나요?'},verdict:{relevant:true,repetitive:false},improved:IMPROVED,scores:{content:4,structure:3,delivery:5},
+   guideKey:'exec',structureCheck:[{label:'결론 한 문장',state:'yes'},{label:'경험 하나: 상황·과제',state:'yes'},{label:'내가 한 일',state:'partial'},{label:'결과(숫자)',state:'no'},{label:'배운 점 · 직무 연결',state:'yes'}],interviewerAsk:'일정이 실제로 얼마나 당겨졌나요?'});
+  model.mockResolvedValue({model:'결론입니다.\n\n제가 한 일입니다.',guideKey:'exec',parts:[{label:'결론 한 문장',text:'결론입니다.'},{label:'내가 한 일',text:'제가 한 일입니다.'}]});
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(coach.mock.calls[0][3]).toMatchObject({topicId:TOPIC});
+  expect(has('structure-check')).toBe(true);
+  expect(text()).toContain('✓ 결론 한 문장');expect(text()).toContain('△ 내가 한 일');expect(text()).toContain('✕ 결과(숫자)');
+  expect(has('결과(숫자) 없음')).toBe(true);
+  expect(text()).toContain('면접관이라면');expect(text()).toContain('일정이 실제로 얼마나 당겨졌나요?');
+  const checkAt=text().indexOf('답 짜임 체크'),coachAt=text().indexOf('잘한 점');expect(checkAt).toBeGreaterThan(-1);expect(checkAt).toBeLessThan(coachAt);
+  expect(mockArchive.a.attempts[0]).toMatchObject({guideKey:'exec',interviewerAsk:'일정이 실제로 얼마나 당겨졌나요?'});
+  await press('모범답안');
+  expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(2);
+  expect(text()).toContain('결론 한 문장');expect(text()).toContain('제가 한 일입니다.');
+  expect(has('model-looks')).toBe(true);expect(text()).toContain('면접관이 보는 것');expect(text()).toContain('상대를 탓하지 않는지');
+  expect(mockArchive.a.questions[KEY]).toMatchObject({guideKey:'exec',parts:[{label:'결론 한 문장',text:'결론입니다.'},{label:'내가 한 일',text:'제가 한 일입니다.'}]});
+  expect(model.mock.calls[0][2]).toMatchObject({topicId:TOPIC});
+ });
+ it('an old server (no parts, no check) shows the result as before',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(has('structure-check')).toBe(false);expect(has('interviewer-ask')).toBe(false);
+  await press('모범답안');
+  expect(text()).toContain(MODEL);
+  expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(0);expect(has('model-looks')).toBe(false);
+ });
+ it('기타: the coach picks the guide, the model answer asks with the same one, and the result says which guide it used',async()=>{
+  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜?'},verdict:{relevant:true,repetitive:false},guideKey:'exec'});
+  model.mockResolvedValue({model:'결론입니다.\n\n제가 한 일입니다.',guideKey:'exec',parts:[{label:'결론 한 문장',text:'결론입니다.'},{label:'내가 한 일',text:'제가 한 일입니다.'}]});
+  await mount({topicId:'other',question:Q});await answerAndSend();
+  expect(coach.mock.calls[0][3]).toMatchObject({topicId:'other'});expect(coach.mock.calls[0][3].guide).toBeUndefined();
+  expect(model.mock.calls[0][2]).toMatchObject({topicId:'other',guide:'exec'});
+  await press('모범답안');
+  expect(text()).toContain('임원 면접 가이드로 썼어요');
+ });
+ it('삶과 생각 calls its model tab 예시 답',async()=>{
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:'행복이란 무엇일까요?'});
+  await mount({topicId:'life'});await answerAndSend();
+  const tabs=root.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&typeof n.props.onPress==='function').map((n:any)=>n.props.accessibilityLabel);
+  expect(tabs).toEqual(['코치','고친 답','예시 답','내 말']);
  });
 });

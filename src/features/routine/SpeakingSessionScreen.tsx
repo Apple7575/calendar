@@ -2,8 +2,11 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,KeyboardAvoidingView,Platform,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
-import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
-import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,readsQuestion,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
+import {askModelAnswer,askTopicQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
+import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,readsQuestion,setMarked,setModelAnswer,setQuestionRuby,upsertAttempt,type ArchiveModelPart,type SpeakingArchive} from '../../lib/speakingArchive';
+import {furiganaLevel,scopeRequest,scopeSummary,setFuriganaLevel,setStructureChips,setTopicScope,showsStructureChips,topicProjects,topicScopeSetting} from '../../lib/speakingSettings';
+import {baseTopicId,guideKeyForTopic,isGuideKey,topicGuide,topicScope,type GuideKey} from '../../../supabase/functions/_shared/speakingGuides';
+import type {RubySeg} from '../../../supabase/functions/_shared/speakingRuby';
 import {ensureSpeakingArchiveMigrated,keepAudio,loadArchive,updateArchiveWith,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
@@ -18,13 +21,17 @@ import {koreanTitle} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {CardView,Copy,Link,LoadingState,Notice,Page} from './ui';
 import {SpeakingReadAloud,type ReadAloudKind} from './SpeakingReadAloud';
-import {GlassPopover,usePopoverAnchor,type Anchor} from './radio/GlassPopover';
+import {GlassPopover,type Anchor} from './radio/GlassPopover';
 import {speakingCoverId} from './speakingCoverScenes';
 import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_REC} from './speaking/speakingTheme';
 import {Chip,ControlRow,DIM,DockTimes,FG,MainButton,MUTED,PopRow,PopTitle,RewardSteps,SessionDock,SessionTopCard,SideButton,SpeakingShell} from './speaking/SpeakingShell';
 import {SpeakingResult,type ResultTab} from './speaking/SpeakingResult';
 import {QuestionVoiceButton} from './speaking/QuestionVoiceButton';
 import {liveLines,rewardCells,todayChars} from './speaking/speakingViewModel';
+import {RubyText} from './speaking/RubyText';
+import {QuestionMoreButton} from './speaking/QuestionMoreMenu';
+import {CustomScopeSheet,GUIDE_NAMES,GuideSheet,ScopeEditor,SpeakSheet,StructureFlow} from './speaking/SpeakingGuideParts';
+import {SpeakPill} from './speaking/SpeakingRows';
 
 const STOP_TEXT:Record<SpeakingStop,string>={denied:'마이크·음성 인식 권한이 필요해요. 설정에서 허용해 주세요. 지금까지 말한 내용은 남아 있어요.',silent:'한동안 말소리가 들리지 않아 잠시 멈췄어요. 지금까지 말한 내용은 남아 있어요.',failed:'음성 인식이 멈췄어요. 지금까지 말한 내용은 남아 있어요.'};
 const join=(a:string,b:string)=>a+(a&&b?' ':'')+b;
@@ -35,7 +42,16 @@ const join=(a:string,b:string)=>a+(a&&b?' ':'')+b;
 type Speaking={kind:'answer'|'followUp';before:string;beforeText?:string;text:string;secondsBefore:number;startedAt:number;held:boolean};
 /** What was heard, waiting to be fixed by hand before it is saved. The reward counts `heard`. */
 type Draft={kind:'answer'|'followUp';heard:string;text:string;seconds:number};
-type Reading={kind:ReadAloudKind;id:string;source:string;sourceKo?:string;text:string;credited:boolean};
+type Reading={kind:ReadAloudKind;id:string;source:string;sourceKo?:string;ruby?:RubySeg[];text:string;credited:boolean};
+/** 모범답안(받은 그대로): 가이드 문단·요미가나는 새 서버에서만. */
+type GotModel={key:string;text:string;ko?:string;parts?:ArchiveModelPart[];guideKey?:GuideKey;ruby?:RubySeg[]};
+/** 이 질문에 앞서 받은 가이드(기타·내 질문 묶음은 서버가 고른 것). 모범답안과 코치가 같은 가이드를 쓰게 다시 보낸다. */
+function knownGuide(a:SpeakingArchive|undefined,key:string):GuideKey|undefined{
+ if(!a)return undefined;
+ const q=a.questions[key]?.guideKey;if(isGuideKey(q))return q;
+ const list=attemptsOf(a,key);for(let i=list.length-1;i>=0;i--){const g=list[i].guideKey;if(isGuideKey(g))return g}
+ return undefined;
+}
 type Stopper=()=>Promise<{text:string;audio:string[]}>;
 /** The archive is a keepsake: a failed write never blocks speaking or the reward. */
 const writeArchive=async(records:SpeakingRecord[],fn:(a:SpeakingArchive)=>SpeakingArchive)=>{try{await updateArchiveWith(records,fn)}catch{}};
@@ -57,7 +73,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const fixedQuestion=route.params?.question,{archive,ready:archiveReady}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
- const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState<Anchor>(null),[tab,setTab]=useState<ResultTab>('coach'),[fresh,setFresh]=useState<string|null>(null),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
+ const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState<Anchor>(null),[tab,setTab]=useState<ResultTab>('coach'),[fresh,setFresh]=useState<string|null>(null),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<GotModel|null>(null);
+ const [questionRuby,setQuestionRubyState]=useState<{question:string;ruby:RubySeg[]}|null>(null),[sheet,setSheet]=useState<'guide'|'scope'|'custom'|null>(null);
  const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false),sending=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
@@ -95,10 +112,20 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(!topic||topic.questions?.length)return;
   const about=topic.askTopic?customTopic.trim():topic.title;if(!about)return;
   setBusy(true);setError('');
-  try{setQuestion(await askSpeakingQuestion(dayKey,about,topic.aiBrief,avoid))}catch(e){setError(e instanceof Error?e.message:'질문을 받지 못했어요.')}finally{setBusy(false)}
+  try{
+   // 11/16: 주제 id·고른 범위(겹치지 않게면 최근 질문 20개)·내 프로젝트 메모·언어를 같이 보낸다. 옛 서버는 모두 무시하고 질문만 준다.
+   let a:SpeakingArchive|undefined;try{a=await loadArchive()}catch{}
+   const project=baseTopicId(topic.id)==='my-project',projects=project&&a?topicProjects(a,topic.id):undefined;
+   if(project&&!projects?.length){setError('프로젝트 메모를 먼저 적어 주세요. 주제 페이지에서 적을 수 있어요.');return}
+   const got=await askTopicQuestion(dayKey,{topic:about,brief:topic.aiBrief,avoid,topicId:topic.id,scope:a?scopeRequest(a,topic.id):undefined,projects,language:topic.language});
+   setQuestion(got.question);setQuestionRubyState(got.questionRuby?{question:got.question,ruby:got.questionRuby}:null);
+  }catch(e){setError(e instanceof Error?e.message:'질문을 받지 못했어요.')}finally{setBusy(false)}
  },[topic,dayKey,customTopic]);
  useEffect(()=>{if(ready&&restoreDone&&topic&&topic.aiBrief&&!topic.questions?.length&&!question&&!recordId&&!asked.current){asked.current=true;void fetchQuestion()}},[ready,restoreDone,topic,question,recordId,fetchQuestion]);
- const shownTopic=topic??(record?anySpeakingTopic(record.topicId):undefined),language=shownTopic?.language??'ko-KR',style={language:shownTopic?.language,coach:shownTopic?.coach},weight=speakingCharWeight(shownTopic?.id??'');
+ const shownTopic=topic??(record?anySpeakingTopic(record.topicId):undefined),language=shownTopic?.language??'ko-KR',weight=speakingCharWeight(shownTopic?.id??'');
+ // 11/16: 주제 id를 늘 보낸다(답 가이드·짜임 체크). 일본어는 요미가나를 함께 받는다(speakingApi가 알아서).
+ const style={language:shownTopic?.language,coach:shownTopic?.coach,topicId:shownTopic?.id??record?.topicId};
+ const ja=language==='ja-JP',level=furiganaLevel(archive);
 
  /** Stops listening and keeps it all on screen to carry on or finish. Nothing is sent, so nothing can be lost here. */
  const hold=useCallback(async(message?:string)=>{
@@ -133,28 +160,32 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  useFocusEffect(useCallback(()=>()=>{void hold();void endReadingRef.current()},[hold]));
 
  /** The fixed model answer: asked once per question, after the first feedback, and kept in the archive. */
- const fetchModel=async(key:string,asking:string)=>{
+ const fetchModel=async(key:string,asking:string,hint?:GuideKey)=>{
   // Claimed before any await, so a double tap or a retry racing the first ask never asks twice.
   if(modelAsked.current.has(key))return;
   modelAsked.current.add(key);setModelBusy(true);
   try{
-   let has=false;try{has=!!(await loadArchive()).questions[key]?.model}catch{}
+   let has=false,a:SpeakingArchive|undefined;try{a=await loadArchive();has=!!a?.questions[key]?.model}catch{}
    if(has){modelAsked.current.delete(key);return}
-   const m=await askModelAnswer(dayKey,asking,style);setGotModel({key,text:m.model,ko:m.modelKo});await toArchive(a=>setModelAnswer(a,key,m.model,m.modelKo));
+   const guide=hint??knownGuide(a,key),projects=baseTopicId(style.topicId??'')==='my-project'&&a?topicProjects(a,'my-project'):undefined;
+   const m=await askModelAnswer(dayKey,asking,{...style,...(guide?{guide}:{})},projects);
+   setGotModel({key,text:m.model,ko:m.modelKo,parts:m.parts,guideKey:m.guideKey,ruby:m.modelRuby});
+   await toArchive(x=>setModelAnswer(x,key,m.model,m.modelKo,{parts:m.parts,guideKey:m.guideKey,modelRuby:m.modelRuby}));
   }catch{modelAsked.current.delete(key)}
   finally{setModelBusy(false)}
  };
 
  const askCoach=async(id:string,topicId:string,asking:string,answer:string)=>{
   setBusy(true);setError('');
-  const key=questionKey(topicId,asking);let previous:string|undefined,ok=false;
-  try{previous=previousAttempt(await loadArchive(),key,id)?.answer;if(previous)previous=clipPrevious(previous)}catch{}
+  const key=questionKey(topicId,asking);let previous:string|undefined,ok=false,guide:GuideKey|undefined,usedGuide:GuideKey|undefined;
+  try{const a=await loadArchive();previous=previousAttempt(a,key,id)?.answer;if(previous)previous=clipPrevious(previous);guide=knownGuide(a,key)}catch{}
   try{
-   const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),style,previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;setTab('coach');setFresh(id+':answered');
-   await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress}));
+   const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),{...style,topicId,...(guide?{guide}:{})},previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;setTab('coach');setFresh(id+':answered');usedGuide=res.guideKey;
+   await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress,
+    guideKey:res.guideKey,structureCheck:res.structureCheck,interviewerAsk:res.interviewerAsk,improvedRuby:res.improvedRuby,answerRuby:res.answerRuby}));
   }catch(e){setError(e instanceof Error?e.message:'AI 답변을 받지 못했어요. 말한 내용은 남아 있어요.')}
   finally{setBusy(false)}
-  if(ok&&speakingCallsLeft(dayKey)>0)await fetchModel(key,asking);
+  if(ok&&speakingCallsLeft(dayKey)>0)await fetchModel(key,asking,guide??usedGuide);
  };
  /** Ends the session. A retry after a failure lands here again, and the record pays once. */
  const finish=async(r:SpeakingRecord,followUpAnswer?:string)=>{
@@ -205,7 +236,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    const rec=r;
    try{
     await clearDraft();
-    await toArchive(a=>upsertAttempt(a,{id,at:rec.at,day:rec.day,topicId:rec.topicId,topicTitle:rec.topicTitle,question:rec.question,answer:edited,spoken:d.heard,answerChars:rec.answerChars??spokenChars(d.heard),seconds:rec.seconds}));
+    const qr=questionRuby&&questionRuby.question===asking?questionRuby.ruby:undefined;
+    await toArchive(a=>{const next=upsertAttempt(a,{id,at:rec.at,day:rec.day,topicId:rec.topicId,topicTitle:rec.topicTitle,question:rec.question,answer:edited,spoken:d.heard,answerChars:rec.answerChars??spokenChars(d.heard),seconds:rec.seconds,...(qr?{questionRuby:qr}:{})});return qr?setQuestionRuby(next,questionKey(rec.topicId,rec.question),qr):next});
     if(uris.length){try{const kept=await keepAudio(id,rec.day,uris);if(kept.length)await toArchive(a=>upsertAttempt(a,{id,audio:kept}));if(kept.length<uris.length)setReadNote('녹음 일부를 찾지 못했어요')}catch{}}
     setRecordId(id);await askCoach(id,about.id,asking,edited);
    }finally{setAnswering(false)}
@@ -220,11 +252,11 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  };
 
  /** Reading aloud: no recording, the topic's language. Ends by the button, a stop, or leaving the screen. */
- const startReading=async(kind:ReadAloudKind,source:string,sourceKo?:string)=>{
+ const startReading=async(kind:ReadAloudKind,source:string,sourceKo?:string,ruby?:RubySeg[])=>{
   if(starting.current||!record||listening||busy||readNow.current||!canStartSpeaking(data))return;
   starting.current=true;
   setError('');setReadNote('');
-  const next:Reading={kind,id:record.id,source,sourceKo,text:'',credited:!!record.readAloud?.[kind]};
+  const next:Reading={kind,id:record.id,source,sourceKo,ruby,text:'',credited:!!record.readAloud?.[kind]};
   try{
    readStopper.current=await startSpeakingCapture('answer',language,text=>{if(readNow.current)readNow.current={...readNow.current,text};setReading(r=>r?{...r,text}:r)},()=>{readStopper.current=null;void endReadingRef.current()},{topic:shownTopic?.title},{record:false});
    readNow.current=next;setReading(next);
@@ -249,7 +281,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   readNow.current=null;const stop=readStopper.current;readStopper.current=null;
   if(stop){try{await stop()}catch{}}
   setReading(null);
-  await startReading(now.kind,now.source,now.sourceKo);
+  await startReading(now.kind,now.source,now.sourceKo,now.ruby);
  };
  /** ✕ → 버리기: 듣던 것은 멈추고, 보내지 않은 글·녹음·초안을 지운 뒤 나간다. */
  const discard=async()=>{
@@ -298,7 +330,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    {discardPop}
   </SpeakingShell>;
  }
- if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} heard={reading.text} credited={reading.credited} busy={busy} cover={cover} topicTitle={topicTitle} onDone={()=>void endReadingRef.current()} onRestart={()=>void restartReading()}/>;
+ if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} ruby={ja?reading.ruby:undefined} level={level} heard={reading.text} credited={reading.credited} busy={busy} cover={cover} topicTitle={topicTitle} onDone={()=>void endReadingRef.current()} onRestart={()=>void restartReading()}/>;
  if(draft){
   const d=draft,head=d.kind==='followUp'&&record?.feedback?record.feedback.followUp:shownQuestion??'',heardChars=spokenChars(d.heard);
   return <SpeakingShell cover={cover}>
@@ -322,7 +354,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
 
  if(record){
   const attempt=archive.attempts.find(a=>a.id===record.id),key=questionKey(record.topicId,record.question),saved=archive.questions[key];
-  const model=saved?.model?{text:saved.model,ko:saved.modelKo}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko}:undefined;
+  const model=saved?.model?{text:saved.model,ko:saved.modelKo,parts:saved.parts,ruby:saved.modelRuby}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko,parts:gotModel.parts,ruby:gotModel.ruby}:undefined;
+  const guide=topicGuide(record.topicId,saved?.guideKey??(gotModel?.key===key?gotModel.guideKey:undefined)??attempt?.guideKey);
   const list=attemptsOf(archive,key),n=list.findIndex(a=>a.id===record.id)+1,prevScores=list.slice(0,Math.max(0,n-1)).reverse().find(a=>a.scores)?.scores;
   const settled=record.status==='settled',fb=record.feedback,waiting=record.followUpAnswer,again=anySpeakingTopic(record.topicId),r=record;
   const earned=record.minutes??0,credited=record.creditedChars??0,said=record.answerChars??spokenChars(record.answer);
@@ -342,27 +375,43 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   return <SpeakingThemed><SpeakingResult record={record} attempt={attempt} previousScores={prevScores} cover={cover} n={n} earnText={earnText} earnSub={earnSub} uncounted={settled&&record.uncounted?SPEAKING_UNCOUNTED_TEXT[record.uncounted]:undefined}
    tab={tab} onTab={setTab} animate={fresh===record.id+':'+record.status?fresh:null} missedLabel={missedLabel} busy={busy} modelBusy={modelBusy} model={model}
    onRetryModel={fb&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}}
-   onRead={(kind,text,ko)=>void startReading(kind,text,ko)} readDisabled={busy||blocked} notices={notices} onClose={()=>navigation.goBack()}
+   guide={guide} ruby={ja?{level,question:attempt?.questionRuby??saved?.questionRuby}:undefined}
+   guideNote={guideKeyForTopic(record.topicId)==='generic'&&model?.parts?.length?GUIDE_NAMES[guide.key]+' 가이드로 썼어요':undefined}
+   onRead={(kind,text,ko,ruby)=>void startReading(kind,text,ko,ruby)} readDisabled={busy||blocked} notices={notices} onClose={()=>navigation.goBack()}
    menu={settled&&again?[{label:'같은 질문 다시 답하기',onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id,question:r.question})}]:[]} bar={bar}/></SpeakingThemed>;
  }
- // 2. 질문 받기: 가운데 질문 큰 글씨, 아래 독에 오늘 보상 막대, 버튼 줄 [다른 질문] [말로 답하기] [도움말].
+ // 2. 질문 받기: 가운데 질문 큰 글씨(+ 짜임 칩 한 줄), 아래 독에 오늘 보상 막대, 버튼 줄 [다른 질문] [말로 답하기] [⋯ 더 보기].
  const key=topic&&question?questionKey(topic.id,question):'',times=key?archive.attempts.filter(a=>questionKey(a.topicId,a.question)===key).length:0,marked=!!(key&&archive.questions[key]?.marked);
  const position=fixed?.length&&question&&fixed.includes(question)?'질문 '+(fixed.indexOf(question)+1)+' / '+fixed.length:topic?.aiBrief?'AI가 만든 질문':undefined;
+ // 11/16 질문 범위(AI 주제): 카드 부제에 "범위: …", ⋯ 메뉴에서 바꾼다. 짜임 칩은 이 주제 가이드(기타는 받은 가이드, 없으면 PREP).
+ const scoped=!!topic&&!topic.questions?.length&&!!topicScope(topic.id),summary=scoped&&topic?scopeSummary(archive,topic.id):'';
+ const qGuide=topic?topicGuide(topic.id,key?knownGuide(archive,key):undefined):undefined,guideTitle=topic&&guideKeyForTopic(topic.id)!=='generic'?topic.title:undefined;
+ const qRuby=ja&&question?(questionRuby?.question===question?questionRuby.ruby:archive.questions[key]?.questionRuby):undefined;
+ const saveSetting=(fn:(a:SpeakingArchive)=>SpeakingArchive)=>void toArchive(fn);
+ const scopeNow=scoped&&topic?topicScopeSetting(archive,topic.id):{};
+ const canAskAgain=!busy&&!answering&&!!callsLeft&&!(topic?.askTopic&&!customTopic.trim());
  const cells=rewardCells(data,dayKey),asking=!!topic?.askTopic&&!question;
  const main=question?<MainButton icon="mic" text="말로 답하기" disabled={!ready||busy||answering||blocked||!callsLeft} onPress={()=>void listen('answer')}/>
   :asking?<MainButton icon="sparkles" text="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/>
   :topic?.aiBrief&&!busy?<MainButton icon="refresh" text="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>
   :<MainButton icon="mic" text="말로 답하기" disabled onPress={()=>{}}/>;
  const help=['길게 말해도 끊기지 않아요. 말한 글자를 모두 인정하고, 같은 질문도 고쳐 말하면 다시 인정돼요.'+(weight>1?' 일본어는 글자를 '+weight+'배로 인정해요.':weight<1?' 영어는 알파벳이 빨리 쌓여서 절반만 인정해요.':''),'500자 → 1,000자 → 1,500자… 채울 때마다 5분·500원을 받아요. 되묻는 질문 답변은 2배로 인정해요.','정답 여부로 깎지 않아요.',...(topic?.notice?[topic.notice]:[])];
+ const more=<QuestionMoreButton chips={showsStructureChips(archive)} onChips={on=>saveSetting(a=>setStructureChips(a,on))}
+  read={readsQuestion(archive)} onRead={on=>saveSetting(a=>{const {readQuestion:_,...rest}=a.settings;return {...a,settings:on?rest:{...rest,readQuestion:false}}})}
+  furigana={ja?{level,onChange:l=>saveSetting(a=>setFuriganaLevel(a,l))}:undefined}
+  onGuide={()=>setSheet('guide')} scope={scoped?{sub:summary,onPress:()=>setSheet('scope')}:undefined} help={help}/>;
  return <SpeakingShell cover={cover}>
   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
-   <SessionTopCard cover={cover} title={topicTitle} sub={position} onClose={()=>navigation.goBack()}/>
+   <SessionTopCard cover={cover} title={topicTitle} sub={summary?'범위: '+summary:position} onClose={()=>navigation.goBack()}/>
    <View style={st.center}>
     {answering?<LoadingState label="AI 답변을 기다리고 있어요"/>
     :question?<>
      {/* 11/16 질문 읽어 주기: 설정을 읽은 뒤에만 저절로(꺼 두었으면 버튼으로만). 마이크를 열면 이 화면이 바뀌며 멈춘다. */}
      <View style={st.kickerRow}><Text style={st.kicker}>이번 질문</Text><QuestionVoiceButton text={question} language={language} auto={archiveReady&&readsQuestion(archive)}/></View>
-     <Text {...koreanTitle.props} accessibilityRole="header" style={st.qbig}>{question}</Text>
+     {qRuby?<RubyText testID="question-ruby" segs={qRuby} text={question} level={level} style={st.qbig}/>
+     :<Text {...koreanTitle.props} accessibilityRole="header" style={st.qbig}>{question}</Text>}
+     {/* 11/16 짜임 칩(B안): 말하기 전에만 보인다(말하는 중 화면에는 없다). ⋯ 메뉴·말하기 설정에서 끈다. */}
+     {qGuide&&showsStructureChips(archive)?<StructureFlow testID="structure-chips" steps={qGuide.short} length={qGuide.length}/>:null}
      {times||marked?<View style={st.chips}>{times?<Chip text={times+'번 답했어요'}/>:null}{marked?<Chip on text="다시 연습 표시"/>:null}</View>:null}
      {topic?.notice?<Text style={st.note}>{topic.notice}</Text>:null}
     </>
@@ -379,22 +428,21 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    <SessionDock>
     <RewardSteps cells={cells.cells} label={'다음 +5분까지 '+cells.moreChars+'자 남음'}/>
     <DockTimes left={'오늘 '+cells.today.toLocaleString('ko-KR')+'자'} right={cells.moreChars.toLocaleString('ko-KR')+'자 더 말하면 +5분'}/>
-    <ControlRow left={other&&!busy&&!answering?<SideButton icon="refresh" text="다른 질문" onPress={other}/>:undefined} center={main} right={<HelpButton lines={help}/>}/>
+    <ControlRow left={other&&!busy&&!answering?<SideButton icon="refresh" text="다른 질문" onPress={other}/>:undefined} center={main} right={more}/>
    </SessionDock>
   </KeyboardAvoidingView>
+  {qGuide?<GuideSheet open={sheet==='guide'} onClose={()=>setSheet(null)} guide={qGuide} title={guideTitle}/>:null}
+  {scoped&&topic?<>
+   <SpeakSheet open={sheet==='scope'} onClose={()=>setSheet(null)} label="질문 범위" title="질문 범위 바꾸기">
+    <ScopeEditor topicId={topic.id} scope={scopeNow} summary={summary} onChange={next=>saveSetting(a=>setTopicScope(a,topic.id,next))} onCustom={()=>setSheet('custom')}/>
+    <SpeakPill big tone="accent" icon="sparkles" text="이 범위로 새 질문 받기" disabled={!canAskAgain} onPress={()=>{setSheet(null);void fetchQuestion(question)}}/>
+   </SpeakSheet>
+   <CustomScopeSheet open={sheet==='custom'} onClose={()=>setSheet('scope')} scope={scopeNow} saveLabel={canAskAgain?'이 범위로 질문 받기':'저장'}
+    onSave={(include,exclude)=>{const {recentIncludes:_,...cur}=scopeNow,ask=canAskAgain;setSheet(null);void toArchive(a=>setTopicScope(a,topic.id,{...cur,include:include||undefined,exclude:exclude||undefined})).then(()=>{if(ask)void fetchQuestion(question)})}}/>
+  </>:null}
  </SpeakingShell>;
 }
 
-/** ⓘ 도움말: 기존 안내 문장을 글래스 작은 창으로. */
-function HelpButton({lines}:{lines:string[]}){
- const {ref,open,anchor,show,close}=usePopoverAnchor();
- return <>
-  <View ref={ref} collapsable={false}><SideButton icon="information-circle-outline" text="도움말" label="말하기 도움말" onPress={show}/></View>
-  <GlassPopover open={open} onClose={close} anchor={anchor} place="above" align="right" width={290} height={220} label="말하기 도움말">
-   <View style={{padding:16,gap:8}}>{lines.map(l=><Text key={l} style={st.helpText}>{l}</Text>)}</View>
-  </GlassPopover>
- </>;
-}
 const st=StyleSheet.create({
  center:{flex:1,justifyContent:'center',gap:12,paddingVertical:16},
  kicker:{color:MUTED,fontSize:13,fontWeight:'700'},kickerRow:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},qbig:{color:FG,fontSize:23,lineHeight:32,fontWeight:'700'},

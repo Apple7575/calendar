@@ -2,6 +2,7 @@ import {claimSpeakingCall} from './speakingCalls';
 import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
 import type {SpeakingCoachResult,SpeakingCoachStyle,SpeakingModelAnswer,SpeakingQuestionRequest,SpeakingQuestionResult} from './speakingApi';
 import {SPEAKING_GUIDES,topicGuide} from '../../supabase/functions/_shared/speakingGuides';
+import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 
 /** Web preview only: sample replies with no server, so the flow can be looked at. It never sends anything. */
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
@@ -21,6 +22,8 @@ export async function askModelAnswer(day:string,_question:string,style:SpeakingC
  }
  return {model:'[예시] 먼저 결론을 말하고, [내 경험: 맡았던 역할]을 이유와 함께 설명한 뒤, 결과와 배운 점으로 마무리합니다.',...(style.language==='ja-JP'?{modelKo:'[예시] 결론, 경험, 결과 순서로 말해요.'}:{})};
 }
+/** Same as the native one: the server counts UTF-16 units, so previous never ends on half a surrogate pair. */
+export function clipPrevious(text:string):string{let t=text.slice(0,V2_MAX.previous);const c=t.charCodeAt(t.length-1);if(c>=0xD800&&c<=0xDBFF)t=t.slice(0,-1);return t}
 export async function checkSpeakingFollowUp(day:string,_question:string,_answer:string,_followUp:string,_followUpAnswer:string,_style:object={}):Promise<SpeakingVerdict>{
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
  await wait();
