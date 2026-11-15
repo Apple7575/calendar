@@ -6,7 +6,7 @@ import {useSyncExternalStore} from 'react';
 import {invokeHelper} from './aiHelper';
 import {clipSource} from './learnLinkAI';
 import {fetchYouTubeTranscript,youtubeVideoId} from './youtubeTranscript';
-import {cleanLines,linesNeedingAudio,linesNeedingKo,newLinkId,normalizeLinkScript,LINK_DEFAULT_COVER,type LinkCustomProgram,type LinkEpisode,type LinkMinutes,type LinkProgramId} from './linkRadio';
+import {cleanLines,linesNeedingAudio,linesNeedingKo,newLinkId,normalizeLinkScript,LINK_DEFAULT_COVER,linkAudioPath,migrateLinkEpisode,safeLinkName,type LinkCustomProgram,type LinkEpisode,type LinkMinutes,type LinkProgramId} from './linkRadio';
 
 const KEY='linkRadio.v1';
 export const LINK_TTS_BATCH=10;
@@ -26,7 +26,8 @@ export function loadLinkRadio():Promise<void>{
   try{
    const raw=await AsyncStorage.getItem(KEY);const saved=raw?JSON.parse(raw) as Partial<State>:{};
    // 앱이 꺼질 때 만들던 회차는 "편집 중"으로 돌려 다시 만들 수 있게 한다(이미 만든 음성은 남는다).
-   const episodes=(Array.isArray(saved.episodes)?saved.episodes:[]).map(ep=>ep.status==='making'?{...ep,status:'draft' as const}:ep);
+   // 예전 절대 경로 음성은 문서 폴더 기준 이름으로 바꿔 읽는다(앱 업데이트 뒤 폴더 경로가 바뀌어도 찾게).
+   const episodes=(Array.isArray(saved.episodes)?saved.episodes:[]).map(migrateLinkEpisode).map(ep=>ep.status==='making'?{...ep,status:'draft' as const}:ep);
    set({ready:true,episodes,programs:Array.isArray(saved.programs)?saved.programs:[]});
   }catch{set({ready:true})}
  })();
@@ -70,7 +71,7 @@ export async function draftLinkEpisode(input:{url:string;sourceTitle:string;sour
 }
 
 // ---- 음성 만들기 ----
-function episodeDir(id:string){return FileSystem.documentDirectory?`${FileSystem.documentDirectory}link-radio/${id.replace(/[^\w-]/g,'_')}/`:null}
+function episodeDir(id:string){return FileSystem.documentDirectory?`${FileSystem.documentDirectory}link-radio/${safeLinkName(id)}/`:null}
 const running=new Map<string,Promise<void>>();
 const setProgress=(id:string,p:LinkProgress|null)=>{const next={...state.progress};if(p)next[id]=p;else delete next[id];set({progress:next})};
 
@@ -101,9 +102,9 @@ export function makeLinkEpisode(id:string):Promise<void>{
     if(audio.length!==batch.length)throw new Error('음성을 다 받지 못했어요.');
     const lines=[...ep.lines];
     for(let k=0;k<batch.length;k++){
-     const i=batch[k],path=`${dir}${lines[i].id.replace(/[^\w-]/g,'_')}.mp3`;
-     await FileSystem.writeAsStringAsync(path,String(audio[k]),{encoding:FileSystem.EncodingType.Base64});
-     lines[i]={...lines[i],audio:path};
+     const i=batch[k],name=linkAudioPath(id,lines[i].id);
+     await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${name}`,String(audio[k]),{encoding:FileSystem.EncodingType.Base64});
+     lines[i]={...lines[i],audio:name};
     }
     ep={...ep,lines};done+=batch.length;
     await saveLinkEpisode(ep);setProgress(id,{done,total});
