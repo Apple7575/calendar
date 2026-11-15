@@ -8,6 +8,7 @@ import {SpeakingQuestionScreen} from '../features/routine/SpeakingQuestionScreen
 import {SpeakingAttemptScreen} from '../features/routine/SpeakingAttemptScreen';
 import {SpeakingSettingsScreen} from '../features/routine/SpeakingSettingsScreen';
 import {SpeakingHome} from '../features/routine/SpeakingHome';
+import {SpeakingHomeScreen} from '../features/routine/SpeakingHomeScreen';
 const renderer=require('react-test-renderer');
 
 const DAY=routineDay();
@@ -17,7 +18,12 @@ const mockNav={navigate:jest.fn(),goBack:jest.fn()};
 jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
 jest.mock('@react-navigation/native',()=>({useFocusEffect:(cb:any)=>require('react').useEffect(cb,[cb]),useNavigation:()=>mockNav}));
 jest.mock('@react-navigation/bottom-tabs',()=>({BottomTabBarHeightContext:require('react').createContext(0)}));
-jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine')}));
+jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>require('../theme/themes').getTheme('routine')}));
+jest.mock('expo-blur',()=>{const {View}=require('react-native');return {BlurView:()=><View/>}});
+jest.mock('expo-linear-gradient',()=>{const {View}=require('react-native');return {LinearGradient:({children}:any)=><View>{children}</View>}});
+jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
+jest.mock('../features/routine/ExperienceModal',()=>{const {View}=require('react-native');return {ExperienceModal:({children,visible}:any)=>visible===false?null:<View>{children}</View>}});
+jest.mock('../features/routine/experience',()=>{const {Text}=require('react-native');return {MenuRow:({title,subtitle,onPress}:any)=><Text testID={title} onPress={onPress}>{title+' '+(subtitle??'')}</Text>}});
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:()=>null}));
 jest.mock('../features/routine/SpeakingAudioButton',()=>({SpeakingAudioButton:()=>null}));
 jest.mock('../features/routine/SpeakingScoreChart',()=>{const {View}=require('react-native');return {SpeakingScoreChart:()=><View testID="score-chart"/>}});
@@ -55,8 +61,8 @@ async function mount(el:any){await renderer.act(async()=>{root=renderer.create(e
 const route=(name:string,params?:any)=>({key:name,name,params}) as any;
 const uniq=(xs:string[])=>[...new Set(xs)];
 const ids=(prefix:string)=>uniq(root.root.findAll((n:any)=>typeof n.props.testID==='string'&&n.props.testID.startsWith(prefix)).map((n:any)=>n.props.testID));
-const has=(id:string)=>root.root.findAll((n:any)=>n.props.testID===id).length>0;
-async function press(id:string){const b=root.root.findAll((n:any)=>n.props.testID===id&&(n.props.onTouchEnd||n.props.onPress))[0];expect(b).toBeDefined();await renderer.act(async()=>{(b.props.onTouchEnd??b.props.onPress)()});await flush();}
+const has=(id:string)=>root.root.findAll((n:any)=>n.props.testID===id||n.props.accessibilityLabel===id).length>0;
+async function press(id:string){const b=root.root.findAll((n:any)=>(n.props.testID===id||n.props.accessibilityLabel===id)&&(n.props.onTouchEnd||n.props.onPress))[0];expect(b).toBeDefined();await renderer.act(async()=>{(b.props.onTouchEnd??b.props.onPress)()});await flush();}
 const text=()=>JSON.stringify(root.toJSON());
 
 describe('내 질문 기록',()=>{
@@ -145,25 +151,80 @@ describe('말하기 설정',()=>{
  });
 });
 
-describe('말하기 홈',()=>{
- const home=async()=>mount(<SpeakingHome/>);
- it('moves the old records into the archive once the routine data is ready',async()=>{
+describe('공부 탭 말하기 줄',()=>{
+ it('moves the old records into the archive once the routine data is ready, and opens the speaking page',async()=>{
   const data=saveSpeakingAnswer(mockStore.data,{id:'old1',topicId:T,topicTitle:'면접',question:'옛 질문',answer:'옛 답변 내용입니다 길게 말했어요',seconds:30});
   mockStore.data=data;
-  await home();
+  await mount(<SpeakingHome/>);
   expect(ensureSpeakingArchiveMigrated).toHaveBeenCalledTimes(1);
   expect((ensureSpeakingArchiveMigrated as jest.Mock).mock.calls[0][0].map((r:any)=>r.id)).toEqual(['old1']);
+  expect(text()).toContain('마치지 않은 말하기가 있어요');
+  await press('말하기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingHome');
  });
- it('links to the history with today’s due count, and shows the new consent text',async()=>{
-  put(att('h1','다시 볼 질문','2026-11-01T01:00:00.000Z'));
+});
+
+describe('말하기 첫 화면',()=>{
+ const home=async()=>mount(<SpeakingHomeScreen navigation={mockNav as any} route={route('SpeakingHome')}/>);
+ it('moves the old records into the archive once the routine data is ready',async()=>{
+  mockStore.data=saveSpeakingAnswer(mockStore.data,{id:'old1',topicId:T,topicTitle:'면접',question:'옛 질문',answer:'옛 답변 내용입니다 길게 말했어요',seconds:30});
+  await home();
+  expect(ensureSpeakingArchiveMigrated).toHaveBeenCalledTimes(1);
+ });
+ it('puts the due question on the continue card, links to the history with the count, and shows the consent first',async()=>{
+  put(att('h1','다시 볼 질문','2026-11-01T01:00:00.000Z',{scores:{content:3,structure:3,delivery:3}}),att('h2','다시 볼 질문','2026-11-05T01:00:00.000Z',{scores:{content:4,structure:3,delivery:4}}));
   mockArchive.a=setMarked(mockArchive.a,questionKey(T,'다시 볼 질문'),true,addDays(DAY,-4));
   await home();
+  expect(text()).toContain('오늘 다시 답할 질문 1개');
+  expect(text()).toContain('2회 · 내용 3→4 · 구조 3 · 전달력 3→4');
+  await press('다시 답할 질문 답하기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{topicId:T,question:'다시 볼 질문'});
   await press('내 질문 기록 · 오늘 다시 답할 질문 1개');
   expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingHistory');
+  await press('recent-row:'+questionKey(T,'다시 볼 질문'));
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingQuestion',{key:questionKey(T,'다시 볼 질문')});
   await renderer.act(async()=>root.unmount());
   mockStore.data={...mockStore.data,speakingConsentAt:undefined};
   await home();
   expect(text()).toContain('음성은 서버나 OpenAI로 보내지 않고 이 폰에 저장해요(아이폰 백업에는 포함될 수 있어요). 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.');
+  expect(has('임원 면접')).toBe(false);
+  await press('확인했어요');
+  expect(mockStore.data.speakingConsentAt).toBeTruthy();
+ });
+ it('opens a topic from its cover tile, and holds the tiles while the focus timer runs',async()=>{
+  await home();
+  expect(has('임원 면접 표지')).toBe(true);
+  await press('임원 면접');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{topicId:T});
+  await renderer.act(async()=>root.unmount());
+  mockStore.data={...mockStore.data,bookTimer:{phase:'focus'}};mockNav.navigate.mockClear();
+  await home();
+  expect(text()).toContain('공부 타이머가 진행 중이에요');
+  const tile=root.root.findAll((n:any)=>n.props.accessibilityLabel==='임원 면접'&&'onPress' in n.props)[0];
+  expect(tile.props.onPress).toBeUndefined();
+ });
+ it('an unfinished answer comes first on the continue card',async()=>{
+  mockStore.data=saveSpeakingAnswer(mockStore.data,{id:'open1',topicId:T,topicTitle:'면접',question:'마치지 않은 질문',answer:'답',seconds:3});
+  await home();
+  expect(text()).toContain('마치지 않은 질문');
+  await press('이어서 마치기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{recordId:'open1'});
+ });
+ it('[+] offers typing a question or making them from a link; the menu holds settings, packs and the GPT import',async()=>{
+  await home();
+  expect(text()).not.toContain('질문 직접 입력');
+  await press('내 질문 만들기');
+  expect(text()).toContain('링크로 질문 만들기');
+  await press('질문 직접 입력');
+  expect(mockNav.navigate).toHaveBeenLastCalledWith('SpeakingCustomQuestion');
+  await press('내 질문 만들기');await press('링크로 질문 만들기');
+  expect(mockNav.navigate).toHaveBeenLastCalledWith('SpeakingLinkQuestions');
+  for(const [label,routeName] of [['말하기 설정','SpeakingSettings'],['내 질문 묶음 관리','SpeakingPack'],['GPT에서 대화했어요','SpeakingImport']]){
+   await press('말하기 메뉴');await press(label);
+   expect(mockNav.navigate).toHaveBeenLastCalledWith(routeName);
+  }
+  await press('뒤로');
+  expect(mockNav.goBack).toHaveBeenCalled();
  });
  it('asks to move to an SSD when recordings pass 2GB, and notes an old export',async()=>{
   (storageUsage as jest.Mock).mockResolvedValue({textBytes:1000,audioBytes:3*1024**3,audioCount:9,freeBytes:null});

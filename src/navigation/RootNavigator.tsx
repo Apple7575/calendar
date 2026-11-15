@@ -49,6 +49,7 @@ import {JapaneseSampleScreen} from '../features/conceptLab/JapaneseSampleScreen'
 import { GuidedRoutineScreen } from "../features/routine/GuidedRoutineScreen";
 import { BookStudyScreen } from "../features/routine/BookStudyScreen";
 import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen";
+import { SpeakingHomeScreen } from "../features/routine/SpeakingHomeScreen";
 import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
 import { SpeakingImportScreen } from "../features/routine/SpeakingImportScreen";
 import { SpeakingHistoryScreen } from "../features/routine/SpeakingHistoryScreen";
@@ -205,6 +206,7 @@ export function RootNavigator() {
             <Stack.Screen name="AnimalPreview" component={AnimalPreviewScreen} options={{headerShown:false}}/>
             <Stack.Screen name="FocusTimer" component={Guarded.FocusTimer} options={{headerShown:false}}/>
             <Stack.Screen name="BookStudy" component={Guarded.BookStudy} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingHome" component={SpeakingHomeScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>

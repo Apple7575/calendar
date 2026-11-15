@@ -46,7 +46,10 @@ export type RootStackParamList = {
   MoneyWallet:undefined;
   StreakDetail:undefined;
   EmergencyUnlock:undefined;
+  SpeakingHome:undefined;
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
+  SpeakingCustomQuestion:undefined;
+  SpeakingLinkQuestions:undefined;
   SpeakingPack:undefined;
   SpeakingImport:undefined;
   SpeakingHistory:undefined;
