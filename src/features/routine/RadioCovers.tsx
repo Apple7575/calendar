@@ -123,9 +123,32 @@ export const COVER_TINT_FALLBACK='#2B2B30';
 export const coverTint=(id:string):string=>scenes[radioCoverKey(id)]?.sky??COVER_TINT_FALLBACK;
 export const radioCoverAnimal=(id:string)=>scenes[radioCoverKey(id)].animal;
 
+/** 말하기 주제 표지 그림(검은 고양이 시리즈, 512×512 WebP). 팩·모르는 주제는 default. */
+export const SPEAKING_COVER_IMAGES:Record<string,number>={
+ 'speaking:executive-interview':require('../../../assets/speaking-covers/executive-interview.webp'),
+ 'speaking:tech-interview':require('../../../assets/speaking-covers/tech-interview.webp'),
+ 'speaking:japanese':require('../../../assets/speaking-covers/japanese.webp'),
+ 'speaking:electrical-engineer':require('../../../assets/speaking-covers/electrical-engineer.webp'),
+ 'speaking:life':require('../../../assets/speaking-covers/life.webp'),
+ 'speaking:english-interview':require('../../../assets/speaking-covers/english-interview.webp'),
+ 'speaking:other':require('../../../assets/speaking-covers/other.webp'),
+ 'speaking:personality-interview':require('../../../assets/speaking-covers/personality-interview.webp'),
+ 'speaking:my-project':require('../../../assets/speaking-covers/my-project.webp'),
+ 'speaking:today-story':require('../../../assets/speaking-covers/today-story.webp'),
+ 'speaking:one-minute':require('../../../assets/speaking-covers/one-minute.webp'),
+ 'speaking:video-summary':require('../../../assets/speaking-covers/video-summary.webp'),
+ 'speaking:default':require('../../../assets/speaking-covers/default.webp'),
+};
+export const speakingCoverImage=(id:string):number|null=>id.startsWith(SPEAKING_COVER_PREFIX)?(SPEAKING_COVER_IMAGES[id.split('@')[0]]??SPEAKING_COVER_IMAGES[radioCoverKey(id)]??SPEAKING_COVER_IMAGES['speaking:default']):null;
+
 export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'tile'|'thumb'|'mini'|'small'|'player';badge?:string}){
  const scene=scenes[radioCoverKey(id)],wide=size==='large';
  const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='tile'?{width:150,height:150}:size==='thumb'?{width:76,height:76}:size==='player'?{width:'100%' as const,aspectRatio:1}:size==='small'?{width:40,height:40}:{width:46,height:46};
+ const img=speakingCoverImage(id);
+ if(img!=null)return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'||size==='small'?s.small:size==='player'?s.player:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
+  <Image source={img} style={s.art} resizeMode="cover" accessible={false}/>
+  {badge&&(size==='large'||size==='art'||size==='player')?<View style={[s.badge,{backgroundColor:scene.badge}]}><Text style={[s.badgeText,{color:scene.sky}]}>{badge}</Text></View>:null}
+ </View>;
  const view=wide?`-80 0 ${W+160} ${H}`:`0 0 ${W} ${H}`;
  const animal=wide?{right:'7%' as const,bottom:6,width:168,height:168}:{right:'-4%' as const,bottom:'-2%' as const,width:'62%' as const,height:'62%' as const};
  return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'||size==='small'?s.small:size==='player'?s.player:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
@@ -139,6 +162,7 @@ export function RadioCover({id,label,size='art',badge}:{id:string;label:string;s
  </View>;
 }
 const s=StyleSheet.create({
+ art:{width:'100%',height:'100%'},
  cover:{borderRadius:16,overflow:'hidden',alignSelf:'center'},thumb:{borderRadius:12,alignSelf:'flex-start'},small:{borderRadius:10,alignSelf:'auto'},player:{borderRadius:14,alignSelf:'stretch'},
  animal:{position:'absolute'},badge:{position:'absolute',right:12,top:12,paddingHorizontal:9,paddingVertical:4,borderRadius:999},badgeText:{fontSize:12,fontWeight:'800',letterSpacing:.4},
 });
