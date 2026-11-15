@@ -10,7 +10,7 @@ import {RadioCover,coverTint} from '../RadioCovers';
 import {coverOf} from '../radioPodcast';
 import {Icon} from '../ui';
 import {GlassButton} from './GlassButton';
-import {GlassPopover,measureAnchor,type Anchor} from './GlassPopover';
+import {GlassPopover,measureAnchor,usePopoverAnchor,type Anchor} from './GlassPopover';
 import {SpeedBubble} from './SpeedBubble';
 import {SLEEP_MINUTES,sleepAfter,sleepAtEnd,sleepLabel,SLEEP_OFF,type SleepTimer} from './SleepTimer';
 import {playerClock,segmentBounds,shouldMinimize} from './radioPodcastModel';
@@ -49,15 +49,15 @@ export function SegmentBar({index,total,unit,disabled,onSeek}:{index:number;tota
 }
 
 function SleepButton({sleep,onSleep}:{sleep:SleepTimer;onSleep:(t:SleepTimer)=>void}){
- const [open,setOpen]=useState(false),[anchor,setAnchor]=useState<Anchor>(null),ref=useRef<View>(null),on=sleep.kind!=='off';
- const choose=(t:SleepTimer)=>{onSleep(t);setOpen(false)};
+ const {ref,open,anchor,show,close}=usePopoverAnchor(),on=sleep.kind!=='off';
+ const choose=(t:SleepTimer)=>{onSleep(t);close()};
  const option=(label:string,a11y:string,checked:boolean,t:SleepTimer)=><Pressable key={label} accessibilityRole="radio" accessibilityLabel={a11y} accessibilityState={{checked}} onPress={()=>choose(t)} style={s.option}><Text style={s.optionText}>{label}</Text>{checked?<Icon name="checkmark" size={18} color={FG}/>:null}</Pressable>;
  return <>
-  <View ref={ref} collapsable={false}><Pressable accessibilityRole="button" accessibilityLabel="잠자기 타이머" accessibilityValue={{text:sleepLabel(sleep)}} onPress={()=>measureAnchor(ref,a=>{setAnchor(a);setOpen(true)})} style={s.side}>
+  <View ref={ref} collapsable={false}><Pressable accessibilityRole="button" accessibilityLabel="잠자기 타이머" accessibilityValue={{text:sleepLabel(sleep)}} onPress={show} style={s.side}>
    <Icon name={on?'moon':'moon-outline'} size={22} color={on?DARK.colors.primary:SOFT}/>
    {sleep.kind==='time'?<Text style={s.sleepNote}>{sleepLabel(sleep).replace(' 남음','')}</Text>:null}
   </Pressable></View>
-  <GlassPopover open={open} onClose={()=>setOpen(false)} anchor={anchor} place="above" align="right" width={220} label="잠자기 타이머">
+  <GlassPopover open={open} onClose={close} anchor={anchor} place="above" align="right" width={220} height={320} label="잠자기 타이머">
    <View style={s.popBody}>
     <Text accessibilityRole="header" style={s.popTitle}>잠자기 타이머</Text>
     {SLEEP_MINUTES.map(m=>option(`${m}분`,`${m}분 뒤 멈춤`,sleep.kind==='time'&&sleep.minutes===m,sleepAfter(m)))}
@@ -70,11 +70,11 @@ function SleepButton({sleep,onSleep}:{sleep:SleepTimer;onSleep:(t:SleepTimer)=>v
 
 /** 7. 보기 설정: 글래스 작은 창 "대본 보기 설정", 스위치 한글 뜻 보기 · 읽기(후리가나). */
 function ViewSettingsButton({showKo,onKo,showReading,onReading}:{showKo:boolean;onKo:(v:boolean)=>void;showReading:boolean;onReading?:(v:boolean)=>void}){
- const [open,setOpen]=useState(false),[anchor,setAnchor]=useState<Anchor>(null),ref=useRef<View>(null);
+ const {ref,open,anchor,show,close}=usePopoverAnchor();
  const row=(label:string,value:boolean,change:(v:boolean)=>void)=><View key={label} style={s.option}><Text style={s.optionText}>{label}</Text><Switch accessibilityLabel={label} value={value} onValueChange={change} trackColor={{true:DARK.colors.primary,false:'rgba(255,255,255,0.2)'}}/></View>;
  return <>
-  <View ref={ref} collapsable={false}><BottomIcon label="보기 설정" icon="options-outline" on={open} onPress={()=>measureAnchor(ref,a=>{setAnchor(a);setOpen(true)})}/></View>
-  <GlassPopover open={open} onClose={()=>setOpen(false)} anchor={anchor} place="above" align="right" width={240} label="보기 설정">
+  <View ref={ref} collapsable={false}><BottomIcon label="보기 설정" icon="options-outline" on={open} onPress={show}/></View>
+  <GlassPopover open={open} onClose={close} anchor={anchor} place="above" align="right" width={240} height={150} label="보기 설정">
    <View style={s.popBody}>
     <Text accessibilityRole="header" style={s.popTitle}>대본 보기 설정</Text>
     {row('한글 뜻 보기',showKo,onKo)}
@@ -124,6 +124,11 @@ export function useMinimizeGesture(onCollapse:()=>void){
   onPanResponderTerminate:()=>Animated.spring(y,{toValue:0,useNativeDriver:true}).start(),
  }),[y]);
  return {y,handlers:pan.panHandlers};
+}
+/** 손잡이 줄(손잡이 + 위 내용)을 아래로 쓸어 접는 영역. 전체 플레이어와 대본이 같이 쓴다. */
+export function MinimizeArea({onCollapse,children}:{onCollapse:()=>void;children:React.ReactNode}){
+ const {y,handlers}=useMinimizeGesture(onCollapse);
+ return <Animated.View testID="player-drag" {...handlers} style={{transform:[{translateY:y}]}}>{children}</Animated.View>;
 }
 export function Handle({onCollapse}:{onCollapse:()=>void}){
  return <Pressable testID="player-handle" accessibilityRole="button" accessibilityLabel="플레이어 접기" accessibilityHint="아래로 쓸어 내려도 접혀요" onPress={onCollapse} hitSlop={{top:10,bottom:10,left:40,right:40}} style={s.handleBox}><View style={s.handle}/></Pressable>;

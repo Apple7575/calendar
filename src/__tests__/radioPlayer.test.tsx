@@ -20,8 +20,8 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,loading:false,error:null,endReason:null,...o});
-const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{})};
+jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
@@ -34,6 +34,8 @@ const store=require('../features/routine/radio/radioProgressStore');
 const settings=require('../features/routine/radio/radioSettingsStore');
 const model=require('../features/routine/radio/radioPodcastModel');
 const sleepTimer=require('../features/routine/radio/SleepTimer');
+const session=require('../features/routine/radio/radioSession');
+const popover=require('../features/routine/radio/GlassPopover');
 const renderer=require('react-test-renderer');
 const nav={goBack:jest.fn()};
 const el=()=>React.createElement(LongRadioScreen,{navigation:nav,route:{}});
@@ -46,7 +48,7 @@ const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.chil
 const byLabel=(tree:any,label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function').at(-1);
 const switchOf=(tree:any,label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onValueChange==='function').at(-1);
 const press=async(node:any)=>renderer.act(async()=>{node.props.onPress()});
-const update=async(tree:any,state:any)=>{mockPlayer.state=state;await renderer.act(async()=>tree.update(el()))};
+const update=async(tree:any,state:any)=>{mockPlayer.state=state;await renderer.act(async()=>{mockPlayer.emit();tree.update(el())})};
 const playingAt=(ep:any,index:number,o:any={})=>snap({status:'playing',sentence:ep.sentences[index],index,total:ep.sentences.length,...o});
 /** PanResponder handlers: one move of (dx,dy) over dt ms, then release. */
 async function drag(node:any,dx:number,dy:number,dt:number){
@@ -55,6 +57,7 @@ async function drag(node:any,dx:number,dy:number,dt:number){
  await renderer.act(async()=>{node.props.onResponderGrant(ev(0,0,0,true));node.props.onResponderMove(ev(dx,dy,dt,true));node.props.onResponderRelease(ev(dx,dy,dt,false))});
 }
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+beforeEach(()=>require('../features/routine/radio/radioSession').resetRadioSessionForTest());
 beforeEach(async()=>{await AsyncStorage.clear();store.resetRadioProgressForTest();settings.resetRadioSettingsForTest();setSwitchesForTest({});mockPlayer.state=snap();Object.values(mockPlayer).forEach((f:any)=>typeof f==='function'&&f.mockClear?.());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
 
 test('speed bubble: 1× opens a row of rate circles above it; picking one sets the rate and closes it',async()=>{
@@ -100,7 +103,7 @@ test('⋯ menu: icons and items work (word save, transcript, mark done, program,
  await press(byLabel(tree,'플레이어 메뉴'));await press(byLabel(tree,'대본'));
  expect(byLabel(tree,'대본 닫기')).toBeTruthy();
  await press(byLabel(tree,'플레이어 메뉴'));await press(byLabel(tree,'프로그램으로 이동'));
- expect(byLabel(tree,'일본어 긴 라디오 · N2 프로그램 소개')??byLabel(tree,`${ep.title} 회차 상세`)).toBeTruthy();
+ expect(texts(tree).join(' ')).toContain('N2 · 일본어 · 에피소드');expect(byLabel(tree,`${ep.title} 회차 상세`)).toBeTruthy(); // program page
  expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();
  await press(byLabel(tree,'전체 플레이어 열기'));
  await press(byLabel(tree,'플레이어 메뉴'));await press(byLabel(tree,'플레이어 닫기'));
@@ -118,7 +121,7 @@ test('⋯ on library rows and the detail page open the episode menu; 다 들음 
  await press(byLabel(tree,'다 들은 회차로 표시'));
  expect(store.radioProgressState()['n2-02'].furthest).toBe(n2('n2-02').sentences.length);
  store.resetRadioProgressForTest({'n2-01':{pos:0,furthest:ep.sentences.length,at:10},'n2-02':{pos:2,furthest:3,at:20}});
- await renderer.act(async()=>tree.update(el()));
+ await renderer.act(async()=>{mockPlayer.emit();tree.update(el())});
  await press(byLabel(tree,'일본어 긴 라디오 · N2 프로그램 소개'));
  expect(texts(tree).join(' ')).toContain('다 들음');
  await press(byLabel(tree,`${ep.title} 회차 상세`));
@@ -142,10 +145,13 @@ test('library: an episode in 이어 듣기 is not repeated in 새 에피소드; 
 test('focus timer: pills look disabled and a tap explains instead of doing nothing',async()=>{
  mockRoutine.data={...emptyData(),bookTimer:{id:'t',subject:'수학',startedAt:'2026-11-10T00:00:00Z',phase:'focus',endsAt:0,remaining:60,running:true}};
  const tree=await mount(el());
- const pill=byLabel(tree,`${n2('n2-01').title} 듣기`)??tree.root.findAll((n:any)=>n.props.accessibilityState?.disabled===true&&typeof n.props.onPress==='function')[0];
+ const pill=byLabel(tree,`${n2('n2-01').title} 듣기`);
  expect(pill.props.accessibilityState).toEqual({disabled:true});
  await press(pill);
- expect(mockPlayer.start).not.toHaveBeenCalled();expect(texts(tree).join(' ')).toContain('지금은 들을 수 없어요');
+ expect(mockPlayer.start).not.toHaveBeenCalled();
+ const all=texts(tree).join(' ');expect(all).toContain('지금은 들을 수 없어요');expect(all).not.toContain('공부 타이머가 집중 중이에요'); // one notice, not two
+ mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);await renderer.act(async()=>tree.update(el())); // focus ended
+ expect(texts(tree).join(' ')).not.toContain('지금은 들을 수 없어요');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -154,7 +160,7 @@ test('queue: ☰ shows 계속 재생 with the next episodes; tapping one plays i
  await press(byLabel(tree,'대기열 열기'));
  expect(texts(tree).join(' ')).toContain('계속 재생');
  const next=n2('n2-03');expect(byLabel(tree,`${n2('n2-01').title} 재생`)).toBeUndefined();
- expect(texts(tree).join(' ')).toContain(model.queueMeta(next));
+ expect(texts(tree).join(' ')).toContain(model.queueMeta(next));expect(model.queueMeta(next)).toMatch(/^\d+문장 · /);
  await press(byLabel(tree,`${next.title} 재생`));
  expect(mockPlayer.start).toHaveBeenCalledWith(next.sentences,expect.anything(),0);
  await renderer.act(async()=>tree.unmount());
@@ -182,18 +188,25 @@ test('episode end: auto-next plays the next episode; with it off (⋯ switch) it
 test('finish only on endReason finished: ✕ (플레이어 닫기), focus-timer stop, failure and watchdog do not mark done',async()=>{
  const ep=n2('n2-07'),last=ep.sentences.length-1;
  mockPlayer.state=playingAt(ep,last);const tree=await mount(el());
+ await press(byLabel(tree,'잠자기 타이머'));await press(byLabel(tree,'30분 뒤 멈춤'));
  await press(byLabel(tree,'플레이어 메뉴'));await press(byLabel(tree,'플레이어 닫기'));
- await update(tree,snap());
+ // even if the player claims a natural end right after our stop, the stopping guard wins
+ await update(tree,snap({endReason:'finished'}));
  expect(store.radioProgressState()['n2-07'].furthest).toBe(ep.sentences.length); // furthest=index+1 already reached
  expect(store.radioProgressState()['n2-07'].pos).toBe(last); // not reset to 0 = not finished
+ expect(mockPlayer.start).not.toHaveBeenCalled(); // no auto-next
+ expect(session.radioSessionState().sleep.kind).toBe('off'); // a stale timer never pauses later playback
  for(const end of [null,'failed'] as const){
   store.resetRadioProgressForTest();
+  session.setRadioSleep(sleepTimer.sleepAfter(30));
   await update(tree,playingAt(ep,last));await update(tree,snap({endReason:end,error:end?'x':null}));
   expect(store.radioProgressState()['n2-07'].pos).toBe(last);expect(mockPlayer.start).not.toHaveBeenCalled();
+  expect(session.radioSessionState().sleep.kind).toBe('off');
  }
  store.resetRadioProgressForTest();
+ session.setRadioSleep(sleepTimer.sleepAtEnd());
  await update(tree,playingAt(ep,last));await update(tree,playingAt(ep,last,{status:'paused',stalled:true,endReason:'stuck'}));
- expect(store.radioProgressState()['n2-07'].pos).toBe(last);
+ expect(store.radioProgressState()['n2-07'].pos).toBe(last);expect(session.radioSessionState().sleep.kind).toBe('off');
  const open=byLabel(tree,'전체 플레이어 열기');if(open)await press(open);expect(texts(tree).join(' ')).toContain('소리가 끊겨서 멈췄어요');
  await renderer.act(async()=>tree.unmount());
 });
@@ -226,6 +239,66 @@ test('mini player: swipe down on the player minimises, tap opens full, swipe lef
  await drag(mini(),-40,0,1000);expect(mockPlayer.stop).not.toHaveBeenCalled();
  await drag(mini(),-100,0,1000);expect(mockPlayer.stop).toHaveBeenCalledTimes(1);
  await renderer.act(async()=>tree.unmount());
+});
+
+test('sleep timer and episode end keep working after leaving the radio screen',async()=>{
+ const ep=n2('n2-02');let t=5_000_000;const clock=jest.spyOn(Date,'now').mockImplementation(()=>t);
+ mockPlayer.state=playingAt(ep,1);let tree=await mount(el());
+ await press(byLabel(tree,'잠자기 타이머'));await press(byLabel(tree,'15분 뒤 멈춤'));
+ await renderer.act(async()=>tree.unmount());
+ t+=16*60000;mockPlayer.state=playingAt(ep,2);await renderer.act(async()=>{mockPlayer.emit()});
+ expect(mockPlayer.pause).toHaveBeenCalledTimes(1);expect(store.radioProgressState()['n2-02'].pos).toBe(2);
+ clock.mockRestore();
+ const last=ep.sentences.length-1;
+ mockPlayer.state=playingAt(ep,last);await renderer.act(async()=>{mockPlayer.emit()});
+ mockPlayer.state=snap({endReason:'finished'});await renderer.act(async()=>{mockPlayer.emit()});
+ expect(store.radioProgressState()['n2-02']).toMatchObject({pos:0,furthest:ep.sentences.length});
+ expect(mockPlayer.start).toHaveBeenCalledWith(n2('n2-03').sentences,expect.anything(),0);
+ tree=await mount(el());await renderer.act(async()=>tree.unmount());
+});
+
+test('transcript: dragging the handle down minimises like the full player',async()=>{
+ const ep=n2('n2-09');mockPlayer.state=playingAt(ep,0);const tree=await mount(el());
+ await press(byLabel(tree,'대본 열기'));
+ const drag0=tree.root.findAll((n:any)=>n.props.testID==='player-drag'&&typeof n.props.onResponderRelease==='function')[0];
+ await drag(drag0,0,120,1000);
+ expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('popover placement: clamps inside the safe area and flips when there is no room',()=>{
+ const screen={w:390,h:844},ins=popover.SAFE_INSETS;
+ // ⋯ near the bottom (episode row): no room above the home indicator -> flips above the button
+ const low=popover.placePopover({anchor:{x:330,y:760,w:44,h:44},place:'below',align:'right',width:248,height:430,screen});
+ expect(low.flipped).toBe(true);expect(low.top+430).toBeLessThanOrEqual(760);
+ // ⋯ near the top: stays below
+ const high=popover.placePopover({anchor:{x:330,y:60,w:44,h:44},place:'below',align:'right',width:248,height:300,screen});
+ expect(high).toMatchObject({top:114,flipped:false});expect(high.right).toBe(12);
+ // too tall for either side: clamped between the safe top and the home indicator
+ const tall=popover.placePopover({anchor:{x:20,y:400,w:44,h:44},place:'above',align:'left',width:256,height:700,screen});
+ expect(tall.top).toBeGreaterThanOrEqual(ins.top+12);expect(tall.top+700).toBeLessThanOrEqual(844-ins.bottom-12+1);expect(tall.left).toBe(14);
+ // speed bubble above 1×: stays above
+ const bubble=popover.placePopover({anchor:{x:24,y:700,w:44,h:44},place:'above',align:'left',width:256,height:92,screen});
+ expect(bubble).toMatchObject({top:598,flipped:false});
+ // above with no room above (button under the status bar) -> flips below
+ expect(popover.placePopover({anchor:{x:24,y:60,w:44,h:44},place:'above',align:'left',width:256,height:92,screen})).toMatchObject({top:114,flipped:true});
+ // full-player menu: fixed near the top over the art (mockup top 96)
+ expect(popover.placePopover({anchor:null,place:'below',align:'right',width:248,height:430,screen,fixedTop:49}).top).toBe(96);
+ // never off the right edge
+ expect(popover.placePopover({anchor:{x:380,y:100,w:10,h:10},place:'below',align:'left',width:256,height:100,screen}).left).toBe(390-256-12);
+});
+
+test('settings: a toggle before the load wins; a corrupt value is replaced by defaults once',async()=>{
+ await AsyncStorage.setItem(settings.RADIO_SETTINGS_KEY,JSON.stringify({autoNext:true}));
+ settings.resetRadioSettingsForTest({},false);
+ const task=settings.setRadioAutoNext(false);
+ expect(settings.radioSettingsState().autoNext).toBe(false);
+ await settings.loadRadioSettings();expect(settings.radioSettingsState().autoNext).toBe(false);
+ await task;expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:false});
+ await AsyncStorage.setItem(settings.RADIO_SETTINGS_KEY,'{oops');
+ settings.resetRadioSettingsForTest({},false);await settings.loadRadioSettings();
+ expect(settings.radioSettingsState().autoNext).toBe(true);
+ expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:true});
 });
 
 test('swipe thresholds and sleep helpers',()=>{

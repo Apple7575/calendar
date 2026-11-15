@@ -4,7 +4,7 @@ import {longRadioPrograms,type LongProgram} from '../../lib/longRadio';
 import {radioCanStart} from '../../lib/commuteRadio';
 import {stopRadio} from '../../lib/commuteRadioPlayer';
 import {LONG_RADIO_FAKE} from '../../lib/longRadio';
-import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,resumeLongRadio,seekLongRadio,setLongRate,startLongRadio,stopLongRadio,subscribeLongRadio} from '../../lib/longRadioPlayer';
+import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,resumeLongRadio,seekLongRadio,setLongRate,startLongRadio,subscribeLongRadio} from '../../lib/longRadioPlayer';
 import {useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
 import {LongRadioWordSheet} from './LongRadioWordSheet';
@@ -17,25 +17,24 @@ import {deleteLinkEpisode,useLinkRadio} from '../../lib/linkRadioStore';
 import {LinkRadioCreate} from './LinkRadioCreate';
 import {RadioShadowing} from './RadioShadowing';
 import {useTrailView} from './useTrailView';
-import {flushRadioProgress,markRadioFinished,recordRadioPosition,useRadioProgress} from './radio/radioProgressStore';
+import {flushRadioProgress,markRadioFinished,useRadioProgress} from './radio/radioProgressStore';
 import {setRadioAutoNext,useRadioSettings} from './radio/radioSettingsStore';
 import {episodeProgress,nextInQueue,resumeIndex} from './radio/radioPodcastModel';
+import {setRadioSessionCanStart,setRadioSessionCatalog,setRadioSleep,stopRadioSession,useRadioSession} from './radio/radioSession';
 import {LibraryView} from './radio/LibraryView';
 import {ProgramView} from './radio/ProgramView';
 import {EpisodeDetailView} from './radio/EpisodeDetailView';
-import {FullPlayer,Handle,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
+import {FullPlayer,Handle,MinimizeArea,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
 import {GlassButton} from './radio/GlassButton';
 import {measureAnchor,type Anchor} from './radio/GlassPopover';
 import {MiniPlayer} from './radio/MiniPlayer';
 import {PlayerMenu,type PlayerMenuActions} from './radio/PlayerMenu';
 import {QueueView} from './radio/QueueView';
-import {sleepAllowsNext,SLEEP_OFF,useSleepTimer} from './radio/SleepTimer';
 import {Action,Copy,Link,Notice,Page} from './ui';
 
 type Browse='library'|'program'|'episode'|'create';
 type PlayerView='listen'|'queue'|'transcript'|'shadow';
 const resolver=LONG_RADIO_FAKE?fakeLongResolver:realLongResolver;
-type Heard={id:string;index:number;total:number};
 const FOCUS_BUSY='공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.';
 /** 집중 중에 알약을 눌렀을 때 바로 보이는 안내(흐린 알약을 눌러도 조용히 아무 일 없지 않게). */
 const FOCUS_TAP='지금은 들을 수 없어요. 집중이 끝나면 다시 눌러 주세요.';
@@ -46,7 +45,6 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const {colors:c}=useTheme(),{data}=useRoutine(),radio=useSyncExternalStore(subscribeLongRadio,longRadioState,longRadioState);
  const loading='loading' in radio&&radio.loading===true;
  const playbackError='error' in radio&&typeof radio.error==='string'?radio.error:'';
- const endReason='endReason' in radio?radio.endReason:null;
  const link=useLinkRadio(),{autoNext}=useRadioSettings();
  // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
  const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram)],[link.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
@@ -56,9 +54,13 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const [expanded,setExpanded]=useState(()=>radio.status!=='idle'),[view,setView]=useState<PlayerView>('listen'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [capture,setCapture]=useState<(RadioWordSource&{pick?:RadioTextRange|'whole'})|null>(null),[selecting,setSelecting]=useState(false),[showKo,setShowKo]=useState(false),[showReading,setShowReading]=useState(false),[follow,setFollow]=useState(true);
  const [menu,setMenu]=useState<MenuState>(null);
+ // 들은 기록·회차 끝(다 들음, 자동 다음 회차)·잠자기는 radioSession이 화면 밖에서도 맡는다. 화면은 회차 목록과 집중 여부만 알려 준다.
  // 자동 다음 회차로 넘어가는 동안(앞 회차가 끝나 잠깐 idle) 전체 플레이어를 닫지 않는다.
- const [handoff,setHandoff]=useState<string|null>(null),handoffNow=useRef<string|null>(null);
- const selected=programs.find(p=>p.id===selectedId)??programs[0],playing=active??(radio.status!=='idle'||handoff?selected:undefined),collection=collections.find(item=>item.id===collectionId)??collections[0];
+ const {sleep,handoff}=useRadioSession();
+ useEffect(()=>{setRadioSessionCatalog(programs,collections)},[programs,collections]);
+ useEffect(()=>{setRadioSessionCanStart(canStart)},[canStart]);
+ const handing=handoff?programs.find(p=>p.id===handoff):undefined;
+ const selected=programs.find(p=>p.id===selectedId)??programs[0],playing=active??handing??(radio.status!=='idle'?selected:undefined),collection=collections.find(item=>item.id===collectionId)??collections[0];
  const transcript=useRef<FlatList>(null),command=useRef(false),mounted=useRef(true);
  const playerOpen=expanded&&!!playing;
  useTrailView(playerOpen?{listen:'재생',queue:'계속 재생',transcript:'대본',shadow:'따라 말하기'}[view]:browse==='create'?null:{library:'목록',program:'프로그램 소개',episode:'회차 상세'}[browse]);
@@ -66,42 +68,14 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const collectionFor=(p:LongProgram)=>collections.find(item=>item.episodes.some(e=>e.id===p.id));
  const programName=(p:LongProgram)=>collectionFor(p)?.title??'긴 라디오';
  const programsNow=useRef(programs);programsNow.current=programs;
- const collectionsNow=useRef(collections);collectionsNow.current=collections;
- // 잠자기: 다 되면 멈춘다(이어 들을 수 있게 정지 대신 일시정지). 소리가 나는 동안 상태가 바뀔 때마다 시각을 비교한다.
- const [sleep,setSleep]=useSleepTimer(()=>{if(longRadioState().status==='playing')void pauseLongRadio()},radio,radio.status!=='idle');
- const latest=useRef({autoNext,canStart,sleep});latest.current={autoNext,canStart,sleep};
 
- const act=async(fn:()=>Promise<void>)=>{if(command.current)return;command.current=true;setBusy(true);setError('');try{await fn()}catch{if(mounted.current)setError('재생을 바꾸지 못했어요. 다시 시도해 주세요.')}finally{command.current=false;if(mounted.current)setBusy(false)}};
  const progress=useRadioProgress(),progressNow=useRef(progress);progressNow.current=progress;
- /** 회차가 끝까지 재생됐을 때: 잠자기 "회차 끝"이면 멈추고, 아니면 자동 다음 회차(켜져 있을 때) — 같은 프로그램의 다음 회차. */
- const episodeEnded=(id:string)=>{
-  const now=latest.current;
-  if(!sleepAllowsNext(now.sleep)){setSleep(SLEEP_OFF);return}
-  if(!now.autoNext||!now.canStart)return;
-  const col=collectionsNow.current.find(item=>item.episodes.some(e=>e.id===id)),next=col?nextInQueue(col,id)[0]:undefined;
-  if(!next)return;
-  handoffNow.current=next.id;setHandoff(next.id);setSelectedId(next.id);
-  void act(async()=>{await startLongRadio(next.sentences,resolver,resumeIndex(next,progressNow.current))}).finally(()=>{handoffNow.current=null;if(mounted.current)setHandoff(null)});
- };
- // 들은 기록: 문장 자리가 바뀔 때마다 pos·furthest를 적고(저장은 약 2초 모아서), 멈춤·닫기·나갈 때는 바로 저장.
- // 다 들음은 플레이어가 끝까지 재생했다고 알릴 때(endReason 'finished')만. ✕·메뉴 닫기·공부 타이머 정지·오류·멈춤 감시는 다 들음이 아니다.
- const heard=useRef<Heard|null>(null),stopping=useRef(false);
- useEffect(()=>{
-  const prev=heard.current;
-  if(radio.status!=='idle'){
-   if(!active)return;
-   recordRadioPosition(active.id,radio.index,active.sentences.length);
-   heard.current={id:active.id,index:radio.index,total:active.sentences.length};stopping.current=false;
-   if(radio.status==='paused')void flushRadioProgress();
-   return;
-  }
-  const finished=!!prev&&!stopping.current&&endReason==='finished';
-  heard.current=null;stopping.current=false;
-  if(finished&&prev){markRadioFinished(prev.id,prev.total);episodeEnded(prev.id)}else if(prev)void flushRadioProgress();
- },[radio.status,radio.index,active?.id,endReason]);
+ const act=async(fn:()=>Promise<void>)=>{if(command.current)return;command.current=true;setBusy(true);setError('');try{await fn()}catch{if(mounted.current)setError('재생을 바꾸지 못했어요. 다시 시도해 주세요.')}finally{command.current=false;if(mounted.current)setBusy(false)}};
  useEffect(()=>()=>{void flushRadioProgress()},[]);
- const stopNow=async()=>{stopping.current=true;await stopLongRadio()};
- useEffect(()=>{if(radio.status==='idle'&&!handoffNow.current){setExpanded(false);setView('listen');setCapture(null)}},[radio.status]);
+ const stopNow=stopRadioSession;
+ useEffect(()=>{if(radio.status==='idle'&&!handoff){setExpanded(false);setView('listen');setCapture(null)}},[radio.status,handoff]);
+ // 집중이 끝나면 "지금은 들을 수 없어요" 안내를 지운다.
+ useEffect(()=>{if(canStart)setError(e=>e===FOCUS_TAP?'':e)},[canStart]);
  useEffect(()=>{if(view==='transcript'&&expanded&&follow&&radio.index>=0&&playing)transcript.current?.scrollToIndex({index:Math.min(radio.index,playing.sentences.length-1),animated:false,viewPosition:.15})},[radio.index,view,expanded,follow,playing]);
  const back=()=>{if(capture){setCapture(null);return true}if(expanded){setExpanded(false);return true}if(browse==='create'){setBrowse('library');return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
  useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',back);return()=>sub.remove()},[expanded,browse,capture,onClose]);
@@ -136,8 +110,9 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const rowPick=useCallback((pick:RadioTextRange|'whole',at:number)=>{const r=rowLatest.current;if(r.playing)r.captureWord(r.playing,at,pick)},[]);
  const rowExplore=useCallback(()=>setFollow(false),[]);
  // 문장이 바뀔 때마다 loading이 잠깐 켜진다. 재생 화면에서 이 글을 띄우면 대본 전체가 밀렸다 돌아와 버벅여 보여서, 목록 화면에서만 보여 준다.
- const shownError=error||playbackError;
- const notice=(withLoading:boolean)=><>{!canStart?<Notice tone="warning">{FOCUS_BUSY}</Notice>:null}{withLoading&&loading?<Copy muted>불러오는 중이에요.</Copy>:null}{shownError?<Notice tone="warning">{shownError}</Notice>:null}</>;
+ // 집중 중 안내는 하나만: 알약을 눌렀으면 그 안내(FOCUS_TAP), 아니면 기본 안내.
+ const shownError=(error===FOCUS_TAP?'':error)||playbackError;
+ const notice=(withLoading:boolean)=><>{!canStart?<Notice tone="warning">{error===FOCUS_TAP?FOCUS_TAP:FOCUS_BUSY}</Notice>:null}{withLoading&&loading?<Copy muted>불러오는 중이에요.</Copy>:null}{shownError?<Notice tone="warning">{shownError}</Notice>:null}</>;
 
  /** ⋯ 메뉴: 플레이어에서는 전부, 목록·상세에서는 그 회차에 맞는 항목만. */
  const menuActions=(m:NonNullable<MenuState>):PlayerMenuActions=>{
@@ -154,7 +129,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   const at=Math.max(0,Math.min(radio.index,p.sentences.length-1));
   return {...base,onSaveWord:()=>captureWord(p,at),onShadow:openShadow,onTranscript:()=>setView('transcript')};
  };
- const menuEl=menu?<PlayerMenu open onClose={()=>setMenu(null)} anchor={menu.anchor} title={menu.program.title} actions={menuActions(menu)} autoNext={autoNext} onAutoNext={on=>void setRadioAutoNext(on)}/>:null;
+ const menuEl=menu?<PlayerMenu open onClose={()=>setMenu(null)} anchor={menu.anchor} title={menu.program.title} actions={menuActions(menu)} autoNext={autoNext} inPlayer={menu.inPlayer} onAutoNext={on=>void setRadioAutoNext(on)}/>:null;
  const openMenu=(program:LongProgram,anchor:Anchor,inPlayer=false)=>setMenu({program,anchor,inPlayer});
 
  const mini=playing&&radio.status!=='idle'?<MiniPlayer program={playing} programName={programName(playing)} index={radio.index} playing={radio.status==='playing'} loading={loading} busy={busy} canStart={canStart}
@@ -182,7 +157,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  }
  const unit=playing.unit??'문장',index=Math.max(0,Math.min(radio.index,playing.sentences.length-1));
  const hasReading=playing.sentences.some(line=>line.reading);
- const dock=(dockView:DockView)=><PlayerDock program={playing} index={index} playing={radio.status==='playing'} rate={radio.rate} busy={busy} canStart={canStart} view={dockView} sleep={sleep} onSleep={setSleep}
+ const dock=(dockView:DockView)=><PlayerDock program={playing} index={index} playing={radio.status==='playing'} rate={radio.rate} busy={busy} canStart={canStart} view={dockView} sleep={sleep} onSleep={setRadioSleep}
   showKo={showKo} onKo={setShowKo} showReading={showReading} onReading={hasReading?setShowReading:undefined}
   onToggle={toggle} onSeek={seek} onRate={rate=>void act(()=>setLongRate(rate))}
   onTranscript={()=>setView(view==='transcript'?'listen':'transcript')} onShadow={openShadow} onQueue={()=>setView(view==='queue'?'listen':'queue')}/>;
@@ -195,8 +170,10 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   <RadioShadowing key={playing.id} program={playing} initialIndex={index} canStart={canStart} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></Page>;
  if(view==='transcript')return <PlayerShell program={playing}>
   {captureSheet}{menuEl}
-  <Handle onCollapse={collapse}/>
-  <TranscriptBar program={playing} programName={programName(playing)} onMenu={a=>openMenu(playing,a,true)}/>
+  <MinimizeArea onCollapse={collapse}>
+   <Handle onCollapse={collapse}/>
+   <TranscriptBar program={playing} programName={programName(playing)} onMenu={a=>openMenu(playing,a,true)}/>
+  </MinimizeArea>
   {notices}
   <Copy muted size={13}>길게 눌러 끌면 단어를 골라요.</Copy>
   <FlatList ref={transcript} style={s.list} data={playing.sentences} scrollEnabled={!selecting} keyExtractor={line=>String(line.id)} onScrollBeginDrag={()=>setFollow(false)} onScrollToIndexFailed={()=>setFollow(false)} contentContainerStyle={s.transcript} renderItem={({item,index:at})=><LongRadioTranscriptRow sentence={item} index={at} unit={unit} current={at===index} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading} onExplore={rowExplore} onSeek={rowSeek} onSelecting={setSelecting} onPick={rowPick}/>}/>

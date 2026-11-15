@@ -131,8 +131,8 @@ export function playerClock(program:LongProgram,index:number){
  const at=total?Math.min(Math.max(index,0),total)/total:0,positionSec=totalSec*at;
  return {...timeLabels(positionSec,totalSec),positionSec,totalSec,remainingSec:Math.max(totalSec-positionSec,0)};
 }
-/** Mini player / queue line: "N2-02 · 30문장 · 4분". */
-export const queueMeta=(p:LongProgram)=>{const pr=episodeProgress(p,{});return `${p.link?'링크':p.id.toUpperCase()} · ${p.sentences.length}${p.unit??'문장'} · ${pillLabel(pr)}`};
+/** Queue line: "30문장 · 3분" (the episode tag is already on the card above). */
+export const queueMeta=(p:LongProgram)=>`${p.sentences.length}${p.unit??'문장'} · ${pillLabel(episodeProgress(p,{}))}`;
 
 /** Swipe on the full player's handle: down far enough (80) or fast enough minimises it. dy px, vy px/ms. */
 export const MINIMIZE_PX=80,SWIPE_FAST=0.8;

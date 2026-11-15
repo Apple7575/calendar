@@ -20,8 +20,8 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,endReason:null,...o});
-const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{})};
+jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:async()=>{},pauseLongRadio:()=>mockPlayer.pause(),playWordSound:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
@@ -47,6 +47,7 @@ const press=async(node:any)=>renderer.act(async()=>{node.props.onPress()});
 const measureDesc=async(tree:any,lines:number)=>{const m=tree.root.findAll((n:any)=>n.props.testID==='program-desc-measure'&&typeof n.props.onTextLayout==='function')[0];await renderer.act(async()=>m.props.onTextLayout({nativeEvent:{lines:Array.from({length:lines},()=>({}))}}))};
 const cards=(tree:any)=>tree.root.findAll((n:any)=>n.props.testID==='continue-card'&&typeof n.props.onPress==='function');
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+beforeEach(()=>require('../features/routine/radio/radioSession').resetRadioSessionForTest());
 beforeEach(async()=>{await AsyncStorage.clear();store.resetRadioProgressForTest();setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.pause].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
 
 test('library: no banner, big title; 이어 듣기 shows the episode being listened to first',async()=>{
@@ -116,8 +117,8 @@ test('player sentence changes are recorded; finishing the last sentence marks th
  const tree=await mount(el());
  expect(store.radioProgressState()['n2-09']).toMatchObject({pos:3,furthest:4});
  const last=ep.sentences.length-1;
- mockPlayer.state=snap({status:'playing',sentence:ep.sentences[last],index:last,total:ep.sentences.length});await renderer.act(async()=>tree.update(el()));
- mockPlayer.state=snap({endReason:'finished'});await renderer.act(async()=>tree.update(el()));
+ mockPlayer.state=snap({status:'playing',sentence:ep.sentences[last],index:last,total:ep.sentences.length});await renderer.act(async()=>{mockPlayer.emit();tree.update(el())});
+ mockPlayer.state=snap({endReason:'finished'});await renderer.act(async()=>{mockPlayer.emit();tree.update(el())});
  expect(store.radioProgressState()['n2-09']).toMatchObject({pos:0,furthest:ep.sentences.length});
  await renderer.act(async()=>tree.unmount());
  expect(JSON.parse(await AsyncStorage.getItem(store.RADIO_PROGRESS_KEY))['n2-09'].furthest).toBe(ep.sentences.length);

@@ -11,6 +11,7 @@ import {MenuRow} from './experience';
 import {CardView,Copy,Link,Page} from './ui';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {podcastTheme} from './podcastTheme';
+import {ensureRadioSession,setRadioSessionCanStart} from './radio/radioSession';
 const useLong=()=>useSyncExternalStore(subscribeLongRadio,longRadioState,longRadioState);
 const firstProgram=():LongProgram|null=>longRadioPrograms()[0]??null;
 
@@ -21,9 +22,12 @@ export function LongRadioHomeLine({onOpen}:{onOpen:()=>void}){
  if(!line)return null;
  return <MenuRow title={radio.status==='idle'?line:radio.status==='playing'?'듣는 중 · 긴 라디오':'멈춤 · 긴 라디오'} subtitle="이야기를 고르고, 내 속도로 이어 들어요" icon="radio-outline" onPress={onOpen}/>;
 }
-/** 화면 없이 도는 부분: 스위치가 꺼지거나 공부 타이머가 집중을 시작하면 멈춘다(집중 소리와 겹치지 않게). */
+/** 화면 없이 도는 부분: 스위치가 꺼지거나 공부 타이머가 집중을 시작하면 멈춘다(집중 소리와 겹치지 않게).
+ * 듣기 세션(들은 기록·회차 끝·잠자기)도 여기서 켜 두어 긴 라디오 화면을 나가도 돈다. */
 export function LongRadioGuard(){
  const {data}=useRoutine(),on=useFeatureSwitches().longRadio,canPlay=radioCanStart(data);
+ useEffect(()=>{ensureRadioSession()},[]);
+ useEffect(()=>{setRadioSessionCanStart(canPlay)},[canPlay]);
  useEffect(()=>{if(!on||!canPlay)void stopLongRadio();},[on,canPlay]);
  useEffect(()=>()=>{void stopLongRadio();},[]);
  return null;

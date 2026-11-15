@@ -11,15 +11,17 @@ export type PlayerMenuActions={
  onClosePlayer?:()=>void;
 };
 const FG='#FFFFFF',LINE='rgba(255,255,255,0.18)';
+/** 전체 플레이어 ⋯ 메뉴의 위 끝: 안전 영역 아래 49(시안 phone top 96 − 상태 막대 47). */
+export const PLAYER_MENU_TOP=49;
 
 /** 9. ⋯ 메뉴: 글래스 팝업. 위 아이콘 3개(단어장에 저장 · 따라 말하기 · 대본), 아래 줄 항목, 자동으로 다음 회차 스위치, 플레이어 닫기. */
-export function PlayerMenu({open,onClose,anchor,title,actions,autoNext,onAutoNext}:{open:boolean;onClose:()=>void;anchor:Anchor;/** 어느 회차 메뉴인지(접근성) */title:string;actions:PlayerMenuActions;autoNext:boolean;onAutoNext:(on:boolean)=>void}){
+export function PlayerMenu({open,onClose,anchor,title,actions,autoNext,onAutoNext,inPlayer=false}:{open:boolean;onClose:()=>void;anchor:Anchor;/** 전체 플레이어·대본: 아트 위 오른쪽 위에 고정(시안 top 96 = 안전 영역 아래 약 49) */inPlayer?:boolean;/** 어느 회차 메뉴인지(접근성) */title:string;actions:PlayerMenuActions;autoNext:boolean;onAutoNext:(on:boolean)=>void}){
  const run=(fn?:()=>void)=>()=>{onClose();fn?.()};
  const icon=(label:string,name:IconName,fn?:()=>void)=>fn?<Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={run(fn)} style={s.iconBtn}><Icon name={name} size={22} color={FG}/><Text style={s.iconText}>{label}</Text></Pressable>:null;
  const item=(label:string,name:IconName,fn?:()=>void,danger=false)=>fn?<Pressable key={label} accessibilityRole="button" accessibilityLabel={label} onPress={run(fn)} style={({pressed})=>[s.item,{opacity:pressed?.6:1}]}><Icon name={name} size={20} color={danger?'#FF6B6B':FG}/><Text style={[s.itemText,danger?{color:'#FF6B6B'}:null]}>{label}</Text></Pressable>:null;
  const icons=[icon('단어장에 저장','bookmark-outline',actions.onSaveWord),icon('따라 말하기','mic-outline',actions.onShadow),icon('대본','chatbubble-ellipses-outline',actions.onTranscript)].filter(Boolean);
  const moves=[item('회차로 이동','information-circle-outline',actions.onOpenEpisode),item('프로그램으로 이동','albums-outline',actions.onOpenProgram),item('듣기 전 단어','book-outline',actions.onWordPrep)].filter(Boolean);
- return <GlassPopover open={open} onClose={onClose} anchor={anchor} place="below" align="right" width={248} label={`${title} 메뉴`}>
+ return <GlassPopover open={open} onClose={onClose} anchor={inPlayer?null:anchor} place="below" align="right" width={248} height={430} fixedTop={inPlayer?PLAYER_MENU_TOP:undefined} label={`${title} 메뉴`}>
   <View>
    {icons.length?<View style={[s.icons,{borderColor:LINE}]}>{icons}</View>:null}
    {item('다 들은 회차로 표시','checkmark-circle-outline',actions.onMarkDone)}

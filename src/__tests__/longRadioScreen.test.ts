@@ -20,8 +20,8 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,endReason:null,...o});
-const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),sound:jest.fn(async(..._a:any[])=>{}),pause:jest.fn(async()=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),sound:jest.fn(async(..._a:any[])=>{}),pause:jest.fn(async()=>{})};
+jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:(...a:any[])=>mockPlayer.sound(...a),resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
@@ -47,6 +47,7 @@ const rowText=(node:any)=>node.findAll((n:any)=>n.props.testID==='radio-row-text
 /** Quick touch on the Japanese text of a transcript row (tap = play from there). */
 const tapRow=async(node:any)=>{const text=rowText(node);await renderer.act(async()=>{text.props.onResponderGrant(touch(5,5));text.props.onResponderRelease(touch(5,5))})};
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+beforeEach(()=>require('../features/routine/radio/radioSession').resetRadioSessionForTest());
 beforeEach(()=>{require('../features/routine/radio/radioProgressStore').resetRadioProgressForTest();setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.rate,mockPlayer.pause].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
 
 test('library exposes N2 and original N3 collections; program and episode navigation never starts audio',async()=>{
@@ -117,12 +118,12 @@ test('transcript meaning is hidden by default, rows have no extra buttons, tap p
  const field=(label:string)=>tree.root.findAllByType(TextInput).find((n:any)=>n.props.accessibilityLabel===label);
  expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[0].ja);expect(field('저장할 단어').props.value).toBe(n2.sentences[0].ja);
  await renderer.act(async()=>field('저장할 단어').props.onChangeText('外国語'));
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[5],index:5,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[5],index:5,total:n2.sentences.length});await renderer.act(async()=>{mockPlayer.emit();tree.update(el())});
  expect(field('선택할 일본어 원문').props.value).toBe(n2.sentences[0].ja);expect(field('저장할 단어').props.value).toBe('外国語');
  expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.seek).not.toHaveBeenCalled();
  await press(byText(tree,'취소'));expect(texts(tree).join(' ')).toContain('지금 문장으로');
  await tapRow(row(tree,'2번째 문장'));expect(mockPlayer.seek).toHaveBeenCalledWith(1);
- mockPlayer.state=snap({status:'paused',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
+ mockPlayer.state=snap({status:'paused',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>{mockPlayer.emit();tree.update(el())});
  await tapRow(row(tree,'4번째 문장'));expect(mockPlayer.seek).toHaveBeenLastCalledWith(3);
  await a11y(row(tree,'6번째 문장'),'activate');expect(mockPlayer.seek).toHaveBeenLastCalledWith(5);expect(mockPlayer.start).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
