@@ -69,6 +69,12 @@ describe('play log copy',()=>{
   expect(readPlayLog(next).videoUse).toEqual({[prev]:15});
   expect(readPlayLog(next).consumed).toEqual({[prev]:10});
  });
+ test('copies the phone\'s carry into its day and the day its new rule began',()=>{
+  const next=mergePlayLog(emptyData(),status({consumedByDay:{[prev]:10},debtMinutes:25,noUseDebtSince:'2026-11-16'}));
+  expect(readPlayLog(next)).toMatchObject({debtIn:{[day]:25},noUseDebtSince:'2026-11-16'});
+  expect(mergePlayLog(next,status({consumedByDay:{[prev]:10},debtMinutes:25,noUseDebtSince:'2026-11-16'}))).toBe(next);
+  expect(readPlayLog(mergePlayLog(emptyData(),status({noUseDebtSince:''}))).noUseDebtSince).toBeUndefined();
+ });
  test('a change in video minutes alone is saved',()=>{
   const first=mergePlayLog(emptyData(),status({consumedByDay:{[prev]:10}}));
   const next=mergePlayLog(first,status({consumedByDay:{[prev]:10},videoUseByDay:{[prev]:7}}));

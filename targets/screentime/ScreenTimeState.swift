@@ -50,9 +50,9 @@ struct ScreenTimeState: Codable {
   var videoUseByDay: [String: Int]? = nil
   /// 1 once the one-time repair of the debt carried in from the day before has run (11/8, build 55).
   var openUseRepair: Int? = nil
-  /// 1 once the carry in from the day before follows the 11/15 rule (use never makes a carry): set by a rollover in this
-  /// build, or by the one-time repair of a carry an older build worked out.
-  var useDebtRepair: Int? = nil
+  /// Routine day from which the carry in follows the 11/15 rule (use never makes a carry): the day this build first ran,
+  /// set by its first rollover or by the one-time repair of the carry an older build worked out, whichever comes first.
+  var noUseDebtSince: String? = nil
   /// BL-55 (decision #49): with reward use on, the apps stay shielded until a pass from the in-app gate.
   var useGate: Bool? = nil
   /// BL-55: the pass lasts until consumed reaches this many minutes. Cleared whenever reward use is off and at 04:00.
@@ -109,6 +109,8 @@ enum ScreenTimeStorage {
     // is worked out from the capped figure.
     capConsumedToOpenUse(&state)
     if state.day != dayKey() {
+      // The carry into the new day is worked out by this build, so the new rule starts there (unless it started earlier).
+      if state.noUseDebtSince == nil { state.noUseDebtSince = dayKey() }
       // What the day could not cover moves to the next day, up to 60 minutes. Skipped days roll over once.
       // Lead's rule (11/15): use never makes a carry. At 0 the shield closes the apps, so use past what the day had
       // left is a counting error; only penalties, the earlier carry and in-app video can leave a shortfall.
@@ -116,7 +118,6 @@ enum ScreenTimeStorage {
         let total = (state.paid ?? [:]).values.reduce(0, +)
         let usedForDebt = min(state.consumed, max(0, total - (state.penalty ?? 0) - (state.debtIn ?? 0) - (state.videoUse ?? 0)))
         state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + usedForDebt + (state.videoUse ?? 0) - total))
-        state.useDebtRepair = 1
         state.penalty = nil
         // Display only: a copy for the daily record, read by nothing above.
         var used = state.consumedByDay ?? [:]
@@ -214,12 +215,14 @@ enum ScreenTimeStorage {
   /// inputs (paid, penalty, the earlier carry) are cleared at 04:00, but below 60 the old carry was exactly
   /// X + used (X = penalty + earlier carry + video − paid), so the new carry max(0, X) is max(0, debt − used).
   /// At 60 the old sum may have been cut, so X is unknown and the debt is left alone. Only lowers, never raises.
+  /// Only the carry into the day this build first runs, and only with the record of exactly the day before it.
   static func repairDebtFromUse(_ state: inout ScreenTimeState) {
-    guard state.useDebtRepair == nil else { return }
-    state.useDebtRepair = 1
+    guard state.noUseDebtSince == nil else { return }
+    state.noUseDebtSince = state.day
     guard state.enabled, state.rewardMode == true, let debt = state.debtIn, debt > 0, debt < 60,
-          let yesterday = (state.consumedByDay ?? [:]).keys.filter({ $0 < state.day }).max(),
-          let used = state.consumedByDay?[yesterday], used > 0 else { return }
+          let start = dayStart(state.day) else { return }
+    let yesterday = dayKey(Date(timeIntervalSince1970: start - 3_600))
+    guard let used = state.consumedByDay?[yesterday], used > 0 else { return }
     let next = max(0, debt - used)
     guard next < debt else { return }
     state.debtIn = next
@@ -412,6 +415,7 @@ enum ScreenTimeStorage {
       },
       "penaltyMinutes": state.penalty ?? 0,
       "debtMinutes": state.debtIn ?? 0,
+      "noUseDebtSince": state.noUseDebtSince ?? "",
       "supportsPlayLog": true,
       "consumedByDay": state.consumedByDay ?? [:],
       "supportsVideoUse": true,

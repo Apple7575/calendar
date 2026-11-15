@@ -91,4 +91,23 @@ describe('from NO_USE_DEBT_SINCE',()=>{
   expect(text).toContain('어제에서 넘어온 부족분 60분');expect(text).not.toContain('폰 계산은');expect(text).not.toContain('넘기지 않아요');
   await renderer.act(async()=>tree.unmount());
  });
+ test('a switch day kept at 60, then the next day: the phone\'s 60 is the day before, so no mismatch line',async()=>{
+  const fine=(day:string,id:string)=>({id,timerId:id,day,at:day+'T10:00:00+09:00',minutes:10,won:0});
+  const base={...emptyData(),focusPenalties:[fine('2026-11-15','a'),fine('2026-11-16','b')],playLog:{consumed:{'2026-11-15':60,'2026-11-16':40}}} as any;
+  // 11/16 (switch day): 10 + 60 = 70 by the old sum, kept at 60. 11/17: 10 penalty + 60 carried, nothing earned → 60.
+  for(const data of [base,{...base,playLog:{...base.playLog,debtIn:{'2026-11-16':60}}}]){
+   const r=walletPenaltyDetails(data,'2026-11-17',{day:'2026-11-17',penaltyMinutes:0,debtMinutes:60} as any);
+   expect(r.carry).toMatchObject({rule:'new',before:60,penalty:10,used:0,carried:60});
+   (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+   const renderer=require('react-test-renderer');let tree:any;
+   await renderer.act(async()=>{tree=renderer.create(React.createElement(WalletPenaltyDetails,{data,dayKey:'2026-11-17',native:{day:'2026-11-17',penaltyMinutes:0,debtMinutes:60} as any}))});
+   expect(JSON.stringify(tree.toJSON())).not.toContain('폰 계산은');
+   await renderer.act(async()=>tree.unmount());
+  }
+ });
+ test('a switch made by a new-build rollover (not the repair) is matched to the phone too',()=>{
+  const data={...emptyData(),playLog:{consumed:{'2026-11-15':80}}} as any;
+  const r=walletPenaltyDetails(data,'2026-11-16',{day:'2026-11-16',penaltyMinutes:0,debtMinutes:0} as any);
+  expect(r.carry).toMatchObject({rule:'new',carried:0});
+ });
 });
