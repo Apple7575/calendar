@@ -5,7 +5,7 @@ export const ARCHIVE_LIMITS={textWarnBytes:50*1024*1024,audioWarnBytes:2*1024**3
 export type AttemptScores={content:number;structure:number;delivery:number};
 export type AttemptAudio={file:string;bytes:number;seconds?:number}; // file: relative to the archive folder
 export type ArchiveAttempt={id:string;at:string;day:string;topicId:string;topicTitle:string;question:string;answer:string;spoken?:string;answerChars:number;seconds:number;
- feedback?:SpeakingFeedback;improved?:string;scores?:AttemptScores;progress?:string;
+ feedback?:SpeakingFeedback;improved?:string;improvedKo?:string;scores?:AttemptScores;progress?:string;
  followUpAnswer?:string;readAloud?:{improved?:number;model?:number};
  audio?:AttemptAudio[];creditedChars?:number;minutes?:number};
 export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string};
@@ -40,6 +40,7 @@ function cleanAttempt(v:unknown):ArchiveAttempt|null{
  if(str(r.spoken))o.spoken=r.spoken;
  const fb=cleanFeedback(r.feedback);if(fb)o.feedback=fb;
  if(str(r.improved))o.improved=r.improved;
+ if(str(r.improvedKo))o.improvedKo=r.improvedKo;
  if(str(r.progress))o.progress=r.progress;
  if(str(r.followUpAnswer))o.followUpAnswer=r.followUpAnswer;
  const sc=r.scores;if(isObj(sc)&&score(sc.content)&&score(sc.structure)&&score(sc.delivery))o.scores={content:sc.content,structure:sc.structure,delivery:sc.delivery};

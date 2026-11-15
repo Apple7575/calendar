@@ -196,15 +196,16 @@ describe('readAloudMatch',()=>{
 
 describe('parseArchive sanitizing',()=>{
  it('drops malformed optional fields and never exports undefined',()=>{
-  const bad=base({feedback:{good:1,missed:'m',followUp:'f'},improved:5,progress:{},spoken:3,followUpAnswer:[],scores:{content:6,structure:3,delivery:3},readAloud:{improved:150,model:'x'},audio:[{file:'a.wav',bytes:-1},{file:'b.wav',bytes:1.5},{file:'ok.wav',bytes:9,seconds:2},null],creditedChars:-3,minutes:'5'});
-  const ok=base({id:'a2',feedback:{good:'g',missed:'m',followUp:'f',goodKo:7,missedKo:'미'},scores:{content:5,structure:1,delivery:3},readAloud:{improved:80},creditedChars:4,minutes:2});
+  const bad=base({feedback:{good:1,missed:'m',followUp:'f'},improved:5,improvedKo:6,progress:{},spoken:3,followUpAnswer:[],scores:{content:6,structure:3,delivery:3},readAloud:{improved:150,model:'x'},audio:[{file:'a.wav',bytes:-1},{file:'b.wav',bytes:1.5},{file:'ok.wav',bytes:9,seconds:2},null],creditedChars:-3,minutes:'5'});
+  const ok=base({id:'a2',feedback:{good:'g',missed:'m',followUp:'f',goodKo:7,missedKo:'미'},scores:{content:5,structure:1,delivery:3},readAloud:{improved:80},improvedKo:'고친 답',creditedChars:4,minutes:2});
   const {archive}=parseArchive(JSON.stringify({version:1,attempts:[bad,ok]}));
   const [b,g]=archive.attempts;
-  for(const f of ['feedback','improved','progress','spoken','followUpAnswer','scores','readAloud','creditedChars','minutes'])expect(b).not.toHaveProperty(f);
+  for(const f of ['feedback','improved','improvedKo','progress','spoken','followUpAnswer','scores','readAloud','creditedChars','minutes'])expect(b).not.toHaveProperty(f);
   expect(b.audio).toEqual([{file:'ok.wav',bytes:9,seconds:2}]);
   expect(g.feedback).toEqual({good:'g',missed:'m',followUp:'f',missedKo:'미'});
   expect(g.scores).toEqual({content:5,structure:1,delivery:3});
   expect(g.readAloud).toEqual({improved:80});
+  expect(g.improvedKo).toBe('고친 답');
   expect(g).toMatchObject({creditedChars:4,minutes:2});
   expect(exportMarkdown(archive)).not.toContain('undefined');
  });
