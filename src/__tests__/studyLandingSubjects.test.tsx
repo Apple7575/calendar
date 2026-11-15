@@ -23,6 +23,8 @@ jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').
 jest.mock('../lib/featureSwitches',()=>{const values={};return {useFeatureSwitches:()=>values,featureSwitches:()=>values};});
 jest.mock('../features/routine/experience',()=>({SettingsButton:()=>null,MenuRow:(p:any)=>require('react').createElement('MenuRow',p),Segments:(p:any)=>require('react').createElement('Segments',p)}));
 jest.mock('../features/routine/FocusStart',()=>({FocusStart:(p:any)=>require('react').createElement('FocusController',p)}));
+// 11/16: 학습 탭 집중 칸은 입구 카드(FocusStudyEntry) 하나. 과목 고르기는 집중 첫 화면으로 옮겼다(focusHomeScreen.test.tsx).
+jest.mock('../features/routine/focus/FocusStudyEntry',()=>({FocusStudyEntry:(p:any)=>require('react').createElement('FocusEntry',p)}));
 jest.mock('../features/routine/SpeakingHome',()=>({SpeakingHome:()=>{require('react').useEffect(()=>{mockSpeakingMounts++},[]);return null}}));
 jest.mock('../features/routine/ContentHome',()=>({ContentHome:()=>null}));
 jest.mock('../features/routine/StreetWordSearch',()=>({StreetWordSearch:()=>null}));
@@ -55,11 +57,10 @@ beforeEach(()=>{
 });
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=undefined;jest.useRealTimers();});
 
-test('English remains explicitly reachable with an existing focus plan, without changing it by choosing',async()=>{
+test('owner 11/16: the 집중 tab is an entry only: the entry card, no subject chips, nothing written',async()=>{
  mockState.data=saveFocusPlan(emptyData(),'existing-japanese','일본어','기존 계획',at);
  await mount(<StudyHomeScreen/>);await tab('focus');const before=JSON.stringify(mockState.data);
- expect(subject('영어')).toBeDefined();expect(subject('일본어').props.selected).toBe(true);
- await click(subject('영어'));expect(mockNav.navigate).toHaveBeenLastCalledWith('BookStudy',{subject:'영어'});
+ expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);expect(subject('영어')).toBeUndefined();expect(tree.root.findAllByType('FocusController')).toHaveLength(0);
  expect(JSON.stringify(mockState.data)).toBe(before);expect(mockUpdate).not.toHaveBeenCalled();
 });
 
@@ -68,16 +69,15 @@ test('word/focus/speak/content retain one Page, one ordered tab control and open
  expect(tree.root.findAllByType('Segments')).toHaveLength(1);
  expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content']);
  for(const section of ['focus','speak','content','word','speak','focus'])await tab(section);
- expect(mockPageMounts).toBe(1);expect(mockSpeakingMounts).toBe(1);expect(subject('영어')).toBeDefined();
+ expect(mockPageMounts).toBe(1);expect(mockSpeakingMounts).toBe(1);expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);
 });
 
 test('one-shot section routes do not replay after user tab choice and focus entry still carries English',async()=>{
  mockRoute.params={section:'focus'};await mount(<StudyHomeScreen/>);
  expect(tree.root.findByType('Segments').props.value).toBe('focus');expect(mockNav.setParams).toHaveBeenCalledWith({section:undefined});
  await tab('word');await renderer.act(async()=>tree.update(<StudyHomeScreen/>));
- expect(tree.root.findByType('Segments').props.value).toBe('word');await tab('focus');await click(subject('영어'));
- // #UEFVH: nothing is under way, so the choice stays on this screen and feeds the card below.
- expect(tree.root.findByType('FocusController').props.subjectFromAbove).toBe('영어');expect(mockNav.navigate).not.toHaveBeenCalled();
+ expect(tree.root.findByType('Segments').props.value).toBe('word');await tab('focus');
+ expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);expect(mockNav.navigate).not.toHaveBeenCalled();
 });
 
 test('deck filtering sends the real deckId and never invents a shared language policy',async()=>{
@@ -89,9 +89,6 @@ test('deck filtering sends the real deckId and never invents a shared language p
  expect(mockNav.navigate).toHaveBeenLastCalledWith('RoutineStudySession',{level:'full',deckId:'en'});expect(JSON.stringify(mockState.data)).toBe(before);expect(mockUpdate).not.toHaveBeenCalled();
 });
 
-test('unready data disables the subject entry rather than writing or navigating',async()=>{
- mockState.ready=false;await mount(<StudyHomeScreen/>);await tab('focus');expect(subject('영어').props.disabled).toBe(true);expect(mockUpdate).not.toHaveBeenCalled();expect(mockNav.navigate).not.toHaveBeenCalled();
-});
 
 test('existing real FocusStart accepts English initial/Choice/Field and retains it in plan and timer payloads',async()=>{
  await mount(<RealFocusStart initialSubject="일본어"/>);
@@ -118,18 +115,11 @@ test('#9SL5U synthetic finish/reservation return still exposes English subject e
  const finish=askNextStudy({...finishFocusRun(timed,at+120000),outputDraft:undefined},'next-english',at+120000);
  // Same pure calls as EarnedReward.finish/NextStudy.choose; those screens are outside this edit/test scope.
  mockState.data=answerNextStudy(finish,'next-english','none',at+120000);
- expect(mockState.data.bookTimer?.phase).toBe('idle');await mount(<StudyHomeScreen/>);await tab('focus');await click(subject('영어'));
- expect(subject('영어').props.selected).toBe(true);expect(tree.root.findByType('FocusController').props.subjectFromAbove).toBe('영어');expect(routineDay()).toBe('2026-11-12');
+ expect(mockState.data.bookTimer?.phase).toBe('idle');await mount(<StudyHomeScreen/>);await tab('focus');
+ // The subject is now chosen on the focus home (focusHomeScreen.test.tsx); the tab still opens the entry with nothing written.
+ expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);expect(mockUpdate).not.toHaveBeenCalled();expect(routineDay()).toBe('2026-11-12');
 });
 jest.mock('../features/routine/NudgeToast',()=>({useNudgeToast:()=>{}}));
-
-test('#UEFVH one subject picker: choosing before a study is under way writes nothing and the card below uses it',async()=>{
- await mount(<StudyHomeScreen/>);await tab('focus');
- expect(subject('전기공사기사 실기').props.selected).toBe(true);expect(tree.root.findByType('FocusController').props.subjectFromAbove).toBe('전기공사기사 실기');
- await click(subject('일본어'));
- expect(subject('일본어').props.selected).toBe(true);expect(tree.root.findByType('FocusController').props.subjectFromAbove).toBe('일본어');
- expect(mockNav.navigate).not.toHaveBeenCalled();expect(mockUpdate).not.toHaveBeenCalled();
-});
 
 test('#UEFVH the real FocusStart does not ask for the subject again when it was chosen above, and saves that subject',async()=>{
  await mount(<RealFocusStart subjectFromAbove="영어"/>);
