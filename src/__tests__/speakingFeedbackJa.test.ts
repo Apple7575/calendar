@@ -52,7 +52,7 @@ describe('checking the reply',()=>{
 describe('the server function uses it',()=>{
  test('schema, style and check all follow the topic language',()=>{
   expect(source).toContain("from '../_shared/speakingFeedback.ts'");
-  expect(source).toContain('feedbackSchema(input.language)');
+  expect(source).toContain('feedbackSchemaFor(input.language,input.v)');
   expect(source).toContain('languageStyle(input.language)');
   expect(source).toContain('validFeedback(out,input.language)');
  });
@@ -69,6 +69,6 @@ describe('room for the longer Japanese reply (Sophie·Leo review)',()=>{
   expect(maxCompletionTokens('ja-JP')).toBe(2500);
   expect(maxCompletionTokens('ko-KR')).toBe(1500);
   expect(maxCompletionTokens(undefined)).toBe(1500);
-  expect(source).toContain('max_completion_tokens:maxCompletionTokens(input.language)');
+  expect(source).toContain('max_completion_tokens:tokenCap(mode,input.language,input.v)');
  });
 });

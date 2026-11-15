@@ -51,6 +51,10 @@ import { BookStudyScreen } from "../features/routine/BookStudyScreen";
 import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen";
 import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
 import { SpeakingImportScreen } from "../features/routine/SpeakingImportScreen";
+import { SpeakingHistoryScreen } from "../features/routine/SpeakingHistoryScreen";
+import { SpeakingQuestionScreen } from "../features/routine/SpeakingQuestionScreen";
+import { SpeakingAttemptScreen } from "../features/routine/SpeakingAttemptScreen";
+import { SpeakingSettingsScreen } from "../features/routine/SpeakingSettingsScreen";
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
@@ -204,6 +208,10 @@ export function RootNavigator() {
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingHistory" component={SpeakingHistoryScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingQuestion" component={SpeakingQuestionScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingAttempt" component={SpeakingAttemptScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingSettings" component={SpeakingSettingsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />

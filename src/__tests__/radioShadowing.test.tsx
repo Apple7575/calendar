@@ -13,7 +13,7 @@ jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:{text:'#111',textM
 jest.mock('../features/routine/RadioPodcastUI',()=>{const R=require('react'),{Text}=require('react-native');return {RadioIconButton:({label,onPress,disabled}:any)=>R.createElement(Text,{accessibilityLabel:label,onPress:disabled?undefined:onPress,disabled},label)}});
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text}=require('react-native');return {Copy:({children}:any)=>R.createElement(Text,null,children),Notice:({children}:any)=>R.createElement(Text,null,children)}});
 const mockSeek=jest.fn(async(_index:number)=>{}),mockPause=jest.fn(async()=>{}),mockStopCommute=jest.fn(async()=>{});
-jest.mock('../lib/longRadioPlayer',()=>({seekLongRadio:(i:number)=>mockSeek(i),pauseLongRadio:()=>mockPause()}));
+jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:()=>{},seekLongRadio:(i:number)=>mockSeek(i),pauseLongRadio:()=>mockPause()}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:()=>mockStopCommute()}));
 const mockEvents=new Map<string,(event:any)=>void>();
 let mockNativeState='inactive';

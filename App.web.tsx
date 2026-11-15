@@ -49,6 +49,10 @@ import { BookStudyScreen } from "./src/features/routine/BookStudyScreen";
 import {SpeakingSessionScreen} from './src/features/routine/SpeakingSessionScreen';
 import {SpeakingPackScreen} from './src/features/routine/SpeakingPackScreen';
 import {SpeakingImportScreen} from './src/features/routine/SpeakingImportScreen';
+import {SpeakingHistoryScreen} from './src/features/routine/SpeakingHistoryScreen';
+import {SpeakingQuestionScreen} from './src/features/routine/SpeakingQuestionScreen';
+import {SpeakingAttemptScreen} from './src/features/routine/SpeakingAttemptScreen';
+import {SpeakingSettingsScreen} from './src/features/routine/SpeakingSettingsScreen';
 import {EmergencyUnlockScreen} from './src/features/routine/EmergencyUnlockScreen';
 import { BackupScreen } from "./src/features/routine/BackupScreen";
 import { SavedStudyScreen } from "./src/features/routine/SavedStudyScreen";
@@ -149,6 +153,10 @@ function Preview() {
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingHistory" component={SpeakingHistoryScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingQuestion" component={SpeakingQuestionScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingAttempt" component={SpeakingAttemptScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingSettings" component={SpeakingSettingsScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={BackupScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} />

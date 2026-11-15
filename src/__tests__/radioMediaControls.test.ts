@@ -17,7 +17,7 @@ function fixture(){
 }
 
 test('a pending load publishes no playing rate; actual sound state and segment title update it',async()=>{
- const f=fixture();await flush();expect(f.payload()).toMatchObject({playing:false,loading:true,title:'실제 이야기',episode:'N2 ep02',index:0,total:3,canPrevious:false,canNext:false});
+ const f=fixture();await flush();expect(f.payload()).toMatchObject({playing:false,loading:true,title:'실제 이야기',episode:'N2 ep02',index:0,total:3,canPrevious:false,canNext:true});
  f.session.update({...f.state,playing:true,loading:false,index:1});await flush();expect(f.payload()).toMatchObject({playing:true,loading:false,index:1,rate:1.2,canPrevious:true});
  f.session.clear();await flush();expect(f.native.sync).toHaveBeenLastCalledWith(null);expect(f.remove).toHaveBeenCalledTimes(1);
 });
@@ -28,10 +28,22 @@ test('remote pause reaches the retained engine even while play is pending, and d
  f.session.update({...f.state});f.send('pause');f.send('pause');await flush();expect(f.handlers.pause).toHaveBeenCalledTimes(1);
  wait.resolve();await flush();f.session.clear();
 });
-test('next/previous respect segment boundaries and do not run during loading',async()=>{
- const f=fixture();await flush();f.send('next');await flush();expect(f.handlers.next).not.toHaveBeenCalled();
- f.session.update({...f.state,playing:true,loading:false});await flush();f.send('previous');f.send('next');await flush();expect(f.handlers.previous).not.toHaveBeenCalled();expect(f.handlers.next).toHaveBeenCalledTimes(1);
- f.session.update({...f.state,playing:true,loading:false,index:2});await flush();f.send('next');f.send('previous');await flush();expect(f.handlers.next).toHaveBeenCalledTimes(1);expect(f.handlers.previous).toHaveBeenCalledTimes(1);f.session.clear();
+test('next/previous respect segment boundaries; previous waits for loading, next stays on during loading (Task R)',async()=>{
+ const f=fixture();await flush();f.send('previous');await flush();expect(f.handlers.previous).not.toHaveBeenCalled();
+ f.session.update({...f.state,index:1});await flush();f.send('previous');await flush();expect(f.handlers.previous).not.toHaveBeenCalled();
+ f.send('next');await flush();expect(f.handlers.next).toHaveBeenCalledTimes(1);
+ f.session.update({...f.state,playing:true,loading:false,index:1});await flush();f.send('previous');await flush();expect(f.handlers.previous).toHaveBeenCalledTimes(1);
+ f.session.update({...f.state,playing:true,loading:false,index:2});await flush();expect(f.payload().canNext).toBe(false);f.send('next');await flush();expect(f.handlers.next).toHaveBeenCalledTimes(1);f.session.clear();
+});
+test('lock-screen next while a load is pending reaches the engine again (it cancels the earlier load)',async()=>{
+ const f=fixture();await flush();
+ const first=deferred();f.handlers.next.mockImplementationOnce(()=>first.promise.then(()=>false));
+ const a=f.send('next');await flush();expect(f.payload().canNext).toBe(true);
+ const b=f.send('next');await flush();expect(f.handlers.next).toHaveBeenCalledTimes(2);
+ first.resolve();await flush();
+ expect(f.native.completeCommand).toHaveBeenCalledWith(f.payload().sessionId,a,false);
+ expect(f.native.completeCommand).toHaveBeenCalledWith(f.payload().sessionId,b,true);
+ f.session.clear();
 });
 test('replaced owners and cleared sessions reject retained stale callbacks and late metadata',async()=>{
  const f=fixture();await flush();const oldListener=f.getListener(),oldId=f.payload().sessionId;
@@ -56,4 +68,20 @@ test('native failures or unavailable native module never break the sound engine;
  const f=fixture();await flush();f.handlers.pause.mockRejectedValueOnce(Error('interrupted'));f.send('pause');await flush();f.send('pause');await flush();expect(f.handlers.pause).toHaveBeenCalledTimes(2);
  (f.native.sync as jest.Mock).mockRejectedValueOnce(Error('unavailable'));f.session.update({...f.state,loading:false});await flush();f.session.clear();await flush();
  const unsupported=createRadioMediaHub(null).open('long-radio',f.handlers);expect(unsupported.supported).toBe(false);expect(()=>unsupported.update(f.state)).not.toThrow();unsupported.clear();
+});
+test('the commute radio keeps the old rule: no next during loading, no second next while one is pending',async()=>{
+ let listener:(e:any)=>void=()=>{};
+ const native:RadioMediaNative={sync:jest.fn(async()=>{}),completeCommand:jest.fn(async()=>{}),addListener:jest.fn((_n,fn)=>{listener=fn;return {remove(){}}})};
+ const wait=deferred();
+ const handlers={play:jest.fn(async()=>true),pause:jest.fn(async()=>true),next:jest.fn(()=>wait.promise),previous:jest.fn(async()=>true),stop:jest.fn(async()=>true)};
+ const session=createRadioMediaHub(native).open('commute-radio',handlers);
+ const base:RadioMediaState={status:'playing',playing:false,loading:true,title:'통근',episode:'e',index:0,total:3,rate:1};
+ session.update(base);await flush();
+ const payload=()=>{const calls=(native.sync as jest.Mock).mock.calls.filter(c=>c[0]);return JSON.parse(calls[calls.length-1][0])};
+ expect(payload().canNext).toBe(false);
+ listener({sessionId:payload().sessionId,commandId:'n1',command:'next'});await flush();expect(handlers.next).not.toHaveBeenCalled();
+ session.update({...base,loading:false,playing:true});await flush();expect(payload().canNext).toBe(true);
+ listener({sessionId:payload().sessionId,commandId:'n2',command:'next'});listener({sessionId:payload().sessionId,commandId:'n3',command:'next'});await flush();
+ expect(handlers.next).toHaveBeenCalledTimes(1);
+ wait.resolve();await flush();session.clear();
 });

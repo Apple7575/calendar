@@ -19,6 +19,8 @@
       "appleTeamId": "NR4Y2WD2S7",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true,
         "UIBackgroundModes": [
           "audio"
         ],

@@ -44,12 +44,36 @@ describe('carried debt',()=>{
  });
 });
 
+describe('carried debt from NO_USE_DEBT_SINCE',()=>{
+ const day='2026-11-17',prev='2026-11-16';
+ test('video past the balance carries, app use past it does not',()=>{
+  expect(carriedDebt(log({[prev]:10},{[prev]:15}),day)).toBe(15);
+  expect(carriedDebt(log({[prev]:10}),day)).toBe(0);
+  expect(carriedDebt(log({[prev]:50},{[prev]:70}),day)).toBe(60);
+  const earnedTen=withDay(log({[prev]:5},{[prev]:20}),prev,d=>({...d,paid:{...d.paid,morning:10}}));
+  expect(carriedDebt(earnedTen,day)).toBe(10);
+ });
+ test('the history card says the use left out',()=>{
+  const c=carryBreakdown(log({[prev]:10},{[prev]:15}),day)!;
+  expect(c).toMatchObject({rule:'new',used:0,usedRaw:10,usedOver:10,video:15,raw:15,carried:15});
+  expect(carryText(c,day)).toEqual(['어제 벌점 0분 + 쓴 시간 0분 + 앱 안 영상 15분 − 모은 시간 0분 = 15분','잔액을 넘긴 사용 10분은 다음 날로 넘기지 않아요.','벌점은 없었어요. 넘어온 시간·앱 안 영상을 모은 시간으로 다 채우지 못한 만큼이 넘어왔어요.']);
+  const inside=withDay(log({[prev]:5},{[prev]:15}),prev,d=>({...d,paid:{...d.paid,morning:20}}));
+  expect(carryText(carryBreakdown(inside,day)!,day).join(' ')).not.toContain('넘기지 않아요');
+ });
+});
+
 describe('play log copy',()=>{
  const status=(over:object)=>({supported:true,authorized:true,enabled:true,rewardMode:true,day,supportsPlayLog:true,playLogSince:0,playLog:[],...over}) as never;
  test('copies videoUseByDay like consumedByDay and drops broken values',()=>{
   const next=mergePlayLog(emptyData(),status({consumedByDay:{[prev]:10},videoUseByDay:{[prev]:15,bad:-1,odd:1.5}}));
   expect(readPlayLog(next).videoUse).toEqual({[prev]:15});
   expect(readPlayLog(next).consumed).toEqual({[prev]:10});
+ });
+ test('copies the phone\'s carry into its day and the day its new rule began',()=>{
+  const next=mergePlayLog(emptyData(),status({consumedByDay:{[prev]:10},debtMinutes:25,noUseDebtSince:'2026-11-16'}));
+  expect(readPlayLog(next)).toMatchObject({debtIn:{[day]:25},noUseDebtSince:'2026-11-16'});
+  expect(mergePlayLog(next,status({consumedByDay:{[prev]:10},debtMinutes:25,noUseDebtSince:'2026-11-16'}))).toBe(next);
+  expect(readPlayLog(mergePlayLog(emptyData(),status({noUseDebtSince:''}))).noUseDebtSince).toBeUndefined();
  });
  test('a change in video minutes alone is saved',()=>{
   const first=mergePlayLog(emptyData(),status({consumedByDay:{[prev]:10}}));
@@ -96,7 +120,7 @@ describe('Swift source',()=>{
   expect(state).toContain('var videoUse: Int? = nil');
   expect(state).toContain('var videoUseByDay: [String: Int]? = nil');
   expect(state).toMatch(/netGranted[\s\S]*?- \(state\.debtIn \?\? 0\) - \(state\.videoUse \?\? 0\)\)/);
-  expect(state).toContain('state.consumed + (state.videoUse ?? 0) - total');
+  expect(state).toContain('usedForDebt + (state.videoUse ?? 0) - total');
   expect(state).toContain('state.videoUse = nil');
   expect(state).toContain('"supportsVideoUse": true');
   expect(read('modules/routine-screen-time/ios/RoutineScreenTimeModule.swift')).toContain('AsyncFunction("setVideoUse")');

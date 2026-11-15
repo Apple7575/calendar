@@ -9,6 +9,10 @@ type Glyph={ch:string;start:number;end:number};
 type Box={x:number;y:number;w:number;h:number};
 export const LONG_PRESS_MS=350;
 const MOVE_SLOP=10;
+/** 가사형 대본 글자(대표님 11/15): 18pt, 줄간격 1.5. 대본은 늘 어두운 플레이어 위라 흰색 투명도로 단계를 나눈다. */
+export const LYRIC_SIZE=18,LYRIC_LINE=27;
+export const LYRIC_CURRENT='#FFFFFF',LYRIC_NEAR='rgba(255,255,255,0.5)',LYRIC_REST='rgba(255,255,255,0.32)';
+export const LYRIC_KO='rgba(255,255,255,0.24)',LYRIC_KO_NEAR='rgba(255,255,255,0.34)',LYRIC_KO_CURRENT='rgba(255,255,255,0.72)';
 
 /** Code points with UTF-16 offsets, so a drag never splits a surrogate pair. */
 export function radioGlyphs(text:string):Glyph[]{
@@ -32,7 +36,7 @@ export function glyphAt(boxes:(Box|undefined)[],x:number,y:number):number{
  * Tap = play from this row. Long-press then drag across the Japanese text = choose a span; release opens the word sheet.
  * VoiceOver: the row activates playback, and the "단어 고르기" action opens the sheet with the whole sentence.
  */
-export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({sentence,index,current,canSeek,onSeek,onPick,onSelecting,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;canSeek:boolean;onSeek:(index:number)=>void;onPick:(range:RadioTextRange|'whole',index:number)=>void;onSelecting?:(active:boolean)=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
+export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({sentence,index,current,near=false,canSeek,onSeek,onPick,onSelecting,showKo,showReading,onExplore,onLayout,unit='문장'}:{sentence:LongSentence;index:number;current:boolean;/** 지금 문장 바로 앞뒤(조금 덜 흐리게) */near?:boolean;canSeek:boolean;onSeek:(index:number)=>void;onPick:(range:RadioTextRange|'whole',index:number)=>void;onSelecting?:(active:boolean)=>void;showKo:boolean;showReading:boolean;onExplore?:()=>void;onLayout?:(e:LayoutChangeEvent)=>void;unit?:string}){
  const {colors:c,isDark}=useTheme(),glyphs=useMemo(()=>radioGlyphs(sentence.ja),[sentence.ja]);
  const [range,setRange]=useState<[number,number]|null>(null);
  const boxes=useRef<(Box|undefined)[]>([]),origin=useRef({x:0,y:0}),textRef=useRef<View>(null);
@@ -63,16 +67,17 @@ export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({senten
   onPanResponderRelease:()=>{const st=g.current;if(finish(true))return;const tap=!st.moved&&!st.fired;clear();if(tap&&latest.current.canSeek)latest.current.onSeek(latest.current.index)},
   onPanResponderTerminate:()=>{g.current.moved=true;finish(false)},
  }),[]);
- const label=`${index+1}번째 ${unit}${current?', 지금 듣는 중':''}. ${sentence.ja}`;
- return <View onLayout={onLayout} onTouchStart={onExplore} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint={`두 번 탭하면 이 ${unit}부터 들어요. 길게 눌러 끌면 단어를 골라요.`} accessibilityState={{disabled:!canSeek}}
+ const label=`${index+1}번째 ${unit}${current?', 지금 듣는 중':''}. ${sentence.ja}${showKo&&sentence.ko?` ${sentence.ko}`:''}`;
+ // 가사형(7): 카드·번호 없이 문단. 일본어는 시스템 고딕(fontFamily 지정 없음) 18pt·줄간격 1.5, 굵기 500 / 지금 문장 700.
+ const ink=current?LYRIC_CURRENT:near?LYRIC_NEAR:LYRIC_REST,soft=current?LYRIC_KO_CURRENT:near?LYRIC_KO_NEAR:LYRIC_KO,sub=current?LYRIC_KO_CURRENT:ink;
+ return <View onLayout={onLayout} onTouchStart={onExplore} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint={`두 번 탭하면 이 ${unit}부터 들어요. 길게 눌러 끌면 단어를 골라요.`} accessibilityState={{disabled:!canSeek,selected:current}}
   accessibilityActions={[{name:'activate',label:`${index+1}번째 ${unit}부터 듣기`},{name:'pick',label:'단어 고르기'}]}
   onAccessibilityAction={e=>{if(e.nativeEvent.actionName==='pick')onPick('whole',index);else if(e.nativeEvent.actionName==='activate'&&canSeek)onSeek(index)}}
-  style={{padding:12,gap:8,borderRadius:12,borderLeftWidth:3,borderLeftColor:current?c.primary:'transparent',backgroundColor:current?c.primarySoft:c.card}}>
-  <Text style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{index+1}{current?` · 지금 듣는 ${unit}`:''}</Text>
+  style={{paddingVertical:9}}>
   <View ref={textRef} testID="radio-row-text" collapsable={false} {...responder.panHandlers} style={{flexDirection:'row',flexWrap:'wrap'}}>
-   {glyphs.map((glyph,i)=>{const on=range!==null&&i>=range[0]&&i<=range[1];return <Text key={i} onLayout={e=>{const {x,y,width,height}=e.nativeEvent.layout;boxes.current[i]={x,y,w:width,h:height}}} style={{color:on?(isDark?c.background:'#fff'):c.text,fontSize:20,lineHeight:32,fontWeight:current?'700':'400',backgroundColor:on?c.primary:undefined}}>{glyph.ch}</Text>})}
+   {glyphs.map((glyph,i)=>{const on=range!==null&&i>=range[0]&&i<=range[1];return <Text key={i} onLayout={e=>{const {x,y,width,height}=e.nativeEvent.layout;boxes.current[i]={x,y,w:width,h:height}}} style={{color:on?(isDark?c.background:'#fff'):ink,fontSize:LYRIC_SIZE,lineHeight:LYRIC_LINE,fontWeight:current?'700':'500',backgroundColor:on?c.primary:undefined}}>{glyph.ch}</Text>})}
   </View>
-  {showReading&&sentence.reading?<Text style={{color:c.textMuted,fontSize:15,lineHeight:23}}>{sentence.reading}</Text>:null}
-  {showKo&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:c.text,fontSize:17,lineHeight:26}}>{sentence.ko}</Text>:null}
+  {showReading&&sentence.reading?<Text style={{color:sub,fontSize:13,lineHeight:19,marginTop:2}}>{sentence.reading}</Text>:null}
+  {showKo&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:soft,fontSize:13,lineHeight:19,marginTop:4}}>{sentence.ko}</Text>:null}
  </View>;
 });

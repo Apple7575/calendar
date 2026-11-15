@@ -36,7 +36,7 @@ function speechCall<T>(name: string, run: (module: SpeechModule) => T): T {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type SpeechEvent = any;
 /** Events come through the module itself (56.x); returns the subscription to remove. */
-const onSpeech = (name: "result" | "error" | "end" | "audiostart", fn: (event: SpeechEvent) => void) =>
+const onSpeech = (name: "result" | "error" | "end" | "audiostart" | "audioend", fn: (event: SpeechEvent) => void) =>
   speechCall("addListener", (m) => m.addListener(name, fn));
 async function askSpeechPermission() {
   const perm = await speechCall("requestPermissionsAsync", (m) => m.requestPermissionsAsync());
@@ -104,15 +104,15 @@ export async function startContinuousLive(
   onStopped: (reason: "denied" | "silent" | "failed") => void,
   language = "ko-KR",
   /** BL-33: which settings (speechOptions.ts) and the words of the question as hints. */
-  setup: { profile?: SpeechProfile; hints?: string[] } = {}
+  setup: { profile?: SpeechProfile; hints?: string[]; record?: boolean } = {}
 ) {
   await askSpeechPermission();
   const profile = setup.profile ?? DEFAULT_SPEECH_PROFILE;
-  const options = speechStartOptions(profile, language, setup.hints);
+  const options = speechStartOptions(profile, language, setup.hints, setup.record);
   return continuousListen({
     start: () => speechCall("start", (m) => m.start(options)),
     stop: () => speechCall("stop", (m) => m.stop()),
-    on: (name, fn) => onSpeech(name as "result" | "error" | "end" | "audiostart", fn),
+    on: (name, fn) => onSpeech(name as "result" | "error" | "end" | "audiostart" | "audioend", fn),
     onText,
     onStopped,
     restartMs: RESTART_MS[profile],

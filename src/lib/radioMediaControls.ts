@@ -26,6 +26,8 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
   // The caller awaits ready before starting audio; failure must prevent overlapping engines.
   void ready.catch(()=>{});
   const epoch=++generation,sessionId=`${owner}:${epoch}:${boot}`;
+  // Task R: only the long radio keeps 'next' on during a load (its engine cancels the load). The commute radio keeps the old rule.
+  const nextWhileLoading=owner==='long-radio';
   let state:RadioMediaState|null=null,subscription:{remove():void}|undefined;
   const pending=new Set<string>(),seen=new Set<string>(),requests=new Map<string,string>(),cancelled=new Set<string>();
   const session:RadioMediaSession={supported:!!native,ready,
@@ -35,7 +37,8 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     if(next.status==='idle'||next.total<=0){session.clear();return}
     if(!session.supported)return;
     send(JSON.stringify({sessionId,...next,playing:next.status==='playing'&&next.playing&&!next.loading,
-     canPrevious:!next.loading&&next.index>0,canNext:!next.loading&&next.index+1<next.total}));
+     canPrevious:!next.loading&&next.index>0,canNext:(nextWhileLoading||!next.loading)&&next.index+1<next.total}));
+    // Task R: 'next' stays on while a sentence loads; pressing it drops that load and moves on.
    },
    clear(){
     if(active!==session)return;
@@ -62,10 +65,12 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     try{void native?.completeCommand(id,commandId,stillOwned&&!cancelled.has(commandId)&&success).catch(()=>{})}catch{}
    };
    const command=requested==='toggle'?(state.status==='playing'?'pause':'play'):requested;
-   if(!['play','pause','next','previous','stop'].includes(command)||pending.has(command)){complete(false);return}
+   // A second 'next' while one is still loading is allowed: the engine cancels the first (its result is reported false).
+   if(!['play','pause','next','previous','stop'].includes(command)||(pending.has(command)&&!(command==='next'&&nextWhileLoading))){complete(false);return}
    if(command==='play'&&state.status!=='paused'){complete(false);return}
    if(command==='pause'&&state.status!=='playing'){complete(false);return}
-   if(command==='next'||command==='previous'){
+   if(command==='next'&&nextWhileLoading){if(state.index+1>=state.total){complete(false);return}}
+   else if(command==='next'||command==='previous'){
     if(state.loading||pending.has('next')||pending.has('previous')||
      (command==='next'?state.index+1>=state.total:state.index<=0)){complete(false);return}
    }
