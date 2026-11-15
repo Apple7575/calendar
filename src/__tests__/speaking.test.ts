@@ -134,36 +134,55 @@ describe('the question asked back',()=>{
   expect(record(settleSpeaking(d,'a',fine,at),'a').creditedChars).toBe(1100);
   expect(record(settleSpeaking(answered(emptyData(),'b',500),'b',undefined,at),'b').creditedChars).toBe(500);
  });
- test('off the topic loses only its own characters',()=>{
+ test('an off-topic follow-up still counts double',()=>{
   const d=settleSpeaking(saveSpeakingFollowUp(answered(emptyData(),'a',500),'a',speech(300)),'a',{relevant:false,repetitive:false},at);
-  expect(record(d,'a').creditedChars).toBe(500);
+  expect(record(d,'a').creditedChars).toBe(1100);
  });
- test('saying the answer again as the follow-up does not count double',()=>{
+ test('saying the answer again as the follow-up counts double too',()=>{
   const words=speech(300),base=saveSpeakingAnswer(emptyData(),{id:'a',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:words,seconds:60,feedback,verdict:fine},at);
-  expect(record(settleSpeaking(saveSpeakingFollowUp(base,'a',words),'a',fine,at),'a').creditedChars).toBe(300);
+  expect(record(settleSpeaking(saveSpeakingFollowUp(base,'a',words),'a',fine,at),'a').creditedChars).toBe(900);
  });
- test('an uncounted answer takes its follow-up with it',()=>{
+ test('an off-topic answer is paid with its follow-up',()=>{
   const d=settleSpeaking(saveSpeakingFollowUp(answered(emptyData(),'a',500,{relevant:false,repetitive:false}),'a',speech(300)),'a',fine,at);
-  expect(record(d,'a')).toMatchObject({creditedChars:0,uncounted:'off-topic'});
+  expect(record(d,'a')).toMatchObject({creditedChars:1100});
+  expect(record(d,'a').uncounted).toBeUndefined();
+ });
+});
+
+describe('spoken text',()=>{
+ test('answerChars follow what was said, not the corrected text',()=>{
+  const d=saveSpeakingAnswer(emptyData(),{id:'s',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:speech(900),spoken:speech(40),seconds:60},at);
+  expect(record(d,'s').answerChars).toBe(40);
+  expect(record(d,'s').answer).toHaveLength(900);
+  expect(record(saveSpeakingFollowUp(d,'s',speech(500),speech(25)),'s').followUpChars).toBe(25);
+ });
+});
+
+describe('typed text is not paid',()=>{
+ test('spoken empty pays nothing for the typed answer or follow-up',()=>{
+  let d=saveSpeakingAnswer(emptyData(),{id:'t',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:speech(800),spoken:'',seconds:60},at);
+  d=saveSpeakingFollowUp(d,'t',speech(400),'');
+  expect(record(d,'t')).toMatchObject({answerChars:0,followUpChars:0});
+  expect(record(settleSpeaking(d,'t',fine,at),'t').creditedChars).toBe(0);
  });
 });
 
 describe('what is not counted',()=>{
- test('off the topic',()=>{
+ test('off the topic is paid',()=>{
   const d=settleSpeaking(answered(emptyData(),'a',1000,{relevant:false,repetitive:false}),'a',undefined,at);
-  expect(record(d,'a')).toMatchObject({creditedChars:0,minutes:0,uncounted:'off-topic'});
-  expect(getDay(d,key).speakingRewards).toBeUndefined();
+  expect(record(d,'a')).toMatchObject({creditedChars:1000,minutes:5});
+  expect(record(d,'a').uncounted).toBeUndefined();
  });
- test('the AI calling it padding',()=>{
-  expect(record(settleSpeaking(answered(emptyData(),'a',1000,{relevant:true,repetitive:true}),'a',undefined,at),'a').uncounted).toBe('repeat');
+ test('the AI calling it padding is still paid',()=>{
+  expect(record(settleSpeaking(answered(emptyData(),'a',1000,{relevant:true,repetitive:true}),'a',undefined,at),'a').uncounted).toBeUndefined();
  });
- test('repeating inside one answer, even past what is stored',()=>{
+ test('repeating inside one answer is still paid',()=>{
   const padded=('네 그렇습니다 정말 그렇게 생각합니다 ').repeat(800),d=settleSpeaking(saveSpeakingAnswer(emptyData(),{id:'a',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:padded,seconds:60,feedback,verdict:fine},at),'a',undefined,at);
-  expect(record(d,'a').uncounted).toBe('repeat');
+  expect(record(d,'a').uncounted).toBeUndefined();
  });
- test('no AI reply',()=>{
+ test('no AI reply is still paid',()=>{
   const d=settleSpeaking(saveSpeakingAnswer(emptyData(),{id:'a',topicId:topic.id,topicTitle:topic.title,question:Q[0],answer:speech(2000),seconds:60},at),'a',undefined,at);
-  expect(record(d,'a')).toMatchObject({creditedChars:0,uncounted:'unchecked'});
+  expect(record(d,'a').creditedChars).toBe(2000);
   expect(record(d,'a').answer).toHaveLength(2000);
  });
 });
@@ -205,9 +224,9 @@ describe('the same question',()=>{
   const d=ask(ask(emptyData(),'a',natural),'b',natural.replace('디자인 팀과 일정이 어긋나는 문제를','개발 팀과 기능 범위가 다른 문제를').replace('주간 공유 문서를 만들어 변경 사항을 바로 알렸고','매주 짧은 회의를 열어 바뀐 내용을 공유했고'));
   expect(record(d,'b').creditedChars).toBeGreaterThan(0);
  });
- test('does not count when it is the same answer, even for another question',()=>{
+ test('counts when it is the same answer again',()=>{
   const d=ask(ask(emptyData(),'a',natural),'b',natural);
-  expect(record(d,'b')).toMatchObject({creditedChars:0,uncounted:'similar'});
+  expect(record(d,'b').creditedChars).toBeGreaterThan(0);
  });
  test('the same answer counts again the next day',()=>{
   const d=ask(ask(emptyData(),'a',natural),'b',natural,at+24*60*60*1000);

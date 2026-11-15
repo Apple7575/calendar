@@ -14,11 +14,14 @@ function PenaltyLine({row}:{row:Row}){
   <Copy muted size={12}>{row.why}</Copy>
  </View>;
 }
-/** The phone carries a shortfall, not only penalties: what the day could not cover moves on, up to 60 minutes. */
+/** What the day could not cover moves on, up to 60 minutes. From NO_USE_DEBT_SINCE use counts only up to the balance,
+ * so a shortfall comes from penalties, the earlier carry or in-app video; earlier carries are shown as charged. */
 export function carryText(c:Carry,today:string){
  const from=dayLabel(c.from,today),parts=[`벌점 ${c.penalty}분`,...(c.before?[`그 전날에서 넘어온 ${c.before}분`]:[]),`쓴 시간 ${c.used}분`,...(c.video>0?[`앱 안 영상 ${c.video}분`]:[])];
  const sum=`${from} ${parts.join(' + ')} − 모은 시간 ${c.earned}분 = ${c.raw}분${c.capped?' (최대 60분까지만 넘어와요)':''}`;
- return c.penalty===0?[sum,'벌점은 없었어요. 모은 시간보다 더 써서 모자란 만큼이 넘어왔어요.']:[sum];
+ if(c.rule==='old')return c.penalty===0?[sum,'벌점은 없었어요. 모은 시간보다 더 써서 모자란 만큼이 넘어왔어요.']:[sum];
+ const lines=[sum,...(c.usedOver>0?[`잔액을 넘긴 사용 ${c.usedOver}분은 다음 날로 넘기지 않아요.`]:[])];
+ return c.penalty===0?[...lines,'벌점은 없었어요. 넘어온 시간·앱 안 영상을 모은 시간으로 다 채우지 못한 만큼이 넘어왔어요.']:lines;
 }
 /** A read-only history: no ledger entries or receipts are created here. */
 export function WalletPenaltyDetails({data,dayKey,native}:{data:RoutineData;dayKey:string;native:ScreenTimeStatus|null}){

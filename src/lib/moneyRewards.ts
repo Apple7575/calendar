@@ -64,9 +64,14 @@ function reconcileFixedRewards(before:RoutineData,after:RoutineData,key:string,n
   if(minutes>0&&!entries.some(e=>e.id===id))entries.push({id,kind:'reward',amount:minutes*FIXED.perMinute,at,day:r.rewardDay??key,source:'output',note:'집중 단계 보상'});
  }
  const settled=new Set(speakingRecords(before).filter(r=>r.status==='settled').map(r=>r.id));
+ const beforeRead=new Set(speakingRecords(before).flatMap(r=>(['improved','model'] as const).filter(k=>r.readAloud?.[k]).map(k=>`speaking-read:${r.id}:${k}`)));
  for(const r of speakingRecords(after)){
   const id='speaking:'+r.id,minutes=r.status==='settled'&&Number.isSafeInteger(r.minutes)?r.minutes!:0;
   if(minutes>0&&!settled.has(r.id)&&!entries.some(e=>e.id===id))entries.push({id,kind:'reward',amount:minutes*SPEAKING_POLICY.wonPerMinute,at,day:r.rewardDay??key,note:'말하기 보상'});
+  for(const kind of ['improved','model'] as const){
+   const c=r.readAloud?.[kind],rid=`speaking-read:${r.id}:${kind}`;
+   if(c&&Number.isSafeInteger(c.minutes)&&c.minutes>0&&!beforeRead.has(rid)&&!entries.some(e=>e.id===rid))entries.push({id:rid,kind:'reward',amount:c.minutes*SPEAKING_POLICY.wonPerMinute,at,day:c.rewardDay??key,note:'따라 읽기 보상'});
+  }
  }
  const uploaded=new Set(contentUploads(before).map(u=>u.id));
  for(const u of contentUploads(after)){

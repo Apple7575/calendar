@@ -3,7 +3,7 @@
 import type {LongProgram,LongWord} from './longRadio';
 
 export type LinkSpeaker='하루'|'소라';
-export type LinkLine={id:string;speaker:LinkSpeaker;ja:string;ko:string;/** 기기에 저장한 문장 음성(file://). 아직 없으면 비움. */audio?:string};
+export type LinkLine={id:string;speaker:LinkSpeaker;ja:string;ko:string;/** 기기에 저장한 문장 음성. 문서 폴더 기준 이름(link-radio/<회차>/<문장>.mp3). 예전 저장은 file:// 절대 경로(읽을 때 바꾼다). 아직 없으면 비움. */audio?:string};
 /** 링크 에피소드를 넣을 프로그램. mine=내 링크 라디오, n2=기존 N2 이야기 라디오 뒤, 그 밖은 사용자가 만든 프로그램 id. */
 export type LinkProgramId='mine'|'n2'|string;
 export type LinkCustomProgram={id:string;title:string;cover:string};
@@ -83,6 +83,31 @@ export function cleanLines(lines:readonly LinkLine[]):LinkLine[]{
 }
 export const linesNeedingKo=(lines:readonly LinkLine[])=>lines.map((l,i)=>l.ko.trim()?-1:i).filter(i=>i>=0);
 export const linesNeedingAudio=(lines:readonly LinkLine[])=>lines.map((l,i)=>l.audio?-1:i).filter(i=>i>=0);
+
+// ---- 문장 음성 파일 이름 (Task R) ----
+// 앱을 업데이트하면 iOS 문서 폴더의 절대 경로가 바뀐다. 그래서 문서 폴더 기준 이름만 저장하고, 재생 때 지금 문서 폴더로 경로를 만든다.
+export const LINK_AUDIO_DIR='link-radio/';
+export const safeLinkName=(id:string)=>id.replace(/[^\w-]/g,'_');
+/** 저장하는 이름: link-radio/<회차>/<문장>.mp3 (문서 폴더 기준). */
+export const linkAudioPath=(episodeId:string,lineId:string)=>`${LINK_AUDIO_DIR}${safeLinkName(episodeId)}/${safeLinkName(lineId)}.mp3`;
+export const isLinkAudio=(audio:string|undefined):audio is string=>!!audio&&(audio.startsWith(LINK_AUDIO_DIR)||audio.startsWith('file:'));
+/** 재생할 경로. 이름이면 지금 문서 폴더에 붙이고, 아직 바꾸지 않은 예전 절대 경로는 그대로. */
+export function linkAudioUri(audio:string|undefined,documentDirectory:string|null|undefined):string|null{
+ if(!audio)return null;
+ if(audio.startsWith(LINK_AUDIO_DIR))return documentDirectory?`${documentDirectory}${audio}`:null;
+ return audio.startsWith('file:')?audio:null;
+}
+/** 예전에 저장한 절대 경로는 마지막 '/' 뒤 파일 이름만 떼어 이 회차 폴더의 이름으로 바꾼다. 파일은 옮기지 않는다. */
+export function migrateLinkEpisode(ep:LinkEpisode):LinkEpisode{
+ let moved=false;
+ const lines=(Array.isArray(ep.lines)?ep.lines:[]).map(l=>{
+  if(!l.audio?.startsWith('file:'))return l;
+  const name=l.audio.slice(l.audio.lastIndexOf('/')+1);
+  if(!name)return l;
+  moved=true;return {...l,audio:`${LINK_AUDIO_DIR}${safeLinkName(ep.id)}/${name}`};
+ });
+ return moved?{...ep,lines}:ep;
+}
 
 /** 긴 라디오 플레이어가 그대로 쓰는 꼴로 바꾼다. 음성이 있는 문장만 넣는다. */
 export function linkEpisodeProgram(ep:LinkEpisode):LongProgram&{cover:string;link:true;collection:LinkProgramId}{
