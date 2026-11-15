@@ -1,41 +1,45 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
-import {AppState,View} from 'react-native';
+import {AppState,KeyboardAvoidingView,Platform,StyleSheet,Text,TextInput,View} from 'react-native';
 import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
 import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
-import {afterAnswer,previousAttempt,questionKey,readAloudMatch,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
+import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
 import {ensureSpeakingArchiveMigrated,keepAudio,loadArchive,updateArchiveWith,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
-import {answerForAi,attachSpeakingFeedback,canStartSpeaking,creditSpeakingReadAloud,nextSpeakingQuestion,saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,speakingToday,spokenChars,type SpeakingRecord} from '../../lib/speaking';
+import {answerForAi,attachSpeakingFeedback,canStartSpeaking,creditSpeakingReadAloud,nextSpeakingQuestion,saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,spokenChars,type SpeakingRecord} from '../../lib/speaking';
 import {clearDraft,loadDraft,saveDraft} from '../../lib/speakingDraft';
 import {speakingCharWeight} from '../../lib/speakingTopics';
 import {anySpeakingTopic} from '../../lib/speakingPacks';
 import {rewardChange} from '../../lib/rewardChange';
 import {clockLabel} from '../../lib/focusJourney';
 import {RootScreenProps} from '../../navigation/types';
-import {koreanTitle,space} from '../../theme/tokens';
-import {useTheme} from '../../theme/ThemeContext';
+import {koreanTitle} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
-import {Action,CardView,Copy,Field,Link,LoadingState,Notice,Page} from './ui';
-import {InfoTip} from './InfoTip';
-import {SpeakingProgress} from './SpeakingHome';
-import {SpeakingEditStep} from './SpeakingEditStep';
-import {SpeakingModelCards} from './SpeakingModelCards';
+import {CardView,Copy,Link,LoadingState,Notice,Page} from './ui';
 import {SpeakingReadAloud,type ReadAloudKind} from './SpeakingReadAloud';
+import {GlassPopover,usePopoverAnchor,type Anchor} from './radio/GlassPopover';
+import {speakingCoverId} from './speakingCoverScenes';
+import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_REC} from './speaking/speakingTheme';
+import {Chip,ControlRow,DIM,DockTimes,FG,MainButton,MUTED,PopRow,PopTitle,RewardSteps,SessionDock,SessionTopCard,SideButton,SpeakingShell} from './speaking/SpeakingShell';
+import {SpeakingResult,type ResultTab} from './speaking/SpeakingResult';
+import {liveLines,rewardCells,todayChars} from './speaking/speakingViewModel';
 
 const STOP_TEXT:Record<SpeakingStop,string>={denied:'마이크·음성 인식 권한이 필요해요. 설정에서 허용해 주세요. 지금까지 말한 내용은 남아 있어요.',silent:'한동안 말소리가 들리지 않아 잠시 멈췄어요. 지금까지 말한 내용은 남아 있어요.',failed:'음성 인식이 멈췄어요. 지금까지 말한 내용은 남아 있어요.'};
-/** Only the latest words are drawn while speaking, so a long answer stays light. All of it is kept. */
-const LIVE_CHARS=600;
 const join=(a:string,b:string)=>a+(a&&b?' ':'')+b;
-/** One spoken answer. It may be held and carried on, so what came before each stretch is kept apart from what is being heard. */
-type Speaking={kind:'answer'|'followUp';before:string;text:string;secondsBefore:number;startedAt:number;held:boolean};
+/**
+ * One spoken answer. It may be held and carried on, so what came before each stretch is kept apart from what is being heard.
+ * beforeText: the hand-fixed text when carrying on from the edit step (A안 이어 말하기). The reward still counts `before` (what was heard).
+ */
+type Speaking={kind:'answer'|'followUp';before:string;beforeText?:string;text:string;secondsBefore:number;startedAt:number;held:boolean};
 /** What was heard, waiting to be fixed by hand before it is saved. The reward counts `heard`. */
 type Draft={kind:'answer'|'followUp';heard:string;text:string;seconds:number};
 type Reading={kind:ReadAloudKind;id:string;source:string;sourceKo?:string;text:string;credited:boolean};
 type Stopper=()=>Promise<{text:string;audio:string[]}>;
 /** The archive is a keepsake: a failed write never blocks speaking or the reward. */
 const writeArchive=async(records:SpeakingRecord[],fn:(a:SpeakingArchive)=>SpeakingArchive)=>{try{await updateArchiveWith(records,fn)}catch{}};
+/** A light tap when +5분 is earned. Never blocks anything. */
+const lightHaptic=()=>{try{const H=require('expo-haptics');void Promise.resolve(H.impactAsync(H.ImpactFeedbackStyle.Light)).catch(()=>{})}catch{}};
 
 /** Keeps the screen on while speaking, since an answer can outlast auto-lock. */
 function useKeepAwakeWhile(on:boolean){
@@ -47,12 +51,12 @@ function useKeepAwakeWhile(on:boolean){
  },[on]);
 }
 export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'SpeakingSession'>){
- const {data,dayKey,update,ready}=useRoutine(),{colors:c}=useTheme();
+ const {data,dayKey,update,ready}=useRoutine();
  const topic=route.params?.topicId?anySpeakingTopic(route.params.topicId):undefined;
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
- const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState(false),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
+ const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState<Anchor>(null),[tab,setTab]=useState<ResultTab>('coach'),[fresh,setFresh]=useState<string|null>(null),[restoreDone,setRestoreDone]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
  const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
@@ -103,8 +107,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   setSpeaking(s=>s&&!s.held?{...s,text:heard||s.text,secondsBefore:s.secondsBefore+(Date.now()-s.startedAt)/1000,held:true}:s);
   if(message)setError(message);
  },[]);
- const listen=async(kind:'answer'|'followUp',before='',secondsBefore=0)=>{
-  if(starting.current||listening||busy||reading)return;
+ const listen=async(kind:'answer'|'followUp',before='',secondsBefore=0,beforeText?:string)=>{
+  if(starting.current||listening||busy||readNow.current)return;
   starting.current=true;
   setError('');setReadNote('');
   const onText=(text:string)=>setSpeaking(s=>s&&!s.held?{...s,text}:s),onStopped=(reason:SpeakingStop)=>{stopper.current=null;void hold(STOP_TEXT[reason])},hint={question:kind==='followUp'?record?.feedback?.followUp:question,topic:shownTopic?.title};
@@ -115,9 +119,10 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    try{stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:rec})}
    catch(e){if(!rec)throw e;stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:false})}
    // the old draft goes only now that listening really started
-   if(!before)audio.current=[];
-   setDraft(null);void clearDraft();
-   setSpeaking({kind,before,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
+   // Carrying on (held, or 이어 말하기 from the edit step) keeps the recordings and the stored draft until the new draft replaces it.
+   if(!before){audio.current=[];void clearDraft()}
+   setDraft(null);setConfirmClose(null);
+   setSpeaking({kind,before,beforeText,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
   finally{starting.current=false}
  };
@@ -144,7 +149,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   const key=questionKey(topicId,asking);let previous:string|undefined,ok=false;
   try{previous=previousAttempt(await loadArchive(),key,id)?.answer;if(previous)previous=clipPrevious(previous)}catch{}
   try{
-   const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),style,previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;
+   const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),style,previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;setTab('coach');setFresh(id+':answered');
    await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress}));
   }catch(e){setError(e instanceof Error?e.message:'AI 답변을 받지 못했어요. 말한 내용은 남아 있어요.')}
   finally{setBusy(false)}
@@ -158,7 +163,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    let reward:ReturnType<typeof rewardChange>|undefined,credited=0,settled:SpeakingRecord|undefined;
    await update(s=>{const next=settleSpeaking(s,r.id,verdict);reward=rewardChange(s,next,dayKey);settled=speakingRecords(next).find(x=>x.id===r.id);credited=settled?.creditedChars??0;return next});
    const t=settled as SpeakingRecord|undefined;if(t)await toArchive(a=>afterAnswer(upsertAttempt(a,{id:t.id,creditedChars:t.creditedChars,minutes:t.minutes,followUpAnswer:t.followUpAnswer}),questionKey(t.topicId,t.question),dayKey));
-   if(reward&&reward.minutes>0)navigation.replace('EarnedReward',{id:r.id,kind:'speaking',quantity:credited,...reward});
+   if(reward&&reward.minutes>0){lightHaptic();navigation.replace('EarnedReward',{id:r.id,kind:'speaking',quantity:credited,...reward})}
+   else setFresh(r.id+':settled');
   }catch(e){setError(e instanceof Error?e.message:'마치지 못했어요. 말한 내용은 남아 있어요.')}
   finally{setBusy(false)}
  };
@@ -169,9 +175,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   let heard=now.text;
   if(stop&&!now.held){setBusy(true);try{const got=await stop();heard=got.text||heard;audio.current.push(...got.audio)}catch{}setBusy(false)}
   const said=join(now.before,heard),seconds=now.secondsBefore+(now.held?0:(Date.now()-now.startedAt)/1000);
-  setSpeaking(null);
+  setSpeaking(null);setConfirmClose(null);
   if(spokenChars(said)<P.minChars){setError('말한 내용이 거의 없어요. 다시 말해 주세요.');return}
-  const nd:Draft={kind:now.kind,heard:said,text:said,seconds};setDraft(nd);keepDraft(nd);
+  const nd:Draft={kind:now.kind,heard:said,text:join(now.beforeText??now.before,heard),seconds};setDraft(nd);keepDraft(nd);
  };
  /** Saves the fixed text for the record and the AI; the characters paid are the ones heard. */
  const send=async()=>{
@@ -209,7 +215,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
 
  /** Reading aloud: no recording, the topic's language. Ends by the button, a stop, or leaving the screen. */
  const startReading=async(kind:ReadAloudKind,source:string,sourceKo?:string)=>{
-  if(starting.current||!record||listening||busy||reading||!canStartSpeaking(data))return;
+  if(starting.current||!record||listening||busy||readNow.current||!canStartSpeaking(data))return;
   starting.current=true;
   setError('');setReadNote('');
   const next:Reading={kind,id:record.id,source,sourceKo,text:'',credited:!!record.readAloud?.[kind]};
@@ -231,93 +237,165 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   await toArchive(a=>{const t=a.attempts.find(x=>x.id===now.id);return t?upsertAttempt(a,{id:now.id,readAloud:{...t.readAloud,[now.kind]:pct}}):a});
   setReadNote('따라 읽기 '+pct+'% · '+(gained?gained.toLocaleString('ko-KR')+'자를 인정했어요':failed?'인정을 저장하지 못했어요. 다시 읽어 주세요.':already?'이번 회차에서 이미 인정됐어요':'이번에는 인정할 글자가 없어요'));
  };
+ /** 처음부터: 지금 읽던 것은 인정하지 않고 다시 듣는다. */
+ const restartReading=async()=>{
+  const now=readNow.current;if(!now||starting.current)return;
+  readNow.current=null;const stop=readStopper.current;readStopper.current=null;
+  if(stop){try{await stop()}catch{}}
+  setReading(null);
+  await startReading(now.kind,now.source,now.sourceKo);
+ };
+ /** ✕ → 버리기: 듣던 것은 멈추고, 보내지 않은 글·녹음·초안을 지운 뒤 나간다. */
+ const discard=async()=>{
+  const stop=stopper.current;stopper.current=null;
+  if(stop){try{await stop()}catch{}}
+  audio.current=[];setSpeaking(null);setDraft(null);setConfirmClose(null);void clearDraft();navigation.goBack();
+ };
+
 
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
- const shownQuestion=record?.question??question;
- const questionCard=shownQuestion?<CardView><Copy variant="caption" muted>{record?.topicTitle??topic?.title}</Copy><Copy {...koreanTitle.props} variant="heading" style={koreanTitle.style}>{shownQuestion}</Copy></CardView>:null;
+ const shownQuestion=record?.question??question,topicTitle=record?.topicTitle??(topic?.askTopic&&customTopic.trim()?topic.title+' · '+customTopic.trim():topic?.title)??'말하기';
+ const cover=speakingCoverId(shownTopic?.id??record?.topicId);
  const fixed=topic?.questions,other=fixedQuestion?undefined:fixed&&fixed.length>1?()=>setQuestion(q=>fixed[(fixed.indexOf(q!)+1)%fixed.length]):question&&topic?()=>void fetchQuestion(question):undefined,missedLabel=shownTopic?.missedLabel??'빠뜨린 점';
+ const blocked=!canStartSpeaking(data),blockedNotice=blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null;
+ const sample=SPEAKING_SAMPLE?<Text style={st.note}>웹 미리보기라 예시 답변이 자동으로 입력돼요. 마이크를 쓰지 않아요.</Text>:null;
+ const askDiscard=(a:Anchor)=>setConfirmClose(a===null?{x:0,y:0,w:0,h:0}:a);
+ /** ✕ → "말한 내용을 버릴까요?" 글래스 작은 창. 버리면 녹음과 초안도 지운다. */
+ const discardPop=<GlassPopover open={!!confirmClose} onClose={()=>setConfirmClose(null)} anchor={confirmClose} place="below" align="right" width={270} height={190} label="말한 내용 버리기">
+  <View style={{paddingVertical:6}}>
+   <PopTitle>말한 내용을 버릴까요?</PopTitle>
+   <Text style={st.popNote}>보내지 않은 말한 내용과 녹음이 사라져요.</Text>
+   <PopRow danger label="버리기" onPress={()=>void discard()}/>
+   <PopRow label={speaking?'계속 말하기':'계속 고치기'} onPress={()=>setConfirmClose(null)}/>
+  </View>
+ </GlassPopover>;
 
  if(speaking){
-  const said=join(speaking.before,speaking.text),chars=spokenChars(said),seconds=Math.floor(speaking.secondsBefore+(speaking.held?0:Math.max(0,clock-speaking.startedAt)/1000));
-  const saying=Math.floor((speaking.kind==='followUp'?chars*P.followUpWeight:chars)*weight),next=speakingToday(data,dayKey,saying);
-  return <Page title={speaking.kind==='answer'?'말로 답하기':'되묻는 질문에 답하기'} footer={<View style={{gap:space.xs}}>{speaking.held?<Action label="이어서 말하기" icon="mic-outline" onPress={()=>void listen(speaking.kind,said,speaking.secondsBefore)}/>:null}<Action secondary={speaking.held} label="다 말했어요" disabled={busy} onPress={()=>void finishSpeaking()}/></View>}>
-   {speaking.kind==='followUp'&&record?.feedback?<CardView><Copy variant="label">{record.feedback.followUp}</Copy></CardView>:questionCard}
-   <CardView>
-    <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:space.sm}}>
-     <View style={{flexDirection:'row',alignItems:'center',gap:space.xs}}><View style={{width:10,height:10,borderRadius:5,backgroundColor:speaking.held?c.textMuted:c.primary}}/><Copy variant="label">{speaking.held?'잠시 멈췄어요':'듣고 있어요'}</Copy></View>
-     <Copy variant="heading" style={{fontVariant:['tabular-nums']}}>{clockLabel(seconds)}</Copy>
-    </View>
-    <SpeakingProgress data={data} dayKey={dayKey} saying={saying}/>
-    <Copy variant="caption" muted>{chars.toLocaleString('ko-KR')+'자'+(speaking.kind==='followUp'?' · 되묻는 답변은 2배로 인정해요':'')+(next.upcomingSteps?' · 이번에 +'+next.upcomingSteps*P.stepMinutes+'분 예정':'')}</Copy>
-    <View testID="speaking-live-text"><Copy>{said?(said.length>LIVE_CHARS?'… '+said.slice(-LIVE_CHARS):said):'말하면 여기에 글자로 나와요.'}</Copy></View>
-    {SPEAKING_SAMPLE?<Copy variant="caption" muted>웹 미리보기라 예시 답변이 자동으로 입력돼요. 마이크를 쓰지 않아요.</Copy>:null}
-   </CardView>
+  const said=join(speaking.before,speaking.text),shown=join(speaking.beforeText??speaking.before,speaking.text),chars=spokenChars(said),seconds=Math.floor(speaking.secondsBefore+(speaking.held?0:Math.max(0,clock-speaking.startedAt)/1000));
+  const saying=Math.floor((speaking.kind==='followUp'?chars*P.followUpWeight:chars)*weight),cells=rewardCells(data,dayKey,saying),lines=liveLines(shown);
+  const head=speaking.kind==='followUp'&&record?.feedback?record.feedback.followUp:shownQuestion??'';
+  return <SpeakingShell cover={cover}>
+   <SessionTopCard cover={cover} title={head} sub={topicTitle+' · '+(speaking.held?'잠시 멈춤':speaking.kind==='answer'?'말하는 중':'되묻는 질문에 답하는 중')} onClose={askDiscard}/>
+   <View style={st.listen}><View style={[st.dot,{backgroundColor:speaking.held?MUTED:SPEAKING_REC}]}/><Text style={st.listenText}>{speaking.held?'잠시 멈췄어요':'듣고 있어요'}</Text><Text style={st.clock}>{clockLabel(seconds)}</Text></View>
+   <View testID="speaking-live-text" style={st.live}>
+    {shown?<>{lines.past.map((l,i)=><Text key={i} style={st.past}>{l}</Text>)}<Text style={st.current}>{lines.current}</Text></>:<Text style={st.past}>말하면 여기에 글자로 나와요.</Text>}
+    <Text style={st.note}>{chars.toLocaleString('ko-KR')+'자'+(speaking.kind==='followUp'?' · 되묻는 답변은 2배로 인정해요':'')+(cells.upcomingSteps?' · 이번에 +'+cells.upcomingSteps*P.stepMinutes+'분 예정':'')}</Text>
+    {sample}
+   </View>
    {error?<Notice tone="warning">{error}</Notice>:null}
-  </Page>;
+   <SessionDock>
+    <RewardSteps cells={cells.cells} label={'다음 +5분까지 '+cells.moreChars+'자 남음'}/>
+    <DockTimes left={'오늘 '+cells.today.toLocaleString('ko-KR')+'자'} right={'+5분까지 '+cells.moreChars.toLocaleString('ko-KR')+'자'}/>
+    {speaking.held?<ControlRow left={<SideButton icon="checkmark" text="다 말했어요" disabled={busy} onPress={()=>void finishSpeaking()}/>} center={<MainButton icon="mic" text="이어서 말하기" onPress={()=>void listen(speaking.kind,said,speaking.secondsBefore,shown)}/>}/>
+    :<ControlRow left={<SideButton icon="pause" text="잠시 멈춤" onPress={()=>void hold()}/>} center={<MainButton tone="rec" icon="square" text="다 말했어요" disabled={busy} onPress={()=>void finishSpeaking()}/>}/>}
+   </SessionDock>
+   {discardPop}
+  </SpeakingShell>;
  }
- if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} heard={reading.text} credited={reading.credited} busy={busy} onDone={()=>void endReadingRef.current()}/>;
+ if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} heard={reading.text} credited={reading.credited} busy={busy} cover={cover} topicTitle={topicTitle} onDone={()=>void endReadingRef.current()} onRestart={()=>void restartReading()}/>;
  if(draft){
-  const d=draft;
-  const askClose=<CardView><Copy variant="label">말한 내용을 버릴까요?</Copy><Copy variant="caption" muted>보내지 않은 말한 내용과 녹음이 사라져요.</Copy><View style={{gap:space.xxs}}><Action variant="danger" label="버리기" onPress={()=>{audio.current=[];setDraft(null);setConfirmClose(false);void clearDraft();navigation.goBack()}}/><Action secondary label="계속 고치기" onPress={()=>setConfirmClose(false)}/></View></CardView>;
-  const head=d.kind==='followUp'&&record?.feedback?<CardView><Copy variant="label">{record.feedback.followUp}</Copy></CardView>:questionCard;
-  return <SpeakingEditStep title={d.kind==='answer'?'받아 적은 글 고치기':'되묻는 답변 고치기'} right={<Link label="닫기" onPress={()=>setConfirmClose(true)}/>} header={<>{confirmClose?askClose:null}{head}</>} value={d.text} onChange={text=>{const nd={...d,text};setDraft(nd);keepDraft(nd)}} heardChars={spokenChars(d.heard)} followUp={d.kind==='followUp'} busy={busy||answering} error={error} onSend={()=>void send()} onRetry={()=>void listen(d.kind)}/>;
+  const d=draft,head=d.kind==='followUp'&&record?.feedback?record.feedback.followUp:shownQuestion??'',heardChars=spokenChars(d.heard);
+  return <SpeakingShell cover={cover}>
+   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
+    <SessionTopCard cover={cover} title={head} sub={topicTitle+' · 다 말했어요'} onClose={askDiscard}/>
+    <View style={st.listen}><View style={[st.dot,{backgroundColor:'#7AD68A'}]}/><Text style={st.listenText}>{heardChars.toLocaleString('ko-KR')+'자 · '+clockLabel(Math.floor(d.seconds))}</Text><Text style={[st.clock,{color:SPEAKING_ACCENT,fontSize:12}]}>글자를 누르면 고쳐요</Text></View>
+    <TextInput testID="받아 적은 글 고치기" accessibilityLabel="받아 적은 글 고치기" multiline value={d.text} onChangeText={text=>{const nd={...d,text};setDraft(nd);keepDraft(nd)}} textAlignVertical="top" style={st.edit} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark"/>
+    <Text style={st.note}>{'틀리게 적힌 곳만 고쳐 주세요. 글자 인정은 받아 적힌 '+heardChars.toLocaleString('ko-KR')+'자'+(d.kind==='followUp'?'의 2배':'')+'예요.'}</Text>
+    {error?<Notice tone="error">{error}</Notice>:null}
+    <SessionDock>
+     <ControlRow left={<SideButton icon="refresh" text="다시 말하기" disabled={busy||answering} onPress={()=>void listen(d.kind)}/>}
+      center={<MainButton tone="accent" icon="arrow-up" text="보내기" disabled={busy||answering||!d.text.trim()} onPress={()=>void send()}/>}
+      right={<SideButton icon="mic" text="이어 말하기" disabled={busy||answering} onPress={()=>void listen(d.kind,d.heard,d.seconds,d.text)}/>}/>
+    </SessionDock>
+   </KeyboardAvoidingView>
+   {discardPop}
+  </SpeakingShell>;
  }
- const attempt=record?archive.attempts.find(a=>a.id===record.id):undefined,key=record?questionKey(record.topicId,record.question):'',saved=key?archive.questions[key]:undefined;
- const model=saved?.model?{text:saved.model,ko:saved.modelKo}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko}:undefined;
- const blocked=!canStartSpeaking(data),blockedNotice=blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null;
- const cards=record?<SpeakingModelCards attempt={attempt} model={model} modelBusy={modelBusy} onRetryModel={record.feedback&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}} onRead={(kind,text,ko)=>void startReading(kind,text,ko)} disabled={busy||blocked}/>:null;
  if(!record&&!topic)return <Page title="말하기" right={close}><CardView><Copy>이 말하기를 찾지 못했어요.</Copy></CardView></Page>;
  if(!speakingCaptureAvailable())return <Page title="말하기" right={close}><Notice tone="warning">말하기는 새 아이폰 빌드에서 쓸 수 있어요.</Notice></Page>;
 
- if(record?.status==='settled'){
-  const earned=record.minutes??0,credited=record.creditedChars??0;
-  const again=anySpeakingTopic(record.topicId);
-  const marked=!!saved?.marked,r=record;
-  return <Page title="말하기 결과" right={close} footer={again?<View style={{gap:space.xxs}}><Action label="한 번 더 말하기" icon="mic-outline" onPress={()=>navigation.replace('SpeakingSession',{topicId:again.id})}/><Action secondary label="같은 질문 다시 답하기" onPress={()=>navigation.replace('SpeakingSession',{topicId:again.id,question:r.question})}/></View>:undefined}>
-   {questionCard}
-   <CardView>
-    <View style={{flexDirection:'row',alignItems:'center',gap:2}}><View style={{flexShrink:1}}><Copy variant="section">{earned?earned+'분 · '+(earned*P.wonPerMinute).toLocaleString('ko-KR')+'원을 받았어요':credited?credited.toLocaleString('ko-KR')+'자를 인정했어요':'이번 글자는 인정되지 않았어요'}</Copy></View><InfoTip text="말한 내용과 AI 답변은 하루 기록에서 다시 볼 수 있어요." label="말하기 기록 도움말"/></View>
-    {record.uncounted?<Copy>{SPEAKING_UNCOUNTED_TEXT[record.uncounted]}</Copy>:null}
-    <SpeakingProgress data={data} dayKey={dayKey}/>
-   </CardView>
-   {cards}
-   {readNote?<Notice tone="info">{readNote}</Notice>:null}
-   {blockedNotice}
-   {error?<Notice tone="error">{error}</Notice>:null}
-   {saved?<CardView><Copy variant="caption" muted>{marked?'다시 연습할 질문이에요. 3일 뒤와 7일 뒤에 다시 보여 드려요.':'이 질문을 나중에 다시 연습하고 싶으면 표시해 두세요.'}</Copy><Action compact secondary label={marked?'다시 연습 표시 풀기':'다시 연습할래요'} onPress={()=>void toArchive(a=>setMarked(a,key,!marked,dayKey))}/></CardView>:null}
-  </Page>;
- }
  if(record){
-  const fb=record.feedback,waiting=record.followUpAnswer;
-  const actions=busy?null:!fb?<><Action label="AI 답변 다시 받기" disabled={!callsLeft} onPress={()=>void askCoach(record.id,record.topicId,record.question,record.answer)}/><Link label="글자 인정 없이 연습만 마치기" onPress={()=>void finish(record)}/></>:waiting?<><Action label="다시 확인하고 마치기" disabled={!callsLeft} onPress={()=>void finish(record,waiting)}/><Link label="되묻는 답변 빼고 마치기" onPress={()=>void finish(record)}/></>:<><Action label="되묻는 질문에 답하기" icon="mic-outline" disabled={!callsLeft} onPress={()=>void listen('followUp')}/><Link label="건너뛰고 마치기" onPress={()=>void finish(record)}/></>;
-  return <Page title={fb?'AI 답변':'답변 저장됨'} right={close} footer={actions?<View style={{gap:space.xxs}}>{actions}</View>:undefined}>
-   {questionCard}
-   {fb?<>
-    <CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy variant="label">되묻는 질문</Copy>{waiting?null:<InfoTip text={['답하면 글자를 2배로 인정해요.','건너뛰어도 돼요.']} label="되묻는 질문 도움말" style={{marginVertical:-6}}/>}</View><Copy {...koreanTitle.props} variant="section" style={koreanTitle.style}>{fb.followUp}</Copy>{fb.followUpKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.followUpKo}</Copy></View>:null}{waiting?<Copy>{waiting}</Copy>:null}</CardView>
-    <CardView><Copy variant="label">잘한 점</Copy><Copy>{fb.good}</Copy>{fb.goodKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.goodKo}</Copy></View>:null}<Copy variant="label">{missedLabel}</Copy><Copy>{fb.missed}</Copy>{fb.missedKo?<View testID="speaking-ko-line"><Copy variant="caption" muted>{fb.missedKo}</Copy></View>:null}</CardView>
-    {cards}
-    {readNote?<Notice tone="info">{readNote}</Notice>:null}
-    {blockedNotice}
-   </>:busy?null:<Notice tone="warning">아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Notice>}
-   {!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
+  const attempt=archive.attempts.find(a=>a.id===record.id),key=questionKey(record.topicId,record.question),saved=archive.questions[key];
+  const model=saved?.model?{text:saved.model,ko:saved.modelKo}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko}:undefined;
+  const list=attemptsOf(archive,key),n=list.findIndex(a=>a.id===record.id)+1,prevScores=list.slice(0,Math.max(0,n-1)).reverse().find(a=>a.scores)?.scores;
+  const settled=record.status==='settled',fb=record.feedback,waiting=record.followUpAnswer,again=anySpeakingTopic(record.topicId),r=record;
+  const earned=record.minutes??0,credited=record.creditedChars??0,said=record.answerChars??spokenChars(record.answer);
+  const earnText=settled?(earned?'+'+earned+'분 · '+(earned*P.wonPerMinute).toLocaleString('ko-KR')+'원':credited?credited.toLocaleString('ko-KR')+'자를 인정했어요':'이번 글자는 인정되지 않았어요'):said.toLocaleString('ko-KR')+'자 말했어요';
+  const earnSub=settled?credited.toLocaleString('ko-KR')+'자 인정 · 오늘 '+todayChars(data,dayKey).toLocaleString('ko-KR')+'자':fb?(waiting?'되묻는 답변을 확인하고 마쳐요':'되묻는 질문에 답하면 2배로 인정해요'):'답변을 저장했어요';
+  const notices=<>
+   {readNote?<Notice tone="info">{readNote}</Notice>:null}
+   {fb||settled?blockedNotice:null}
+   {!settled&&!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
-   {busy?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
-   <CardView><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy variant="caption" muted>{'내가 말한 내용 · '+(record.answerChars??spokenChars(record.answer)).toLocaleString('ko-KR')+'자'}</Copy>{(record.answerChars??0)>record.answer.length?<InfoTip text={['긴 답변은 앞부분만 저장해요.','글자 수는 말한 만큼 모두 인정해요.']} label="긴 답변 도움말" style={{marginVertical:-6}}/>:null}</View><Copy>{record.answer}</Copy></CardView>
-  </Page>;
+   {busy&&!fb?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
+  </>;
+  const bar=settled?{mark:saved?{on:!!saved.marked,onPress:()=>void toArchive(a=>setMarked(a,key,!saved.marked,dayKey))}:undefined,primary:again?{label:'한 번 더 말하기',icon:'mic' as const,onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id})}:undefined}
+   :busy?{}:!fb?{primary:{label:'AI 답변 다시 받기',disabled:!callsLeft,onPress:()=>void askCoach(r.id,r.topicId,r.question,r.answer)},secondary:{label:'연습만 마치기',onPress:()=>void finish(r)}}
+   :waiting?{primary:{label:'다시 확인하고 마치기',disabled:!callsLeft,onPress:()=>void finish(r,waiting)},secondary:{label:'되묻는 답변 빼고 마치기',onPress:()=>void finish(r)}}
+   :{primary:{label:'되묻는 질문에 답하기',icon:'mic' as const,disabled:!callsLeft||blocked,onPress:()=>void listen('followUp')},secondary:{label:'건너뛰고 마치기',onPress:()=>void finish(r)}};
+  return <SpeakingThemed><SpeakingResult record={record} attempt={attempt} previousScores={prevScores} cover={cover} n={n} earnText={earnText} earnSub={earnSub} uncounted={settled&&record.uncounted?SPEAKING_UNCOUNTED_TEXT[record.uncounted]:undefined}
+   tab={tab} onTab={setTab} animate={fresh===record.id+':'+record.status?fresh:null} missedLabel={missedLabel} busy={busy} modelBusy={modelBusy} model={model}
+   onRetryModel={fb&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}}
+   onRead={(kind,text,ko)=>void startReading(kind,text,ko)} readDisabled={busy||blocked} notices={notices} onClose={()=>navigation.goBack()}
+   menu={settled&&again?[{label:'같은 질문 다시 답하기',onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id,question:r.question})}]:[]} bar={bar}/></SpeakingThemed>;
  }
- const start=question?<Action label="말로 답하기" icon="mic-outline" disabled={!ready||busy||answering||blocked||!callsLeft} onPress={()=>void listen('answer')}/>:topic?.aiBrief&&!topic.askTopic&&!busy?<Action label="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>:null,another=other&&!busy?<Link label="다른 질문" onPress={other}/>:null;
- return <Page title="말하기" right={close} footer={start||another?<View style={{gap:space.xxs}}>{start}{another}</View>:undefined}>
-  {questionCard}
-  {answering?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
-  {!question&&busy?<LoadingState label="질문을 받고 있어요"/>:null}
-  <CardView>
-   <SpeakingProgress data={data} dayKey={dayKey}/>
-   <Copy variant="caption" muted>길게 말해도 끊기지 않아요. 말한 글자를 모두 인정하고, 같은 질문도 고쳐 말하면 다시 인정돼요.{weight>1?' 일본어는 글자를 '+weight+'배로 인정해요.':weight<1?' 영어는 알파벳이 빨리 쌓여서 절반만 인정해요.':''}</Copy>
-   {topic?.notice?<Copy variant="caption" muted>{topic.notice}</Copy>:null}
-  </CardView>
-  {topic?.askTopic&&!question?<CardView><Field label={topic.ask?.label??'어떤 주제로 말할까요?'} value={customTopic} onChangeText={setCustomTopic} maxLength={topic.ask?.maxLength??40} placeholder={topic.ask?.placeholder??'예: 좋아하는 책'}/><Action label="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/></CardView>:null}
-  {blockedNotice}
-  {!callsLeft?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 내일 다시 할 수 있어요.</Notice>:null}
-  {error?<Notice tone="error">{error}</Notice>:null}
- </Page>;
+ // 2. 질문 받기: 가운데 질문 큰 글씨, 아래 독에 오늘 보상 막대, 버튼 줄 [다른 질문] [말로 답하기] [도움말].
+ const key=topic&&question?questionKey(topic.id,question):'',times=key?archive.attempts.filter(a=>questionKey(a.topicId,a.question)===key).length:0,marked=!!(key&&archive.questions[key]?.marked);
+ const position=fixed?.length&&question&&fixed.includes(question)?'질문 '+(fixed.indexOf(question)+1)+' / '+fixed.length:topic?.aiBrief?'AI가 만든 질문':undefined;
+ const cells=rewardCells(data,dayKey),asking=!!topic?.askTopic&&!question;
+ const main=question?<MainButton icon="mic" text="말로 답하기" disabled={!ready||busy||answering||blocked||!callsLeft} onPress={()=>void listen('answer')}/>
+  :asking?<MainButton icon="sparkles" text="질문 받기" disabled={!ready||busy||!customTopic.trim()||!callsLeft} onPress={()=>void fetchQuestion()}/>
+  :topic?.aiBrief&&!busy?<MainButton icon="refresh" text="질문 다시 받기" disabled={!callsLeft} onPress={()=>void fetchQuestion()}/>
+  :<MainButton icon="mic" text="말로 답하기" disabled onPress={()=>{}}/>;
+ const help=['길게 말해도 끊기지 않아요. 말한 글자를 모두 인정하고, 같은 질문도 고쳐 말하면 다시 인정돼요.'+(weight>1?' 일본어는 글자를 '+weight+'배로 인정해요.':weight<1?' 영어는 알파벳이 빨리 쌓여서 절반만 인정해요.':''),'500자 → 1,000자 → 1,500자… 채울 때마다 5분·500원을 받아요. 되묻는 질문 답변은 2배로 인정해요.','정답 여부로 깎지 않아요.',...(topic?.notice?[topic.notice]:[])];
+ return <SpeakingShell cover={cover}>
+  <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
+   <SessionTopCard cover={cover} title={topicTitle} sub={position} onClose={()=>navigation.goBack()}/>
+   <View style={st.center}>
+    {answering?<LoadingState label="AI 답변을 기다리고 있어요"/>
+    :question?<>
+     <Text style={st.kicker}>이번 질문</Text>
+     <Text {...koreanTitle.props} accessibilityRole="header" style={st.qbig}>{question}</Text>
+     {times||marked?<View style={st.chips}>{times?<Chip text={times+'번 답했어요'}/>:null}{marked?<Chip on text="다시 연습 표시"/>:null}</View>:null}
+    </>
+    :asking?<View style={{gap:8}}>
+     <Text style={st.kicker}>{topic?.ask?.label??'어떤 주제로 말할까요?'}</Text>
+     <TextInput accessibilityLabel={topic?.ask?.label??'어떤 주제로 말할까요?'} value={customTopic} onChangeText={setCustomTopic} maxLength={topic?.ask?.maxLength??40} placeholder={topic?.ask?.placeholder??'예: 좋아하는 책'} placeholderTextColor="rgba(235,235,245,0.35)" style={st.askInput} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark" returnKeyType="done"/>
+     {topic?.notice?<Text style={st.note}>{topic.notice}</Text>:null}
+    </View>
+    :busy?<LoadingState label="질문을 받고 있어요"/>:null}
+   </View>
+   {blockedNotice}
+   {!callsLeft?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 내일 다시 할 수 있어요.</Notice>:null}
+   {error?<Notice tone="error">{error}</Notice>:null}
+   <SessionDock>
+    <RewardSteps cells={cells.cells} label={'다음 +5분까지 '+cells.moreChars+'자 남음'}/>
+    <DockTimes left={'오늘 '+cells.today.toLocaleString('ko-KR')+'자'} right={cells.moreChars.toLocaleString('ko-KR')+'자 더 말하면 +5분'}/>
+    <ControlRow left={other&&!busy&&!answering?<SideButton icon="refresh" text="다른 질문" onPress={other}/>:undefined} center={main} right={<HelpButton lines={help}/>}/>
+   </SessionDock>
+  </KeyboardAvoidingView>
+ </SpeakingShell>;
 }
+
+/** ⓘ 도움말: 기존 안내 문장을 글래스 작은 창으로. */
+function HelpButton({lines}:{lines:string[]}){
+ const {ref,open,anchor,show,close}=usePopoverAnchor();
+ return <>
+  <View ref={ref} collapsable={false}><SideButton icon="information-circle-outline" text="도움말" label="말하기 도움말" onPress={show}/></View>
+  <GlassPopover open={open} onClose={close} anchor={anchor} place="above" align="right" width={290} height={220} label="말하기 도움말">
+   <View style={{padding:16,gap:8}}>{lines.map(l=><Text key={l} style={st.helpText}>{l}</Text>)}</View>
+  </GlassPopover>
+ </>;
+}
+const st=StyleSheet.create({
+ center:{flex:1,justifyContent:'center',gap:12,paddingVertical:16},
+ kicker:{color:MUTED,fontSize:13,fontWeight:'700'},qbig:{color:FG,fontSize:23,lineHeight:32,fontWeight:'700'},
+ chips:{flexDirection:'row',flexWrap:'wrap',gap:8,marginTop:4},
+ askInput:{color:FG,fontSize:18,fontWeight:'600',minHeight:52,borderRadius:14,paddingHorizontal:14,borderWidth:1,borderColor:SPEAKING_ACCENT,backgroundColor:'rgba(255,255,255,0.06)'},
+ listen:{flexDirection:'row',alignItems:'center',gap:8,marginTop:14},dot:{width:9,height:9,borderRadius:5},listenText:{color:FG,fontSize:14,fontWeight:'700'},clock:{marginLeft:'auto',color:FG,fontSize:15,fontWeight:'700',fontVariant:['tabular-nums']},
+ // 받아 적힌 글은 위쪽에서 시작한다(대표님): 지금 문장이 화면 위 1/3쯤, 지난 문장 두 개만 흐리게 위에.
+ live:{marginTop:18,gap:8},past:{color:DIM,fontSize:18,lineHeight:26,fontWeight:'600'},current:{color:FG,fontSize:18,lineHeight:27,fontWeight:'600'},
+ note:{color:MUTED,fontSize:12,lineHeight:17,marginTop:6},
+ edit:{flex:1,marginTop:14,color:FG,fontSize:18,lineHeight:27,fontWeight:'600',borderWidth:1,borderColor:SPEAKING_ACCENT,borderRadius:14,padding:12,backgroundColor:'rgba(255,255,255,0.04)'},
+ popNote:{color:MUTED,fontSize:13,paddingHorizontal:16,paddingBottom:6},helpText:{color:FG,fontSize:14,lineHeight:20},
+});
