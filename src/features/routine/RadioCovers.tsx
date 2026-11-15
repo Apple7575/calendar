@@ -114,6 +114,9 @@ const scenes:Record<string,Scene>={
 };
 scenes['program:original']=scenes.ep01;
 export const radioCoverKey=(id:string)=>scenes[id]?id:'ep01';
+/** 아트 색 배경용 대표색(표지 바탕색). 모르는 표지는 어두운 중성색. */
+export const COVER_TINT_FALLBACK='#2B2B30';
+export const coverTint=(id:string):string=>scenes[id]?.sky??COVER_TINT_FALLBACK;
 export const radioCoverAnimal=(id:string)=>scenes[radioCoverKey(id)].animal;
 
 export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'thumb'|'mini';badge?:string}){

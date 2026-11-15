@@ -1,0 +1,122 @@
+import {continueList,newEpisodes,pillLabel,timeLabels,segmentBounds,nextInQueue,scrollHideReducer,episodeProgress,SCROLL_HIDE_PX,type RadioProgress} from '../features/routine/radio/radioPodcastModel';
+import {coverTint} from '../features/routine/RadioCovers';
+import type {LongProgram} from '../lib/longRadio';
+
+const ep=(id:string,n=10,extra:Partial<LongProgram>={}):LongProgram=>({id,title:id,sentences:Array.from({length:n},(_,i)=>({id:i,ja:'あ'})),durationSeconds:n*18,...extra});
+// n2-01..03 (n2 group), 'a','b' (original group)
+const all=[ep('n2-01'),ep('n2-02'),ep('n2-03'),ep('a'),ep('b')];
+
+describe('episodeProgress',()=>{
+ test('no record = new; partial = listening with seconds by proportion; full = done',()=>{
+  expect(episodeProgress(all[0],{})).toMatchObject({state:'new',fraction:0,totalSec:180,remainingSec:180});
+  expect(episodeProgress(all[0],{'n2-01':{heard:5,at:1}})).toMatchObject({state:'listening',fraction:.5,remainingSec:90});
+  expect(episodeProgress(all[0],{'n2-01':{heard:10,at:1}})).toMatchObject({state:'done',remainingSec:0});
+ });
+ test('without durationSeconds uses an approximate per-sentence length',()=>{
+  expect(episodeProgress(ep('x',10,{durationSeconds:undefined}),{}).totalSec).toBeGreaterThan(0);
+ });
+});
+describe('continueList',()=>{
+ test('no records: first episode of each group',()=>{
+  expect(continueList(all,{}).map(p=>p.id)).toEqual(['n2-01','a']);
+ });
+ test('listening episode comes first (most recent first), then next unheard after a finished one',()=>{
+  const progress:RadioProgress={'n2-01':{heard:10,at:5},'a':{heard:3,at:9}};
+  expect(continueList(all,progress).map(p=>p.id)).toEqual(['a','n2-02']);
+ });
+ test('finished last episode of a group yields nothing for it; limit applies',()=>{
+  const progress:RadioProgress={'a':{heard:10,at:1},'b':{heard:10,at:2}};
+  expect(continueList(all,progress).map(p=>p.id)).toEqual(['n2-01']);
+  expect(continueList(all,{},1)).toHaveLength(1);
+ });
+ test('default limit 6',()=>{
+  const many=Array.from({length:9},(_,i)=>ep(`n2-${i}`,4,{collection:`g${i}`,link:true}));
+  expect(continueList(many,{})).toHaveLength(6);
+ });
+});
+describe('newEpisodes',()=>{
+ test('only unheard episodes, newest (last in list) first, limit 5',()=>{
+  const progress:RadioProgress={'n2-02':{heard:1,at:1}};
+  expect(newEpisodes(all,progress).map(p=>p.id)).toEqual(['b','a','n2-03','n2-01']);
+  expect(newEpisodes(all,{},2).map(p=>p.id)).toEqual(['b','a']);
+ });
+});
+describe('pillLabel',()=>{
+ test('labels',()=>{
+  expect(pillLabel({state:'new',remainingSec:180,totalSec:180})).toBe('3분');
+  expect(pillLabel({state:'listening',remainingSec:120,totalSec:300})).toBe('2분 남음');
+  expect(pillLabel({state:'done',remainingSec:0,totalSec:300})).toBe('다 들음');
+  expect(pillLabel({state:'listening',remainingSec:40,totalSec:300})).toBe('1분 미만');
+  expect(pillLabel({state:'new',remainingSec:30,totalSec:30})).toBe('1분 미만');
+ });
+});
+describe('timeLabels',()=>{
+ test('elapsed and negative remaining',()=>{
+  expect(timeLabels(23,180)).toEqual({elapsed:'0:23',remaining:'-2:37'});
+  expect(timeLabels(0,0)).toEqual({elapsed:'0:00',remaining:'-0:00'});
+  expect(timeLabels(200,180).remaining).toBe('-0:00');
+  expect(timeLabels(-5,60).elapsed).toBe('0:00');
+  expect(timeLabels(3725,4000).elapsed).toBe('62:05');
+ });
+});
+describe('segmentBounds',()=>{
+ test('count gives equal boundaries from 0 to 1',()=>{
+  expect(segmentBounds(4)).toEqual([0,.25,.5,.75,1]);
+  expect(segmentBounds(0)).toEqual([0,1]);
+ });
+ test('durations are proportional; zero total falls back to equal',()=>{
+  expect(segmentBounds([1,1,2])).toEqual([0,.25,.5,1]);
+  expect(segmentBounds([0,0])).toEqual([0,.5,1]);
+ });
+});
+describe('nextInQueue',()=>{
+ const program={episodes:all.slice(0,3)};
+ test('episodes after current',()=>{
+  expect(nextInQueue(program,'n2-01').map(p=>p.id)).toEqual(['n2-02','n2-03']);
+  expect(nextInQueue(program,'n2-03')).toEqual([]);
+  expect(nextInQueue(program,'zzz')).toEqual([]);
+ });
+});
+describe('scrollHideReducer',()=>{
+ const base={contentHeight:2000,viewport:600};
+ const step=(s:{hidden:boolean;acc:number},y:number,dy:number)=>scrollHideReducer(s,{y,dy,...base});
+ test('threshold constant is 12',()=>expect(SCROLL_HIDE_PX).toBe(12));
+ test('jitter under 12px does not toggle',()=>{
+  let s={hidden:false,acc:0};
+  s=step(s,100,5);s=step(s,105,5);
+  expect(s.hidden).toBe(false);
+  s=step(s,110,-3);s=step(s,107,4);
+  expect(s.hidden).toBe(false);
+ });
+ test('same direction beyond 12px hides, upward beyond 12px shows',()=>{
+  let s={hidden:false,acc:0};
+  s=step(s,100,8);s=step(s,108,8);
+  expect(s.hidden).toBe(true);
+  s=step(s,100,-8);expect(s.hidden).toBe(true);
+  s=step(s,92,-8);expect(s.hidden).toBe(false);
+ });
+ test('direction change resets accumulator',()=>{
+  let s={hidden:false,acc:0};
+  s=step(s,100,10);s=step(s,110,-5);
+  expect(s.acc).toBe(-5);
+  s=step(s,105,10);
+  expect(s.acc).toBe(10);expect(s.hidden).toBe(false);
+ });
+ test('top and bottom edges force visible',()=>{
+  expect(step({hidden:true,acc:7},0,-2)).toEqual({hidden:false,acc:0});
+  expect(step({hidden:true,acc:7},-20,-2)).toEqual({hidden:false,acc:0});
+  expect(step({hidden:true,acc:0},1400,20)).toEqual({hidden:false,acc:0});
+  expect(scrollHideReducer({hidden:true,acc:0},{y:0,dy:30,contentHeight:500,viewport:600})).toEqual({hidden:false,acc:0});
+ });
+ test('zero movement keeps state',()=>{
+  expect(step({hidden:true,acc:4},300,0)).toEqual({hidden:true,acc:4});
+ });
+});
+describe('coverTint',()=>{
+ test('known ids give a hex, unknown gives neutral dark',()=>{
+  expect(coverTint('n2-01')).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  expect(coverTint('program:n2')).toBe('#2E3B5E');
+  expect(coverTint('nope')).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  expect(coverTint('nope')).not.toBe(coverTint('n2-01'));
+ });
+});
