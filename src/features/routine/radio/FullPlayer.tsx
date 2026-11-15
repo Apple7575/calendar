@@ -20,9 +20,9 @@ const FG='#FFFFFF',SOFT='rgba(255,255,255,0.85)',MUTED='rgba(235,235,245,0.6)',D
 const DARK=podcastTheme(getTheme('dark'));
 
 /** 전체 플레이어·대본 공통 바탕: 늘 어두운 테마, 표지 대표색 → 어두운 그라데이션, 위·아래 안전 영역. */
-export function PlayerShell({program,children}:{program:LongProgram;children:React.ReactNode}){
- return <ThemeOverride theme={DARK}><View style={s.shell}>
-  <LinearGradient colors={[coverTint(coverOf(program)),'#1D232B','#121418']} locations={[0,.7,1]} style={StyleSheet.absoluteFill}/>
+export function PlayerShell({program,tint,theme=DARK,children}:{program?:LongProgram;/** 표지 대표색을 바로 줄 때(말하기) */tint?:string;/** 기본은 라디오 보라 어두운 테마 */theme?:typeof DARK;children:React.ReactNode}){
+ return <ThemeOverride theme={theme}><View style={s.shell}>
+  <LinearGradient colors={[tint??(program?coverTint(coverOf(program)):'#2B2B30'),'#1D232B','#121418']} locations={[0,.7,1]} style={StyleSheet.absoluteFill}/>
   <View style={[StyleSheet.absoluteFill,{backgroundColor:'rgba(0,0,0,0.22)'}]}/>
   <SafeAreaView edges={['top','bottom']} style={s.safe}>{children}</SafeAreaView>
  </View></ThemeOverride>;

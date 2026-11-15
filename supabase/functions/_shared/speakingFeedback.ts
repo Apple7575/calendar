@@ -99,6 +99,7 @@ export function validModel(out:any,language?:unknown){
 /** Output token cap per request: v2 feedback ko/en 3000, ja 4000; model 3000; everything else as before. */
 export function tokenCap(mode:string,language?:unknown,v?:unknown){
  if(mode==='model')return 3000;
+ if(mode==='questions')return 2500; // 11/15 링크로 질문 만들기: 질문 10개 + 제목
  if(mode==='feedback'&&v===2)return isJa(language)?4000:3000;
  return maxCompletionTokens(language);
 }

@@ -8,6 +8,7 @@ import {claimStudyAudio,registerStudyAudio} from '../../lib/studyAudioFocus';
 import {audioUri} from '../../lib/speakingArchiveStore';
 import {space} from '../../theme/tokens';
 import {Action,Copy} from './ui';
+import {SpeakPill} from './speaking/SpeakingRows';
 
 type Sound={unloadAsync:()=>Promise<unknown>;playAsync:()=>Promise<unknown>};
 /** Only one recording plays at a time across the app: starting one stops the other. */
@@ -15,7 +16,7 @@ let active:{stop:()=>void}|null=null;
 const clock=(ms:number)=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
 /** Plays an attempt's recording pieces in order (Apple cuts a recording every minute). Press again to stop. */
-export function SpeakingAudioButton({audio,label='내 목소리 듣기'}:{audio?:AttemptAudio[];label?:string}){
+export function SpeakingAudioButton({audio,label='내 목소리 듣기',pill,text}:{audio?:AttemptAudio[];label?:string;/** 말하기 새 디자인: 흰 알약(white) · 옅은 알약(soft) */pill?:'white'|'soft';/** 알약에 보이는 글(예: "▶ 2:10"). 접근성 이름은 label */text?:string}){
  const [playing,setPlaying]=useState(false),[elapsed,setElapsed]=useState(0),[error,setError]=useState('');
  const run=useRef<{token:number;sound:Sound|null}>({token:0,sound:null}),stopRef=useRef<()=>void>(()=>{});
  const me=useRef<{stop:()=>void}>(null as any);
@@ -67,7 +68,8 @@ export function SpeakingAudioButton({audio,label='내 목소리 듣기'}:{audio?
   if(token===run.current.token)stop();
  };
  return <View style={{gap:space.xxs}}>
-  <Action compact secondary icon={playing?'stop':'play'} label={playing?'멈추기 · '+clock(elapsed):label} onPress={()=>void play()}/>
+  {pill?<SpeakPill tone={pill} icon={playing?'stop':'play'} text={playing?'멈추기 · '+clock(elapsed):text??label} label={playing?'멈추기':label} onPress={()=>void play()}/>
+  :<Action compact secondary icon={playing?'stop':'play'} label={playing?'멈추기 · '+clock(elapsed):label} onPress={()=>void play()}/>}
   {error?<Copy variant="caption" muted>{error}</Copy>:null}
  </View>;
 }

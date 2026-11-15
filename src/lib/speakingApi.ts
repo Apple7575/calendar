@@ -3,6 +3,7 @@ import {claimSpeakingCall,returnSpeakingCall} from './speakingCalls';
 import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
 import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
+import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,isQuestionCount,type QuestionCount} from '../../supabase/functions/_shared/speakingQuestions';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
@@ -16,7 +17,7 @@ async function call(day:string,body:Record<string,unknown>){
   if(error){
    const status:number|undefined=error.context?.status;let message='AI 답변을 받지 못했어요. 말한 내용은 남아 있으니 다시 시도해 주세요.';
    try{const detail=await error.context?.json();if(typeof detail?.message==='string')message=detail.message}catch{}
-   throw Object.assign(new Error(message),{refund:neverReachedAi(status)});
+   throw Object.assign(new Error(message),{refund:neverReachedAi(status),status});
   }
   return data;
  }catch(e){if((e as {refund?:boolean}).refund!==false)returnSpeakingCall(day);throw e}
@@ -77,4 +78,32 @@ export async function askSpeakingQuestion(day:string,topic:string,brief?:string,
  const d=await call(day,{mode:'question',topic,brief,avoid});
  if(!fine(d?.question,300))throw badShape();
  return d.question;
+}
+/** 서버가 아직 mode:'questions'를 모를 때(옛 버전). 다른 기능에는 영향이 없다. */
+export const QUESTIONS_NOT_READY='링크로 질문 만들기는 아직 준비 중이에요. 질문 직접 입력은 지금 쓸 수 있어요.';
+/** 보내는 원문: 배움 링크와 같은 상한, 길면 앞 3/4와 끝 1/4을 남긴다. */
+export function clipQuestionSource(text:string,limit=QUESTIONS_SOURCE_MAX):string{
+ const clean=text.trim();
+ if(clean.length<=limit)return clean;
+ const head=Math.floor(limit*0.75),tail=limit-head-3;
+ return `${clean.slice(0,head)}\n…\n${clean.slice(clean.length-tail)}`;
+}
+/**
+ * 11/15 링크로 질문 만들기: 기기에서 확보한 원문(유튜브 자막·붙여 넣은 글)으로 질문 3|5|10개와 짧은 묶음 제목을 받는다. AI 호출 1회.
+ * 옛 서버는 모르는 모드(400 '요청을 확인해 주세요.')나 긴 본문(413)을 AI 전에 거절하므로, 그때는 횟수를 돌려주고 "준비 중" 안내를 낸다.
+ */
+export async function askLinkQuestions(day:string,input:{source:string;count:QuestionCount;language?:SpeakingLanguage;title?:string}):Promise<{title:string;questions:string[]}>{
+ const source=clipQuestionSource(input.source);
+ if(source.length<QUESTIONS_MIN_SOURCE)throw new Error('내용이 너무 짧아요. 글을 조금 더 붙여 넣어 주세요.');
+ if(!isQuestionCount(input.count))throw new Error('질문 개수를 골라 주세요.');
+ const title=input.title?.trim().slice(0,QUESTIONS_MAX.sourceTitle);
+ let d:any;
+ try{d=await call(day,{mode:'questions',source,count:input.count,...(input.language?{language:input.language}:{}),...(title?{title}:{})})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===413||(status===400&&(e as Error).message==='요청을 확인해 주세요.')){returnSpeakingCall(day);throw Object.assign(new Error(QUESTIONS_NOT_READY),{notReady:true})}
+  throw e;
+ }
+ if(!fine(d?.title,QUESTIONS_MAX.title)||!Array.isArray(d?.questions)||d.questions.length!==input.count||!d.questions.every((q:unknown)=>fine(q,QUESTIONS_MAX.question)))throw badShape();
+ return {title:d.title.trim(),questions:d.questions.map((q:string)=>q.trim())};
 }

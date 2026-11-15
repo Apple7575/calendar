@@ -1,0 +1,40 @@
+// 말하기 새 디자인(11/15): 주제마다 표지(SVG 장면 + 동물 포스터), 대표색은 말하는 화면 배경 시작색.
+import React from 'react';
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+import {coverTint,radioCoverAnimal,radioCoverKey,RadioCover} from '../features/routine/RadioCovers';
+import {speakingCoverId,speakingCoverScenes} from '../features/routine/speakingCoverScenes';
+import {SPEAKING_TOPICS} from '../lib/speakingTopics';
+import {SPEAKING_ACCENT,speakingTheme} from '../features/routine/speaking/speakingTheme';
+const renderer=require('react-test-renderer');
+
+describe('speaking covers',()=>{
+ test('every built-in topic has its own drawn cover, packs share the pack cover, unknown topics the default one',()=>{
+  const keys=SPEAKING_TOPICS.map(t=>speakingCoverId(t.id));
+  expect(keys).toEqual(SPEAKING_TOPICS.map(t=>'speaking:'+t.id));
+  for(const k of keys)expect(radioCoverKey(k)).toBe(k);
+  expect(new Set(keys.map(coverTint)).size).toBe(keys.length);
+  expect(speakingCoverId('pack-ko-abc')).toBe('speaking:pack');
+  expect(speakingCoverId('pack-en-abc')).toBe('speaking:pack');
+  expect(speakingCoverId('gone')).toBe('speaking:default');
+  expect(speakingCoverId(undefined)).toBe('speaking:default');
+  expect(Object.keys(speakingCoverScenes)).toHaveLength(9);
+ });
+ test('a speaking key the covers do not know falls back to the speaking default, not a radio story',()=>{
+  expect(radioCoverKey('speaking:nope')).toBe('speaking:default');
+  expect(radioCoverKey('nope')).toBe('ep01');
+ });
+ test('tints are hex colours and the English interview cover stays green, away from the sky-blue accent',()=>{
+  for(const k of Object.keys(speakingCoverScenes))expect(coverTint(k)).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  const [r,g,b]=[1,3,5].map(i=>parseInt(coverTint('speaking:english-interview').slice(i,i+2),16));
+  expect(g).toBeGreaterThan(r);expect(g).toBeGreaterThan(b);
+  expect(SPEAKING_ACCENT).toBe('#5EC8FF');expect(speakingTheme().colors.primary).toBe(SPEAKING_ACCENT);expect(speakingTheme().isDark).toBe(true);
+ });
+ test('each cover draws with an animal poster and is named for VoiceOver',()=>{
+  for(const k of Object.keys(speakingCoverScenes)){
+   expect(radioCoverAnimal(k)).toMatch(/^C\d\d$/);
+   let tree:any;renderer.act(()=>{tree=renderer.create(<RadioCover id={k} label="임원 면접" size="tile"/>)});
+   expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='임원 면접 표지').length).toBeGreaterThan(0);
+   renderer.act(()=>tree.unmount());
+  }
+ });
+});
