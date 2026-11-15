@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
 import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,coachSpeakingAnswer} from '../../lib/speakingApi';
 import {afterAnswer,previousAttempt,questionKey,readAloudMatch,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
-import {keepAudio,loadArchive,updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
+import {ensureSpeakingArchiveMigrated,keepAudio,loadArchive,updateArchiveWith,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
 import {answerForAi,attachSpeakingFeedback,canStartSpeaking,creditSpeakingReadAloud,nextSpeakingQuestion,saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,speakingToday,spokenChars,type SpeakingRecord} from '../../lib/speaking';
@@ -34,7 +34,7 @@ type Draft={kind:'answer'|'followUp';heard:string;text:string;seconds:number};
 type Reading={kind:ReadAloudKind;id:string;source:string;sourceKo?:string;text:string;credited:boolean};
 type Stopper=()=>Promise<{text:string;audio:string[]}>;
 /** The archive is a keepsake: a failed write never blocks speaking or the reward. */
-const toArchive=async(fn:(a:SpeakingArchive)=>SpeakingArchive)=>{try{await updateArchive(fn)}catch{}};
+const writeArchive=async(records:SpeakingRecord[],fn:(a:SpeakingArchive)=>SpeakingArchive)=>{try{await updateArchiveWith(records,fn)}catch{}};
 
 /** Keeps the screen on while speaking, since an answer can outlast auto-lock. */
 function useKeepAwakeWhile(on:boolean){
@@ -56,6 +56,10 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
+ // The old records move into the archive before this screen writes; each write also fills any record the archive lacks.
+ const records=useRef<SpeakingRecord[]>([]);records.current=speakingRecords(data);
+ const toArchive=(fn:(a:SpeakingArchive)=>SpeakingArchive)=>writeArchive(records.current,fn);
+ useEffect(()=>{if(ready)void ensureSpeakingArchiveMigrated(records.current)},[ready]);
  const listening=!!speaking&&!speaking.held;
  useKeepAwakeWhile(listening);
  useEffect(()=>{void loadSpeakingCalls().then(()=>setCallsLeft(speakingCallsLeft(dayKey)))},[dayKey,busy]);

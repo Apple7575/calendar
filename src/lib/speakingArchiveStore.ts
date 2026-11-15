@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react';
-import {emptyArchive,exportMarkdown,parseArchive,type AttemptAudio,type SpeakingArchive} from './speakingArchive';
+import {addMissingRecords,emptyArchive,exportMarkdown,migrateRecords,parseArchive,type AttemptAudio,type SpeakingArchive} from './speakingArchive';
+import type {SpeakingRecord} from './speaking';
 
 /**
  * 말하기 기록 보관함: 앱 문서 폴더의 '말하기 기록' 폴더에 archive.json과 녹음 WAV를 둔다.
@@ -99,6 +100,28 @@ export function updateArchive(fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<S
  });
  queue=run.catch(()=>{});
  return run;
+}
+
+let migrateRun:Promise<void>|null=null;
+/**
+ * Copies the routine's speakingRecords into the archive once per app run (and once ever: migratedAt).
+ * Queued like any update, so a session write that comes later always sees the moved records.
+ * Call only after the routine data is ready.
+ */
+export function ensureSpeakingArchiveMigrated(records:SpeakingRecord[]):Promise<void>{
+ if(migrateRun)return migrateRun;
+ const run=queue.then(async()=>{
+  const cur=await loadArchive();if(cur.migratedAt)return; // no rewrite of a big file on every launch
+  const next=migrateRecords(cur,records,new Date().toISOString());
+  cache=next;save(next);notify();
+ });
+ queue=run.catch(()=>{});
+ migrateRun=run.catch(()=>{});
+ return migrateRun;
+}
+/** A session write: any routine record the archive is missing goes in first, so a patch by id never lands on nothing. */
+export function updateArchiveWith(records:SpeakingRecord[],fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<SpeakingArchive>{
+ return updateArchive(a=>fn(addMissingRecords(a,records)));
 }
 
 const updateVoid=async(fn:(a:SpeakingArchive)=>SpeakingArchive)=>{await updateArchive(fn);};

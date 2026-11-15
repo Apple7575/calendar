@@ -49,6 +49,10 @@ export type RootStackParamList = {
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
   SpeakingPack:undefined;
   SpeakingImport:undefined;
+  SpeakingHistory:undefined;
+  SpeakingQuestion:{key:string};
+  SpeakingAttempt:{id:string};
+  SpeakingSettings:undefined;
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
   DiaryDetail:{date:string;saved?:boolean};
   Main: NavigatorScreenParams<MainTabParamList> | undefined;

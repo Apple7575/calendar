@@ -3,7 +3,9 @@ import {Pressable,View} from 'react-native';
 import {useFocusEffect,useNavigation} from '@react-navigation/native';
 import {BottomTabBarHeightContext} from '@react-navigation/bottom-tabs';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
-import {canStartSpeaking,speakingToday,unsettledSpeaking} from '../../lib/speaking';
+import {canStartSpeaking,speakingRecords,speakingToday,unsettledSpeaking} from '../../lib/speaking';
+import {questionList,storageWarnings} from '../../lib/speakingArchive';
+import {archiveBroken,archiveSaveFailed,ensureSpeakingArchiveMigrated,storageUsage,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {yesterdayFix} from '../../lib/speakingReview';
 import {SPEAKING_TOPICS,type SpeakingTopic} from '../../lib/speakingTopics';
 import {loadSpeakingPacks,speakingPacks,speakingPacksBroken,speakingPackTopic} from '../../lib/speakingPacks';
@@ -45,12 +47,21 @@ export function SpeakingHome(){
  const today=speakingToday(data,dayKey),open=unsettledSpeaking(data),canStart=canStartSpeaking(data),agreed=!!data.speakingConsentAt,fix=agreed?yesterdayFix(data,dayKey):null;
  const [packs,setPacks]=React.useState<SpeakingTopic[]>([]),[packsBroken,setPacksBroken]=React.useState(false);
  // Each time the tab is seen, since a pack may have been made or removed on its own screen.
+ // The old records move into the archive once, as soon as the routine data is ready (before any session writes).
+ React.useEffect(()=>{if(ready)void ensureSpeakingArchiveMigrated(speakingRecords(data))},[ready]);
+ const {archive,ready:archiveReady}=useSpeakingArchive(),due=agreed?questionList(archive,dayKey).due.length:0;
+ const [warn,setWarn]=React.useState<{moveNow:boolean;exportDaysAgo:number|null}>({moveNow:false,exportDaysAgo:null});
+ useFocusEffect(React.useCallback(()=>{let on=true;void storageUsage().then(u=>{if(on)setWarn(storageWarnings({...u,lastExportAt:archive.lastExportAt,now:new Date().toISOString()}))}).catch(()=>{});return()=>{on=false}},[archive.lastExportAt]));
+ const saveTrouble=archiveReady&&(archiveBroken()||archiveSaveFailed()),toSettings=()=>nav.navigate('SpeakingSettings');
  useFocusEffect(React.useCallback(()=>{let on=true;void loadSpeakingPacks().then(()=>{if(on){setPacks(speakingPacks().flatMap(p=>speakingPackTopic(p.id)??[]));setPacksBroken(speakingPacksBroken())}});return()=>{on=false}},[]));
  return <View style={{gap:space.md}}>
+  {saveTrouble?<Notice tone="warning" actionLabel="설정으로" onAction={toSettings}>말하기 기록을 저장하지 못하고 있어요. 설정에서 확인해 주세요.</Notice>
+  :warn.moveNow?<Notice tone="warning" actionLabel="설정으로" onAction={toSettings}>기록이 많이 쌓였어요. SSD로 옮겨 주세요</Notice>:null}
+  {warn.exportDaysAgo!==null?<Copy variant="caption" muted>{'마지막 내보내기 '+warn.exportDaysAgo+'일 전'}</Copy>:null}
   {/* BL-61 (Diana: consent first): on the first day the notice comes before the reward card, so 확인했어요 is on the first screen. */}
   {!agreed?<CardView>
    <Copy variant="section">시작 전에 알려 드려요</Copy>
-   <Copy>음성은 아이폰 음성 인식이 글자로 바꾸고, 음성 파일은 앱에 저장하지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.</Copy>
+   <Copy>음성은 이 폰에만 저장되고 서버로 보내지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.</Copy>
    <Copy variant="caption" muted>말한 내용, AI 답변, 보상 내역은 앱에 저장되고 하루 기록에서 다시 볼 수 있어요.</Copy>
    <Action label="확인했어요" disabled={!ready} onPress={()=>void update(s=>({...s,speakingConsentAt:new Date().toISOString()}))}/>
   </CardView>:null}
@@ -82,6 +93,7 @@ export function SpeakingHome(){
    {packsBroken?<Copy variant="caption" muted>저장된 묶음을 읽지 못해 빈 목록으로 열었어요.</Copy>:null}
    <Link label={packs.length?'내 질문 묶음 관리':'+ 내 질문 묶음 만들기'} onPress={()=>nav.navigate('SpeakingPack')}/>
   </CardView>:null}
+  <Link label={'내 질문 기록'+(due?' · 오늘 다시 답할 질문 '+due+'개':'')} onPress={()=>nav.navigate('SpeakingHistory')}/>
   {canStart?<Action secondary label="GPT에서 대화했어요" icon="chatbubbles-outline" disabled={!ready} onPress={()=>nav.navigate('SpeakingImport')}/>:null}
   </>:null}
  </View>;

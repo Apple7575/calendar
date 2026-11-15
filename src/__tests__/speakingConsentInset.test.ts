@@ -21,3 +21,8 @@ test('the custom tab bar reports its real height, so that value is not the libra
  expect(src).toContain('BottomTabBarHeightCallbackContext');
  expect(src).toMatch(/onLayout=\{e=>onHeight\?\.\(e\.nativeEvent\.layout\.height\)\}/);
 });
+test('the notice says the voice stays on this phone and only the text goes to OpenAI',()=>{
+ const src=read('features/routine/SpeakingHome.tsx');
+ expect(src).toContain('음성은 이 폰에만 저장되고 서버로 보내지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.');
+ expect(src).not.toContain('음성 파일은 앱에 저장하지 않아요');
+});

@@ -7,7 +7,7 @@ const NAMES:Record<string,string>={
  SettingsHub:'나의 설정',BuildCheck:'이번 빌드 확인',UseGate:'입장 체크',SpeechBench:'말하기 인식 시험',AiUsage:'AI 사용·비용',ExperienceSettings:'소리와 화면',
  FocusTimer:'큰 타이머',BookStudy:'책 공부',NightReflection:'밤 돌아보기',NextStudy:'다음 공부 예약',
  TimeWallet:'시간 보관함',MoneyWallet:'돈 보상 지갑',StreakDetail:'연속 실천',WeekCheck:'주간 확인',
- EmergencyUnlock:'긴급 해제',SpeakingSession:'말하기',SpeakingPack:'내 질문 묶음',SpeakingImport:'외부 대화 등록',DiaryDetail:'일기',DailyTimeline:'하루 기록',
+ EmergencyUnlock:'긴급 해제',SpeakingSession:'말하기',SpeakingPack:'내 질문 묶음',SpeakingImport:'외부 대화 등록',SpeakingHistory:'내 질문 기록',SpeakingQuestion:'질문 기록',SpeakingAttempt:'회차 기록',SpeakingSettings:'말하기 설정',DiaryDetail:'일기',DailyTimeline:'하루 기록',
  GuidedRoutine:'루틴 따라 하기',RoutineSetup:'아침·저녁 루틴',RoutineScreenTime:'제한 앱과 권한',RoutineBackup:'백업·복구',
  StudySettings:'내 단어장',DeckCards:'단어 카드',SavedStudy:'모아둔 단어',FriendAlbum:'친구 앨범',Recall:'다시 꺼내기',CommuteRadio:'통근 라디오',LongRadio:'긴 라디오',StudyPreferences:'보상·학습 규칙',
  PriorityPlan:'중요한 공부·첫 행동',GoalDetail:'목표 자세히',LearnLinkDetail:'배움 링크',LearnLinks:'링크 저장',VideoPreview:'영상 미리보기',VideoPlayer:'영상 재생',DailyLook:'오늘의 모습',RecallWrite:'3줄 쓰기',StrangeList:'내가 남긴 이상해요',StrangeDetail:'이상해요',

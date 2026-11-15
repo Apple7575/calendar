@@ -218,3 +218,27 @@ test('exportArchive refuses while the archive is broken',async()=>{
  await expect(s.exportArchive()).rejects.toThrow('파일 앱에서');
  expect(mockShare.shared).toEqual([]);
 });
+
+const rec=(id:string)=>({id,at:'2026-11-01T01:00:00.000Z',day:'2026-11-01',topicId:'t',topicTitle:'주제',question:'옛 질문?',answer:'옛 답',answerChars:10,seconds:20,status:'settled'}) as any;
+test('ensureSpeakingArchiveMigrated moves the routine records once and is queued before later writes',async()=>{
+ const s=load();
+ const seen:string[][]=[];
+ const m=s.ensureSpeakingArchiveMigrated([rec('r1'),rec('r2')]);
+ const w=s.updateArchive(a=>{seen.push(a.attempts.map(x=>x.id));return a;}); // a session write right after
+ await Promise.all([m,w]);
+ expect(seen[0]).toEqual(['r1','r2']);
+ const a=await s.loadArchive();expect(a.migratedAt).toBeTruthy();
+ await s.ensureSpeakingArchiveMigrated([rec('r3')]); // same run: no second pass
+ expect((await s.loadArchive()).attempts.map(x=>x.id)).toEqual(['r1','r2']);
+ const raw=mockFiles.get(DIR+'/archive.json');
+ const s2=load();await s2.ensureSpeakingArchiveMigrated([rec('r4')]); // next launch: migratedAt is kept, and nothing is rewritten
+ expect((await s2.loadArchive()).attempts.map(x=>x.id)).toEqual(['r1','r2']);
+ expect(mockFiles.get(DIR+'/archive.json')).toBe(raw);
+});
+test('updateArchiveWith adds a routine record the archive lacks before the patch by id',async()=>{
+ const {upsertAttempt}=require('../lib/speakingArchive');
+ const s2=load();
+ await s2.updateArchiveWith([rec('x1')],a=>upsertAttempt(a,{id:'x1',improved:'고친 답'}));
+ const got=(await s2.loadArchive()).attempts.find(x=>x.id==='x1');
+ expect(got).toMatchObject({id:'x1',answer:'옛 답',improved:'고친 답'});
+});

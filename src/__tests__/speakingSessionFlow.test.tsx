@@ -27,6 +27,8 @@ jest.mock('../features/routine/RoutineProvider',()=>{const React=require('react'
 jest.mock('../lib/speakingArchiveStore',()=>{const React=require('react');return {
  loadArchive:async()=>mockArchive.a,
  updateArchive:async(fn:any)=>{mockArchive.a=fn(mockArchive.a);mockArchive.listeners.forEach(l=>l());return mockArchive.a},
+ updateArchiveWith:async(recs:any,fn:any)=>{mockArchive.a=fn(jest.requireActual('../lib/speakingArchive').addMissingRecords(mockArchive.a,recs));mockArchive.listeners.forEach(l=>l());return mockArchive.a},
+ ensureSpeakingArchiveMigrated:async()=>{},
  useSpeakingArchive:()=>{const [,set]=React.useState(0);React.useEffect(()=>{const l=()=>set((n:number)=>n+1);mockArchive.listeners.add(l);return ()=>{mockArchive.listeners.delete(l)}},[]);return {archive:mockArchive.hook??mockArchive.a,ready:!mockArchive.hook,update:async()=>{}}},
  keepAudio:jest.fn(async(id:string,day:string,uris:string[])=>uris.map((_u,i)=>({file:`녹음/${day}/${id}-${i+1}.wav`,bytes:10}))),
 };});

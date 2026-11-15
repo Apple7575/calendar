@@ -92,11 +92,15 @@ export function fromSpeakingRecord(r:SpeakingRecord):ArchiveAttempt{
   ...(r.feedback?{feedback:r.feedback}:{}),...(r.followUpAnswer!==undefined?{followUpAnswer:r.followUpAnswer}:{}),
   ...(r.creditedChars!==undefined?{creditedChars:r.creditedChars}:{}),...(r.minutes!==undefined?{minutes:r.minutes}:{})};
 }
+/** Adds routine records the archive doesn't have yet (by id). Existing attempts are never touched. */
+export function addMissingRecords(a:SpeakingArchive,records:SpeakingRecord[]):SpeakingArchive{
+ const ids=new Set(a.attempts.map(x=>x.id));let out=a;
+ for(const r of records)if(!ids.has(r.id)){ids.add(r.id);out=upsertAttempt(out,fromSpeakingRecord(r));}
+ return out;
+}
 export function migrateRecords(a:SpeakingArchive,records:SpeakingRecord[],now:string):SpeakingArchive{
  if(a.migratedAt)return a;
- let out=a;
- for(const r of records)if(!out.attempts.some(x=>x.id===r.id))out=upsertAttempt(out,fromSpeakingRecord(r));
- return {...out,migratedAt:now};
+ return {...addMissingRecords(a,records),migratedAt:now};
 }
 
 export const attemptsOf=(a:SpeakingArchive,key:string)=>a.attempts.filter(x=>keyOf(x)===key).sort((x,y)=>x.at<y.at?-1:x.at>y.at?1:0);
