@@ -2,6 +2,7 @@ import React from 'react';
 import {Pressable,StyleSheet,Switch,Text,View} from 'react-native';
 import {Icon} from '../ui';
 import {GlassPopover,type Anchor} from './GlassPopover';
+import {PODCAST_PURPLE} from '../podcastTheme';
 
 type IconName=React.ComponentProps<typeof Icon>['name'];
 /** 메뉴 동작. 없는(undefined) 항목은 보이지 않는다. 플레이어 밖(목록 줄·카드·상세)에서는 회차에 맞는 것만 넘긴다. */
@@ -27,7 +28,7 @@ export function PlayerMenu({open,onClose,anchor,title,actions,autoNext,onAutoNex
    {item('다 들은 회차로 표시','checkmark-circle-outline',actions.onMarkDone)}
    {moves.length?<><View style={s.hr}/>{moves}</>:null}
    <View style={s.hr}/>
-   <View style={s.item}><Icon name="infinite-outline" size={20} color={FG}/><Text style={[s.itemText,{flex:1}]}>자동으로 다음 회차</Text><Switch accessibilityLabel="자동으로 다음 회차" value={autoNext} onValueChange={onAutoNext}/></View>
+   <View style={s.item}><Icon name="infinite-outline" size={20} color={FG}/><Text style={[s.itemText,{flex:1}]}>자동으로 다음 회차</Text><Switch accessibilityLabel="자동으로 다음 회차" value={autoNext} onValueChange={onAutoNext} trackColor={{true:PODCAST_PURPLE.dark.primary,false:'rgba(255,255,255,0.2)'}}/></View>
    {item('플레이어 닫기','close',actions.onClosePlayer,true)}
   </View>
  </GlassPopover>;

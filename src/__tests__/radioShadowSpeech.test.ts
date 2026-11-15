@@ -71,3 +71,14 @@ test('denied permission, unavailable ondevice recognition and a non-radio active
  f.native.supportsOnDeviceRecognition.mockReturnValueOnce(false);await expect(session(f).start()).rejects.toThrow(/기기/);
  f.state('recognizing');const blocked=session(f);await expect(blocked.start()).rejects.toThrow(/다른 인식/);await blocked.cancel();expect(f.native.start).not.toHaveBeenCalled();expect(f.native.abort).not.toHaveBeenCalled();expect(f.listeners()).toBe(0);
 });
+
+test('record mode keeps only a cache recording on the phone: persist start, audioend uri goes to onAudio, sync record start failure falls back to no recording',async()=>{
+ const f=nativeBus(),audio=jest.fn();
+ const a=createRadioSpeechSession(f.native as any,jest.fn(),jest.fn(),jest.fn(),'ja-JP',{record:true,onAudio:audio});expect(await a.start()).toBe(true);
+ expect(f.native.start).toHaveBeenCalledWith(expect.objectContaining({recordingOptions:expect.objectContaining({persist:true,outputSampleRate:8000})}));expect(a.recording()).toBe(true);
+ f.emit('audioend',{uri:'file:///cache/take.wav'});expect(audio).toHaveBeenCalledWith('file:///cache/take.wav');f.emit('audioend',{uri:null});expect(audio).toHaveBeenCalledTimes(1);
+ await a.finish();expect(f.listeners()).toBe(0);
+ f.native.start.mockImplementationOnce(()=>{throw new Error('record failed')});
+ const b=createRadioSpeechSession(f.native as any,jest.fn(),jest.fn(),jest.fn(),'ja-JP',{record:true,onAudio:audio});expect(await b.start()).toBe(true);
+ expect(f.native.start).toHaveBeenLastCalledWith(expect.objectContaining({recordingOptions:{persist:false}}));expect(b.recording()).toBe(false);await b.cancel();
+});

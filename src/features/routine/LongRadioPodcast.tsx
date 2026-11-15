@@ -25,7 +25,6 @@ import {LibraryView} from './radio/LibraryView';
 import {ProgramView} from './radio/ProgramView';
 import {EpisodeDetailView} from './radio/EpisodeDetailView';
 import {FullPlayer,Handle,MinimizeArea,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
-import {GlassButton} from './radio/GlassButton';
 import type {Anchor} from './radio/GlassPopover';
 import {MiniPlayer} from './radio/MiniPlayer';
 import {PlayerMenu,type PlayerMenuActions} from './radio/PlayerMenu';
@@ -163,10 +162,9 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const notices=<>{notice(false)}{radio.stalled?<Notice tone="warning">소리가 끊겨서 멈췄어요. 이어 듣기를 눌러 주세요.</Notice>:null}{radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}</>;
  const captureSheet=capture?<LongRadioWordSheet source={capture} pick={capture.pick} onClose={()=>setCapture(null)}/>:null;
  const collapse=()=>setExpanded(false);
- if(view==='shadow')return <Page title="따라 말하기" showHeader={false}>{captureSheet}{menuEl}
-  <View style={s.shadowTop}><GlassButton icon="chevron-down" label="플레이어 접기" onPress={collapse}/><GlassButton icon="close" label="따라 말하기 닫기" onPress={()=>setView('listen')}/></View>
-  {notices}
-  <RadioShadowing key={playing.id} program={playing} initialIndex={index} canStart={canStart} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></Page>;
+ // 따라 말하기: 전체 플레이어와 같은 틀(아트 색 배경·손잡이·위 글래스 카드의 ✕). 위 카드·버튼 줄은 RadioShadowing 안.
+ if(view==='shadow')return <PlayerShell program={playing}>{captureSheet}{menuEl}
+  <RadioShadowing key={playing.id} program={playing} programName={programName(playing)} initialIndex={index} canStart={canStart} notices={notices} onCollapse={collapse} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></PlayerShell>;
  // 7. 가사형 대본: 위 글래스 카드(손잡이 영역), 아래 컨트롤은 스크롤에 따라 숨김.
  if(view==='transcript')return <PlayerShell program={playing}>
   {captureSheet}{menuEl}
@@ -182,5 +180,4 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
 
 const s=StyleSheet.create({
  title:{fontSize:19,lineHeight:27,fontWeight:'700'},episode:{paddingVertical:20,gap:8,borderBottomWidth:StyleSheet.hairlineWidth},between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
- shadowTop:{flexDirection:'row',justifyContent:'space-between',paddingVertical:4},
 });
