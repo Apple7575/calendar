@@ -36,4 +36,9 @@ describe('빌드 69 확인표',()=>{
   const topics=b69.items.find(i=>i.id==='speaking-new-topics')!.how;
   for(const t of ['인성 면접','내 프로젝트 설명','오늘 있었던 일','1분 발표'])expect(topics).toContain(t);
  });
+ it('주제 페이지 줄이 있고, 표지를 누르면 주제 페이지가 열린다고 적혀 있다',()=>{
+  const page=b69.items.find(i=>i.id==='speaking-topic-page')!;
+  expect(page.how).toContain('주제 페이지');expect(page.how).toContain('다음 질문 답하기');expect(page.how).toContain('아직 안 한 질문');
+  expect(b69.items.find(i=>i.id==='speaking-english-ai')!.how).toContain('주제 페이지');
+ });
 });
