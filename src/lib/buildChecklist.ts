@@ -13,7 +13,7 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
- // 빌드 69: 말하기 질문 읽어 주기(서버 목소리 gpt-4o-mini-tts, 기기 캐시) + 말하기 설정 켜고 끄기.
+ // 빌드 69: 말하기 질문 읽어 주기(서버 목소리 gpt-4o-mini-tts, 기기 캐시) + 말하기 설정 켜고 끄기 + 긴 라디오 ⏮ 규칙·문장 사이 깜빡임 없앰.
  {build:69,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
   '질문 읽어 주기는 말하기 서버(speaking-coach)를 새로 배포한 뒤에 돼요. 배포 전이면 소리 없이 질문만 보이고, 말하기는 그대로 돼요.',
@@ -25,6 +25,8 @@ export const BUILD_CHECKS:BuildChecklist[]=[
   {id:'speaking-read-question-setting',title:'5 · 질문 읽어 주기 끄기',how:'말하기 설정(⋯ → 말하기 설정)에서 "질문 읽어 주기"를 끄면 저절로 읽지 않고, 스피커 버튼으로는 들을 수 있나요?'},
   {id:'speaking-read-question-detail',title:'6 · 질문 기록에서 듣기',how:'질문 하나 화면(내 질문 기록 → 질문)에서 질문 아래 스피커 버튼으로 질문을 들을 수 있나요?'},
   {id:'speaking-read-question-radio',title:'7 · 라디오와 같이',how:'긴 라디오를 듣는 중에 말하기 질문을 열면 저절로 읽지 않나요? 스피커 버튼을 누른 뒤 라디오 미니 플레이어가 멀쩡한가요?'},
+  {id:'radio-previous-restart',title:'8 · 긴 라디오 ⏮: 문장 처음 또는 이전 문장',how:'문장 듣는 중 ⏮: 2초 넘게 들었으면 그 문장 처음, 아니면 이전 문장으로 가나요? 처음으로 돌아간 뒤 바로 한 번 더 누르면 이전 문장인가요? 첫 문장에서는 처음부터 다시 나오나요? 잠금화면 ⏮도 같은가요?'},
+  {id:'radio-no-loading-flash',title:'9 · 문장 넘어갈 때 깜빡임 없음',how:'긴 라디오를 틀어 둔 채 프로그램 소개·회차 상세·목록 화면에 있을 때, 문장이 넘어가도 "불러오는 중이에요"가 깜빡이거나 화면이 밀리지 않나요? 미니 플레이어 둘째 줄도 그대로인가요?'},
  ]},
  // 빌드 68: 말하기 새 디자인(하늘 파랑·주제 표지·제자리 고치기·결과 탭·내 질문 만들기) + 글래스 탭 막대 + 따라 말하기 등 긴 라디오 화면 통일.
  {build:68,notes:[

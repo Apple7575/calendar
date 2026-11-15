@@ -23,4 +23,9 @@ describe('빌드 69 확인표',()=>{
   expect(b69.notes?.some(n=>n.includes('speaking-coach')&&n.includes('배포'))).toBe(true);
   expect(new Set(ids).size).toBe(ids.length);
  });
+ it('긴 라디오 ⏮ 규칙과 문장 사이 깜빡임 없음 줄이 있다',()=>{
+  const prev=b69.items.find(i=>i.id==='radio-previous-restart')!,flash=b69.items.find(i=>i.id==='radio-no-loading-flash')!;
+  expect(prev.how).toContain('2초 넘게 들었으면 그 문장 처음, 아니면 이전 문장');
+  expect(flash.title).toContain('깜빡임 없음');expect(flash.how).toContain('불러오는 중');
+ });
 });

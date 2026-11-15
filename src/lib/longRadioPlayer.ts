@@ -4,6 +4,7 @@ import {FAKE_SENTENCE_MS, longRadioPrograms, type LongSentence} from './longRadi
 import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
 import {createRadioMediaControls,type RadioMediaSession} from './radioMediaControls';
 import {isLinkAudio,linkAudioUri} from './linkRadio';
+import {previousAction} from './radioPrevious';
 
 /**
  * BL-124: the long radio player. One program = sentences, one sound file per sentence, played one after another
@@ -38,6 +39,8 @@ let rate = 1, stalled = false, keepFailed = false, lastAt = 0, lastPos = -1, dog
 let lastDur = 0, bufferSince = 0, loadingSince = 0, retried = -1, moved = false;
 /** Watchdog skips in a row (reset by real progress or a user action), and when the silent loop was last retried. */
 let skips = 0, keepRetryAt = 0;
+/** ⏮ 판단용: 지금 문장에서 들은 자리(ms). 가짜 소리는 위치를 알려 주지 않아 재생 시작 시각(fakeAt)으로 잰다. */
+let clipPos = 0, fakeAt = 0;
 /** Why the program last stopped: 'finished' = played to the end; 'failed' = nothing more would play; 'stuck' = the watchdog gave up (paused, not finished). null while on. */
 export type LongRadioEndReason = 'finished' | 'failed' | 'stuck' | null;
 let endReason: LongRadioEndReason = null;
@@ -148,13 +151,14 @@ async function mediaTransport(action:()=>Promise<void>,expected:LongRadioStatus)
   return success;
 }
 /** stalled: the radio stopped itself because the sound went quiet (call, alarm...); keepFailed: the silent loop would not start, so the screen-off play may break. */
-export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;error:string|null;endReason:LongRadioEndReason};
-let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
+/** starting: 회차를 막 시작해 아직 한 문장도 소리 나지 않은 채 불러오는 중. 문장이 넘어갈 때의 짧은 loading과 가른다(화면의 "불러오는 중"은 이것만 보인다). */
+export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;starting:boolean;error:string|null;endReason:LongRadioEndReason};
+let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,starting:false,error:mediaError,endReason};
 function pushMedia(){media?.update({status,playing:mediaPlaying,loading:mediaLoading,title:mediaTitle,episode:`${mediaEpisode} · ${index+1}/${queue.length}`,index,total:queue.length,rate})}
 /** 잠금화면 제목을 실제 회차로(링크 라디오처럼 기본 목록에 없는 회차). 화면 알림은 보내지 않는다. */
 export function setLongRadioMediaTitle(title:string,episode:string){if(title===mediaTitle&&episode===mediaEpisode)return;mediaTitle=title;mediaEpisode=episode;pushMedia()}
 function changed() {
-  snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
+  snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,starting:mediaLoading&&!playedAny&&status==='playing',error:mediaError,endReason};
   pushMedia();
   for (const fn of listeners) fn();
 }
@@ -219,7 +223,7 @@ function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number
     if (pos !== lastPos) {
       if (loadingSince && pos > 0) { note('first-pos', `${pos}ms`); loadingSince = 0; retried = -1; }
       if (pos > 0) { moved = true; skips = 0; }
-      lastPos = pos; lastAt = now; bufferSince = 0;
+      lastPos = pos; lastAt = now; bufferSince = 0; if (pos >= 0) clipPos = pos;
     } else if (s.isBuffering) {
       // Buffering counts as progress only for a while: a load that never starts must still be caught.
       if (!bufferSince) bufferSince = now;
@@ -281,7 +285,7 @@ async function playClip(sound: AudioType.Sound, at: number, token: number, maxMs
     const result = await until(sound.playAsync(), token);
     if (result === CANCELLED || token !== run) return true;
     note('play', result ? (result.isLoaded ? `playing=${result.isPlaying} buffering=${result.isBuffering}` : 'not-loaded') : 'sent');
-    if (maxMs !== undefined) loadingSince = 0; // a fake clip never reports a position
+    if (maxMs !== undefined) { loadingSince = 0; fakeAt = Date.now(); } // a fake clip never reports a position
     playedAny=true;mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;mediaError=null;changed();startDog(token);
     if(result&&(!result.isLoaded||(!result.isPlaying&&!result.isBuffering))){note('play-stopped');stalled=true;void pauseLongRadio()}
     return true;
@@ -292,7 +296,7 @@ async function playClip(sound: AudioType.Sound, at: number, token: number, maxMs
 }
 async function playPrepared(p: Prepared, token: number) {
   if (token !== run) { quiet(p.sound); return; }
-  index = p.at; between = false; mediaLoading = true; mediaPlaying = false; changed();
+  index = p.at; between = false; clipPos = 0; fakeAt = 0; mediaLoading = true; mediaPlaying = false; changed();
   note('next-ready', `#${p.at}`);
   clip = p.sound; clipFake = false;
   if (await playClip(p.sound, p.at, token)) return;
@@ -302,7 +306,7 @@ async function playPrepared(p: Prepared, token: number) {
 async function playFrom(start: number, token: number) {
   for (let i = start; i < queue.length; i++) {
     if (token !== run) return;
-    index = i; between = false; mediaLoading=true;mediaPlaying=false;loadingSince=Date.now();changed();
+    index = i; between = false; clipPos = 0; fakeAt = 0; mediaLoading=true;mediaPlaying=false;loadingSince=Date.now();changed();
     note('load', `#${i}`);
     let found: LongClip | null = null;
     try { const r = await until(Promise.resolve(resolver(queue[i])), token); if (r === CANCELLED) return; found = r; } catch { found = null; }
@@ -334,9 +338,9 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
   mediaTitle=program?.title??'긴 라디오';mediaEpisode=program?.id??'긴 라디오';
   media=createRadioMediaControls('long-radio',{
     play:()=>mediaTransport(resumeLongRadio,'playing'),pause:()=>mediaTransport(pauseLongRadio,'paused'),
-    next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(()=>seekLongRadio(index-1),'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
+    next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(previousLongRadio,'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
   const mediaSession=media;
-  queue = sentences; resolver = resolve; keepSource = keepalive; playedAny = false; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  queue = sentences; resolver = resolve; keepSource = keepalive; playedAny = false; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; clipPos = 0; fakeAt = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('start', `${sentences.length} sentences`);
   return command(async()=>{
     try{if(await until(mediaSession.ready,token)===CANCELLED)return}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}
@@ -354,13 +358,28 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
 export function seekLongRadio(to: number) {
   if (status === 'idle' || to < 0 || to >= queue.length) return Promise.resolve();
   const token = bump();
-  status = 'playing'; stalled = false;between=false;retried=-1;skips=0;endReason=null;index=to;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  status = 'playing'; stalled = false;between=false;retried=-1;skips=0;endReason=null;index=to;clipPos=0;fakeAt=0;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('seek', `#${to}`);startDog(token);
   return command(async()=>{if(token!==run)return;await setAlive(true);if(token!==run)return;await soft(keep?.playAsync());await unloadClip();if(token===run)await playFrom(to,token)});
 }
 
+/** 지금 문장에서 들은 시간(ms). 문장 사이·불러오는 중이면 0(막 시작한 셈). 멈춰 있으면 멈춘 자리. */
+export function longRadioElapsedMs(now = Date.now()) {
+  if (status === 'idle' || between) return 0;
+  if (clipFake) return fakeAt ? Math.max(0, now - fakeAt) : clipPos;
+  return Math.max(0, clipPos);
+}
+/** ⏮ (전체 플레이어·잠금화면 공통): 2초 넘게 들었으면 지금 문장 처음부터, 아니면 이전 문장. 첫 문장이면 처음부터. */
+export function previousLongRadio() {
+  if (status === 'idle') return Promise.resolve();
+  const {kind, to} = previousAction(longRadioElapsedMs(), index);
+  note('previous', `${kind} #${to}`);
+  return seekLongRadio(to);
+}
+
 export function pauseLongRadio() {
   if (status !== 'playing') return Promise.resolve();
+  if (clipFake && fakeAt) { clipPos = Date.now() - fakeAt; fakeAt = 0; }
   const token=bump();stopDog();status='paused';loadingSince=0;mediaPlaying=false;mediaLoading=false;mediaError=null;changed();
   note('pause');
   return command(async()=>{if(token!==run)return;await soft(clip?.pauseAsync(),2000);await soft(keep?.pauseAsync());await setAlive(false)});
