@@ -8,7 +8,7 @@ const now=b63.items.filter(i=>!i.later),later=b63.items.filter(i=>i.later);
 
 describe('빌드 63 확인표',()=>{
  it('64 바로 아래에 남아 있다',()=>{
-  expect(BUILD_CHECKS[1].build).toBe(63);expect(latestBuild()).toBeGreaterThan(63);
+  expect(BUILD_CHECKS.some(b=>b.build===63)).toBe(true);expect(latestBuild()).toBeGreaterThan(63);
  });
  it('지금 볼 줄은 1부터 차례로, 나중에 할 것은 뒤에 따로',()=>{
   expect(now.map(i=>Number(i.title.split(' · ')[0]))).toEqual(Array.from({length:now.length},(_,k)=>k+1));

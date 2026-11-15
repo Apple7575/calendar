@@ -7,7 +7,6 @@ const mockNav={navigate:jest.fn(),goBack:jest.fn()},mockUpdate=jest.fn(async(_fn
 jest.mock('@react-native-async-storage/async-storage',()=>({getItem:jest.fn(async(k:string)=>mockStore.get(k)??null),setItem:jest.fn(async(k:string,v:string)=>{mockStore.set(k,v)})}));
 jest.mock('../lib/aiHelper',()=>({invokeHelper:jest.fn()}));
 jest.mock('expo-clipboard',()=>({getStringAsync:jest.fn(async()=>'https://youtu.be/dQw4w9WgXcQ')}));
-jest.mock('../features/videos/TodayVideosCard',()=>({TodayVideosCard:()=>null}));
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
 jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({update:mockUpdate})}));
@@ -40,7 +39,7 @@ afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=nul
 
 test('empty tab: link field, save button, empty state, no review area',async()=>{
  await renderer.act(async()=>{tree=renderer.create(<LearnHomeScreen/>)});
- expect(tree.root.findByType('Page').props.title).toBe('배움');
+ expect(tree.root.findByType('Page').props.title).toBe('링크 저장');
  expect(tree.root.findAllByType('Empty')).toHaveLength(1);
  expect(texts()).not.toContain('오늘 복습할 카드');
  expect(byLabel('저장')[0].props.disabled).toBe(true);
