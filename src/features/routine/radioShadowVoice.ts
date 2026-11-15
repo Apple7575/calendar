@@ -8,7 +8,11 @@ import {claimStudyAudio} from '../../lib/studyAudioFocus';
  */
 export function deleteShadowTake(uri:string|null|undefined){
  if(!uri)return;
- try{const {File}=require('expo-file-system') as typeof import('expo-file-system');const file=new File(uri);if(file.exists)file.delete()}catch{/* already gone */}
+ try{
+  const {File,Paths}=require('expo-file-system') as typeof import('expo-file-system');
+  if(!uri.startsWith(Paths.cache.uri))return; // only the recognizer's cache file, never anything else on the phone
+  const file=new File(uri);if(file.exists)file.delete();
+ }catch{/* already gone */}
 }
 
 type Sound={unloadAsync:()=>Promise<unknown>;playAsync:()=>Promise<unknown>};

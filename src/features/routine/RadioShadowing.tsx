@@ -44,6 +44,8 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
  const session=useRef<RadioSpeechSession|null>(null),alive=useRef(true),confirming=useRef<RadioSpeechSession|null>(null);
  /** take: 확인 전 이번 말하기의 녹음. kept: 확인한 가장 최근 한 번(내 목소리 버튼). */
  const take=useRef<string|null>(null),kept=useRef<string|null>(null);
+ /** 녹음이 말하기를 망친 적이 있으면 이 화면에서는 녹음 없이 말한다. */
+ const noRecord=useRef(false);
  const draining=useRef<Promise<boolean>>(Promise.resolve(true));
  const confirmRef=useRef<()=>Promise<void>>(async()=>{});
  const info=usePopoverAnchor(),settings=usePopoverAnchor();
@@ -61,7 +63,7 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
  useEffect(()=>{alive.current=true;return()=>{leave();alive.current=false}},[leave]);
  useFocusEffect(useCallback(()=>()=>{leave()},[leave]));
  useEffect(()=>registerStudyAudio(owner,async()=>{await player.current!.stop();if(alive.current)setVoicePlaying(false)}),[owner]);
- useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state!=='active'){leave();setReading(false);setListening(false);setAwaiting(false);setPending(false);setError('연습을 멈췄어요. 다시 시작해 주세요.')}});return()=>sub.remove()},[leave]);
+ useEffect(()=>{const sub=AppState.addEventListener('change',state=>{if(state==='background'){leave();setReading(false);setListening(false);setAwaiting(false);setPending(false);setError('연습을 멈췄어요. 다시 시작해 주세요.')}});return()=>sub.remove()},[leave]);
  useEffect(()=>{if(!canStart){void cancel();void player.current!.stop();setVoicePlaying(false);setReading(false);setListening(false);setAwaiting(false);setPending(false)}},[canStart,cancel]);
  useEffect(()=>{if(!listening)return;const timer=setTimeout(()=>{void cancel();setListening(false);setAwaiting(false);setError('30초가 지나 연습을 멈췄어요. 말하기를 다시 눌러 주세요.')},30000);return()=>clearTimeout(timer)},[listening,cancel]);
  const line=lines[at];
@@ -82,21 +84,35 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
   if(pending||awaiting||!canStart)return;
   const module=radioSpeechModule();
   if(!module){setError(`${langName} 기기 내 음성 인식은 지원하는 아이폰 빌드에서 사용할 수 있어요.`);return}
+  await speak(module,!noRecord.current,false);
+ };
+ const speak=async(module:NonNullable<ReturnType<typeof radioSpeechModule>>,record:boolean,retried:boolean)=>{
   dropVoice();
-  const stopping=cancel(),token=commandEpoch.current;setPending(true);setAwaiting(true);setHeard('');setConfirmed(false);setError('');
+  const stopping=cancel(),token=commandEpoch.current;setPending(true);setAwaiting(true);setHeard('');setConfirmed(false);if(!retried)setError('');
   const mine=()=>alive.current&&session.current===current;
   const current:RadioSpeechSession=createRadioSpeechSession(module,text=>{if(mine())setHeard(text)},message=>{if(mine())setError(message)},()=>{
    if(!mine()||confirming.current===current)return;
    setListening(false);
+   if(current.recording()&&current.failed())noRecord.current=true;
+   if(current.errored()){session.current=null;dropTake();setAwaiting(false);if(!current.text())setError(previous=>previous||'들린 말이 없어요. 말하기를 눌러 다시 시도해 주세요.');return} // 오류로 끝난 말은 확인하지 않고 들린 말만 보인다
    if(current.text())void confirmRef.current(); // 말을 멈추면 인식이 저절로 끝난다: 들린 말을 그대로 확인
    else{session.current=null;dropTake();setAwaiting(false);setError(previous=>previous||'들린 말이 없어요. 말하기를 눌러 다시 시도해 주세요.')}
-  },program.lang==='en'?'en-US':'ja-JP',{record:true,onAudio:uri=>{if(mine()){if(take.current&&take.current!==uri)deleteShadowTake(take.current);take.current=uri}else deleteShadowTake(uri)}});
+  },program.lang==='en'?'en-US':'ja-JP',{record,onAudio:uri=>{if(mine()){if(take.current&&take.current!==uri)deleteShadowTake(take.current);take.current=uri}else deleteShadowTake(uri)}});
   session.current=current;
   try{
    if(!await stopping||!alive.current||token!==commandEpoch.current){if(alive.current&&session.current===current){session.current=null;setAwaiting(false)}void current.cancel();return}
    await reader.current!.stop();setReading(false);await stopVoice();await pauseLongRadio();await stopRadio();
    const active=await current.start();if(active&&mine()&&token===commandEpoch.current)setListening(true);
-  }catch(e){void current.cancel();if(alive.current&&session.current===current){session.current=null;dropTake();setAwaiting(false);setListening(false);setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}}
+  }catch(e){
+   if(record)noRecord.current=true;
+   const retry=record&&current.failed()&&!retried&&alive.current&&token===commandEpoch.current;
+   if(alive.current&&session.current===current){session.current=null;dropTake();setAwaiting(false);setListening(false);setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
+   if(!retry){void current.cancel();return}
+   try{await current.cancel()}catch{/* still draining: the retry reports busy */}
+   if(!alive.current||token!==commandEpoch.current)return;
+   setError('이번엔 내 목소리 녹음 없이 진행해요.');
+   await speak(module,false,true); // 녹음이 문제였을 수 있으니 한 번만 바로 녹음 없이 다시
+  }
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
  };
  /** [다 했어요]: 인식을 마치고 들린 말을 보인다. 녹음이 있으면 내 목소리 버튼이 생긴다. */
@@ -105,7 +121,9 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
   try{
    const text=await current.finish();if(!alive.current||session.current!==current||token!==commandEpoch.current)return;
    session.current=null;confirming.current=null;setListening(false);setAwaiting(false);await Audio.setAudioModeAsync(playbackAudioMode());
+   if(current.recording()&&current.failed())noRecord.current=true;
    if(!text.trim()){dropTake();setError('들린 말이 없어요. 말하기를 눌러 다시 시도해 주세요.');return}
+   if(current.errored()){dropTake();setHeard(text);return} // 오류로 끝난 말: 들린 말만 보이고 확인·녹음은 하지 않는다
    setHeard(text);setConfirmed(true);
    const uri=take.current;take.current=null;if(uri&&current.recording()){kept.current=uri;setVoice(uri)}else deleteShadowTake(uri);
   }catch(e){if(alive.current&&session.current===current){session.current=null;confirming.current=null;dropTake();setAwaiting(false);setListening(false);setError(e instanceof Error?e.message:'음성 인식 종료를 확인하지 못했어요.')}}
@@ -115,6 +133,7 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
  const playVoice=async()=>{
   const uri=kept.current;if(!uri)return;
   if(voicePlaying){await stopVoice();return}
+  if(!canStart)return;
   setError('');
   try{await reader.current!.stop();setReading(false);await pauseLongRadio();await stopRadio();setVoicePlaying(true);await player.current!.play(uri,()=>{if(alive.current)setVoicePlaying(false)})}
   catch{if(alive.current){setVoicePlaying(false);setError('내 목소리를 재생하지 못했어요.')}}
@@ -159,7 +178,7 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
    <View style={s.bottom}>
     <View ref={info.ref} collapsable={false}><SmallIcon label="연습 안내 보기" icon="information-circle-outline" onPress={info.show}/></View>
     {awaiting?<Pressable accessibilityRole="button" accessibilityLabel="발화 취소" onPress={()=>{void cancel();setPending(false);setListening(false);setAwaiting(false);setHeard('');setError('취소했어요.')}} style={s.middle}><Text style={s.cancelText}>취소</Text></Pressable>
-     :voice?<GlassButton dark pill icon={voicePlaying?'stop':'play'} text="내 목소리" label={voicePlaying?'내 목소리 멈추기':'방금 말한 내 목소리 듣기'} disabled={pending} onPress={()=>void playVoice()}/>:<View style={s.middle}/>}
+     :voice?<GlassButton dark pill icon={voicePlaying?'stop':'play'} text="내 목소리" label={voicePlaying?'내 목소리 멈추기':'방금 말한 내 목소리 듣기'} disabled={pending||!canStart} onPress={()=>void playVoice()}/>:<View style={s.middle}/>}
     {hasKo?<View ref={settings.ref} collapsable={false}><SmallIcon label="보기 설정" icon="options-outline" onPress={settings.show}/></View>:<View style={s.side}/>}
    </View>
   </View>

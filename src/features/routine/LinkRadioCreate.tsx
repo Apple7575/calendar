@@ -61,7 +61,7 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
   <View style={s.header}><GlassButton icon="chevron-back" label="뒤로" onPress={back}/>{step==='edit'?<Pressable accessibilityRole="switch" accessibilityState={{checked:showKo}} accessibilityLabel="한글 해석 보기" onPress={()=>setShowKo(v=>!v)} style={[s.small,{borderColor:c.border,backgroundColor:c.card}]}><Text style={{color:c.text,fontSize:13,fontWeight:'700'}}>{showKo?'한글 숨김':'한글 보기'}</Text></Pressable>:null}</View>
   <Text accessibilityRole="header" style={[s.big,{color:c.text}]}>{title}</Text>
  </View>;
- const choice=(on:boolean)=>[s.choice,{borderColor:c.border,backgroundColor:on?c.primarySoft:c.card}];
+ const choice=(on:boolean)=>[s.choice,{borderColor:on?c.primary:c.border,backgroundColor:on?c.primarySoft:c.card}]; // 고른 칸은 얇은 보라 테두리
 
  if(step==='link'){
   const programs:{id:LinkProgramId;title:string;sub:string}[]=[

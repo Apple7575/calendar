@@ -12,7 +12,7 @@ jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native
 const mockClips:{source:any;status:any;update:(s:any)=>void;unloadAsync:jest.Mock}[]=[];
 jest.mock('expo-av',()=>({Audio:{PitchCorrectionQuality:{High:'spectral'},setAudioModeAsync:jest.fn(async()=>{}),Sound:{createAsync:jest.fn(async(source:any,status:any,update:(s:any)=>void)=>{const unloadAsync=jest.fn(async()=>{});mockClips.push({source,status,update,unloadAsync});return {sound:{unloadAsync,playAsync:jest.fn(async()=>({isLoaded:true}))},status:{isLoaded:true}}})}}}));
 const mockDeleted:string[]=[];
-jest.mock('expo-file-system',()=>({File:class{uri:string;constructor(uri:string){this.uri=uri}get exists(){return !mockDeleted.includes(this.uri)}delete(){mockDeleted.push(this.uri)}}}));
+jest.mock('expo-file-system',()=>({Paths:{cache:{uri:'file:///cache/'}},File:class{uri:string;constructor(uri:string){this.uri=uri}get exists(){return !mockDeleted.includes(this.uri)}delete(){mockDeleted.push(this.uri)}}}));
 // Reviewed Korean for the split fixture only (shadowLines takes 한글 뜻 from reviewed entries).
 jest.mock('../../assets/radio/translations/n2-jp-ko-reviewed-20261112.json',()=>({entries:[{programId:'n2-fx',sentenceId:'n2-fx-s001',reviewed:true,ja:'皆さん、こんにちは。',ko:'안녕하세요.'},{programId:'n2-fx',sentenceId:'n2-fx-s002',reviewed:true,ja:'今日は勉強します。',ko:'오늘은 공부해요.'}]}));
 jest.mock('../../assets/radio/n2SentenceAudio',()=>({n2SentenceAudio:{'n2-fx/s001':701},radioPrepAudio:{}}));
@@ -127,11 +127,13 @@ test('own voice: after an attempt with a recording a 내 목소리 button plays 
  await press('말하기 시작');await say('今日');await press('다 했어요');expect(by('방금 말한 내 목소리 듣기')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());tree=null;expect(mockDeleted).toContain('file:///cache/take-4.wav');expect(mockDeleted).toHaveLength(4);
 });
-test('own voice is deleted when the app goes to the background; listening again keeps it',async()=>{
+test('own voice is deleted when the app goes to the background (not on inactive); listening again keeps it',async()=>{
  const handlers:((s:string)=>void)[]=[],original=AppState.addEventListener;(AppState as any).addEventListener=(_e:string,fn:(s:string)=>void)=>{handlers.push(fn);return {remove:()=>{}}};
  try{
   await mount(split);await press('말하기 시작');await say('皆さん');await press('다 했어요');
   await press('한 문장 듣기');await renderer.act(async()=>mockClips.at(-1)!.update({isLoaded:true,didJustFinish:true}));expect(by('방금 말한 내 목소리 듣기')).toBeTruthy();expect(mockDeleted).toEqual([]);
+  await renderer.act(async()=>handlers.forEach(fn=>fn('inactive'))); // the permission prompt makes the app inactive: practice keeps going
+  expect(by('방금 말한 내 목소리 듣기')).toBeTruthy();expect(mockDeleted).toEqual([]);
   await renderer.act(async()=>handlers.forEach(fn=>fn('background')));
   expect(mockDeleted).toEqual(['file:///cache/take-1.wav']);expect(by('방금 말한 내 목소리 듣기')).toBeUndefined();expect(text()).toContain('연습을 멈췄어요.');
  }finally{(AppState as any).addEventListener=original}
@@ -155,4 +157,31 @@ test('blocked while the focus timer runs (canStart false): both buttons are off 
 test('without the native recognizer (web) speaking explains where it works',async()=>{
  const {Platform}=require('react-native'),os=Platform.OS;Platform.OS='web';
  try{await mount();await press('말하기 시작');expect(text()).toContain('지원하는 아이폰 빌드에서 사용할 수 있어요');expect(mockSpeech.start).not.toHaveBeenCalled()}finally{Platform.OS=os}
+});
+
+const recorderError=()=>renderer.act(async()=>{mockNativeState='inactive';mockEvents.get('error')?.({error:'audio-capture'});mockEvents.get('end')?.({})});
+test('a recorder error mid-turn shows what was heard without confirming, and the next turn goes without recording',async()=>{
+ await mount();await press('말하기 시작');await say('皆さん');await recorderError();
+ expect(text()).toContain('皆さん');expect(text()).not.toContain('들린 말을 확인했어요.');expect(by('방금 말한 내 목소리 듣기')).toBeUndefined();expect(enabled('말하기 시작')).toBe(true);
+ await press('말하기 시작');expect(mockSpeech.start.mock.calls.at(-1)![0]).toEqual(expect.objectContaining({recordingOptions:{persist:false}}));
+ await say('皆さん');await press('다 했어요');expect(text()).toContain('들린 말을 확인했어요.');expect(by('방금 말한 내 목소리 듣기')).toBeUndefined();
+});
+test('a recorder error at start retries once at once without recording and says so',async()=>{
+ mockSpeech.start.mockImplementationOnce((options:any)=>{mockPersist=!!options?.recordingOptions?.persist;mockNativeState='inactive';mockEvents.get('error')?.({error:'audio-capture'});mockEvents.get('end')?.({})});
+ await mount();await press('말하기 시작');
+ expect(mockSpeech.start).toHaveBeenCalledTimes(2);expect(mockSpeech.start.mock.calls[0][0].recordingOptions.persist).toBe(true);expect(mockSpeech.start.mock.calls[1][0]).toEqual(expect.objectContaining({recordingOptions:{persist:false}}));
+ expect(text()).toContain('이번엔 내 목소리 녹음 없이 진행해요.');expect(enabled('다 했어요')).toBe(true);
+ await say('猫です');await press('다 했어요');expect(text()).toContain('猫です');expect(text()).toContain('들린 말을 확인했어요.');
+});
+test('own-voice playback is off while the focus timer blocks practice',async()=>{
+ await mount();await press('말하기 시작');await say('皆さん');await press('다 했어요');expect(enabled('방금 말한 내 목소리 듣기')).toBe(true);
+ await renderer.act(async()=>tree.update(<RadioShadowing program={program} initialIndex={0} canStart={false} onExit={jest.fn()}/>));
+ const glass=tree.root.findAll((n:any)=>n.props.label==='방금 말한 내 목소리 듣기'&&typeof n.props.onPress==='function')[0];expect(glass.props.disabled).toBe(true);
+ const before=mockClips.length;await renderer.act(async()=>glass.props.onPress()); // even a stray press does nothing
+expect(mockClips).toHaveLength(before);
+});
+test('deleteShadowTake only touches the cache folder',()=>{
+ const {deleteShadowTake}=require('../features/routine/radioShadowVoice');
+ deleteShadowTake('file:///documents/diary.m4a');deleteShadowTake(null);expect(mockDeleted).toEqual([]);
+ deleteShadowTake('file:///cache/take-9.wav');expect(mockDeleted).toEqual(['file:///cache/take-9.wav']);
 });
