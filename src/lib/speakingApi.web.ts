@@ -1,13 +1,19 @@
 import {claimSpeakingCall} from './speakingCalls';
 import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
+import type {SpeakingCoachResult} from './speakingApi';
 
 /** Web preview only: sample replies with no server, so the flow can be looked at. It never sends anything. */
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 const wait=()=>new Promise(r=>setTimeout(r,500));
-export async function coachSpeakingAnswer(day:string,_question:string,_answer:string,style:{language?:string;coach?:string}={}):Promise<{feedback:SpeakingFeedback;verdict:SpeakingVerdict}>{
+export async function coachSpeakingAnswer(day:string,_question:string,_answer:string,style:{language?:string;coach?:string}={},previous?:string):Promise<SpeakingCoachResult>{
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
  await wait();
- return {feedback:{good:'[예시] 역할을 먼저 말하고 이유를 이어서 설명한 순서가 분명했어요.',missed:style.coach==='reflect'?'[예시] 다른 사람의 입장에서 보면 어떻게 달라질지도 생각해 볼 수 있어요.':'[예시] 직접 겪은 사례가 무엇이었는지는 말하지 않았어요.',followUp:'[예시] 방금 말한 문제 정의를 실제로 해 본 적이 있나요?'},verdict:{relevant:true,repetitive:false}};
+ return {feedback:{good:'[예시] 역할을 먼저 말하고 이유를 이어서 설명한 순서가 분명했어요.',missed:style.coach==='reflect'?'[예시] 다른 사람의 입장에서 보면 어떻게 달라질지도 생각해 볼 수 있어요.':'[예시] 직접 겪은 사례가 무엇이었는지는 말하지 않았어요.',followUp:'[예시] 방금 말한 문제 정의를 실제로 해 본 적이 있나요?'},verdict:{relevant:true,repetitive:false},improved:'[예시] 저는 팀에서 일정 관리를 맡았고, 그 이유는 마감이 자주 밀렸기 때문입니다. 그래서 주간 점검 표를 만들었고, 결과적으로 늦어지는 일이 줄었습니다.',...(style.language==='ja-JP'?{improvedKo:'[예시] 일정 관리를 맡아 점검 표를 만들었어요.'}:{}),scores:{content:3,structure:4,delivery:3},progress:previous?'[예시] 지난번보다 이유가 분명해졌고, 결과 숫자는 아직 빠졌어요.':''};
+}
+export async function askModelAnswer(day:string,_question:string,style:{language?:string}={}):Promise<{model:string;modelKo?:string}>{
+ if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
+ await wait();
+ return {model:'[예시] 먼저 결론을 말하고, [내 경험: 맡았던 역할]을 이유와 함께 설명한 뒤, 결과와 배운 점으로 마무리합니다.',...(style.language==='ja-JP'?{modelKo:'[예시] 결론, 경험, 결과 순서로 말해요.'}:{})};
 }
 export async function checkSpeakingFollowUp(day:string,_question:string,_answer:string,_followUp:string,_followUpAnswer:string,_style:object={}):Promise<SpeakingVerdict>{
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
