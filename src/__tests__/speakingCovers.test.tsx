@@ -9,8 +9,12 @@ const renderer=require('react-test-renderer');
 
 describe('speaking covers',()=>{
  test('every built-in topic has its own drawn cover, packs share the pack cover, unknown topics the default one',()=>{
-  const keys=SPEAKING_TOPICS.map(t=>speakingCoverId(t.id));
-  expect(keys).toEqual(SPEAKING_TOPICS.map(t=>'speaking:'+t.id));
+  // 11/16 새 주제 넷(인성 면접·내 프로젝트 설명·오늘 있었던 일·1분 발표)은 표지 이미지가 따로 오기 전까지 기본 표지.
+  const fresh=['personality-interview','my-project','today-story','one-minute'],drawn=SPEAKING_TOPICS.filter(t=>!fresh.includes(t.id));
+  for(const id of fresh)expect(speakingCoverId(id)).toBe('speaking:default');
+  expect(speakingCoverId('today-story@ja-JP')).toBe('speaking:default');
+  const keys=drawn.map(t=>speakingCoverId(t.id));
+  expect(keys).toEqual(drawn.map(t=>'speaking:'+t.id));
   for(const k of keys)expect(radioCoverKey(k)).toBe(k);
   expect(new Set(keys.map(coverTint)).size).toBe(keys.length);
   expect(speakingCoverId('pack-ko-abc')).toBe('speaking:pack');

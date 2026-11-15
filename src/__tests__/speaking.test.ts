@@ -42,7 +42,7 @@ describe('the topic list',()=>{
 
 describe('the other topics',()=>{
  test('are in the order asked, with a question source each',()=>{
-  expect(SPEAKING_TOPICS.map(t=>t.title)).toEqual(['임원 면접','기술 면접','일본어 말하기','전기공사기사','삶과 생각','영어 면접 꼬리 질문','기타']);
+  expect(SPEAKING_TOPICS.map(t=>t.title)).toEqual(['임원 면접','인성 면접','기술 면접','일본어 말하기','전기공사기사','삶과 생각','영어 면접','내 프로젝트 설명','오늘 있었던 일','1분 발표','기타']);
  });
  test('Japanese is spoken and recognised in Japanese and counts double',()=>{
   const ja=speakingTopic('japanese')!;

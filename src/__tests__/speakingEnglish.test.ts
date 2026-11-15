@@ -1,5 +1,5 @@
-// Idea #15: English interview follow-ups. One résumé line (never the résumé) becomes an English interview question;
-// the lead answers in English, gets Korean coaching and an English follow-up, inside the same 100-a-day AI limit.
+// Idea #15: English interview. 11/16: no résumé line any more; the AI asks as a US or Australian hiring interviewer (kind picked by
+// the scope chips). The lead answers in English, gets Korean coaching and an English follow-up, inside the same 100-a-day AI limit.
 import {EN_STYLE,KO_STYLE,feedbackSchema,languageStyle,maxCompletionTokens,validFeedback} from '../../supabase/functions/_shared/speakingFeedback';
 import {emptyData,routineDay} from '../lib/routineModel';
 import {saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,speakingRecords} from '../lib/speaking';
@@ -18,19 +18,18 @@ const settled=(answer:string,followUp?:string)=>{
 const letters=(n:number)=>{let x=12345;return Array.from({length:n},()=>{x=(x*1103515245+12345)%2147483648;return String.fromCharCode(97+Math.floor(x/65536)%26)}).join('')};
 
 describe('the topic',()=>{
- test('is listed before 기타, spoken and recognised in English, and asks for one résumé line',()=>{
-  expect(SPEAKING_TOPICS.map(t=>t.id).slice(-2)).toEqual(['english-interview','other']);
-  expect(en).toMatchObject({title:'영어 면접 꼬리 질문',language:'en-US',askTopic:true,ask:{label:'이력서 문장 한 줄',maxLength:80}});
+ test('keeps its id, is spoken and recognised in English, and asks for nothing: the AI writes the question',()=>{
+  expect(SPEAKING_TOPICS.map(t=>t.id)).toContain('english-interview');
+  expect(en).toMatchObject({title:'영어 면접',caption:'AI가 질문해요',description:'미국·호주 면접관이 묻는 질문에 영어로 답해요',language:'en-US'});
+  expect(en.askTopic).toBeUndefined();expect(en.ask).toBeUndefined();expect(en.notice).toBeUndefined();
  });
- test('the brief makes the AI probe the line in English as a hiring interviewer, within the server brief limit',()=>{
+ test('the brief makes the AI ask in English as a US or Australian hiring interviewer, the kind picked by the scope chips',()=>{
   expect(en.aiBrief).toMatch(/in English/);
-  expect(en.aiBrief).toMatch(/what the speaker did personally/);
-  expect(en.aiBrief).toMatch(/where a number came from/);
+  expect(en.aiBrief).toMatch(/US or Australian hiring interviewer/);
+  for(const k of ['behavioral','technical explanation','motivation','situational'])expect(en.aiBrief).toContain(k);
+  for(const c of ['인성','기술','지원 동기','상황 대처'])expect(en.aiBrief).toContain(c);
+  expect(en.aiBrief).not.toMatch(/résumé/);
   expect(en.aiBrief!.length).toBeLessThanOrEqual(600);
- });
- test('tells the lead to leave out company names and personal details, and that only the line is sent',()=>{
-  expect(en.notice).toMatch(/개인정보는 빼고/);
-  expect(en.notice).toMatch(/한 줄만 AI에 보내요/);
  });
 });
 
@@ -59,6 +58,7 @@ describe('the server reply for en-US',()=>{
   expect(EN_STYLE).toMatch(/Write good and missed in polite Korean/);
   expect(EN_STYLE).toMatch(/Write followUp in English/);
   expect(EN_STYLE).toMatch(/what they did personally/);
+  expect(EN_STYLE).not.toMatch(/résumé/);
   // Sophie review: the reply check allows 150, and two English sentences pass that easily.
   expect(EN_STYLE).toMatch(/followUp is one question of at most 120 characters/);
   expect(languageStyle('ko-KR')).toBe(KO_STYLE);
@@ -81,7 +81,7 @@ describe('what the function sends',()=>{
   return {status:res.status,sent};
  };
  const line='Cut CI time by 40% by splitting the test suite into parallel shards and caching dependencies across runs.';
- test('a résumé line of up to 200 characters is taken as the topic, and only it and the brief are sent',async()=>{
+ test('an old app still sending a résumé line of up to 200 characters gets its question, and only it and the brief are sent',async()=>{
   const {status,sent}=await run({mode:'question',topic:line,brief:en.aiBrief},JSON.stringify({question:'How did you measure the 40%?'}));
   expect(status).toBe(200);
   expect(JSON.parse(sent[0].messages[1].content)).toEqual({topic:line,brief:en.aiBrief,avoid:''});

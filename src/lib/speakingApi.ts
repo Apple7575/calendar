@@ -5,6 +5,9 @@ import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
 import {SPEAK_MAX,UNKNOWN_MODE_MESSAGE} from '../../supabase/functions/_shared/speakingSpeech';
 import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,isQuestionCount,type QuestionCount} from '../../supabase/functions/_shared/speakingQuestions';
+import {clipScope,guideKeyForTopic,INTERVIEWER_ASK_MAX,isGuideKey,validStructureCheck,type GuideKey,type SpeakingScope,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
+import {cleanRuby,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
+import {cleanParts,cleanProjects,type ArchiveModelPart} from './speakingArchive';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
@@ -37,9 +40,51 @@ const koLines=(d:any,style:SpeakingCoachStyle)=>{
  if(fine(d?.followUpKo,150))out.followUpKo=d.followUpKo;
  return out;
 };
-export type SpeakingCoachStyle={language?:SpeakingLanguage;coach?:'reflect'};
+/**
+ * How to coach. 11/16 (all optional, an old server ignores them):
+ * - topicId: the topic (or 'today-story@ja-JP' variant) whose answer guide shapes the model answer and the coach's structure check.
+ *   Send it for every topic, including 기타·packs·link questions (the server then picks exec/tech/prep and returns guideKey).
+ * - guide: for 기타/packs, the guideKey already returned for this question, so the model answer and the coach use the same guide.
+ * - ruby: Japanese only; furigana is asked for unless ruby is false (the level setting only changes what is shown, so keep asking).
+ */
+export type SpeakingCoachStyle={language?:SpeakingLanguage;coach?:'reflect';topicId?:string;guide?:GuideKey;ruby?:boolean};
 export type SpeakingScores={content:number;structure:number;delivery:number};
-export type SpeakingCoachResult={feedback:SpeakingFeedback;verdict:SpeakingVerdict;improved?:string;improvedKo?:string;scores?:SpeakingScores;progress?:string};
+export type SpeakingCoachResult={feedback:SpeakingFeedback;verdict:SpeakingVerdict;improved?:string;improvedKo?:string;scores?:SpeakingScores;progress?:string;
+ /** 11/16, only from a new server and only when topicId was sent. structureCheck: one per guide part, in order. */
+ guideKey?:GuideKey;structureCheck?:StructureCheckItem[];interviewerAsk?:string;
+ /** 11/16 Japanese furigana. improvedRuby joins to improved, answerRuby to the answer text that was sent. */
+ improvedRuby?:RubySeg[];answerRuby?:RubySeg[]};
+/** The model answer. parts: labelled paragraphs of the topic guide (with ruby for Japanese); model is them joined, as before. */
+export type SpeakingModelAnswer={model:string;modelKo?:string;guideKey?:GuideKey;parts?:ArchiveModelPart[];modelRuby?:RubySeg[]};
+/** Request body fields from the style: undefined left out, ruby asked for Japanese. Without new fields this is the old body. */
+function styleBody(style:SpeakingCoachStyle){
+ const {ruby,topicId,guide,...rest}=style,out:Record<string,unknown>={};
+ for(const [k,v] of Object.entries(rest))if(v!==undefined)out[k]=v;
+ if(typeof topicId==='string'&&topicId.trim())out.topicId=topicId.slice(0,100);
+ if(isGuideKey(guide))out.guide=guide;
+ if(style.language==='ja-JP'&&ruby!==false)out.ruby=true;
+ return out;
+}
+/** The guide the reply is checked against: the topic's own, else the one the server says it picked (기타). */
+const keyFor=(d:any,style:SpeakingCoachStyle):GuideKey|undefined=>{
+ const fixed=guideKeyForTopic(style.topicId);
+ return fixed!=='generic'?fixed:isGuideKey(d?.guideKey)?d.guideKey:undefined;
+};
+/** 11/16 fields. Each is taken only when well formed; an old server sends none of them and the feedback is still shown. */
+export function guideFields(d:any,style:SpeakingCoachStyle,answer:string,improved?:string):Pick<SpeakingCoachResult,'guideKey'|'structureCheck'|'interviewerAsk'|'improvedRuby'|'answerRuby'>{
+ const out:Pick<SpeakingCoachResult,'guideKey'|'structureCheck'|'interviewerAsk'|'improvedRuby'|'answerRuby'>={};
+ if(style.topicId){
+  const key=keyFor(d,style);
+  if(key)out.guideKey=key;
+  if(key&&validStructureCheck(d?.structureCheck,key))out.structureCheck=d.structureCheck.map((x:StructureCheckItem)=>({label:x.label,state:x.state}));
+  if(fine(d?.interviewerAsk,INTERVIEWER_ASK_MAX))out.interviewerAsk=d.interviewerAsk.trim();
+ }
+ if(style.language==='ja-JP'){
+  const ir=improved!==undefined?cleanRuby(d?.improvedRuby,improved):undefined;if(ir)out.improvedRuby=ir;
+  const ar=cleanRuby(d?.answerRuby,answer);if(ar)out.answerRuby=ar;
+ }
+ return out;
+}
 const score=(n:unknown)=>typeof n==='number'&&Number.isInteger(n)&&n>=1&&n<=5;
 /** v2 fields (build 67+). Each is taken only when it is well formed, so an older server or one bad field still shows the feedback. */
 export function v2Fields(d:any,style:SpeakingCoachStyle,sentPrevious=false):Pick<SpeakingCoachResult,'improved'|'improvedKo'|'scores'|'progress'>{
@@ -56,18 +101,33 @@ export function clipPrevious(text:string):string{
  if(c>=0xD800&&c<=0xDBFF)t=t.slice(0,-1);
  return t;
 }
-/** previous: the last attempt's improved answer (see clipPrevious), sent only when there is one. */
+/**
+ * previous: the last attempt's improved answer (see clipPrevious), sent only when there is one.
+ * answerRuby (Japanese) joins to exactly the answer passed here; show it only where that same text is shown.
+ */
 export async function coachSpeakingAnswer(day:string,question:string,answer:string,style:SpeakingCoachStyle={},previous?:string):Promise<SpeakingCoachResult>{
  const prev=typeof previous==='string'&&previous.trim()?clipPrevious(previous):undefined;
- const d=await call(day,{mode:'feedback',question,answer,...style,v:2,...(prev?{previous:prev}:{})});
+ const d=await call(day,{mode:'feedback',question,answer,...styleBody(style),v:2,...(prev?{previous:prev}:{})});
  if(!fine(d?.good,400)||!fine(d?.missed,400)||!fine(d?.followUp,150)||typeof d?.relevant!=='boolean'||typeof d?.repetitive!=='boolean')throw badShape();
- return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2Fields(d,style,!!prev)};
+ const v2=v2Fields(d,style,!!prev);
+ return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2,...guideFields(d,style,answer,v2.improved)};
 }
-/** A fixed model answer for one question (asked once per question; counts as one AI call). modelKo only for Japanese. */
-export async function askModelAnswer(day:string,question:string,style:SpeakingCoachStyle={}):Promise<{model:string;modelKo?:string}>{
- const d=await call(day,{mode:'model',question,...style});
+/**
+ * A fixed model answer for one question (asked once per question; counts as one AI call). modelKo only for Japanese.
+ * With style.topicId a new server writes it by the topic guide: parts (labelled paragraphs), guideKey and, for Japanese, ruby.
+ * projects: 내 프로젝트 설명 notes, so the model answer can use them.
+ */
+export async function askModelAnswer(day:string,question:string,style:SpeakingCoachStyle={},projects?:string[]):Promise<SpeakingModelAnswer>{
+ const proj=style.topicId?cleanProjects(projects):undefined;
+ const d=await call(day,{mode:'model',question,...styleBody(style),...(proj?{projects:proj}:{})});
  if(!fine(d?.model,1500))throw badShape();
- return {model:d.model,...(style.language==='ja-JP'&&fine(d?.modelKo,300)?{modelKo:d.modelKo}:{})};
+ const out:SpeakingModelAnswer={model:d.model,...(style.language==='ja-JP'&&fine(d?.modelKo,300)?{modelKo:d.modelKo}:{})};
+ if(style.topicId){
+  const key=keyFor(d,style);if(key)out.guideKey=key;
+  const parts=cleanParts(d?.parts,key);if(parts)out.parts=parts;
+ }
+ if(style.language==='ja-JP'){const r=cleanRuby(d?.modelRuby,d.model);if(r)out.modelRuby=r;}
+ return out;
 }
 export async function checkSpeakingFollowUp(day:string,question:string,answer:string,followUp:string,followUpAnswer:string,style:SpeakingCoachStyle={}):Promise<SpeakingVerdict>{
  const d=await call(day,{mode:'followup',question,answer,followUp,followUpAnswer,...style});
@@ -79,6 +139,21 @@ export async function askSpeakingQuestion(day:string,topic:string,brief?:string,
  const d=await call(day,{mode:'question',topic,brief,avoid});
  if(!fine(d?.question,300))throw badShape();
  return d.question;
+}
+/**
+ * 11/16 AI question with scope. topic·brief·avoid as askSpeakingQuestion. topicId: the topic (scope chips are checked against it).
+ * scope: from scopeRequest (speakingSettings), clipped here to the limits. projects: 내 프로젝트 설명 notes (required by a new server
+ * for 'my-project'). language: ja-JP asks for questionRuby. An old server ignores all of these and just returns the question.
+ */
+export type SpeakingQuestionRequest={topic:string;brief?:string;avoid?:string;topicId?:string;scope?:SpeakingScope;projects?:string[];language?:SpeakingLanguage;ruby?:boolean};
+export type SpeakingQuestionResult={question:string;questionRuby?:RubySeg[]};
+export async function askTopicQuestion(day:string,req:SpeakingQuestionRequest):Promise<SpeakingQuestionResult>{
+ const scope=clipScope(req.topicId,req.scope),projects=cleanProjects(req.projects),ja=req.language==='ja-JP'&&req.ruby!==false;
+ const d=await call(day,{mode:'question',topic:req.topic,brief:req.brief,avoid:req.avoid,
+  ...(req.topicId?{topicId:req.topicId.slice(0,100)}:{}),...(scope?{scope}:{}),...(projects?{projects}:{}),...(req.language?{language:req.language}:{}),...(ja?{ruby:true}:{})});
+ if(!fine(d?.question,300))throw badShape();
+ const questionRuby=req.language==='ja-JP'?cleanRuby(d?.questionRuby,d.question):undefined;
+ return {question:d.question,...(questionRuby?{questionRuby}:{})};
 }
 /** 서버가 아직 mode:'questions'를 모를 때(옛 버전). 다른 기능에는 영향이 없다. */
 export const QUESTIONS_NOT_READY='링크로 질문 만들기는 아직 준비 중이에요. 질문 직접 입력은 지금 쓸 수 있어요.';
