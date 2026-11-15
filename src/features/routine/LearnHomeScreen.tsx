@@ -12,7 +12,6 @@ import {space} from '../../theme/tokens';
 import {InfoTip} from './InfoTip';
 import {LearnReviewSection} from './LearnCards';
 import {useLearnFlow,useLearnLinks} from './useLearnLinks';
-import {TodayVideosCard} from '../videos/TodayVideosCard';
 import {Action,CardView,Copy,EmptyState,Field,Link,LoadingState,NavCard,Notice,Page,u} from './ui';
 
 type Nav=NativeStackNavigationProp<RootStackParamList>;
@@ -36,8 +35,7 @@ export function LearnHomeScreen(){
   finally{setSaving(false);}
  };
  const paste=async()=>{try{const text=await Clipboard.getStringAsync();if(text)setInput(text.trim());}catch{}};
- return <Page title="배움">
-  <TodayVideosCard/>
+ return <Page title="링크 저장">
   <LearnReviewSection items={due} onDone={item=>{void updateLearnLinks(list=>markReviewed(list,item.linkId,item.card.id,today)).catch(()=>{});}}/>
   <CardView>
    <View style={u.between}>

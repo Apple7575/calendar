@@ -7,7 +7,7 @@ import {finishDay,loadSummary,loadToday,markSummarySeen,reorder,runCurate,type D
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
-import {NOT_MADE,NEEDS_YOUTUBE,needsYoutube} from './TodayVideosCard';
+import {NOT_MADE,NEEDS_YOUTUBE,needsYoutube} from './videoRunStatus';
 import {ShortTile,VideoRow,formatMinutes,remainingSeconds} from './VideoRow';
 import {VideoSummaryCard} from './VideoSummaryCard';
 
