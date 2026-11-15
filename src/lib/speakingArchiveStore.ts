@@ -23,6 +23,8 @@ let loading:Promise<SpeakingArchive>|null=null;
 let broken=false;
 let saveBlocked=false; // couldn't back up an unreadable archive.json: never save over it this session
 let saveFailed=false;
+let recoveredFromBak=false; // archive.json was corrupt and archive.json.bak was used: keep the good .bak until archive.json is rewritten
+
 let queue:Promise<unknown>=Promise.resolve();
 const listeners=new Set<()=>void>();
 const notify=()=>listeners.forEach(l=>{try{l();}catch{}});
@@ -49,9 +51,10 @@ function backupBroken(src:{copy:(to:any)=>void}):boolean{
 export function loadArchive():Promise<SpeakingArchive>{
  if(cache)return Promise.resolve(cache);
  if(!loading)loading=(async()=>{
-  let raw:string|null=null,failed=false,src:any=null;
+  let raw:string|null=null,failed=false,src:any=null,bakFile:any=null;
   try{
    const {File}=fs(),dir=archiveDir(),f=new File(dir,JSON_NAME),bak=new File(dir,BAK_NAME);
+   bakFile=bak;
    if(f.exists){
     src=f;
     try{raw=await f.text();}catch{failed=true;}
@@ -60,10 +63,19 @@ export function loadArchive():Promise<SpeakingArchive>{
     try{raw=await bak.text();}catch{failed=true;}
    }
   }catch{failed=true;}
-  const r=failed?{archive:emptyArchive(),broken:true}:parseArchive(raw);
+  let r=failed?{archive:emptyArchive(),broken:true}:parseArchive(raw);
   broken=r.broken;
   if(r.broken){
    saveBlocked=!(src&&backupBroken(src));
+   // archive.json unreadable: the previous good copy from the atomic save may still be fine
+   if(bakFile&&src!==bakFile){
+    try{
+     if(bakFile.exists){
+      const b=parseArchive(await bakFile.text());
+      if(!b.broken){r=b;broken=false;recoveredFromBak=!saveBlocked;}
+     }
+    }catch{}
+   }
   }
   if(!cache)cache=r.archive;
   notify();
@@ -80,7 +92,10 @@ function save(a:SpeakingArchive):boolean{
   const f=new File(dir,JSON_NAME),tmp=new File(dir,JSON_NAME+'.tmp'),bak=new File(dir,BAK_NAME);
   if(tmp.exists)tmp.delete();
   tmp.create();tmp.write(JSON.stringify(a));
-  if(f.exists){
+  if(recoveredFromBak){ // archive.json is the corrupt file (already backed up): keep the good .bak
+   if(f.exists)f.delete();
+   tmp.move(new File(dir,JSON_NAME));recoveredFromBak=false;
+  }else if(f.exists){
    if(bak.exists)bak.delete();
    f.move(bak);
    try{tmp.move(new File(dir,JSON_NAME));}
@@ -90,16 +105,20 @@ function save(a:SpeakingArchive):boolean{
  }catch{saveFailed=true;return false;}
 }
 
-export function updateArchive(fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<SpeakingArchive>{
+function runUpdate(fn:(a:SpeakingArchive)=>SpeakingArchive,revertOnFail=false):Promise<{archive:SpeakingArchive;saved:boolean}>{
  const run=queue.then(async()=>{
   const cur=await loadArchive();
   let next=cur;
   try{next=fn(cur);}catch{next=cur;}
-  cache=next;save(next);notify();
-  return next;
+  const saved=save(next);
+  cache=revertOnFail&&!saved?cur:next;notify();
+  return {archive:cache,saved};
  });
  queue=run.catch(()=>{});
  return run;
+}
+export function updateArchive(fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<SpeakingArchive>{
+ return runUpdate(fn).then(r=>r.archive);
 }
 
 let migrateRun:Promise<void>|null=null;
@@ -175,17 +194,18 @@ export function audioUri(file:string):string|null{
 }
 
 export async function deleteAudio(attemptId:string):Promise<void>{
- await updateArchive(x=>{
-  const {File}=fs();
-  return {...x,attempts:x.attempts.map(y=>{
-   if(y.id!==attemptId)return y;
-   for(const au of y.audio??[]){
-    const parts=segments(au.file);if(!parts||parts[0]!==AUDIO_DIR)continue;
-    try{const f=new File(archiveDir(),...parts);if(f.exists)f.delete();}catch{}
-   }
-   const {audio:_a,...rest}=y;return rest;
-  })};
- });
+ const files:string[][]=[];
+ const r=await runUpdate(x=>({...x,attempts:x.attempts.map(y=>{
+  if(y.id!==attemptId)return y;
+  for(const au of y.audio??[]){
+   const parts=segments(au.file);if(!parts||parts[0]!==AUDIO_DIR||parts.length<2)continue;
+   files.push(parts);
+  }
+  const {audio:_a,...rest}=y;return rest;
+ })}),true);
+ if(!r.saved)throw new Error('기록을 저장하지 못했어요.'); // files stay: the archive still lists them
+ const {File}=fs();
+ for(const parts of files){try{const f=new File(archiveDir(),...parts);if(f.exists)f.delete();}catch{}}
 }
 
 export async function storageUsage(){
@@ -216,5 +236,7 @@ export async function exportArchive():Promise<void>{
  copy.write(JSON.stringify(a));
  // iOS shareAsync also resolves when the person cancels the sheet, so lastExportAt can't prove a real export.
  await Sharing.shareAsync(md.uri,{mimeType:'text/markdown',dialogTitle:'말하기 기록 내보내기'});
+ // one file per share sheet: the json (full data, re-importable) follows once the first sheet closed
+ await Sharing.shareAsync(copy.uri,{mimeType:'application/json',dialogTitle:'말하기 기록 내보내기 (json)'});
  await markExported();
 }

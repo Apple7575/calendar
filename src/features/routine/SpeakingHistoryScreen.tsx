@@ -1,4 +1,4 @@
-import React from 'react';
+import React,{useMemo} from 'react';
 import {Pressable,View} from 'react-native';
 import {questionKey,questionList,type ArchiveQuestion} from '../../lib/speakingArchive';
 import {archiveBroken,useSpeakingArchive} from '../../lib/speakingArchiveStore';
@@ -32,8 +32,11 @@ function QuestionRow({q,count,last,onPress}:{q:ArchiveQuestion;count:number;last
 /** Every question answered, newest first, with the ones due today and the marked ones on top. */
 export function SpeakingHistoryScreen({navigation}:RootScreenProps<'SpeakingHistory'>){
  const {dayKey}=useRoutine(),{archive,ready}=useSpeakingArchive();
- const list=questionList(archive,dayKey),stats:Record<string,{count:number;last:string}>={};
- for(const t of archive.attempts){const k=questionKey(t.topicId,t.question),s=stats[k]??(stats[k]={count:0,last:''});s.count++;if(t.day>s.last)s.last=t.day;}
+ const {list,stats}=useMemo(()=>{
+  const stats:Record<string,{count:number;last:string}>={};
+  for(const t of archive.attempts){const k=questionKey(t.topicId,t.question),s=stats[k]??(stats[k]={count:0,last:''});s.count++;if(t.day>s.last)s.last=t.day;}
+  return {list:questionList(archive,dayKey),stats};
+ },[archive,dayKey]);
  const right=<View style={{flexDirection:'row',alignItems:'center'}}><MoreButton label="말하기 설정" onPress={()=>navigation.navigate('SpeakingSettings')}/><Link label="닫기" onPress={()=>navigation.goBack()}/></View>;
  const section=(title:string,rows:ArchiveQuestion[],hint?:string)=>rows.length?<CardView>
   <Copy variant="section">{title}</Copy>

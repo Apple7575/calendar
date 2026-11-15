@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useState} from 'react';
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {Switch,View} from 'react-native';
 import type {ArchiveAttempt} from '../../lib/speakingArchive';
 import {archiveBroken,archiveSaveFailed,deleteAudio,exportArchive,markExported,storageUsage,updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
@@ -29,8 +29,8 @@ export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSet
  const [usage,setUsage]=useState<Usage|null>(null),[note,setNote]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const refresh=useCallback(()=>{void storageUsage().then(setUsage).catch(()=>{})},[]);
  useEffect(()=>{refresh()},[refresh,ready]);
- const recordings=archive.attempts.filter(t=>t.audio?.length).sort((a,b)=>audioBytes(b)-audioBytes(a));
- const setRecord=(on:boolean)=>void updateArchive(a=>({...a,settings:{...a.settings,record:on}})).catch(()=>{});
+ const recordings=useMemo(()=>archive.attempts.filter(t=>t.audio?.length).sort((a,b)=>audioBytes(b)-audioBytes(a)),[archive]);
+ const setRecord=(on:boolean)=>{setError('');void updateArchive(a=>({...a,settings:{...a.settings,record:on}})).then(()=>{if(archiveSaveFailed())setError('설정을 저장하지 못했어요. 다시 눌러 주세요.')}).catch(()=>setError('설정을 저장하지 못했어요. 다시 눌러 주세요.'))};
  const remove=async(id:string)=>{setError('');setNote('');try{await deleteAudio(id);setNote('녹음을 지웠어요. 글 기록은 그대로 있어요.')}catch{setError('녹음을 지우지 못했어요. 다시 눌러 주세요.')}refresh()};
  const share=async()=>{setBusy(true);setError('');setNote('');try{await exportArchive();setNote('내보내기 창을 열었어요.')}catch(e){setError(e instanceof Error?e.message:'내보내지 못했어요.')}finally{setBusy(false)}};
  const moved=async()=>{setError('');try{await markExported();setNote('옮긴 날짜를 적어 두었어요.')}catch{setError('날짜를 적지 못했어요. 다시 눌러 주세요.')}};
@@ -61,7 +61,7 @@ export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSet
   <CardView>
    <Copy variant="section">SSD로 옮기기</Copy>
    <Copy>{FILES_HOW_TO}</Copy>
-   <Copy variant="caption" muted>기록 내보내기는 글 기록을 공유 창으로 보내요. 녹음까지 옮기려면 위 방법으로 폴더째 복사해 주세요.</Copy>
+   <Copy variant="caption" muted>기록 내보내기는 글 기록(.md)을 공유 창으로 보낸 뒤, 닫으면 데이터 파일(.json)도 한 번 더 보내요. 녹음까지 옮기려면 위 방법으로 폴더째 복사해 주세요.</Copy>
    <Action secondary label="기록 내보내기" icon="share-outline" loading={busy} disabled={busy||!ready} onPress={()=>void share()}/>
    <Action secondary label="SSD로 옮겼어요" disabled={!ready} onPress={()=>void moved()}/>
   </CardView>

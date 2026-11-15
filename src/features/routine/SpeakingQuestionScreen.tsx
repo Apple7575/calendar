@@ -1,7 +1,7 @@
 import React,{useState} from 'react';
 import {Pressable,Text,View} from 'react-native';
 import {attemptsOf,newSentences,setMarked,type ArchiveAttempt} from '../../lib/speakingArchive';
-import {updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
+import {archiveSaveFailed,updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {canStartSpeaking,unsettledSpeaking} from '../../lib/speaking';
 import {speakingPace} from '../../lib/speakingReview';
 import {durationLabel} from '../../lib/speakingHistoryText';
@@ -43,7 +43,7 @@ function AttemptRow({t,n,onPress}:{t:ArchiveAttempt;n:number;onPress:()=>void}){
 /** One question across all its attempts: scores, each attempt, first vs latest, the model answer, and answering again. */
 export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'SpeakingQuestion'>){
  const key=route.params.key,{data,dayKey,ready:routineReady}=useRoutine(),{archive,ready}=useSpeakingArchive();
- const [compare,setCompare]=useState(false);
+ const [compare,setCompare]=useState(false),[saveError,setSaveError]=useState('');
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
  const q=archive.questions[key],list=attemptsOf(archive,key);
  if(!ready)return <Page title="질문 기록" right={close}><LoadingState label="기록을 여는 중이에요"/></Page>;
@@ -52,13 +52,14 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
  const open=unsettledSpeaking(data),blocked=!canStartSpeaking(data),marked=!!q.marked;
  return <Page title="질문 기록" right={close} footer={<View style={{gap:space.xxs}}>
   <Action label="다시 답하기" icon="mic-outline" disabled={!routineReady||!!open||blocked} onPress={()=>navigation.navigate('SpeakingSession',{topicId:q.topicId,question:q.question})}/>
-  <Action secondary label={marked?'다시 연습 표시 풀기':'다시 연습할래요'} onPress={()=>void updateArchive(a=>setMarked(a,key,!marked,dayKey)).catch(()=>{})}/>
+  <Action secondary label={marked?'다시 연습 표시 풀기':'다시 연습할래요'} onPress={()=>{setSaveError('');void updateArchive(a=>setMarked(a,key,!marked,dayKey)).then(()=>{if(archiveSaveFailed())setSaveError('표시를 저장하지 못했어요. 다시 눌러 주세요.')}).catch(()=>setSaveError('표시를 저장하지 못했어요. 다시 눌러 주세요.'))}}/>
  </View>}>
   <CardView>
    <Copy variant="caption" muted>{q.topicTitle}</Copy>
    <Copy {...koreanTitle.props} variant="heading" style={koreanTitle.style}>{q.question}</Copy>
    {marked?<Copy variant="caption" muted>{'다시 연습할 질문이에요'+(q.dueDay?' · '+q.dueDay+'에 다시 보여 드려요':'')}</Copy>:null}
   </CardView>
+  {saveError?<Notice tone="warning">{saveError}</Notice>:null}
   {open?<Notice tone="warning">마치지 않은 말하기가 있어요. 그걸 마친 뒤 다시 답할 수 있어요.</Notice>:blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
   {scored.length>=2?<CardView><Copy variant="section">점수 변화</Copy><SpeakingScoreChart scores={scored}/></CardView>:null}
   <CardView>

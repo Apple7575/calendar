@@ -17,7 +17,6 @@ test('stopping by hand: hints from the question and topic, one line with the set
  const stop=await startSpeakingCapture('answer','ko-KR',()=>{},()=>{},{question:'요즘 가장 재미있는 공부는?',topic:'면접 연습'});
  expect(mockStart.mock.calls[0][3]).toEqual({profile:'v2',hints:['요즘','가장','재미있는','공부는','면접','연습'],record:false});
  await expect(stop()).resolves.toEqual({text:'들은 말 전부',audio:['file:///a.wav']});
- expect(mockStart.mock.calls[0][3]).toMatchObject({record:false});
  await stop();
  const log=await loadSpeechLog();
  expect(log).toHaveLength(1);

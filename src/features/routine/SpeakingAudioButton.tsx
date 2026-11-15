@@ -2,6 +2,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import {Platform,View} from 'react-native';
 import type {AVPlaybackStatus} from 'expo-av';
 import type {AttemptAudio} from '../../lib/speakingArchive';
+import {playbackAudioMode} from '../../lib/focusNoise';
+import {claimStudyAudio,registerStudyAudio} from '../../lib/studyAudioFocus';
 import {audioUri} from '../../lib/speakingArchiveStore';
 import {space} from '../../theme/tokens';
 import {Action,Copy} from './ui';
@@ -14,14 +16,18 @@ const clock=(ms:number)=>{const s=Math.max(0,Math.floor(ms/1000));return Math.fl
 /** Plays an attempt's recording pieces in order (Apple cuts a recording every minute). Press again to stop. */
 export function SpeakingAudioButton({audio,label='내 목소리 듣기'}:{audio?:AttemptAudio[];label?:string}){
  const [playing,setPlaying]=useState(false),[elapsed,setElapsed]=useState(0),[error,setError]=useState('');
- const run=useRef<{token:number;sound:Sound|null}>({token:0,sound:null}),me=useRef<{stop:()=>void}|null>(null);
+ const run=useRef<{token:number;sound:Sound|null}>({token:0,sound:null}),stopRef=useRef<()=>void>(()=>{});
+ const me=useRef<{stop:()=>void}>(null as any);
+ if(!me.current)me.current={stop:()=>stopRef.current()}; // stable identity: the 'active' check compares it
+ const owner=useRef(Symbol('speaking-audio')).current;
  const stop=()=>{
   run.current.token++;const s=run.current.sound;run.current.sound=null;
   if(s)void s.unloadAsync().catch(()=>{});
   if(active===me.current)active=null;
   setPlaying(false);
  };
- me.current={stop};
+ stopRef.current=stop;
+ useEffect(()=>registerStudyAudio(owner,async()=>stopRef.current()),[owner]);
  useEffect(()=>()=>{run.current.token++;const s=run.current.sound;run.current.sound=null;if(s)void s.unloadAsync().catch(()=>{});if(active===me.current)active=null;},[]);
  const files=audio??[];
  if(!files.length)return null;
@@ -31,7 +37,7 @@ export function SpeakingAudioButton({audio,label='내 목소리 듣기'}:{audio?
   active?.stop();active=me.current;
   const token=++run.current.token;setError('');setElapsed(0);setPlaying(true);
   let A:typeof import('expo-av').Audio;
-  try{A=require('expo-av').Audio;await A.setAudioModeAsync({playsInSilentModeIOS:true,allowsRecordingIOS:false});}catch{if(token===run.current.token){setError('녹음을 재생하지 못했어요.');stop();}return;}
+  try{A=require('expo-av').Audio;await claimStudyAudio(owner);await A.setAudioModeAsync(playbackAudioMode());}catch{if(token===run.current.token){setError('녹음을 재생하지 못했어요.');stop();}return;}
   let offset=0;
   for(const piece of files){
    if(token!==run.current.token)return;

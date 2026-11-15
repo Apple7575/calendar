@@ -27,7 +27,7 @@ export function SpeakingScoreChart({scores}:{scores:AttemptScores[]}){
   </View>
   <View style={{flexDirection:'row',flexWrap:'wrap',gap:space.sm}}>
    {SERIES.map(s=><View key={s.key} style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}>
-    <View style={{width:16,height:3,borderRadius:2,backgroundColor:color[s.key]}}/>
+    <Svg width={22} height={6} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><Line x1={0} x2={22} y1={3} y2={3} stroke={color[s.key]} strokeWidth={2.5} strokeDasharray={s.dash} strokeLinecap="round"/></Svg>
     <Copy variant="caption">{s.label+' '+last[s.key]}</Copy>
    </View>)}
    <Copy variant="caption" muted>1~5점 · 왼쪽이 1회차</Copy>

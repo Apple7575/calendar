@@ -115,13 +115,13 @@ test('storageUsage sums text and audio sizes',async()=>{
  expect(u.audioBytes).toBe(5);expect(u.audioCount).toBe(1);expect(u.textBytes).toBeGreaterThan(0);expect(u.freeBytes).toBe(123456);
 });
 
-test('exportArchive writes md and json copy, shares the md, then sets lastExportAt',async()=>{
+test('exportArchive writes md and json copy, shares the md then the json, then sets lastExportAt',async()=>{
  const s=load();
  await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
  await s.exportArchive();
  expect(mockFiles.get(DIR+'/말하기 기록.md')).toContain('# 말하기 기록');
  expect([...mockFiles.keys()].some(k=>k.startsWith('file:///cache/')&&k.endsWith('.json'))).toBe(true);
- expect(mockShare.shared).toEqual([DIR+'/말하기 기록.md']);
+ expect(mockShare.shared).toEqual([DIR+'/말하기 기록.md','file:///cache/말하기 기록-archive.json']);
  expect((await s.loadArchive()).lastExportAt).toBeTruthy();
 });
 
@@ -241,4 +241,44 @@ test('updateArchiveWith adds a routine record the archive lacks before the patch
  await s2.updateArchiveWith([rec('x1')],a=>upsertAttempt(a,{id:'x1',improved:'고친 답'}));
  const got=(await s2.loadArchive()).attempts.find(x=>x.id==='x1');
  expect(got).toMatchObject({id:'x1',answer:'옛 답',improved:'고친 답'});
+});
+
+test('corrupt archive.json falls back to archive.json.bak, keeps a broken copy, and the first save keeps the good .bak',async()=>{
+ const good={version:1,attempts:[attempt('g1')],questions:{},settings:{record:false}};
+ mockFiles.set(DIR+'/archive.json','{bad');
+ mockFiles.set(DIR+'/archive.json.bak',JSON.stringify(good));
+ const s=load();
+ const a=await s.loadArchive();
+ expect(a.attempts.map(x=>x.id)).toEqual(['g1']);expect(s.archiveBroken()).toBe(false);
+ expect(brokenNames().map(n=>mockFiles.get(n))).toEqual(['{bad']);
+ const fs=require('expo-file-system');
+ const orig=fs.File.prototype.move;
+ const spy=jest.spyOn(fs.File.prototype,'move').mockImplementation(function(this:any,to:any){if(this.uri.endsWith('.tmp'))throw new Error('x');return orig.call(this,to);});
+ await s.updateArchive(x=>({...x,attempts:[...x.attempts,attempt('g2') as any]}));
+ spy.mockRestore();
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1); // good .bak survived the failed save
+ await s.updateArchive(x=>x);
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts.map((x:any)=>x.id)).toEqual(['g1','g2']);
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1);
+});
+
+test('deleteAudio keeps the files when the archive could not be saved',async()=>{
+ const s=load();
+ mockFiles.set('file:///cache/rec1.wav','12345');
+ const audio=await s.keepAudio('a1','2026-11-15',['file:///cache/rec1.wav']);
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1',{audio}) as any]}));
+ const fs=require('expo-file-system');
+ const spy=jest.spyOn(fs.File.prototype,'write').mockImplementation(()=>{throw new Error('disk full');});
+ await expect(s.deleteAudio('a1')).rejects.toThrow();
+ spy.mockRestore();
+ expect(mockFiles.has(DIR+'/녹음/2026-11-15/a1-1.wav')).toBe(true);
+ expect((await s.loadArchive()).attempts[0].audio).toHaveLength(1);
+});
+
+test('deleteAudio needs a file inside a 녹음 subfolder',async()=>{
+ const s=load();
+ mockFiles.set(DIR+'/녹음','x');
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1',{audio:[{file:'녹음',bytes:1}]}) as any]}));
+ await s.deleteAudio('a1');
+ expect(mockFiles.has(DIR+'/녹음')).toBe(true);
 });
