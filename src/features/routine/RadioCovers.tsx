@@ -120,22 +120,22 @@ export const COVER_TINT_FALLBACK='#2B2B30';
 export const coverTint=(id:string):string=>scenes[radioCoverKey(id)]?.sky??COVER_TINT_FALLBACK;
 export const radioCoverAnimal=(id:string)=>scenes[radioCoverKey(id)].animal;
 
-export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'tile'|'thumb'|'mini';badge?:string}){
+export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'tile'|'thumb'|'mini'|'small'|'player';badge?:string}){
  const scene=scenes[radioCoverKey(id)],wide=size==='large';
- const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='tile'?{width:150,height:150}:size==='thumb'?{width:76,height:76}:{width:46,height:46};
+ const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='tile'?{width:150,height:150}:size==='thumb'?{width:76,height:76}:size==='player'?{width:'100%' as const,aspectRatio:1}:size==='small'?{width:40,height:40}:{width:46,height:46};
  const view=wide?`-80 0 ${W+160} ${H}`:`0 0 ${W} ${H}`;
  const animal=wide?{right:'7%' as const,bottom:6,width:168,height:168}:{right:'-4%' as const,bottom:'-2%' as const,width:'62%' as const,height:'62%' as const};
- return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'?s.small:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
+ return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'||size==='small'?s.small:size==='player'?s.player:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
   <Svg width="100%" height="100%" viewBox={view} preserveAspectRatio="xMidYMid slice">
    <Rect x={-400} y={-10} width={1000} height={220} fill={scene.sky}/>
    <Ellipse cx={100} cy={196} rx={420} ry={34} fill={scene.ground}/>
    {scene.draw()}
   </Svg>
   <Image source={displayPoster(scene.animal)} style={[s.animal,animal]} resizeMode="contain" accessible={false}/>
-  {badge&&(size==='large'||size==='art')?<View style={[s.badge,{backgroundColor:scene.badge}]}><Text style={[s.badgeText,{color:scene.sky}]}>{badge}</Text></View>:null}
+  {badge&&(size==='large'||size==='art'||size==='player')?<View style={[s.badge,{backgroundColor:scene.badge}]}><Text style={[s.badgeText,{color:scene.sky}]}>{badge}</Text></View>:null}
  </View>;
 }
 const s=StyleSheet.create({
- cover:{borderRadius:16,overflow:'hidden',alignSelf:'center'},thumb:{borderRadius:12,alignSelf:'flex-start'},small:{borderRadius:10,alignSelf:'auto'},
+ cover:{borderRadius:16,overflow:'hidden',alignSelf:'center'},thumb:{borderRadius:12,alignSelf:'flex-start'},small:{borderRadius:10,alignSelf:'auto'},player:{borderRadius:14,alignSelf:'stretch'},
  animal:{position:'absolute'},badge:{position:'absolute',right:12,top:12,paddingHorizontal:9,paddingVertical:4,borderRadius:999},badgeText:{fontSize:12,fontWeight:'800',letterSpacing:.4},
 });

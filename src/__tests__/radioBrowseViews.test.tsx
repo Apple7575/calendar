@@ -19,7 +19,7 @@ jest.mock('../features/routine/RadioShadowing',()=>({RadioShadowing:()=>null}));
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title,onPress}:any)=>R.createElement(Text,{onPress},title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
-const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,...o});
+const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,endReason:null,...o});
 const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{})};
 jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:async()=>{},pauseLongRadio:()=>mockPlayer.pause(),playWordSound:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
@@ -43,6 +43,8 @@ async function mount(e:React.ReactElement){let tree:any;await renderer.act(async
 const texts=(tree:any)=>tree.root.findAllByType(Text).map((t:any)=>[t.props.children].flat().join(''));
 const byLabel=(tree:any,label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function').at(-1);
 const press=async(node:any)=>renderer.act(async()=>{node.props.onPress()});
+/** 소개 글이 몇 줄인지 알려 준다(보이지 않는 사본의 onTextLayout). 2줄을 넘어야 더 보기가 나온다. */
+const measureDesc=async(tree:any,lines:number)=>{const m=tree.root.findAll((n:any)=>n.props.testID==='program-desc-measure'&&typeof n.props.onTextLayout==='function')[0];await renderer.act(async()=>m.props.onTextLayout({nativeEvent:{lines:Array.from({length:lines},()=>({}))}}))};
 const cards=(tree:any)=>tree.root.findAll((n:any)=>n.props.testID==='continue-card'&&typeof n.props.onPress==='function');
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(async()=>{await AsyncStorage.clear();store.resetRadioProgressForTest();setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.pause].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
@@ -83,6 +85,7 @@ test('tapping a row opens the episode detail, which keeps 듣기 전 단어 and 
  await press(byLabel(tree,'이 에피소드 듣기'));
  expect(mockPlayer.start).toHaveBeenCalledWith(ep.sentences,expect.anything(),0);
  await press(byLabel(tree,'뒤로'));
+ await measureDesc(tree,3);
  expect(byLabel(tree,'소개 더 보기')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });
@@ -92,6 +95,8 @@ test('program page: big pill starts the first episode, 더 보기 expands the de
  await press(byLabel(tree,'일본어 긴 라디오 · N2 프로그램 소개'));
  expect(texts(tree).join(' ')).toContain('첫 회 듣기');
  expect(texts(tree).join(' ')).toContain('N2 · 일본어 · 에피소드');
+ await measureDesc(tree,2);expect(byLabel(tree,'소개 더 보기')).toBeUndefined(); // 잘리지 않으면 더 보기 없음
+ await measureDesc(tree,3);
  await press(byLabel(tree,'소개 더 보기'));expect(byLabel(tree,'소개 접기')).toBeTruthy();
  await press(byLabel(tree,'첫 회 듣기'));
  expect(mockPlayer.start).toHaveBeenCalledWith(n2('n2-01').sentences,expect.anything(),0);
@@ -112,7 +117,7 @@ test('player sentence changes are recorded; finishing the last sentence marks th
  expect(store.radioProgressState()['n2-09']).toMatchObject({pos:3,furthest:4});
  const last=ep.sentences.length-1;
  mockPlayer.state=snap({status:'playing',sentence:ep.sentences[last],index:last,total:ep.sentences.length});await renderer.act(async()=>tree.update(el()));
- mockPlayer.state=snap();await renderer.act(async()=>tree.update(el()));
+ mockPlayer.state=snap({endReason:'finished'});await renderer.act(async()=>tree.update(el()));
  expect(store.radioProgressState()['n2-09']).toMatchObject({pos:0,furthest:ep.sentences.length});
  await renderer.act(async()=>tree.unmount());
  expect(JSON.parse(await AsyncStorage.getItem(store.RADIO_PROGRESS_KEY))['n2-09'].furthest).toBe(ep.sentences.length);

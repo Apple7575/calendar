@@ -7,6 +7,7 @@ import {coverOf} from '../radioPodcast';
 import {ArtHero} from './ArtHero';
 import {episodeRowTag} from './EpisodeRow';
 import {ProgressPill} from './ProgressPill';
+import type {Anchor} from './GlassPopover';
 import {episodeProgress,pillLabel,type RadioProgress} from './radioPodcastModel';
 
 /** 회차 소개 두 줄: 앞 문장들의 한국어 뜻(없으면 원제). 따로 쓴 소개 글이 없어서 대본 첫머리로 대신한다. */
@@ -20,15 +21,15 @@ export function detailPill(program:LongProgram,progress:RadioProgress,playing:bo
 }
 
 /** 4. 회차 상세: 아트 + 대표색, 큰 알약 하나, 회차 소개 2줄, 듣기 전 단어(children). */
-export function EpisodeDetailView({program,programName,progress,playing,onBack,onPlay,notice,children}:{program:LongProgram;programName:string;progress:RadioProgress;playing:boolean;onBack:()=>void;onPlay:()=>void;/** 아트 아래 알림(집중 중·오류) */notice?:React.ReactNode;children?:React.ReactNode}){
+export function EpisodeDetailView({program,programName,progress,playing,onBack,onPlay,notice,onMore,disabled=false,children}:{program:LongProgram;programName:string;progress:RadioProgress;playing:boolean;onBack:()=>void;onPlay:()=>void;/** 아트 아래 알림(집중 중·오류) */notice?:React.ReactNode;/** 글래스 ⋯ 회차 메뉴 */onMore?:(a:Anchor)=>void;/** 지금은 들을 수 없음 */disabled?:boolean;children?:React.ReactNode}){
  const {colors:c}=useTheme(),{pr,text,a11y}=detailPill(program,progress,playing),intro=episodeIntro(program);
  return <View style={s.wrap}>
-  <ArtHero cover={coverOf(program)} label={program.title} badge={program.link?'링크':program.id.toUpperCase()} onBack={onBack}>
+  <ArtHero cover={coverOf(program)} label={program.title} badge={program.link?'링크':program.id.toUpperCase()} onBack={onBack} onMore={onMore} moreLabel={`${program.title} 메뉴`}>
    <Text numberOfLines={1} style={[s.tag,{color:c.textMuted}]}>{programName} · {episodeRowTag(program)}</Text>
    <Text accessibilityRole="header" lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{program.title}</Text>
    {program.subtitle?<Text numberOfLines={1} style={[s.sub,{color:c.textMuted}]}>{program.subtitle}</Text>:null}
    <RadioEpisodeMeta program={program}/>
-   <ProgressPill size="large" state={pr.state} progress={pr.fraction} playing={playing} label={text} accessibilityLabel={a11y} onPress={onPlay}/>
+   <ProgressPill size="large" state={pr.state} progress={pr.fraction} playing={playing} label={text} accessibilityLabel={a11y} disabled={disabled} onPress={onPlay}/>
   </ArtHero>
   {notice}
   {intro?<><Text accessibilityRole="header" style={[s.section,{color:c.text}]}>회차 소개</Text><Text numberOfLines={2} lineBreakStrategyIOS="hangul-word" style={[s.intro,{color:c.text}]}>{intro}</Text></>:null}

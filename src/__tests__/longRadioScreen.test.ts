@@ -19,7 +19,7 @@ jest.mock('../features/routine/RadioShadowing',()=>({RadioShadowing:()=>null}));
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title,onPress}:any)=>R.createElement(Text,{onPress},title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
-const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,...o});
+const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,endReason:null,...o});
 const mockPlayer={state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),sound:jest.fn(async(..._a:any[])=>{}),pause:jest.fn(async()=>{})};
 jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:()=>()=>{},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:(...a:any[])=>mockPlayer.sound(...a),resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
@@ -68,7 +68,8 @@ test('library exposes N2 and original N3 collections; program and episode naviga
 test('active N2 restores exact episode and unit; collapse and expand share state without restart',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');expect(n2.unit).toBe('문장');expect(n2.sentences).toHaveLength(37);
  mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:n2.sentences.length,rate:1.5});
- const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n2.title);expect(texts(tree).join(' ')).toContain(`문장 4 / ${n2.sentences.length}`);
+ const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n2.title);
+ expect(tree.root.find((n:any)=>n.props.accessibilityLabel==='재생 구간 진행'&&n.props.accessibilityRole==='adjustable').props.accessibilityValue.text).toBe(`4 / ${n2.sentences.length}문장`);
  await press(byLabel(tree,'플레이어 접기'));expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();
  await press(byLabel(tree,'미니 일시정지'));expect(mockPlayer.pause).toHaveBeenCalledTimes(1);
  await press(byLabel(tree,'전체 플레이어 열기'));expect(byLabel(tree,'다음 문장')).toBeTruthy();
@@ -87,19 +88,20 @@ test('native rate popup offers the five approved values without seeking or resta
  await renderer.act(async()=>tree.unmount());
 });
 
-test('full player has no duplicate transcript button; the tab still opens the transcript',async()=>{
+test('full player has no tabs or duplicate transcript button; the bottom 대본 icon opens the transcript',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');
  mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
  const tree=await mount(el());
  expect(tree.root.findAll((n:any)=>n.props.testID==='action'&&textOf(n)==='대본 열기')).toHaveLength(0);
- const tabs=()=>tree.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&typeof n.props.onPress==='function');
- expect(tabs()).toHaveLength(2);
- await renderer.act(async()=>tabs()[1].props.onPress());
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='tab'&&typeof n.props.onPress==='function')).toHaveLength(0);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='대본 열기'&&typeof n.props.onPress==='function')).toHaveLength(1);
+ await press(byLabel(tree,'대본 열기'));
  expect(row(tree,'1번째 문장')).toBeTruthy();
+ await press(byLabel(tree,'대본 닫기'));expect(byLabel(tree,'대본 열기')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });
 
-// 한글 뜻·읽기·큰 글자는 재생바의 "보기 설정" 안에 있다(#T35SF).
+// 한글 뜻·읽기는 재생바 맨 아래 줄의 "보기 설정"(글래스 작은 창) 안에 있다(#T35SF, 대표님 11/15: 큰 글자는 넣지 않음).
 const settingSwitch=async(tree:any,label:string)=>{await press(byLabel(tree,'보기 설정'));return tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onValueChange==='function').at(-1)};
 const setSetting=async(tree:any,label:string,value:boolean)=>{const sw=await settingSwitch(tree,label);await renderer.act(async()=>sw.props.onValueChange(value));const close=byLabel(tree,'보기 설정 닫기');if(close)await press(close)};
 
@@ -126,21 +128,22 @@ test('transcript meaning is hidden by default, rows have no extra buttons, tap p
  await renderer.act(async()=>tree.unmount());
 });
 
-test('large exploration pins the N2 paragraph until explicit return and restores transcript without seeking',async()=>{
+test('대표님 11/15: 보기 설정 has 한글 뜻 보기 only (no 큰 글자); exploring the transcript and 지금 문장으로 never seek',async()=>{
  const n2=require('../lib/longRadio').longRadioPrograms().find((p:any)=>p.id==='n2-09');mockPlayer.state=snap({status:'playing',sentence:n2.sentences[0],index:0,total:n2.sentences.length});
- const tree=await mount(el());await press(byLabel(tree,'대본 열기'));await setSetting(tree,'큰 글자',true);
- const current=tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장');await renderer.act(async()=>current.parent.props.onTouchStart());
- mockPlayer.state=snap({status:'playing',sentence:n2.sentences[1],index:1,total:n2.sentences.length});await renderer.act(async()=>tree.update(el()));
- expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='살펴보는 문장'))).toBe(n2.sentences[0].ja);
- await press(byText(tree,'지금 문장으로'));expect(textOf(tree.root.find((n:any)=>n.type===Text&&n.props.accessibilityLabel==='지금 문장'))).toBe(n2.sentences[1].ja);
- await setSetting(tree,'큰 글자',false);expect(row(tree,'2번째 문장')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
+ const tree=await mount(el());await press(byLabel(tree,'대본 열기'));
+ expect(await settingSwitch(tree,'한글 뜻 보기')).toBeTruthy();
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='큰 글자')).toHaveLength(0);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='읽기(후리가나)')).toHaveLength(0); // N2 has no reading
+ await press(byLabel(tree,'보기 설정 닫기'));
+ const list=tree.root.findAll((n:any)=>typeof n.props.onScrollBeginDrag==='function')[0];await renderer.act(async()=>list.props.onScrollBeginDrag());
+ await press(byText(tree,'지금 문장으로'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(mockPlayer.seek).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
 test('original N3 keeps its sentence unit and transport bounds',async()=>{
  const n3=require('../lib/longRadio').longRadioPrograms()[0];mockPlayer.state=snap({status:'playing',sentence:n3.sentences[0],index:0,total:n3.sentences.length});
  const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n3.title);expect(byLabel(tree,'이전 문장').props.disabled).toBe(true);expect(byLabel(tree,'다음 문장').props.disabled).toBe(false);
- await press(byLabel(tree,'대본 열기'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(await settingSwitch(tree,'읽기 보기')).toBeTruthy();
+ await press(byLabel(tree,'대본 열기'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(await settingSwitch(tree,'읽기(후리가나)')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });
 

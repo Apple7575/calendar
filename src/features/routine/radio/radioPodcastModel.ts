@@ -124,3 +124,19 @@ export function scrollHideReducer(state:ScrollHideState,{y,dy,contentHeight,view
  if(acc<-SCROLL_HIDE_PX)return {hidden:false,acc:0};
  return {hidden:state.hidden,acc};
 }
+
+/** Full player: approximate clock for the current sentence (episode seconds scaled by index / sentences). */
+export function playerClock(program:LongProgram,index:number){
+ const total=program.sentences.length,totalSec=program.durationSeconds??total*FALLBACK_SENTENCE_SEC;
+ const at=total?Math.min(Math.max(index,0),total)/total:0,positionSec=totalSec*at;
+ return {...timeLabels(positionSec,totalSec),positionSec,totalSec,remainingSec:Math.max(totalSec-positionSec,0)};
+}
+/** Mini player / queue line: "N2-02 · 30문장 · 4분". */
+export const queueMeta=(p:LongProgram)=>{const pr=episodeProgress(p,{});return `${p.link?'링크':p.id.toUpperCase()} · ${p.sentences.length}${p.unit??'문장'} · ${pillLabel(pr)}`};
+
+/** Swipe on the full player's handle: down far enough (80) or fast enough minimises it. dy px, vy px/ms. */
+export const MINIMIZE_PX=80,SWIPE_FAST=0.8;
+export const shouldMinimize=(dy:number,vy:number)=>dy>=MINIMIZE_PX||(vy>=SWIPE_FAST&&dy>12);
+/** Swipe on the mini player: to the left far enough or fast enough closes it (stops the radio). */
+export const shouldCloseMini=(dx:number,vx:number)=>dx<=-MINIMIZE_PX||(vx<=-SWIPE_FAST&&dx<-12);
+

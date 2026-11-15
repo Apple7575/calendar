@@ -5,11 +5,11 @@ import {useTheme} from '../../../theme/ThemeContext';
 import {Icon} from '../ui';
 
 type IconName=React.ComponentProps<typeof Icon>['name'];
-export type GlassButtonProps={label:string;onPress:()=>void;icon?:IconName;/** 알약(글자 있는) 모양 */pill?:boolean;text?:string;size?:number;disabled?:boolean};
+export type GlassButtonProps={label:string;onPress:()=>void;icon?:IconName;/** 알약(글자 있는) 모양 */pill?:boolean;text?:string;size?:number;disabled?:boolean;/** 어두운 배경(전체 플레이어) 위: 테마와 상관없이 어두운 유리 */dark?:boolean};
 
 /** 떠 있는 유리 버튼: 지름(또는 높이) 44 이상. 웹은 BlurView 대신 반투명 배경. */
-export function GlassButton({label,onPress,icon,pill=false,text,size=44,disabled=false}:GlassButtonProps){
- const {colors:c,isDark}=useTheme(),box=Math.max(size,44),web=Platform.OS==='web';
+export function GlassButton({label,onPress,icon,pill=false,text,size=44,disabled=false,dark=false}:GlassButtonProps){
+ const theme=useTheme(),c=theme.colors,isDark=dark||theme.isDark,box=Math.max(size,44),web=Platform.OS==='web';
  const fg=isDark?'#FFFFFF':c.text,tint=isDark?'rgba(30,30,34,0.45)':'rgba(255,255,255,0.55)';
  const shape=pill?{minWidth:box,height:box,paddingHorizontal:16,borderRadius:box/2}:{width:box,height:box,borderRadius:box/2};
  const inner=<View style={[s.inner,pill&&s.row]}>
