@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {KeyboardAvoidingView,Platform,Pressable,ScrollView,Text,TextInput,View} from 'react-native';
+import {KeyboardAvoidingView,Platform,Pressable,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {BlurView} from 'expo-blur';
 import {ExperienceModal as Modal} from './ExperienceModal';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {useTheme} from '../../theme/ThemeContext';
@@ -27,7 +28,7 @@ function Context({text,word,hint}:{text:string;word:string;hint?:number}){
  * Without pick the original manual form is unchanged.
  */
 export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource;onClose:()=>void;pick?:RadioTextRange|'whole'}){
- const {data,ready,update,accountId}=useRoutine(),{colors:c}=useTheme();
+ const {data,ready,update,accountId}=useRoutine(),{colors:c,isDark}=useTheme();
  const sentence=source.program.sentences[source.index];
  const initial=(()=>{const ja=sentence?.ja??'';if(!pick)return '';if(pick==='whole')return ja.trim().length<=100?ja.trim():'';return readRadioSelection(ja,pick.start,pick.end)??''})();
  const quick=!!pick&&pick!=='whole'&&!!initial;
@@ -85,13 +86,19 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
   :finding?<Copy muted size={13}>뜻 찾는 중…</Copy>
   :ai?<InfoTip inline label="GPT 추천 도움말" text={['GPT가 이 문장에 맞춰 고른 뜻이에요.','틀릴 수 있어요. 확인하고 고쳐서 저장해 주세요.',...(ai.dictionaryForm?[`기본형: ${ai.dictionaryForm}`]:[]),...(ai.note?[ai.note]:[])]}><Copy muted size={13}>GPT 추천 · 고쳐도 돼요</Copy></InfoTip>
   :<Copy muted size={13}>{manual}</Copy>;
- const field={backgroundColor:c.card,color:c.text,borderColor:c.border,borderWidth:1,borderRadius:12,padding:12,minHeight:48,fontSize:18};
+ const field={backgroundColor:isDark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.05)',color:c.text,borderColor:c.border,borderWidth:StyleSheet.hairlineWidth*2,borderRadius:16,padding:12,minHeight:48,fontSize:18};
  return <Modal trailName="단어 고르기" transparent animationType="slide" supportedOrientations={['portrait','landscape']} onRequestClose={close}>
   <View style={{flex:1,justifyContent:'flex-end',backgroundColor:'rgba(0,0,0,.45)'}}>
    <Pressable accessibilityLabel="단어 저장 시트 닫기" disabled={saving} onPress={close} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{maxHeight:'92%',width:'100%'}}>
-    <SafeAreaView edges={['bottom','left','right']} style={{flexShrink:1,backgroundColor:c.surface,borderTopLeftRadius:20,borderTopRightRadius:20}}>
-     <ScrollView style={{flexShrink:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:20,gap:12}} accessibilityViewIsModal>
+    <SafeAreaView edges={['bottom','left','right']} style={[sheet.glass,{borderColor:isDark?'rgba(255,255,255,0.14)':'rgba(0,0,0,0.1)'}]}>
+     {/* 글래스 바탕: 흐림 + 반투명(웹은 흐림 없이 더 진한 반투명) + 위 손잡이 막대 */}
+     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {Platform.OS==='web'?null:<BlurView intensity={50} tint={isDark?'dark':'light'} style={StyleSheet.absoluteFill}/>}
+      <View style={[StyleSheet.absoluteFill,{backgroundColor:isDark?(Platform.OS==='web'?'rgba(30,30,34,0.96)':'rgba(30,30,34,0.72)'):(Platform.OS==='web'?'rgba(250,250,252,0.97)':'rgba(250,250,252,0.78)')}]}/>
+      <View style={[sheet.grab,{backgroundColor:isDark?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.25)'}]}/>
+     </View>
+     <ScrollView style={{flexShrink:1}} keyboardShouldPersistTaps="handled" contentContainerStyle={{paddingHorizontal:20,paddingTop:26,paddingBottom:20,gap:12}} accessibilityViewIsModal>
       <InfoTip inline label="단어 저장 도움말" text={saved?['추가 보상은 없어요.','재생 위치는 바꾸지 않았어요.']:['내 단어에는 단어와 확인한 뜻만 저장해요.','원문은 여기서 참고해요.']}><Copy variant="section">단어 저장</Copy></InfoTip>
       {saved?<>
        <Notice tone="success">단어장에 저장했어요. 내 단어에서 공부할 수 있어요.</Notice>
@@ -135,3 +142,8 @@ export function LongRadioWordSheet({source,onClose,pick}:{source:RadioWordSource
   </View>
  </Modal>;
 }
+
+const sheet=StyleSheet.create({
+ glass:{flexShrink:1,overflow:'hidden',borderTopLeftRadius:22,borderTopRightRadius:22,borderWidth:StyleSheet.hairlineWidth*2,borderBottomWidth:0},
+ grab:{position:'absolute',top:8,alignSelf:'center',width:40,height:5,borderRadius:3},
+});

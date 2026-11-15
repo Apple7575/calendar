@@ -6,7 +6,9 @@ import {addLinkProgram,draftLinkEpisode,fetchLinkSource,makeLinkEpisode,saveLink
 import {useTheme} from '../../theme/ThemeContext';
 import {RadioCover} from './RadioCovers';
 import {useTrailView} from './useTrailView';
-import {Action,Copy,Icon,Link,Notice,Page} from './ui';
+import {Copy,Link,Notice,Page} from './ui';
+import {GlassButton} from './radio/GlassButton';
+import {PillButton} from './radio/PillButton';
 
 type Step='link'|'edit'|'making';
 const N2_TITLE='N2 이야기 라디오';
@@ -55,8 +57,11 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
  const make=()=>{if(!episode)return;setError('');setStep('making');void makeLinkEpisode(episode.id).catch(()=>{/* 오류는 progress로 보여 준다 */})};
 
  const back=()=>{if(step==='edit'&&!editId){setStep('link');return}onClose()};
- const header=(title:string)=><View style={s.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로" onPress={back} style={s.back}><Icon name="arrow-back" size={26} color={c.text}/></Pressable><Text style={[s.headerTitle,{color:c.text}]}>{title}</Text>{step==='edit'?<Pressable accessibilityRole="switch" accessibilityState={{checked:showKo}} accessibilityLabel="한글 해석 보기" onPress={()=>setShowKo(v=>!v)} style={[s.small,{borderColor:c.border,backgroundColor:c.card}]}><Text style={{color:c.text,fontSize:13,fontWeight:'700'}}>{showKo?'한글 숨김':'한글 보기'}</Text></Pressable>:<View style={s.back}/>}</View>;
- const choice=(on:boolean)=>[s.choice,{borderColor:on?c.primary:c.border,borderWidth:on?2:1,backgroundColor:on?c.primarySoft:c.card}];
+ const header=(title:string)=><View style={s.headerWrap}>
+  <View style={s.header}><GlassButton icon="chevron-back" label="뒤로" onPress={back}/>{step==='edit'?<Pressable accessibilityRole="switch" accessibilityState={{checked:showKo}} accessibilityLabel="한글 해석 보기" onPress={()=>setShowKo(v=>!v)} style={[s.small,{borderColor:c.border,backgroundColor:c.card}]}><Text style={{color:c.text,fontSize:13,fontWeight:'700'}}>{showKo?'한글 숨김':'한글 보기'}</Text></Pressable>:null}</View>
+  <Text accessibilityRole="header" style={[s.big,{color:c.text}]}>{title}</Text>
+ </View>;
+ const choice=(on:boolean)=>[s.choice,{borderColor:c.border,backgroundColor:on?c.primarySoft:c.card}];
 
  if(step==='link'){
   const programs:{id:LinkProgramId;title:string;sub:string}[]=[
@@ -65,7 +70,7 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
    ...store.programs.map(p=>({id:p.id,title:p.title,sub:'내가 만든 프로그램'})),
   ];
   const canWrite=!busy&&(needText?pasted.trim().length>=20:!!url.trim())&&(program!=='new'||!!newName.trim());
-  return <Page title="새 라디오 만들기" showHeader={false} footer={<Action label={busy==='fetching'?'자막 가져오는 중…':busy==='writing'?'AI가 대본 쓰는 중…':'AI로 대본 정리하기'} loading={!!busy} disabled={!canWrite} onPress={()=>void write()}/>}>
+  return <Page title="새 라디오 만들기" showHeader={false} footer={<PillButton label={busy==='fetching'?'자막 가져오는 중…':busy==='writing'?'AI가 대본 쓰는 중…':'AI로 대본 정리하기'} loading={!!busy} disabled={!canWrite} onPress={()=>void write()}/>}>
    {header('새 라디오 만들기')}
    <Text style={[s.hero,{color:c.text}]}>본 영상을{'\n'}N2 라디오로 들어요</Text>
    <Copy muted>영상 내용을 AI가 일본어 대본으로 정리해요. 읽어 보고 고친 뒤 라디오로 만들어요.</Copy>
@@ -106,7 +111,7 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
    <Text style={[s.hero,{color:c.text}]}>{episode.title}</Text>
    {ready?<>
     <Text style={{color:c.primary,fontWeight:'700'}}>완성했어요 · {episode.lines.length}문장 · 듣기 전 단어 {episode.words.length}개</Text>
-    <Action label="지금 듣기" icon="play" onPress={()=>onListen(episode.id)}/>
+    <PillButton label="지금 듣기" icon="play" onPress={()=>onListen(episode.id)}/>
    </>:<View style={[s.card,{backgroundColor:c.card,borderColor:c.border}]}>
     <View style={s.row}><ActivityIndicator color={c.primary}/><Text style={{color:c.text,fontSize:15,fontWeight:'700'}}>만드는 중이에요</Text></View>
     <View accessibilityRole="progressbar" accessibilityValue={{min:0,max:total,now:done,text:`문장 음성 ${done} / ${total}`}} style={[s.track,{backgroundColor:c.border}]}><View style={{height:6,width:`${pct}%`,backgroundColor:c.primary}}/></View>
@@ -119,7 +124,7 @@ export function LinkRadioCreate({onClose,onListen,editId}:{onClose:()=>void;onLi
  // 편집
  const lines=episode.lines;
  const editLine=(i:number,ja:string)=>updateLines(lines.map((l,j)=>j===i?{...l,ja,audio:undefined,ko:''}:l));
- return <Page title="대본 확인" showHeader={false} footer={<View style={{gap:6}}><Action label="라디오 생성" icon="radio-outline" disabled={!lines.some(l=>l.ja.trim())} onPress={make}/><Copy muted size={12}>문장마다 음성을 만들어요 · 약 1~2분</Copy></View>}>
+ return <Page title="대본 확인" showHeader={false} footer={<View style={{gap:6}}><PillButton label="라디오 생성" icon="radio-outline" disabled={!lines.some(l=>l.ja.trim())} onPress={make}/><Copy muted size={12}>문장마다 음성을 만들어요 · 약 1~2분</Copy></View>}>
   {header('대본 확인')}
   {error?<Notice tone="warning">{error}</Notice>:null}
   <Text style={[s.label,{color:c.text}]}>에피소드 제목</Text>
@@ -154,16 +159,16 @@ export function programTitle(id:LinkProgramId,programs:readonly {id:string;title
 }
 
 const s=StyleSheet.create({
- header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,paddingVertical:6},headerTitle:{fontSize:16,fontWeight:'700'},
- back:{width:48,minHeight:48,justifyContent:'center',alignItems:'flex-start'},small:{minHeight:40,paddingHorizontal:10,borderRadius:10,borderWidth:1,justifyContent:'center'},
+ headerWrap:{gap:10},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12,paddingTop:4},big:{fontSize:34,lineHeight:41,fontWeight:'800',letterSpacing:-.6},
+ small:{minHeight:40,paddingHorizontal:10,borderRadius:10,borderWidth:1,justifyContent:'center'},
  hero:{fontSize:24,lineHeight:32,fontWeight:'800',letterSpacing:-.6},label:{fontSize:14,fontWeight:'700',marginTop:10},
- row:{flexDirection:'row',alignItems:'center',gap:8},input:{minHeight:50,borderRadius:12,borderWidth:1,paddingHorizontal:14,fontSize:15},
- pasteBtn:{minHeight:50,paddingHorizontal:14,borderRadius:12,borderWidth:1,justifyContent:'center'},
- choice:{minHeight:60,paddingHorizontal:14,paddingVertical:10,borderRadius:14,flexDirection:'row',alignItems:'center',gap:12},
+ row:{flexDirection:'row',alignItems:'center',gap:8},input:{minHeight:50,borderRadius:16,borderWidth:StyleSheet.hairlineWidth*2,paddingHorizontal:14,fontSize:15},
+ pasteBtn:{minHeight:50,paddingHorizontal:14,borderRadius:16,borderWidth:StyleSheet.hairlineWidth*2,justifyContent:'center'},
+ choice:{minHeight:60,paddingHorizontal:14,paddingVertical:10,borderRadius:16,borderWidth:StyleSheet.hairlineWidth*2,flexDirection:'row',alignItems:'center',gap:12},
  dot:{width:20,height:20,borderRadius:10},chip:{flex:1,minHeight:46,borderRadius:12,borderWidth:1,alignItems:'center',justifyContent:'center'},
- card:{padding:14,borderRadius:14,borderWidth:1,gap:6},track:{height:6,borderRadius:3,overflow:'hidden'},
+ card:{padding:14,borderRadius:16,borderWidth:StyleSheet.hairlineWidth*2,gap:6},track:{height:6,borderRadius:3,overflow:'hidden'},
  coverRing:{borderWidth:3,borderRadius:16,padding:2},
- line:{padding:10,borderRadius:12,borderWidth:1,gap:4},lineInput:{borderRadius:8,paddingHorizontal:10,paddingVertical:8,fontSize:17,lineHeight:26},
+ line:{padding:10,borderRadius:16,borderWidth:StyleSheet.hairlineWidth*2,gap:4},lineInput:{borderRadius:8,paddingHorizontal:10,paddingVertical:8,fontSize:17,lineHeight:26},
  add:{minHeight:46,borderRadius:12,borderWidth:1,borderStyle:'dashed',alignItems:'center',justifyContent:'center'},
  word:{flexDirection:'row',paddingHorizontal:10,paddingVertical:6,borderRadius:999},
 });
