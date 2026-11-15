@@ -15,23 +15,29 @@ const usage = loadTs('supabase/functions/_shared/aiUsage.ts').exports;   // PRIC
 const models = loadTs('supabase/functions/_shared/models.ts').exports;   // MODEL_ENV, effortFor, RETIRES
 const speakingFeedback = loadTs('supabase/functions/_shared/speakingFeedback.ts').exports;   // BL-44: feedbackSchema, languageStyle, validFeedback
 const speakingQuestions = loadTs('supabase/functions/_shared/speakingQuestions.ts').exports;   // 11/15 mode 'questions'
+const speakingSpeech = loadTs('supabase/functions/_shared/speakingSpeech.ts', {btoa}).exports;   // 11/16 mode 'speak'
+const speakingGuides = loadTs('supabase/functions/_shared/speakingGuides.ts').exports;   // 11/16 답 가이드·질문 범위
+const speakingRuby = loadTs('supabase/functions/_shared/speakingRuby.ts').exports;   // 11/16 일본어 요미가나
 
 // 가짜 Supabase: 로그인은 늘 'bench', DB는 비어 있음(ai-report 캐시 없음), 저장은 아무것도 안 함.
 const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: async () => ({data: null, error: null}), upsert: async () => ({error: null})}; return q; };
 const fakeSupabase = {createClient: () => ({auth: {getUser: async () => ({data: {user: {id: 'bench'}}, error: null})}, from: fakeDb})};
 
-/** 함수 하나를 불러온다. env(): 함수가 읽는 환경값. call(url, options): OpenAI fetch 자리. onRecord(model, body): meter.record 자리. */
-function loadFunction(name, {env, call, onRecord = () => {}}) {
+/** 함수 하나를 불러온다. env(): 함수가 읽는 환경값. call(url, options): OpenAI fetch 자리. onRecord(model, body): meter.record 자리. onAdd(in, out, micros): meter.add 자리. */
+function loadFunction(name, {env, call, onRecord = () => {}, onAdd = () => {}}) {
   let handler;
   loadTs(`supabase/functions/${name}/index.ts`, {
     Deno: {env: {get: k => env()[k]}, serve: h => { handler = h; }},
     fetch: (url, options) => call(url, options),
     require: id => {
       if (id.startsWith('npm:@supabase/supabase-js')) return fakeSupabase;
-      if (id === '../_shared/aiUsageClient.ts') return {meterFor: async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async () => {}})};
+      if (id === '../_shared/aiUsageClient.ts') return {meterFor: async () => ({blocked: null, record: async (model, body) => onRecord(model, body), add: async (i, o, m) => onAdd(i, o, m)})};
       if (id === '../_shared/models.ts') return models;
       if (id === '../_shared/speakingFeedback.ts') return speakingFeedback;
       if (id === '../_shared/speakingQuestions.ts') return speakingQuestions;
+      if (id === '../_shared/speakingSpeech.ts') return speakingSpeech;
+      if (id === '../_shared/speakingGuides.ts') return speakingGuides;
+      if (id === '../_shared/speakingRuby.ts') return speakingRuby;
       throw Error('모르는 import: ' + id);
     },
   });

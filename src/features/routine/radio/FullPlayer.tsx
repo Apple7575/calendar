@@ -90,7 +90,7 @@ function BottomIcon({label,icon,on,onPress}:{label:string;icon:IconName;on:boole
 export type DockView='listen'|'queue'|'transcript';
 export type PlayerDockProps={program:LongProgram;index:number;playing:boolean;rate:number;busy:boolean;canStart:boolean;view:DockView;sleep:SleepTimer;
  showKo:boolean;showReading:boolean;onKo:(v:boolean)=>void;onReading?:(v:boolean)=>void;
- onSleep:(t:SleepTimer)=>void;onToggle:()=>void;onSeek:(i:number)=>void;onRate:(r:number)=>void;onTranscript:()=>void;onShadow:()=>void;onQueue:()=>void};
+ onSleep:(t:SleepTimer)=>void;onToggle:()=>void;onSeek:(i:number)=>void;/** ⏮: 지금 문장 처음부터 또는 이전 문장(들은 시간으로 플레이어가 고른다) */onPrevious:()=>void;onRate:(r:number)=>void;onTranscript:()=>void;onShadow:()=>void;onQueue:()=>void};
 
 /** 진행 막대 · 시간 · 버튼 줄(1× · 이전 · ▶❚❚ · 다음 · 잠자기) · 맨 아래 줄(대본 · 따라 말하기 · 보기 설정 · 대기열). */
 export function PlayerDock(p:PlayerDockProps){
@@ -100,7 +100,8 @@ export function PlayerDock(p:PlayerDockProps){
   <View style={s.times}><Text style={s.time}>{clock.elapsed}</Text><Text style={s.time}>{clock.remaining}</Text></View>
   <View style={s.ctrls}>
    <View style={s.sideL}><SpeedBubble rate={p.rate} disabled={p.busy} onChange={p.onRate}/></View>
-   <Pressable accessibilityRole="button" accessibilityLabel={`이전 ${unit}`} accessibilityState={{disabled:!canMove||p.index===0}} disabled={!canMove||p.index===0} onPress={()=>p.onSeek(p.index-1)} style={[s.skip,{opacity:!canMove||p.index===0?.35:1}]}><Icon name="play-skip-back" size={30} color={FG}/></Pressable>
+   {/* ⏮은 첫 문장에서도 눌린다(그 문장 처음부터). 2초 기준은 radioPrevious.ts. */}
+   <Pressable accessibilityRole="button" accessibilityLabel={`이전 ${unit}`} accessibilityHint={`2초 넘게 들었으면 지금 ${unit} 처음부터 들어요`} accessibilityState={{disabled:!canMove}} disabled={!canMove} onPress={p.onPrevious} style={[s.skip,{opacity:!canMove?.35:1}]}><Icon name="play-skip-back" size={30} color={FG}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={p.playing?'일시정지':'이어 듣기'} accessibilityState={{disabled:p.busy||!p.playing&&!p.canStart}} disabled={p.busy||!p.playing&&!p.canStart} onPress={p.onToggle} style={[s.big,{opacity:p.busy||!p.playing&&!p.canStart?.4:1}]}><Icon name={p.playing?'pause':'play'} size={54} color={FG}/></Pressable>
    <Pressable accessibilityRole="button" accessibilityLabel={`다음 ${unit}`} accessibilityState={{disabled:!canMove||p.index>=total-1}} disabled={!canMove||p.index>=total-1} onPress={()=>p.onSeek(p.index+1)} style={[s.skip,{opacity:!canMove||p.index>=total-1?.35:1}]}><Icon name="play-skip-forward" size={30} color={FG}/></Pressable>
    <View style={s.sideR}><SleepButton sleep={p.sleep} onSleep={p.onSleep}/></View>

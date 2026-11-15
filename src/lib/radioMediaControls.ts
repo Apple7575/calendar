@@ -28,6 +28,8 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
   const epoch=++generation,sessionId=`${owner}:${epoch}:${boot}`;
   // Task R: only the long radio keeps 'next' on during a load (its engine cancels the load). The commute radio keeps the old rule.
   const nextWhileLoading=owner==='long-radio';
+  // 긴 라디오의 ⏮은 첫 문장에서도 쓸 수 있다(2초 넘게 들었으면 지금 문장 처음부터). 출근 라디오는 예전 그대로.
+  const previousAtStart=owner==='long-radio';
   let state:RadioMediaState|null=null,subscription:{remove():void}|undefined;
   const pending=new Set<string>(),seen=new Set<string>(),requests=new Map<string,string>(),cancelled=new Set<string>();
   const session:RadioMediaSession={supported:!!native,ready,
@@ -37,7 +39,7 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     if(next.status==='idle'||next.total<=0){session.clear();return}
     if(!session.supported)return;
     send(JSON.stringify({sessionId,...next,playing:next.status==='playing'&&next.playing&&!next.loading,
-     canPrevious:!next.loading&&next.index>0,canNext:(nextWhileLoading||!next.loading)&&next.index+1<next.total}));
+     canPrevious:!next.loading&&(previousAtStart||next.index>0),canNext:(nextWhileLoading||!next.loading)&&next.index+1<next.total}));
     // Task R: 'next' stays on while a sentence loads; pressing it drops that load and moves on.
    },
    clear(){
@@ -72,7 +74,7 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
    if(command==='next'&&nextWhileLoading){if(state.index+1>=state.total){complete(false);return}}
    else if(command==='next'||command==='previous'){
     if(state.loading||pending.has('next')||pending.has('previous')||
-     (command==='next'?state.index+1>=state.total:state.index<=0)){complete(false);return}
+     (command==='next'?state.index+1>=state.total:state.index<=0&&!previousAtStart)){complete(false);return}
    }
    // Pause/stop are not queued behind a pending load: they must cancel its engine token immediately.
    pending.add(command);requests.set(commandId,command);

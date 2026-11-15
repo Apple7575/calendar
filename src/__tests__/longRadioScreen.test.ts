@@ -143,7 +143,7 @@ test('대표님 11/15: 보기 설정 has 한글 뜻 보기 only (no 큰 글자);
 
 test('original N3 keeps its sentence unit and transport bounds',async()=>{
  const n3=require('../lib/longRadio').longRadioPrograms()[0];mockPlayer.state=snap({status:'playing',sentence:n3.sentences[0],index:0,total:n3.sentences.length});
- const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n3.title);expect(byLabel(tree,'이전 문장').props.disabled).toBe(true);expect(byLabel(tree,'다음 문장').props.disabled).toBe(false);
+ const tree=await mount(el());expect(texts(tree).join(' ')).toContain(n3.title);expect(byLabel(tree,'이전 문장').props.disabled).toBe(false);expect(byLabel(tree,'다음 문장').props.disabled).toBe(false);
  await press(byLabel(tree,'대본 열기'));expect(row(tree,'1번째 문장')).toBeTruthy();expect(await settingSwitch(tree,'읽기(후리가나)')).toBeTruthy();
  await renderer.act(async()=>tree.unmount());
 });

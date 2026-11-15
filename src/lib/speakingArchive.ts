@@ -1,5 +1,8 @@
 import type {SpeakingFeedback,SpeakingRecord} from './speaking';
 import {spokenChars,letters as speechLetters} from './speaking';
+import type {SpeakingLanguage} from './speakingTopics';
+import {guideKeyForTopic,isGuideKey,PROJECTS_MAX,SCOPE_LEVELS,SCOPE_MAX,topicScope,validPartLabels,validStructureCheck,type GuideKey,type ModelPart,type ScopeLevel,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
+import {cleanRuby,isFuriganaLevel,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
 
 export const ARCHIVE_LIMITS={textWarnBytes:50*1024*1024,audioWarnBytes:2*1024**3,freeWarnBytes:5*1024**3,exportRemindDays:30,reviewFirstDays:3,reviewSecondDays:7} as const;
 export type AttemptScores={content:number;structure:number;delivery:number};
@@ -7,11 +10,28 @@ export type AttemptAudio={file:string;bytes:number;seconds?:number}; // file: re
 export type ArchiveAttempt={id:string;at:string;day:string;topicId:string;topicTitle:string;question:string;answer:string;spoken?:string;answerChars:number;seconds:number;
  feedback?:SpeakingFeedback;improved?:string;improvedKo?:string;scores?:AttemptScores;progress?:string;
  followUpAnswer?:string;readAloud?:{improved?:number;model?:number};
- audio?:AttemptAudio[];creditedChars?:number;minutes?:number};
-export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string};
-export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:{record:boolean};lastExportAt?:string;migratedAt?:string;recoveredBrokenAt?:string};
+ audio?:AttemptAudio[];creditedChars?:number;minutes?:number;
+ /** 11/16 답 가이드: 코치가 쓴 가이드, 짜임 체크(가이드 칸마다 하나), 면접관이라면 한 줄. 옛 기록에는 없다. */
+ guideKey?:GuideKey;structureCheck?:StructureCheckItem[];interviewerAsk?:string;
+ /** 11/16 요미가나(일본어): 각 글과 똑같이 이어지는 조각만 남는다. answerRuby는 answer, improvedRuby는 improved, questionRuby는 question. */
+ answerRuby?:RubySeg[];improvedRuby?:RubySeg[];questionRuby?:RubySeg[]};
+/** parts·guideKey·modelRuby: 11/16 가이드 모범답안(칸 이름 붙은 문단). model은 그 문단을 이은 글이라 옛 화면도 그대로 읽는다. */
+export type ArchiveModelPart=ModelPart&{ruby?:RubySeg[]};
+export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string;
+ parts?:ArchiveModelPart[];guideKey?:GuideKey;modelRuby?:RubySeg[];questionRuby?:RubySeg[]};
+/** 질문 범위(주제마다 기억). avoidRepeats는 끌 때만 false(겹치지 않게, 기본 켜짐). recentIncludes: 최근 적은 범위(최대 5). */
+export type StoredScope={chips?:string[];level?:ScopeLevel;include?:string;exclude?:string;avoidRepeats?:false;recentIncludes?:string[]};
+/** 주제마다 기억하는 설정. key는 기본 주제 id('today-story', 언어 꼬리 없이). */
+export type TopicSettings={scope?:StoredScope;/** 내 프로젝트 설명: 프로젝트 메모 1~3개 */projects?:string[];/** 언어를 고를 수 있는 주제의 언어 */language?:SpeakingLanguage};
+export type SpeakingSettings={record:boolean;/** 11/16 질문 읽어 주기(새 질문마다 저절로). 없으면 켜짐, 끌 때만 false로 남긴다. */readQuestion?:boolean;
+ /** 11/16 요미가나 단계. 없으면 'hard'(어려운 한자만). */furigana?:'off'|'all';
+ /** 11/16 질문 아래 짜임 칩. 없으면 켜짐, 끌 때만 false. */structureChips?:false;
+ topics?:Record<string,TopicSettings>};
+export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:SpeakingSettings;lastExportAt?:string;migratedAt?:string;recoveredBrokenAt?:string};
 
 export const emptyArchive=():SpeakingArchive=>({version:1,attempts:[],questions:{},settings:{record:true}});
+/** 11/16 질문 읽어 주기가 켜져 있나(기본 켜짐). */
+export const readsQuestion=(a:SpeakingArchive)=>a.settings.readQuestion!==false;
 export function questionKey(topicId:string,question:string){return topicId+'|'+question.normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase();}
 const keyOf=(x:{topicId:string;question:string})=>questionKey(x.topicId,x.question);
 
@@ -48,7 +68,20 @@ function cleanAttempt(v:unknown):ArchiveAttempt|null{
  const au=cleanAudio(r.audio);if(au)o.audio=au;
  if(nat(r.creditedChars))o.creditedChars=r.creditedChars;
  if(nat(r.minutes))o.minutes=r.minutes;
+ const fixed=guideKeyForTopic(o.topicId),gk=isGuideKey(r.guideKey)?r.guideKey:fixed!=='generic'?fixed:undefined;
+ if(isGuideKey(r.guideKey))o.guideKey=r.guideKey;
+ if(gk&&validStructureCheck(r.structureCheck,gk))o.structureCheck=r.structureCheck.map(x=>({label:x.label,state:x.state}));
+ if(str(r.interviewerAsk)&&r.interviewerAsk.trim())o.interviewerAsk=r.interviewerAsk;
+ const ar=cleanRuby(r.answerRuby,o.answer);if(ar)o.answerRuby=ar;
+ const ir=o.improved!==undefined?cleanRuby(r.improvedRuby,o.improved):undefined;if(ir)o.improvedRuby=ir;
+ const qr=cleanRuby(r.questionRuby,o.question);if(qr)o.questionRuby=qr;
  return o;
+}
+/** 가이드 모범답안 문단: 칸 이름이 그 가이드 순서대로이고 글이 있을 때만. 하나라도 틀리면 문단 없이 model만 남는다. */
+export function cleanParts(v:unknown,guideKey:GuideKey|undefined):ArchiveModelPart[]|undefined{
+ if(!guideKey||!Array.isArray(v)||!v.every(p=>isObj(p)&&str(p.label)&&str(p.text)&&p.text.trim()))return undefined;
+ if(!validPartLabels(v.map(p=>p.label),guideKey))return undefined;
+ return v.map(p=>{const ruby=cleanRuby(p.ruby,p.text);return {label:p.label,text:p.text,...(ruby?{ruby}:{})}});
 }
 function cleanQuestion(v:unknown):ArchiveQuestion|null{
  if(!validQuestion(v))return null;
@@ -58,7 +91,47 @@ function cleanQuestion(v:unknown):ArchiveQuestion|null{
  if(r.marked===true)o.marked=true;
  if(r.reviewStage===0||r.reviewStage===1||r.reviewStage===2)o.reviewStage=r.reviewStage;
  if(str(r.dueDay)&&/^\d{4}-\d{2}-\d{2}$/.test(r.dueDay))o.dueDay=r.dueDay;
+ if(isGuideKey(r.guideKey))o.guideKey=r.guideKey;
+ const parts=cleanParts(r.parts,o.guideKey);if(parts)o.parts=parts;
+ const mr=o.model!==undefined?cleanRuby(r.modelRuby,o.model):undefined;if(mr)o.modelRuby=mr;
+ const qr=cleanRuby(r.questionRuby,o.question);if(qr)o.questionRuby=qr;
  return o;
+}
+const LANGS:readonly SpeakingLanguage[]=['ko-KR','ja-JP','en-US'];
+const MAX_TOPIC_SETTINGS=60;
+/** 저장된 범위를 믿지 않는다: 그 주제 칩에 없는 칩, 긴 글, 모르는 수준은 버린다. */
+export function cleanStoredScope(topicId:string,v:unknown):StoredScope|undefined{
+ if(!isObj(v))return undefined;
+ const t=topicScope(topicId),o:StoredScope={};
+ if(Array.isArray(v.chips)&&t){const chips=Array.from(new Set(v.chips.filter((c):c is string=>str(c)&&t.chips.includes(c))));if(chips.length)o.chips=chips;}
+ if(t?.levels&&SCOPE_LEVELS.includes(v.level as ScopeLevel))o.level=v.level as ScopeLevel;
+ if(str(v.include)&&v.include.trim())o.include=v.include.trim().slice(0,SCOPE_MAX.include);
+ if(str(v.exclude)&&v.exclude.trim())o.exclude=v.exclude.trim().slice(0,SCOPE_MAX.exclude);
+ if(v.avoidRepeats===false)o.avoidRepeats=false;
+ if(Array.isArray(v.recentIncludes)){const r=v.recentIncludes.filter((x):x is string=>str(x)&&!!x.trim()).map(x=>x.trim().slice(0,SCOPE_MAX.include)).slice(0,5);if(r.length)o.recentIncludes=r;}
+ return Object.keys(o).length?o:undefined;
+}
+export const cleanProjects=(v:unknown):string[]|undefined=>{
+ if(!Array.isArray(v))return undefined;
+ const out=v.filter((x):x is string=>str(x)&&!!x.trim()).map(x=>x.trim().slice(0,PROJECTS_MAX.chars)).slice(0,PROJECTS_MAX.count);
+ return out.length?out:undefined;
+};
+function cleanTopicSettings(v:unknown):Record<string,TopicSettings>|undefined{
+ if(!isObj(v))return undefined;
+ const out:Record<string,TopicSettings>={};
+ for(const [id,x] of Object.entries(v).slice(0,MAX_TOPIC_SETTINGS)){
+  if(!id||id.length>100||!isObj(x))continue;
+  const o:TopicSettings={},scope=cleanStoredScope(id,x.scope),projects=cleanProjects(x.projects);
+  if(scope)o.scope=scope;if(projects)o.projects=projects;
+  if(LANGS.includes(x.language as SpeakingLanguage))o.language=x.language as SpeakingLanguage;
+  if(Object.keys(o).length)out[id]=o;
+ }
+ return Object.keys(out).length?out:undefined;
+}
+export function cleanSettings(s:Record<string,unknown>):SpeakingSettings{
+ const topics=cleanTopicSettings(s.topics);
+ return {record:s.record!==false,...(s.readQuestion===false?{readQuestion:false}:{}),...(isFuriganaLevel(s.furigana)&&s.furigana!=='hard'?{furigana:s.furigana}:{}),
+  ...(s.structureChips===false?{structureChips:false}:{}),...(topics?{topics}:{})};
 }
 
 export function parseArchive(raw:string|null):{archive:SpeakingArchive;broken:boolean}{
@@ -70,7 +143,7 @@ export function parseArchive(raw:string|null):{archive:SpeakingArchive;broken:bo
  const questions:Record<string,ArchiveQuestion>={};
  if(isObj(j.questions))for(const x of Object.values(j.questions)){const q=cleanQuestion(x);if(q&&!questions[q.key])questions[q.key]=q;}
  const s=isObj(j.settings)?j.settings:{};
- return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{}),...(str(j.recoveredBrokenAt)?{recoveredBrokenAt:j.recoveredBrokenAt}:{})}};
+ return {broken:false,archive:{version:1,attempts,questions,settings:cleanSettings(s),...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{}),...(str(j.recoveredBrokenAt)?{recoveredBrokenAt:j.recoveredBrokenAt}:{})}};
 }
 
 const withQuestion=(qs:Record<string,ArchiveQuestion>,a:{topicId:string;topicTitle:string;question:string}):Record<string,ArchiveQuestion>=>{
@@ -134,9 +207,16 @@ export function afterAnswer(a:SpeakingArchive,key:string,today:string):SpeakingA
   return (x.reviewStage??0)===0?{...rest,reviewStage:1,dueDay:addDays(today,ARCHIVE_LIMITS.reviewSecondDays)}:{...rest,reviewStage:2};
  });
 }
-export function setModelAnswer(a:SpeakingArchive,key:string,model:string,modelKo?:string):SpeakingArchive{
+/** extra(11/16): 가이드 모범답안의 문단·가이드·요미가나. 틀린 것은 저장하지 않는다. */
+export function setModelAnswer(a:SpeakingArchive,key:string,model:string,modelKo?:string,extra?:{parts?:ArchiveModelPart[];guideKey?:GuideKey;modelRuby?:RubySeg[]}):SpeakingArchive{
  const q=a.questions[key];if(!q||q.model)return a;
- return patchQ(a,key,x=>({...x,model,...(modelKo?{modelKo}:{})}));
+ const guideKey=isGuideKey(extra?.guideKey)?extra!.guideKey:undefined,parts=cleanParts(extra?.parts,guideKey),modelRuby=cleanRuby(extra?.modelRuby,model);
+ return patchQ(a,key,x=>({...x,model,...(modelKo?{modelKo}:{}),...(guideKey?{guideKey}:{}),...(parts?{parts}:{}),...(modelRuby?{modelRuby}:{})}));
+}
+/** 질문의 요미가나(질문을 받을 때 같이 온 것). 질문 글과 똑같을 때만. */
+export function setQuestionRuby(a:SpeakingArchive,key:string,ruby:RubySeg[]|undefined):SpeakingArchive{
+ const q=a.questions[key],r=q?cleanRuby(ruby,q.question):undefined;if(!q||!r)return a;
+ return patchQ(a,key,x=>({...x,questionRuby:r}));
 }
 
 const squash=(s:string)=>s.replace(/\s+/g,'');

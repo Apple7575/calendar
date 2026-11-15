@@ -24,11 +24,12 @@ export const JA_STYLE=' The speaker is a Korean learner of Japanese and answers 
  +' Then goodKo, missedKo and followUpKo: the same meaning as good, missed and followUp, each in one short polite Korean sentence, for a learner who may not follow the Japanese.'
  +' The Korean lines only explain the Japanese: add nothing that the Japanese line does not say.';
 /**
- * Idea #15 (English interview follow-ups): the lead answers an interviewer's question about a résumé line in English.
- * The coaching stays in Korean so it is easy to act on; the follow-up is the interviewer's next question, so it is English
- * and is answered in English. Same fields as Korean, so the app and the schema do not change.
+ * English interview (idea #15, 11/16: no résumé line any more, the AI asks behavioral, technical, motivation or situational
+ * questions): the lead answers in English. The coaching stays in Korean so it is easy to act on; the follow-up is the
+ * interviewer's next question, so it is English and is answered in English. Same fields as Korean, so the schema does not change.
+ * Questions saved from the old résumé-line version are still ordinary interview questions here.
  */
-export const EN_STYLE=' The speaker is preparing for job interviews in the US or Australia and answers in English, about a line from their own résumé.'
+export const EN_STYLE=' The speaker is preparing for job interviews in the US or Australia and answers an interviewer\'s question in English.'
  +' Judge it as a hiring interviewer would: a direct answer, what they did personally, and concrete evidence for any claim. Grammar slips matter only when they blur the meaning.'
  +' Write good and missed in polite Korean. Write followUp in English, as the interviewer\'s next question, with no Korean in it.'
  +' followUp is one question of at most 120 characters.'; // the reply check allows 150 (Sophie review: two English sentences pass 150 easily)
@@ -96,10 +97,17 @@ export function modelSystem(language?:unknown){
 export function validModel(out:any,language?:unknown){
  return text(out?.model,V2_MAX.model)&&(!isJa(language)||text(out?.modelKo,V2_MAX.modelKo));
 }
-/** Output token cap per request: v2 feedback ko/en 3000, ja 4000; model 3000; everything else as before. */
-export function tokenCap(mode:string,language?:unknown,v?:unknown){
- if(mode==='model')return 3000;
+/**
+ * Output token cap per request: v2 feedback ko/en 3000, ja 4000; model 3000; everything else as before.
+ * 11/16 요미가나(ruby, ja-JP only): the reply writes the Japanese text a second time with readings and short Korean meanings
+ * ({!散歩|さんぽ|산책}), about 2-3x the characters of the plain text, so ja with ruby gets more room: model 6000 (1500 chars of
+ * parts + their marked copies + modelKo), v2 feedback 8000 (improved and the speaker's answer, up to 3010 chars, both marked).
+ * Only the tokens used are billed; a cut reply (finish_reason 'length') would lose the whole answer.
+ */
+export function tokenCap(mode:string,language?:unknown,v?:unknown,ruby=false){
+ const rb=ruby&&isJa(language);
+ if(mode==='model')return rb?6000:3000;
  if(mode==='questions')return 2500; // 11/15 링크로 질문 만들기: 질문 10개 + 제목
- if(mode==='feedback'&&v===2)return isJa(language)?4000:3000;
+ if(mode==='feedback'&&v===2)return rb?8000:isJa(language)?4000:3000;
  return maxCompletionTokens(language);
 }
