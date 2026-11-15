@@ -34,3 +34,6 @@ export async function askLinkQuestions(day:string,input:{source:string;count:num
  return {title:'[예시] 읽은 글 질문',questions:Array.from({length:input.count},(_,i)=>'[예시] 이 글의 '+(i+1)+'번째 생각을 내 말로 설명해 주세요.')};
 }
 
+/** Web preview: no server voice. */
+export const QUESTION_SPEECH_MAX=400;
+export async function askQuestionSpeech(_text:string,_language?:string):Promise<string|null>{return null}

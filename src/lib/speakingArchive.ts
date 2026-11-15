@@ -9,9 +9,11 @@ export type ArchiveAttempt={id:string;at:string;day:string;topicId:string;topicT
  followUpAnswer?:string;readAloud?:{improved?:number;model?:number};
  audio?:AttemptAudio[];creditedChars?:number;minutes?:number};
 export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string};
-export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:{record:boolean};lastExportAt?:string;migratedAt?:string;recoveredBrokenAt?:string};
+export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:{record:boolean;/** 11/16 질문 읽어 주기(새 질문마다 저절로). 없으면 켜짐, 끌 때만 false로 남긴다. */readQuestion?:boolean};lastExportAt?:string;migratedAt?:string;recoveredBrokenAt?:string};
 
 export const emptyArchive=():SpeakingArchive=>({version:1,attempts:[],questions:{},settings:{record:true}});
+/** 11/16 질문 읽어 주기가 켜져 있나(기본 켜짐). */
+export const readsQuestion=(a:SpeakingArchive)=>a.settings.readQuestion!==false;
 export function questionKey(topicId:string,question:string){return topicId+'|'+question.normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase();}
 const keyOf=(x:{topicId:string;question:string})=>questionKey(x.topicId,x.question);
 
@@ -70,7 +72,7 @@ export function parseArchive(raw:string|null):{archive:SpeakingArchive;broken:bo
  const questions:Record<string,ArchiveQuestion>={};
  if(isObj(j.questions))for(const x of Object.values(j.questions)){const q=cleanQuestion(x);if(q&&!questions[q.key])questions[q.key]=q;}
  const s=isObj(j.settings)?j.settings:{};
- return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{}),...(str(j.recoveredBrokenAt)?{recoveredBrokenAt:j.recoveredBrokenAt}:{})}};
+ return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false,...(s.readQuestion===false?{readQuestion:false}:{})},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{}),...(str(j.recoveredBrokenAt)?{recoveredBrokenAt:j.recoveredBrokenAt}:{})}};
 }
 
 const withQuestion=(qs:Record<string,ArchiveQuestion>,a:{topicId:string;topicTitle:string;question:string}):Record<string,ArchiveQuestion>=>{

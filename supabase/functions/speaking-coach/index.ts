@@ -2,6 +2,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2.110.1';
 import {meterFor} from '../_shared/aiUsageClient.ts';
 import {effortFor,modelFor} from '../_shared/models.ts';
 import {QUESTIONS_MAX_BODY,questionsSchema,questionsSystem,validQuestions,validQuestionsInput} from '../_shared/speakingQuestions.ts';
+import {bytesToBase64,checkSpeakInput,speakBody,speakMicros} from '../_shared/speakingSpeech.ts';
 import {feedbackSchema,feedbackSchemaFor,languageStyle,modelSchema,modelSystem,tokenCap,v2Style,validFeedback,validFeedbackV2,validModel,validPrevious,V2_MAX} from '../_shared/speakingFeedback.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
@@ -64,6 +65,17 @@ Deno.serve(async(req:Request)=>{
   if(Number(req.headers.get('Content-Length')??0)>QUESTIONS_MAX_BODY*4)return reply({message:'답변이 너무 길어요.'},413);
   const raw=await req.text();if(raw.length>QUESTIONS_MAX_BODY)return reply({message:'답변이 너무 길어요.'},413);
   const input=JSON.parse(raw),mode=input?.mode as Mode;
+  // 11/16 질문 읽어 주기: 질문 글만 받아 mp3(base64)로 돌려준다. 사용자 목소리는 받지 않는다. 옛 앱은 이 모드를 보내지 않는다.
+  if(input?.mode==='speak'){
+   if(raw.length>MAX_BODY)return reply({message:'질문이 너무 길어요.'},413);
+   const bad=checkSpeakInput(input);if(bad)return reply({message:bad.message},bad.status);
+   const meter=await meterFor(user.id,'speaking-coach');if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
+   const res=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',signal:AbortSignal.timeout(30000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify(speakBody(input.text,input.language))});
+   if(!res.ok)return reply({message:res.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':'질문 음성을 만들지 못했어요.'},502);
+   const audio=bytesToBase64(new Uint8Array(await res.arrayBuffer()));
+   await meter.add(input.text.trim().length,0,speakMicros(input.text));
+   return reply({audio});
+  }
   if(!Object.prototype.hasOwnProperty.call(schemas,mode))return reply({message:'요청을 확인해 주세요.'},400);
   if(mode!=='questions'&&raw.length>MAX_BODY)return reply({message:'답변이 너무 길어요.'},413);
   const prompt=build(mode,input);if(!prompt)return reply({message:'요청 길이를 확인해 주세요.'},400);

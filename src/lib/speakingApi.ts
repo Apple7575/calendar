@@ -3,6 +3,7 @@ import {claimSpeakingCall,returnSpeakingCall} from './speakingCalls';
 import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
 import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
+import {SPEAK_MAX,UNKNOWN_MODE_MESSAGE} from '../../supabase/functions/_shared/speakingSpeech';
 import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,isQuestionCount,type QuestionCount} from '../../supabase/functions/_shared/speakingQuestions';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
@@ -106,4 +107,23 @@ export async function askLinkQuestions(day:string,input:{source:string;count:Que
  }
  if(!fine(d?.title,QUESTIONS_MAX.title)||!Array.isArray(d?.questions)||d.questions.length!==input.count||!d.questions.every((q:unknown)=>fine(q,QUESTIONS_MAX.question)))throw badShape();
  return {title:d.title.trim(),questions:d.questions.map((q:string)=>q.trim())};
+}
+/** 11/16 질문 읽어 주기: 질문 글이 이보다 길면 서버에 보내지 않는다(서버 SPEAK_MAX와 같은 값). */
+export const QUESTION_SPEECH_MAX=SPEAK_MAX;
+/** 옛 서버(모르는 모드 400)를 한 번 만나면 앱을 다시 켤 때까지 묻지 않는다. */
+let speechUnsupported=false;
+/**
+ * 11/16 질문 읽어 주기: 질문 글만 보내고(목소리는 보내지 않는다) mp3 base64를 받는다. 하루 AI 답변 횟수는 쓰지 않는다.
+ * 실패(오프라인·로그인 필요·서버 오류·옛 서버)는 모두 null: 소리만 없고 말하기는 그대로 된다.
+ */
+export async function askQuestionSpeech(text:string,language:SpeakingLanguage='ko-KR'):Promise<string|null>{
+ const t=text.trim();if(!t||t.length>QUESTION_SPEECH_MAX||speechUnsupported)return null;
+ try{
+  const {data,error}=await supabase.functions.invoke('speaking-coach',{body:{mode:'speak',text:t,language}});
+  if(error){
+   if(error.context?.status===400){try{const d=await error.context?.json();if(d?.message===UNKNOWN_MODE_MESSAGE)speechUnsupported=true}catch{}}
+   return null;
+  }
+  return typeof data?.audio==='string'&&data.audio.length>100?data.audio:null;
+ }catch{return null}
 }
