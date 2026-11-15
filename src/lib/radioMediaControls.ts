@@ -35,7 +35,8 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     if(next.status==='idle'||next.total<=0){session.clear();return}
     if(!session.supported)return;
     send(JSON.stringify({sessionId,...next,playing:next.status==='playing'&&next.playing&&!next.loading,
-     canPrevious:!next.loading&&next.index>0,canNext:!next.loading&&next.index+1<next.total}));
+     canPrevious:!next.loading&&next.index>0,canNext:next.index+1<next.total}));
+    // Task R: 'next' stays on while a sentence loads; pressing it drops that load and moves on.
    },
    clear(){
     if(active!==session)return;
@@ -62,13 +63,12 @@ export function createRadioMediaHub(native:RadioMediaNative|null){
     try{void native?.completeCommand(id,commandId,stillOwned&&!cancelled.has(commandId)&&success).catch(()=>{})}catch{}
    };
    const command=requested==='toggle'?(state.status==='playing'?'pause':'play'):requested;
-   if(!['play','pause','next','previous','stop'].includes(command)||pending.has(command)){complete(false);return}
+   // A second 'next' while one is still loading is allowed: the engine cancels the first (its result is reported false).
+   if(!['play','pause','next','previous','stop'].includes(command)||(pending.has(command)&&command!=='next')){complete(false);return}
    if(command==='play'&&state.status!=='paused'){complete(false);return}
    if(command==='pause'&&state.status!=='playing'){complete(false);return}
-   if(command==='next'||command==='previous'){
-    if(state.loading||pending.has('next')||pending.has('previous')||
-     (command==='next'?state.index+1>=state.total:state.index<=0)){complete(false);return}
-   }
+   if(command==='next'&&state.index+1>=state.total){complete(false);return}
+   if(command==='previous'&&(state.loading||pending.has('next')||pending.has('previous')||state.index<=0)){complete(false);return}
    // Pause/stop are not queued behind a pending load: they must cancel its engine token immediately.
    pending.add(command);requests.set(commandId,command);
    const finished=()=>{requests.delete(commandId);if(!Array.from(requests.values()).includes(command))pending.delete(command);cancelled.delete(commandId)};

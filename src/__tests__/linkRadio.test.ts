@@ -71,14 +71,15 @@ test('draft → make: Korean filled for missing lines, audio made in batches of 
  const tts=mockInvoke.mock.calls.filter(c=>c[0]==='radio_tts');
  expect(tts.map(c=>c[1].lines.length)).toEqual([10,2]);
  expect(tts[0][1].lines[1]).toEqual({text:'文1です。',speaker:'소라'});
- expect(done.lines.every(l=>l.audio?.startsWith('file:///docs/link-radio/'))).toBe(true);
- expect(mockFiles.get(done.lines[0].audio!)).toBe('b64:文0です。');
+ // Task R: only the name under the documents folder is saved, so an app update (new container path) still finds it
+ expect(done.lines.every(l=>l.audio?.startsWith(`link-radio/${ep.id.replace(/[^\w-]/g,'_')}/`))).toBe(true);
+ expect(mockFiles.get(`file:///docs/${done.lines[0].audio}`)).toBe('b64:文0です。');
  expect(done.lines[3].ko).toBe('한:文3です。');
  expect(linkRadioState().progress[ep.id]).toBeUndefined();
  // the long radio player reads the device file
  const program=linkEpisodeProgram(done);
  expect(program.sentences).toHaveLength(12);
- expect(realLongResolver(program.sentences[0])).toEqual({source:{uri:done.lines[0].audio}});
+ expect(realLongResolver(program.sentences[0])).toEqual({source:{uri:`file:///docs/${done.lines[0].audio}`}});
  // saved for next launch
  expect(JSON.parse(mockStore.get('linkRadio.v1')!).episodes[0].status).toBe('ready');
 });
@@ -109,4 +110,22 @@ test('collections: link episodes join the chosen program; 내 링크 라디오 s
  const cols=radioCollections([...base,linkN2,linkCustom],[{id:'p-1',title:'경제 뉴스',cover:'n2-05'}]);
  expect(cols.map(c=>[c.id,c.episodes.map(e=>e.id)])).toEqual([['n2',['n2-01','link-1']],['original',['ep01']],['mine',[]],['p-1',['link-2']]]);
  expect(cols.find(c=>c.id==='p-1')?.cover).toBe('n2-05');
+});
+
+test('Task R: an old absolute audio path is read back as the file name in this episode folder, rebuilt with the current documents folder',async()=>{
+ const {migrateLinkEpisode,linkAudioUri}=require('../lib/linkRadio');
+ const old={id:'link-1',program:'mine',title:'t',titleJa:'',cover:'c',sourceUrl:'',sourceTitle:'',minutes:6,summary:[],words:[],createdAt:1,status:'ready',
+  lines:[{id:'l1',speaker:'하루',ja:'あ。',ko:'',audio:'file:///var/mobile/Containers/Data/Application/OLD-UUID/Documents/link-radio/link-1/l1.mp3'},{id:'l2',speaker:'소라',ja:'い。',ko:''},{id:'l3',speaker:'소라',ja:'う。',ko:'',audio:'link-radio/link-1/l3.mp3'}]};
+ const moved=migrateLinkEpisode(old);
+ expect(moved.lines.map((l:any)=>l.audio)).toEqual(['link-radio/link-1/l1.mp3',undefined,'link-radio/link-1/l3.mp3']);
+ expect(migrateLinkEpisode(moved)).toBe(moved);
+ expect(linkAudioUri('link-radio/link-1/l1.mp3','file:///NEW/Documents/')).toBe('file:///NEW/Documents/link-radio/link-1/l1.mp3');
+ expect(linkAudioUri('link-radio/x.mp3',null)).toBeNull();
+ expect(realLongResolver({id:'l1',ja:'あ。',audio:'link-radio/link-1/l1.mp3'})).toEqual({source:{uri:'file:///docs/link-radio/link-1/l1.mp3'}});
+ // the store migrates on load (files are not moved)
+ mockStore.set('linkRadio.v1',JSON.stringify({episodes:[old],programs:[]}));
+ await new Promise<void>((done,fail)=>jest.isolateModules(()=>{
+  const store=require('../lib/linkRadioStore');
+  store.loadLinkRadio().then(()=>{try{expect(store.linkRadioState().episodes[0].lines[0].audio).toBe('link-radio/link-1/l1.mp3');done()}catch(e){fail(e)}},fail);
+ }));
 });
