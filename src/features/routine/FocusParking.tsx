@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Pressable,ScrollView,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {Pressable,ScrollView,StyleSheet,Text,TextInput,View,useWindowDimensions} from 'react-native';
+import {GlassFill} from './radio/GlassPopover';
 import {ExperienceModal as Modal} from './ExperienceModal';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Ionicons} from '@expo/vector-icons';
@@ -27,14 +28,17 @@ export function useParkingNotes():ParkingNote[]{
 
 export const focusCardWidth=(screenWidth:number)=>Math.min(340,screenWidth-space.md*2);
 
+/** 11/16 시안 5: 타이머 ⋯ 메뉴·적어 둔 것 카드는 말하기·라디오와 같은 글래스 작은 창(어두운 흐림 + 얇은 테두리). 시간 초과(연두 바탕)와 다른 화면(surface)은 예전 카드 그대로. */
+const GLASS_BOX={borderRadius:18,borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.14)',shadowColor:'#000',shadowOpacity:.5,shadowRadius:20,shadowOffset:{width:0,height:10}};
 /** The card shared by the ⋯ menu and the rest list. Taps go through while the keyboard is up.
  *  surface: a screen outside the timer (commute radio settings, #DZRN6) passes its own card colour instead of the focus colours. */
 export function FocusMenuCard({open,close,colors:p,inverted,landscape,testID,children,surface}:{open:boolean;close:()=>void;colors:FocusMenuColors;inverted:boolean;landscape:boolean;testID:string;children:React.ReactNode;surface?:string}){
- const insets=useSafeAreaInsets(),{width,height}=useWindowDimensions();
+ const insets=useSafeAreaInsets(),{width,height}=useWindowDimensions(),glass=!surface&&!inverted;
  return <Modal supportedOrientations={['portrait','landscape']} visible={open} transparent animationType="fade" onRequestClose={close}>
-  <View style={{flex:1,backgroundColor:inverted?'rgba(40,60,20,0.25)':'rgba(0,0,0,0.45)'}}>
+  <View style={{flex:1,backgroundColor:inverted?'rgba(40,60,20,0.25)':glass?'rgba(0,0,0,0.35)':'rgba(0,0,0,0.45)'}}>
    <Pressable accessibilityRole="button" accessibilityLabel="메뉴 닫기" onPress={close} style={{position:'absolute',top:0,left:0,right:0,bottom:0}}/>
-   <View testID={testID} style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:focusCardWidth(width),maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,borderRadius:radii.card,backgroundColor:surface??(inverted?overtimeTheme.colors.card:focusTheme.colors.card),borderWidth:1,borderColor:p.line}}>
+   <View testID={testID} style={{position:'absolute',top:insets.top+(landscape?space.xs:space.xxs)+control.touch+space.xs,right:insets.right+space.md,width:focusCardWidth(width),maxHeight:height-insets.top-insets.bottom-control.touch-space.xl,...(glass?GLASS_BOX:{borderRadius:radii.card,backgroundColor:surface??(inverted?overtimeTheme.colors.card:focusTheme.colors.card),borderWidth:1,borderColor:p.line})}}>
+    {glass?<GlassFill/>:null}
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{padding:space.xs}}>{children}</ScrollView>
    </View>
   </View>
