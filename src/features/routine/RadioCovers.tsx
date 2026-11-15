@@ -3,6 +3,7 @@ import {Image,StyleSheet,Text,View} from 'react-native';
 import Svg,{Circle,Ellipse,G,Line,Path,Rect} from 'react-native-svg';
 import {displayPoster} from './animalPosters';
 import type {AnimalCharacterId} from './animalAssets';
+import {SPEAKING_COVER_PREFIX,speakingCoverScenes} from './speakingCoverScenes';
 
 /**
  * Episode/program covers: one existing animal poster + a small drawn scene from the story's topic.
@@ -113,7 +114,9 @@ const scenes:Record<string,Scene>={
  </G>},
 };
 scenes['program:original']=scenes.ep01;
-export const radioCoverKey=(id:string)=>scenes[id]?id:'ep01';
+// 말하기 주제 표지(speaking:<topicId>)도 같은 틀로 그린다. 모르는 말하기 키는 말하기 기본 표지.
+Object.assign(scenes,speakingCoverScenes);
+export const radioCoverKey=(id:string)=>scenes[id]?id:id.startsWith(SPEAKING_COVER_PREFIX)?'speaking:default':'ep01';
 /** 표지 정보가 없을 때 쓰는 어두운 중성색(예비). */
 export const COVER_TINT_FALLBACK='#2B2B30';
 /** 아트 색 배경용 대표색(표지 바탕색). 그려지는 표지와 같게 radioCoverKey로 고른다(모르는 id는 기본 표지 색). */

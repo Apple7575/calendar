@@ -83,8 +83,9 @@ export function LyricsTranscript({program,index,unit,canSeek,showKo,showReading,
  },[]);
 
  const stopIdle=()=>{if(idle.current){clearTimeout(idle.current);idle.current=null}};
- const resume=()=>{stopIdle();show();latest.current.onFollow(true)};
- const scheduleIdle=()=>{stopIdle();idle.current=setTimeout(()=>{idle.current=null;const l=latest.current;if(!mounted.current||l.follow||l.hold||l.selecting)return;show();l.onFollow(true)},LYRIC_IDLE_MS)};
+ // 11/15 대표님: 숨긴 재생바는 위로 스크롤할 때만 다시 나온다. 따라가기를 다시 켜도(알약·4초 쉼) 재생바는 그대로 둔다.
+ const resume=()=>{stopIdle();latest.current.onFollow(true)};
+ const scheduleIdle=()=>{stopIdle();idle.current=setTimeout(()=>{idle.current=null;const l=latest.current;if(!mounted.current||l.follow||l.hold||l.selecting)return;l.onFollow(true)},LYRIC_IDLE_MS)};
  const latestFns=useRef({scheduleIdle,stopIdle});latestFns.current={scheduleIdle,stopIdle};
 
  const onScroll=(e:NativeSyntheticEvent<NativeScrollEvent>)=>{

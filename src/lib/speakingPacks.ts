@@ -69,6 +69,19 @@ export async function addSpeakingPack(input:{name:string;language:SpeakingPackLa
  try{await store([...packs,pack])}catch{return {ok:false,problem:'save'}}
  return {ok:true,pack};
 }
+/** 11/15 내 질문 만들기: 고른 묶음에 질문 하나를 더한다. 같은 질문이 이미 있으면 그대로 둔다. */
+export type AddQuestionResult={ok:true;question:string}|{ok:false;problem:'missing'|'empty'|'tooLongLine'|'tooMany'|'save'};
+export async function addQuestionToPack(id:string,question:string):Promise<AddQuestionResult>{
+ await loadSpeakingPacks();
+ const q=question.normalize('NFC').replace(/\s+/g,' ').trim(),p=packs.find(x=>x.id===id);
+ if(!p)return {ok:false,problem:'missing'};
+ if(!q)return {ok:false,problem:'empty'};
+ if(q.length>L.questionChars)return {ok:false,problem:'tooLongLine'};
+ const same=p.questions.find(x=>sameKey(x)===sameKey(q));if(same)return {ok:true,question:same};
+ if(p.questions.length>=L.maxQuestions)return {ok:false,problem:'tooMany'};
+ try{await store(packs.map(x=>x.id===id?{...x,questions:[...x.questions,q]}:x))}catch{return {ok:false,problem:'save'}}
+ return {ok:true,question:q};
+}
 /** An answer still waiting for its follow-up or reward needs its pack to finish, so the pack stays until then. */
 export async function deleteSpeakingPack(data:RoutineData,id:string){
  if(speakingRecords(data).some(r=>r.topicId===id&&r.status==='answered'))return false;

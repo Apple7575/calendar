@@ -94,6 +94,11 @@ export function setRadioSessionCanStart(value:boolean){canStart=value}
 /** 우리가 멈춘다(✕·밀어 닫기·플레이어 닫기): 다 들음으로 치지 않는다. */
 export async function stopRadioSession(){stopping=true;await stopLongRadio()}
 export function setRadioSleep(next:SleepTimer){set({sleep:next})}
+/** 탭 막대 미니 플레이어: 지금 소리 나는 회차와 그 프로그램 이름(화면이 마지막으로 알려 준 목록에서 찾는다). 없으면 null. */
+export function radioNowPlaying(snap:LongRadioSnapshot=longRadioState()){
+ const p=currentProgram(snap);
+ return p?{program:p,programName:collections.find(c=>c.episodes.some(e=>e.id===p.id))?.title??'긴 라디오'}:null;
+}
 export const radioSessionState=()=>state;
 function subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn)}}
 export function useRadioSession(){return useSyncExternalStore(subscribe,radioSessionState,radioSessionState)}
