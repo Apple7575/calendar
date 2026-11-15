@@ -20,24 +20,49 @@ const ensureDir=(d:{create:(o?:any)=>void})=>{d.create({intermediates:true,idemp
 let cache:SpeakingArchive|null=null;
 let loading:Promise<SpeakingArchive>|null=null;
 let broken=false;
+let saveBlocked=false; // couldn't back up an unreadable archive.json: never save over it this session
+let saveFailed=false;
 let queue:Promise<unknown>=Promise.resolve();
 const listeners=new Set<()=>void>();
 const notify=()=>listeners.forEach(l=>{try{l();}catch{}});
 
 export function archiveBroken():boolean{return broken;}
+export function archiveSaveBlocked():boolean{return saveBlocked;}
+/** true after the last save failed, false after a save succeeds */
+export function archiveSaveFailed():boolean{return saveFailed;}
+
+/** copy the unreadable file to a new archive.broken-<time>.json (never overwrites an older backup) */
+function backupBroken(src:{copy:(to:any)=>void}):boolean{
+ try{
+  const {File}=fs(),dir=archiveDir();ensureDir(dir);
+  const stamp=Date.now();
+  for(let i=0;i<1000;i++){
+   const dest=new File(dir,`archive.broken-${stamp}${i?'-'+i:''}.json`);
+   if(dest.exists)continue;
+   src.copy(dest);return true;
+  }
+ }catch{}
+ return false;
+}
 
 export function loadArchive():Promise<SpeakingArchive>{
  if(cache)return Promise.resolve(cache);
  if(!loading)loading=(async()=>{
-  let raw:string|null=null;
+  let raw:string|null=null,failed=false,src:any=null;
   try{
-   const {File}=fs(),f=new File(archiveDir(),JSON_NAME);
-   if(f.exists)raw=await f.text();
-  }catch{raw=null;}
-  const r=parseArchive(raw);
+   const {File}=fs(),dir=archiveDir(),f=new File(dir,JSON_NAME),bak=new File(dir,BAK_NAME);
+   if(f.exists){
+    src=f;
+    try{raw=await f.text();}catch{failed=true;}
+   }else if(bak.exists){ // a save was interrupted between the two moves: recover the previous copy
+    src=bak;
+    try{raw=await bak.text();}catch{failed=true;}
+   }
+  }catch{failed=true;}
+  const r=failed?{archive:emptyArchive(),broken:true}:parseArchive(raw);
   broken=r.broken;
-  if(r.broken&&raw!==null){ // keep the unreadable file so it is not lost when we save over it
-   try{const {File}=fs();new File(archiveDir(),'archive.broken.json').write(raw);}catch{}
+  if(r.broken){
+   saveBlocked=!(src&&backupBroken(src));
   }
   if(!cache)cache=r.archive;
   notify();
@@ -46,12 +71,22 @@ export function loadArchive():Promise<SpeakingArchive>{
  return loading;
 }
 
-function save(a:SpeakingArchive){
+const BAK_NAME='archive.json.bak';
+function save(a:SpeakingArchive):boolean{
+ if(saveBlocked){saveFailed=true;return false;}
  try{
   const {File}=fs(),dir=archiveDir();ensureDir(dir);
-  const f=new File(dir,JSON_NAME);if(!f.exists)f.create();
-  f.write(JSON.stringify(a));
- }catch{}
+  const f=new File(dir,JSON_NAME),tmp=new File(dir,JSON_NAME+'.tmp'),bak=new File(dir,BAK_NAME);
+  if(tmp.exists)tmp.delete();
+  tmp.create();tmp.write(JSON.stringify(a));
+  if(f.exists){
+   if(bak.exists)bak.delete();
+   f.move(bak);
+   try{tmp.move(new File(dir,JSON_NAME));}
+   catch(e){try{bak.move(new File(dir,JSON_NAME));}catch{}throw e;}
+  }else tmp.move(f);
+  saveFailed=false;return true;
+ }catch{saveFailed=true;return false;}
 }
 
 export function updateArchive(fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<SpeakingArchive>{
@@ -66,6 +101,7 @@ export function updateArchive(fn:(a:SpeakingArchive)=>SpeakingArchive):Promise<S
  return run;
 }
 
+const updateVoid=async(fn:(a:SpeakingArchive)=>SpeakingArchive)=>{await updateArchive(fn);};
 export function useSpeakingArchive(){
  const [,setTick]=useState(0);
  useEffect(()=>{
@@ -74,7 +110,7 @@ export function useSpeakingArchive(){
   void loadArchive();
   return ()=>{listeners.delete(l);};
  },[]);
- return {archive:cache??EMPTY,ready:cache!==null,update:async(fn:(a:SpeakingArchive)=>SpeakingArchive)=>{await updateArchive(fn);}};
+ return {archive:cache??EMPTY,ready:cache!==null,update:updateVoid};
 }
 const EMPTY=emptyArchive();
 
@@ -116,16 +152,17 @@ export function audioUri(file:string):string|null{
 }
 
 export async function deleteAudio(attemptId:string):Promise<void>{
- const a=await loadArchive();
- const t=a.attempts.find(x=>x.id===attemptId);
- if(t?.audio){
+ await updateArchive(x=>{
   const {File}=fs();
-  for(const au of t.audio){
-   const parts=segments(au.file);if(!parts)continue;
-   try{const f=new File(archiveDir(),...parts);if(f.exists)f.delete();}catch{}
-  }
- }
- await updateArchive(x=>({...x,attempts:x.attempts.map(y=>{if(y.id!==attemptId)return y;const {audio:_a,...rest}=y;return rest;})}));
+  return {...x,attempts:x.attempts.map(y=>{
+   if(y.id!==attemptId)return y;
+   for(const au of y.audio??[]){
+    const parts=segments(au.file);if(!parts||parts[0]!==AUDIO_DIR)continue;
+    try{const f=new File(archiveDir(),...parts);if(f.exists)f.delete();}catch{}
+   }
+   const {audio:_a,...rest}=y;return rest;
+  })};
+ });
 }
 
 export async function storageUsage(){
@@ -144,6 +181,8 @@ export async function markExported():Promise<void>{
 }
 
 export async function exportArchive():Promise<void>{
+ await loadArchive();
+ if(broken)throw new Error('기록 파일을 읽지 못해 내보낼 수 없어요. 파일 앱에서 말하기 기록 폴더를 직접 옮겨 주세요.');
  const Sharing=sharing();
  if(!(await Sharing.isAvailableAsync()))throw new Error('이 기기에서는 공유를 사용할 수 없어요.');
  const a=await loadArchive();
@@ -152,6 +191,7 @@ export async function exportArchive():Promise<void>{
  md.write(exportMarkdown(a));
  const copy=new File(Paths.cache,'말하기 기록-archive.json');if(!copy.exists)copy.create();
  copy.write(JSON.stringify(a));
+ // iOS shareAsync also resolves when the person cancels the sheet, so lastExportAt can't prove a real export.
  await Sharing.shareAsync(md.uri,{mimeType:'text/markdown',dialogTitle:'말하기 기록 내보내기'});
  await markExported();
 }

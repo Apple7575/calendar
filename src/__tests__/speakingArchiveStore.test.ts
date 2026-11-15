@@ -136,3 +136,85 @@ test('markExported sets lastExportAt',async()=>{
  await s.markExported();
  expect((await s.loadArchive()).lastExportAt).toBeTruthy();
 });
+
+const brokenNames=()=>[...mockFiles.keys()].filter(k=>k.startsWith(DIR+'/archive.broken-'));
+
+test('unreadable archive.json is backed up before any save replaces it',async()=>{
+ mockFiles.set(DIR+'/archive.json','{"version":1,"attempts":[]}');
+ const fs=require('expo-file-system');
+ const spy=jest.spyOn(fs.File.prototype,'text').mockRejectedValue(new Error('io'));
+ const s=load();
+ await s.loadArchive();
+ spy.mockRestore();
+ expect(s.archiveBroken()).toBe(true);
+ expect(brokenNames()).toHaveLength(1);
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ expect(mockFiles.get(brokenNames()[0])).toBe('{"version":1,"attempts":[]}'); // original preserved in the backup
+});
+
+test('broken backup survives a later save and a second corruption keeps the first backup',async()=>{
+ mockFiles.set(DIR+'/archive.json','{bad1');
+ let s=load();await s.loadArchive();
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ expect(brokenNames()).toHaveLength(1);
+ mockFiles.set(DIR+'/archive.json','{bad2');
+ s=load();await s.loadArchive();
+ const names=brokenNames();
+ expect(names).toHaveLength(2);
+ expect(names.map(n=>mockFiles.get(n)).sort()).toEqual(['{bad1','{bad2']);
+});
+
+test('when the backup fails nothing is saved over archive.json',async()=>{
+ mockFiles.set(DIR+'/archive.json','{bad');
+ const fs=require('expo-file-system');
+ const spy=jest.spyOn(fs.File.prototype,'copy').mockImplementation(()=>{throw new Error('nope');});
+ const s=load();await s.loadArchive();
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ spy.mockRestore();
+ expect(s.archiveSaveBlocked()).toBe(true);expect(s.archiveSaveFailed()).toBe(true);
+ expect(mockFiles.get(DIR+'/archive.json')).toBe('{bad');
+ expect((await s.loadArchive()).attempts).toHaveLength(1); // memory only
+});
+
+test('a failure mid-save leaves the old archive.json intact and flags saveFailed, then resets',async()=>{
+ const s=load();
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ const before=mockFiles.get(DIR+'/archive.json');
+ const fs=require('expo-file-system');
+ const spy=jest.spyOn(fs.File.prototype,'write').mockImplementation(()=>{throw new Error('disk full');});
+ await s.updateArchive(a=>({...a,attempts:[...a.attempts,attempt('a2') as any]}));
+ spy.mockRestore();
+ expect(mockFiles.get(DIR+'/archive.json')).toBe(before);
+ expect(s.archiveSaveFailed()).toBe(true);
+ await s.updateArchive(a=>a);
+ expect(s.archiveSaveFailed()).toBe(false);
+ expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts).toHaveLength(2);
+});
+
+test('a failed final move restores the previous archive.json',async()=>{
+ const s=load();
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ const before=mockFiles.get(DIR+'/archive.json');
+ const fs=require('expo-file-system');
+ const orig=fs.File.prototype.move;
+ const spy=jest.spyOn(fs.File.prototype,'move').mockImplementation(function(this:any,to:any){if(this.uri.endsWith('.tmp'))throw new Error('x');return orig.call(this,to);});
+ await s.updateArchive(a=>({...a,attempts:[...a.attempts,attempt('a2') as any]}));
+ spy.mockRestore();
+ expect(mockFiles.get(DIR+'/archive.json')).toBe(before);
+});
+
+test('deleteAudio ignores audio paths outside 녹음/',async()=>{
+ const s=load();
+ mockFiles.set(DIR+'/archive.json.bak-keep','x');
+ mockFiles.set(DIR+'/말하기 기록.md','md');
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1',{audio:[{file:'말하기 기록.md',bytes:1}]}) as any]}));
+ await s.deleteAudio('a1');
+ expect(mockFiles.has(DIR+'/말하기 기록.md')).toBe(true);
+});
+
+test('exportArchive refuses while the archive is broken',async()=>{
+ mockFiles.set(DIR+'/archive.json','{bad');
+ const s=load();
+ await expect(s.exportArchive()).rejects.toThrow('파일 앱에서');
+ expect(mockShare.shared).toEqual([]);
+});
