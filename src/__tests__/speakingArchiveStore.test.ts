@@ -186,7 +186,7 @@ test('a failure mid-save leaves the old archive.json intact and flags saveFailed
  spy.mockRestore();
  expect(mockFiles.get(DIR+'/archive.json')).toBe(before);
  expect(s.archiveSaveFailed()).toBe(true);
- await s.updateArchive(a=>a);
+ await s.updateArchive(a=>({...a}));
  expect(s.archiveSaveFailed()).toBe(false);
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts).toHaveLength(2);
 });
@@ -257,7 +257,7 @@ test('corrupt archive.json falls back to archive.json.bak, keeps a broken copy, 
  await s.updateArchive(x=>({...x,attempts:[...x.attempts,attempt('g2') as any]}));
  spy.mockRestore();
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1); // good .bak survived the failed save
- await s.updateArchive(x=>x);
+ await s.updateArchive(x=>({...x}));
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json')!).attempts.map((x:any)=>x.id)).toEqual(['g1','g2']);
  expect(JSON.parse(mockFiles.get(DIR+'/archive.json.bak')!).attempts).toHaveLength(1);
 });
@@ -281,4 +281,23 @@ test('deleteAudio needs a file inside a 녹음 subfolder',async()=>{
  await s.updateArchive(a=>({...a,attempts:[attempt('a1',{audio:[{file:'녹음',bytes:1}]}) as any]}));
  await s.deleteAudio('a1');
  expect(mockFiles.has(DIR+'/녹음')).toBe(true);
+});
+
+test('an update that returns the same object does not rewrite the file',async()=>{
+ const s=load();
+ await s.updateArchive(a=>({...a,attempts:[attempt('a1') as any]}));
+ const spy=jest.spyOn(require('expo-file-system').File.prototype,'write');
+ await s.updateArchive(a=>a);
+ expect(spy).not.toHaveBeenCalled();spy.mockRestore();
+});
+
+test('a broken archive.json with no usable .bak is remembered as recoveredBrokenAt',async()=>{
+ mockFiles.set(DIR+'/archive.json','{bad');
+ const s=load();
+ const a=await s.loadArchive();
+ expect(a.recoveredBrokenAt).toBeTruthy();
+ await s.updateArchive(x=>({...x,attempts:[attempt('a1') as any]}));
+ const again=await load().loadArchive();
+ expect(again.recoveredBrokenAt).toBe(a.recoveredBrokenAt);expect(s.archiveBroken()).toBe(true);
+ expect(load().archiveBroken()).toBe(false);
 });

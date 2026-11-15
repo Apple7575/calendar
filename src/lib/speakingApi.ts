@@ -48,9 +48,15 @@ export function v2Fields(d:any,style:SpeakingCoachStyle,sentPrevious=false):Pick
  if(sentPrevious&&fine(d?.progress,150))out.progress=d.progress;
  return out;
 }
-/** previous: the last attempt's improved answer (first 1000 characters), sent only when there is one. */
+/** The server counts string length (UTF-16 units), so previous is cut by units, never ending on half a surrogate pair. */
+export function clipPrevious(text:string):string{
+ let t=text.slice(0,V2_MAX.previous);const c=t.charCodeAt(t.length-1);
+ if(c>=0xD800&&c<=0xDBFF)t=t.slice(0,-1);
+ return t;
+}
+/** previous: the last attempt's improved answer (see clipPrevious), sent only when there is one. */
 export async function coachSpeakingAnswer(day:string,question:string,answer:string,style:SpeakingCoachStyle={},previous?:string):Promise<SpeakingCoachResult>{
- const prev=typeof previous==='string'&&previous.trim()?Array.from(previous).slice(0,V2_MAX.previous).join(''):undefined;
+ const prev=typeof previous==='string'&&previous.trim()?clipPrevious(previous):undefined;
  const d=await call(day,{mode:'feedback',question,answer,...style,v:2,...(prev?{previous:prev}:{})});
  if(!fine(d?.good,400)||!fine(d?.missed,400)||!fine(d?.followUp,150)||typeof d?.relevant!=='boolean'||typeof d?.repetitive!=='boolean')throw badShape();
  return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2Fields(d,style,!!prev)};

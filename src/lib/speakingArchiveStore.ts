@@ -76,6 +76,8 @@ export function loadArchive():Promise<SpeakingArchive>{
      }
     }catch{}
    }
+   // no usable .bak: start empty but remember that (and when) the unreadable file was set aside
+   if(r.broken&&!saveBlocked)r={...r,archive:{...r.archive,recoveredBrokenAt:new Date().toISOString()}};
   }
   if(!cache)cache=r.archive;
   notify();
@@ -110,6 +112,7 @@ function runUpdate(fn:(a:SpeakingArchive)=>SpeakingArchive,revertOnFail=false):P
   const cur=await loadArchive();
   let next=cur;
   try{next=fn(cur);}catch{next=cur;}
+  if(next===cur)return {archive:cur,saved:true}; // nothing changed: no rewrite
   const saved=save(next);
   cache=revertOnFail&&!saved?cur:next;notify();
   return {archive:cache,saved};

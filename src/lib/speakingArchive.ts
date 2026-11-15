@@ -9,7 +9,7 @@ export type ArchiveAttempt={id:string;at:string;day:string;topicId:string;topicT
  followUpAnswer?:string;readAloud?:{improved?:number;model?:number};
  audio?:AttemptAudio[];creditedChars?:number;minutes?:number};
 export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string};
-export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:{record:boolean};lastExportAt?:string;migratedAt?:string};
+export type SpeakingArchive={version:1;attempts:ArchiveAttempt[];questions:Record<string,ArchiveQuestion>;settings:{record:boolean};lastExportAt?:string;migratedAt?:string;recoveredBrokenAt?:string};
 
 export const emptyArchive=():SpeakingArchive=>({version:1,attempts:[],questions:{},settings:{record:true}});
 export function questionKey(topicId:string,question:string){return topicId+'|'+question.normalize('NFC').replace(/\s+/g,' ').trim().toLowerCase();}
@@ -70,7 +70,7 @@ export function parseArchive(raw:string|null):{archive:SpeakingArchive;broken:bo
  const questions:Record<string,ArchiveQuestion>={};
  if(isObj(j.questions))for(const x of Object.values(j.questions)){const q=cleanQuestion(x);if(q&&!questions[q.key])questions[q.key]=q;}
  const s=isObj(j.settings)?j.settings:{};
- return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{})}};
+ return {broken:false,archive:{version:1,attempts,questions,settings:{record:s.record!==false},...(str(j.lastExportAt)?{lastExportAt:j.lastExportAt}:{}),...(str(j.migratedAt)?{migratedAt:j.migratedAt}:{}),...(str(j.recoveredBrokenAt)?{recoveredBrokenAt:j.recoveredBrokenAt}:{})}};
 }
 
 const withQuestion=(qs:Record<string,ArchiveQuestion>,a:{topicId:string;topicTitle:string;question:string}):Record<string,ArchiveQuestion>=>{
@@ -166,12 +166,13 @@ export function exportMarkdown(a:SpeakingArchive):string{
  return out.join('\n');
 }
 
-export function storageWarnings(s:{textBytes:number;audioBytes:number;freeBytes:number|null;lastExportAt?:string;now:string}){
+export function storageWarnings(s:{textBytes:number;audioBytes:number;freeBytes:number|null;lastExportAt?:string;firstAttemptAt?:string;now:string}){
  const L=ARCHIVE_LIMITS;
  const moveNow=s.textBytes>L.textWarnBytes||s.audioBytes>L.audioWarnBytes||(s.freeBytes!==null&&s.freeBytes<L.freeWarnBytes);
  let exportDaysAgo:number|null=null;
- if(s.lastExportAt){
-  const d=Math.floor((Date.parse(s.now)-Date.parse(s.lastExportAt))/86400000);
+ const since=s.lastExportAt??s.firstAttemptAt; // never exported: count from the first recorded answer
+ if(since){
+  const d=Math.floor((Date.parse(s.now)-Date.parse(since))/86400000);
   if(Number.isFinite(d)&&d>=L.exportRemindDays)exportDaysAgo=d;
  }
  return {moveNow,exportDaysAgo};

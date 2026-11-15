@@ -128,10 +128,11 @@ export function settleSpeaking(data:RoutineData,id:string,followUpVerdict?:Speak
 }
 
 /** Reading the improved or model answer aloud pays once per kind per session: its characters count 1x (topic weight, no follow-up 2x). */
-export function creditSpeakingReadAloud(data:RoutineData,id:string,kind:'improved'|'model',text:string,now=Date.now()):RoutineData{
+export function creditSpeakingReadAloud(data:RoutineData,id:string,kind:'improved'|'model',text:string,now=Date.now(),cap=Infinity):RoutineData{
  const rows=speakingRecords(data),r=rows.find(x=>x.id===id);if(!r||r.readAloud?.[kind])return data;
- const key=routineDay(new Date(now)),chars=Math.floor(spokenChars(text)*speakingCharWeight(r.topicId));
- if(spokenChars(text)===0)return data;
+ const heard=Math.min(spokenChars(text),cap); // never more than the text that was to be read
+ const key=routineDay(new Date(now)),chars=Math.floor(heard*speakingCharWeight(r.topicId));
+ if(heard===0)return data;
  const {chars:left,steps,minutes}=addSpeakingChars(dayRewards(getDay(data,key)),chars);
  const credit:SpeakingReadCredit={chars,minutes,rewardDay:key};
  const next:RoutineData={...data,speakingRecords:rows.map(x=>x===r?{...x,readAloud:{...x.readAloud,[kind]:credit}}:x)};

@@ -2,12 +2,13 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {AppState,View} from 'react-native';
 import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
-import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,coachSpeakingAnswer} from '../../lib/speakingApi';
+import {askModelAnswer,askSpeakingQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
 import {afterAnswer,previousAttempt,questionKey,readAloudMatch,setMarked,setModelAnswer,upsertAttempt,type SpeakingArchive} from '../../lib/speakingArchive';
 import {ensureSpeakingArchiveMigrated,keepAudio,loadArchive,updateArchiveWith,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {loadSpeakingCalls,speakingCallsLeft} from '../../lib/speakingCalls';
 import {SPEAKING_SAMPLE,speakingCaptureAvailable,startSpeakingCapture,type SpeakingStop} from '../../lib/speakingCapture';
 import {answerForAi,attachSpeakingFeedback,canStartSpeaking,creditSpeakingReadAloud,nextSpeakingQuestion,saveSpeakingAnswer,saveSpeakingFollowUp,settleSpeaking,SPEAKING_POLICY,SPEAKING_UNCOUNTED_TEXT,speakingRecords,speakingToday,spokenChars,type SpeakingRecord} from '../../lib/speaking';
+import {clearDraft,loadDraft,saveDraft} from '../../lib/speakingDraft';
 import {speakingCharWeight} from '../../lib/speakingTopics';
 import {anySpeakingTopic} from '../../lib/speakingPacks';
 import {rewardChange} from '../../lib/rewardChange';
@@ -51,7 +52,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [recordId,setRecordId]=useState(route.params?.recordId),record:SpeakingRecord|undefined=speakingRecords(data).find(r=>r.id===recordId);
  const fixedQuestion=route.params?.question,{archive}=useSpeakingArchive();
  const [question,setQuestion]=useState<string|undefined>(fixedQuestion??(topic?nextSpeakingQuestion(data,topic,dayKey):undefined));
- const [draft,setDraft]=useState<Draft|null>(null),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
+ const [draft,setDraft]=useState<Draft|null>(null),[confirmClose,setConfirmClose]=useState(false),[reading,setReading]=useState<Reading|null>(null),[readNote,setReadNote]=useState(''),[modelBusy,setModelBusy]=useState(false),[gotModel,setGotModel]=useState<{key:string;text:string;ko?:string}|null>(null);
  const audio=useRef<string[]>([]),readStopper=useRef<Stopper|null>(null),readNow=useRef<Reading|null>(null),modelAsked=useRef(new Set<string>()),starting=useRef(false);
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
@@ -60,6 +61,24 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const records=useRef<SpeakingRecord[]>([]);records.current=speakingRecords(data);
  const toArchive=(fn:(a:SpeakingArchive)=>SpeakingArchive)=>writeArchive(records.current,fn);
  useEffect(()=>{if(ready)void ensureSpeakingArchiveMigrated(records.current)},[ready]);
+ /** The draft is kept on the phone until its save has gone through. */
+ const keepDraft=(d:Draft)=>void saveDraft({kind:d.kind,heard:d.heard,text:d.text,seconds:d.seconds,audio:audio.current.slice(),topicId:topic?.id,question:d.kind==='answer'?question:undefined,recordId:record?.id,customTopic:customTopic||undefined});
+ const restored=useRef(false);
+ useEffect(()=>{
+  if(!ready||restored.current)return;restored.current=true;
+  let on=true;
+  void loadDraft().then(d=>{
+   if(!on||!d)return;
+   const mine=d.kind==='followUp'?!!d.recordId&&(d.recordId===recordId||(!recordId&&records.current.some(x=>x.id===d.recordId))):!recordId&&!!topic&&d.topicId===topic.id&&(!fixedQuestion||fixedQuestion===d.question);
+   if(!mine)return;
+   if(d.kind==='followUp'&&d.recordId&&!recordId)setRecordId(d.recordId);
+   if(d.kind==='answer'){if(d.question)setQuestion(d.question);if(d.customTopic)setCustomTopic(d.customTopic)}
+   audio.current=d.audio;
+   setDraft(x=>x??{kind:d.kind,heard:d.heard,text:d.text,seconds:d.seconds});
+  });
+  return()=>{on=false};
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[ready]);
  const listening=!!speaking&&!speaking.held;
  useKeepAwakeWhile(listening);
  useEffect(()=>{void loadSpeakingCalls().then(()=>setCallsLeft(speakingCallsLeft(dayKey)))},[dayKey,busy]);
@@ -85,8 +104,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const listen=async(kind:'answer'|'followUp',before='',secondsBefore=0)=>{
   if(starting.current||listening||busy||reading)return;
   starting.current=true;
-  setError('');setDraft(null);setReadNote('');
-  if(!before)audio.current=[];
+  setError('');setReadNote('');
   const onText=(text:string)=>setSpeaking(s=>s&&!s.held?{...s,text}:s),onStopped=(reason:SpeakingStop)=>{stopper.current=null;void hold(STOP_TEXT[reason])},hint={question:kind==='followUp'?record?.feedback?.followUp:question,topic:shownTopic?.title};
   // Only the main answer is recorded (its files are named by the attempt id). A recorder that will not start never blocks speaking.
   // Read from the store, not the hook: before the archive has loaded the hook shows the default (on).
@@ -94,6 +112,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   try{
    try{stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:rec})}
    catch(e){if(!rec)throw e;stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:false})}
+   // the old draft goes only now that listening really started
+   if(!before)audio.current=[];
+   setDraft(null);void clearDraft();
    setSpeaking({kind,before,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
   finally{starting.current=false}
@@ -119,7 +140,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const askCoach=async(id:string,topicId:string,asking:string,answer:string)=>{
   setBusy(true);setError('');
   const key=questionKey(topicId,asking);let previous:string|undefined,ok=false;
-  try{previous=previousAttempt(await loadArchive(),key,id)?.answer.slice(0,1000)}catch{}
+  try{previous=previousAttempt(await loadArchive(),key,id)?.answer;if(previous)previous=clipPrevious(previous)}catch{}
   try{
    const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),style,previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;
    await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress}));
@@ -148,7 +169,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   const said=join(now.before,heard),seconds=now.secondsBefore+(now.held?0:(Date.now()-now.startedAt)/1000);
   setSpeaking(null);
   if(spokenChars(said)<P.minChars){setError('말한 내용이 거의 없어요. 다시 말해 주세요.');return}
-  setDraft({kind:now.kind,heard:said,text:said,seconds});
+  const nd:Draft={kind:now.kind,heard:said,text:said,seconds};setDraft(nd);keepDraft(nd);
  };
  /** Saves the fixed text for the record and the AI; the characters paid are the ones heard. */
  const send=async()=>{
@@ -158,20 +179,28 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    const id=Crypto.randomUUID(),asking=question,about=topic,uris=audio.current;audio.current=[];
    // BL-130: the wait shows the moment the answer is sent, not after the save.
    setDraft(null);setAnswering(true);
+   let r:SpeakingRecord|undefined;
    try{
     let saved:SpeakingRecord|undefined;
-    await update(s=>{const next=saveSpeakingAnswer(s,{id,topicId:about.id,topicTitle:about.askTopic&&customTopic.trim()?about.title+' · '+customTopic.trim():about.title,question:asking,answer:edited,spoken:d.heard,seconds:d.seconds});saved=speakingRecords(next).find(r=>r.id===id);return next});
-    const r=saved as SpeakingRecord|undefined;
-    if(r){
-     await toArchive(a=>upsertAttempt(a,{id,at:r.at,day:r.day,topicId:r.topicId,topicTitle:r.topicTitle,question:r.question,answer:edited,spoken:d.heard,answerChars:r.answerChars??spokenChars(d.heard),seconds:r.seconds}));
-     if(uris.length){try{const kept=await keepAudio(id,r.day,uris);if(kept.length)await toArchive(a=>upsertAttempt(a,{id,audio:kept}))}catch{}}
-    }
+    await update(s=>{const next=saveSpeakingAnswer(s,{id,topicId:about.id,topicTitle:about.askTopic&&customTopic.trim()?about.title+' · '+customTopic.trim():about.title,question:asking,answer:edited,spoken:d.heard,seconds:d.seconds});saved=speakingRecords(next).find(x=>x.id===id);return next});
+    r=saved;
+   }catch{}
+   if(!r){ // not saved: the text and recordings come back so nothing is lost
+    audio.current=uris;setDraft(d);setAnswering(false);setError('답변을 저장하지 못했어요. 말한 내용은 남아 있어요. 다시 보내 주세요.');return;
+   }
+   const rec=r;
+   try{
+    await clearDraft();
+    await toArchive(a=>upsertAttempt(a,{id,at:rec.at,day:rec.day,topicId:rec.topicId,topicTitle:rec.topicTitle,question:rec.question,answer:edited,spoken:d.heard,answerChars:rec.answerChars??spokenChars(d.heard),seconds:rec.seconds}));
+    if(uris.length){try{const kept=await keepAudio(id,rec.day,uris);if(kept.length)await toArchive(a=>upsertAttempt(a,{id,audio:kept}))}catch{}}
     setRecordId(id);await askCoach(id,about.id,asking,edited);
    }finally{setAnswering(false)}
   }else if(record){
    const r=record,answer=edited.slice(0,P.storeFollowUpChars);
    setDraft(null);
-   await update(s=>saveSpeakingFollowUp(s,r.id,edited,d.heard));
+   try{await update(s=>saveSpeakingFollowUp(s,r.id,edited,d.heard))}
+   catch{setDraft(d);setError('답변을 저장하지 못했어요. 말한 내용은 남아 있어요. 다시 보내 주세요.');return}
+   await clearDraft();
    await finish(r,answer);
   }
  };
@@ -195,10 +224,10 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(stop){try{heard=(await stop()).text||heard}catch{}}
   setReading(null);
   if(!spokenChars(heard)){setReadNote('읽은 소리가 들리지 않았어요. 다시 읽어 주세요.');return}
-  const pct=readAloudMatch(now.source,heard);let gained=0;
-  try{await update(s=>{const next=creditSpeakingReadAloud(s,now.id,now.kind,heard),was=speakingRecords(s).find(x=>x.id===now.id)?.readAloud?.[now.kind];if(!was)gained=speakingRecords(next).find(x=>x.id===now.id)?.readAloud?.[now.kind]?.chars??0;return next})}catch{}
+  const pct=readAloudMatch(now.source,heard);let gained=0,already=false,failed=false;
+  try{await update(s=>{const was=speakingRecords(s).find(x=>x.id===now.id)?.readAloud?.[now.kind];already=!!was;const next=creditSpeakingReadAloud(s,now.id,now.kind,heard,Date.now(),spokenChars(now.source));if(!was)gained=speakingRecords(next).find(x=>x.id===now.id)?.readAloud?.[now.kind]?.chars??0;return next})}catch{failed=true}
   await toArchive(a=>{const t=a.attempts.find(x=>x.id===now.id);return t?upsertAttempt(a,{id:now.id,readAloud:{...t.readAloud,[now.kind]:pct}}):a});
-  setReadNote('따라 읽기 '+pct+'% · '+(gained?gained.toLocaleString('ko-KR')+'자를 인정했어요':'이번 회차에서 이미 인정됐어요'));
+  setReadNote('따라 읽기 '+pct+'% · '+(gained?gained.toLocaleString('ko-KR')+'자를 인정했어요':failed?'인정을 저장하지 못했어요. 다시 읽어 주세요.':already?'이번 회차에서 이미 인정됐어요':'이번에는 인정할 글자가 없어요'));
  };
 
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
@@ -227,7 +256,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} heard={reading.text} credited={reading.credited} busy={busy} onDone={()=>void endReadingRef.current()}/>;
  if(draft){
   const d=draft;
-  return <SpeakingEditStep title={d.kind==='answer'?'받아 적은 글 고치기':'되묻는 답변 고치기'} right={close} header={d.kind==='followUp'&&record?.feedback?<CardView><Copy variant="label">{record.feedback.followUp}</Copy></CardView>:questionCard} value={d.text} onChange={text=>setDraft(x=>x?{...x,text}:x)} heardChars={spokenChars(d.heard)} followUp={d.kind==='followUp'} busy={busy||answering} error={error} onSend={()=>void send()} onRetry={()=>void listen(d.kind)}/>;
+  const askClose=<CardView><Copy variant="label">말한 내용을 버릴까요?</Copy><Copy variant="caption" muted>보내지 않은 말한 내용과 녹음이 사라져요.</Copy><View style={{gap:space.xxs}}><Action variant="danger" label="버리기" onPress={()=>{audio.current=[];setDraft(null);setConfirmClose(false);void clearDraft();navigation.goBack()}}/><Action secondary label="계속 고치기" onPress={()=>setConfirmClose(false)}/></View></CardView>;
+  const head=d.kind==='followUp'&&record?.feedback?<CardView><Copy variant="label">{record.feedback.followUp}</Copy></CardView>:questionCard;
+  return <SpeakingEditStep title={d.kind==='answer'?'받아 적은 글 고치기':'되묻는 답변 고치기'} right={<Link label="닫기" onPress={()=>setConfirmClose(true)}/>} header={<>{confirmClose?askClose:null}{head}</>} value={d.text} onChange={text=>{const nd={...d,text};setDraft(nd);keepDraft(nd)}} heardChars={spokenChars(d.heard)} followUp={d.kind==='followUp'} busy={busy||answering} error={error} onSend={()=>void send()} onRetry={()=>void listen(d.kind)}/>;
  }
  const attempt=record?archive.attempts.find(a=>a.id===record.id):undefined,key=record?questionKey(record.topicId,record.question):'',saved=key?archive.questions[key]:undefined;
  const model=saved?.model?{text:saved.model,ko:saved.modelKo}:gotModel&&gotModel.key===key?{text:gotModel.text,ko:gotModel.ko}:undefined;

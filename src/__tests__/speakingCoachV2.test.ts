@@ -125,7 +125,10 @@ describe('app client',()=>{
   expect(mockInvoke.mock.calls[0][1].body.previous).toBeUndefined();
   await a.coachSpeakingAnswer('2026-11-15','q','a',{},'😀'.repeat(1100));
   const sent=mockInvoke.mock.calls[1][1].body.previous as string;
-  expect(Array.from(sent)).toHaveLength(1000);expect(sent).toBe('😀'.repeat(1000));
+  expect(sent.length).toBe(1000);expect(sent).toBe('😀'.repeat(500)); // the server counts UTF-16 units
+  await a.coachSpeakingAnswer('2026-11-15','q','a',{},'a'+'😀'.repeat(600));
+  const odd=mockInvoke.mock.calls[2][1].body.previous as string;
+  expect(odd).toBe('a'+'😀'.repeat(499)); // no lone high surrogate at the end
  });
  test('progress is ignored when no previous was sent, kept when sent',async()=>{
   mockInvoke.mockResolvedValue({data:{...v2,progress:'나아졌어요.'},error:null});

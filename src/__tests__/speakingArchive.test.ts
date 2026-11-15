@@ -175,6 +175,8 @@ describe('storageWarnings',()=>{
   expect(w({lastExportAt:'2026-10-16T00:00:00.000Z'}).exportDaysAgo).toBe(30);
   expect(w({lastExportAt:'2026-09-15T12:00:00.000Z'}).exportDaysAgo).toBe(60);
   expect(w({lastExportAt:undefined}).exportDaysAgo).toBeNull();
+  expect(w({firstAttemptAt:'2026-10-01T00:00:00.000Z'}).exportDaysAgo).toBe(45); // never exported: counted from the first answer
+  expect(w({firstAttemptAt:'2026-10-01T00:00:00.000Z',lastExportAt:'2026-11-10T00:00:00.000Z'}).exportDaysAgo).toBeNull();
  });
  it('limits are the agreed values',()=>{expect(ARCHIVE_LIMITS).toMatchObject({textWarnBytes:50*MB,audioWarnBytes:2*GB,freeWarnBytes:5*GB,exportRemindDays:30,reviewFirstDays:3,reviewSecondDays:7});});
 });

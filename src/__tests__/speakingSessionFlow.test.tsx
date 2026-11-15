@@ -11,9 +11,10 @@ const renderer=require('react-test-renderer');
 const DAY=routineDay();
 const mockStore:{data:any;listeners:Set<()=>void>}={data:null,listeners:new Set()};
 const mockArchive:{a:any;hook?:any;listeners:Set<()=>void>}={a:null,listeners:new Set()};
-const mockCalls={left:100};
+const mockCalls={left:100,fail:false};
+const mockKv=new Map<string,string>();
 let mockSeq=0;
-jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async()=>null,setItem:async()=>{}}}));
+jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,default:{getItem:async(k:string)=>mockKv.get(k)??null,setItem:async(k:string,v:string)=>{mockKv.set(k,v)},removeItem:async(k:string)=>{mockKv.delete(k)}}}));
 jest.mock('expo-crypto',()=>({randomUUID:()=>`rec-${++mockSeq}`}));
 jest.mock('@react-navigation/native',()=>({useFocusEffect:()=>{}}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine')}));
@@ -22,7 +23,7 @@ jest.mock('../features/routine/SpeakingHome',()=>({SpeakingProgress:()=>null}));
 jest.mock('../features/routine/RoutineProvider',()=>{const React=require('react');return {useRoutine:()=>{
  const [,set]=React.useState(0);
  React.useEffect(()=>{const l=()=>set((n:number)=>n+1);mockStore.listeners.add(l);return ()=>{mockStore.listeners.delete(l)}},[]);
- return {data:mockStore.data,dayKey:require('../lib/routineModel').routineDay(),ready:true,update:async(fn:any)=>{mockStore.data=fn(mockStore.data);mockStore.listeners.forEach(l=>l())}};
+ return {data:mockStore.data,dayKey:require('../lib/routineModel').routineDay(),ready:true,update:async(fn:any)=>{if(mockCalls.fail){mockCalls.fail=false;throw new Error('x')}mockStore.data=fn(mockStore.data);mockStore.listeners.forEach(l=>l())}};
 }}});
 jest.mock('../lib/speakingArchiveStore',()=>{const React=require('react');return {
  loadArchive:async()=>mockArchive.a,
@@ -34,7 +35,7 @@ jest.mock('../lib/speakingArchiveStore',()=>{const React=require('react');return
 };});
 jest.mock('../lib/speakingCapture',()=>({SPEAKING_SAMPLE:false,speakingCaptureAvailable:()=>true,startSpeakingCapture:jest.fn()}));
 jest.mock('../lib/speakingCalls',()=>({loadSpeakingCalls:async()=>{},speakingCallsLeft:()=>mockCalls.left}));
-jest.mock('../lib/speakingApi',()=>({askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
+jest.mock('../lib/speakingApi',()=>({clipPrevious:(t:string)=>t,askSpeakingQuestion:jest.fn(),coachSpeakingAnswer:jest.fn(),askModelAnswer:jest.fn(),checkSpeakingFollowUp:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{
  const React=require('react'),{Text,View}=require('react-native');return {
  Page:({children,right,footer}:any)=><View>{right}{children}{footer}</View>,CardView:({children}:any)=><View>{children}</View>,Copy:({children}:any)=><Text>{children}</Text>,Notice:({children}:any)=><Text>{children}</Text>,LoadingState:({label}:any)=><Text>{label}</Text>,
@@ -53,7 +54,7 @@ const nav={replace:jest.fn(),goBack:jest.fn()};
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{
- mockStore.data=emptyData();mockArchive.a=emptyArchive();mockArchive.hook=undefined;mockCalls.left=100;caps=[];mockSeq=0;jest.clearAllMocks();
+ mockStore.data=emptyData();mockArchive.a=emptyArchive();mockArchive.hook=undefined;mockCalls.left=100;mockCalls.fail=false;mockKv.clear();require('../lib/speakingDraft').resetDraftCache();caps=[];mockSeq=0;jest.clearAllMocks();
  capture.mockImplementation(async(_k:string,_l:string,onText:any,onStopped:any,_h:any,opts:any)=>{const c:Cap={onText,onStopped,opts,text:''};caps.push(c);return async()=>({text:c.text,audio:opts?.record?['file:///tmp/part-1.wav']:[]})});
  coach.mockResolvedValue({feedback:{good:'좋았어요',missed:'숫자가 없어요',followUp:'왜 그렇게 했나요?'},verdict:{relevant:true,repetitive:false},improved:IMPROVED,scores:{content:4,structure:3,delivery:5},progress:'지난번보다 구체적이에요'});
  model.mockResolvedValue({model:MODEL});
@@ -76,6 +77,38 @@ const addDays=(day:string,n:number)=>{const [y,m,d]=day.split('-').map(Number);r
 async function answerAndSend(heard=HEARD,edited=EDITED){await press('말로 답하기');await say(heard);await press('다 말했어요');await edit(edited);await press('보내기');}
 
 describe('speaking session flow',()=>{
+ it('keeps the spoken answer on the phone until the save went through, and brings it back',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');await edit(EDITED);
+  expect(JSON.parse(mockKv.get('speaking.draft.v1')!)).toMatchObject({kind:'answer',heard:HEARD,text:EDITED,topicId:TOPIC,question:Q,audio:['file:///tmp/part-1.wav']});
+  await remount({topicId:TOPIC,question:Q});
+  expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(EDITED);
+  await press('보내기');
+  expect(mockKv.has('speaking.draft.v1')).toBe(false);expect(rec()).toMatchObject({answer:EDITED});
+ });
+ it('a failed save brings the draft back instead of losing it',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');await edit(EDITED);
+  mockCalls.fail=true;await press('보내기');
+  expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(EDITED);
+  expect(mockKv.has('speaking.draft.v1')).toBe(true);expect(speakingRecords(mockStore.data)).toHaveLength(0);
+ });
+ it('닫기 on the edit step asks first; 버리기 clears the draft',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');
+  await press('닫기');expect(text()).toContain('말한 내용을 버릴까요?');expect(nav.goBack).not.toHaveBeenCalled();
+  await press('계속 고치기');expect(text()).not.toContain('말한 내용을 버릴까요?');
+  await press('닫기');await press('버리기');
+  expect(nav.goBack).toHaveBeenCalled();expect(mockKv.has('speaking.draft.v1')).toBe(false);
+ });
+ it('다시 말하기 keeps the draft when the microphone will not start',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('말로 답하기');await say(HEARD);await press('다 말했어요');
+  capture.mockRejectedValue(new Error('no mic'));
+  await press('다시 말하기');
+  expect(root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0].props.value).toBe(HEARD);
+  expect(mockKv.has('speaking.draft.v1')).toBe(true);
+ });
  it('starts with the question param, hides 다른 질문, and saves the edited text while counting what was heard',async()=>{
   await mount({topicId:TOPIC,question:Q});
   expect(text()).toContain(Q);expect(has('다른 질문')).toBe(false);

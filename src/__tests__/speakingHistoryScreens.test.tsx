@@ -163,7 +163,7 @@ describe('말하기 홈',()=>{
   await renderer.act(async()=>root.unmount());
   mockStore.data={...mockStore.data,speakingConsentAt:undefined};
   await home();
-  expect(text()).toContain('음성은 이 폰에만 저장되고 서버로 보내지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.');
+  expect(text()).toContain('음성은 서버나 OpenAI로 보내지 않고 이 폰에 저장해요(아이폰 백업에는 포함될 수 있어요). 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.');
  });
  it('asks to move to an SSD when recordings pass 2GB, and notes an old export',async()=>{
   (storageUsage as jest.Mock).mockResolvedValue({textBytes:1000,audioBytes:3*1024**3,audioCount:9,freeBytes:null});

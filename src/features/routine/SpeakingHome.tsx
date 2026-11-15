@@ -51,7 +51,7 @@ export function SpeakingHome(){
  React.useEffect(()=>{if(ready)void ensureSpeakingArchiveMigrated(speakingRecords(data))},[ready]);
  const {archive,ready:archiveReady}=useSpeakingArchive(),due=agreed?questionList(archive,dayKey).due.length:0;
  const [warn,setWarn]=React.useState<{moveNow:boolean;exportDaysAgo:number|null}>({moveNow:false,exportDaysAgo:null});
- useFocusEffect(React.useCallback(()=>{let on=true;void storageUsage().then(u=>{if(on)setWarn(storageWarnings({...u,lastExportAt:archive.lastExportAt,now:new Date().toISOString()}))}).catch(()=>{});return()=>{on=false}},[archive.lastExportAt]));
+ useFocusEffect(React.useCallback(()=>{let on=true;void storageUsage().then(u=>{if(on)setWarn(storageWarnings({...u,lastExportAt:archive.lastExportAt,firstAttemptAt:archive.attempts.reduce<string|undefined>((m,t)=>!m||t.at<m?t.at:m,undefined),now:new Date().toISOString()}))}).catch(()=>{});return()=>{on=false}},[archive.lastExportAt]));
  const saveTrouble=archiveReady&&(archiveBroken()||archiveSaveFailed()),toSettings=()=>nav.navigate('SpeakingSettings');
  useFocusEffect(React.useCallback(()=>{let on=true;void loadSpeakingPacks().then(()=>{if(on){setPacks(speakingPacks().flatMap(p=>speakingPackTopic(p.id)??[]));setPacksBroken(speakingPacksBroken())}});return()=>{on=false}},[]));
  return <View style={{gap:space.md}}>
@@ -61,7 +61,7 @@ export function SpeakingHome(){
   {/* BL-61 (Diana: consent first): on the first day the notice comes before the reward card, so 확인했어요 is on the first screen. */}
   {!agreed?<CardView>
    <Copy variant="section">시작 전에 알려 드려요</Copy>
-   <Copy>음성은 이 폰에만 저장되고 서버로 보내지 않아요. 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.</Copy>
+   <Copy>음성은 서버나 OpenAI로 보내지 않고 이 폰에 저장해요(아이폰 백업에는 포함될 수 있어요). 글자로 바뀐 내용만 서버를 거쳐 OpenAI로 보내 답변을 받아요.</Copy>
    <Copy variant="caption" muted>말한 내용, AI 답변, 보상 내역은 앱에 저장되고 하루 기록에서 다시 볼 수 있어요.</Copy>
    <Action label="확인했어요" disabled={!ready} onPress={()=>void update(s=>({...s,speakingConsentAt:new Date().toISOString()}))}/>
   </CardView>:null}

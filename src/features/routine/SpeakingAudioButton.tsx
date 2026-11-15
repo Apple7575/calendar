@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {Platform,View} from 'react-native';
+import {AppState,Platform,View} from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 import type {AVPlaybackStatus} from 'expo-av';
 import type {AttemptAudio} from '../../lib/speakingArchive';
 import {playbackAudioMode} from '../../lib/focusNoise';
@@ -27,6 +28,9 @@ export function SpeakingAudioButton({audio,label='내 목소리 듣기'}:{audio?
   setPlaying(false);
  };
  stopRef.current=stop;
+ // leaving the screen or the app stops the playback, so it never runs under a new recording
+ useFocusEffect(React.useCallback(()=>()=>{stopRef.current()},[]));
+ useEffect(()=>{const sub=AppState.addEventListener('change',st=>{if(st!=='active')stopRef.current()});return()=>sub.remove()},[]);
  useEffect(()=>registerStudyAudio(owner,async()=>stopRef.current()),[owner]);
  useEffect(()=>()=>{run.current.token++;const s=run.current.sound;run.current.sound=null;if(s)void s.unloadAsync().catch(()=>{});if(active===me.current)active=null;},[]);
  const files=audio??[];
