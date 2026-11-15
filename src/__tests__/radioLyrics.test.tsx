@@ -157,7 +157,8 @@ test('user scroll pauses following and shows 지금 문장으로; the pill resum
  spy.mockClear();await update(tree,playingAt(ep,3));expect(spy).not.toHaveBeenCalled(); // paused
  await scroll(tree,100);expect(dock(tree).props.pointerEvents).toBe('none');
  await press(byText(tree,'지금 문장으로'));
- expect(byText(tree,'지금 문장으로')).toBeUndefined();expect(dock(tree).props.pointerEvents).not.toBe('none');
+ // 11/15: resuming follow keeps a hidden dock hidden; only an upward scroll brings it back.
+ expect(byText(tree,'지금 문장으로')).toBeUndefined();expect(dock(tree).props.pointerEvents).toBe('none');
  expect(spy).toHaveBeenLastCalledWith(expect.objectContaining({index:3}));expect(mockPlayer.seek).not.toHaveBeenCalled();
  // idle
  jest.useFakeTimers();
@@ -165,7 +166,11 @@ test('user scroll pauses following and shows 지금 문장으로; the pill resum
  expect(byText(tree,'지금 문장으로')).toBeTruthy();
  await renderer.act(async()=>{jest.advanceTimersByTime(lyrics.LYRIC_IDLE_MS-100)});expect(byText(tree,'지금 문장으로')).toBeTruthy();
  await renderer.act(async()=>{jest.advanceTimersByTime(200)});expect(byText(tree,'지금 문장으로')).toBeUndefined();
+ expect(dock(tree).props.pointerEvents).toBe('none'); // still hidden after the 4s idle resume
+ await update(tree,playingAt(ep,4));expect(dock(tree).props.pointerEvents).toBe('none'); // and after the next sentence's auto-scroll
  jest.useRealTimers();
+ await renderer.act(async()=>{list(tree).props.onScrollBeginDrag()});
+ await scroll(tree,70);expect(dock(tree).props.pointerEvents).not.toBe('none'); // upward scroll shows it
  await renderer.act(async()=>tree.unmount());
 });
 
