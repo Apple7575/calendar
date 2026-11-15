@@ -12,7 +12,7 @@ const MOVE_SLOP=10;
 /** 가사형 대본 글자(대표님 11/15): 18pt, 줄간격 1.5. 대본은 늘 어두운 플레이어 위라 흰색 투명도로 단계를 나눈다. */
 export const LYRIC_SIZE=18,LYRIC_LINE=27;
 export const LYRIC_CURRENT='#FFFFFF',LYRIC_NEAR='rgba(255,255,255,0.5)',LYRIC_REST='rgba(255,255,255,0.32)';
-export const LYRIC_KO='rgba(255,255,255,0.45)',LYRIC_KO_CURRENT='rgba(255,255,255,0.72)';
+export const LYRIC_KO='rgba(255,255,255,0.24)',LYRIC_KO_NEAR='rgba(255,255,255,0.34)',LYRIC_KO_CURRENT='rgba(255,255,255,0.72)';
 
 /** Code points with UTF-16 offsets, so a drag never splits a surrogate pair. */
 export function radioGlyphs(text:string):Glyph[]{
@@ -69,7 +69,7 @@ export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({senten
  }),[]);
  const label=`${index+1}번째 ${unit}${current?', 지금 듣는 중':''}. ${sentence.ja}${showKo&&sentence.ko?` ${sentence.ko}`:''}`;
  // 가사형(7): 카드·번호 없이 문단. 일본어는 시스템 고딕(fontFamily 지정 없음) 18pt·줄간격 1.5, 굵기 500 / 지금 문장 700.
- const ink=current?LYRIC_CURRENT:near?LYRIC_NEAR:LYRIC_REST,soft=current?LYRIC_KO_CURRENT:LYRIC_KO;
+ const ink=current?LYRIC_CURRENT:near?LYRIC_NEAR:LYRIC_REST,soft=current?LYRIC_KO_CURRENT:near?LYRIC_KO_NEAR:LYRIC_KO,sub=current?LYRIC_KO_CURRENT:ink;
  return <View onLayout={onLayout} onTouchStart={onExplore} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint={`두 번 탭하면 이 ${unit}부터 들어요. 길게 눌러 끌면 단어를 골라요.`} accessibilityState={{disabled:!canSeek,selected:current}}
   accessibilityActions={[{name:'activate',label:`${index+1}번째 ${unit}부터 듣기`},{name:'pick',label:'단어 고르기'}]}
   onAccessibilityAction={e=>{if(e.nativeEvent.actionName==='pick')onPick('whole',index);else if(e.nativeEvent.actionName==='activate'&&canSeek)onSeek(index)}}
@@ -77,7 +77,7 @@ export const LongRadioTranscriptRow=memo(function LongRadioTranscriptRow({senten
   <View ref={textRef} testID="radio-row-text" collapsable={false} {...responder.panHandlers} style={{flexDirection:'row',flexWrap:'wrap'}}>
    {glyphs.map((glyph,i)=>{const on=range!==null&&i>=range[0]&&i<=range[1];return <Text key={i} onLayout={e=>{const {x,y,width,height}=e.nativeEvent.layout;boxes.current[i]={x,y,w:width,h:height}}} style={{color:on?(isDark?c.background:'#fff'):ink,fontSize:LYRIC_SIZE,lineHeight:LYRIC_LINE,fontWeight:current?'700':'500',backgroundColor:on?c.primary:undefined}}>{glyph.ch}</Text>})}
   </View>
-  {showReading&&sentence.reading?<Text style={{color:soft,fontSize:13,lineHeight:19,marginTop:2}}>{sentence.reading}</Text>:null}
+  {showReading&&sentence.reading?<Text style={{color:sub,fontSize:13,lineHeight:19,marginTop:2}}>{sentence.reading}</Text>:null}
   {showKo&&sentence.ko?<Text lineBreakStrategyIOS="hangul-word" style={{color:soft,fontSize:13,lineHeight:19,marginTop:4}}>{sentence.ko}</Text>:null}
  </View>;
 });
