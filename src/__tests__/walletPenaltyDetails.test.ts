@@ -42,18 +42,24 @@ test('each penalty shows its time and cause',()=>{
  expect(rows[0].why).toContain('그만뒀어요');expect(rows[2].why).toContain('10:00에 시작하기로 한 약속');
 });
 test('a carried shortfall is split into penalty, earlier carry, use and earnings from the app record',()=>{
+ // 11/15: use past the balance is a counting error and carries nothing; penalties still carry, up to 60.
  const data={...emptyData(),playLog:{consumed:{'2026-11-10':95}}} as any;
  const r=walletPenaltyDetails(data,day,{day,penaltyMinutes:0,debtMinutes:60} as any);
- expect(r.carry).toMatchObject({from:'2026-11-10',penalty:0,before:0,used:95,earned:0,raw:95,carried:60,capped:true});
+ expect(r.carry).toMatchObject({from:'2026-11-10',penalty:0,before:0,used:0,usedRaw:95,usedOver:95,earned:0,raw:0,carried:0,capped:false});
  const lines=carryText(r.carry!,day);
- expect(lines[0]).toBe('어제 벌점 0분 + 쓴 시간 95분 − 모은 시간 0분 = 95분 (최대 60분까지만 넘어와요)');
- expect(lines[1]).toContain('벌점은 없었어요');
+ expect(lines[0]).toBe('어제 벌점 0분 + 쓴 시간 0분 − 모은 시간 0분 = 0분');
+ expect(lines[1]).toBe('잔액을 넘긴 사용 95분은 집계 오류로 보고 빼요.');
+ expect(lines[2]).toContain('벌점은 없었어요');
+ const fined={...data,focusPenalties:Array.from({length:7},(_,i)=>({id:'q'+i,timerId:'q'+i,day:'2026-11-10',at,minutes:10,won:0}))} as any;
+ const f=walletPenaltyDetails(fined,day,null).carry!;
+ expect(f).toMatchObject({penalty:70,used:0,raw:70,carried:60,capped:true});
+ expect(carryText(f,day)[0]).toBe('어제 벌점 70분 + 쓴 시간 0분 − 모은 시간 0분 = 70분 (최대 60분까지만 넘어와요)');
  expect(walletPenaltyDetails(emptyData(),day,null).carry).toBeUndefined();
 });
 test('past days list penalties and carries newest first, skipping quiet days',()=>{
  const data={...record(),playLog:{consumed:{'2026-11-11':20}}} as any;
  const past=pastPenaltyDays(data,'2026-11-13');
  expect(past.map(d=>d.day)).toEqual(['2026-11-12','2026-11-11']);
- expect(past[0].rows).toEqual([]);expect(past[0].carry).toMatchObject({penalty:50,used:20,carried:60});
+ expect(past[0].rows).toEqual([]);expect(past[0].carry).toMatchObject({penalty:50,used:0,usedRaw:20,carried:50});
  expect(past[1]).toMatchObject({minutes:50,won:1500});
 });

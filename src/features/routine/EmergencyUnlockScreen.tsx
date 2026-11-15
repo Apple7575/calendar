@@ -60,7 +60,7 @@ export function EmergencyUnlockScreen({navigation}:RootScreenProps<'EmergencyUnl
  const checkStatus=<Action secondary label="기기 상태 다시 확인" onPress={()=>void refreshNative()}/>;
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
  if(until)return <Page title="긴급 해제" right={close}>
-  <CardView><Copy variant="section">제한 앱이 열려 있어요</Copy><Copy variant="title" style={{fontVariant:['tabular-nums']}}>{clockLabel(Math.ceil((until-now)/1000))}</Copy><Copy>시간이 끝나면 앱이 꺼져 있어도 다시 잠겨요.</Copy><Copy variant="caption" muted>이 시간에 쓴 만큼 사용 시간에 함께 집계돼요.</Copy></CardView>
+  <CardView><Copy variant="section">제한 앱이 열려 있어요</Copy><Copy variant="title" style={{fontVariant:['tabular-nums']}}>{clockLabel(Math.ceil((until-now)/1000))}</Copy><Copy>시간이 끝나면 앱이 꺼져 있어도 다시 잠겨요.</Copy><Copy variant="caption" muted>이 시간에 쓴 만큼은 잔액에서 빼지 않아요. 긴급 해제 벌점만 붙어요.</Copy></CardView>
   {recoveryNotice}{needsRecovery||data.emergencyPending?checkStatus:null}
   {Platform.OS==='web'?<Notice>웹 미리보기라 실제 잠금은 바뀌지 않아요.</Notice>:null}
  </Page>;

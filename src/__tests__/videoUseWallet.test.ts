@@ -17,29 +17,34 @@ const read=(f:string)=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8');
 
 describe('carried debt',()=>{
  test('adds the day before\'s in-app video minutes to its use',()=>{
-  expect(carriedDebt(log({[prev]:10},{[prev]:15}),day)).toBe(25);
-  expect(carriedDebt(log({[prev]:10}),day)).toBe(10);
+  // 11/15: app use past the balance adds nothing; the video minutes still carry.
+  expect(carriedDebt(log({[prev]:10},{[prev]:15}),day)).toBe(15);
+  expect(carriedDebt(log({[prev]:10}),day)).toBe(0);
  });
  test('earned minutes cover video too, and the carry stays capped at 60',()=>{
   const earnedTen=withDay(log({[prev]:5},{[prev]:20}),prev,d=>({...d,paid:{...d.paid,morning:10}}));
-  expect(carriedDebt(earnedTen,day)).toBe(15);
-  expect(carriedDebt(log({[prev]:50},{[prev]:40}),day)).toBe(60);
+  expect(carriedDebt(earnedTen,day)).toBe(10);
+  expect(carriedDebt(log({[prev]:50},{[prev]:40}),day)).toBe(40);
+  expect(carriedDebt(log({[prev]:50},{[prev]:70}),day)).toBe(60);
  });
  test('a day with no use record is still unknown, video or not',()=>{
   expect(carriedDebt(log({},{[prev]:30}),day)).toBe(0);
   expect(carryBreakdown(log({},{[prev]:30}),day)).toBeUndefined();
  });
  test('the breakdown keeps app use and video apart and sums both',()=>{
-  expect(carryBreakdown(log({[prev]:10},{[prev]:15}),day)).toMatchObject({used:10,video:15,raw:25,carried:25,capped:false});
-  expect(carryBreakdown(log({[prev]:10}),day)).toMatchObject({used:10,video:0,raw:10});
+  expect(carryBreakdown(log({[prev]:10},{[prev]:15}),day)).toMatchObject({used:0,usedRaw:10,usedOver:10,video:15,raw:15,carried:15,capped:false});
+  expect(carryBreakdown(log({[prev]:10}),day)).toMatchObject({used:0,usedRaw:10,video:0,raw:0,carried:0});
  });
  test('the history card says the video minutes only when there were some',()=>{
   const withVideo=carryBreakdown(log({[prev]:10},{[prev]:15}),day)!;
-  expect(carryText(withVideo,day)[0]).toBe('어제 벌점 0분 + 쓴 시간 10분 + 앱 안 영상 15분 − 모은 시간 0분 = 25분');
-  expect(carryText(carryBreakdown(log({[prev]:10}),day)!,day)[0]).toBe('어제 벌점 0분 + 쓴 시간 10분 − 모은 시간 0분 = 10분');
+  expect(carryText(withVideo,day)[0]).toBe('어제 벌점 0분 + 쓴 시간 0분 + 앱 안 영상 15분 − 모은 시간 0분 = 15분');
+  expect(carryText(withVideo,day)[1]).toBe('잔액을 넘긴 사용 10분은 집계 오류로 보고 빼요.');
+  const earnedTwenty=withDay(log({[prev]:5},{[prev]:15}),prev,d=>({...d,paid:{...d.paid,morning:20}}));
+  expect(carryText(carryBreakdown(earnedTwenty,day)!,day)[0]).toBe('어제 벌점 0분 + 쓴 시간 5분 + 앱 안 영상 15분 − 모은 시간 20분 = 0분');
+  expect(carryText(carryBreakdown(earnedTwenty,day)!,day).join(' ')).not.toContain('집계 오류');
  });
  test('the phone-vs-app comparison uses the same sum, so video minutes do not read as a mismatch',()=>{
-  const r=walletPenaltyDetails(log({[prev]:10},{[prev]:15}),day,{day,penaltyMinutes:0,debtMinutes:25} as never);
+  const r=walletPenaltyDetails(log({[prev]:10},{[prev]:15}),day,{day,penaltyMinutes:0,debtMinutes:15} as never);
   expect(r.carry?.carried).toBe(r.carriedMinutes);
  });
 });
@@ -96,7 +101,7 @@ describe('Swift source',()=>{
   expect(state).toContain('var videoUse: Int? = nil');
   expect(state).toContain('var videoUseByDay: [String: Int]? = nil');
   expect(state).toMatch(/netGranted[\s\S]*?- \(state\.debtIn \?\? 0\) - \(state\.videoUse \?\? 0\)\)/);
-  expect(state).toContain('state.consumed + (state.videoUse ?? 0) - total');
+  expect(state).toContain('usedForDebt + (state.videoUse ?? 0) - total');
   expect(state).toContain('state.videoUse = nil');
   expect(state).toContain('"supportsVideoUse": true');
   expect(read('modules/routine-screen-time/ios/RoutineScreenTimeModule.swift')).toContain('AsyncFunction("setVideoUse")');

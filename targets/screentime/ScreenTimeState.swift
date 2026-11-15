@@ -107,9 +107,12 @@ enum ScreenTimeStorage {
     capConsumedToOpenUse(&state)
     if state.day != dayKey() {
       // What the day could not cover moves to the next day, up to 60 minutes. Skipped days roll over once.
+      // Lead's rule (11/15): use never makes a carry. At 0 the shield closes the apps, so use past what the day had
+      // left is a counting error; only penalties, the earlier carry and in-app video can leave a shortfall.
       if state.rewardMode == true {
         let total = (state.paid ?? [:]).values.reduce(0, +)
-        state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + state.consumed + (state.videoUse ?? 0) - total))
+        let usedForDebt = min(state.consumed, max(0, total - (state.penalty ?? 0) - (state.debtIn ?? 0) - (state.videoUse ?? 0)))
+        state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + usedForDebt + (state.videoUse ?? 0) - total))
         state.penalty = nil
         // Display only: a copy for the daily record, read by nothing above.
         var used = state.consumedByDay ?? [:]

@@ -236,17 +236,26 @@ export function promiseOutcomesOn(data:RoutineData,day:string):PromiseOutcomeRow
 const consumedOn=(data:RoutineData,key:string)=>{const v=(data.playLog as {consumed?:Record<string,unknown>}|undefined)?.consumed?.[key];return whole(v)?v:undefined};
 /** 오늘의 영상: minutes watched inside the app that day. Kept apart from consumed, which the phone caps to minutes the shield was open. */
 const videoOn=(data:RoutineData,key:string)=>{const v=(data.playLog as {videoUse?:Record<string,unknown>}|undefined)?.videoUse?.[key];return whole(v)?v:0};
+/** 11/15 대표님: "쓴 시간(초과 사용)으로는 벌점이 생기지 않게 한다." At 0 the shield closes the apps, so use past what the
+ * day had left is a counting error: use counts only up to that, and only penalties, the earlier carry and in-app video
+ * can leave a shortfall. The same rule as the phone's 04:00 rollover. */
+function usedForDebt(used:number,gained:number,penalty:number,before:number,video:number){
+ return Math.min(used,Math.max(0,gained-penalty-before-video));
+}
 /** What the phone carried into a day: the same rule as its 04:00 rollover, capped at 60. Unknown days carry nothing. */
 export function carriedDebt(data:RoutineData,key:string,depth=7):number{
  if(depth<=0)return 0;
  const prev=addDays(key,-1),used=consumedOn(data,prev);if(used===undefined)return 0;
- return Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,penaltyMinutesOnDay(data,prev)+carriedDebt(data,prev,depth-1)+used+videoOn(data,prev)-earned(getDay(data,prev))));
+ const penalty=penaltyMinutesOnDay(data,prev),before=carriedDebt(data,prev,depth-1),video=videoOn(data,prev),gained=earned(getDay(data,prev));
+ return Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,penalty+before+usedForDebt(used,gained,penalty,before,video)+video-gained));
 }
-/** The same sum as carriedDebt, split into its parts so the wallet can say why minutes moved into a day. Unknown use: undefined. */
+/** The same sum as carriedDebt, split into its parts so the wallet can say why minutes moved into a day. Unknown use: undefined.
+ * used is the counted use (never past the balance), usedRaw what the phone recorded, usedOver the part left out. */
 export function carryBreakdown(data:RoutineData,key:string){
- const from=addDays(key,-1),used=consumedOn(data,from);if(used===undefined)return undefined;
- const penalty=penaltyMinutesOnDay(data,from),before=carriedDebt(data,from),gained=earned(getDay(data,from)),video=videoOn(data,from),raw=penalty+before+used+video-gained;
- return {from,penalty,before,used,video,earned:gained,raw,carried:Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,raw)),capped:raw>QUIT_PENALTY.debtMinutes};
+ const from=addDays(key,-1),usedRaw=consumedOn(data,from);if(usedRaw===undefined)return undefined;
+ const penalty=penaltyMinutesOnDay(data,from),before=carriedDebt(data,from),gained=earned(getDay(data,from)),video=videoOn(data,from);
+ const used=usedForDebt(usedRaw,gained,penalty,before,video),raw=penalty+before+used+video-gained;
+ return {from,penalty,before,used,usedRaw,usedOver:usedRaw-used,video,earned:gained,raw,carried:Math.min(QUIT_PENALTY.debtMinutes,Math.max(0,raw)),capped:raw>QUIT_PENALTY.debtMinutes};
 }
 export function weeklyInterest(data:RoutineData,weekKey:string){
  const all=interestDays(data),days=weekDays(weekKey).filter(k=>all[k]).map(k=>({dayKey:k,...all[k]}));
@@ -260,8 +269,10 @@ function settleInterest(data:RoutineData,now:number):RoutineData{
   if(key<since||interestDays(next)[key])continue;
   // BL-25: 그날 한 번이라도 이자 규칙이 꺼져 있었으면 그날은 정산하지 않는다.
   if(ruleOffDuring(next,'interest',dayEnd(addDays(key,-1)).getTime(),dayEnd(key).getTime()))continue;
-  const used=consumedOn(next,key);if(used===undefined)continue;
-  const unusedMinutes=Math.max(0,earned(getDay(next,key))-penaltyMinutesOnDay(next,key)-carriedDebt(next,key)-used-videoOn(next,key)),emergency=emergencyUnlocksOn(next,key).length>0;
+  const usedRaw=consumedOn(next,key);if(usedRaw===undefined)continue;
+  const gained=earned(getDay(next,key)),penalty=penaltyMinutesOnDay(next,key),before=carriedDebt(next,key),video=videoOn(next,key);
+  const used=usedForDebt(usedRaw,gained,penalty,before,video);
+  const unusedMinutes=Math.max(0,gained-penalty-before-used-video),emergency=emergencyUnlocksOn(next,key).length>0;
   const room=Math.max(0,P.interest.weeklyCapWon-weeklyInterest(next,weekKeyOf(key)).won);
   const won=next.money&&!emergency?Math.min(room,Math.floor(unusedMinutes/P.interest.perMinutes)*P.interest.won):0;
   next={...next,interestDays:{...interestDays(next),[key]:{unusedMinutes,won,emergency}}};
