@@ -13,6 +13,19 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ // 빌드 69: 말하기 질문 읽어 주기(서버 목소리 gpt-4o-mini-tts, 기기 캐시) + 말하기 설정 켜고 끄기.
+ {build:69,notes:[
+  '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
+  '질문 읽어 주기는 말하기 서버(speaking-coach)를 새로 배포한 뒤에 돼요. 배포 전이면 소리 없이 질문만 보이고, 말하기는 그대로 돼요.',
+ ],items:[
+  {id:'self-check',title:'1 · 설치된 빌드 확인',how:'위 자동 확인에 빌드 69가 나오고 필요한 모듈이 모두 들어 있나요?'},
+  {id:'speaking-read-question',title:'2 · 질문 읽어 주기',how:'말하기 주제를 누르면 새 질문을 차분한 목소리로 한 번 읽어 주나요(폰 기본 목소리가 아닌 서버 목소리)? "이번 질문" 옆 스피커 버튼으로 다시 듣고, 읽는 중에 누르면 멈추나요? 일본어 주제는 조금 천천히 읽나요?'},
+  {id:'speaking-read-question-stop',title:'3 · 마이크 누르면 바로 멈춤',how:'질문을 읽는 중에 [말로 답하기]를 누르면 읽기가 바로 멈추고, 받아 적기에 질문 목소리가 섞이지 않나요? [다른 질문]·닫기·앱 내리기에도 멈추나요?'},
+  {id:'speaking-read-question-cache',title:'4 · 같은 질문은 바로',how:'같은 질문을 다시 듣거나 다시 답할 때 기다림 없이 바로 나오나요(폰에 저장한 소리)? 비행기 모드에서 처음 보는 질문은 소리 없이 질문만 보이고 답하기는 되나요?'},
+  {id:'speaking-read-question-setting',title:'5 · 질문 읽어 주기 끄기',how:'말하기 설정(⋯ → 말하기 설정)에서 "질문 읽어 주기"를 끄면 저절로 읽지 않고, 스피커 버튼으로는 들을 수 있나요?'},
+  {id:'speaking-read-question-detail',title:'6 · 질문 기록에서 듣기',how:'질문 하나 화면(내 질문 기록 → 질문)에서 질문 아래 스피커 버튼으로 질문을 들을 수 있나요?'},
+  {id:'speaking-read-question-radio',title:'7 · 라디오와 같이',how:'긴 라디오를 듣는 중에 말하기 질문을 열면 저절로 읽지 않나요? 스피커 버튼을 누른 뒤 라디오 미니 플레이어가 멀쩡한가요?'},
+ ]},
  // 빌드 68: 말하기 새 디자인(하늘 파랑·주제 표지·제자리 고치기·결과 탭·내 질문 만들기) + 글래스 탭 막대 + 따라 말하기 등 긴 라디오 화면 통일.
  {build:68,notes:[
   '위에서부터 새로 바뀐 화면을 확인해요. 확인하지 않은 칸은 그대로 남겨 주세요.',
