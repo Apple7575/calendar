@@ -21,7 +21,7 @@ const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,endReason:null,...o});
 const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),sound:jest.fn(async(..._a:any[])=>{}),pause:jest.fn(async()=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:()=>{},LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:(...a:any[])=>mockPlayer.sound(...a),resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 

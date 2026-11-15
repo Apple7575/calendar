@@ -49,10 +49,11 @@ export async function flushRadioProgress(){
 function schedule(){dirty=true;if(!timer)timer=setTimeout(()=>{timer=null;void flushRadioProgress()},RADIO_PROGRESS_THROTTLE_MS)}
 const clampIndex=(n:number,total:number)=>Number.isFinite(n)?Math.min(Math.max(Math.floor(n),0),Math.max(total-1,0)):0;
 
-/** 플레이어 문장 자리가 바뀔 때: pos = 지금 문장, furthest = max(furthest, 지금+1). 처음부터 다시 들어도 furthest는 줄지 않는다. */
+/** 플레이어 문장 자리가 바뀔 때: pos = 지금 문장, furthest = max(furthest, min(지금+1, total-1)). 처음부터 다시 들어도 furthest는 줄지 않는다.
+ * 마지막 문장에 들어선 것만으로는 다 들음(furthest = total)이 되지 않는다. 다 들음은 markRadioFinished만 만든다. */
 export function recordRadioPosition(id:string,index:number,total:number,now=Date.now()){
  if(!id||!(total>0))return;
- const pos=clampIndex(index,total),old=state[id],furthest=Math.min(Math.max(old?.furthest??0,pos+1),total);
+ const pos=clampIndex(index,total),old=state[id],furthest=Math.max(old?.furthest??0,Math.min(pos+1,total-1));
  if(old&&old.pos===pos&&old.furthest===furthest)return;
  state={...state,[id]:{pos,furthest,at:now}};emit();schedule();
 }

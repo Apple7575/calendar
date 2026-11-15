@@ -48,7 +48,7 @@ export const KEEP_RETRY_MS = 30000;
 let clip: AudioType.Sound | null = null, clipFake = false, keep: AudioType.Sound | null = null, keepSource: Source | null = null, between = false, run = 0;
 const listeners = new Set<() => void>();
 let commands:Promise<void>=Promise.resolve(),media:RadioMediaSession|null=null;
-let mediaPlaying=false,mediaLoading=false,mediaError:string|null=null,mediaTitle='긴 라디오',mediaEpisode='긴 라디오';
+let playedAny=false,mediaPlaying=false,mediaLoading=false,mediaError:string|null=null,mediaTitle='긴 라디오',mediaEpisode='긴 라디오';
 function command(task:()=>Promise<void>){const work=commands.catch(()=>{}).then(task);commands=work;return work}
 
 // ---- Task R: transition log. Memory only (last 200 lines), never sent anywhere. Read with longRadioLog(). ----
@@ -150,9 +150,12 @@ async function mediaTransport(action:()=>Promise<void>,expected:LongRadioStatus)
 /** stalled: the radio stopped itself because the sound went quiet (call, alarm...); keepFailed: the silent loop would not start, so the screen-off play may break. */
 export type LongRadioSnapshot = {status: LongRadioStatus; index: number; total: number; sentence: LongSentence | null; stalled: boolean; keepFailed: boolean; rate: number;loading:boolean;error:string|null;endReason:LongRadioEndReason};
 let snapshot: LongRadioSnapshot = {status, index, total: 0, sentence: null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
+function pushMedia(){media?.update({status,playing:mediaPlaying,loading:mediaLoading,title:mediaTitle,episode:`${mediaEpisode} · ${index+1}/${queue.length}`,index,total:queue.length,rate})}
+/** 잠금화면 제목을 실제 회차로(링크 라디오처럼 기본 목록에 없는 회차). 화면 알림은 보내지 않는다. */
+export function setLongRadioMediaTitle(title:string,episode:string){if(title===mediaTitle&&episode===mediaEpisode)return;mediaTitle=title;mediaEpisode=episode;pushMedia()}
 function changed() {
   snapshot = {status, index, total: queue.length, sentence: queue[index] ?? null, stalled, keepFailed, rate,loading:mediaLoading,error:mediaError,endReason};
-  media?.update({status,playing:mediaPlaying,loading:mediaLoading,title:mediaTitle,episode:`${mediaEpisode} · ${index+1}/${queue.length}`,index,total:queue.length,rate});
+  pushMedia();
   for (const fn of listeners) fn();
 }
 export const longRadioState = () => snapshot;
@@ -209,7 +212,8 @@ function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number
   sound.setOnPlaybackStatusUpdate(s => {
     if(token!==run||clip!==sound||status!=='playing')return;
     if (!s.isLoaded) { if (s.error) advance(sound, at, token, `error ${String(s.error).slice(0, 60)}`); return; }
-    if(typeof s.isPlaying==='boolean'){mediaPlaying=s.isPlaying;if(s.isPlaying||s.isBuffering||!mediaLoading)mediaLoading=s.isBuffering;changed()}
+    // 상태 알림은 1초에 4번 온다. 재생·불러오기 표시가 실제로 바뀔 때만 알린다(화면 다시 그리기 줄이기).
+    if(typeof s.isPlaying==='boolean'){const wasPlaying=mediaPlaying,wasLoading=mediaLoading;mediaPlaying=s.isPlaying;if(s.isPlaying||s.isBuffering||!mediaLoading)mediaLoading=!!s.isBuffering;if(mediaPlaying!==wasPlaying||mediaLoading!==wasLoading)changed()}
     const now = Date.now(), pos = s.positionMillis;
     if (typeof s.durationMillis === 'number' && s.durationMillis > 0) lastDur = s.durationMillis;
     if (pos !== lastPos) {
@@ -278,7 +282,7 @@ async function playClip(sound: AudioType.Sound, at: number, token: number, maxMs
     if (result === CANCELLED || token !== run) return true;
     note('play', result ? (result.isLoaded ? `playing=${result.isPlaying} buffering=${result.isBuffering}` : 'not-loaded') : 'sent');
     if (maxMs !== undefined) loadingSince = 0; // a fake clip never reports a position
-    mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;mediaError=null;changed();startDog(token);
+    playedAny=true;mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;mediaError=null;changed();startDog(token);
     if(result&&(!result.isLoaded||(!result.isPlaying&&!result.isBuffering))){note('play-stopped');stalled=true;void pauseLongRadio()}
     return true;
   } catch {
@@ -316,7 +320,7 @@ async function playFrom(start: number, token: number) {
     if (await playClip(sound, i, token, found.maxMs)) return;
     if (token !== run) return;
   }
-  if (token === run) {endReason=start<queue.length?'failed':'finished';if(start<queue.length)mediaError='녹음을 재생하지 못했어요. 다시 시작해 주세요.';note('end-of-program',endReason);bump();stopDog();status='idle';index=0;queue=[];between=false;stalled=false;keepFailed=false;loadingSince=0;mediaPlaying=false;mediaLoading=false;changed();await clearSounds();await setAlive(false)}
+  if (token === run) {const failed=start<queue.length&&!playedAny;endReason=failed?'failed':'finished';if(failed)mediaError='녹음을 재생하지 못했어요. 다시 시작해 주세요.';note('end-of-program',endReason);bump();stopDog();status='idle';index=0;queue=[];between=false;stalled=false;keepFailed=false;loadingSince=0;mediaPlaying=false;mediaLoading=false;changed();await clearSounds();await setAlive(false)}
 }
 
 async function clearSounds(){await unloadClip();const old=keep;keep=null;if(old)await soft(old.unloadAsync())}
@@ -332,7 +336,7 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
     play:()=>mediaTransport(resumeLongRadio,'playing'),pause:()=>mediaTransport(pauseLongRadio,'paused'),
     next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(()=>seekLongRadio(index-1),'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
   const mediaSession=media;
-  queue = sentences; resolver = resolve; keepSource = keepalive; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  queue = sentences; resolver = resolve; keepSource = keepalive; playedAny = false; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('start', `${sentences.length} sentences`);
   return command(async()=>{
     try{if(await until(mediaSession.ready,token)===CANCELLED)return}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}

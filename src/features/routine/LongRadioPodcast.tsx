@@ -77,8 +77,8 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  useEffect(()=>{if(radio.status==='idle'&&!handoff){setExpanded(false);setView('listen');setCapture(null)}},[radio.status,handoff]);
  // 집중이 끝나면 "지금은 들을 수 없어요" 안내를 지운다.
  useEffect(()=>{if(canStart)setError(e=>e===FOCUS_TAP?'':e)},[canStart]);
- const back=()=>{if(capture){setCapture(null);return true}if(expanded){setExpanded(false);return true}if(browse==='create'){setBrowse('library');return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
- useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',back);return()=>sub.remove()},[expanded,browse,capture,onClose]);
+ const back=()=>{if(capture){setCapture(null);return true}if(expanded){if(view==='queue'||view==='shadow'){setView('listen');return true}setExpanded(false);return true}if(browse==='create'){setBrowse('library');return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
+ useEffect(()=>{const sub=BackHandler.addEventListener('hardwareBackPress',back);return()=>sub.remove()},[expanded,browse,capture,onClose,view]);
  const start=(program:LongProgram,transcriptFirst=false)=>{if(!canStart){setError(FOCUS_TAP);return}void act(async()=>{
   if(active?.id===program.id){if(radio.status==='paused')await resumeLongRadio()}
   else{await stopRadio();await startLongRadio(program.sentences,resolver,resumeIndex(program,progressNow.current))}

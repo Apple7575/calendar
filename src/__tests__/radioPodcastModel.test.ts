@@ -45,11 +45,13 @@ describe('parseRadioProgress',()=>{
  });
 });
 describe('resumeIndex',()=>{
- test('listening resumes at saved pos (clamped); new and done start at 0',()=>{
+ test('listening resumes at saved pos (clamped); new and just-finished start at 0; a done episode being relistened resumes at pos',()=>{
   expect(resumeIndex(all[0],{'n2-01':{pos:4,furthest:5,at:1}})).toBe(4);
   expect(resumeIndex(all[0],{'n2-01':{pos:40,furthest:5,at:1}})).toBe(9);
   expect(resumeIndex(all[0],{})).toBe(0);
-  expect(resumeIndex(all[0],{'n2-01':{pos:7,furthest:10,at:1}})).toBe(0);
+  expect(resumeIndex(all[0],{'n2-01':{pos:0,furthest:10,at:1}})).toBe(0);
+  // 최종 검토 I1: 다 들은 회차를 다시 듣다 멈춤(pos>0) → 그 자리부터
+  expect(resumeIndex(all[0],{'n2-01':{pos:7,furthest:10,at:1}})).toBe(7);
  });
 });
 describe('continueList extra',()=>{

@@ -4,7 +4,7 @@
 import {useSyncExternalStore} from 'react';
 import type {LongProgram} from '../../../lib/longRadio';
 import {LONG_RADIO_FAKE} from '../../../lib/longRadio';
-import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,startLongRadio,stopLongRadio,subscribeLongRadio,type LongRadioSnapshot} from '../../../lib/longRadioPlayer';
+import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,setLongRadioMediaTitle,startLongRadio,stopLongRadio,subscribeLongRadio,type LongRadioSnapshot} from '../../../lib/longRadioPlayer';
 import type {RadioCollection} from '../radioPodcast';
 import {flushRadioProgress,markRadioFinished,radioProgressState,recordRadioPosition} from './radioProgressStore';
 import {radioSettingsState} from './radioSettingsStore';
@@ -26,6 +26,17 @@ export function activeProgram(list:readonly LongProgram[],snap:Pick<LongRadioSna
  if(snap.status==='idle')return undefined;
  const audio=snap.sentence?.audio;
  return audio?list.find(p=>p.sentences.some(s=>s.audio===audio)):undefined;
+}
+
+/** 매 알림마다 모든 회차를 훑지 않게, 찾은 회차를 기억해 두고 지금 문장이 그 회차의 같은 자리면 그대로 쓴다. */
+let cached:LongProgram|undefined;
+function currentProgram(snap:LongRadioSnapshot){
+ if(snap.status==='idle')return undefined;
+ const audio=snap.sentence?.audio;
+ if(!audio)return undefined;
+ if(cached&&cached.sentences[snap.index]?.audio===audio)return cached;
+ cached=activeProgram(programs,snap);
+ return cached;
 }
 
 function checkSleep(snap:LongRadioSnapshot,now=Date.now()){
@@ -52,11 +63,12 @@ function finished(id:string,total:number){
 function onPlayer(){
  const snap=longRadioState();
  if(snap.status!=='idle'){
-  const p=activeProgram(programs,snap);
+  const p=currentProgram(snap);
   checkSleep(snap);
   // 멈춤 감시가 세운 정지(stuck)는 끝난 것으로 보지 않고 잠자기도 끈다.
   if(snap.status==='paused'&&snap.endReason==='stuck'&&state.sleep.kind!=='off')set({sleep:SLEEP_OFF});
   if(!p)return;
+  setLongRadioMediaTitle(p.title,p.id);
   recordRadioPosition(p.id,snap.index,p.sentences.length);
   heard={id:p.id,total:p.sentences.length};stopping=false;
   if(snap.status==='paused')void flushRadioProgress();
@@ -76,7 +88,7 @@ export function ensureRadioSession(){
  unsubscribe=subscribeLongRadio(onPlayer);syncTicker();onPlayer();
 }
 /** 화면이 지금 회차 목록과 프로그램 묶음을 알려 준다(링크 라디오 포함). */
-export function setRadioSessionCatalog(list:LongProgram[],cols:RadioCollection[]){programs=list;collections=cols;ensureRadioSession();onPlayer()}
+export function setRadioSessionCatalog(list:LongProgram[],cols:RadioCollection[]){programs=list;cached=undefined;collections=cols;ensureRadioSession();onPlayer()}
 /** 공부 타이머 집중 중이면 false: 자동 다음 회차를 시작하지 않는다. */
 export function setRadioSessionCanStart(value:boolean){canStart=value}
 /** 우리가 멈춘다(✕·밀어 닫기·플레이어 닫기): 다 들음으로 치지 않는다. */
@@ -86,4 +98,4 @@ export const radioSessionState=()=>state;
 function subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn)}}
 export function useRadioSession(){return useSyncExternalStore(subscribe,radioSessionState,radioSessionState)}
 /** 테스트용 */
-export function resetRadioSessionForTest(){unsubscribe?.();unsubscribe=null;if(ticker)clearInterval(ticker);ticker=null;state={sleep:SLEEP_OFF,handoff:null};programs=[];collections=[];canStart=true;heard=null;stopping=false;listeners.forEach(fn=>fn())}
+export function resetRadioSessionForTest(){unsubscribe?.();unsubscribe=null;if(ticker)clearInterval(ticker);ticker=null;state={sleep:SLEEP_OFF,handoff:null};programs=[];collections=[];cached=undefined;canStart=true;heard=null;stopping=false;listeners.forEach(fn=>fn())}

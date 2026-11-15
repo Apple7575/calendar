@@ -48,8 +48,11 @@ export function episodeProgress(program:LongProgram,progress:RadioProgress):Epis
 /** Sentence index to start from: the saved position while listening (clamped), else the beginning. */
 export function resumeIndex(program:LongProgram,progress:RadioProgress):number{
  const total=program.sentences.length;
- if(!total||episodeProgress(program,progress).state!=='listening')return 0;
- return Math.min(Math.max(progress[program.id]?.pos??0,0),total-1);
+ if(!total)return 0;
+ const state=episodeProgress(program,progress).state,pos=progress[program.id]?.pos??0;
+ // 듣는 중이면 그 자리, 다 들은 회차를 다시 듣다 멈췄으면(pos>0) 그 자리. 다 들음 직후(pos 0)·처음은 0.
+ if(state==='new'||state==='done'&&pos<=0)return 0;
+ return Math.min(Math.max(pos,0),total-1);
 }
 
 const stateOf=(p:LongProgram,progress:RadioProgress)=>episodeProgress(p,progress).state;

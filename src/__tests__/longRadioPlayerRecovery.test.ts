@@ -17,7 +17,7 @@ jest.mock('expo-av', () => ({
   },
 }));
 import {setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {KEEP_RETRY_MS, LONG_GAP_MS, STALL_MS, longRadioLog, longRadioState, pauseLongRadio, seekLongRadio, setLongRate, startLongRadio, stopLongRadio, type LongResolver} from '../lib/longRadioPlayer';
+import {KEEP_RETRY_MS, LONG_GAP_MS, STALL_MS, longRadioLog, longRadioState, pauseLongRadio, seekLongRadio, setLongRate, startLongRadio, stopLongRadio, subscribeLongRadio, type LongResolver} from '../lib/longRadioPlayer';
 
 const sentences = ['a', 'b', 'c'].map(id => ({id, ja: id}));
 const files: LongResolver = s => ({source: `file-${s.id}` as any});
@@ -238,4 +238,26 @@ test('the silent loop is retried at most once per 30s', async () => {
     of('c')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 10);
     expect(keepTries()).toBe(3);
   } finally { mod.mockImplementation(real); }
+});
+
+test('final review: identical playback status ticks (4 Hz) do not notify listeners; a real change does', async () => {
+  await startLongRadio(sentences, files, 0, 'keepalive' as any);
+  const a = of('a')[0];
+  moving(a, 250); await tick(0);
+  const seen = jest.fn(), off = subscribeLongRadio(seen);
+  moving(a, 500); moving(a, 750); moving(a, 1000); await tick(0);
+  expect(seen).not.toHaveBeenCalled();
+  moving(a, 1250, 3000, {isBuffering: true}); await tick(0);
+  expect(seen).toHaveBeenCalled();
+  off();
+});
+
+test('final review: trailing sentences without audio still end as finished when something played', async () => {
+  const some: LongResolver = s => s.id === 'a' ? {source: 'file-a' as any} : null;
+  await startLongRadio(sentences, some, 0, 'keepalive' as any);
+  of('a')[0].listener({isLoaded: true, didJustFinish: true}); await tick(LONG_GAP_MS + 50);
+  expect(longRadioState()).toMatchObject({status: 'idle', endReason: 'finished', error: null});
+  // nothing at all would play: failed
+  await startLongRadio(sentences, () => null, 0, 'keepalive' as any); await tick(LONG_GAP_MS + 50);
+  expect(longRadioState()).toMatchObject({status: 'idle', endReason: 'failed'});
 });

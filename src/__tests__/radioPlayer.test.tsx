@@ -20,8 +20,8 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,loading:false,error:null,endReason:null,...o});
-const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),title:jest.fn((..._a:any[])=>{})};
+jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:(...a:any[])=>mockPlayer.title(...a),LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
@@ -192,7 +192,7 @@ test('finish only on endReason finished: ✕ (플레이어 닫기), focus-timer 
  await press(byLabel(tree,'플레이어 메뉴'));await press(byLabel(tree,'플레이어 닫기'));
  // even if the player claims a natural end right after our stop, the stopping guard wins
  await update(tree,snap({endReason:'finished'}));
- expect(store.radioProgressState()['n2-07'].furthest).toBe(ep.sentences.length); // furthest=index+1 already reached
+ expect(store.radioProgressState()['n2-07'].furthest).toBe(ep.sentences.length-1); // entering the last sentence is not 다 들음 (I1)
  expect(store.radioProgressState()['n2-07'].pos).toBe(last); // not reset to 0 = not finished
  expect(mockPlayer.start).not.toHaveBeenCalled(); // no auto-next
  expect(session.radioSessionState().sleep.kind).toBe('off'); // a stale timer never pauses later playback
@@ -350,4 +350,51 @@ describe('progress store',()=>{
   await store.flushRadioProgress(); // read works again: merge, then write
   expect(JSON.parse(await AsyncStorage.getItem(store.RADIO_PROGRESS_KEY))).toEqual({a:{pos:1,furthest:20,at:5},b:{pos:2,furthest:3,at:100}});
  });
+});
+
+test('final review I1: recording caps furthest below total; only finishing marks done; relistening a done episode keeps recording',()=>{
+ store.resetRadioProgressForTest();
+ store.recordRadioPosition('x',9,10,1);expect(store.radioProgressState().x).toEqual({pos:9,furthest:9,at:1});
+ expect(model.episodeProgress({id:'x',title:'x',sentences:Array.from({length:10},(_,i)=>({id:i,ja:'a'}))},store.radioProgressState()).state).toBe('listening');
+ store.markRadioFinished('x',10,2);expect(store.radioProgressState().x).toEqual({pos:0,furthest:10,at:2});
+ store.recordRadioPosition('x',4,10,3);expect(store.radioProgressState().x).toEqual({pos:4,furthest:10,at:3}); // done stays done
+ expect(model.resumeIndex({id:'x',title:'x',sentences:Array.from({length:10},(_,i)=>({id:i,ja:'a'}))},store.radioProgressState())).toBe(4);
+});
+
+test('final review: back from queue or shadow returns to the player, then collapses',async()=>{
+ const {BackHandler}=require('react-native');const handlers:any[]=[];
+ const spy=jest.spyOn(BackHandler,'addEventListener').mockImplementation((_e:any,fn:any)=>{handlers.push(fn);return {remove:()=>{const i=handlers.indexOf(fn);if(i>=0)handlers.splice(i,1)}}});
+ const ep=n2('n2-03');mockPlayer.state=playingAt(ep,1);const tree=await mount(el());
+ const back=async()=>renderer.act(async()=>{handlers.at(-1)()});
+ await press(byLabel(tree,'대기열 열기'));expect(byLabel(tree,'대기열 닫기')).toBeTruthy();
+ await back();expect(byLabel(tree,'대기열 열기')).toBeTruthy();expect(byLabel(tree,'전체 플레이어 열기')).toBeUndefined();
+ await back();expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();
+ spy.mockRestore();await renderer.act(async()=>tree.unmount());
+});
+
+test('final review: the lock-screen title follows the playing episode from the catalog (link radio too); cached lookup',async()=>{
+ const set=mockPlayer.title;set.mockClear();
+ const ep=n2('n2-05');mockPlayer.state=playingAt(ep,0);const tree=await mount(el());
+ expect(set).toHaveBeenLastCalledWith(ep.title,ep.id);
+ await renderer.act(async()=>tree.unmount());
+ const {resetLinkRadio}=require('../lib/linkRadioStore'),{linkEpisodeProgram}=require('../lib/linkRadio');
+ const episode={id:'link-a',program:'mine',title:'습관 이야기',titleJa:'習慣',cover:'n2-07',sourceUrl:'',sourceTitle:'',minutes:3,summary:[],words:[],createdAt:1,status:'ready',
+  lines:[{id:'l1',speaker:'하루',ja:'こんにちは。',ko:'안녕하세요.',audio:'file:///docs/link-radio/link-a/l1.mp3'}]};
+ resetLinkRadio({episodes:[episode]});
+ const lp=linkEpisodeProgram(episode);mockPlayer.state=playingAt(lp,0);const t2=await mount(el());
+ expect(set).toHaveBeenLastCalledWith('습관 이야기','link-a');
+ await renderer.act(async()=>t2.unmount());resetLinkRadio({episodes:[]});
+});
+
+test('final review: LongRadioGuard saves progress at once when the app goes to the background',async()=>{
+ const {AppState}=require('react-native');let onChange:any=null;
+ const spy=jest.spyOn(AppState,'addEventListener').mockImplementation((_e:any,fn:any)=>{onChange=fn;return {remove:()=>{}}});
+ const {LongRadioGuard}=require('../features/routine/LongRadioScreen');
+ store.resetRadioProgressForTest();await AsyncStorage.removeItem(store.RADIO_PROGRESS_KEY);
+ const tree=await mount(React.createElement(LongRadioGuard));
+ store.recordRadioPosition('n2-01',3,30,100);
+ expect(await AsyncStorage.getItem(store.RADIO_PROGRESS_KEY)).toBeNull(); // throttled
+ await renderer.act(async()=>{onChange('background');await Promise.resolve()});
+ expect(JSON.parse(await AsyncStorage.getItem(store.RADIO_PROGRESS_KEY))['n2-01']).toMatchObject({pos:3});
+ spy.mockRestore();await renderer.act(async()=>tree.unmount());
 });
