@@ -143,7 +143,12 @@ Deno.serve(async(req:Request)=>{
   const model=modelFor('speaking',k=>Deno.env.get(k));
   const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(60000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,max_completion_tokens:tokenCap(mode,input.language,input.v,wantsRuby(input)),reasoning_effort:effortFor(model,'lightest'),response_format:{type:'json_schema',json_schema:{name:'speaking_'+mode,strict:true,schema:schemaFor(mode,input)}},messages:[{role:'system',content:prompt.system},{role:'user',content:prompt.user}]})});
   const body=await response.json();await meter.record(model,body);
-  if(!response.ok)return reply({message:response.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':'AI에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'},502);
+  if(!response.ok){
+   // 11/18 영어 면접 피드백 실패 추적: OpenAI 거절 이유(코드·짧은 설명)만 남긴다. 사용자가 말한 내용은 남기지 않는다.
+   const err=body?.error,code=[response.status,typeof err?.code==='string'?err.code:typeof err?.type==='string'?err.type:''].filter(Boolean).join(' ');
+   console.error('speaking-coach openai',mode,input.language??'',code,typeof err?.message==='string'?err.message.slice(0,300):'');
+   return reply({message:response.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':`AI에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. (${code})`},502);
+  }
   const choice=body.choices?.[0];if(choice?.finish_reason!=='stop'||!choice.message?.content)return reply({message:'AI 답변을 받지 못했어요. 다시 시도해 주세요.'},422);
   const out=JSON.parse(choice.message.content);
   if(!valid(mode,out,input))return reply({message:'AI 답변 형식이 맞지 않아요. 다시 시도해 주세요.'},422);
