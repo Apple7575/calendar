@@ -37,7 +37,7 @@ export const SPEAKING_GUIDES:Readonly<Record<GuideKey,SpeakingGuide>>={
   length:'1~2분',modelTitle:'모범답안',
   ai:'A technical interview explanation. Show why it exists and how it works rather than a memorised definition, say when not to use it, and leave room for one deeper follow-up. Where knowledge runs out, say how far it is known and what is inferred.',
   aiLength:'about 300 to 600 Korean characters (1 to 2 minutes spoken)'}),
- en:G({key:'en',parts:['Answer first','STAR with "I"','Result in numbers','Why it matters for this role'],short:['Answer first','STAR, "I"','Result in numbers','Why it matters'],
+ en:G({key:'en',parts:['Answer first','STAR in first person','Result in numbers','Why it matters for this role'],short:['Answer first','STAR, first person','Result in numbers','Why it matters'],
   looks:['Answers the question in the first sentence','Uses "I" and concrete actions','Gives a number or clear result','Stays within 60 to 90 seconds'],
   sheet:['짧은 문장, 쉬운 단어. 지나친 겸손 표현은 빼요.','"We"보다 "I", 구체적인 숫자와 내 판단 이유.','60~90초. 모범답안은 말하기 쉬운 B2 수준 영어.'],
   length:'60~90초',modelTitle:'모범답안',
