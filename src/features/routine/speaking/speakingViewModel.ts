@@ -41,10 +41,13 @@ const isLetter=(ch:string)=>!/[\s\p{P}\p{S}]/u.test(ch);
  * 잘못 들린 글자는 건너뛰고(몇 글자 앞까지 찾아봄), 맞으면 그 자리까지 읽은 것으로 본다. %는 기존 readAloudMatch를 쓴다.
  */
 export function readUpTo(source:string,heard:string,lookAhead=6):number{
- const src=Array.from(source),idx:number[]=[];
+ const src=Array.from(source),idx:number[]=[],s:string[]=[];
+ // 11/18 "[내 경험: …]" 칸 글자는 맞추지 않는다(내 이야기로 바꿔 말하는 자리). 칸을 지나 다음 글자가 맞으면 칸도 지나간다.
+ const slots:[number,number][]=[];const re=/\[[^\]\n]{0,300}\]|［[^］\n]{0,300}］/g;let m:RegExpExecArray|null;
+ while((m=re.exec(source)))slots.push([m.index,m.index+m[0].length]);
  let pos=0;
- for(let i=0;i<src.length;i++){if(isLetter(src[i]))idx.push(pos);pos+=src[i].length}
- const s=Array.from(source).filter(isLetter).map(c=>c.toLowerCase()),h=Array.from(heard).filter(isLetter).map(c=>c.toLowerCase());
+ for(let i=0;i<src.length;i++){if(isLetter(src[i])&&!slots.some(([a,b])=>pos>=a&&pos<b)){idx.push(pos);s.push(src[i].toLowerCase())}pos+=src[i].length}
+ const h=Array.from(heard).filter(isLetter).map(c=>c.toLowerCase());
  let at=0,last=-1;
  for(const ch of h){
   for(let k=at;k<Math.min(s.length,at+lookAhead);k++)if(s[k]===ch){last=k;at=k+1;break}

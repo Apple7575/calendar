@@ -3,7 +3,7 @@ import {AppState,KeyboardAvoidingView,Platform,StyleSheet,Text,TextInput,View} f
 import * as Crypto from 'expo-crypto';
 import {useFocusEffect} from '@react-navigation/native';
 import {askModelAnswer,askTopicQuestion,checkSpeakingFollowUp,clipPrevious,coachSpeakingAnswer} from '../../lib/speakingApi';
-import {afterAnswer,attemptsOf,previousAttempt,questionKey,readAloudMatch,readsQuestion,setMarked,setModelAnswer,setQuestionRuby,upsertAttempt,type ArchiveModelPart,type SpeakingArchive} from '../../lib/speakingArchive';
+import {afterAnswer,attemptsOf,previousAttempt,questionKey,readsQuestion,setMarked,setModelAnswer,setQuestionRuby,upsertAttempt,type ArchiveModelPart,type SpeakingArchive} from '../../lib/speakingArchive';
 import {furiganaLevel,scopeRequest,scopeSummary,setFuriganaLevel,setStructureChips,setTopicScope,showsStructureChips,topicProjects,topicScopeSetting} from '../../lib/speakingSettings';
 import {baseTopicId,guideKeyForTopic,isGuideKey,topicGuide,topicScope,type GuideKey} from '../../../supabase/functions/_shared/speakingGuides';
 import type {RubySeg} from '../../../supabase/functions/_shared/speakingRuby';
@@ -21,6 +21,7 @@ import {koreanTitle} from '../../theme/tokens';
 import {useRoutine} from './RoutineProvider';
 import {CardView,Copy,Link,LoadingState,Notice,Page} from './ui';
 import {SpeakingReadAloud,type ReadAloudKind} from './SpeakingReadAloud';
+import {readAloudMarks} from './speaking/readAloudWords';
 import {GlassPopover,type Anchor} from './radio/GlassPopover';
 import {speakingCoverId} from './speakingCoverScenes';
 import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_REC} from './speaking/speakingTheme';
@@ -270,7 +271,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(stop){try{heard=(await stop()).text||heard}catch{}}
   setReading(null);
   if(!spokenChars(heard)){setReadNote('읽은 소리가 들리지 않았어요. 다시 읽어 주세요.');return}
-  const pct=readAloudMatch(now.source,heard);let gained=0,already=false,failed=false;
+  const pct=readAloudMarks(now.source,heard).pct;let gained=0,already=false,failed=false;
   try{await update(s=>{const was=speakingRecords(s).find(x=>x.id===now.id)?.readAloud?.[now.kind];already=!!was;const next=creditSpeakingReadAloud(s,now.id,now.kind,heard,Date.now(),spokenChars(now.source));if(!was)gained=speakingRecords(next).find(x=>x.id===now.id)?.readAloud?.[now.kind]?.chars??0;return next})}catch{failed=true}
   await toArchive(a=>{const t=a.attempts.find(x=>x.id===now.id);return t?upsertAttempt(a,{id:now.id,readAloud:{...t.readAloud,[now.kind]:pct}}):a});
   setReadNote('따라 읽기 '+pct+'% · '+(gained?gained.toLocaleString('ko-KR')+'자를 인정했어요':failed?'인정을 저장하지 못했어요. 다시 읽어 주세요.':already?'이번 회차에서 이미 인정됐어요':'이번에는 인정할 글자가 없어요'));
