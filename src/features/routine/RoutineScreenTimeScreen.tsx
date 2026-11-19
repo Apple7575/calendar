@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Alert, View } from "react-native";
 import * as Notifications from "expo-notifications";
 import { RootScreenProps } from "../../navigation/types";
-import { runScreenTimeAction, ScreenTimeAction } from "../../lib/screenTime";
+import { runScreenTimeAction, ScreenTimeAction, selectWashApps } from "../../lib/screenTime";
 import { useRoutine } from "./RoutineProvider";
 import { Action, CardView, Copy, Link, Mascot, Page } from "./ui";
 import {InfoTip} from './InfoTip';
@@ -16,6 +16,14 @@ export function RoutineScreenTimeScreen({ navigation }: RootScreenProps<"Routine
     catch (e) { Alert.alert("앱 제한 설정", e instanceof Error ? e.message : "설정을 확인해 주세요."); }
     finally { setBusy(false); }
   };
+  // 씻기 중 유튜브 (11/19): only the allow list, so it can be picked while the limit is on.
+  const pickWash = async () => {
+    setBusy(true);
+    try { await selectWashApps(); await refreshNative(); }
+    catch (e) { Alert.alert("씻을 때 허용할 앱", e instanceof Error ? e.message : "설정을 확인해 주세요."); }
+    finally { setBusy(false); }
+  };
+  const washCount = native ? (native.washAllowApps ?? 0) + (native.washAllowWebsites ?? 0) : 0;
   const count = native ? native.selectedApps + native.selectedCategories + native.selectedWebsites : 0;
   return <Page title="스크린타임">
     <CardView><Mascot /><View style={{flexDirection:'row',alignItems:'center',gap:2}}><Copy size={23} weight="800">하고 싶은 일부터, 먼저.</Copy><InfoTip text={['루틴을 완료하면 인스타·유튜브 등에 쓸 수 있는 공용 시간이 생겨요.','아침 루틴 전 잠금 · 새벽 4시 초기화 · 잔액 이월 없음']} label="스크린타임 도움말"/></View>
@@ -25,6 +33,10 @@ export function RoutineScreenTimeScreen({ navigation }: RootScreenProps<"Routine
       <Action label={native.authorized ? "스크린타임 접근 허용됨" : "스크린타임 접근 허용"} disabled={busy || native.authorized} onPress={() => void perform("requestAuthorization")} />
       <Action label={`제한할 앱 선택 · 현재 ${count}개`} secondary disabled={busy || !native.authorized || native.enabled} onPress={() => void perform("selectApps")} />
       <Action label={native.enabled && native.rewardMode ? "루틴 연결 완료" : "루틴 보상과 연결하기"} disabled={busy || !native.authorized || !count || native.enabled} onPress={() => void perform("enableRoutineMode")} />
+      {native.supportsWashWindow ? <View style={{gap:2}}>
+        <Action label={`씻을 때 허용할 앱 고르기 · 현재 ${washCount}개`} secondary disabled={busy || !native.authorized} onPress={() => void pickWash()} />
+        <Copy muted size={13}>저녁 루틴 '씻기·양치' 타이머가 도는 동안 고른 앱(유튜브)만 열려요. 하루 한 번, 최대 20분 · 모은 시간은 차감되지 않아요.</Copy>
+      </View> : null}
       {native.enabled ? <Link label="앱 선택을 바꾸려면 제한 연결 중단" onPress={() => Alert.alert("앱 제한을 중단할까요?", "이 앱이 적용한 잠금이 해제돼요. 루틴 기록은 유지돼요.", [
         { text: "취소", style: "cancel" }, { text: "중단", style: "destructive", onPress: () => void perform("disable") },
       ])} /> : null}
