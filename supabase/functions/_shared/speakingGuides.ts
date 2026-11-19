@@ -202,7 +202,8 @@ export function guidedModelSystem(r:ResolvedGuide,language?:unknown,extra=''){
   +' Use the guide\'s labels in its order; leave a label out only when the question gives no room for it. All parts together are at most 1500 characters.'
   +' Where the answer needs the speaker\'s own experience, put a placeholder such as "[내 경험: ...]" in that spot to show the structure. Never invent specific personal facts, numbers, employers or results.'
   +(language==='ja-JP'&&r&&'fixed' in r&&r.fixed!=='ja'?' Keep it to 3 to 5 short sentences of JLPT N3 Japanese in all.':'')
-  +(language==='ja-JP'?' modelKo: a short Korean gist of the whole answer, at most 300 characters.':'')
+  // 11/19 #9KUBV: speakingFeedback NO_INLINE_READING과 같은 글(이 파일은 다른 파일을 읽지 않는다).
+  +(language==='ja-JP'?' modelKo: a short Korean gist of the whole answer, at most 300 characters.'+' Never write kana readings in brackets after kanji (no 勉強（べんきょう）): the app shows readings above the kanji by itself.':'')
   +guideInstructions(r)+extra;
 }
 /** 칸 이름이 그 가이드에 있고 가이드 순서대로(건너뛰기는 되고 거꾸로·겹침은 안 됨), 두 칸 이상. */

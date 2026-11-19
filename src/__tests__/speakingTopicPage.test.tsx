@@ -188,6 +188,13 @@ describe('주제 페이지 화면',()=>{
   const pill=root.root.findAll((n:any)=>n.props.accessibilityLabel==='새 질문 받기'&&'onPress' in n.props)[0];
   expect(pill.props.onPress).toBeUndefined();
  });
+ it('#F69QP AI 답변을 못 받은 말하기가 있으면 막기만 하지 않고, 이어서 마치러 갈 수 있다',async()=>{
+  mockStore.data=saveSpeakingAnswer(mockStore.data,{id:'open1',topicId:EXEC,topicTitle:'임원 면접',question:'q',answer:'답',seconds:3});
+  await mount(TECH);
+  expect(text()).toContain('AI 답변을 받지 못했어요');
+  await press('이어서 마치기');
+  expect(mockNav.navigate).toHaveBeenLastCalledWith('SpeakingSession',{recordId:'open1'});
+ });
  it('모든 기본 주제가 열린다',async()=>{
   for(const t of SPEAKING_TOPICS){
    await mount(t.id);

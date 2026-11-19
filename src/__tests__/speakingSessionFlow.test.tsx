@@ -514,3 +514,101 @@ describe('speaking session · 답 가이드·질문 범위·요미가나 (11/16)
   expect(tabs).toEqual(['코치','고친 답','예시 답','내 말']);
  });
 });
+
+describe('speaking session · 11/19 AI 실패·키보드 입력·요미가나',()=>{
+ const FAIL='AI에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. (400 invalid_request_error)';
+ const {unsettledSpeaking}=require('../lib/speaking');
+ it('#F69QP a failed coach call keeps the answer and says what can be done; it can be retried after leaving',async()=>{
+  coach.mockRejectedValueOnce(new Error(FAIL));
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(rec().status).toBe('answered');expect(rec().feedback).toBeUndefined();expect(rec().answer).toBe(EDITED);
+  expect(text()).toContain('(400 invalid_request_error)');
+  expect(text()).toContain('나중에 다시 받거나');
+  expect(tappable('AI 답변 없이 마치기')).toBeDefined();
+  await remount({recordId:rec().id});
+  await press('AI 답변 다시 받기');
+  expect(rec().feedback?.good).toBe('좋았어요');
+ });
+ it('#F69QP finishing without the AI settles it (same rule as before), keeps the text, and frees the next answer',async()=>{
+  coach.mockRejectedValue(new Error(FAIL));
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(unsettledSpeaking(mockStore.data)).toBeDefined();
+  await press('AI 답변 없이 마치기');
+  expect(rec().status).toBe('settled');expect(rec().answer).toBe(EDITED);
+  expect(mockArchive.a.attempts.find((a:any)=>a.id===rec().id).answer).toBe(EDITED);
+  expect(unsettledSpeaking(mockStore.data)).toBeUndefined();
+ });
+ it('#CJ6Y5 ⋯ 키보드로 입력: types the answer and the follow-up, sends them on, and counts no heard characters',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('질문 메뉴');await press('키보드로 입력');
+  expect(capture).not.toHaveBeenCalled();
+  expect(has('받아 적은 글 고치기')).toBe(true);
+  expect(text()).toContain('키보드로 쓴 글은 글자 인정에 들어가지 않아요');
+  await edit(EDITED);await press('보내기');
+  expect(coach).toHaveBeenCalledTimes(1);expect(coach.mock.calls[0][2]).toBe(EDITED);
+  expect(rec().answer).toBe(EDITED);expect(rec().answerChars).toBe(0);
+  await press('결과 메뉴');await press('키보드로 답하기');
+  expect(capture).not.toHaveBeenCalled();
+  await edit('매주 짧게 만나서 서로 일정을 다시 맞추고 확인했습니다');await press('보내기');
+  expect(followCheck).toHaveBeenCalledTimes(1);
+  expect(rec().status).toBe('settled');expect(rec().followUpAnswer).toBe('매주 짧게 만나서 서로 일정을 다시 맞추고 확인했습니다');expect(rec().followUpChars).toBe(0);expect(rec().creditedChars).toBe(0);
+ });
+ it('#QW5ZK ⋯ AI 연결 상태 shows the last call result kept on the phone (no extra AI call)',async()=>{
+  const st=require('../lib/speakingAiStatus');st.resetSpeakingAiStatus();
+  st.recordSpeakingAi({ok:false,mode:'feedback',message:FAIL,status:502});
+  await mount({topicId:TOPIC,question:Q});
+  await press('질문 메뉴');await press('AI 연결 상태');
+  expect(has('ai-status')).toBe(true);
+  expect(text()).toContain('마지막 연결 실패');expect(text()).toContain('(400 invalid_request_error)');
+  expect(coach).not.toHaveBeenCalled();expect(model).not.toHaveBeenCalled();
+  st.resetSpeakingAiStatus();
+ });
+ it('#CJ6Y5 typed text is never dropped: carrying on by voice with only a little heard brings the typed text back',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('질문 메뉴');await press('키보드로 입력');
+  expect(tappable('다시 말하기')).toBeUndefined();
+  await edit(EDITED);
+  await press('이어 말하기');await say('네');await press('다 말했어요');
+  const f=root.root.findAll((n:any)=>n.props.testID==='받아 적은 글 고치기')[0];
+  expect(f.props.value).toBe(EDITED+' 네');
+ });
+ it('follow-up as a conversation: read aloud once when it appears, replayable, and the mic answers it right away',async()=>{
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(mockVoice.plays.filter(p=>p[0]==='왜 그렇게 했나요?')).toEqual([['왜 그렇게 했나요?','ko-KR']]);
+  expect(has('question-voice')).toBe(true);
+  const disposed=mockVoice.disposed;
+  await press('되묻는 질문에 답하기');
+  expect(caps).toHaveLength(2);expect(mockVoice.disposed).toBeGreaterThan(disposed); // the follow-up voice is released when the mic opens
+  expect(has('question-voice')).toBe(false);
+ });
+ it('follow-up voice follows 질문 읽어 주기 off (button only) and skips while a radio plays',async()=>{
+  mockArchive.a={...emptyArchive(),settings:{...emptyArchive().settings,readQuestion:false}};
+  await mount({topicId:TOPIC,question:Q});await answerAndSend();
+  expect(mockVoice.plays.filter(p=>p[0]==='왜 그렇게 했나요?')).toHaveLength(0);
+  await press('question-voice');
+  expect(mockVoice.plays.filter(p=>p[0]==='왜 그렇게 했나요?')).toHaveLength(1);
+  mockArchive.a={...mockArchive.a,settings:{...mockArchive.a.settings,readQuestion:true}};mockVoice.radio=true;mockVoice.plays=[];
+  await remount({recordId:rec().id});
+  expect(mockVoice.plays).toHaveLength(0);
+ });
+ it('#CJ6Y5 a typed answer that is too short is not sent',async()=>{
+  await mount({topicId:TOPIC,question:Q});
+  await press('질문 메뉴');await press('키보드로 입력');
+  await edit('네');await press('보내기');
+  expect(coach).not.toHaveBeenCalled();expect(speakingRecords(mockStore.data)).toHaveLength(0);
+  expect(text()).toContain('조금 더 적어 주세요');
+ });
+ it('#9KUBV Japanese coach lines with readings in brackets show them small above the kanji, at the furigana level',async()=>{
+  const JA_Q='週末はどう過ごしますか。';
+  (askTopicQuestion as jest.Mock).mockResolvedValue({question:JA_Q});
+  coach.mockResolvedValue({feedback:{good:'具体的（ぐたいてき）な例がよかったです。',missed:'理由（りゆう）がありません。',followUp:'料理(りょうり)は好きですか。'},verdict:{relevant:true,repetitive:false}});
+  await mount({topicId:'japanese'});
+  await answerAndSend('週末はたいてい家で料理をしたり友達と映画を見たりします','週末はたいてい家で料理をしたり友達と映画を見たりします');
+  expect(text()).not.toContain('（ぐたいてき）');expect(text()).not.toContain('(りょうり)');
+  expect(has('ruby-word:具体的')).toBe(true);expect(has('ruby-word:料理')).toBe(true);
+  expect(text()).toContain('ぐたいてき');
+  // 되묻는 질문에 답하는 중 위 카드도 요미가나
+  await press('되묻는 질문에 답하기');
+  expect(has('card-ruby')).toBe(true);
+ });
+});

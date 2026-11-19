@@ -7,6 +7,8 @@ import type {ArchiveAttempt,ArchiveModelPart,AttemptScores} from '../../../lib/s
 import type {SpeakingGuide,StructureCheckItem} from '../../../../supabase/functions/_shared/speakingGuides';
 import type {FuriganaLevel,RubySeg} from '../../../../supabase/functions/_shared/speakingRuby';
 import {RubyText} from './RubyText';
+import {foldInlineReadings} from './inlineReadings';
+import {rubyText} from '../../../../supabase/functions/_shared/speakingRuby';
 import type {SpeakingRecord} from '../../../lib/speaking';
 import {useReducedMotion} from '../motion';
 import {coverTint} from '../RadioCovers';
@@ -18,6 +20,8 @@ import {SpeakingAudioButton} from '../SpeakingAudioButton';
 import {audioSeconds,mmss} from '../../../lib/speakingHistoryText';
 import {FG,MUTED,PopRow} from './SpeakingShell';
 import {SpeakPill} from './SpeakingRows';
+import {QuestionVoiceButton} from './QuestionVoiceButton';
+import type {SpeakingLanguage} from '../../../lib/speakingTopics';
 import {SPEAKING_ACCENT,SPEAKING_ACCENT_SOFT,SPEAKING_ON_ACCENT} from './speakingTheme';
 import {deltaLabel,scoreDeltas} from './speakingViewModel';
 
@@ -87,6 +91,7 @@ export type SpeakingResultProps={
  /** 11/16 이 주제 답 가이드: 모범답안 탭 이름(예시 답), "면접관이 보는 것". */guide?:SpeakingGuide;
  /** 11/16 일본어 주제만: 요미가나 단계와 질문 요미가나. 없으면 요미가나를 그리지 않는다. */ruby?:{level:FuriganaLevel;question?:RubySeg[]};
  /** 11/16 기타·내 질문 묶음: 서버가 고른 가이드("임원 면접 가이드로 썼어요"). */guideNote?:string;
+ /** 11/19 되묻는 질문 읽어 주기(대화처럼): 답하기 전에만. auto면 나올 때 한 번 저절로(질문 읽어 주기 설정·라디오 재생 중 건너뜀은 QuestionVoiceButton). */followVoice?:{language:SpeakingLanguage;auto:boolean};
  notices:React.ReactNode;onClose:()=>void;menu:{label:string;onPress:()=>void}[];
  /** 마치기 전: 기존 동작 버튼들(왼쪽 보조, 오른쪽 주). 마친 뒤: 다시 연습 별 + 한 번 더 말하기. */
  bar:{secondary?:ResultBarAction;primary?:ResultBarAction;mark?:{on:boolean;onPress:()=>void}};
@@ -100,7 +105,7 @@ export function SpeakingResult(p:SpeakingResultProps){
  const deltas=a?.scores?scoreDeltas(a.scores,p.previousScores):null;
  const readNote=(kind:ReadKind)=>{const pct=a?.readAloud?.[kind];const ok=p.credited[kind];return pct!==undefined||ok?[pct!==undefined?'따라 읽기 '+pct+'%':'',ok?'이번 회차 글자는 인정됐어요':''].filter(Boolean).join(' · '):''};
  const modelTitle=p.guide?.modelTitle??'모범답안',TABS=tabsFor(modelTitle),ruby=p.ruby;
- /** 일본어면 요미가나(조각이 글과 같을 때만), 아니면 그냥 글. */
+ /** 일본어면 요미가나(조각이 글과 같을 때만; 11/19 글 안 괄호 읽기도 한자 위로), 아니면 그냥 글. 코치 글·되묻는 질문도 이걸 쓴다. */
  const rubyOr=(segs:RubySeg[]|undefined,text:string,style:object,testID?:string)=>ruby?<RubyText testID={testID} segs={segs} text={text} level={ruby.level} style={style}/>:<Text testID={testID} style={style}>{text}</Text>;
  const readPill=(kind:ReadKind,text:string,ko?:string,segs?:RubySeg[])=><View style={s.readRow}>
   <SpeakPill icon="mic-outline" text="소리 내어 따라 읽기" label={(kind==='improved'?'고친 버전':modelTitle)+' 소리 내어 따라 읽기'} disabled={p.readDisabled} onPress={()=>p.onRead(kind,text,ko,ruby?segs:undefined)}/>
@@ -111,7 +116,7 @@ export function SpeakingResult(p:SpeakingResultProps){
    <Text style={s.cardLabel}>답 짜임 체크 · 이 주제 가이드 기준</Text>
    <View style={s.chk}>{a.structureCheck.map(x=><View key={x.label} accessible accessibilityLabel={x.label+' '+CHECK_WORD[x.state]} style={s.chkItem}><Text style={[s.chkText,{color:CHECK_COLOR[x.state]}]}>{CHECK_MARK[x.state]+' '+x.label}</Text></View>)}</View>
   </View>:null;
- const asks=a?.interviewerAsk?<View testID="interviewer-ask" style={s.card}><Text style={s.cardLabel}>{p.guide?.key==='life'||p.guide?.key==='day'?'듣는 사람이라면':'면접관이라면'}</Text><Text style={s.body}>{a.interviewerAsk}</Text></View>:null;
+ const asks=a?.interviewerAsk?<View testID="interviewer-ask" style={s.card}><Text style={s.cardLabel}>{p.guide?.key==='life'||p.guide?.key==='day'?'듣는 사람이라면':'면접관이라면'}</Text>{rubyOr(undefined,a.interviewerAsk,s.body)}</View>:null;
  // 11/19 링크 질문: 원문과 다르게 기억한 것(있을 때만).
  const facts=a?.factCheck?.length?<View testID="fact-check" style={s.card}><Text style={s.cardLabel}>원문과 다르게 기억한 것</Text>{a.factCheck.map((f,i)=><Text key={i} style={s.body}>{'· '+f}</Text>)}</View>:null;
  const model=p.model,parts=model?.parts?.length?model.parts:undefined;
@@ -119,13 +124,13 @@ export function SpeakingResult(p:SpeakingResultProps){
    {fb?<>{facts}{check}{asks}</>:null}
    {fb?<>
     <View style={[s.card,s.follow]}>
-     <Text style={[s.cardLabel,{color:SPEAKING_ACCENT}]}>{r.followUpAnswer?'되묻는 질문':'되묻는 질문 · 답하면 2배 인정'}</Text>
-     <Text style={s.followText}>{fb.followUp}</Text>{ko(fb.followUpKo)}
-     {r.followUpAnswer?<><Text style={[s.cardLabel,{marginTop:10}]}>내 대답</Text><Text style={s.body}>{r.followUpAnswer}</Text></>:null}
+     <View style={s.followHead}><Text style={[s.cardLabel,{color:SPEAKING_ACCENT,flexShrink:1}]}>{r.followUpAnswer?'되묻는 질문':'되묻는 질문 · 답하면 2배 인정'}</Text>{p.followVoice&&!r.followUpAnswer?<QuestionVoiceButton text={ruby?rubyText(foldInlineReadings([{t:fb.followUp}])):fb.followUp} language={p.followVoice.language} auto={p.followVoice.auto}/>:null}</View>
+     {rubyOr(undefined,fb.followUp,s.followText,'follow-up-text')}{ko(fb.followUpKo)}
+     {r.followUpAnswer?<><Text style={[s.cardLabel,{marginTop:10}]}>내 대답</Text>{rubyOr(undefined,r.followUpAnswer,s.body)}</>:null}
     </View>
     <View style={s.card}>
-     <Text style={s.cardLabel}>잘한 점</Text><Text style={s.body}>{fb.good}</Text>{ko(fb.goodKo)}
-     <Text style={[s.cardLabel,{marginTop:12}]}>{p.missedLabel}</Text><Text style={s.body}>{fb.missed}</Text>{ko(fb.missedKo)}
+     <Text style={s.cardLabel}>잘한 점</Text>{rubyOr(undefined,fb.good,s.body,'coach-good')}{ko(fb.goodKo)}
+     <Text style={[s.cardLabel,{marginTop:12}]}>{p.missedLabel}</Text>{rubyOr(undefined,fb.missed,s.body,'coach-missed')}{ko(fb.missedKo)}
     </View>
    </>:p.busy?<Text style={s.wait}>AI 답변을 기다리고 있어요</Text>:<Text style={s.wait}>아직 AI 답변을 받지 못했어요. 말한 내용은 저장되어 있어요.</Text>}
   </>
@@ -204,7 +209,7 @@ const s=StyleSheet.create({
  tab:{flex:1,minHeight:40,borderRadius:999,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:3},tabOn:{backgroundColor:SPEAKING_ACCENT},tabText:{color:FG,fontSize:13,fontWeight:'700'},
  panel:{paddingHorizontal:16,paddingTop:8,gap:12},
  card:{borderRadius:16,padding:14,backgroundColor:'#1C1C1E',gap:4,marginBottom:10},follow:{backgroundColor:SPEAKING_ACCENT_SOFT,borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(94,200,255,0.4)'},
- cardLabel:{color:MUTED,fontSize:12,fontWeight:'700'},followText:{color:FG,fontSize:16,lineHeight:23,fontWeight:'700'},body:{color:FG,fontSize:15,lineHeight:22},
+ cardLabel:{color:MUTED,fontSize:12,fontWeight:'700'},followHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},followText:{color:FG,fontSize:16,lineHeight:23,fontWeight:'700'},body:{color:FG,fontSize:15,lineHeight:22},
  ko:{color:MUTED,fontSize:13,lineHeight:19},meta:{color:MUTED,fontSize:12},wait:{color:MUTED,fontSize:15,lineHeight:22,paddingVertical:16},
  script:{gap:10,paddingVertical:6},scriptText:{color:FG,fontSize:17,lineHeight:27,fontWeight:'600'},mine:{color:'rgba(255,255,255,0.85)',fontSize:15,lineHeight:23},
  readRow:{gap:6,marginTop:4},
