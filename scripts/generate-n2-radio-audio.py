@@ -19,7 +19,7 @@ def checked(args):
 
 def generate(item):
     pid,s=item
-    payload=dict(model=MODEL,voice='cedar',input=s['ja'],instructions=INSTRUCTIONS,response_format='mp3',speed=.95)
+    payload=dict(model=MODEL,voice='cedar',input=s['ja'],instructions=INSTRUCTIONS,response_format='mp3',speed=1)
     digest=hashlib.sha256(json.dumps(payload,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     raw=RAW/f'{digest}.mp3';dest=ROOT/'assets/radio'/pid/f"{s['id']:03}-{digest[:12]}.mp3"
     dest.parent.mkdir(exist_ok=True)

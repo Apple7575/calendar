@@ -297,11 +297,12 @@ function bytesToBase64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
+// speed는 1 고정: 11/14 비교에서 0.95배로 만든 음성은 지글거렸다(앱 안 라디오도 1배로 다시 만듦, 커밋 83f3c0f1).
 async function speakRadioLine(text: string, voice: string, instructions = RADIO_TTS_INSTRUCTIONS): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}` },
-    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions, response_format: "mp3", speed: 0.95 }),
+    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions, response_format: "mp3", speed: 1 }),
   });
   if (!res.ok) throw new Error(`tts_http_${res.status}`);
   return bytesToBase64(new Uint8Array(await res.arrayBuffer()));

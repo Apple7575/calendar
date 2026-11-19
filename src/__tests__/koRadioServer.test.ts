@@ -122,5 +122,7 @@ describe('ai-helper (edge harness)',()=>{
   expect(ko.calls[0].body.instructions).toMatch(/한국어 라디오 진행자/);
   const ja=run({task:'radio_tts',input:{lines:Array.from({length:12},()=>({text:'文。',speaker:'하루'}))}});
   expect((await (await ja.res).json()).result.audio).toHaveLength(10);expect(ja.calls[0].body.instructions).toMatch(/日本語/);
+  // 0.95배로 만들면 지글거린다(11/14 비교): 링크·한국어 라디오 모두 1배
+  expect(ko.calls[0].body.speed).toBe(1);expect(ja.calls[0].body.speed).toBe(1);
  });
 });
