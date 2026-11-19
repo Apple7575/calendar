@@ -1,6 +1,7 @@
 import React,{useMemo,useState} from 'react';
 import {Pressable,StyleSheet,Text,View,type GestureResponderEvent,type StyleProp,type TextStyle} from 'react-native';
-import {cleanRuby,rubyShown,type FuriganaLevel,type RubySeg} from '../../../../supabase/functions/_shared/speakingRuby';
+import {cleanRuby,rubyShown,rubyText,type FuriganaLevel,type RubySeg} from '../../../../supabase/functions/_shared/speakingRuby';
+import {foldInlineReadings} from './inlineReadings';
 import {GlassPopover,type Anchor} from '../radio/GlassPopover';
 import {SPEAKING_ACCENT} from './speakingTheme';
 
@@ -49,7 +50,10 @@ export type RubyTextProps={
 export const rubyVisible=(segs:readonly RubySeg[]|undefined,level:FuriganaLevel)=>!!segs?.some(s=>rubyShown(s,level));
 
 export function RubyText({segs,text,level,style,progress,testID}:RubyTextProps){
- const clean=useMemo(()=>cleanRuby(segs,text),[segs,text]);
+ // 11/19 #9KUBV: 글 안 괄호 읽기("勉強（べんきょう）")도 한자 위 작은 읽기로 바꾼다. 따라 읽기(progress)는 원문 글자 위치로 칠하므로 그대로 둔다.
+ const reading=!!progress;
+ const clean=useMemo(()=>{const c=cleanRuby(segs,text);if(reading)return c;const f=foldInlineReadings(c??[{t:text}]);return f.some(x=>x.r)?f:c},[segs,text,reading]);
+ const shown=clean?rubyText(clean):text;
  const [bubble,setBubble]=useState<{seg:RubySeg;anchor:Anchor}|null>(null);
  const flat=StyleSheet.flatten(style)??{},fontSize=flat.fontSize??17,base={...flat};
  const open=(seg:RubySeg,e?:GestureResponderEvent)=>{
@@ -88,7 +92,7 @@ export function RubyText({segs,text,level,style,progress,testID}:RubyTextProps){
  const {lineHeight:_lh,...unitText}=base;
  const textLine=flat.lineHeight?Math.max(fontSize*1.2,flat.lineHeight-rubyLine*.35):undefined;
  return <>
-  <View testID={testID} accessible accessibilityLabel={text} style={s.wrap}>
+  <View testID={testID} accessible accessibilityLabel={shown} style={s.wrap}>
    {units.map((u,i)=>{
     if(u.br)return <View key={i} style={s.br}/>;
     const sg=u.seg!==undefined?clean[u.seg]:undefined,shown=!!sg&&rubyShown(sg,level),end=u.start+u.t.length;

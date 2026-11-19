@@ -8,6 +8,8 @@ import {Icon} from '../ui';
 import {SPEAKING_ACCENT,SPEAKING_ON_ACCENT,SPEAKING_REC,speakingTheme} from './speakingTheme';
 
 type IconName=React.ComponentProps<typeof Icon>['name'];
+/** 위 카드 제목 글 모양(RubyText 제목에도 같은 모양). */
+export const CARD_TITLE={color:'#FFFFFF',fontSize:14,lineHeight:19,fontWeight:'700' as const};
 export const FG='#FFFFFF',MUTED='rgba(235,235,245,0.6)',DIM='rgba(235,235,245,0.3)';
 const THEME=speakingTheme();
 
@@ -17,12 +19,12 @@ export function SpeakingShell({cover,tint,children}:{cover:string;/** 따라 읽
 }
 
 /** 위 글래스 카드: 작은 표지 · 제목 · 작은 글 · ✕. ✕는 누른 자리를 넘긴다(버릴까요 작은 창). */
-export function SessionTopCard({cover,title,sub,onClose,closeLabel='닫기',titleLines=1}:{cover:string;title:string;sub?:string;onClose:(a:Anchor)=>void;closeLabel?:string;titleLines?:number}){
+export function SessionTopCard({cover,title,sub,onClose,closeLabel='닫기',titleLines=1,titleNode}:{cover:string;title:string;sub?:string;onClose:(a:Anchor)=>void;closeLabel?:string;titleLines?:number;/** 11/19 일본어 요미가나 제목(RubyText). 있으면 title 글 대신 보인다. */titleNode?:React.ReactNode}){
  const ref=useRef<View>(null);
  return <View style={s.card}>
   <GlassFill radius={16}/>
   <RadioCover id={cover} label={title} size="small"/>
-  <View style={s.cardText}><Text numberOfLines={titleLines} style={s.cardTitle}>{title}</Text>{sub?<Text numberOfLines={1} style={s.cardSub}>{sub}</Text>:null}</View>
+  <View style={s.cardText}>{titleNode??<Text numberOfLines={titleLines} style={s.cardTitle}>{title}</Text>}{sub?<Text numberOfLines={1} style={s.cardSub}>{sub}</Text>:null}</View>
   <View ref={ref} collapsable={false}><GlassButton dark icon="close" label={closeLabel} onPress={()=>measureAnchor(ref,onClose)}/></View>
  </View>;
 }
@@ -75,7 +77,7 @@ export function PopTitle({children}:{children:string}){return <Text accessibilit
 const s=StyleSheet.create({
  handle:{alignSelf:'center',width:38,height:5,borderRadius:3,backgroundColor:'rgba(255,255,255,0.4)',marginTop:8,marginBottom:12},
  card:{flexDirection:'row',alignItems:'center',gap:10,borderRadius:16,paddingVertical:6,paddingLeft:8,paddingRight:6,borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.16)',overflow:'hidden'},
- cardText:{flex:1,minWidth:0,gap:1},cardTitle:{color:FG,fontSize:14,fontWeight:'700'},cardSub:{color:MUTED,fontSize:12},
+ cardText:{flex:1,minWidth:0,gap:1},cardTitle:{color:FG,fontSize:14,lineHeight:19,fontWeight:'700'},cardSub:{color:MUTED,fontSize:12},
  dock:{marginTop:'auto',paddingBottom:6,gap:8},
  steps:{flexDirection:'row',gap:4,height:6,marginTop:4},step:{flex:1,height:6,borderRadius:3,backgroundColor:'rgba(255,255,255,0.18)',overflow:'hidden'},stepFill:{height:6,borderRadius:3,backgroundColor:SPEAKING_ACCENT},
  times:{flexDirection:'row',justifyContent:'space-between',alignItems:'baseline'},time:{color:MUTED,fontSize:12,fontVariant:['tabular-nums']},timeStrong:{color:FG,fontSize:12,fontWeight:'700',fontVariant:['tabular-nums']},

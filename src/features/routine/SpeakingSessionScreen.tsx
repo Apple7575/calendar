@@ -25,7 +25,7 @@ import {readAloudMarks} from './speaking/readAloudWords';
 import {GlassPopover,type Anchor} from './radio/GlassPopover';
 import {speakingCoverId} from './speakingCoverScenes';
 import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_REC} from './speaking/speakingTheme';
-import {Chip,ControlRow,DIM,DockTimes,FG,MainButton,MUTED,PopRow,PopTitle,RewardSteps,SessionDock,SessionTopCard,SideButton,SpeakingShell} from './speaking/SpeakingShell';
+import {CARD_TITLE,Chip,ControlRow,DIM,DockTimes,FG,MainButton,MUTED,PopRow,PopTitle,RewardSteps,SessionDock,SessionTopCard,SideButton,SpeakingShell} from './speaking/SpeakingShell';
 import {SpeakingResult,type ResultTab} from './speaking/SpeakingResult';
 import {QuestionVoiceButton} from './speaking/QuestionVoiceButton';
 import {liveLines,rewardCells,todayChars} from './speaking/speakingViewModel';
@@ -41,7 +41,8 @@ const join=(a:string,b:string)=>a+(a&&b?' ':'')+b;
  * beforeText: the hand-fixed text when carrying on from the edit step (A안 이어 말하기). The reward still counts `before` (what was heard).
  */
 type Speaking={kind:'answer'|'followUp';before:string;beforeText?:string;text:string;secondsBefore:number;startedAt:number;held:boolean};
-/** What was heard, waiting to be fixed by hand before it is saved. The reward counts `heard`. */
+/** What was heard, waiting to be fixed by hand before it is saved. The reward counts `heard`.
+ * 11/19 #CJ6Y5 키보드로 입력: heard ''로 시작한다. 손으로 쓴 글은 고친 글과 같은 규칙(들린 글자만 인정)이라 0자 인정. */
 type Draft={kind:'answer'|'followUp';heard:string;text:string;seconds:number};
 type Reading={kind:ReadAloudKind;id:string;source:string;sourceKo?:string;ruby?:RubySeg[];text:string;credited:boolean};
 /** 모범답안(받은 그대로): 가이드 문단·요미가나는 새 서버에서만. */
@@ -149,7 +150,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    catch(e){if(!rec)throw e;stopper.current=await startSpeakingCapture(kind,language,onText,onStopped,hint,{record:false})}
    // the old draft goes only now that listening really started
    // Carrying on (held, or 이어 말하기 from the edit step) keeps the recordings and the stored draft until the new draft replaces it.
-   if(!before){audio.current=[];void clearDraft()}
+   if(!before&&beforeText===undefined){audio.current=[];void clearDraft()}
    setDraft(null);setConfirmClose(null);
    setSpeaking({kind,before,beforeText,text:'',secondsBefore,startedAt:Date.now(),held:false});setClock(Date.now());
   }catch(e){setError(e instanceof Error?e.message:'음성 인식을 시작하지 못했어요.')}
@@ -209,7 +210,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   if(stop&&!now.held){setBusy(true);try{const got=await stop();heard=got.text||heard;audio.current.push(...got.audio)}catch{}setBusy(false)}
   const said=join(now.before,heard),seconds=now.secondsBefore+(now.held?0:(Date.now()-now.startedAt)/1000);
   setSpeaking(null);setConfirmClose(null);
-  if(spokenChars(said)<P.minChars){setError('말한 내용이 거의 없어요. 다시 말해 주세요.');return}
+  // 11/19: 키보드로 쓴 글에 이어 말했으면, 들린 게 적어도 쓴 글은 고치기 칸으로 돌려놓는다(말없이 사라지지 않게).
+  if(spokenChars(said)<P.minChars&&!now.beforeText?.trim()){setError('말한 내용이 거의 없어요. 다시 말해 주세요.');return}
   const nd:Draft={kind:now.kind,heard:said,text:join(now.beforeText??now.before,heard),seconds};setDraft(nd);keepDraft(nd);
  };
  /** Saves the fixed text for the record and the AI; the characters paid are the ones heard. */
@@ -220,6 +222,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  };
  const sendNow=async()=>{
   const d=draft,edited=d?.text.trim();if(!d||!edited||busy)return;
+  if(!spokenChars(d.heard)&&spokenChars(edited)<P.minChars){setError('조금 더 적어 주세요. 적은 글은 그대로 있어요.');return}
   if(d.kind==='answer'){
    if(!question||!topic)return;
    const id=Crypto.randomUUID(),asking=question,about=topic,uris=audio.current;audio.current=[];
@@ -292,6 +295,16 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  };
 
 
+ /** 11/19 #CJ6Y5 ⋯ 키보드로 입력: 마이크 없이 빈 고치기 칸을 연다. 보내기부터는 말한 답과 같은 길(코치·되묻는 질문)로 간다. */
+ const typeInstead=(kind:'answer'|'followUp')=>{
+  if(starting.current||listening||busy||answering||readNow.current)return;
+  setError('');setReadNote('');audio.current=[];void clearDraft();
+  setDraft({kind,heard:'',text:'',seconds:0});
+ };
+ /** 일본어면 위 카드 제목도 요미가나(한자 위 작게). 글 안 괄호 읽기도 RubyText가 위로 올린다. */
+ const cardRuby=(text:string,segs?:RubySeg[])=>ja&&text?<RubyText testID="card-ruby" segs={segs} text={text} level={level} style={CARD_TITLE}/>:undefined;
+ const askedRuby=(q?:string,topicId?:string)=>!ja||!q?undefined:questionRuby?.question===q?questionRuby.ruby:topicId?archive.questions[questionKey(topicId,q)]?.questionRuby:undefined;
+
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
  const shownQuestion=record?.question??question,topicTitle=record?.topicTitle??(topic?.askTopic&&customTopic.trim()?topic.title+' · '+customTopic.trim():topic?.title)??'말하기';
  const cover=speakingCoverId(shownTopic?.id??record?.topicId);
@@ -312,9 +325,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  if(speaking){
   const said=join(speaking.before,speaking.text),shown=join(speaking.beforeText??speaking.before,speaking.text),chars=spokenChars(said),seconds=Math.floor(speaking.secondsBefore+(speaking.held?0:Math.max(0,clock-speaking.startedAt)/1000));
   const saying=Math.floor((speaking.kind==='followUp'?chars*P.followUpWeight:chars)*weight),cells=rewardCells(data,dayKey,saying),lines=liveLines(shown);
-  const head=speaking.kind==='followUp'&&record?.feedback?record.feedback.followUp:shownQuestion??'';
+  const follow=speaking.kind==='followUp'&&!!record?.feedback,head=follow?record!.feedback!.followUp:shownQuestion??'';
   return <SpeakingShell cover={cover}>
-   <SessionTopCard cover={cover} title={head} sub={topicTitle+' · '+(speaking.held?'잠시 멈춤':speaking.kind==='answer'?'말하는 중':'되묻는 질문에 답하는 중')} onClose={askDiscard}/>
+   <SessionTopCard cover={cover} title={head} titleNode={cardRuby(head,follow?undefined:askedRuby(shownQuestion,shownTopic?.id??record?.topicId))} sub={topicTitle+' · '+(speaking.held?'잠시 멈춤':speaking.kind==='answer'?'말하는 중':'되묻는 질문에 답하는 중')} onClose={askDiscard}/>
    <View style={st.listen}><View style={[st.dot,{backgroundColor:speaking.held?MUTED:SPEAKING_REC}]}/><Text style={st.listenText}>{speaking.held?'잠시 멈췄어요':'듣고 있어요'}</Text><Text style={st.clock}>{clockLabel(seconds)}</Text></View>
    <View testID="speaking-live-text" style={st.live}>
     {shown?<>{lines.past.map((l,i)=><Text key={i} style={st.past}>{l}</Text>)}<Text style={st.current}>{lines.current}</Text></>:<Text style={st.past}>말하면 여기에 글자로 나와요.</Text>}
@@ -333,16 +346,18 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  }
  if(reading)return <SpeakingReadAloud kind={reading.kind} source={reading.source} sourceKo={reading.sourceKo} ruby={ja?reading.ruby:undefined} level={level} heard={reading.text} credited={reading.credited} busy={busy} cover={cover} topicTitle={topicTitle} onDone={()=>void endReadingRef.current()} onRestart={()=>void restartReading()}/>;
  if(draft){
-  const d=draft,head=d.kind==='followUp'&&record?.feedback?record.feedback.followUp:shownQuestion??'',heardChars=spokenChars(d.heard);
+  const d=draft,follow=d.kind==='followUp'&&!!record?.feedback,head=follow?record!.feedback!.followUp:shownQuestion??'',heardChars=spokenChars(d.heard),typed=!heardChars;
   return <SpeakingShell cover={cover}>
    <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
-    <SessionTopCard cover={cover} title={head} sub={topicTitle+' · 다 말했어요'} onClose={askDiscard}/>
-    <View style={st.listen}><View style={[st.dot,{backgroundColor:'#7AD68A'}]}/><Text style={st.listenText}>{heardChars.toLocaleString('ko-KR')+'자 · '+clockLabel(Math.floor(d.seconds))}</Text><Text style={[st.clock,{color:SPEAKING_ACCENT,fontSize:12}]}>글자를 누르면 고쳐요</Text></View>
-    <TextInput testID="받아 적은 글 고치기" accessibilityLabel="받아 적은 글 고치기" multiline value={d.text} onChangeText={text=>{const nd={...d,text};setDraft(nd);keepDraft(nd)}} textAlignVertical="top" style={st.edit} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark"/>
-    <Text style={st.note}>{'틀리게 적힌 곳만 고쳐 주세요. 글자 인정은 받아 적힌 '+heardChars.toLocaleString('ko-KR')+'자'+(d.kind==='followUp'?'의 2배':'')+'예요.'}</Text>
+    <SessionTopCard cover={cover} title={head} titleNode={cardRuby(head,follow?undefined:askedRuby(shownQuestion,shownTopic?.id??record?.topicId))} sub={topicTitle+(typed?' · 키보드로 입력':' · 다 말했어요')} onClose={askDiscard}/>
+    <View style={st.listen}><View style={[st.dot,{backgroundColor:typed?SPEAKING_ACCENT:'#7AD68A'}]}/><Text style={st.listenText}>{typed?'키보드로 입력':heardChars.toLocaleString('ko-KR')+'자 · '+clockLabel(Math.floor(d.seconds))}</Text><Text style={[st.clock,{color:SPEAKING_ACCENT,fontSize:12}]}>{typed?'답을 적어 주세요':'글자를 누르면 고쳐요'}</Text></View>
+    <TextInput testID="받아 적은 글 고치기" accessibilityLabel={typed?'답 적기':'받아 적은 글 고치기'} multiline autoFocus={typed&&!d.text} placeholder={typed?'여기에 답을 적어요':undefined} placeholderTextColor="rgba(235,235,245,0.35)" value={d.text} onChangeText={text=>{const nd={...d,text};setDraft(nd);keepDraft(nd)}} textAlignVertical="top" style={st.edit} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark"/>
+    <Text style={st.note}>{typed?'키보드로 쓴 글은 글자 인정에 들어가지 않아요. 소리 내어 말한 글자만 인정돼요. AI 답변과 되묻는 질문은 그대로 받아요.'
+     :'틀리게 적힌 곳만 고쳐 주세요. 글자 인정은 받아 적힌 '+heardChars.toLocaleString('ko-KR')+'자'+(d.kind==='followUp'?'의 2배':'')+'예요.'}</Text>
     {error?<Notice tone="error">{error}</Notice>:null}
     <SessionDock>
-     <ControlRow left={<SideButton icon="refresh" text="다시 말하기" disabled={busy||answering} onPress={()=>void listen(d.kind)}/>}
+     {/* 키보드로 쓴 글은 "다시 말하기"(지우고 다시 듣기) 대신 이어 말하기만: 쓴 글이 말없이 사라지지 않게. */}
+     <ControlRow left={typed?undefined:<SideButton icon="refresh" text="다시 말하기" disabled={busy||answering} onPress={()=>void listen(d.kind)}/>}
       center={<MainButton tone="accent" icon="arrow-up" text="보내기" disabled={busy||answering||!d.text.trim()} onPress={()=>void send()}/>}
       right={<SideButton icon="mic" text="이어 말하기" disabled={busy||answering} onPress={()=>void listen(d.kind,d.heard,d.seconds,d.text)}/>}/>
     </SessionDock>
@@ -367,19 +382,24 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
    {fb||settled?blockedNotice:null}
    {!settled&&!callsLeft&&!busy?<Notice tone="warning">오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.</Notice>:null}
    {error?<Notice tone="error">{error}</Notice>:null}
+   {/* 11/19 #F69QP: AI 답변이 없으면 막힌 게 아니라고, 할 수 있는 일을 알려 준다. */}
+   {!settled&&!fb&&!busy?<Notice tone="info">말한 내용은 저장돼 있어요. AI 답변은 지금 다시 받거나, 닫았다가 나중에 다시 받거나(말하기 → 이어서), AI 답변 없이 마칠 수 있어요. 마치는 방법과 상관없이 글자 인정은 같아요.</Notice>:null}
    {busy&&fb?<LoadingState label="AI 답변을 기다리고 있어요"/>:null}
   </>;
   const bar=settled?{mark:saved?{on:!!saved.marked,onPress:()=>void toArchive(a=>setMarked(a,key,!saved.marked,dayKey))}:undefined,primary:again?{label:'한 번 더 말하기',icon:'mic' as const,onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id})}:undefined}
-   :busy?{}:!fb?{primary:{label:'AI 답변 다시 받기',disabled:!callsLeft,onPress:()=>void askCoach(r.id,r.topicId,r.question,r.answer)},secondary:{label:'글자 인정 없이 마치기',onPress:()=>void finish(r)}}
+   :busy?{}:!fb?{primary:{label:'AI 답변 다시 받기',disabled:!callsLeft,onPress:()=>void askCoach(r.id,r.topicId,r.question,r.answer)},secondary:{label:'AI 답변 없이 마치기',onPress:()=>void finish(r)}}
    :waiting?{primary:{label:'다시 확인하고 마치기',disabled:!callsLeft,onPress:()=>void finish(r,waiting)},secondary:{label:'되묻는 답변 빼고 마치기',onPress:()=>void finish(r)}}
    :{primary:{label:'되묻는 질문에 답하기',icon:'mic' as const,disabled:!callsLeft,onPress:()=>void listen('followUp')},secondary:{label:'건너뛰고 마치기',onPress:()=>void finish(r)}};
   return <SpeakingThemed><SpeakingResult record={record} attempt={attempt} previousScores={prevScores} cover={cover} n={n} earnText={earnText} earnSub={earnSub} uncounted={settled&&record.uncounted?SPEAKING_UNCOUNTED_TEXT[record.uncounted]:undefined}
    tab={tab} onTab={setTab} animate={fresh===record.id+':'+record.status?fresh:null} missedLabel={missedLabel} busy={busy} modelBusy={modelBusy} model={model}
    onRetryModel={fb&&callsLeft&&!modelBusy?()=>void fetchModel(key,record.question):undefined} credited={{improved:!!record.readAloud?.improved,model:!!record.readAloud?.model}}
    guide={guide} ruby={ja?{level,question:attempt?.questionRuby??saved?.questionRuby}:undefined}
+   followVoice={fb&&!settled&&!waiting?{language,auto:archiveReady&&readsQuestion(archive)&&!busy}:undefined}
    guideNote={guideKeyForTopic(record.topicId)==='generic'&&model?.parts?.length?GUIDE_NAMES[guide.key]+' 가이드로 썼어요':undefined}
    onRead={(kind,text,ko,ruby)=>void startReading(kind,text,ko,ruby)} readDisabled={busy||blocked} notices={notices} onClose={()=>navigation.goBack()}
-   menu={settled&&again?[{label:'같은 질문 다시 답하기',onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id,question:r.question})}]:[]} bar={bar}/></SpeakingThemed>;
+   menu={settled&&again?[{label:'같은 질문 다시 답하기',onPress:()=>navigation.replace('SpeakingSession',{topicId:again.id,question:r.question})}]
+    // 11/19 #CJ6Y5: 되묻는 질문도 키보드로 답할 수 있다(⋯ 결과 메뉴).
+    :!settled&&fb&&!waiting&&!busy&&callsLeft?[{label:'키보드로 답하기',onPress:()=>typeInstead('followUp')}]:[]} bar={bar}/></SpeakingThemed>;
  }
  // 2. 질문 받기: 가운데 질문 큰 글씨(+ 짜임 칩 한 줄), 아래 독에 오늘 보상 막대, 버튼 줄 [다른 질문] [말로 답하기] [⋯ 더 보기].
  const key=topic&&question?questionKey(topic.id,question):'',times=key?archive.attempts.filter(a=>questionKey(a.topicId,a.question)===key).length:0,marked=!!(key&&archive.questions[key]?.marked);
@@ -400,7 +420,8 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const more=<QuestionMoreButton chips={showsStructureChips(archive)} onChips={on=>saveSetting(a=>setStructureChips(a,on))}
   read={readsQuestion(archive)} onRead={on=>saveSetting(a=>{const {readQuestion:_,...rest}=a.settings;return {...a,settings:on?rest:{...rest,readQuestion:false}}})}
   furigana={ja?{level,onChange:l=>saveSetting(a=>setFuriganaLevel(a,l))}:undefined}
-  onGuide={()=>setSheet('guide')} scope={scoped?{sub:summary,onPress:()=>setSheet('scope')}:undefined} help={help}/>;
+  onGuide={()=>setSheet('guide')} scope={scoped?{sub:summary,onPress:()=>setSheet('scope')}:undefined} help={help}
+  type={question?{onPress:()=>typeInstead('answer'),disabled:!ready||busy||answering||blocked||!callsLeft}:undefined} aiStatus/>;
  return <SpeakingShell cover={cover}>
   <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={{flex:1}}>
    <SessionTopCard cover={cover} title={topicTitle} sub={summary?'범위: '+summary:position} onClose={()=>navigation.goBack()}/>

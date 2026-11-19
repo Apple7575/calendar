@@ -8,11 +8,13 @@ import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,isQuestionCount,
 import {clipScope,guideKeyForTopic,INTERVIEWER_ASK_MAX,isGuideKey,validStructureCheck,type GuideKey,type SpeakingScope,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
 import {cleanRuby,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
 import {cleanParts,cleanProjects,type ArchiveModelPart} from './speakingArchive';
+import {recordSpeakingAi} from './speakingAiStatus';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
 const neverReachedAi=(status?:number)=>!status||status===401||status===404||status===503;
 async function call(day:string,body:Record<string,unknown>){
+ const mode=typeof body.mode==='string'?body.mode:undefined;
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -23,11 +25,17 @@ async function call(day:string,body:Record<string,unknown>){
    try{const detail=await error.context?.json();if(typeof detail?.message==='string')message=detail.message}catch{}
    throw Object.assign(new Error(message),{refund:neverReachedAi(status),status});
   }
+  recordSpeakingAi({ok:true,mode});
   return data;
- }catch(e){if((e as {refund?:boolean}).refund!==false)returnSpeakingCall(day);throw e}
+ }catch(e){
+  // 11/19 #QW5ZK: 실패한 호출은 글과 상태 코드를 이 폰에 남긴다(⋯ 메뉴 · 말하기 설정의 "AI 연결 상태").
+  recordSpeakingAi({ok:false,mode,message:e instanceof Error?e.message:undefined,status:(e as {status?:number}).status});
+  if((e as {refund?:boolean}).refund!==false)returnSpeakingCall(day);throw e;
+ }
 }
 const fine=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
-const badShape=()=>Object.assign(new Error('AI 답변 형식이 맞지 않아요. 말한 내용은 남아 있으니 다시 시도해 주세요.'),{refund:false});
+/** 받은 답의 모양이 틀리면 그것도 연결 실패로 적는다(앞서 적은 성공을 덮는다). */
+const badShape=()=>{const e=Object.assign(new Error('AI 답변 형식이 맞지 않아요. 말한 내용은 남아 있으니 다시 시도해 주세요.'),{refund:false});recordSpeakingAi({ok:false,message:e.message});return e};
 /**
  * BL-44: Korean lines under Japanese feedback. Taken only for a Japanese topic and only when each is a fine string,
  * so an app newer than the server (no lines yet) and a broken line both still show the feedback, just without that line.
