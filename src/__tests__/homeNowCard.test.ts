@@ -17,7 +17,7 @@ const planned=(d:RoutineData)=>savePriorityDay(d,key,[task()],new Date(at(5)));
 test('morning before noon: morning routine first, polar bear, steps show the order bar',()=>{
  const c=homeNowCard(base(),key,at(8));
  expect(c).toMatchObject({kind:'morning',character:'C01',target:{screen:'GuidedRoutine',slot:'morning'}});
- expect(c.steps.map(s=>s.label)).toEqual(['아침','전기공사기사 실기','수능','단어','저녁']);
+ expect(c.steps.map(s=>s.label)).toEqual(['아침','전기공사기사 실기','단어','저녁']);
  expect(c.steps.find(s=>s.current)?.label).toBe('아침');
 });
 test('the boundary hours: 11:59 still morning, 12:00 drops it, 20:59 not evening, 21:00 evening',()=>{

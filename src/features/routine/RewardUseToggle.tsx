@@ -14,7 +14,7 @@ import {wordDailyCap} from '../../lib/studyRewards';
 import {priorityGate} from '../../lib/priorityPlan';
 import {useRoutine} from './RoutineProvider';
 import {FeatureBoundary} from './FeatureBoundary';
-import {loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
+import {GATE_ENABLED,loadPassMinutes,onPassMinutes,passMinutes} from '../../lib/useGate';
 import {Copy,Link,u} from './ui';
 /** The on/off rules of reward use, shared by the switch and the rest screen's button. */
 export function useRewardUse(onConnect?:()=>void){
@@ -67,7 +67,7 @@ function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()
  if(!status.gateActive)return null;
  return status.passLeft>0?<Copy size={12} muted>{`입장권 ${status.passLeft}분 남음 · 총 잔액 ${status.totalMinutes}분`}</Copy>:status.gateReady?<Link label={`입장 체크 · 잔액 안에서 최대 ${Math.min(minutes,status.totalMinutes)}분`} onPress={open}/>:null;
 }
-export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean}){
+export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false,switchOnly=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean;/** 시간 보관함 큰 숫자 카드 오른쪽: '시간 사용' 이름과 스위치만. */switchOnly?:boolean}){
  const {colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const use=useRewardUse(onConnect),{busy,error,canStart,connect,change,day,dayKey,accountId,native,refreshNative}=use;
  const [homeBusy,setHomeBusy]=useState(false),[homeError,setHomeError]=useState(''),[readFailed,setReadFailed]=useState(false);
@@ -100,6 +100,8 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
    if(!value){await change(false,stillHere);if(stillHere())await readHome();return;}
    const before=await readHome();
    if(!stillHere())return;
+   // 11/19: 관문을 숨긴 빌드에서는 켜기가 그냥 켜기다(입장 체크로 가지 않고, 잠김이 남아도 되돌려 끄지 않는다).
+   if(!GATE_ENABLED){await change(true,stillHere,before);if(stillHere())await readHome();return;}
    if(!use.canStartFor(before)){await change(true,stillHere,before);return;}
    const readyForGate=(state:ScreenTimeStatus|null)=>{
     const w=timeWallet(day,dayKey,state),s=timeUseStatus(w,dayKey,state,Date.now(),use.gate.blocked);
@@ -120,13 +122,14 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
   finally{if(homeFlight.current===owner.generation)homeFlight.current=null;if(live.current&&current.current.generation===owner.generation)setHomeBusy(false);}
  };
  const controlBusy=busy||(toolbar&&homeBusy),control=<Switch accessibilityLabel="시간 사용" accessibilityHint="켜짐은 사용 설정이에요. 실제 열림은 기기 잠금 상태를 확인해요." accessibilityState={{disabled:controlBusy}} disabled={controlBusy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void (toolbar?changeHome(value):change(value))}/>;
- const gateLine=<FeatureBoundary name="useGate" fallback={null}><GateLine status={status} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>;
+ const gateLine=!GATE_ENABLED?null:<FeatureBoundary name="useGate" fallback={null}><GateLine status={status} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>;
  if(toolbar)return <View style={{gap:4}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44}}>
    <Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{`남은 총 시간 ${wallet.balance}분 · 사용 설정 ${readFailed?'확인 필요':on?'켜짐':'꺼짐'}`}</Copy><Copy size={11} muted>{readFailed?'기기 상태를 다시 확인해 주세요.':status.access}</Copy></Pressable>
    {readFailed?<Link label="상태 다시 확인" onPress={()=>void readHome().catch(()=>{})}/>:<Pressable testID="reward-use-switch-area" accessible={false} disabled={controlBusy} onPress={()=>void changeHome(!on)} style={{minHeight:44,minWidth:64,alignItems:'flex-end',justifyContent:'center'}}>{control}</Pressable>}
-  </View>{shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="입장 체크하기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">입장 체크하기</Copy></Pressable>:null}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
+  </View>{GATE_ENABLED&&shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="입장 체크하기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">입장 체크하기</Copy></Pressable>:null}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
  </View>;
+ if(switchOnly)return <View style={{alignItems:'flex-end',gap:3}}><Copy size={12} muted>{busy?'반영 중…':'시간 사용'}</Copy>{control}</View>;
  if(inline)return <View style={{backgroundColor:c.card,borderRadius:20,padding:16,gap:7,borderWidth:1,borderColor:c.border}}>
   <View style={{flexDirection:'row',alignItems:'center',gap:14}}>
    <Pressable testID="time-wallet-summary" accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,gap:3}}><Copy size={11} muted>남은 총 시간</Copy><Copy size={24} weight="800">{wallet.balance}분</Copy>{wallet.held>0?<Copy size={11} muted>{wallet.held}분 보관 중</Copy>:null}</Pressable>

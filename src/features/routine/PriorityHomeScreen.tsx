@@ -32,6 +32,8 @@ import {PersonalBestRow} from './PersonalBestRow';
 import type {MetricKind} from './MetricParts';
 import {HomeMoreMenu} from './HomeMoreMenu';
 import {TodaySchedulePopup,useTodaySchedulePopup} from './TodaySchedulePopup';
+import {GATE_ENABLED} from '../../lib/useGate';
+import {GoogleLinkNotice} from './GoogleLinkNotice';
 
 export function PriorityHomeScreen(){
  const switches=useFeatureSwitches(),{data,dayKey,ready,error,native,refreshNative,accountId}=useRoutine(),pull=useRefresh(refreshNative),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -54,6 +56,8 @@ export function PriorityHomeScreen(){
  // 당겨서 새로고침: 스크린타임·시간 사용 상태를 다시 읽기만 한다. 보상·잠금은 바꾸지 않는다(S1-25 ⑨).
  return <Page title="오늘" showHeader={false} scrollRef={scroll} onRefresh={pull.onRefresh} refreshing={pull.refreshing}>
   <OffRulesNotice onOpen={()=>nav.navigate('ExperienceSettings')}/>
+  {/* 11/19: 구글 연결(7일)이 하루 안에 끊기거나 끊겼으면 한 줄로 다시 연결을 안내한다. 예시 기록 모드에서는 숨김. */}
+  {showcase?null:<GoogleLinkNotice refreshKey={focused} onOpen={()=>nav.navigate('SettingsHub')}/>}
   {/* #FJWDW (11/12): 날짜 줄을 맨 위로, 숫자 셋과 시간 사용 스위치는 한 카드로 묶어 책갈피 카드가 더 위에서 시작한다. */}
   <View style={{gap:space.xs}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}><Text accessibilityRole="header" style={[type.section,{color:p.ink}]}>{date}</Text><View style={{flexDirection:'row',alignItems:'center',gap:space.xxs}}><Pressable accessibilityRole="button" accessibilityLabel={prepared?'내일 계획 확인':'내일 계획 준비'} onPress={()=>nav.navigate('PriorityPlan',{day:tomorrow})} style={{flexDirection:'row',alignItems:'center',gap:space.xxs,minHeight:control.touch,paddingHorizontal:space.xxs}}><Icon name={prepared?'checkmark-circle':'calendar-outline'} size={16} color={prepared?p.success:p.brandInk}/><Text style={[type.caption,{color:prepared?p.success:p.brandInk,fontWeight:'700'}]}>{prepared?'내일 준비 완료':'내일 준비'}</Text></Pressable>
@@ -62,7 +66,7 @@ export function PriorityHomeScreen(){
     {key:'order',label:'실천 순서 보너스',detail:day.bonus?.order?'+60분 적립':day.orderProgress?.status==='outOfOrder'?'내 순서 확인':`${day.orderProgress?.step??0}/${day.orderProgress?.sequence.length??0} 완료`,icon:'trail-sign-outline',onPress:()=>nav.navigate('HabitOrderSettings')},
     {key:'routine',label:'루틴 설정',icon:'options-outline',onPress:()=>nav.navigate('RoutineSetup')},
     {key:'rules',label:'규칙 켜기·끄기',icon:'toggle-outline',onPress:()=>nav.navigate('ExperienceSettings')},
-    {key:'time',label:'시간 사용·입장 체크 자세히',icon:'timer-outline',onPress:()=>nav.navigate('TimeWallet')},
+    {key:'time',label:GATE_ENABLED?'시간 사용·입장 체크 자세히':'시간 사용 자세히',icon:'timer-outline',onPress:()=>nav.navigate('TimeWallet')},
    ]}/><ProfileButton/></View></View>
   <View testID="home-status" style={{borderRadius:radii.card,backgroundColor:p.paper,overflow:'hidden'}}>
   <View testID="home-metrics" style={{flexDirection:'row',alignItems:'stretch',paddingVertical:space.xxs}}>{[

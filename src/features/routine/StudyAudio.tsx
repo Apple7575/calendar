@@ -105,7 +105,7 @@ export function useStudyAudio(note: JapaneseNote | undefined, kind: StudyAudioKi
         if (!alive.current || ticket !== sequence.current) return;
         if (status.isLoaded && status.didJustFinish) {
           stop();
-          if(continueSentence&&target==='word'&&sentenceAutoRef.current&&alive.current){const nextTicket=sequence.current;sentenceDelay.current=setTimeout(()=>{sentenceDelay.current=null;if(alive.current&&nextTicket===sequence.current&&sentenceAutoRef.current)void play('sentence');},WORD_SENTENCE_GAP_MS);}
+          if(continueSentence&&target==='word'&&sentenceAutoRef.current&&alive.current){const nextTicket=sequence.current;const next=()=>{sentenceDelay.current=null;if(alive.current&&nextTicket===sequence.current&&sentenceAutoRef.current)void play('sentence');};if(WORD_SENTENCE_GAP_MS>0)sentenceDelay.current=setTimeout(next,WORD_SENTENCE_GAP_MS);else next();}
         }
         else if (!status.isLoaded && status.error) { setError('음성을 재생하지 못했어요. 듣기 버튼을 다시 눌러 주세요.'); stop(); }
       });

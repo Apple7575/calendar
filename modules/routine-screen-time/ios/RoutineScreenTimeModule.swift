@@ -93,6 +93,22 @@ public class RoutineScreenTimeModule: Module {
       }
     }
 
+    // 씻기 중 유튜브 (11/19): the evening wash step opens only the allowed apps for up to 20 minutes, once per routine day.
+    // A refusal is returned as a reason, not thrown, so the screen can say why.
+    AsyncFunction("startWashWindow") { (minutes: Int) throws -> [String: Any] in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      return try ScreenTimeService.startWashWindow(minutes: minutes)
+    }
+    AsyncFunction("endWashWindow") { () throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeService.endWashWindow()
+    }
+    AsyncFunction("selectWashApps") { (promise: Promise) in
+      guard #available(iOS 17.4, *) else { promise.reject(self.unsupported()); return }
+      do { try ScreenTimeService.presentWashPicker(promise: promise) }
+      catch { promise.reject(error) }
+    }.runOnQueue(.main)
+
     AsyncFunction("getStatus") { () throws -> [String: Any] in
       guard #available(iOS 17.4, *) else { return ["supported": false] }
       return try ScreenTimeService.status()
@@ -231,6 +247,50 @@ private enum ScreenTimeService {
       intervalStart: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: start)),
       intervalEnd: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: end)), repeats: false)
     try? center.startMonitoring(name, during: schedule)
+  }
+
+  /// 씻기 중 유튜브: like the emergency unlock, the schedule is set first, so if iOS refuses it nothing has opened. It ends
+  /// 20 s after the window and starts early enough for the 15 minute minimum (as scheduleRestEnd). Reward use is paused:
+  /// with it off nothing is open for reward use, so the play log has no stretch and the monitor treats the window's use as
+  /// free (washFree). Study wins: refused during study, and apply keeps the full lock if study starts during the window.
+  static func startWashWindow(minutes: Int) throws -> [String: Any] {
+    try requireAuthorization()
+    return try ScreenTimeStorage.update { state -> [String: Any] in
+      let now = Date().timeIntervalSince1970
+      guard (1...ScreenTimeStorage.washMaxMinutes).contains(minutes) else { return ["ok": false, "reason": "invalid"] }
+      guard state.enabled, state.rewardMode == true else { return ["ok": false, "reason": "notConnected"] }
+      guard (state.focusUntil ?? 0) <= now else { return ["ok": false, "reason": "focus"] }
+      if ScreenTimeStorage.washOpen(state) { return ["ok": true, "until": (state.washUntil ?? now) * 1000] }
+      guard state.washUsedDay != state.day else { return ["ok": false, "reason": "used"] }
+      guard ScreenTimeStorage.washAllowConfigured(state) else { return ["ok": false, "reason": "notConfigured"] }
+      let until = now + Double(minutes * 60)
+      let end = until + 20, start = min(now - 60, end - 16 * 60)
+      let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+      let schedule = DeviceActivitySchedule(
+        intervalStart: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: start)),
+        intervalEnd: Calendar.current.dateComponents(parts, from: Date(timeIntervalSince1970: end)), repeats: false)
+      let name = DeviceActivityName(ScreenTimeStorage.washActivity)
+      center.stopMonitoring([name])
+      try center.startMonitoring(name, during: schedule)
+      state.usingRewards = false
+      state.washUntil = until
+      state.washUsedDay = state.day
+      ScreenTimeStorage.mark(&state, "씻기 중 허용 앱 \(minutes)분 · 시간 차감 없음")
+      ScreenTimeStorage.apply(state)
+      return ["ok": true, "until": until * 1000]
+    }
+  }
+
+  /// Ends the wash window early (the step is finished, skipped or left). The day's one window stays used.
+  static func endWashWindow() throws {
+    try ScreenTimeStorage.update { state in
+      if ScreenTimeStorage.washOpen(state) {
+        state.washUntil = Date().timeIntervalSince1970
+        ScreenTimeStorage.mark(&state, "씻기 끝 · 허용 앱 다시 잠금")
+      }
+      ScreenTimeStorage.apply(state)
+    }
+    center.stopMonitoring([DeviceActivityName(ScreenTimeStorage.washActivity)])
   }
 
   static func startPass(minutes: Int) throws {
@@ -412,6 +472,7 @@ private enum ScreenTimeService {
       state.enabled = false
       state.rewardMode = false
       state.emergencyUntil = nil
+      state.washUntil = nil
       state.paid = [:]
       state.session = nil
       state.granted = 0
@@ -419,6 +480,34 @@ private enum ScreenTimeService {
       state.morningComplete = false
       ScreenTimeStorage.mark(&state, "테스트 중단 · 제한 해제")
     }
+  }
+
+  /// 씻기 중 유튜브: picks only the allow list, so it works while the limit is on. Only apps and sites count.
+  static func presentWashPicker(promise: Promise) throws {
+    try requireAuthorization()
+    let initial = try ScreenTimeStorage.update { state -> FamilyActivitySelection in
+      state.washAllow ?? FamilyActivitySelection()
+    }
+    guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+      .first(where: { $0.activationState == .foregroundActive }),
+      var presenter = scene.windows.first(where: { $0.isKeyWindow })?.rootViewController else {
+      throw ScreenTimeStorage.failure("앱 선택 화면을 열지 못했어요.")
+    }
+    while let presented = presenter.presentedViewController { presenter = presented }
+    let controller = UIHostingController(rootView: RoutineAppPicker(initial: initial, title: "씻을 때 허용할 앱") { selection in
+      if let selection {
+        do {
+          try ScreenTimeStorage.update { state in
+            state.washAllow = selection
+            ScreenTimeStorage.apply(state)
+          }
+          promise.resolve(nil)
+        } catch { promise.reject(error) }
+      } else { promise.resolve(nil) }
+      presenter.dismiss(animated: true)
+    })
+    controller.isModalInPresentation = true
+    presenter.present(controller, animated: true)
   }
 
   static func presentPicker(promise: Promise) throws {
@@ -455,17 +544,19 @@ private enum ScreenTimeService {
 @available(iOS 17.4, *)
 private struct RoutineAppPicker: View {
   @State var selection: FamilyActivitySelection
+  let title: String
   let finish: (FamilyActivitySelection?) -> Void
 
-  init(initial: FamilyActivitySelection, finish: @escaping (FamilyActivitySelection?) -> Void) {
+  init(initial: FamilyActivitySelection, title: String = "제한할 앱 선택", finish: @escaping (FamilyActivitySelection?) -> Void) {
     _selection = State(initialValue: initial)
+    self.title = title
     self.finish = finish
   }
 
   var body: some View {
     NavigationStack {
       FamilyActivityPicker(selection: $selection)
-        .navigationTitle("제한할 앱 선택")
+        .navigationTitle(title)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) { Button("취소") { finish(nil) } }
           ToolbarItem(placement: .confirmationAction) { Button("저장") { finish(selection) } }

@@ -67,3 +67,14 @@ test('radioSentenceClip: only a split sentence whose own audio key is recorded; 
  expect(radioSentenceClip(program,line(0,'一つ目。'))).toBe(501);expect(radioSentenceClip(program,line(1,'二つ目。'))).toBeUndefined();
  expect(radioSentenceClip(program,line(2,'段落です。'),{'n2-01-p2':7})).toBeUndefined();expect(radioSentenceClip(program,line(0,'一つ'))).toBeUndefined();
 });
+
+// #QLPX7: 따라 말하기 듣기 속도. 녹음 문장과 기기 읽기 모두 고른 속도로(목소리 높이는 그대로).
+test('listening speed: the recorded clip and the device voice both use the chosen rate; a bad rate falls back to 1',async()=>{
+ const p=mockPlayer(),reader=createRadioSentenceReader(mockApi as any,true,()=>p.api as any);
+ await reader.read('皆さん。',{onStart:jest.fn(),onDone:jest.fn(),onError:jest.fn()},501,1.5);
+ expect(p.api.Sound.createAsync).toHaveBeenLastCalledWith(501,expect.objectContaining({rate:1.5,shouldCorrectPitch:true,pitchCorrectionQuality:'spectral'}),expect.any(Function));
+ await reader.read('皆さん。',{onStart:jest.fn(),onDone:jest.fn(),onError:jest.fn()},undefined,1.25);
+ expect(mockApi.speak).toHaveBeenLastCalledWith('皆さん。',expect.objectContaining({rate:1.25}));
+ await reader.read('皆さん。',{onStart:jest.fn(),onDone:jest.fn(),onError:jest.fn()},undefined,Number.NaN);
+ expect(mockApi.speak).toHaveBeenLastCalledWith('皆さん。',expect.objectContaining({rate:1}));
+});

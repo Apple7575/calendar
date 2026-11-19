@@ -3,11 +3,13 @@ jest.mock("expo-auth-session/build/QueryParams", () => ({getQueryParams:jest.fn(
 jest.mock("expo-web-browser", () => ({maybeCompleteAuthSession:jest.fn(),openAuthSessionAsync:jest.fn()}));
 jest.mock("../lib/googleTokens", () => ({clearTokenCache:jest.fn(),primeProviderToken:jest.fn(),saveRefreshToken:jest.fn()}));
 jest.mock("../hooks/useGoogleEvents", () => ({invalidateGoogleCache:jest.fn()}));
+jest.mock("../lib/googleLinkReminder", () => ({clearGoogleLinked:jest.fn(async()=>{})}));
 jest.mock("../lib/supabase", () => ({supabase:{auth:{getSession:jest.fn(),signInWithOAuth:jest.fn(),exchangeCodeForSession:jest.fn(),signOut:jest.fn()}}}));
 import * as Browser from "expo-web-browser";
 import * as Params from "expo-auth-session/build/QueryParams";
 import { supabase } from "../lib/supabase";
-import { clearTokenCache, primeProviderToken } from "../lib/googleTokens";
+import { clearTokenCache, primeProviderToken, saveRefreshToken } from "../lib/googleTokens";
+import { clearGoogleLinked } from "../lib/googleLinkReminder";
 import { invalidateGoogleCache } from "../hooks/useGoogleEvents";
 import { signInWithGoogle, signOut } from "../lib/auth";
 beforeEach(()=>{
@@ -41,4 +43,16 @@ it("signs out this device without ending the computer's session",async()=>{
 it("asks for the calendar and YouTube read scopes together",async()=>{
   await signInWithGoogle();
   expect(supabase.auth.signInWithOAuth).toHaveBeenCalledWith(expect.objectContaining({options:expect.objectContaining({scopes:"https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/youtube.readonly"})}));
+});
+it("forgets the Google link time and its reminder on sign-out",async()=>{
+  (supabase.auth.signOut as jest.Mock).mockResolvedValue({error:null});
+  await signOut();
+  expect(clearGoogleLinked).toHaveBeenCalledTimes(1);
+});
+it("saves (and so starts the 7-day clock) only when Google returned a refresh token",async()=>{
+  await signInWithGoogle();
+  expect(saveRefreshToken).not.toHaveBeenCalled();
+  (supabase.auth.exchangeCodeForSession as jest.Mock).mockResolvedValue({data:{session:{user:{id:"old"},provider_token:"p",provider_refresh_token:"r1"}},error:null});
+  await signInWithGoogle();
+  expect(saveRefreshToken).toHaveBeenCalledWith("r1");
 });

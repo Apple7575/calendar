@@ -47,6 +47,8 @@ export type RootStackParamList = {
   StreakDetail:undefined;
   EmergencyUnlock:undefined;
   SpeakingHome:undefined;
+  /** 집중 첫 화면(11/16 시안 1). plan: 계획 쓰기 시트를 바로 연다. */
+  FocusHome:{plan?:boolean}|undefined;
   SpeakingTopic:{topicId:string};
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
   SpeakingCustomQuestion:undefined;

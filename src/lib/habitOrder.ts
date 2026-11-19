@@ -9,7 +9,11 @@ export const habitGoalLabel=(goal:HabitGoal)=>focusSubject(goal)?`${focusSubject
 export const isFocusGoal=(goal:HabitGoal)=>goal==='book'||!!focusSubject(goal);
 export type HabitOrderPolicy={enabled:boolean;sequence:HabitGoal[]};
 export type HabitOrderProgress={sequence:HabitGoal[];step:number;started:HabitGoal[];focusBasis?:'output';status:'active'|'outOfOrder'|'untracked'|'complete'|'off'};
-export const DEFAULT_HABIT_ORDER:HabitGoal[]=['morning','focus:전기공사기사 실기','focus:수능','words'];
+export const DEFAULT_HABIT_ORDER:HabitGoal[]=['morning','focus:전기공사기사 실기','words'];
+/** 수능은 과목 목록에서 빠졌다. 저장된 순서에서도 빼되, 빼고 나서 순서가 성립하지 않으면 그대로 둔다. */
+const RETIRED_GOALS:HabitGoal[]=['focus:수능'];
+/** 앱을 열 때 한 번: 저장된 하루 순서에서 은퇴한 과목을 뺀다. 오늘 이미 찍힌 순서(orderProgress)는 건드리지 않는다. */
+export function retireHabitGoals(data:RoutineData):RoutineData{const p=data.habitOrderPolicy;if(!p||!validHabitSequence(p.sequence))return data;const kept=p.sequence.filter(g=>!RETIRED_GOALS.includes(g));return kept.length<p.sequence.length&&validHabitSequence(kept)?{...data,habitOrderPolicy:{...p,sequence:kept}}:data;}
 export function validHabitSequence(sequence:unknown):sequence is HabitGoal[]{return Array.isArray(sequence)&&sequence.length>=2&&sequence.length<=8&&new Set(sequence).size===sequence.length&&sequence.every(id=>typeof id==='string'&&(id in HABIT_GOALS||id.startsWith('focus:')&&id.slice(6).trim()===id.slice(6)&&id.slice(6).length>0&&id.slice(6).length<=40))&&sequence.some(isFocusGoal)&&!(sequence.includes('book')&&sequence.some(id=>id.startsWith('focus:')));}
 export function habitOrderPolicy(data:RoutineData):HabitOrderPolicy{const p=data.habitOrderPolicy;return {enabled:p?.enabled!==false,sequence:validHabitSequence(p?.sequence)?p!.sequence:[...DEFAULT_HABIT_ORDER]};}
 const qualifyingBook=(data:RoutineData,key:string)=>(data.bookSessions??[]).filter(s=>s.rewardMode!=='output'&&s.savedAt&&s.note.trim()&&s.seconds>=1500&&routineDay(new Date(s.completedAt))===key);

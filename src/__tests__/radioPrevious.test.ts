@@ -14,7 +14,7 @@ jest.mock('expo-av', () => ({
 }));
 jest.mock('expo', () => ({requireOptionalNativeModule: () => null}));
 import {setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {LONG_GAP_MS, longRadioElapsedMs, longRadioState, pauseLongRadio, previousLongRadio, startLongRadio, stopLongRadio, subscribeLongRadio, type LongResolver} from '../lib/longRadioPlayer';
+import {LONG_GAP_MS, longRadioClipFraction, longRadioElapsedMs, longRadioState, pauseLongRadio, previousLongRadio, startLongRadio, stopLongRadio, subscribeLongRadio, type LongResolver} from '../lib/longRadioPlayer';
 import {RESTART_AFTER_MS, previousAction} from '../lib/radioPrevious';
 import {createRadioMediaHub, type RadioMediaNative} from '../lib/radioMediaControls';
 
@@ -97,6 +97,33 @@ describe('문장 사이 loading은 시작 loading이 아니다', () => {
     expect(seen.some(s => s.loading)).toBe(true); // 플레이어 안에서는 잠깐 불러온다
     expect(seen.every(s => !s.starting)).toBe(true); // 하지만 화면에 띄울 "시작 불러오기"는 아니다
     off();
+  });
+});
+
+// #LJ2AU: 진행 막대·시간이 문장 안에서도 흐르도록 지금 문장에서 들은 비율을 알려 준다.
+describe('longRadioClipFraction', () => {
+  test('문장 안에서 늘고, 멈춰도 그 자리, 다른 문장으로 가면 0', async () => {
+    expect(longRadioClipFraction()).toBe(0);
+    await startLongRadio(sentences, files, 1, 'keepalive' as any);
+    expect(longRadioClipFraction()).toBe(0);
+    at(last(), 1000);
+    expect(longRadioClipFraction()).toBeCloseTo(0.2);
+    at(last(), 2500);
+    expect(longRadioClipFraction()).toBeCloseTo(0.5);
+    await pauseLongRadio();
+    expect(longRadioClipFraction()).toBeCloseTo(0.5);
+    await previousLongRadio(); // 2초 넘게 들음 → 같은 문장 처음
+    expect(longRadioState().index).toBe(1);
+    expect(longRadioClipFraction()).toBe(0);
+  });
+  test('문장이 끝나 다음을 불러오는 사이에는 1(뒤로 튀지 않음), 다음 문장이 시작되면 0부터', async () => {
+    await startLongRadio(sentences, files, 0, 'keepalive' as any);
+    at(clips()[0], 4900);
+    clips()[0].listener?.({isLoaded: true, didJustFinish: true});
+    expect(longRadioClipFraction()).toBe(1);
+    await new Promise(r => setTimeout(r, LONG_GAP_MS + 60)); await flush();
+    expect(longRadioState().index).toBe(1);
+    expect(longRadioClipFraction()).toBe(0);
   });
 });
 

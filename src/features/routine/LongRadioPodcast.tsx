@@ -18,14 +18,14 @@ import {LinkRadioCreate} from './LinkRadioCreate';
 import {RadioShadowing} from './RadioShadowing';
 import {useTrailView} from './useTrailView';
 import {flushRadioProgress,markRadioFinished,useRadioProgress} from './radio/radioProgressStore';
-import {setRadioAutoNext,useRadioSettings} from './radio/radioSettingsStore';
-import {episodeProgress,nextInQueue,resumeIndex} from './radio/radioPodcastModel';
+import {setRadioAutoNext,setRadioRepeat,useRadioSettings} from './radio/radioSettingsStore';
+import {episodeProgress,queueAfter,resumeIndex} from './radio/radioPodcastModel';
 import {useStartLoading} from './radio/radioLoading';
 import {setRadioSessionCanStart,setRadioSessionCatalog,setRadioSleep,stopRadioSession,useRadioSession} from './radio/radioSession';
 import {LibraryView} from './radio/LibraryView';
 import {ProgramView} from './radio/ProgramView';
 import {EpisodeDetailView} from './radio/EpisodeDetailView';
-import {FullPlayer,Handle,MinimizeArea,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
+import {FullPlayer,Handle,MinimizeSheet,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
 import type {Anchor} from './radio/GlassPopover';
 import {MiniPlayer} from './radio/MiniPlayer';
 import {PillButton} from './radio/PillButton';
@@ -48,7 +48,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  // 회차를 막 시작해 400ms 넘게 불러올 때만. 문장 사이 넘어가기의 짧은 loading은 보이지 않는다(#RRUWM).
  const loading=useStartLoading(radio);
  const playbackError='error' in radio&&typeof radio.error==='string'?radio.error:'';
- const link=useLinkRadio(),{autoNext}=useRadioSettings();
+ const link=useLinkRadio(),{autoNext,repeat}=useRadioSettings();
  // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
  const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram)],[link.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
  const [editId,setEditId]=useState<string|undefined>(),[confirmDelete,setConfirmDelete]=useState(false);
@@ -132,7 +132,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   const at=Math.max(0,Math.min(radio.index,p.sentences.length-1));
   return {...base,onSaveWord:()=>captureWord(p,at),onShadow:openShadow,onTranscript:()=>{setFollow(true);setView('transcript')}};
  };
- const menuEl=menu?<PlayerMenu open onClose={()=>setMenu(null)} anchor={menu.anchor} title={menu.program.title} actions={menuActions(menu)} autoNext={autoNext} inPlayer={menu.inPlayer} onAutoNext={on=>void setRadioAutoNext(on)}/>:null;
+ const menuEl=menu?<PlayerMenu open onClose={()=>setMenu(null)} anchor={menu.anchor} title={menu.program.title} actions={menuActions(menu)} autoNext={autoNext} inPlayer={menu.inPlayer} onAutoNext={on=>void setRadioAutoNext(on)} repeat={repeat} onRepeat={r=>void setRadioRepeat(r)}/>:null;
  const openMenu=(program:LongProgram,anchor:Anchor,inPlayer=false)=>setMenu({program,anchor,inPlayer});
 
  const mini=playing&&radio.status!=='idle'?<MiniPlayer program={playing} programName={programName(playing)} index={radio.index} playing={radio.status==='playing'} loading={loading} busy={busy} canStart={canStart}
@@ -171,15 +171,16 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  if(view==='shadow')return <PlayerShell program={playing}>{captureSheet}{menuEl}
   <RadioShadowing key={playing.id} program={playing} programName={programName(playing)} initialIndex={index} canStart={canStart} notices={notices} onCollapse={collapse} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></PlayerShell>;
  // 7. 가사형 대본: 위 글래스 카드(손잡이 영역), 아래 컨트롤은 스크롤에 따라 숨김.
+ // 손잡이를 끌면 위 카드만이 아니라 대본 목록·컨트롤까지 시트 전체가 같이 내려온다(#DAWRU).
  if(view==='transcript')return <PlayerShell program={playing}>
   {captureSheet}{menuEl}
-  <LyricsTranscript program={playing} index={index} unit={unit} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading}
+  <MinimizeSheet onCollapse={collapse}>{drag=><LyricsTranscript program={playing} index={index} unit={unit} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading}
    follow={follow} onFollow={setFollow} hold={!!capture} onSeek={rowSeek} onPick={rowPick}
-   top={<MinimizeArea onCollapse={collapse}><Handle onCollapse={collapse}/><TranscriptCard program={playing} programName={programName(playing)} onMenu={a=>openMenu(playing,a,true)}/></MinimizeArea>}
-   notices={notices} dock={dock('transcript')}/>
+   top={<View testID="player-drag" {...drag}><Handle onCollapse={collapse}/><TranscriptCard program={playing} programName={programName(playing)} onMenu={a=>openMenu(playing,a,true)}/></View>}
+   notices={notices} dock={dock('transcript')}/>}</MinimizeSheet>
  </PlayerShell>;
  const col=collectionFor(playing);
- const queue=view==='queue'?<QueueView current={playing} programName={programName(playing)} queue={col?nextInQueue(col,playing.id):[]} autoNext={autoNext} onPlay={p=>start(p)} onMenu={a=>openMenu(playing,a,true)} onBack={()=>setView('listen')}/>:undefined;
+ const queue=view==='queue'?<QueueView current={playing} programName={programName(playing)} queue={col?queueAfter(col,playing.id,repeat):[]} autoNext={autoNext} repeat={repeat} onRepeat={r=>void setRadioRepeat(r)} onPlay={p=>start(p)} onMenu={a=>openMenu(playing,a,true)} onBack={()=>setView('listen')}/>:undefined;
  return <>{captureSheet}{menuEl}<FullPlayer program={playing} programName={programName(playing)} onCollapse={collapse} onMenu={a=>openMenu(playing,a,true)} notices={notices} queue={queue} dock={dock(view==='queue'?'queue':'listen')}/></>;
 }
 

@@ -10,6 +10,8 @@ jest.mock('@react-native-async-storage/async-storage',()=>({__esModule:true,defa
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 const renderer=require('react-test-renderer');
 const PENALTY='벌점 10분·1,000원';
+/** 시트는 닫혀도 네이티브 창이 닫힘을 알릴 때까지 트리에 남는다(ExperienceNativeModal). 보이는지는 Modal의 visible로 본다. */
+const sheetShown=(tree:any)=>tree.root.findAllByType(Modal).some((m:any)=>m.props.visible!==false&&m.findAll((n:any)=>n.props.testID==='quit-sheet').length>0);
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeAll(()=>warmRender(()=>React.createElement(FocusClock,{design:'A',left:200,running:true,phase:'focus',subject:'회로',onClose:()=>{},onPause:()=>{},onFinish:()=>{}})),WARM_TIMEOUT);
 
@@ -65,12 +67,56 @@ test('the menu holds sound, alarm, rotate, subject and memo; finishing is folded
  await c.done();
 });
 test('finishing from the menu goes through the same penalty step, and nothing ends on the first press',async()=>{
- const c=await clock({});
+ const c=await clock({studiedSeconds:462});
  await c.openMenu();await c.press('공부를 끝내야 하나요?');await c.press('그래도 공부 마치기');
  expect(c.fns.onFinish).not.toHaveBeenCalled();
- expect(c.texts()).toContain('한 번 더 누르면 마쳐요\n'+PENALTY);
- await c.press('한 번 더 누르면 마쳐요\n'+PENALTY);
+ // 11/16 시안 5: 한 번 누른 뒤의 확인은 아래 시트. 공부한 시간·벌점·계속 공부·빨간 테두리 버튼.
+ const t=c.texts();
+ expect(t).toContain('정말 공부를 마칠까요?');expect(t).toContain('벌점 10분 · 1,000원');expect(t).toContain('공부를 시작하고 1분 안에 마치면 벌점이 없어요');
+ expect(t.join('|')).toContain('7분 42초 공부했어요');expect(t).toContain('계속 공부');
+ expect(sheetShown(c.tree)).toBe(true);
+ await c.press('한 번 더 누르면 마쳐요');
  expect(c.fns.onFinish).toHaveBeenCalledTimes(1);
+ expect(sheetShown(c.tree)).toBe(false);
+ await c.done();
+});
+test('the quit sheet: 계속 공부 closes it without finishing, and the auto-close timer still closes it',async()=>{
+ jest.useFakeTimers();
+ try{
+  const c=await clock({});
+  await c.openMenu();await c.press('공부를 끝내야 하나요?');await c.press('그래도 공부 마치기');
+  await c.press('계속 공부');
+  expect(c.fns.onFinish).not.toHaveBeenCalled();expect(sheetShown(c.tree)).toBe(false);
+  await c.openMenu();await c.press('공부를 끝내야 하나요?');await c.press('그래도 공부 마치기');
+  expect(sheetShown(c.tree)).toBe(true);
+  await renderer.act(async()=>{jest.advanceTimersByTime(5100)});
+  expect(sheetShown(c.tree)).toBe(false);expect(c.fns.onFinish).not.toHaveBeenCalled();
+  await c.done();
+ }finally{jest.useRealTimers();}
+});
+test('3분만 더 shows in the sheet only when the rule offers it, and choosing it does not finish',async()=>{
+ const offer=jest.fn();
+ const c=await clock({threeMore:{left:null,offer}});
+ await c.openMenu();await c.press('공부를 끝내야 하나요?');await c.press('그래도 공부 마치기');
+ await c.press('3분만 더 하고 마치기 · 벌점 없음');
+ expect(offer).toHaveBeenCalledTimes(1);expect(c.fns.onFinish).not.toHaveBeenCalled();
+ await c.done();
+ const d=await clock({threeMore:undefined});
+ await d.openMenu();await d.press('공부를 끝내야 하나요?');await d.press('그래도 공부 마치기');
+ expect(d.texts()).not.toContain('3분만 더 하고 마치기 · 벌점 없음');
+ await d.done();
+});
+test('no penalty: the menu finish goes straight through and no sheet opens',async()=>{
+ const c=await clock({quitPenalty:''});
+ await c.openMenu();await c.press('공부를 끝내야 하나요?');await c.press('그래도 공부 마치기');
+ expect(c.fns.onFinish).toHaveBeenCalledTimes(1);expect(sheetShown(c.tree)).toBe(false);
+ await c.done();
+});
+test('the ⋯ menu keeps its rows and order inside the glass card',async()=>{
+ const c=await clock({onAdjust:()=>{},canPark:true});
+ await c.openMenu();
+ const t=c.texts(),order=['집중 소리','휴식 알람','세로로 돌리기','과목','떠오른 것 적어 두기','멈추고 메모','이상해요 · 상황 복사','공부를 끝내야 하나요?'].map(x=>t.indexOf(x));
+ expect(order.every(i=>i>=0)).toBe(true);expect([...order].sort((a,b)=>a-b)).toEqual(order);
  await c.done();
 });
 test('menu rows act: alarm switch, rotate and memo close the menu and call through',async()=>{

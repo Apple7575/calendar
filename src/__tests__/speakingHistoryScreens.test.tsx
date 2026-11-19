@@ -94,6 +94,14 @@ describe('내 질문 기록',()=>{
 
 describe('질문 상세',()=>{
  const Q='협업 경험을 말해 주세요',KEY=questionKey(T,Q);
+ it('an unfinished answer without AI feedback offers 이어서 마치기 instead of only blocking (11/19 #F69QP)',async()=>{
+  put(att('q1',Q,'2026-11-01T01:00:00.000Z'));
+  mockStore.data=saveSpeakingAnswer(mockStore.data,{id:'open1',topicId:T,topicTitle:'면접',question:Q,answer:'답',seconds:3});
+  await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);
+  expect(text()).toContain('AI 답변을 받지 못했어요');
+  await press('이어서 마치기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{recordId:'open1'});
+ });
  it('shows the score chart only once two attempts have scores',async()=>{
   put(att('q1',Q,'2026-11-01T01:00:00.000Z',{scores:{content:2,structure:3,delivery:3}}),att('q2',Q,'2026-11-05T01:00:00.000Z'));
   await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);
@@ -285,5 +293,43 @@ describe('11/16 요미가나·짜임 칩·가이드 모범답안',()=>{
   await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:ek})}/>);
   expect(text()).toContain('모범답안');expect(text()).toContain('옛 모범답안 글');
   expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(0);
+ });
+});
+
+describe('11/19 #SN4L5 지난 기록에서 모범답안·고친 답 보기',()=>{
+ const fb={good:'결론이 분명해요',missed:'숫자가 없어요',followUp:'그때 무엇을 배웠나요?'};
+ const check=['결론 한 문장','경험 하나: 상황·과제','내가 한 일','결과(숫자)','배운 점 · 직무 연결'].map((label,i)=>({label,state:i===3?'no':'yes'}));
+ it('회차 하나: 고친 버전, 짜임 체크, 면접관이라면, 이 질문의 모범답안(칸 이름 문단)까지 보여 준다',async()=>{
+  const {setModelAnswer}=require('../lib/speakingArchive');
+  put(att('m1','지원 동기는?','2026-11-10T01:00:00.000Z',{feedback:fb,improved:'고친 답 글입니다.',structureCheck:check,interviewerAsk:'숫자로 말해 줄 수 있나요?',guideKey:'exec'}));
+  const k=questionKey(T,'지원 동기는?');
+  mockArchive.a=setModelAnswer(mockArchive.a,k,'결론입니다.\n\n경험입니다.',undefined,{guideKey:'exec',parts:[{label:'결론 한 문장',text:'결론입니다.'},{label:'경험 하나: 상황·과제',text:'경험입니다.'},{label:'내가 한 일',text:'한 일.'},{label:'결과(숫자)',text:'결과.'},{label:'배운 점 · 직무 연결',text:'배운 점.'}]});
+  await mount(<SpeakingAttemptScreen navigation={mockNav as any} route={route('SpeakingAttempt',{id:'m1'})}/>);
+  expect(has('archive-improved')).toBe(true);expect(text()).toContain('고친 답 글입니다.');
+  expect(has('archive-structure-check')).toBe(true);expect(has('결과(숫자) 없음')).toBe(true);
+  expect(has('archive-interviewer-ask')).toBe(true);expect(text()).toContain('면접관이라면');
+  expect(has('archive-model')).toBe(true);expect(text()).toContain('결론입니다.');
+  expect(root.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='model-part').length).toBe(5);
+ });
+ it('링크 질문 회차: 원문과 다르게 기억한 것(factCheck)이 보관함에 남고 회차 화면에 보인다',async()=>{
+  put(att('f1','파티션은?','2026-11-10T01:00:00.000Z',{feedback:fb,factCheck:['A라고 하셨는데, 원문에서는 B라고 해요.',5]}));
+  expect(mockArchive.a.attempts[0].factCheck).toEqual(['A라고 하셨는데, 원문에서는 B라고 해요.',5]); // upsert는 그대로 두고
+  const {parseArchive}=require('../lib/speakingArchive');
+  const back=parseArchive(JSON.stringify(mockArchive.a));
+  expect(back.archive.attempts[0].factCheck).toEqual(['A라고 하셨는데, 원문에서는 B라고 해요.']); // 읽을 때 깨끗한 항목만
+  mockArchive.a=back.archive;
+  await mount(<SpeakingAttemptScreen navigation={mockNav as any} route={route('SpeakingAttempt',{id:'f1'})}/>);
+  expect(has('archive-fact-check')).toBe(true);expect(text()).toContain('원문과 다르게 기억한 것');
+ });
+ it('옛 회차(코치 칸이 없는 기록)는 있는 것만: 빈 칸이 생기지 않는다',async()=>{
+  put(att('o1','옛 질문','2026-10-10T01:00:00.000Z'));
+  await mount(<SpeakingAttemptScreen navigation={mockNav as any} route={route('SpeakingAttempt',{id:'o1'})}/>);
+  for(const id of ['archive-improved','archive-structure-check','archive-interviewer-ask','archive-model','archive-fact-check'])expect(has(id)).toBe(false);
+  expect(text()).toContain('답 o1');
+ });
+ it('질문 하나: 고친 버전이 있는 가장 최근 회차의 고친 답을 모범답안과 함께 보여 준다',async()=>{
+  put(att('p1','강점은?','2026-11-01T01:00:00.000Z',{feedback:fb,improved:'1회차 고친 답'}),att('p2','강점은?','2026-11-05T01:00:00.000Z',{feedback:fb,improved:'2회차 고친 답'}),att('p3','강점은?','2026-11-09T01:00:00.000Z'));
+  await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:questionKey(T,'강점은?')})}/>);
+  expect(text()).toContain('고친 버전 · 2회차');expect(text()).toContain('2회차 고친 답');expect(text()).not.toContain('1회차 고친 답');
  });
 });

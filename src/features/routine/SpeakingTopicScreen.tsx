@@ -92,7 +92,9 @@ export function SpeakingTopicScreen({route,navigation:nav}:RootScreenProps<'Spea
    {long?<Pressable accessibilityRole="button" accessibilityLabel={more?'소개 접기':'소개 더 보기'} onPress={()=>setMore(!more)} hitSlop={10} style={s.more}><Text style={{color:SPEAKING_ACCENT,fontSize:14,fontWeight:'700'}}>{more?'접기':'더 보기'}</Text></Pressable>:null}
   </ArtHero>
   {error?<Notice tone="warning">{error}</Notice>:null}
-  {open?<Notice tone="warning">마치지 않은 말하기가 있어요. 그걸 마친 뒤 답할 수 있어요.</Notice>:blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
+  {/* 11/19 #F69QP: 막기만 하지 않고 그 말하기로 바로 간다. AI 답변을 못 받았으면 다시 받거나 AI 답변 없이 마칠 수 있다고 알린다. */}
+  {open?<View style={{gap:8}}><Notice tone="warning">{open.feedback?'마치지 않은 말하기가 있어요. 그걸 마친 뒤 답할 수 있어요.':'마치지 않은 말하기가 있어요. AI 답변을 받지 못했어요. 이어서 AI 답변을 다시 받거나, AI 답변 없이 마칠 수 있어요. 말한 내용은 저장돼 있어요.'}</Notice>
+   <SpeakPill tone="accent" icon="play" text="이어서 마치기" label="이어서 마치기" disabled={!ready} onPress={()=>nav.navigate('SpeakingSession',{recordId:open.id})}/></View>:blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
   <GuideCard guide={guide} onOpen={()=>setSheet('guide')}/>
   {topic.id==='my-project'?<ProjectNotesCard projects={projects} onEdit={()=>{setAskAfterNotes(false);setSheet('notes')}}/>:null}
   {scoped?<ScopeEditor topicId={topic.id} scope={scope} summary={summary} onChange={next=>void save(a=>setTopicScope(a,topic.id,next))} onCustom={()=>setSheet('custom')}/>:null}

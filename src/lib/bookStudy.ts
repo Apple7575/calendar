@@ -9,7 +9,8 @@ import type {HandwritingAnalysis} from './handwriting';
 import {recordQuitPenalty} from './focusPenalty';
 import {payBreakStage,settleUnpaidStages} from './focusBreakReward';
 import {recapForRecord} from './studyRecap';
-export const SUBJECTS=['전기공사기사 실기','수능','일본어','영어','기타'] as const;
+/** 기본 과목. 수능은 11/16 대표님 결정으로 뺐다(예전 기록·진행 중 공부는 글자 그대로 읽는다, focusSubjects.ts RETIRED_SUBJECTS). */
+export const SUBJECTS=['전기공사기사 실기','일본어','영어','기타'] as const;
 export type StudyRewardMode='standard'|'free'|'output';
 export type BookSession={id:string;subject:string;startedAt:string;completedAt:string;seconds:number;note:string;next:string;savedAt?:string;rewardMode?:StudyRewardMode;recap?:string;recapAt?:string};
 export type BookTimer={id:string;subject:string;startedAt:string;phase:'focus'|'break'|'idle';endsAt:number;remaining:number;running:boolean;duration?:number;rewardMode?:StudyRewardMode;focusElapsed?:number;focusResumedAt?:number;targetSeconds?:number;restEndedAt?:number;carrySeconds?:number;creditMark?:number;awaitingChoice?:boolean;restedCredit?:number;breakSeconds?:number;recap?:string;recapAt?:string};

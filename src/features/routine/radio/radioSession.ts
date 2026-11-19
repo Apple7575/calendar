@@ -8,7 +8,7 @@ import {fakeLongResolver,longRadioState,pauseLongRadio,realLongResolver,setLongR
 import type {RadioCollection} from '../radioPodcast';
 import {flushRadioProgress,markRadioFinished,radioProgressState,recordRadioPosition} from './radioProgressStore';
 import {radioSettingsState} from './radioSettingsStore';
-import {nextInQueue,resumeIndex} from './radioPodcastModel';
+import {nextAfterFinish,resumeIndex} from './radioPodcastModel';
 import {SLEEP_CHECK_MS,SLEEP_OFF,sleepAllowsNext,sleepDue,type SleepTimer} from './SleepTimer';
 
 const resolver=LONG_RADIO_FAKE?fakeLongResolver:realLongResolver;
@@ -50,14 +50,16 @@ function syncTicker(){
  if(!want&&ticker){clearInterval(ticker);ticker=null}
 }
 
-/** 회차가 끝까지 재생됐을 때: 다 들음, 그리고 잠자기 "회차 끝"이 아니면 자동 다음 회차(켜져 있고 들을 수 있을 때). */
+/** 회차가 끝까지 재생됐을 때: 다 들음, 그리고 잠자기 "회차 끝"이 아니면 반복·자동 다음 회차(들을 수 있을 때). */
 function finished(id:string,total:number){
  markRadioFinished(id,total);
  if(!sleepAllowsNext(state.sleep)){set({sleep:SLEEP_OFF});return}
- const col=collections.find(c=>c.episodes.some(e=>e.id===id)),next=col?nextInQueue(col,id)[0]:undefined;
- if(!next||!radioSettingsState().autoNext||!canStart){if(state.sleep.kind!=='off')set({sleep:SLEEP_OFF});return}
+ // 반복(#BWBS4): 한 편 반복 = 같은 회차 처음부터, 목록 반복 = 마지막 회차 다음은 첫 회차(nextAfterFinish).
+ const col=collections.find(c=>c.episodes.some(e=>e.id===id)),settings=radioSettingsState(),next=col?nextAfterFinish(col,id,settings):undefined;
+ if(!next||!canStart){if(state.sleep.kind!=='off')set({sleep:SLEEP_OFF});return}
+ const from=next.id===id?0:resumeIndex(next,radioProgressState());
  set({handoff:next.id});
- later(()=>{void startLongRadio(next.sentences,resolver,resumeIndex(next,radioProgressState())).catch(()=>{}).finally(()=>{if(state.handoff===next.id)set({handoff:null})})});
+ later(()=>{void startLongRadio(next.sentences,resolver,from).catch(()=>{}).finally(()=>{if(state.handoff===next.id)set({handoff:null})})});
 }
 
 function onPlayer(){
