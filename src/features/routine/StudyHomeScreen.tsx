@@ -17,6 +17,8 @@ import {space,type} from '../../theme/tokens';
 import {FocusStudyEntry} from './focus/FocusStudyEntry';
 import {SpeakingHome} from './SpeakingHome';
 import {ContentHome} from './ContentHome';
+/** 11/19 유튜버 연습: 칸을 처음 열 때만 불러온다(학습 탭 첫 화면은 그대로 가볍게). */
+function CreatorHome(){const {CreatorHome:Home}=require('../creator/CreatorHome') as typeof import('../creator/CreatorHome');return <Home/>}
 import {MascotVisible} from './mascotVisibility';
 import {lapseWords} from '../../lib/lapseWords';
 import {DeckPaceLines} from './DeckFinish';
@@ -30,7 +32,7 @@ import {CommuteRadioHomeLine} from './CommuteRadioScreen';
 import {LongRadioHomeLine} from './LongRadioScreen';
 import {InfoTip} from './InfoTip';
 import {StudyWordMenu,WordDeckChoices,type StudyMenuItem,type StudySection} from './StudyLandingControls';
-type Section=StudySection;
+type Section=StudySection|'creator';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 const SectionPane=React.memo(function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
  return opened.includes(id)?<View style={{display:id===section?'flex':'none',gap:space.md}}><MascotVisible.Provider value={id===section}>{children()}</MascotVisible.Provider></View>:null;
@@ -46,7 +48,7 @@ export function StudyHomeScreen(){
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
  const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
- useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
+ useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content','creator'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
   const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
  const deckId=decks.some(d=>d.id===selected)?selected:undefined,progress=studyDeckProgress(planned,dayKey,deckId),started=!!getDay(data,dayKey).plan;
@@ -62,7 +64,7 @@ export function StudyHomeScreen(){
   {title:'학습 통계',subtitle:'완료와 응답, 복습의 발자국',icon:'stats-chart-outline',onPress:()=>nav.navigate('StudyHistory')},
  ];
  const page=<Page title="학습" right={<View style={{flexDirection:'row',alignItems:'center',gap:space.xs}}>{section==='word'?<StudyWordMenu items={menu}/>:null}<SettingsButton/></View>}>
-  <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'}]}/>
+  <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'},{id:'creator',label:'유튜버'}]}/>
   {error?<Notice tone="error">{error}</Notice>:null}
   {priorityGate(data,dayKey).blocked&&(section==='speak'||section==='content')?<View style={{flexDirection:'row',alignItems:'flex-start',gap:space.xxs}}><View style={{flex:1}}><Notice tone="warning" actionLabel="준비한 첫 행동으로 이동" onAction={()=>nav.navigate('Main',{screen:'Today'})}>{'오늘 먼저 시작하기로 한 공부가 있어요. '+priorityGate(data,dayKey).reason}</Notice></View><InfoTip text="보상은 적립하고 첫 공부 뒤 사용할 수 있어요." label="보상 적립 도움말"/></View>
   :priorityGate(data,dayKey).blocked?<CardView><View style={u.between}><Copy weight="800">오늘 먼저 시작하기로 한 공부</Copy><InfoTip text={['단어도 자유롭게 공부할 수 있어요.','보상은 적립하고 첫 공부 뒤 사용할 수 있어요.']} label="먼저 할 공부 도움말"/></View><Copy size={13}>{priorityGate(data,dayKey).reason}</Copy><Link label="준비한 첫 행동으로 이동" onPress={()=>nav.navigate('Main',{screen:'Today'})}/></CardView>:null}
@@ -72,6 +74,7 @@ export function StudyHomeScreen(){
   </>}</SectionPane>
   <SectionPane id="speak" section={section} opened={opened}>{()=><SpeakingHome/>}</SectionPane>
   <SectionPane id="content" section={section} opened={opened}>{()=><ContentHome/>}</SectionPane>
+  <SectionPane id="creator" section={section} opened={opened}>{()=><FeatureBoundary name="creator-home" fallback={null}><CreatorHome/></FeatureBoundary>}</SectionPane>
   <SectionPane id="word" section={section} opened={opened}>{()=><>
    <WordDeckChoices decks={decks} selected={deckId} disabled={!ready} onChoose={setSelected}/>
    {!data.words.length?<View><CharacterPeek character="C02" action="A31"/><CardView><Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>첫 단어를 심어볼까요?</Text><Copy muted>컴퓨터에서 준비한 단어장을 같은 계정으로 받아요.</Copy><Action label="첫 단어장 준비하기" onPress={()=>nav.navigate('StudySettings')}/></CardView></View>:<>

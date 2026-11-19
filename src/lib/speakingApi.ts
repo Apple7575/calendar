@@ -10,6 +10,7 @@ import {clipScope,guideKeyForTopic,INTERVIEWER_ASK_MAX,isGuideKey,validStructure
 import {cleanRuby,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
 import {cleanParts,cleanProjects,type ArchiveModelPart} from './speakingArchive';
 import {recordSpeakingAi} from './speakingAiStatus';
+import {cleanTranscript,finishScript,SCRIPT_MAX,type PolishedScript,type TranscriptSegment} from '../../supabase/functions/_shared/creatorScript';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
@@ -235,4 +236,36 @@ export async function askQuestionSpeech(text:string,language:SpeakingLanguage='k
   }
   return typeof data?.audio==='string'&&data.audio.length>100?data.audio:null;
  }catch{return null}
+}
+/**
+ * 11/19 유튜버 연습 · 자막을 기기에서 못 가져온 유튜브: 서버가 Gemini에게 영상을 보여 주고 말한 그대로 받아 적는다(AI 호출 1회).
+ * 옛 서버(모르는 모드 400)면 횟수를 돌려주고 null — 화면은 "대본을 직접 붙여 넣어 주세요"를 낸다.
+ */
+export async function askVideoTranscript(day:string,videoId:string):Promise<{title:string;language:string;segments:TranscriptSegment[]}|null>{
+ let d:any;
+ try{d=await call(day,{mode:'transcript',videoId})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ const got=cleanTranscript(d);
+ if(!got.ok)throw badShape();
+ return {title:got.title,language:got.language,segments:got.segments};
+}
+/** 11/19 유튜버 연습 AI 다듬기: 메모(+제목·목표 초) → 훅·본론·마무리. 사용자가 누를 때만 부른다(AI 호출 1회). 옛 서버면 null. */
+export async function askScriptPolish(day:string,input:{notes:string;title?:string;seconds?:number}):Promise<PolishedScript|null>{
+ const notes=input.notes.trim().slice(0,SCRIPT_MAX.notes);
+ if(!notes)throw new Error('하고 싶은 말을 먼저 적어 주세요.');
+ const title=input.title?.trim().slice(0,SCRIPT_MAX.title);
+ let d:any;
+ try{d=await call(day,{mode:'script',notes,...(title?{title}:{}),...(input.seconds?{seconds:input.seconds}:{})})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ const done=finishScript(d);
+ if(!done)throw badShape();
+ return done;
 }

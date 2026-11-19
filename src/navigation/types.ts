@@ -59,6 +59,12 @@ export type RootStackParamList = {
   SpeakingQuestion:{key:string};
   SpeakingAttempt:{id:string};
   SpeakingSettings:undefined;
+  /** 11/19 유튜버 연습(학습 탭 '유튜버' 칸): 링크로 따라 하기 · 대본 쓰기·고치기 · 촬영 · 돌아보기 · 올린 기록 */
+  CreatorFollow:undefined;
+  CreatorScript:{id?:string}|undefined;
+  CreatorRecord:{scriptId:string};
+  CreatorReview:{takeId:string};
+  CreatorAfter:{takeId:string};
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
   DiaryDetail:{date:string;saved?:boolean};
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
@@ -166,7 +172,7 @@ export type RootStackParamList = {
 export type MainTabParamList = {
   Calendar: undefined;
   Today: undefined;
-  Study: {section?:'word'|'focus'|'speak'|'content'}|undefined;
+  Study: {section?:'word'|'focus'|'speak'|'content'|'creator'}|undefined;
   More: undefined;
   GoalTab:undefined;
   /** 배움 링크 */

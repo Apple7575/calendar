@@ -67,7 +67,7 @@ test('owner 11/16: the 집중 tab is an entry only: the entry card, no subject c
 test('word/focus/speak/content retain one Page, one ordered tab control and opened panel instances',async()=>{
  await mount(<StudyHomeScreen/>);
  expect(tree.root.findAllByType('Segments')).toHaveLength(1);
- expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content']);
+ expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content','creator']); // 11/19 다섯 번째 칸 '유튜버'
  for(const section of ['focus','speak','content','word','speak','focus'])await tab(section);
  expect(mockPageMounts).toBe(1);expect(mockSpeakingMounts).toBe(1);expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);
 });
