@@ -10,10 +10,12 @@ import {wordRewardStatus} from '../../lib/studyRewards';
 import {State} from 'ts-fsrs';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
-import {Notice,Action,CardView,Copy,Link,Page,Progress,u,CharacterPeek} from './ui';
-import {timerKeepsButtonsStill} from '../../lib/raisedButton';
+import {Notice,CardView,Copy,Icon,Link,Page,Progress,u} from './ui';
+import {StdButton,StdCard,StdSection,StdText} from './std';
+import {MenuRowLines} from './menuRowLines';
+import {stdColors,stdType} from '../../theme/standard';
 import {MenuRow,Segments,SettingsButton} from './experience';
-import {space,type} from '../../theme/tokens';
+import {space} from '../../theme/tokens';
 import {FocusStudyEntry} from './focus/FocusStudyEntry';
 import {SpeakingHome} from './SpeakingHome';
 import {ContentHome} from './ContentHome';
@@ -39,12 +41,12 @@ const SectionPane=React.memo(function SectionPane({id,section,opened,children}:{
 /** 결정 #25: 학습 홈의 한 줄로만 알린다. 그리다 실패하면 이 줄만 사라진다(FeatureBoundary). */
 function RecallHomeLine({onOpen}:{onOpen:()=>void}){
  const {data}=useRoutine(),line=recallHomeLine(data);
- return line?<View style={{flexDirection:'row',alignItems:'center'}}><View style={{flex:1}}><MenuRow title={line} icon="bulb-outline" onPress={onOpen}/></View><InfoTip text="공부를 마칠 때 쓴 3줄을 안 보고 떠올려요" label="떠올리기 도움말"/></View>:null;
+ return line?<MenuRow title={line} icon="bulb-outline" onPress={onOpen} right={<InfoTip text="공부를 마칠 때 쓴 3줄을 안 보고 떠올려요" label="떠올리기 도움말"/>}/>:null;
 }
 export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
- const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
- const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
+ const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),theme=useTheme(),{colors:c}=theme,{data,ready,error,dayKey}=useRoutine();
+ const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>(),[rewardMore,setRewardMore]=useState(false);
  const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
  useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
@@ -74,18 +76,26 @@ export function StudyHomeScreen(){
   <SectionPane id="content" section={section} opened={opened}>{()=><ContentHome/>}</SectionPane>
   <SectionPane id="word" section={section} opened={opened}>{()=><>
    <WordDeckChoices decks={decks} selected={deckId} disabled={!ready} onChoose={setSelected}/>
-   {!data.words.length?<View><CharacterPeek character="C02" action="A31"/><CardView><Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>첫 단어를 심어볼까요?</Text><Copy muted>컴퓨터에서 준비한 단어장을 같은 계정으로 받아요.</Copy><Action label="첫 단어장 준비하기" onPress={()=>nav.navigate('StudySettings')}/></CardView></View>:<>
-    <View><CharacterPeek character="C02" action={progress.full?'A23':'A17'}/><CardView><Text accessibilityRole="header" style={[type.heading,{color:c.text}]}>{progress.full?'오늘의 기억을 잘 가꿨어요!':progress.total?`${progress.remaining}장, 차근차근 만나봐요`:'오늘 예정된 학습이 없어요'}</Text><Copy muted>{label}</Copy><Action nudge={!progress.full&&!timerKeepsButtonsStill(data.bookTimer)} disabled={!ready} label={progress.full?'추가 학습하기':progress.total?started?'이어서 학습하기':'오늘 학습 시작':'더 공부하기'} onPress={()=>nav.navigate('RoutineStudySession',{level:'full',deckId})}/></CardView></View>
-    <View style={{gap:15,paddingHorizontal:4}}><View style={{flexDirection:'row',alignItems:'baseline',gap:7}}><Text style={{fontSize:46,fontWeight:'800',color:c.text}}>{progress.done}</Text><Copy muted size={21}>/ {progress.total}장 완료</Copy></View><Progress value={progress.total?progress.done/progress.total:0} label="오늘 학습 진행률"/><View style={u.between}><Copy muted size={12}>남은 새 카드 {fresh} · 복습 {review} · 재학습 {learning}</Copy><View style={u.row}><Copy size={12}>{budget.untilNext}장 더 → +5분</Copy>{decks.length>1||!progress.total?<InfoTip text={[...(decks.length>1?[(deckId?'선택한 덱의 카드만 나와요.':'활성 덱을 함께 공부해요.')+' 보상 분량은 모든 덱을 합쳐 계산해요.']:[]),...(!progress.total?['완료한 카드 수만큼 보상 분량에 쌓여요. 원하면 추가 학습을 시작할 수 있어요.']:[])]} label="단어 보상 도움말"/>:null}</View></View>
-    {!deckId&&progress.minimum>0&&day.paid.words===0?<Link label={`오늘은 복습 ${progress.minimum}장만`} onPress={()=>nav.navigate('RoutineStudySession',{level:'min'})}/>:null}
-    <DeckPaceLines deckIds={deckId?[deckId]:decks.map(d=>d.id)}/></View>
-   </>}
-   {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
-   {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
-   {switches.longRadio?<FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>:null}
-   <MenuRow title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
-   {switches.japaneseQuiz?<FeatureBoundary name="japanese-quiz-row" fallback={null}><MenuRow title={`문장 문제 ${QUIZ_SIZE}개`} subtitle={quizToday(data).answered?`오늘 ${quizToday(data).answered}개 풀었어요 · 우리가 만든 문장`:'우리가 만든 일본어 문장으로 뜻 고르기·빈칸'} icon="reader-outline" onPress={()=>nav.navigate('JapaneseQuiz')}/></FeatureBoundary>:null}
-   <Copy muted size={12}>오늘 단어 보상 +{budget.earned}분 · 이번 구간 {budget.pending}/{budget.required}장 · 하루 상한 없음{gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:''}</Copy>
+   {/* 11/19 디자인 기준(B3): 단어 칸은 숫자 카드 하나(12/20장·막대·남은 카드·보상·이어서 학습하기). 고양이 그림·겹치던 제목 카드·따로 있던 큰 숫자는 뺐다. */}
+   {!data.words.length?<StdCard padded testID="study-word-card"><View style={{gap:6}}><StdText variant="section" accessibilityRole="header">첫 단어를 심어볼까요?</StdText><StdText variant="body" tone={2}>컴퓨터에서 준비한 단어장을 같은 계정으로 받아요.</StdText></View><View style={{height:16}}/><StdButton label="첫 단어장 준비하기" onPress={()=>nav.navigate('StudySettings')}/></StdCard>:
+    <StdCard padded testID="study-word-card">
+     <StdText variant="caption" tone={2}>{progress.full?'오늘의 기억을 잘 가꿨어요':progress.total?(label==='전체 단어장'?'오늘 단어':label):'오늘 예정된 학습이 없어요'}</StdText>
+     <View testID="study-word-count" accessible accessibilityLabel={`오늘 단어 ${progress.total}장 중 ${progress.done}장 완료`} style={{flexDirection:'row',alignItems:'baseline',gap:4,marginTop:2,marginBottom:12}}><Text style={[stdType.number,{color:c.text}]}>{progress.done}</Text><Text style={[stdType.section,{color:c.textMuted}]}>/ {progress.total}장</Text></View>
+     <Progress thin value={progress.total?progress.done/progress.total:0} label="오늘 학습 진행률"/>
+     <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:8,marginTop:10,marginBottom:16,flexWrap:'wrap'}}><StdText variant="caption" tone={2}>{`새 카드 ${fresh} · 복습 ${review} · 재학습 ${learning}`}</StdText><View style={{flexDirection:'row',alignItems:'center',gap:4}}><Icon name="time-outline" size={15} color={c.textMuted}/><StdText variant="caption">{`${budget.untilNext}장 더 하면 +5분`}</StdText>{decks.length>1||!progress.total?<InfoTip text={[...(decks.length>1?[(deckId?'선택한 덱의 카드만 나와요.':'활성 덱을 함께 공부해요.')+' 보상 분량은 모든 덱을 합쳐 계산해요.']:[]),...(!progress.total?['완료한 카드 수만큼 보상 분량에 쌓여요. 원하면 추가 학습을 시작할 수 있어요.']:[])]} label="단어 보상 도움말"/>:null}</View></View>
+     <StdButton disabled={!ready} label={progress.full?'추가 학습하기':progress.total?started?'이어서 학습하기':'오늘 학습 시작':'더 공부하기'} onPress={()=>nav.navigate('RoutineStudySession',{level:'full',deckId})}/>
+     {!deckId&&progress.minimum>0&&day.paid.words===0?<View style={{marginTop:4}}><StdButton kind="text" size="small" label={`오늘은 복습 ${progress.minimum}장만`} onPress={()=>nav.navigate('RoutineStudySession',{level:'min'})}/></View>:null}
+    </StdCard>}
+   <StdSection title="더 공부하기"/>
+   <MenuRowLines.Provider value={stdColors(theme).line}><View testID="study-more-list" style={{borderTopWidth:1,borderColor:stdColors(theme).line,marginTop:-8}}>
+    {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
+    {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
+    {switches.longRadio?<FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>:null}
+    <MenuRow title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
+    {switches.japaneseQuiz?<FeatureBoundary name="japanese-quiz-row" fallback={null}><MenuRow title={`문장 문제 ${QUIZ_SIZE}개`} subtitle={quizToday(data).answered?`오늘 ${quizToday(data).answered}개 풀었어요 · 우리가 만든 문장`:'우리가 만든 일본어 문장으로 뜻 고르기·빈칸'} icon="reader-outline" onPress={()=>nav.navigate('JapaneseQuiz')}/></FeatureBoundary>:null}
+   </View></MenuRowLines.Provider>
+   <View testID="study-reward-line" style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:-4}}><View style={{flex:1}}><StdText variant="caption" tone={2}>{`오늘 단어 보상 +${budget.earned}분`+(gradeBonusSeconds(getDay(data,dayKey))?` · 좋음·쉬움 +${gradeBonusSeconds(getDay(data,dayKey))}초`:'')}</StdText></View><StdButton kind="text" size="small" full={false} label={rewardMore?'접기':'자세히'} accessibilityLabel={rewardMore?'단어 보상 자세히 접기':'단어 보상 자세히'} onPress={()=>setRewardMore(v=>!v)}/></View>
+   {rewardMore?<View testID="study-reward-details" style={{gap:8,marginTop:-8}}><StdText variant="caption" tone={2}>{`이번 구간 ${budget.pending}/${budget.required}장 · 하루 상한 없음`}</StdText><DeckPaceLines deckIds={deckId?[deckId]:decks.map(d=>d.id)}/></View>:null}
    <FeatureBoundary name="street-word" fallback={null}><StreetWordSearch/></FeatureBoundary>
   </>}</SectionPane>
  </Page>;
