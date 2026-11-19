@@ -94,6 +94,14 @@ describe('내 질문 기록',()=>{
 
 describe('질문 상세',()=>{
  const Q='협업 경험을 말해 주세요',KEY=questionKey(T,Q);
+ it('an unfinished answer without AI feedback offers 이어서 마치기 instead of only blocking (11/19 #F69QP)',async()=>{
+  put(att('q1',Q,'2026-11-01T01:00:00.000Z'));
+  mockStore.data=saveSpeakingAnswer(mockStore.data,{id:'open1',topicId:T,topicTitle:'면접',question:Q,answer:'답',seconds:3});
+  await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);
+  expect(text()).toContain('AI 답변을 받지 못했어요');
+  await press('이어서 마치기');
+  expect(mockNav.navigate).toHaveBeenCalledWith('SpeakingSession',{recordId:'open1'});
+ });
  it('shows the score chart only once two attempts have scores',async()=>{
   put(att('q1',Q,'2026-11-01T01:00:00.000Z',{scores:{content:2,structure:3,delivery:3}}),att('q2',Q,'2026-11-05T01:00:00.000Z'));
   await mount(<SpeakingQuestionScreen navigation={mockNav as any} route={route('SpeakingQuestion',{key:KEY})}/>);

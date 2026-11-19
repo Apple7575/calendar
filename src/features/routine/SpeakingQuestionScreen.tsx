@@ -72,7 +72,8 @@ export function SpeakingQuestionScreen({route,navigation}:RootScreenProps<'Speak
    </View>
   </TintHero>
   {saveError?<Notice tone="warning">{saveError}</Notice>:null}
-  {open?<Notice tone="warning">마치지 않은 말하기가 있어요. 그걸 마친 뒤 다시 답할 수 있어요.</Notice>:blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
+  {open?<View style={{gap:8}}><Notice tone="warning">{open.feedback?'마치지 않은 말하기가 있어요. 그걸 마친 뒤 다시 답할 수 있어요.':'마치지 않은 말하기가 있어요. AI 답변을 받지 못했어요. 이어서 AI 답변을 다시 받거나, AI 답변 없이 마칠 수 있어요. 말한 내용은 저장돼 있어요.'}</Notice>
+   <SpeakPill tone="accent" icon="play" text="이어서 마치기" label="이어서 마치기" disabled={!routineReady} onPress={()=>navigation.navigate('SpeakingSession',{recordId:open.id})}/></View>:blocked?<Notice tone="warning">공부 타이머가 진행 중이에요. 쉬는 시간이나 공부를 마친 뒤 시작할 수 있어요.</Notice>:null}
   {scored.length>=2?<View style={[s.dark,{backgroundColor:'#1C1C1E'}]}><SpeakingScoreChart scores={scored}/></View>:null}
   <SectionHead title="회차" count={String(list.length)}/>
   <View>{[...list].reverse().map((t,i)=>{const n=list.length-i;return <AttemptRow key={t.id} t={t} n={n} today={dayKey} divider={i<list.length-1} onPress={()=>navigation.navigate('SpeakingAttempt',{id:t.id})}/>})}</View>
