@@ -39,7 +39,7 @@ function ThemedApp() {
     setScreen(name);
   };
 
-  // 알림 탭 → 허용 목록 4개 화면만 연다(BL-04: Camera·WeeklyReview·NightReflection·FocusTimer).
+  // 알림 탭 → 허용 목록 화면만 연다(BL-04: Camera·WeeklyReview·NightReflection·FocusTimer, 11/19 구글 재연결 SettingsHub).
   // 목록 밖·빈 값·이상한 값은 앱만 열고 아무 데도 가지 않는다. 화면만 열고 아무것도 시작하지 않는다.
   useEffect(() => {
     const screen = notificationScreen(lastNotification?.notification.request.content.data);

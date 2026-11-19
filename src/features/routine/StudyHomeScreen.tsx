@@ -14,7 +14,7 @@ import {Notice,Action,CardView,Copy,Link,Page,Progress,u,CharacterPeek} from './
 import {timerKeepsButtonsStill} from '../../lib/raisedButton';
 import {MenuRow,Segments,SettingsButton} from './experience';
 import {space,type} from '../../theme/tokens';
-import {FocusStart} from './FocusStart';
+import {FocusStudyEntry} from './focus/FocusStudyEntry';
 import {SpeakingHome} from './SpeakingHome';
 import {ContentHome} from './ContentHome';
 import {MascotVisible} from './mascotVisibility';
@@ -28,11 +28,8 @@ import {FeatureBoundary} from './FeatureBoundary';
 import {StreetWordSearch} from './StreetWordSearch';
 import {CommuteRadioHomeLine} from './CommuteRadioScreen';
 import {LongRadioHomeLine} from './LongRadioScreen';
-import {SUBJECTS} from '../../lib/bookStudy';
-import {focusSubject,habitOrderPolicy} from '../../lib/habitOrder';
-import {focusRampStatus} from '../../lib/focusRamp';
 import {InfoTip} from './InfoTip';
-import {FocusSubjectChoices,StudyWordMenu,WordDeckChoices,type StudyMenuItem,type StudySection} from './StudyLandingControls';
+import {StudyWordMenu,WordDeckChoices,type StudyMenuItem,type StudySection} from './StudyLandingControls';
 type Section=StudySection;
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 const SectionPane=React.memo(function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
@@ -47,7 +44,7 @@ function RecallHomeLine({onOpen}:{onOpen:()=>void}){
 export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{colors:c}=useTheme(),{data,ready,error,dayKey}=useRoutine();
- const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>(),[focusPick,setFocusPick]=useState<string|undefined>();
+ const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>();
  const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
  useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
@@ -58,12 +55,6 @@ export function StudyHomeScreen(){
  const label=deckId?decks.find(d=>d.id===deckId)!.name:decks.length===1?decks[0].name:'전체 단어장';
   return {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites:data.words.filter(w=>w.favorite).length,issues:data.words.filter(w=>w.issue).length,lapses:lapseWords(data).length};
  },[data,dayKey,selected]);
- const currentSubject=data.outputDraft?.subject??(data.bookTimer?.phase!=='idle'?data.bookTimer?.subject:undefined);
- const focusSubjects=useMemo(()=>[...new Set([...SUBJECTS,...habitOrderPolicy(data).sequence.map(focusSubject).filter((subject):subject is string=>!!subject),...(currentSubject?[currentSubject]:[])])],[data.habitOrderPolicy,currentSubject]);
- // #UEFVH: the chips at the top are the one place to choose. Before a study is under way the choice only feeds the card below (write0);
- // switching away from a study already under way still goes through BookStudy's existing confirmation, penalty and save guards.
- const underWay=!!currentSubject&&!focusRampStatus(data,Date.now()).needsPlan,chosenSubject=underWay?currentSubject!:focusPick??currentSubject??SUBJECTS[0];
- const chooseSubject=(subject:string)=>{if(!ready||data.handwritingPending)return;if(underWay&&subject!==currentSubject){nav.navigate('BookStudy',{subject});return;}setFocusPick(subject);};
  const menu:StudyMenuItem[]=[
   {title:'복습 예정',subtitle:'오늘·내일·날짜별 복습할 카드',icon:'calendar-outline',onPress:()=>nav.navigate('StudyForecast',{deckId})},
   {title:'모아둔 단어',subtitle:`즐겨찾기 ${favorites} · 확인 필요 ${issues} · 자꾸 잊는 ${lapses}`,icon:'star-outline',onPress:()=>nav.navigate('SavedStudy')},
@@ -76,8 +67,8 @@ export function StudyHomeScreen(){
   {priorityGate(data,dayKey).blocked&&(section==='speak'||section==='content')?<View style={{flexDirection:'row',alignItems:'flex-start',gap:space.xxs}}><View style={{flex:1}}><Notice tone="warning" actionLabel="준비한 첫 행동으로 이동" onAction={()=>nav.navigate('Main',{screen:'Today'})}>{'오늘 먼저 시작하기로 한 공부가 있어요. '+priorityGate(data,dayKey).reason}</Notice></View><InfoTip text="보상은 적립하고 첫 공부 뒤 사용할 수 있어요." label="보상 적립 도움말"/></View>
   :priorityGate(data,dayKey).blocked?<CardView><View style={u.between}><Copy weight="800">오늘 먼저 시작하기로 한 공부</Copy><InfoTip text={['단어도 자유롭게 공부할 수 있어요.','보상은 적립하고 첫 공부 뒤 사용할 수 있어요.']} label="먼저 할 공부 도움말"/></View><Copy size={13}>{priorityGate(data,dayKey).reason}</Copy><Link label="준비한 첫 행동으로 이동" onPress={()=>nav.navigate('Main',{screen:'Today'})}/></CardView>:null}
   <SectionPane id="focus" section={section} opened={opened}>{()=><>
-   <FocusSubjectChoices subjects={focusSubjects} currentSubject={chosenSubject} disabled={!ready||!!data.handwritingPending} pending={!!data.handwritingPending} onChoose={chooseSubject}/>
-   <FocusStart subjectFromAbove={chosenSubject}/>
+   {/* 11/16 대표님: 학습 탭 집중 칸은 입구 한 줄. 과목·계획·적어 둔 것·최근 공부는 집중 첫 화면(FocusHome). */}
+   <FocusStudyEntry/>
   </>}</SectionPane>
   <SectionPane id="speak" section={section} opened={opened}>{()=><SpeakingHome/>}</SectionPane>
   <SectionPane id="content" section={section} opened={opened}>{()=><ContentHome/>}</SectionPane>

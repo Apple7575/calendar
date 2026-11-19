@@ -10,6 +10,10 @@ import {Copy,LoadingState,Notice,Page} from './ui';
 import {GlassPopover,type Anchor} from './radio/GlassPopover';
 import {SpeakingAudioButton} from './SpeakingAudioButton';
 import {attemptFacts} from './SpeakingQuestionScreen';
+import {CoachChecks,ImprovedSection,ModelAnswerSection} from './speaking/ArchiveCoachParts';
+import {anySpeakingTopic} from '../../lib/speakingPacks';
+import {furiganaLevel} from '../../lib/speakingSettings';
+import {topicGuide} from '../../../supabase/functions/_shared/speakingGuides';
 import {speakingCoverId} from './speakingCoverScenes';
 import {SpeakingThemed} from './speaking/speakingTheme';
 import {FG,MUTED,PopRow,PopTitle} from './speaking/SpeakingShell';
@@ -24,7 +28,9 @@ export function SpeakingAttemptScreen({route,navigation}:RootScreenProps<'Speaki
  const t=archive.attempts.find(x=>x.id===route.params.id);
  const back=()=>navigation.goBack();
  if(!ready||!t)return <SpeakingThemed><Page title="회차 기록" showHeader={false}><TintHero cover="speaking:default" onBack={back}>{!ready?<LoadingState label="기록을 여는 중이에요"/>:<Copy>이 회차 기록을 찾지 못했어요.</Copy>}</TintHero></Page></SpeakingThemed>;
- const n=attemptsOf(archive,questionKey(t.topicId,t.question)).findIndex(x=>x.id===t.id)+1,cover=speakingCoverId(t.topicId),pace=speakingPace(t);
+ const key=questionKey(t.topicId,t.question),n=attemptsOf(archive,key).findIndex(x=>x.id===t.id)+1,cover=speakingCoverId(t.topicId),pace=speakingPace(t);
+ // 11/19(#SN4L5): 이 질문의 모범답안(질문마다 하나)과 이 회차의 짜임 체크·면접관 한 줄도 보관함에 있으면 보여 준다.
+ const q=archive.questions[key],guide=topicGuide(t.topicId,q?.guideKey??t.guideKey),ja=anySpeakingTopic(t.topicId)?.language==='ja-JP',level=furiganaLevel(archive);
  const remove=async()=>{
   setBusy(true);setNote('');
   try{await deleteAudio(t.id);setNote('녹음을 지웠어요. 글 기록은 그대로 있어요.');}catch{setNote('녹음을 지우지 못했어요. 다시 눌러 주세요.');}
@@ -64,11 +70,9 @@ export function SpeakingAttemptScreen({route,navigation}:RootScreenProps<'Speaki
    <Text style={[s.label,s.gap]}>되묻는 질문</Text><Text style={s.body}>{t.feedback.followUp}</Text>{t.feedback.followUpKo?<Text style={s.small}>{t.feedback.followUpKo}</Text>:null}
    {t.followUpAnswer?<><Text style={[s.label,s.gap]}>내 대답</Text><Text style={s.body}>{t.followUpAnswer}</Text></>:null}
   </View>:null}
-  {t.improved?<>
-   <SectionHead title="고친 버전"/>
-   <Text style={s.script}>{t.improved}</Text>
-   {t.improvedKo?<Text style={s.small}>{t.improvedKo}</Text>:null}
-  </>:null}
+  <CoachChecks t={t} listener={guide.key==='life'||guide.key==='day'}/>
+  <ImprovedSection t={t} ja={ja} level={level}/>
+  <ModelAnswerSection q={q} title={guide.modelTitle} ja={ja} level={level}/>
   <View style={{height:24}}/>
  </Page></SpeakingThemed>;
 }

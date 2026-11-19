@@ -50,6 +50,7 @@ import { GuidedRoutineScreen } from "../features/routine/GuidedRoutineScreen";
 import { BookStudyScreen } from "../features/routine/BookStudyScreen";
 import { SpeakingSessionScreen } from "../features/routine/SpeakingSessionScreen";
 import { SpeakingHomeScreen } from "../features/routine/SpeakingHomeScreen";
+import { FocusHomeScreen } from "../features/routine/FocusHomeScreen";
 import { SpeakingTopicScreen } from "../features/routine/SpeakingTopicScreen";
 import { SpeakingCustomQuestionScreen } from "../features/routine/SpeakingCustomQuestionScreen";
 import { SpeakingLinkQuestionsScreen } from "../features/routine/SpeakingLinkQuestionsScreen";
@@ -210,6 +211,7 @@ export function RootNavigator() {
             <Stack.Screen name="FocusTimer" component={Guarded.FocusTimer} options={{headerShown:false}}/>
             <Stack.Screen name="BookStudy" component={Guarded.BookStudy} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingHome" component={SpeakingHomeScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="FocusHome" component={FocusHomeScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingTopic" component={SpeakingTopicScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingCustomQuestion" component={SpeakingCustomQuestionScreen} options={{headerShown:false}}/>

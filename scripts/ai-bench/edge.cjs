@@ -18,6 +18,7 @@ const speakingQuestions = loadTs('supabase/functions/_shared/speakingQuestions.t
 const speakingSpeech = loadTs('supabase/functions/_shared/speakingSpeech.ts', {btoa}).exports;   // 11/16 mode 'speak'
 const speakingGuides = loadTs('supabase/functions/_shared/speakingGuides.ts').exports;   // 11/16 답 가이드·질문 범위
 const speakingRuby = loadTs('supabase/functions/_shared/speakingRuby.ts').exports;   // 11/16 일본어 요미가나
+const speakingVideo = loadTs('supabase/functions/_shared/speakingVideo.ts').exports;   // 11/19 자막 없는 유튜브 → Gemini 노트
 
 // 가짜 Supabase: 로그인은 늘 'bench', DB는 비어 있음(ai-report 캐시 없음), 저장은 아무것도 안 함.
 const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: async () => ({data: null, error: null}), upsert: async () => ({error: null})}; return q; };
@@ -38,6 +39,7 @@ function loadFunction(name, {env, call, onRecord = () => {}, onAdd = () => {}}) 
       if (id === '../_shared/speakingSpeech.ts') return speakingSpeech;
       if (id === '../_shared/speakingGuides.ts') return speakingGuides;
       if (id === '../_shared/speakingRuby.ts') return speakingRuby;
+      if (id === '../_shared/speakingVideo.ts') return speakingVideo;
       throw Error('모르는 import: ' + id);
     },
   });

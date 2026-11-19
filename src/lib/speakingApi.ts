@@ -4,15 +4,18 @@ import type {SpeakingFeedback,SpeakingVerdict} from './speaking';
 import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
 import {SPEAK_MAX,UNKNOWN_MODE_MESSAGE} from '../../supabase/functions/_shared/speakingSpeech';
-import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,isQuestionCount,type QuestionCount} from '../../supabase/functions/_shared/speakingQuestions';
+import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,SOURCE_SUMMARY_MAX,cleanFactCheck,isQuestionCount,validSourceContext,type QuestionCount,type SourceContext} from '../../supabase/functions/_shared/speakingQuestions';
+import {linkSourceFor} from './speakingLinkSets';
 import {clipScope,guideKeyForTopic,INTERVIEWER_ASK_MAX,isGuideKey,validStructureCheck,type GuideKey,type SpeakingScope,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
 import {cleanRuby,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
 import {cleanParts,cleanProjects,type ArchiveModelPart} from './speakingArchive';
+import {recordSpeakingAi} from './speakingAiStatus';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
 const neverReachedAi=(status?:number)=>!status||status===401||status===404||status===503;
 async function call(day:string,body:Record<string,unknown>){
+ const mode=typeof body.mode==='string'?body.mode:undefined;
  if(!await claimSpeakingCall(day))throw new SpeakingLimitError();
  try{
   const {data:{user},error:authError}=await supabase.auth.getUser();
@@ -23,11 +26,17 @@ async function call(day:string,body:Record<string,unknown>){
    try{const detail=await error.context?.json();if(typeof detail?.message==='string')message=detail.message}catch{}
    throw Object.assign(new Error(message),{refund:neverReachedAi(status),status});
   }
+  recordSpeakingAi({ok:true,mode});
   return data;
- }catch(e){if((e as {refund?:boolean}).refund!==false)returnSpeakingCall(day);throw e}
+ }catch(e){
+  // 11/19 #QW5ZK: 실패한 호출은 글과 상태 코드를 이 폰에 남긴다(⋯ 메뉴 · 말하기 설정의 "AI 연결 상태").
+  recordSpeakingAi({ok:false,mode,message:e instanceof Error?e.message:undefined,status:(e as {status?:number}).status});
+  if((e as {refund?:boolean}).refund!==false)returnSpeakingCall(day);throw e;
+ }
 }
 const fine=(v:unknown,max:number)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
-const badShape=()=>Object.assign(new Error('AI 답변 형식이 맞지 않아요. 말한 내용은 남아 있으니 다시 시도해 주세요.'),{refund:false});
+/** 받은 답의 모양이 틀리면 그것도 연결 실패로 적는다(앞서 적은 성공을 덮는다). */
+const badShape=()=>{const e=Object.assign(new Error('AI 답변 형식이 맞지 않아요. 말한 내용은 남아 있으니 다시 시도해 주세요.'),{refund:false});recordSpeakingAi({ok:false,message:e.message});return e};
 /**
  * BL-44: Korean lines under Japanese feedback. Taken only for a Japanese topic and only when each is a fine string,
  * so an app newer than the server (no lines yet) and a broken line both still show the feedback, just without that line.
@@ -53,7 +62,9 @@ export type SpeakingCoachResult={feedback:SpeakingFeedback;verdict:SpeakingVerdi
  /** 11/16, only from a new server and only when topicId was sent. structureCheck: one per guide part, in order. */
  guideKey?:GuideKey;structureCheck?:StructureCheckItem[];interviewerAsk?:string;
  /** 11/16 Japanese furigana. improvedRuby joins to improved, answerRuby to the answer text that was sent. */
- improvedRuby?:RubySeg[];answerRuby?:RubySeg[]};
+ improvedRuby?:RubySeg[];answerRuby?:RubySeg[];
+ /** 11/19 링크 질문만(원문 맥락을 보냈을 때): 원문과 다르게 기억한 것, 많아야 3개. 없거나 빈 배열이면 칸이 없다. */
+ factCheck?:string[]};
 /** The model answer. parts: labelled paragraphs of the topic guide (with ruby for Japanese); model is them joined, as before. */
 export type SpeakingModelAnswer={model:string;modelKo?:string;guideKey?:GuideKey;parts?:ArchiveModelPart[];modelRuby?:RubySeg[]};
 /** Request body fields from the style: undefined left out, ruby asked for Japanese. Without new fields this is the old body. */
@@ -105,12 +116,19 @@ export function clipPrevious(text:string):string{
  * previous: the last attempt's improved answer (see clipPrevious), sent only when there is one.
  * answerRuby (Japanese) joins to exactly the answer passed here; show it only where that same text is shown.
  */
+/**
+ * 11/19(#CD2FB): 링크로 만든 질문(그 묶음 id)이면, 질문을 만든 원문의 제목·요약을 sourceContext로 같이 보낸다.
+ * 링크 질문이 아니거나 보관함을 읽지 못하면 아무것도 붙이지 않는다(예전 요청 그대로). 옛 서버는 모르는 칸을 무시한다.
+ */
+async function sourceBody(topicId?:string):Promise<{sourceContext?:SourceContext}>{
+ try{const c=await linkSourceFor(topicId);return c&&validSourceContext(c)?{sourceContext:c}:{}}catch{return {}}
+}
 export async function coachSpeakingAnswer(day:string,question:string,answer:string,style:SpeakingCoachStyle={},previous?:string):Promise<SpeakingCoachResult>{
- const prev=typeof previous==='string'&&previous.trim()?clipPrevious(previous):undefined;
- const d=await call(day,{mode:'feedback',question,answer,...styleBody(style),v:2,...(prev?{previous:prev}:{})});
+ const prev=typeof previous==='string'&&previous.trim()?clipPrevious(previous):undefined,src=await sourceBody(style.topicId);
+ const d=await call(day,{mode:'feedback',question,answer,...styleBody(style),v:2,...(prev?{previous:prev}:{}),...src});
  if(!fine(d?.good,400)||!fine(d?.missed,400)||!fine(d?.followUp,150)||typeof d?.relevant!=='boolean'||typeof d?.repetitive!=='boolean')throw badShape();
- const v2=v2Fields(d,style,!!prev);
- return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2,...guideFields(d,style,answer,v2.improved)};
+ const v2=v2Fields(d,style,!!prev),facts=src.sourceContext?cleanFactCheck(d?.factCheck):undefined;
+ return {feedback:{good:d.good,missed:d.missed,followUp:d.followUp,...koLines(d,style)},verdict:{relevant:d.relevant,repetitive:d.repetitive},...v2,...guideFields(d,style,answer,v2.improved),...(facts?.length?{factCheck:facts}:{})};
 }
 /**
  * A fixed model answer for one question (asked once per question; counts as one AI call). modelKo only for Japanese.
@@ -118,8 +136,8 @@ export async function coachSpeakingAnswer(day:string,question:string,answer:stri
  * projects: 내 프로젝트 설명 notes, so the model answer can use them.
  */
 export async function askModelAnswer(day:string,question:string,style:SpeakingCoachStyle={},projects?:string[]):Promise<SpeakingModelAnswer>{
- const proj=style.topicId?cleanProjects(projects):undefined;
- const d=await call(day,{mode:'model',question,...styleBody(style),...(proj?{projects:proj}:{})});
+ const proj=style.topicId?cleanProjects(projects):undefined,src=await sourceBody(style.topicId);
+ const d=await call(day,{mode:'model',question,...styleBody(style),...(proj?{projects:proj}:{}),...src});
  if(!fine(d?.model,1500))throw badShape();
  const out:SpeakingModelAnswer={model:d.model,...(style.language==='ja-JP'&&fine(d?.modelKo,300)?{modelKo:d.modelKo}:{})};
  if(style.topicId){
@@ -168,20 +186,36 @@ export function clipQuestionSource(text:string,limit=QUESTIONS_SOURCE_MAX):strin
  * 11/15 링크로 질문 만들기: 기기에서 확보한 원문(유튜브 자막·붙여 넣은 글)으로 질문 3|5|10개와 짧은 묶음 제목을 받는다. AI 호출 1회.
  * 옛 서버는 모르는 모드(400 '요청을 확인해 주세요.')나 긴 본문(413)을 AI 전에 거절하므로, 그때는 횟수를 돌려주고 "준비 중" 안내를 낸다.
  */
-export async function askLinkQuestions(day:string,input:{source:string;count:QuestionCount;language?:SpeakingLanguage;title?:string}):Promise<{title:string;questions:string[]}>{
+export async function askLinkQuestions(day:string,input:{source:string;count:QuestionCount;language?:SpeakingLanguage;title?:string}):Promise<{title:string;questions:string[];summary?:string}>{
  const source=clipQuestionSource(input.source);
  if(source.length<QUESTIONS_MIN_SOURCE)throw new Error('내용이 너무 짧아요. 글을 조금 더 붙여 넣어 주세요.');
  if(!isQuestionCount(input.count))throw new Error('질문 개수를 골라 주세요.');
  const title=input.title?.trim().slice(0,QUESTIONS_MAX.sourceTitle);
  let d:any;
- try{d=await call(day,{mode:'questions',source,count:input.count,...(input.language?{language:input.language}:{}),...(title?{title}:{})})}
+ try{d=await call(day,{mode:'questions',source,count:input.count,summary:true,...(input.language?{language:input.language}:{}),...(title?{title}:{})})}
  catch(e){
   const status=(e as {status?:number}).status;
   if(status===413||(status===400&&(e as Error).message==='요청을 확인해 주세요.')){returnSpeakingCall(day);throw Object.assign(new Error(QUESTIONS_NOT_READY),{notReady:true})}
   throw e;
  }
  if(!fine(d?.title,QUESTIONS_MAX.title)||!Array.isArray(d?.questions)||d.questions.length!==input.count||!d.questions.every((q:unknown)=>fine(q,QUESTIONS_MAX.question)))throw badShape();
- return {title:d.title.trim(),questions:d.questions.map((q:string)=>q.trim())};
+ // 11/19: 새 서버는 원문 요약(summary)도 준다. 옛 서버·틀린 요약이면 없이(앱이 원문 발췌로 대신한다).
+ return {title:d.title.trim(),questions:d.questions.map((q:string)=>q.trim()),...(fine(d?.summary,SOURCE_SUMMARY_MAX)?{summary:d.summary.trim()}:{})};
+}
+/**
+ * 11/19 자막을 기기에서 못 가져온 유튜브: 서버가 Gemini에게 영상을 보여 주고 내용 노트를 받는다(AI 호출 1회).
+ * 옛 서버(모르는 모드 400 '요청을 확인해 주세요.')면 횟수를 돌려주고 null — 화면은 예전처럼 "붙여 넣어 주세요"를 낸다.
+ */
+export async function askVideoNotes(day:string,videoId:string):Promise<{title:string;text:string}|null>{
+ let d:any;
+ try{d=await call(day,{mode:'video',videoId})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ if(!fine(d?.text,6000)||typeof d?.title!=='string')throw badShape();
+ return {title:d.title.trim().slice(0,80),text:d.text.trim()};
 }
 /** 11/16 질문 읽어 주기: 질문 글이 이보다 길면 서버에 보내지 않는다(서버 SPEAK_MAX와 같은 값). */
 export const QUESTION_SPEECH_MAX=SPEAK_MAX;

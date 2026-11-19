@@ -1,6 +1,9 @@
 import {emptyDay} from '../lib/routineModel';
 import {timeWallet} from '../lib/timeWallet';
-import {timeUseStatus} from '../lib/timeUseStatus';
+import {timeUseStatus as shipped} from '../lib/timeUseStatus';
+/** 11/19: 빌드 70은 관문을 숨긴다(GATE_ENABLED=false). 아래 예전 관문 검사는 다시 켤 때를 위해 true로 불러 그대로 둔다. */
+const load=(enabled:boolean):typeof shipped=>{let f:any;jest.isolateModules(()=>{jest.doMock('../lib/useGate',()=>({GATE_ENABLED:enabled}));f=require('../lib/timeUseStatus').timeUseStatus;});return f;};
+const timeUseStatus=load(true);
 const key='2026-11-11',now=new Date(2026,10,11,12).getTime();
 const day={...emptyDay(),paid:{morning:10,words:20,gym:0}};
 const base:any={supported:true,authorized:true,enabled:true,rewardMode:true,day:key,morningComplete:true,policyVersion:2,usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0,grantedMinutes:30,consumedMinutes:0,locked:true};
@@ -35,4 +38,10 @@ test('an unmet local first-study gate suppresses the pass invitation while nativ
 });
 test('emergency access is labelled separately even without earned minutes',()=>{
  expect(view({usingRewards:false,consumedMinutes:30,emergencyUntil:now+60000,locked:false})).toMatchObject({on:false,totalMinutes:0,gateReady:false,access:'긴급 해제로 제한 앱 열림'});
+});
+
+test('11/19 shipped build (gate hidden): an old gate value on the phone never shows gate waiting or a pass',()=>{
+ const show=(patch={})=>{const native={...base,...patch};return shipped(timeWallet(day,key,native,now),key,native,now)};
+ expect(show()).toMatchObject({on:true,totalMinutes:30,gateActive:false,passLeft:0,gateReady:false,access:'잠금 상태 확인 중 · 제한 앱 잠김'});
+ expect(show({passMinutesLeft:10,locked:false})).toMatchObject({gateActive:false,passLeft:0,access:'제한 앱 열림'});
 });

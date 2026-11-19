@@ -20,7 +20,7 @@ import { advanceBoriGrowth } from "../../lib/boriGrowth";
 import { isCloudAccount,latestRoutineBackup,uploadRoutineBackup } from "../../lib/routineBackup";
 import { AUTO_BACKUP_RETRY_MS,autoBackupDue } from "../../lib/routineBackupPolicy";
 import { migrateN3Deck, mergeStudyDeck } from "../../lib/n3Deck";
-import {advanceHabitOrder,initializeHabitOrder} from '../../lib/habitOrder';
+import {advanceHabitOrder,initializeHabitOrder,retireHabitGoals} from '../../lib/habitOrder';
 import {wordDailyCap} from '../../lib/studyRewards';
 import {reconcileMoneyRewards} from '../../lib/moneyRewards';
 import {reconcileEmergency} from '../../lib/emergencyUnlock';
@@ -119,7 +119,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       if (migrated !== saved && raw && !await AsyncStorage.getItem(`${key}.backup.n3-unified.v1`)) {
         await AsyncStorage.setItem(`${key}.backup.n3-unified.v1`, raw);
       }
-      const grown = initializeHabitOrder(reconcileStudyExclusions(reconcileAdditionalRewards(settleMorningWords(settleBookTimer(migrateDailyPlan(advanceBoriGrowth(migrated, routineDay()))),routineDay()),routineDay()),routineDay()),routineDay());
+      const grown = initializeHabitOrder(reconcileStudyExclusions(reconcileAdditionalRewards(settleMorningWords(settleBookTimer(migrateDailyPlan(retireHabitGoals(advanceBoriGrowth(migrated, routineDay())))),routineDay()),routineDay()),routineDay()),routineDay());
       if (recovered||grown !== parsed) await AsyncStorage.setItem(key, JSON.stringify(grown));
       if (!alive.current||!live) return;
       if(recovered){lastBackedUp.current=grown;setBackupState({busy:false,lastAt:recovered.createdAt,error:null});}

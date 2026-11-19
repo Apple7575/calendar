@@ -49,33 +49,33 @@ test('during a rest the switch starts reward use',async()=>{
 });
 test('the switch pays from the saved record while a word answer is still saving',async()=>{const key=mockContext.dayKey;mockContext.saved={...mockContext.data,days:{...mockContext.data.days,[key]:{...mockContext.data.days[key],paid:{morning:10,words:15,gym:0}}}};let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle))});await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));expect((syncRoutineRewards as jest.Mock).mock.calls[0][1].words).toBe(15);await renderer.act(async()=>tree.unmount());});
 
-test.each([{}, {inline:true}, {toolbar:true}])('ON shows a separate gate waiting status and preserved total balance: %j',async props=>{
+// 11/19: 관문(입장 체크)을 숨긴 빌드(GATE_ENABLED=false). 폰에 예전 관문 값이 남아 있어도 화면·켜기는 관문 없이 동작한다.
+test.each([{}, {inline:true}, {toolbar:true}])('ON never shows a gate waiting status or pass line, with the total balance kept: %j',async props=>{
  Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0});
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,props))});
  const text=JSON.stringify(tree.toJSON());
- expect(text).toContain('입장 체크 전 · 제한 앱 잠김');expect(text).toContain('남은 총 시간');
+ expect(text).not.toContain('입장 체크');expect(text).not.toContain('입장권');expect(text).toContain('남은 총 시간');
  expect(tree.root.findByType(Switch).props.value).toBe(true);
  expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
 });
 
-test('home toolbar exposes a gate action while preserving its pause switch',async()=>{
+test('home toolbar has no gate action; its switch still pauses',async()=>{
  Object.assign(mockContext.native,{usingRewards:true,supportsUseGate:true,useGate:true,passMinutesLeft:0});
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
- const gate=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='입장 체크하기'&&typeof n.props.onPress==='function')[0];
- expect(gate).toBeTruthy();await renderer.act(async()=>gate.props.onPress());
- expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:false,day:mockContext.dayKey,accountId:'home-owner'}});expect(runScreenTimeAction).not.toHaveBeenCalledWith('startRewardUse');
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='입장 체크하기')).toHaveLength(0);
  await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(false));expect(runScreenTimeAction).toHaveBeenCalledWith('pauseRewardUse');
- await renderer.act(async()=>tree.unmount());
+ expect(mockNavigate).not.toHaveBeenCalled();await renderer.act(async()=>tree.unmount());
 });
 
-test('home OFF to ON verifies native preparation and enters the gate directly with owned cancellation',async()=>{
+test('home OFF to ON is a plain start: no gate, and a still-locked phone is not turned back off (no "toggle twice")',async()=>{
  Object.assign(mockContext.native,{usingRewards:false,supportsUseGate:true,useGate:true,passMinutesLeft:0});
- (runScreenTimeAction as jest.Mock).mockImplementation(async action=>{if(action==='startRewardUse')mockContext.native={...mockContext.native,usingRewards:true}});
+ (runScreenTimeAction as jest.Mock).mockImplementation(async action=>{if(action==='startRewardUse')mockContext.native={...mockContext.native,usingRewards:true,locked:true}});
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
  await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
- expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:true,day:mockContext.dayKey,accountId:'home-owner'}});
- expect(JSON.stringify(tree.toJSON())).toContain('입장 체크 전 · 제한 앱 잠김');expect(runScreenTimeAction).not.toHaveBeenCalledWith('startPass');
+ expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');expect(runScreenTimeAction).not.toHaveBeenCalledWith('pauseRewardUse');
+ expect(mockNavigate).not.toHaveBeenCalledWith('UseGate',expect.anything());
+ expect(tree.root.findByType(Switch).props.value).toBe(true);expect(JSON.stringify(tree.toJSON())).not.toContain('입장 체크');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -85,6 +85,13 @@ test('an unconfirmed native start never navigates to the gate or paints a succes
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
  await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
  expect(mockNavigate).not.toHaveBeenCalledWith('UseGate',expect.anything());expect(tree.root.findByType(Switch).props.value).toBe(false);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('the wallet switch-only variant shows just the name and the switch',async()=>{
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{switchOnly:true}))});
+ const text=JSON.stringify(tree.toJSON());expect(text).toContain('시간 사용');expect(text).not.toContain('남은 총 시간');
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');
  await renderer.act(async()=>tree.unmount());
 });
 

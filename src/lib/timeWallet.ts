@@ -19,7 +19,28 @@ export function timeWallet(day:Day,key:string,native:ScreenTimeStatus|null,now=D
  const reason=connected&&typeof native?.emergencyUntil==='number'&&native.emergencyUntil>now?'긴급 해제 중':!connected?'제한 앱 연결 전':!current?'오늘 잔액 확인 중':!morning?'아침 루틴을 마치면 사용 가능':native?.sleepLocked?'취침 준비 시간':focus?'집중 시간':balance===0?'사용 시간을 모두 썼어요':paused?'모은 시간 사용 대기':native?.locked?'잠금 상태 확인 중':'지금 사용할 수 있어요';
  // Pausing use shields apps but does not remove the balance that can be resumed.
  const usable=!!current&&morning&&!priorityBlocked&&!native?.sleepLocked&&!focus&&(!native?.locked||paused);
- return {connected,localEarned:earned(day),credited,used,balance,available:usable?balance:0,held:usable?0:balance,pending:Math.max(0,earned(day)-credited-(current?(native!.penaltyMinutes??0)+(native!.debtMinutes??0)+(native!.videoUseMinutes??0):0)),reason:connected&&morning&&priorityBlocked?'1순위 공부를 작게 시작하면 사용 가능':reason,morning,paused};
+ return {connected,current,localEarned:earned(day),credited,used,balance,available:usable?balance:0,held:usable?0:balance,pending:Math.max(0,earned(day)-credited-(current?(native!.penaltyMinutes??0)+(native!.debtMinutes??0)+(native!.videoUseMinutes??0):0)),reason:connected&&morning&&priorityBlocked?'1순위 공부를 작게 시작하면 사용 가능':reason,morning,paused};
+}
+
+/**
+ * #CUZRL(11/19): 폰은 반영 = max(0, 보낸 보상 − 벌점 − 넘어온 빚 − 앱 안 영상), 잔액 = max(0, 반영 − 쓴 시간)으로 센다
+ * (ScreenTimeStorage.netGranted). 시간을 쓴 뒤 벌점이 들어오거나, 벌점이 모은 시간보다 크면 잔액 0분 아래에 보이지 않는
+ * 부족분이 생기고, 새 보상은 그 부족분을 먼저 채운다. 규칙은 바꾸지 않고 그 부족분을 화면에 쉬운 말로 보여 준다.
+ */
+export function walletShortfall(w:{current?:boolean;credited:number;used:number;balance:number;localEarned:number},native:ScreenTimeStatus|null){
+ const cut=w.current?(native?.penaltyMinutes??0)+(native?.debtMinutes??0)+(native?.videoUseMinutes??0):0;
+ const overUse=Math.max(0,w.used-w.credited);
+ // 반영이 0분이면 폰이 max(0, …)으로 잘라낸 벌점 몫도 새 보상이 먼저 채운다. 폰의 보상 합은 앱 적립 합으로 어림한다.
+ const overCut=w.current&&w.credited===0?Math.max(0,cut-w.localEarned):0;
+ const minutes=overUse+overCut;
+ const formula=overUse>0?`오늘 반영 ${w.credited}분 − 실제 사용 ${w.used}분 = 부족 ${overUse}분 (잔액 ${w.balance}분)`:`오늘 반영 ${w.credited}분 − 실제 사용 ${w.used}분 = 잔액 ${w.balance}분`;
+ if(!minutes)return {minutes,lines:[] as string[],hero:null,formula};
+ const lines=[
+  ...(overUse>0?[`쓴 시간 ${w.used}분이 오늘 반영된 ${w.credited}분보다 ${overUse}분 많아요.`,cut>0?`시간을 쓴 뒤에 벌점·넘어온 부족분·앱 안 영상 ${cut}분이 빠져서 생긴 차이예요.`:'폰이 쓴 시간을 늦게 알려 주면 이렇게 될 수 있어요.']:[]),
+  ...(overCut>0?[`벌점·넘어온 부족분·앱 안 영상 ${cut}분이 모은 ${w.localEarned}분보다 많아서 오늘 반영된 시간이 0분이에요.`]:[]),
+  `새로 모은 시간은 이 ${minutes}분을 먼저 채운 뒤에 잔액으로 쌓여요.`,
+ ];
+ return {minutes,lines,hero:`새로 모은 시간이 부족분 ${minutes}분을 먼저 채우고 있어요`,formula};
 }
 
 /**

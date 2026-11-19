@@ -10,7 +10,7 @@ jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,View}=require('react-native');return {Icon:()=>null,Copy:({children}:any)=>R.createElement(Text,null,children),CardView:({children}:any)=>R.createElement(View,null,children),Action:({label,accessibilityLabel,onPress,disabled}:any)=>R.createElement(Text,{accessibilityLabel:accessibilityLabel??label,onPress:disabled?undefined:onPress,disabled},label)};});
 jest.mock('../features/routine/RadioPodcastUI',()=>({RadioIconButton:({label,onPress,disabled}:any)=>require('react').createElement(require('react-native').Text,{accessibilityLabel:label,onPress:disabled?undefined:onPress,disabled},label)}));
 const mockState:any={status:'idle'},mockSound=jest.fn();
-jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:()=>{},longRadioState:()=>mockState,subscribeLongRadio:()=>()=>{},playWordSound:(...a:any[])=>mockSound(...a)}));
+jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:()=>{},longRadioState:()=>mockState,longRadioClipFraction:()=>0,subscribeLongRadio:()=>()=>{},playWordSound:(...a:any[])=>mockSound(...a)}));
 jest.mock('../../assets/radio/n2SentenceAudio',()=>({n2SentenceAudio:{'n2-01/s003':301},radioPrepAudio:{'prep/n2-01/w01':401}}));
 const mockRoutine:any={};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));

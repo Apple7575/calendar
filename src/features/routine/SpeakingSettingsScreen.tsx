@@ -5,6 +5,7 @@ import {furiganaLevel,setFuriganaLevel,setStructureChips,showsStructureChips} fr
 import {FuriganaPicker} from './speaking/QuestionMoreMenu';
 import {archiveBroken,archiveSaveFailed,deleteAudio,exportArchive,markExported,storageUsage,updateArchive,useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {audioBytes,sizeLabel} from '../../lib/speakingHistoryText';
+import {aiStatusLines,useSpeakingAiStatus} from '../../lib/speakingAiStatus';
 import {RootScreenProps} from '../../navigation/types';
 import {space} from '../../theme/tokens';
 import {useTheme} from '../../theme/ThemeContext';
@@ -27,7 +28,7 @@ function RecordingRow({t,onDelete}:{t:ArchiveAttempt;onDelete:()=>Promise<void>}
 
 /** Recording on/off, how much is kept, removing recordings, and taking it all to an SSD. */
 export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSettings'>){
- const {colors:c}=useTheme(),{archive,ready}=useSpeakingArchive();
+ const {colors:c}=useTheme(),{archive,ready}=useSpeakingArchive(),ai=aiStatusLines(useSpeakingAiStatus());
  const [usage,setUsage]=useState<Usage|null>(null),[note,setNote]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const refresh=useCallback(()=>{void storageUsage().then(setUsage).catch(()=>{})},[]);
  useEffect(()=>{refresh()},[refresh,ready]);
@@ -63,6 +64,15 @@ export function SpeakingSettingsScreen({navigation}:RootScreenProps<'SpeakingSet
     <Copy variant="caption" muted>일본어 말하기에서 한자 위에 읽는 법을 작게 붙여요. 단어를 누르면 읽기와 뜻이 나와요.</Copy>
     <FuriganaPicker level={furiganaLevel(archive)} disabled={!ready} onChange={l=>saveSetting(a=>setFuriganaLevel(a,l))}/>
    </View>
+  </CardView>
+  {/* 11/19 #QW5ZK 마지막 AI 연결 결과(이 폰 기록). 확인용 요청은 보내지 않는다. */}
+  <CardView>
+   <Copy variant="section">AI 연결 상태</Copy>
+   <View testID="ai-status" style={{gap:2}}>
+    <Copy variant="label">{ai.title}</Copy>
+    {ai.lines.map((l,i)=><Copy key={i} variant="caption" muted={i>0}>{l}</Copy>)}
+   </View>
+   <Copy variant="caption" muted>마지막으로 AI를 부른 결과예요. 확인하려고 따로 부르지는 않아요(AI 횟수·비용이 들어요).</Copy>
   </CardView>
   <CardView>
    <Copy variant="section">저장한 기록</Copy>

@@ -288,11 +288,18 @@ async function checkMeta(admin: Admin, userId: string, clock: Clock): Promise<vo
   ) as { video_id: string }[];
   if (rows.length === 0) return;
 
-  let token: string;
-  try {
-    token = await accessTokenFor(admin, userId);
-  } catch {
-    return; // google_not_linked: 다음 실행 때 다시
+  // 11/19: 공개 영상 정보라 YouTube API 키(YOUTUBE_API_KEY)가 있으면 그것으로 확인한다. 구글 연결(테스트 모드 7일 만료)과 상관없이
+  // 매일 목록이 채워진다. 키가 없을 때만 예전처럼 사용자 구글 토큰을 쓴다.
+  const apiKey = Deno.env.get("YOUTUBE_API_KEY")?.trim() || "";
+  let token = "";
+  if (!apiKey) {
+    try {
+      token = await accessTokenFor(admin, userId);
+    } catch {
+      // 예전에는 조용히 넘어가서 확인 안 된 영상이 목록에 못 들어가고 실행은 '완료'로 남았다("오늘은 새 영상이 없어요").
+      // 구글 연결이 끊긴 것이니 연결 필요로 남겨 앱이 "유튜브 연결이 필요해요"를 보이게 한다(이미 확인된 영상으로 목록은 만든다).
+      throw new Error(YOUTUBE_SCOPE_ERROR);
+    }
   }
 
   for (const ids of chunks(rows.map((r) => r.video_id), META_BATCH)) {
@@ -303,12 +310,18 @@ async function checkMeta(admin: Admin, userId: string, clock: Clock): Promise<vo
       const url =
         "https://www.googleapis.com/youtube/v3/videos?part=contentDetails,snippet,liveStreamingDetails&maxResults=50&id=" +
         ids.map(encodeURIComponent).join(",");
-      const res = await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${token}` } }, FEED_TIMEOUT_MS);
+      const res = apiKey
+        ? await fetchWithTimeout(url + "&key=" + encodeURIComponent(apiKey), {}, FEED_TIMEOUT_MS)
+        : await fetchWithTimeout(url, { headers: { Authorization: `Bearer ${token}` } }, FEED_TIMEOUT_MS);
       const body = await res.json().catch(() => null);
       if (res.status === 403) {
         // 할당량 초과도 403이라, 그때는 권한 문제로 보지 않고 다음 실행에 다시 한다.
         const reason = body?.error?.errors?.[0]?.reason;
         if (reason === "quotaExceeded" || reason === "rateLimitExceeded" || reason === "dailyLimitExceeded") return;
+        if (apiKey) {
+          console.error("video-curate youtube key", reason ?? res.status);
+          return; // 키 문제(제한·사용 안 함): 사용자 연결 문제가 아니니 다음 실행에 다시
+        }
         scopeMissing = true;
       } else if (!res.ok) return;
       items = Array.isArray(body?.items) ? body.items : [];

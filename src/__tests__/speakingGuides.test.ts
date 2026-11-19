@@ -25,7 +25,7 @@ describe('topic guides (spec section 6, verbatim labels)',()=>{
  test('part labels are the approved ones, in order',()=>{
   expect(SPEAKING_GUIDES.exec.parts).toEqual(['결론 한 문장','경험 하나: 상황·과제','내가 한 일','결과(숫자)','배운 점 · 직무 연결']);
   expect(SPEAKING_GUIDES.tech.parts).toEqual(['한 줄 정의','왜 필요한지 · 원리','장단점 · 트레이드오프','내가 쓴 경험 / 고르는 기준']);
-  expect(SPEAKING_GUIDES.en.parts).toEqual(['Answer first','STAR with "I"','Result in numbers','Why it matters for this role']);
+  expect(SPEAKING_GUIDES.en.parts).toEqual(['Answer first','STAR in first person','Result in numbers','Why it matters for this role']);
   expect(SPEAKING_GUIDES.ja.parts).toEqual(['답 한 문장','이유 하나','짧은 예','마무리']);
   expect(SPEAKING_GUIDES.elec.parts).toEqual(['정의','원리 · 공식(기호 뜻)','기준 · 수치 · 단위','현장 예']);
   expect(SPEAKING_GUIDES.life.parts).toEqual(['내 생각 한 문장','이유','내 경험이나 예','다른 관점 하나','지금 내 결론']);
@@ -309,4 +309,11 @@ describe('new result fields stored with attempts and questions',()=>{
   expect(bad.questions[key]).toMatchObject({model:'m',guideKey:'ja'});expect(bad.questions[key].parts).toBeUndefined();expect(bad.questions[key].modelRuby).toBeUndefined();
   expect(setQuestionRuby(a,key,[{t:'x'}])).toBe(a);
  });
+});
+test('no guide label has a double quote: OpenAI strict schemas reject " in enum strings (11/18 영어 면접 400)',()=>{
+ const all=[...Object.values(SPEAKING_GUIDES),...Object.values(GENERIC_GUIDES)] as any[];
+ const labels=all.flatMap(g=>[...(g.parts??[]),...(g.short??[]),...Object.values(g.variants??{}).flatMap((v:any)=>[...(v.parts??[]),...(v.short??[])])]);
+ expect(labels.length).toBeGreaterThan(10);
+ for(const l of labels)expect(l).not.toContain('"');
+ expect(JSON.stringify(guidedFeedbackProperties(resolveGuide('english-interview',undefined)))).not.toContain('\\"');
 });

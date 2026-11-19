@@ -34,6 +34,7 @@ jest.mock('../features/routine/experience',()=>({
  Segments:({onChange}:{onChange:(id:string)=>void})=>{mockSwitchTo=onChange;return null},
 }));
 jest.mock('../features/routine/FocusStart',()=>({FocusStart:()=>null}));
+jest.mock('../features/routine/focus/FocusStudyEntry',()=>({FocusStudyEntry:()=>null}));
 jest.mock('../features/routine/SpeakingHome',()=>({SpeakingHome:()=>{const R=jest.requireActual('react');R.useEffect(()=>{mockMounts.speak+=1},[]);mockSpeakVisible.push(R.useContext(jest.requireActual('../features/routine/mascotVisibility').MascotVisible));return null}}));
 jest.mock('../features/routine/ContentHome',()=>({ContentHome:()=>null}));
 jest.mock('../features/routine/StreetWordSearch',()=>({StreetWordSearch:()=>null}));

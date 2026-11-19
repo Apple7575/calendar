@@ -24,18 +24,18 @@ export function carryText(c:Carry,today:string){
  return c.penalty===0?[...lines,'벌점은 없었어요. 넘어온 시간·앱 안 영상을 모은 시간으로 다 채우지 못한 만큼이 넘어왔어요.']:lines;
 }
 /** A read-only history: no ledger entries or receipts are created here. */
-export function WalletPenaltyDetails({data,dayKey,native}:{data:RoutineData;dayKey:string;native:ScreenTimeStatus|null}){
+export function WalletPenaltyDetails({data,dayKey,native,todayInTimeline=false}:{data:RoutineData;dayKey:string;native:ScreenTimeStatus|null;/** 11/19 B안: 오늘 벌점 줄은 위 '오늘' 목록에 이미 있어 여기서는 넘어온 까닭·차이만 둔다. */todayInTimeline?:boolean}){
  const details=walletPenaltyDetails(data,dayKey,native),past=pastPenaltyDays(data,dayKey);
- const today=details.rows.length>0||!!details.nativeMinutes||!!details.carriedMinutes;
+ const today=todayInTimeline?!!details.carriedMinutes||(details.mismatch&&details.unexplainedMinutes===0):details.rows.length>0||!!details.nativeMinutes||!!details.carriedMinutes;
  if(!today&&!past.length)return null;
  const c=details.carry;
  return <CardView>
   <Copy variant="heading">벌점·넘어온 시간 기록</Copy>
   {today?<View style={{gap:8}}>
    <Copy weight="700">오늘</Copy>
-   <Copy>{details.nativeMinutes===undefined?'오늘 기기 벌점 합계 확인 중':`오늘 기기 벌점 합계 ${details.nativeMinutes}분`}</Copy>
-   {details.rows.map((row,index)=><PenaltyLine key={row.kind+':'+row.id+':'+index} row={row}/>)}
-   {details.unexplainedMinutes>0?<Copy>{`기기 합계 중 세부 미확인 ${details.unexplainedMinutes}분`}</Copy>:null}
+   {todayInTimeline?null:<Copy>{details.nativeMinutes===undefined?'오늘 기기 벌점 합계 확인 중':`오늘 기기 벌점 합계 ${details.nativeMinutes}분`}</Copy>}
+   {todayInTimeline?null:details.rows.map((row,index)=><PenaltyLine key={row.kind+':'+row.id+':'+index} row={row}/>)}
+   {!todayInTimeline&&details.unexplainedMinutes>0?<Copy>{`기기 합계 중 세부 미확인 ${details.unexplainedMinutes}분`}</Copy>:null}
    {details.mismatch&&details.unexplainedMinutes===0?<Copy>{`앱 기록 합계 ${details.recordedMinutes}분과 기기 합계가 달라요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
    {details.carriedMinutes===undefined?<Copy>어제에서 넘어온 분은 기기 확인 중</Copy>:details.carriedMinutes>0?<View style={{gap:1}}>
     <Copy>{`어제에서 넘어온 부족분 ${details.carriedMinutes}분 · 오늘 벌점과 별도예요`}</Copy>

@@ -1,6 +1,6 @@
 import {Rating} from 'ts-fsrs';
 import {addDeck,answerWord,emptyData,getDay,planStudy,routineDay} from '../lib/routineModel';
-import {advanceHabitOrder,HabitGoal,initializeHabitOrder,saveHabitOrderPolicy,validHabitSequence} from '../lib/habitOrder';
+import {advanceHabitOrder,DEFAULT_HABIT_ORDER,retireHabitGoals,HabitGoal,initializeHabitOrder,saveHabitOrderPolicy,validHabitSequence} from '../lib/habitOrder';
 import {saveBookNote,settleBookTimer,startBookTimer,startBookBreak} from '../lib/bookStudy';
 import {canUndoStudy,undoStudyAnswer,validateStudyState} from '../lib/studyHistory';
 const now=new Date(2026,10,1,9),key=routineDay(now),sequence:HabitGoal[]=['focus:전기공사기사 실기','focus:수능','words'];
@@ -37,4 +37,11 @@ test('undo reverses the final vocabulary reward and order bonus together; gradin
 });
 test('sequence validation supports a custom subject while blocking duplicate or ambiguous focus steps',()=>{
  expect(validHabitSequence(['focus:수학 기출','words'])).toBe(true);expect(validHabitSequence(['morning','words'])).toBe(false);expect(validHabitSequence(['book','focus:수능'])).toBe(false);expect(validHabitSequence(['focus:수능','focus:수능'])).toBe(false);
+});
+test('수능 is gone from the default order and dropped from a saved order when the rest still works',()=>{
+ expect(DEFAULT_HABIT_ORDER).toEqual(['morning','focus:전기공사기사 실기','words']);
+ const saved={...seed(),habitOrderPolicy:{enabled:true,sequence:['morning','focus:전기공사기사 실기','focus:수능','words'] as HabitGoal[]}};
+ expect(retireHabitGoals(saved).habitOrderPolicy?.sequence).toEqual(['morning','focus:전기공사기사 실기','words']);
+ const only={...seed(),habitOrderPolicy:{enabled:true,sequence:['focus:수능','words'] as HabitGoal[]}};
+ expect(retireHabitGoals(only).habitOrderPolicy?.sequence).toEqual(['focus:수능','words']);
 });

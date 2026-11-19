@@ -40,7 +40,7 @@ let lastDur = 0, bufferSince = 0, loadingSince = 0, retried = -1, moved = false;
 /** Watchdog skips in a row (reset by real progress or a user action), and when the silent loop was last retried. */
 let skips = 0, keepRetryAt = 0;
 /** ⏮ 판단용: 지금 문장에서 들은 자리(ms). 가짜 소리는 위치를 알려 주지 않아 재생 시작 시각(fakeAt)으로 잰다. */
-let clipPos = 0, fakeAt = 0;
+let clipPos = 0, clipDur = 0, fakeAt = 0;
 /** Why the program last stopped: 'finished' = played to the end; 'failed' = nothing more would play; 'stuck' = the watchdog gave up (paused, not finished). null while on. */
 export type LongRadioEndReason = 'finished' | 'failed' | 'stuck' | null;
 let endReason: LongRadioEndReason = null;
@@ -219,7 +219,7 @@ function watch(sound: AudioType.Sound, at: number, token: number, maxMs?: number
     // 상태 알림은 1초에 4번 온다. 재생·불러오기 표시가 실제로 바뀔 때만 알린다(화면 다시 그리기 줄이기).
     if(typeof s.isPlaying==='boolean'){const wasPlaying=mediaPlaying,wasLoading=mediaLoading;mediaPlaying=s.isPlaying;if(s.isPlaying||s.isBuffering||!mediaLoading)mediaLoading=!!s.isBuffering;if(mediaPlaying!==wasPlaying||mediaLoading!==wasLoading)changed()}
     const now = Date.now(), pos = s.positionMillis;
-    if (typeof s.durationMillis === 'number' && s.durationMillis > 0) lastDur = s.durationMillis;
+    if (typeof s.durationMillis === 'number' && s.durationMillis > 0) { lastDur = s.durationMillis; clipDur = s.durationMillis; }
     if (pos !== lastPos) {
       if (loadingSince && pos > 0) { note('first-pos', `${pos}ms`); loadingSince = 0; retried = -1; }
       if (pos > 0) { moved = true; skips = 0; }
@@ -285,7 +285,7 @@ async function playClip(sound: AudioType.Sound, at: number, token: number, maxMs
     const result = await until(sound.playAsync(), token);
     if (result === CANCELLED || token !== run) return true;
     note('play', result ? (result.isLoaded ? `playing=${result.isPlaying} buffering=${result.isBuffering}` : 'not-loaded') : 'sent');
-    if (maxMs !== undefined) { loadingSince = 0; fakeAt = Date.now(); } // a fake clip never reports a position
+    if (maxMs !== undefined) { loadingSince = 0; fakeAt = Date.now(); clipDur = maxMs; } // a fake clip never reports a position
     playedAny=true;mediaPlaying=!!(result?.isLoaded&&result.isPlaying);mediaLoading=false;mediaError=null;changed();startDog(token);
     if(result&&(!result.isLoaded||(!result.isPlaying&&!result.isBuffering))){note('play-stopped');stalled=true;void pauseLongRadio()}
     return true;
@@ -296,7 +296,7 @@ async function playClip(sound: AudioType.Sound, at: number, token: number, maxMs
 }
 async function playPrepared(p: Prepared, token: number) {
   if (token !== run) { quiet(p.sound); return; }
-  index = p.at; between = false; clipPos = 0; fakeAt = 0; mediaLoading = true; mediaPlaying = false; changed();
+  index = p.at; between = false; clipPos = 0; clipDur = 0; fakeAt = 0; mediaLoading = true; mediaPlaying = false; changed();
   note('next-ready', `#${p.at}`);
   clip = p.sound; clipFake = false;
   if (await playClip(p.sound, p.at, token)) return;
@@ -306,7 +306,7 @@ async function playPrepared(p: Prepared, token: number) {
 async function playFrom(start: number, token: number) {
   for (let i = start; i < queue.length; i++) {
     if (token !== run) return;
-    index = i; between = false; clipPos = 0; fakeAt = 0; mediaLoading=true;mediaPlaying=false;loadingSince=Date.now();changed();
+    index = i; between = false; clipPos = 0; clipDur = 0; fakeAt = 0; mediaLoading=true;mediaPlaying=false;loadingSince=Date.now();changed();
     note('load', `#${i}`);
     let found: LongClip | null = null;
     try { const r = await until(Promise.resolve(resolver(queue[i])), token); if (r === CANCELLED) return; found = r; } catch { found = null; }
@@ -340,7 +340,7 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
     play:()=>mediaTransport(resumeLongRadio,'playing'),pause:()=>mediaTransport(pauseLongRadio,'paused'),
     next:()=>mediaTransport(()=>seekLongRadio(index+1),'playing'),previous:()=>mediaTransport(previousLongRadio,'playing'),stop:()=>mediaTransport(stopLongRadio,'idle')});
   const mediaSession=media;
-  queue = sentences; resolver = resolve; keepSource = keepalive; playedAny = false; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; clipPos = 0; fakeAt = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  queue = sentences; resolver = resolve; keepSource = keepalive; playedAny = false; retried = -1; skips = 0; keepRetryAt = 0; endReason = null; loadingSince = 0; clipPos = 0; clipDur = 0; fakeAt = 0; index = Math.min(Math.max(from, 0), sentences.length - 1); status = 'playing'; stalled = false; keepFailed = false;between=false;mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('start', `${sentences.length} sentences`);
   return command(async()=>{
     try{if(await until(mediaSession.ready,token)===CANCELLED)return}catch{if(token===run){status='idle';mediaLoading=false;mediaError='이전 라디오를 멈추지 못했어요. 다시 시작해 주세요.';changed()}return}
@@ -358,7 +358,7 @@ export function startLongRadio(sentences: readonly LongSentence[], resolve: Long
 export function seekLongRadio(to: number) {
   if (status === 'idle' || to < 0 || to >= queue.length) return Promise.resolve();
   const token = bump();
-  status = 'playing'; stalled = false;between=false;retried=-1;skips=0;endReason=null;index=to;clipPos=0;fakeAt=0;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
+  status = 'playing'; stalled = false;between=false;retried=-1;skips=0;endReason=null;index=to;clipPos=0;clipDur=0;fakeAt=0;loadingSince=Date.now();mediaPlaying=false;mediaLoading=true;mediaError=null;changed();
   note('seek', `#${to}`);startDog(token);
   return command(async()=>{if(token!==run)return;await setAlive(true);if(token!==run)return;await soft(keep?.playAsync());await unloadClip();if(token===run)await playFrom(to,token)});
 }
@@ -368,6 +368,16 @@ export function longRadioElapsedMs(now = Date.now()) {
   if (status === 'idle' || between) return 0;
   if (clipFake) return fakeAt ? Math.max(0, now - fakeAt) : clipPos;
   return Math.max(0, clipPos);
+}
+/**
+ * #LJ2AU 진행 막대·시간용: 지금 문장에서 들은 비율 0..1. 문장이 끝나 다음을 부르는 사이는 1(뒤로 튀지 않게),
+ * 길이를 아직 모르면 0. 화면이 재생 중에 짧은 간격으로 읽는다(위치마다 알림을 보내지 않아 다시 그리기를 늘리지 않는다).
+ */
+export function longRadioClipFraction(now = Date.now()) {
+  if (status === 'idle') return 0;
+  if (between) return 1;
+  if (!(clipDur > 0)) return 0;
+  return Math.min(Math.max(longRadioElapsedMs(now) / clipDur, 0), 1);
 }
 /** ⏮ (전체 플레이어·잠금화면 공통): 2초 넘게 들었으면 지금 문장 처음부터, 아니면 이전 문장. 첫 문장이면 처음부터. */
 export function previousLongRadio() {

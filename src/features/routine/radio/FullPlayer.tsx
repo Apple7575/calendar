@@ -1,8 +1,9 @@
-import React,{useMemo,useRef,useState} from 'react';
-import {Animated,PanResponder,Pressable,StyleSheet,Switch,Text,View,type GestureResponderEvent,type LayoutChangeEvent} from 'react-native';
+import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {Animated,PanResponder,Pressable,StyleSheet,Switch,Text,View,type GestureResponderEvent,type GestureResponderHandlers,type LayoutChangeEvent} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {LongProgram} from '../../../lib/longRadio';
+import {longRadioClipFraction} from '../../../lib/longRadioPlayer';
 import {ThemeOverride} from '../../../theme/ThemeContext';
 import {getTheme} from '../../../theme/themes';
 import {podcastTheme} from '../podcastTheme';
@@ -28,8 +29,8 @@ export function PlayerShell({program,tint,theme=DARK,children}:{program?:LongPro
  </View></ThemeOverride>;
 }
 
-/** 문장 경계마다 끊긴 진행 막대(애플 챕터 막대). 누르거나 끌어서 그 문장으로. */
-export function SegmentBar({index,total,unit,disabled,onSeek}:{index:number;total:number;unit:string;disabled:boolean;onSeek:(i:number)=>void}){
+/** 문장 경계마다 끊긴 진행 막대(애플 챕터 막대). 누르거나 끌어서 그 문장으로. 지금 문장 칸은 들은 만큼(within 0..1) 찬다. */
+export function SegmentBar({index,total,unit,disabled,onSeek,within=0}:{index:number;total:number;unit:string;disabled:boolean;onSeek:(i:number)=>void;/** 지금 문장에서 들은 비율(#LJ2AU) */within?:number}){
  const width=useRef(0),[preview,setPreview]=useState<number|null>(null),bounds=useMemo(()=>segmentBounds(total),[total]);
  const at=(e:GestureResponderEvent)=>{const w=width.current;if(!w||!total)return index;const r=Math.min(Math.max(e.nativeEvent.locationX/w,0),.9999);return Math.min(Math.floor(r*total),total-1)};
  const shown=preview??index;
@@ -42,7 +43,7 @@ export function SegmentBar({index,total,unit,disabled,onSeek}:{index:number;tota
   style={s.segTouch}>
   <View pointerEvents="none" style={s.seg}>
    {bounds.slice(1).map((end,i)=>{const start=bounds[i];return <View key={i} style={[s.segPart,{flex:end-start}]}>
-    {i<shown?<View style={[StyleSheet.absoluteFill,s.segOn]}/>:i===shown?<View style={[s.segOn,{position:'absolute',left:0,top:0,bottom:0,width:'45%'}]}/>:null}
+    {i<shown?<View style={[StyleSheet.absoluteFill,s.segOn]}/>:i===shown?<View testID="segment-now" style={[s.segOn,{position:'absolute',left:0,top:0,bottom:0,width:`${preview===null?Math.round(Math.min(Math.max(within,0),1)*100):0}%`}]}/>:null}
    </View>})}
   </View>
  </View>;
@@ -87,6 +88,20 @@ function BottomIcon({label,icon,on,onPress}:{label:string;icon:IconName;on:boole
  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{selected:on}} onPress={onPress} style={[s.bottomIcon,on?{backgroundColor:'rgba(255,255,255,0.22)'}:null]}><Icon name={icon} size={21} color={SOFT}/></Pressable>;
 }
 
+/** 재생 중 지금 문장에서 들은 비율을 짧은 간격으로 읽는다(#LJ2AU). 문장이 바뀌면 0부터. 멈춤이면 멈춘 자리 한 번. */
+export const CLIP_TICK_MS=250;
+export function useClipFraction(index:number,playing:boolean){
+ const [within,setWithin]=useState(()=>longRadioClipFraction());
+ useEffect(()=>{
+  const read=()=>setWithin(longRadioClipFraction());
+  read();
+  if(!playing)return;
+  const timer=setInterval(read,CLIP_TICK_MS);
+  return()=>clearInterval(timer);
+ },[index,playing]);
+ return within;
+}
+
 export type DockView='listen'|'queue'|'transcript';
 export type PlayerDockProps={program:LongProgram;index:number;playing:boolean;rate:number;busy:boolean;canStart:boolean;view:DockView;sleep:SleepTimer;
  showKo:boolean;showReading:boolean;onKo:(v:boolean)=>void;onReading?:(v:boolean)=>void;
@@ -94,9 +109,10 @@ export type PlayerDockProps={program:LongProgram;index:number;playing:boolean;ra
 
 /** 진행 막대 · 시간 · 버튼 줄(1× · 이전 · ▶❚❚ · 다음 · 잠자기) · 맨 아래 줄(대본 · 따라 말하기 · 보기 설정 · 대기열). */
 export function PlayerDock(p:PlayerDockProps){
- const unit=p.program.unit??'문장',total=p.program.sentences.length,clock=playerClock(p.program,p.index),canMove=p.canStart&&!p.busy;
+ const within=useClipFraction(p.index,p.playing);
+ const unit=p.program.unit??'문장',total=p.program.sentences.length,clock=playerClock(p.program,p.index,within),canMove=p.canStart&&!p.busy;
  return <View style={s.dock}>
-  <SegmentBar index={p.index} total={total} unit={unit} disabled={!canMove} onSeek={p.onSeek}/>
+  <SegmentBar index={p.index} total={total} unit={unit} disabled={!canMove} onSeek={p.onSeek} within={within}/>
   <View style={s.times}><Text style={s.time}>{clock.elapsed}</Text><Text style={s.time}>{clock.remaining}</Text></View>
   <View style={s.ctrls}>
    <View style={s.sideL}><SpeedBubble rate={p.rate} disabled={p.busy} onChange={p.onRate}/></View>
@@ -126,10 +142,13 @@ export function useMinimizeGesture(onCollapse:()=>void){
  }),[y]);
  return {y,handlers:pan.panHandlers};
 }
-/** 손잡이 줄(손잡이 + 위 내용)을 아래로 쓸어 접는 영역. 전체 플레이어와 대본이 같이 쓴다. */
-export function MinimizeArea({onCollapse,children}:{onCollapse:()=>void;children:React.ReactNode}){
+/**
+ * 시트 전체(위 카드·목록·아래 컨트롤)를 손잡이 끌기에 맞춰 같이 내린다(#DAWRU). 끌기 손잡이는 children에 받은 handlers를 붙인 영역만.
+ * 80px 넘게 또는 빠르게 쓸면 접기, 아니면 제자리로.
+ */
+export function MinimizeSheet({onCollapse,children}:{onCollapse:()=>void;children:(drag:GestureResponderHandlers)=>React.ReactNode}){
  const {y,handlers}=useMinimizeGesture(onCollapse);
- return <Animated.View testID="player-drag" {...handlers} style={{transform:[{translateY:y}]}}>{children}</Animated.View>;
+ return <Animated.View testID="player-sheet" style={{flex:1,transform:[{translateY:y}]}}>{children(handlers)}</Animated.View>;
 }
 export function Handle({onCollapse}:{onCollapse:()=>void}){
  return <Pressable testID="player-handle" accessibilityRole="button" accessibilityLabel="플레이어 접기" accessibilityHint="아래로 쓸어 내려도 접혀요" onPress={onCollapse} hitSlop={{top:10,bottom:10,left:40,right:40}} style={s.handleBox}><View style={s.handle}/></Pressable>;
@@ -137,11 +156,12 @@ export function Handle({onCollapse}:{onCollapse:()=>void}){
 
 /** 5. 전체 플레이어 (재생 화면). 대기열(8)일 때는 아트 대신 children(QueueView)을 보인다. */
 export function FullPlayer({program,programName,onCollapse,onMenu,notices,queue,dock}:{program:LongProgram;programName:string;onCollapse:()=>void;onMenu:(a:Anchor)=>void;notices?:React.ReactNode;/** 대기열 보기 */queue?:React.ReactNode;dock:React.ReactNode}){
- const {y,handlers}=useMinimizeGesture(onCollapse),menuRef=useRef<View>(null);
+ const menuRef=useRef<View>(null);
  const tag=program.link?'링크':program.id.toUpperCase();
- return <PlayerShell program={program}>
-  <Animated.View style={[s.top,{transform:[{translateY:y}]}]}>
-   <View testID="player-drag" {...handlers}>
+ // 손잡이를 끌면 아트·컨트롤까지 화면 전체가 같이 내려온다(대본과 같은 시트, #DAWRU).
+ return <PlayerShell program={program}><MinimizeSheet onCollapse={onCollapse}>{drag=><>
+  <View style={s.top}>
+   <View testID="player-drag" {...drag}>
     <Handle onCollapse={onCollapse}/>
     {notices}
     {queue?null:<>
@@ -158,9 +178,9 @@ export function FullPlayer({program,programName,onCollapse,onMenu,notices,queue,
     </>}
    </View>
    {queue}
-  </Animated.View>
+  </View>
   {dock}
- </PlayerShell>;
+ </>}</MinimizeSheet></PlayerShell>;
 }
 const s=StyleSheet.create({
  shell:{flex:1,backgroundColor:'#121418'},safe:{flex:1,paddingHorizontal:20},

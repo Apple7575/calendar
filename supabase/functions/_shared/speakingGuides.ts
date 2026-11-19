@@ -37,7 +37,7 @@ export const SPEAKING_GUIDES:Readonly<Record<GuideKey,SpeakingGuide>>={
   length:'1~2분',modelTitle:'모범답안',
   ai:'A technical interview explanation. Show why it exists and how it works rather than a memorised definition, say when not to use it, and leave room for one deeper follow-up. Where knowledge runs out, say how far it is known and what is inferred.',
   aiLength:'about 300 to 600 Korean characters (1 to 2 minutes spoken)'}),
- en:G({key:'en',parts:['Answer first','STAR with "I"','Result in numbers','Why it matters for this role'],short:['Answer first','STAR, "I"','Result in numbers','Why it matters'],
+ en:G({key:'en',parts:['Answer first','STAR in first person','Result in numbers','Why it matters for this role'],short:['Answer first','STAR, first person','Result in numbers','Why it matters'],
   looks:['Answers the question in the first sentence','Uses "I" and concrete actions','Gives a number or clear result','Stays within 60 to 90 seconds'],
   sheet:['짧은 문장, 쉬운 단어. 지나친 겸손 표현은 빼요.','"We"보다 "I", 구체적인 숫자와 내 판단 이유.','60~90초. 모범답안은 말하기 쉬운 B2 수준 영어.'],
   length:'60~90초',modelTitle:'모범답안',
@@ -202,7 +202,8 @@ export function guidedModelSystem(r:ResolvedGuide,language?:unknown,extra=''){
   +' Use the guide\'s labels in its order; leave a label out only when the question gives no room for it. All parts together are at most 1500 characters.'
   +' Where the answer needs the speaker\'s own experience, put a placeholder such as "[내 경험: ...]" in that spot to show the structure. Never invent specific personal facts, numbers, employers or results.'
   +(language==='ja-JP'&&r&&'fixed' in r&&r.fixed!=='ja'?' Keep it to 3 to 5 short sentences of JLPT N3 Japanese in all.':'')
-  +(language==='ja-JP'?' modelKo: a short Korean gist of the whole answer, at most 300 characters.':'')
+  // 11/19 #9KUBV: speakingFeedback NO_INLINE_READING과 같은 글(이 파일은 다른 파일을 읽지 않는다).
+  +(language==='ja-JP'?' modelKo: a short Korean gist of the whole answer, at most 300 characters.'+' Never write kana readings in brackets after kanji (no 勉強（べんきょう）): the app shows readings above the kanji by itself.':'')
   +guideInstructions(r)+extra;
 }
 /** 칸 이름이 그 가이드에 있고 가이드 순서대로(건너뛰기는 되고 거꾸로·겹침은 안 됨), 두 칸 이상. */

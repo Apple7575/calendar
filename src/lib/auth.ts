@@ -3,6 +3,7 @@ import * as QueryParams from "expo-auth-session/build/QueryParams";
 import * as WebBrowser from "expo-web-browser";
 import { clearTokenCache, primeProviderToken, saveRefreshToken } from "./googleTokens";
 import { supabase } from "./supabase";
+import { clearGoogleLinked } from "./googleLinkReminder";
 import { invalidateGoogleCache } from "../hooks/useGoogleEvents";
 
 WebBrowser.maybeCompleteAuthSession();
@@ -96,4 +97,5 @@ export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut({ scope: "local" });
   if (error) throw new Error(`로그아웃 실패: ${error.message}`);
   clearTokenCache(); invalidateGoogleCache();
+  await clearGoogleLinked();
 }
