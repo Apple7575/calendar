@@ -23,3 +23,15 @@ test('gate waiting keeps total 30 and immediate available 0 separately visible',
  expect(texts).toContain('입장 체크 전 · 제한 앱 잠김');expect(texts).toContain('이번 입장권 남은 시간 0');
  await renderer.act(async()=>tree.unmount());
 });
+test('#CUZRL: used above reflected shows the shortfall in words, not "25 − 30 = 0"',async()=>{
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+ const key='2026-11-19',data=emptyData();data.days[key]={...emptyDay(),paid:{morning:10,words:35,gym:0}};
+ mockContext={data,dayKey:key,native:{supported:true,authorized:true,enabled:true,rewardMode:true,day:key,morningComplete:true,usingRewards:false,grantedMinutes:25,consumedMinutes:30,penaltyMinutes:20,debtMinutes:0}};
+ const renderer=require('react-test-renderer');let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(TimeWalletScreen,{navigation:{navigate:jest.fn()}} as any))});
+ const texts=tree.root.findAllByType(require('react-native').Text).map((node:any)=>node.props.children).flat().join(' ');
+ expect(texts).toContain('새로 모은 시간이 부족분 5분을 먼저 채우고 있어요');
+ expect(texts).toContain('오늘 반영 25분 − 실제 사용 30분 = 부족 5분 (잔액 0분)');
+ expect(texts).toContain('시간을 쓴 뒤에 벌점·넘어온 부족분·앱 안 영상 20분이 빠져서 생긴 차이예요.');
+ await renderer.act(async()=>tree.unmount());
+});
