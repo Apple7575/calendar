@@ -117,6 +117,31 @@ export function nextInQueue(program:{episodes:LongProgram[]},currentId:string):L
  return i<0?[]:program.episodes.slice(i+1);
 }
 
+/** 반복: 끔 · 한 편 반복(같은 회차를 처음부터) · 목록 반복(프로그램 끝에서 첫 회차로, 계속). */
+export type RadioRepeat='off'|'one'|'all';
+export const RADIO_REPEATS:readonly RadioRepeat[]=['off','one','all'];
+export const repeatLabel=(r:RadioRepeat)=>r==='one'?'한 편 반복':r==='all'?'목록 반복':'끔';
+/** 반복 버튼: 끔 → 한 편 → 목록 → 끔 */
+export const nextRepeat=(r:RadioRepeat):RadioRepeat=>RADIO_REPEATS[(RADIO_REPEATS.indexOf(r)+1)%RADIO_REPEATS.length];
+
+/**
+ * 회차가 끝까지 재생된 뒤 이어서 틀 회차. 한 편 반복 = 같은 회차. 목록 반복 = 다음, 마지막이면 첫 회차(자동 다음 회차 스위치와 상관없이 계속).
+ * 끔 = 자동 다음 회차가 켜져 있을 때만 다음 회차, 마지막이면 없음. 모르는 회차면 없음.
+ */
+export function nextAfterFinish(program:{episodes:LongProgram[]},currentId:string,{autoNext,repeat}:{autoNext:boolean;repeat:RadioRepeat}):LongProgram|undefined{
+ const i=program.episodes.findIndex(e=>e.id===currentId);
+ if(i<0)return undefined;
+ if(repeat==='one')return program.episodes[i];
+ if(repeat==='all')return program.episodes[(i+1)%program.episodes.length];
+ return autoNext?program.episodes[i+1]:undefined;
+}
+/** 계속 재생 목록: 지금 회차 뒤의 회차들. 목록 반복이면 그 뒤에 앞쪽 회차들이 이어진다. */
+export function queueAfter(program:{episodes:LongProgram[]},currentId:string,repeat:RadioRepeat):LongProgram[]{
+ const i=program.episodes.findIndex(e=>e.id===currentId);
+ if(i<0)return [];
+ return repeat==='all'?[...program.episodes.slice(i+1),...program.episodes.slice(0,i)]:program.episodes.slice(i+1);
+}
+
 export type ScrollHideState={hidden:boolean;acc:number};
 /** Hide bottom controls after >12px of same-direction scroll (down hides, up shows); edges always show. */
 export function scrollHideReducer(state:ScrollHideState,{y,dy,contentHeight,viewport}:{y:number;dy:number;contentHeight:number;viewport:number}):ScrollHideState{
@@ -128,10 +153,19 @@ export function scrollHideReducer(state:ScrollHideState,{y,dy,contentHeight,view
  return {hidden:state.hidden,acc};
 }
 
-/** Full player: approximate clock for the current sentence (episode seconds scaled by index / sentences). */
-export function playerClock(program:LongProgram,index:number){
+/** 지금 문장에서 들은 비율 0..1(위치 ÷ 길이). 길이를 아직 모르면 0. */
+export function clipFraction(posMs:number,durMs:number){
+ if(!(durMs>0)||!Number.isFinite(posMs))return 0;
+ return Math.min(Math.max(posMs/durMs,0),1);
+}
+/**
+ * Full player: approximate clock (episode seconds scaled by sentences). `within` = how much of the current sentence
+ * has played (0..1, from the player), so the time and bar move inside a sentence instead of jumping per sentence (#LJ2AU).
+ */
+export function playerClock(program:LongProgram,index:number,within=0){
  const total=program.sentences.length,totalSec=program.durationSeconds??total*FALLBACK_SENTENCE_SEC;
- const at=total?Math.min(Math.max(index,0),total)/total:0,positionSec=totalSec*at;
+ const part=Number.isFinite(within)?Math.min(Math.max(within,0),1):0;
+ const at=total?Math.min(Math.max(index,0)+part,total)/total:0,positionSec=totalSec*at;
  return {...timeLabels(positionSec,totalSec),positionSec,totalSec,remainingSec:Math.max(totalSec-positionSec,0)};
 }
 /** Queue line: "30문장 · 3분" (the episode tag is already on the card above). */

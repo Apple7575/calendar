@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {AppState,Pressable,ScrollView,StyleSheet,Switch,Text,View} from 'react-native';
+import {AppState,Pressable,ScrollView,StyleSheet,Switch,Text,View,type GestureResponderHandlers} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {Audio} from 'expo-av';
 import type {LongProgram} from '../../lib/longRadio';
@@ -14,9 +14,11 @@ import {createRadioSpeechSession,radioSpeechModule,type RadioSpeechSession} from
 import {createRadioSentenceReader,radioSentenceClip} from './radioSentenceReader';
 import {createShadowVoicePlayer,deleteShadowTake} from './radioShadowVoice';
 import {LYRIC_CURRENT,LYRIC_KO_CURRENT} from './LongRadioTranscriptRow';
-import {Handle,MinimizeArea} from './radio/FullPlayer';
+import {Handle,MinimizeSheet} from './radio/FullPlayer';
 import {GlassButton} from './radio/GlassButton';
 import {GlassFill,GlassPopover,usePopoverAnchor} from './radio/GlassPopover';
+import {SpeedBubble} from './radio/SpeedBubble';
+import {setRadioShadowRate,useRadioSettings} from './radio/radioSettingsStore';
 import {Icon,Notice} from './ui';
 
 type IconName=React.ComponentProps<typeof Icon>['name'];
@@ -49,6 +51,8 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
  const draining=useRef<Promise<boolean>>(Promise.resolve(true));
  const confirmRef=useRef<()=>Promise<void>>(async()=>{});
  const info=usePopoverAnchor(),settings=usePopoverAnchor();
+ /** 듣기 속도(#QLPX7): 플레이어와 같은 1×~2× 말풍선. 저장해 두고 다음 연습에도 쓴다. */
+ const {shadowRate}=useRadioSettings();
  const dropTake=useCallback(()=>{const uri=take.current;take.current=null;deleteShadowTake(uri)},[]);
  const dropVoice=useCallback(()=>{const uri=kept.current;kept.current=null;void player.current!.stop();deleteShadowTake(uri);if(alive.current){setVoice(null);setVoicePlaying(false)}},[]);
  const cancel=useCallback(()=>{
@@ -75,7 +79,7 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
  const listen=async()=>{
   if(reading){try{await reader.current!.stop();if(alive.current)setReading(false)}catch{setError(hasClip?'한 문장 듣기를 멈추지 못했어요.':'기기 읽기를 멈추지 못했어요.')}return}
   const stopping=cancel(),token=commandEpoch.current;setReading(false);setError('');if(!canStart)return;setPending(true);
-  try{if(!await stopping||!alive.current||token!==commandEpoch.current)return;await stopVoice();await pauseLongRadio();await stopRadio();if(!alive.current||token!==commandEpoch.current)return;await reader.current!.read(line.text,{onStart:()=>{if(alive.current)setReading(true)},onDone:()=>{if(alive.current){setReading(false);setListened(true)}},onError:message=>{if(alive.current){setReading(false);setError(message)}}},clip)}
+  try{if(!await stopping||!alive.current||token!==commandEpoch.current)return;await stopVoice();await pauseLongRadio();await stopRadio();if(!alive.current||token!==commandEpoch.current)return;await reader.current!.read(line.text,{onStart:()=>{if(alive.current)setReading(true)},onDone:()=>{if(alive.current){setReading(false);setListened(true)}},onError:message=>{if(alive.current){setReading(false);setError(message)}}},clip,shadowRate)}
   catch(e){if(alive.current)setError(e instanceof Error?e.message:hasClip?'한 문장 듣기를 시작하지 못했어요.':'기기 읽기를 시작하지 못했어요.')}
   finally{if(alive.current&&token===commandEpoch.current)setPending(false)}
  };
@@ -154,8 +158,9 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
   </View>
   <GlassButton dark icon="close" label="연습 끝내기" onPress={exit}/>
  </View>;
- return <View style={s.root}>
-  {onCollapse?<MinimizeArea onCollapse={onCollapse}><Handle onCollapse={onCollapse}/>{card}</MinimizeArea>:card}
+ // 손잡이를 끌면 화면 전체가 같이 내려온다(대본과 같은 시트, #DAWRU).
+ const body=(drag?:GestureResponderHandlers)=><View style={s.root}>
+  {onCollapse?<View testID="player-drag" {...drag}><Handle onCollapse={onCollapse}/>{card}</View>:card}
   {notices}
   <ScrollView style={s.scroll} contentContainerStyle={s.body}>
    <Text style={s.status}>{status}</Text>
@@ -179,7 +184,10 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
     <View ref={info.ref} collapsable={false}><SmallIcon label="연습 안내 보기" icon="information-circle-outline" onPress={info.show}/></View>
     {awaiting?<Pressable accessibilityRole="button" accessibilityLabel="발화 취소" onPress={()=>{void cancel();setPending(false);setListening(false);setAwaiting(false);setHeard('');setError('취소했어요.')}} style={s.middle}><Text style={s.cancelText}>취소</Text></Pressable>
      :voice?<GlassButton dark pill icon={voicePlaying?'stop':'play'} text="내 목소리" label={voicePlaying?'내 목소리 멈추기':'방금 말한 내 목소리 듣기'} disabled={pending||!canStart} onPress={()=>void playVoice()}/>:<View style={s.middle}/>}
-    {hasKo?<View ref={settings.ref} collapsable={false}><SmallIcon label="보기 설정" icon="options-outline" onPress={settings.show}/></View>:<View style={s.side}/>}
+    <View style={s.right}>
+     <View style={s.speed}><SpeedBubble label="듣기 속도" align="right" rate={shadowRate} disabled={reading||pending} onChange={rate=>void setRadioShadowRate(rate)}/></View>
+     {hasKo?<View ref={settings.ref} collapsable={false}><SmallIcon label="보기 설정" icon="options-outline" onPress={settings.show}/></View>:null}
+    </View>
    </View>
   </View>
   <GlassPopover open={info.open} onClose={info.close} anchor={info.anchor} place="above" align="left" width={300} height={280} label="연습 안내">
@@ -198,6 +206,7 @@ export function RadioShadowing({program,programName,initialIndex,canStart,notice
    </View>
   </GlassPopover>
  </View>;
+ return onCollapse?<MinimizeSheet onCollapse={onCollapse}>{drag=>body(drag)}</MinimizeSheet>:body();
 }
 
 /** 전체 플레이어 가운데 큰 원과 같은 크기(76). 듣기는 유리, 말하기는 보라. 아래 짧은 글자. */
@@ -229,7 +238,7 @@ const s=StyleSheet.create({
  bigBox:{alignItems:'center',gap:6},big:{width:76,height:76,borderRadius:38,alignItems:'center',justifyContent:'center'},
  bigGlass:{backgroundColor:'rgba(255,255,255,0.16)',borderWidth:StyleSheet.hairlineWidth*2,borderColor:'rgba(255,255,255,0.22)'},bigPrimary:{backgroundColor:SPEAK},
  caption:{color:SOFT,fontSize:13,fontWeight:'600'},
- side:{width:56,height:56,alignItems:'center',justifyContent:'center'},
+ side:{width:56,height:56,alignItems:'center',justifyContent:'center'},right:{flexDirection:'row',alignItems:'center',minWidth:56,justifyContent:'flex-end'},speed:{paddingHorizontal:6},
  bottom:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:12,minHeight:56},
  middle:{minHeight:44,minWidth:88,alignItems:'center',justifyContent:'center'},cancelText:{color:FG,fontSize:15,fontWeight:'600'},
  popBody:{paddingVertical:8},popTitle:{color:FG,fontSize:15,fontWeight:'700',paddingHorizontal:16,paddingVertical:8},
