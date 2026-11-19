@@ -185,3 +185,16 @@ test('deleteShadowTake only touches the cache folder',()=>{
  deleteShadowTake('file:///documents/diary.m4a');deleteShadowTake(null);expect(mockDeleted).toEqual([]);
  deleteShadowTake('file:///cache/take-9.wav');expect(mockDeleted).toEqual(['file:///cache/take-9.wav']);
 });
+
+// #QLPX7: 따라 말하기에서도 듣기 속도를 고른다(플레이어와 같은 1×~2× 말풍선). 고른 속도는 저장된다.
+test('listening speed: the 1× bubble sets the rate of 한 문장 듣기 and is remembered',async()=>{
+ const settings=require('../features/routine/radio/radioSettingsStore');settings.resetRadioSettingsForTest();
+ await mount(split);
+ expect(by('듣기 속도').props.accessibilityValue).toEqual({text:'1배'});
+ await press('듣기 속도');await press('1.5배');
+ expect(settings.radioSettingsState().shadowRate).toBe(1.5);
+ expect(by('듣기 속도').props.accessibilityValue).toEqual({text:'1.5배'});
+ await press('한 문장 듣기');
+ expect(mockClips[0].status).toEqual(expect.objectContaining({rate:1.5,pitchCorrectionQuality:'spectral'}));
+ settings.resetRadioSettingsForTest();
+});

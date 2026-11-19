@@ -8,7 +8,7 @@ jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({data:{}})
 jest.mock('../features/routine/RadioCovers',()=>({RadioCover:()=>null}));
 jest.mock('../features/routine/radio/MiniPlayer',()=>({miniLine:()=>'N2 이야기 · 2분 남음'}));
 const mockRadio={status:'idle' as 'idle'|'playing'|'paused',index:0,loading:false};
-jest.mock('../lib/longRadioPlayer',()=>({longRadioState:()=>mockRadio,subscribeLongRadio:()=>()=>{},pauseLongRadio:jest.fn(async()=>{}),resumeLongRadio:jest.fn(async()=>{})}));
+jest.mock('../lib/longRadioPlayer',()=>({longRadioState:()=>mockRadio,longRadioClipFraction:()=>0,subscribeLongRadio:()=>()=>{},pauseLongRadio:jest.fn(async()=>{}),resumeLongRadio:jest.fn(async()=>{})}));
 jest.mock('../features/routine/radio/radioSession',()=>({radioNowPlaying:()=>({program:{id:'p1',title:'벚꽃 이야기',sentences:[]},programName:'N2 이야기'})}));
 jest.mock('../features/routine/radioPodcast',()=>({coverOf:(p:any)=>p.id}));
 import {Text} from 'react-native';

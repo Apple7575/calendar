@@ -1,4 +1,4 @@
-import {parseRadioProgress,resumeIndex,continueList,newEpisodes,pillLabel,timeLabels,segmentBounds,nextInQueue,scrollHideReducer,episodeProgress,SCROLL_HIDE_PX,type RadioProgress} from '../features/routine/radio/radioPodcastModel';
+import {parseRadioProgress,resumeIndex,continueList,newEpisodes,pillLabel,timeLabels,segmentBounds,nextInQueue,nextAfterFinish,queueAfter,playerClock,clipFraction,nextRepeat,scrollHideReducer,episodeProgress,SCROLL_HIDE_PX,type RadioProgress} from '../features/routine/radio/radioPodcastModel';
 import {coverTint,radioCoverKey} from '../features/routine/RadioCovers';
 import type {LongProgram} from '../lib/longRadio';
 
@@ -101,6 +101,54 @@ describe('nextInQueue',()=>{
   expect(nextInQueue(program,'n2-01').map(p=>p.id)).toEqual(['n2-02','n2-03']);
   expect(nextInQueue(program,'n2-03')).toEqual([]);
   expect(nextInQueue(program,'zzz')).toEqual([]);
+ });
+});
+
+// #LJ2AU: 재생 시간·막대가 문장마다 뛰지 않고 문장 안에서도 흘러간다.
+describe('playerClock within a sentence',()=>{
+ test('adds the played part of the current sentence to its start',()=>{
+  const p=ep('a',10); // 180초, 문장마다 18초
+  expect(playerClock(p,1).positionSec).toBe(18);
+  expect(playerClock(p,1,.5).positionSec).toBe(27);
+  expect(playerClock(p,1,.5).elapsed).toBe('0:27');
+  expect(playerClock(p,9,1).positionSec).toBe(180);
+  expect(playerClock(p,1,-3).positionSec).toBe(18);
+  expect(playerClock(p,1,7).positionSec).toBe(36);
+  expect(playerClock(p,1,NaN).positionSec).toBe(18);
+ });
+ test('clipFraction: position over duration, clamped; unknown duration = 0',()=>{
+  expect(clipFraction(2500,5000)).toBe(.5);
+  expect(clipFraction(6000,5000)).toBe(1);
+  expect(clipFraction(-1,5000)).toBe(0);
+  expect(clipFraction(1000,0)).toBe(0);
+ });
+});
+
+// #BWBS4: 반복(끔 · 한 편 · 목록).
+describe('repeat',()=>{
+ const program={episodes:all.slice(0,3)};
+ test('off: next episode only while autoNext is on; nothing after the last',()=>{
+  expect(nextAfterFinish(program,'n2-01',{autoNext:true,repeat:'off'})?.id).toBe('n2-02');
+  expect(nextAfterFinish(program,'n2-01',{autoNext:false,repeat:'off'})).toBeUndefined();
+  expect(nextAfterFinish(program,'n2-03',{autoNext:true,repeat:'off'})).toBeUndefined();
+ });
+ test('one: the same episode again, even with autoNext off',()=>{
+  expect(nextAfterFinish(program,'n2-02',{autoNext:false,repeat:'one'})?.id).toBe('n2-02');
+  expect(nextAfterFinish(program,'n2-03',{autoNext:true,repeat:'one'})?.id).toBe('n2-03');
+ });
+ test('all: next, and after the last back to the first, forever',()=>{
+  expect(nextAfterFinish(program,'n2-01',{autoNext:false,repeat:'all'})?.id).toBe('n2-02');
+  expect(nextAfterFinish(program,'n2-03',{autoNext:true,repeat:'all'})?.id).toBe('n2-01');
+  expect(nextAfterFinish({episodes:[ep('solo')]},'solo',{autoNext:true,repeat:'all'})?.id).toBe('solo');
+  expect(nextAfterFinish(program,'zzz',{autoNext:true,repeat:'all'})).toBeUndefined();
+ });
+ test('queue list wraps around for 목록 반복',()=>{
+  expect(queueAfter(program,'n2-02','off').map(p=>p.id)).toEqual(['n2-03']);
+  expect(queueAfter(program,'n2-02','all').map(p=>p.id)).toEqual(['n2-03','n2-01']);
+  expect(queueAfter(program,'n2-02','one').map(p=>p.id)).toEqual(['n2-03']);
+ });
+ test('button cycles off → one → all → off',()=>{
+  expect(nextRepeat('off')).toBe('one');expect(nextRepeat('one')).toBe('all');expect(nextRepeat('all')).toBe('off');
  });
 });
 describe('scrollHideReducer',()=>{

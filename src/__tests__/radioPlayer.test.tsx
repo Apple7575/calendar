@@ -21,7 +21,7 @@ const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const snap=(o:any={})=>({status:'idle',index:0,total:51,sentence:null,stalled:false,keepFailed:false,rate:1,loading:false,error:null,endReason:null,...o});
 const mockPlayer={listeners:new Set<()=>void>(),emit(){mockPlayer.listeners.forEach(fn=>fn())},state:snap() as any,start:jest.fn(async(..._a:any[])=>{}),seek:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),pause:jest.fn(async()=>{}),rate:jest.fn(async(..._a:any[])=>{}),title:jest.fn((..._a:any[])=>{})};
-jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:(...a:any[])=>mockPlayer.title(...a),LONG_RATES:[1,1.25,1.5,1.75,2],longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
+jest.mock('../lib/longRadioPlayer',()=>({setLongRadioMediaTitle:(...a:any[])=>mockPlayer.title(...a),LONG_RATES:[1,1.25,1.5,1.75,2],longRadioClipFraction:()=>0,longRadioState:()=>mockPlayer.state,subscribeLongRadio:(fn:()=>void)=>{mockPlayer.listeners.add(fn);return()=>{mockPlayer.listeners.delete(fn)}},startLongRadio:(...a:any[])=>mockPlayer.start(...a),seekLongRadio:(...a:any[])=>mockPlayer.seek(...a),stopLongRadio:()=>mockPlayer.stop(),
  setLongRate:(...a:any[])=>mockPlayer.rate(...a),pauseLongRadio:()=>mockPlayer.pause(),playWordSound:async()=>{},resumeLongRadio:async()=>{},fakeLongResolver:()=>null,realLongResolver:()=>null}));
 jest.mock('../lib/commuteRadioPlayer',()=>({stopRadio:async()=>{}}));
 
@@ -179,9 +179,40 @@ test('episode end: auto-next plays the next episode; with it off (⋯ switch) it
  expect(switchOf(tree,'자동으로 다음 회차').props.value).toBe(true);
  await renderer.act(async()=>switchOf(tree,'자동으로 다음 회차').props.onValueChange(false));
  expect(settings.radioSettingsState().autoNext).toBe(false);
- expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:false});
+ expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toMatchObject({autoNext:false});
  await update(tree,snap({endReason:'finished'}));
  expect(mockPlayer.start).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+// #BWBS4: 반복 끔 → 한 편 반복 → 목록 반복. ⋯ 메뉴와 대기열 머리에서 바꾸고, 저장된다.
+test('repeat: 한 편 반복 plays the same episode again from the start; 목록 반복 loops from the last episode to the first',async()=>{
+ const ep=n2('n2-05'),last=ep.sentences.length-1;
+ mockPlayer.state=playingAt(ep,last);let tree=await mount(el());
+ await press(byLabel(tree,'플레이어 메뉴'));
+ const repeatBtn=()=>byLabel(tree,'반복');
+ expect(repeatBtn().props.accessibilityValue).toEqual({text:'끔'});
+ await press(repeatBtn());
+ expect(settings.radioSettingsState().repeat).toBe('one');
+ expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toMatchObject({repeat:'one'});
+ await renderer.act(async()=>switchOf(tree,'자동으로 다음 회차').props.onValueChange(false));
+ await update(tree,snap({endReason:'finished'}));
+ expect(mockPlayer.start).toHaveBeenCalledWith(ep.sentences,expect.anything(),0);
+ await renderer.act(async()=>tree.unmount());
+ mockPlayer.start.mockClear();
+ const {radioCollections}=require('../features/routine/radioPodcast');
+ const col=radioCollections(programs()).find((c:any)=>c.episodes.some((e:any)=>e.id==='n2-05'));
+ const end=col.episodes[col.episodes.length-1],first=col.episodes[0];
+ store.resetRadioProgressForTest({[first.id]:{pos:0,furthest:first.sentences.length,at:1}}); // 다 들은 첫 회차도 처음부터
+ mockPlayer.state=playingAt(end,end.sentences.length-1);tree=await mount(el());
+ await press(byLabel(tree,'대기열 열기'));
+ const queueRepeat=()=>byLabel(tree,'반복');
+ expect(queueRepeat().props.accessibilityValue).toEqual({text:'한 편 반복'});
+ await press(queueRepeat());
+ expect(settings.radioSettingsState().repeat).toBe('all');
+ expect(byLabel(tree,`${first.title} 재생`)).toBeTruthy(); // 목록 반복: 끝 다음에 첫 회차가 보인다
+ await update(tree,snap({endReason:'finished'}));
+ expect(mockPlayer.start).toHaveBeenCalledWith(first.sentences,expect.anything(),0);
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -266,6 +297,24 @@ test('transcript: dragging the handle down minimises like the full player',async
  await renderer.act(async()=>tree.unmount());
 });
 
+// #DAWRU: 손잡이를 끌면 위 카드만이 아니라 대본 목록까지 시트 전체가 같이 내려온다.
+test('transcript: while dragging the handle the whole sheet (card, list and controls) moves together',async()=>{
+ const ep=n2('n2-09');mockPlayer.state=playingAt(ep,0);const tree=await mount(el());
+ await press(byLabel(tree,'대본 열기'));
+ const handle=tree.root.findAll((n:any)=>n.props.testID==='player-drag'&&typeof n.props.onResponderMove==='function')[0];
+ const track=(y:number,t:number)=>({touchActive:true,startPageX:0,startPageY:0,startTimeStamp:0,currentPageX:0,currentPageY:y,currentTimeStamp:t,previousPageX:0,previousPageY:0,previousTimeStamp:0});
+ const ev=(y:number,t:number)=>({nativeEvent:{pageX:0,pageY:y,locationX:0,locationY:y,touches:[],changedTouches:[],timestamp:t},touchHistory:{numberActiveTouches:1,indexOfSingleActiveTouch:0,mostRecentTimeStamp:t,touchBank:[track(y,t)]}});
+ await renderer.act(async()=>{handle.props.onResponderGrant(ev(0,0));handle.props.onResponderMove(ev(50,500))});
+ const flat=(st:any):any=>Array.isArray(st)?Object.assign({},...st.map(flat)):st??{};
+ const moved=tree.root.findAll((n:any)=>typeof n.type==='string'&&(flat(n.props.style).transform??[]).some((t:any)=>t.translateY===50));
+ expect(moved.length).toBeGreaterThan(0);
+ const sheet=moved[0];
+ expect(sheet.findAll((n:any)=>n.props.testID==='transcript-dock').length).toBeGreaterThan(0);
+ expect(sheet.findAll((n:any)=>n.props.testID==='player-drag').length).toBeGreaterThan(0);
+ await renderer.act(async()=>{handle.props.onResponderRelease(ev(50,500))});
+ await renderer.act(async()=>tree.unmount());
+});
+
 test('popover placement: clamps inside the safe area and flips when there is no room',()=>{
  const screen={w:390,h:844},ins=popover.SAFE_INSETS;
  // ⋯ near the bottom (episode row): no room above the home indicator -> flips above the button
@@ -294,11 +343,15 @@ test('settings: a toggle before the load wins; a corrupt value is replaced by de
  const task=settings.setRadioAutoNext(false);
  expect(settings.radioSettingsState().autoNext).toBe(false);
  await settings.loadRadioSettings();expect(settings.radioSettingsState().autoNext).toBe(false);
- await task;expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:false});
+ await task;expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:false,repeat:'off',shadowRate:1});
  await AsyncStorage.setItem(settings.RADIO_SETTINGS_KEY,'{oops');
  settings.resetRadioSettingsForTest({},false);await settings.loadRadioSettings();
  expect(settings.radioSettingsState().autoNext).toBe(true);
- expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:true});
+ expect(JSON.parse(await AsyncStorage.getItem(settings.RADIO_SETTINGS_KEY))).toEqual({autoNext:true,repeat:'off',shadowRate:1});
+ // 반복·따라 말하기 속도: 저장된 값을 읽고, 이상한 값은 기본값
+ expect(settings.parseRadioSettings({autoNext:false,repeat:'all',shadowRate:1.5})).toEqual({autoNext:false,repeat:'all',shadowRate:1.5});
+ expect(settings.parseRadioSettings({repeat:'one',shadowRate:.3}).shadowRate).toBe(1);
+ expect(settings.parseRadioSettings({repeat:'zzz',shadowRate:9})).toEqual({autoNext:true,repeat:'off',shadowRate:1});
 });
 
 test('swipe thresholds and sleep helpers',()=>{
