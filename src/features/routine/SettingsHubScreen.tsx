@@ -13,7 +13,7 @@ import {AccountConnection} from './AccountConnection';
 import {StrangeReportRow} from './StrangeReport';
 import {setShowcase,useShowcase} from '../../lib/showcase';
 import {useOptionalRoutine} from './RoutineProvider';
-import {HOLD_SECONDS,loadPassMinutes,onPassMinutes,passMinutes,PASS_MINUTE_CHOICES,setPassMinutes} from '../../lib/useGate';
+import {GATE_ENABLED,HOLD_SECONDS,loadPassMinutes,onPassMinutes,passMinutes,PASS_MINUTE_CHOICES,setPassMinutes} from '../../lib/useGate';
 import {useHideLockSubject} from './useHideLockSubject';
 /** 설정 묶음: 행 자체에 여백이 있어 카드 간격을 좁힌다. */
 const group={gap:space.xxs,paddingBottom:space.xs};
@@ -37,7 +37,7 @@ export function ExperienceSettingsScreen({navigation}:RootScreenProps<'Experienc
  return <Page title="소리와 화면">
   <ShowcaseSwitch/>
   <CardView><View style={u.between}><Copy variant="section">편안한 반응</Copy><InfoTip text={'단어·예문 음성의 자동 재생과 배속은 학습 카드의 … 메뉴에서 따로 정해요.'} label="편안한 반응 도움말"/></View>{([['sound','축하 효과음','10장 완료와 목표 완료 때만 짧게 들려요.'],['haptics','진동','버튼과 완료를 손끝으로 알려줘요.'],['motion','화면 움직임','기기의 동작 줄이기 설정도 항상 존중해요.']] as const).map(([key,title,description])=><View key={key} style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">{title}</Copy><Copy muted variant="caption">{description}</Copy></View><Switch accessibilityLabel={title} value={preferences[key]} trackColor={{true:c.primary,false:c.border}} onValueChange={value=>{void setExperiencePreference(key,value).catch(()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.'));}}/></View>)}</CardView>
-  {Platform.OS==='ios'?<CardView><Copy variant="section">앱 입장 체크</Copy><Copy muted variant="caption">{`입장 체크(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)를 하면 최대 이만큼의 입장권을 받아요. 남은 총시간 범위에서만 쓸 수 있고, 쓴 만큼 남은 시간에서 빠져요. 끄려면 아래 '새 기능 켜기·끄기'에서 꺼요.`}</Copy><Segments value={String(pass)} onChange={v=>{void setPassMinutes(Number(v))}} items={PASS_MINUTE_CHOICES.map(n=>({id:String(n),label:n+'분'}))}/></CardView>:null}
+  {GATE_ENABLED&&Platform.OS==='ios'?<CardView><Copy variant="section">앱 입장 체크</Copy><Copy muted variant="caption">{`입장 체크(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)를 하면 최대 이만큼의 입장권을 받아요. 남은 총시간 범위에서만 쓸 수 있고, 쓴 만큼 남은 시간에서 빠져요. 끄려면 아래 '새 기능 켜기·끄기'에서 꺼요.`}</Copy><Segments value={String(pass)} onChange={v=>{void setPassMinutes(Number(v))}} items={PASS_MINUTE_CHOICES.map(n=>({id:String(n),label:n+'분'}))}/></CardView>:null}
   {Platform.OS==='ios'?<CardView><Copy variant="section">잠금 화면</Copy><View style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">잠금 화면·알림에 과목 숨기기</Copy><Copy muted variant="caption">켜면 잠금 화면 집중 카드와 다음 공부 알림에 과목 대신 '집중 공부'로, 루틴 카드의 단계 이름은 '루틴 단계'로 보여요. 목표 위젯의 이유 줄은 사라져요. 옆 사람이 볼 수 있을 때 켜 두세요.</Copy></View><Switch accessibilityLabel="잠금 화면·알림에 과목 숨기기" value={hideSubject} trackColor={{true:c.primary,false:c.border}} onValueChange={setHideSubject}/></View></CardView>:null}
   <SwitchCard title="새 기능 켜기·끄기" keys={FEATURE_SWITCH_ROWS.map(([key])=>key)} features={features} color={c} onError={()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.')} note="문제가 보이면 끄세요. 꺼도 기록과 보상은 그대로예요."/>
   {switchKeys('rule').length?<SwitchCard title={off.length?`규칙 켜기·끄기 · 꺼진 규칙 ${off.length}개`:'규칙 켜기·끄기'} keys={switchKeys('rule')} features={features} color={c} onError={()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.')} note="끄면 그때부터 새 보상·벌점만 멈춰요. 이미 받은 보상과 낸 벌점은 되돌리지 않고, 다시 켜도 꺼 둔 동안의 몫을 몰아서 계산하지 않아요."/>:null}

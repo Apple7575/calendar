@@ -7,6 +7,12 @@ import type {RoutineData,Word} from './routineModel';
  * them again (modules/routine-screen-time startPass / setUseGate). The balance, penalty and money rules do not change:
  * minutes used during a pass come off the balance exactly as before. The gate itself pays nothing and grades nothing.
  */
+/**
+ * 11/19 대표님 결정: 빌드 70부터 관문(앱 입장 체크)을 숨긴다. 되돌릴 수 있게 이 상수 하나로 끈다.
+ * false면 폰 관문은 늘 꺼짐(UseGateSync가 setUseGate(false)), 설정 줄·입장권 분 카드·홈 '입장 체크하기'·타이머 관문 버튼·
+ * 입장 체크 상태 문구가 보이지 않는다. UseGate 화면·네이티브 함수·저장된 값은 그대로 둔다(다시 켤 때 true로).
+ */
+export const GATE_ENABLED:boolean=false;
 export const PASS_MINUTE_CHOICES=[5,10,15,20,30] as const;
 /** Proposed default, to be confirmed by the lead in the build check. */
 export const DEFAULT_PASS_MINUTES=10;
@@ -56,7 +62,9 @@ export type GateView={active:false}|{active:true;passLeft:number};
  * on, use on and no pass, the button goes to the gate instead of turning use off; with a pass left it says how much.
  * null: the button stays as it was.
  */
-export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:number,phase?:string):{kind:'gate';label:string}|{kind:'left';label:string}|null{
+export function gateTimerButton(native:Parameters<typeof gateView>[0],minutes:number,phase?:string,enabled=GATE_ENABLED):{kind:'gate';label:string}|{kind:'left';label:string}|null{
+ // 11/19: 관문을 숨긴 빌드에서는 버튼이 예전 그대로(켜기·끄기)다.
+ if(!enabled)return null;
  const v=gateView(native);
  // BL-59 (decision #51): a rest earned by study opens without the gate, so during a rest the button stays as it was.
  if(!v.active||phase==='break')return null;

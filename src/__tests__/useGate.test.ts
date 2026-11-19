@@ -4,8 +4,8 @@ jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native
 import fs from 'fs';
 import path from 'path';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {DEFAULT_PASS_MINUTES,GATE_WORDS,gateView,gateWords,loadPassMinutes,PASS_MINUTE_CHOICES,passMinutes,resetPassMinutesForTest,setPassMinutes} from '../lib/useGate';
-import {SWITCHES} from '../lib/featureSwitches';
+import {GATE_ENABLED,gateTimerButton,DEFAULT_PASS_MINUTES,GATE_WORDS,gateView,gateWords,loadPassMinutes,PASS_MINUTE_CHOICES,passMinutes,resetPassMinutesForTest,setPassMinutes} from '../lib/useGate';
+import {FEATURE_SWITCH_ROWS,SWITCHES} from '../lib/featureSwitches';
 import type {Word} from '../lib/routineModel';
 
 const read=(f:string)=>fs.readFileSync(path.join(__dirname,'../..',f),'utf8').replace(/\r\n/g,'\n');
@@ -56,6 +56,13 @@ describe('when the time-use card shows the gate',()=>{
   expect(gateView({supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:3.6})).toEqual({active:true,passLeft:3});
  });
  test('an off switch named for the settings list',()=>expect(SWITCHES.useGate).toMatchObject({kind:'feature',title:'앱 입장 체크'}));
+ // 11/19 대표님 결정: 빌드 70은 관문을 숨긴다. 코드·저장 값은 남기고 상수 하나로 되돌린다.
+ test('build 70 hides the gate: no settings row, no timer gate button',()=>{
+  expect(GATE_ENABLED).toBe(false);
+  expect(FEATURE_SWITCH_ROWS.map(([k])=>k)).not.toContain('useGate');
+  expect(gateTimerButton({supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0},10)).toBeNull();
+  expect(gateTimerButton({supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:5},10)).toBeNull();
+ });
 });
 
 describe('mirror of the Swift lock rule',()=>{
@@ -92,17 +99,18 @@ describe('mirror of the Swift lock rule',()=>{
  });
 });
 
+// 아래 관문 검사는 다시 켤 때를 위해 enabled=true로 그대로 둔다(빌드 70은 GATE_ENABLED=false).
 describe('the big timer button (Felix review: rests are when the apps open)',()=>{
  const {gateTimerButton}=require('../lib/useGate');
  const on={supportsUseGate:true,useGate:true,usingRewards:true};
  test('gate on, use on, no pass: the button goes to the gate',()=>{
-  expect(gateTimerButton({...on,passMinutesLeft:0},10)).toEqual({kind:'gate',label:'체크하고 10분 열기'});
+  expect(gateTimerButton({...on,passMinutesLeft:0},10,undefined,true)).toEqual({kind:'gate',label:'체크하고 10분 열기'});
  });
  test('a pass left: still the off button, saying how much is left',()=>{
-  expect(gateTimerButton({...on,passMinutesLeft:4},10)).toEqual({kind:'left',label:'스크린타임 끄기 · 입장권 4분 남음'});
+  expect(gateTimerButton({...on,passMinutesLeft:4},10,undefined,true)).toEqual({kind:'left',label:'스크린타임 끄기 · 입장권 4분 남음'});
  });
  test('gate off, use off, or an older build: the button stays as it was',()=>{
-  for(const n of [null,{...on,useGate:false},{...on,usingRewards:false},{useGate:true,usingRewards:true}])expect(gateTimerButton(n,10)).toBeNull();
+  for(const n of [null,{...on,useGate:false},{...on,usingRewards:false},{useGate:true,usingRewards:true}])expect(gateTimerButton(n,10,undefined,true)).toBeNull();
  });
  test('the timer screen uses it and leaves through hold.leave (frees the rotation)',()=>{
   const src=read('src/features/routine/FocusTimerScreen.tsx');
@@ -115,9 +123,9 @@ describe('BL-59 (decision #51): a rest earned by study opens without the gate',(
  const {gateTimerButton,restWindowUntil}=require('../lib/useGate');
  const on={supportsUseGate:true,useGate:true,usingRewards:true,passMinutesLeft:0};
  test('during a rest the timer button stays the plain on/off; after it, the gate again',()=>{
-  expect(gateTimerButton(on,10,'break')).toBeNull();
-  expect(gateTimerButton(on,10,'focus')).toEqual({kind:'gate',label:'체크하고 10분 열기'});
-  expect(gateTimerButton(on,10,'idle')).toEqual({kind:'gate',label:'체크하고 10분 열기'});
+  expect(gateTimerButton(on,10,'break',true)).toBeNull();
+  expect(gateTimerButton(on,10,'focus',true)).toEqual({kind:'gate',label:'체크하고 10분 열기'});
+  expect(gateTimerButton(on,10,'idle',true)).toEqual({kind:'gate',label:'체크하고 10분 열기'});
  });
  test('the phone is told when a running rest ends; a paused, ended or other phase sends 0',()=>{
   const now=1_000_000;

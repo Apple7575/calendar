@@ -1,11 +1,12 @@
 import type {ScreenTimeStatus} from './screenTime';
 import type {timeWallet} from './timeWallet';
+import {GATE_ENABLED} from './useGate';
 
 /** Display only: ON is a setting, the balance is a ledger, and a pass is a separate limit.
  * Never change the native policy or infer an unlock from the switch being ON. */
 export function timeUseStatus(wallet:ReturnType<typeof timeWallet>,key:string,native:ScreenTimeStatus|null,now=Date.now(),localPriorityBlocked=false){
  const current=wallet.connected&&native?.day===key,on=!!current&&native?.usingRewards===true;
- const gateActive=!!current&&native?.supportsUseGate===true&&native.useGate===true&&on;
+ const gateActive=GATE_ENABLED&&!!current&&native?.supportsUseGate===true&&native.useGate===true&&on;
  const rawPass=native?.passMinutesLeft;
  const passLeft=gateActive&&typeof rawPass==='number'&&Number.isFinite(rawPass)?Math.min(wallet.balance,Math.max(0,Math.floor(rawPass))):0;
  const focus=typeof native?.focusUntil==='number'&&native.focusUntil>now;

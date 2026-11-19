@@ -24,27 +24,23 @@ function setup(oldMorning:boolean,newMorning:boolean,usingRewards:boolean){
 }
 beforeAll(async()=>{setup(true,true,false);await warmRender(()=>React.createElement(RewardUseToggle))},WARM_TIMEOUT);
 
-test('home uses fresh morning true instead of stale false for both gate intents',async()=>{
- for(const alreadyOn of [true,false]){
-  const fresh=setup(false,true,alreadyOn);let tree:any;
-  await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
-  const gate=tree.root.findByProps({accessibilityLabel:'입장 체크하기'});expect(gate.props.disabled).toBe(false);
-  await renderer.act(async()=>{if(alreadyOn)await gate.props.onPress();else await tree.root.findByType(Switch).props.onValueChange(true)});
-  expect(mockNavigate).toHaveBeenCalledWith('UseGate',{homeUse:{restoreOff:!alreadyOn,day:mockContext.dayKey,accountId:'home-owner'}});
-  expect(Alert.alert).not.toHaveBeenCalled();expect(mockContext.native.morningComplete).toBe(false);expect(fresh.usingRewards).toBe(true);
-  expect(runScreenTimeAction).toHaveBeenCalledTimes(alreadyOn?0:1);
-  if(!alreadyOn)expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');
-  expect(syncRoutineRewards).toHaveBeenCalledTimes(alreadyOn?0:1);
-  await renderer.act(async()=>tree.unmount());
- }
+// 11/19: 관문을 숨긴 빌드(GATE_ENABLED=false)에서는 홈 켜기가 관문 없이 바로 켜기다. 새로 읽은 폰 값으로 판단하는 것은 그대로다.
+test('home uses fresh morning true instead of stale false and starts use without the gate',async()=>{
+ const fresh=setup(false,true,false);let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='입장 체크하기')).toHaveLength(0);
+ await renderer.act(async()=>{await tree.root.findByType(Switch).props.onValueChange(true)});
+ expect(mockNavigate).not.toHaveBeenCalled();
+ expect(Alert.alert).not.toHaveBeenCalled();expect(mockContext.native.morningComplete).toBe(false);expect(fresh.usingRewards).toBe(true);
+ expect(runScreenTimeAction).toHaveBeenCalledTimes(1);expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');
+ expect(syncRoutineRewards).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>tree.unmount());
 });
 test('home refuses fresh morning false despite stale true without starting or navigating',async()=>{
- for(const alreadyOn of [true,false]){
-  setup(true,false,alreadyOn);let tree:any;
-  await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
-  await renderer.act(async()=>{if(alreadyOn)await tree.root.findByProps({accessibilityLabel:'입장 체크하기'}).props.onPress();else await tree.root.findByType(Switch).props.onValueChange(true)});
-  expect(mockNavigate).not.toHaveBeenCalled();expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
-  expect(mockContext.native.morningComplete).toBe(true);
-  await renderer.act(async()=>tree.unmount());
- }
+ setup(true,false,false);let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true}))});
+ await renderer.act(async()=>{await tree.root.findByType(Switch).props.onValueChange(true)});
+ expect(mockNavigate).not.toHaveBeenCalled();expect(runScreenTimeAction).not.toHaveBeenCalled();expect(syncRoutineRewards).not.toHaveBeenCalled();
+ expect(mockContext.native.morningComplete).toBe(true);
+ await renderer.act(async()=>tree.unmount());
 });
