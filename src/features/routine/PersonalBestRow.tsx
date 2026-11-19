@@ -16,7 +16,8 @@ import {Icon} from './ui';
 const SEEN_KEY='celebration.personalBest.v1';
 
 /** BL-87 (아이디어 #68, Diana design/personal-best): 오늘 탭 목록 카드의 맨 위 줄. 누르는 곳이 아니다. */
-export function PersonalBestRow(){
+/** divider(11/19): 오늘 홈 아래 카드 안의 둘째 줄. 위에 가는 선, 좌우 16 여백. */
+export function PersonalBestRow({divider=false}:{divider?:boolean}={}){
  const {data,dayKey,now}=useRoutine(),p=usePriorityVisuals(),focused=useIsFocused(),showcase=useShowcase();
  // dailyTimeline을 여러 번 부르므로 렌더마다 돌지 않게 기록이 바뀔 때만 계산한다(Felix·Kai 리뷰).
  const study=useMemo(()=>personalBests(data,now.getTime()).study,[data,dayKey]);// eslint-disable-line react-hooks/exhaustive-deps
@@ -33,8 +34,8 @@ export function PersonalBestRow(){
   // 그 주 처음 넘었을 때 한 번: 분이 늘어도 다시 부르지 않는다.
  },[beaten,focused,running,showcase,week]);// eslint-disable-line react-hooks/exhaustive-deps
  if(!line)return null;
- return <View testID="home-personal-best" accessible accessibilityLabel={line.spoken} style={{flexDirection:'row',alignItems:'center',gap:space.sm,minHeight:control.large}}>
-  <Icon name="ribbon-outline" color={p.muted} size={21}/>
+ return <View testID="home-personal-best" accessible accessibilityLabel={line.spoken} style={{flexDirection:'row',alignItems:'center',gap:space.sm,minHeight:control.large,...(divider?{borderTopWidth:1,borderColor:p.line,paddingHorizontal:16}:null)}}>
+  {divider?<View style={{width:36,height:36,borderRadius:10,alignItems:'center',justifyContent:'center',backgroundColor:p.mutedSurface}}><Icon name="ribbon-outline" color={p.ink} size={19}/></View>:<Icon name="ribbon-outline" color={p.muted} size={21}/>}
   <Text style={[type.label,{flex:1,color:p.ink}]}>{line.left}</Text>
   <Text style={[type.caption,{color:beaten?p.brandInk:p.muted}]}>{line.right}</Text>
  </View>;

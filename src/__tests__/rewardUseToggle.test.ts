@@ -142,3 +142,24 @@ test('a zero balance can still show the last ON setting but cannot start use or 
  expect(runScreenTimeAction).toHaveBeenCalledWith('pauseRewardUse');
  await renderer.act(async()=>tree.unmount());
 });
+
+// 11/19 오늘 홈 한 줄 요약: 연속·시간·돈 값(leading) 오른쪽 끝에 같은 스위치. 설명 글은 없고, 켜기 규칙·거절 안내는 그대로다.
+test('summary line: values on the left, the same switch at the right end, no captions',async()=>{
+ const {Text}=require('react-native');
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true,leading:React.createElement(Text,null,'12일 25분 3,200원')}))});
+ const text=JSON.stringify(tree.toJSON());
+ expect(text).toContain('12일 25분 3,200원');expect(text).not.toContain('남은 총 시간');expect(text).not.toContain('사용 설정 켜짐');expect(text).not.toContain('사용 설정 꺼짐');
+ expect(tree.root.findAll((n:any)=>n.props.testID==='home-summary-line'&&typeof n.type==='string')).toHaveLength(1);
+ expect(tree.root.findAllByType(Switch)).toHaveLength(1);
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
+ expect(runScreenTimeAction).toHaveBeenCalledWith('startRewardUse');
+ await renderer.act(async()=>tree.unmount());
+});
+test('summary line keeps the refusal alert (morning not done) and does not unlock',async()=>{
+ const {Text}=require('react-native');mockContext.native.morningComplete=false;
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(RewardUseToggle,{toolbar:true,leading:React.createElement(Text,null,'values')}))});
+ await renderer.act(async()=>tree.root.findByType(Switch).props.onValueChange(true));
+ expect(Alert.alert).toHaveBeenCalledWith('아침 루틴을 먼저 마쳐 주세요',expect.any(String),expect.any(Array));
+ expect(runScreenTimeAction).not.toHaveBeenCalledWith('startRewardUse');
+ await renderer.act(async()=>tree.unmount());
+});

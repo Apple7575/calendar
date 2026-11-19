@@ -11,7 +11,8 @@ import {MemoryPicture} from './MemoryPicture';
 import {FixedNotice} from './FixedNotice';
 import {VerbPairLine} from './VerbPairLine';
 
-export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean;onUndo?:()=>void}) {
+/** details(11/19): 학습 화면 위에서 뺀 응답 횟수·다음 구간·오늘 합계 같은 줄. 카드 ⋯ → 자세히에서 보인다. */
+export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo,details:info}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean;onUndo?:()=>void;details?:string[]}) {
   const {colors:c}=useTheme(),{height}=useWindowDimensions();const compact=height<760;
   const [extra,setExtra]=useState(false);
   const [details,setDetails]=useState(false),[hint,setHint]=useState(false);
@@ -26,7 +27,7 @@ export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo
       <Icon name={active?'pause-outline':'volume-medium-outline'} color={c.primary} size={22}/>
     </Pressable>;
   };
-  return <StudyCardSurface animate={false} fill={fill} revealed={revealed} onReveal={onReveal} canReveal={!details} overlay={<StudyCardMenu onUndo={onUndo} word={word} visible={details} onClose={()=>setDetails(false)} auto={audio.auto} sentenceAuto={audio.sentenceAuto} toggleAuto={audio.toggleAuto} toggleSentenceAuto={audio.toggleSentenceAuto} rates={audio.rates} setRate={audio.setRate}/>}>
+  return <StudyCardSurface animate={false} fill={fill} revealed={revealed} onReveal={onReveal} canReveal={!details} overlay={<StudyCardMenu details={info} onUndo={onUndo} word={word} visible={details} onClose={()=>setDetails(false)} auto={audio.auto} sentenceAuto={audio.sentenceAuto} toggleAuto={audio.toggleAuto} toggleSentenceAuto={audio.toggleSentenceAuto} rates={audio.rates} setRate={audio.setRate}/>}>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:24}}>
       <Copy muted size={12}>{word.kind==='sentence'?'문장':'단어'} · {word.card.reps===0?'새 카드':'복습 카드'}{word.favorite?' · ★':''}{word.issue?' · 확인 필요':''}{lapseCount(word)>=LAPSE_MIN?' · 자꾸 잊는 단어':''}</Copy>
       <Pressable accessibilityRole="button" accessibilityLabel="학습 카드 옵션" onPress={e=>{e.stopPropagation();setDetails(true)}} style={{width:44,height:44,justifyContent:'center',alignItems:'center'}}><Icon name="ellipsis-horizontal" size={20}/></Pressable>
@@ -37,10 +38,10 @@ export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo
       {word.kind!=='sentence'?<View style={{position:'absolute',right:0,top:compact?8:11}}>{audioButton('word')}</View>:null}
     </Pressable>
     {revealed?<View style={{borderTopWidth:1,borderColor:c.border,paddingTop:12,gap:12}}>
-      <Text style={{color:c.text,fontSize:22,lineHeight:30,fontWeight:'700',textAlign:'center'}}>{word.back}</Text>
+      <Text testID="study-meaning" style={{color:c.text,fontSize:26,lineHeight:34,fontWeight:'700',letterSpacing:-0.5,textAlign:'center'}}>{word.back}</Text>
       {word.fields?.Sentence&&word.kind!=='sentence'?<Pressable testID="study-example-surface" accessibilityRole="button" accessibilityLabel="예문 영역 듣기" onPress={e=>{e.stopPropagation();void audio.play('sentence')}} style={{backgroundColor:c.inputBg,borderRadius:16,padding:14,gap:5}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:30}}><Copy muted size={11}>예문</Copy>{audioButton('sentence')}</View>
-        <Text testID="study-sentence" style={{color:c.text,fontSize:compact?18:19,lineHeight:compact?26:28,fontWeight:'500'}}>{word.fields.Sentence}</Text>
+        <Text testID="study-sentence" style={{color:c.text,fontSize:16,lineHeight:24,fontWeight:'600'}}>{word.fields.Sentence}</Text>
         <Text testID="study-sentence-meaning" style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{word.fields.Sentence_Meaning}</Text>
       </Pressable>:word.kind==='sentence'?<View style={{alignItems:'center'}}>{audioButton('sentence')}</View>:null}
       {wordMemoText(word)||wordMemoImage(word)?<View testID="study-word-memo" style={{borderRadius:14,paddingHorizontal:14,paddingVertical:10,backgroundColor:c.primarySoft,flexDirection:'row',gap:12,alignItems:'center'}}>{wordMemoImage(word)?<MemoryPicture testID="study-word-memo-picture" id={wordMemoImage(word) as MemoryPictureId} size={64}/>:null}<View style={{flex:1,gap:2}}><Copy muted size={11}>{wordMemoText(word)?'내 메모':'내 기억 그림'}</Copy>{wordMemoText(word)?<Copy size={14}>{wordMemoText(word)}</Copy>:null}</View></View>:null}
