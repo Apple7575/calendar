@@ -198,3 +198,13 @@ describe('video-curate 함수 원문 확인',()=>{
   expect(body('jwtUser')).toContain('admin.auth.getUser(jwt)');
  });
 });
+
+test('video checks use YOUTUBE_API_KEY first; only without it a lost Google token is recorded as youtube_scope (11/19)',()=>{
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../../supabase/functions/video-curate/index.ts'),'utf8') as string;
+ expect(src).toContain('Deno.env.get("YOUTUBE_API_KEY")');
+ expect(src).toContain('"&key=" + encodeURIComponent(apiKey)');
+ const at=src.indexOf('token = await accessTokenFor(admin, userId);');
+ expect(src.slice(at-200,at)).toContain('if (!apiKey)');
+ expect(src.slice(at,at+500)).toContain('throw new Error(YOUTUBE_SCOPE_ERROR)');
+ expect(src).not.toContain('return; // google_not_linked');
+});

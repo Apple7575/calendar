@@ -1,6 +1,6 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
-import {askLinkQuestions} from '../../lib/speakingApi';
+import {askLinkQuestions,askVideoNotes} from '../../lib/speakingApi';
 import {canStartSpeaking,unsettledSpeaking} from '../../lib/speaking';
 import {useSpeakingArchive} from '../../lib/speakingArchiveStore';
 import {addLinkSet,answeredInSet,linkSets,loadLinkSets,makeSourceContext,removeLinkSet,setLinkSetPack,type SpeakingLinkSet} from '../../lib/speakingLinkSets';
@@ -15,7 +15,7 @@ import {GlassButton} from './radio/GlassButton';
 import {SpeakingThemed,SPEAKING_ACCENT,SPEAKING_ON_ACCENT} from './speaking/speakingTheme';
 import {SectionHead,SpeakPill} from './speaking/SpeakingRows';
 
-type Busy=''|'fetching'|'asking'|'saving';
+type Busy=''|'fetching'|'watching'|'asking'|'saving';
 const L=SPEAKING_PACK_LIMITS;
 const packProblem=(made:Exclude<AddPackResult,{ok:true}>)=>made.problem==='tooManyPacks'?'내 질문 묶음은 '+L.maxPacks+'개까지예요. 묶음 관리에서 하나를 지운 뒤 다시 눌러 주세요.':made.problem==='name'?'묶음 제목은 '+L.nameChars+'자까지예요.':made.problem==='tooLongLine'?'질문 하나는 '+L.questionChars+'자까지예요.':'묶음을 저장하지 못했어요. 다시 눌러 주세요.';
 const shortDate=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':(d.getMonth()+1)+'/'+d.getDate()};
@@ -89,8 +89,19 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
    if(source.length<20){
     setBusy('fetching');
     const got=await fetchYouTubeTranscript(url.trim());
-    if(!got.ok){setNeedText(true);setError(got.reason==='network'?'영상을 불러오지 못했어요. 내용을 붙여 넣어도 돼요.':'자막을 찾지 못했어요. 기억나는 내용을 붙여 넣어 주세요.');return}
-    source=got.text;name=got.title;
+    if(got.ok){source=got.text;name=got.title}
+    else{
+     // 11/19 자막이 없거나 막힌 영상: AI(Gemini)가 영상을 직접 보고 내용을 정리한다.
+     const id=youtubeVideoId(url.trim());
+     let notes:{title:string;text:string}|null=null;
+     if(id){
+      setBusy('watching');
+      try{notes=await askVideoNotes(dayKey,id)}
+      catch(e){setNeedText(true);setError(e instanceof Error?e.message:'영상 내용을 읽지 못했어요. 기억나는 내용을 붙여 넣어 주세요.');return}
+     }
+     if(!notes){setNeedText(true);setError(got.reason==='network'?'영상을 불러오지 못했어요. 내용을 붙여 넣어도 돼요.':'자막을 찾지 못했어요. 기억나는 내용을 붙여 넣어 주세요.');return}
+     source=notes.text;name=got.title||notes.title;
+    }
    }
    setBusy('asking');
    const made=await askLinkQuestions(dayKey,{source,count,language:language==='en'?'en-US':'ko-KR',...(name?{title:name}:{})});
@@ -149,7 +160,7 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
    <View style={{height:24}}/>
   </Page></SpeakingThemed>;
  }
- return <SpeakingThemed><Page title="링크로 질문 만들기" showHeader={false} footer={<SpeakPill big tone="white" icon="sparkles" text={busy==='fetching'?'자막 가져오는 중…':busy==='asking'?'AI가 질문 만드는 중…':'질문 만들기'} label="질문 만들기" disabled={!canAsk} onPress={()=>void ask()}/>}>
+ return <SpeakingThemed><Page title="링크로 질문 만들기" showHeader={false} footer={<SpeakPill big tone="white" icon="sparkles" text={busy==='fetching'?'자막 가져오는 중…':busy==='watching'?'AI가 영상 보는 중…':busy==='asking'?'AI가 질문 만드는 중…':'질문 만들기'} label="질문 만들기" disabled={!canAsk} onPress={()=>void ask()}/>}>
   {header}
   <Copy muted>글이나 영상을 AI가 읽고, 말로 답할 질문을 만들어요. 만든 질문은 내 질문 묶음으로 저장해요.</Copy>
   <View style={s.card}>

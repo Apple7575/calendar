@@ -147,16 +147,36 @@ describe('screen',()=>{
  });
  test('no captions asks for pasted text; an older server shows 아직 준비 중이에요 and nothing else breaks',async()=>{
   mockTranscript.mockResolvedValueOnce({ok:false,reason:'no_captions'});
+  // an older server does not know mode 'video' either: same as before, ask for pasted text
+  mockInvoke.mockResolvedValueOnce(fail(400,'요청을 확인해 주세요.'));
   await mount();
   await type('링크','https://youtu.be/abcdefghijk');await press('질문 만들기');
+  expect(mockInvoke.mock.calls[0][1].body).toEqual({mode:'video',videoId:'abcdefghijk'});
   expect(text()).toContain('자막을 찾지 못했어요');
-  expect(mockInvoke).not.toHaveBeenCalled();
   await type('내용 붙여 넣기',TEXT);
   mockInvoke.mockResolvedValueOnce(fail(400,'요청을 확인해 주세요.'));
   await press('질문 만들기');
   expect(text()).toContain('아직 준비 중이에요');
-  expect(mockInvoke.mock.calls[0][1].body.source).toBe(TEXT.trim());
+  expect(mockInvoke.mock.calls[1][1].body.source).toBe(TEXT.trim());
   expect(by('질문 만들기')).toBeDefined(); // can try again later
+ });
+ test('no captions: AI watches the video (Gemini on the server) and its notes become the source (11/19)',async()=>{
+  mockTranscript.mockResolvedValueOnce({ok:false,reason:'no_captions',videoId:'abcdefghijk',title:'자막 없는 영상'});
+  mockInvoke.mockResolvedValueOnce({data:{title:'노트 제목',text:TEXT},error:null});
+  mockInvoke.mockResolvedValueOnce(ok(5,'영상 질문'));
+  await mount();
+  await type('링크','https://youtu.be/abcdefghijk');await press('질문 만들기');
+  expect(mockInvoke.mock.calls[0][1].body).toEqual({mode:'video',videoId:'abcdefghijk'});
+  expect(mockInvoke.mock.calls[1][1].body).toMatchObject({mode:'questions',source:TEXT.trim(),title:'자막 없는 영상'});
+  expect(by('묶음 제목').props.value).toBe('영상 질문');
+ });
+ test('a video the AI cannot watch says so and asks for pasted text',async()=>{
+  mockTranscript.mockResolvedValueOnce({ok:false,reason:'no_captions'});
+  mockInvoke.mockResolvedValueOnce(fail(422,'이 영상은 AI가 볼 수 없어요(비공개·연령 제한 등). 기억나는 내용을 붙여 넣어 주세요.'));
+  await mount();
+  await type('링크','https://youtu.be/abcdefghijk');await press('질문 만들기');
+  expect(text()).toContain('이 영상은 AI가 볼 수 없어요');
+  expect(by('내용 붙여 넣기')).toBeDefined();
  });
  test('a blog link asks for the text instead of opening the page',async()=>{
   await mount();

@@ -6,6 +6,7 @@ import {bytesToBase64,checkSpeakInput,speakBody,speakMicros} from '../_shared/sp
 import {feedbackSchema,feedbackSchemaFor,languageStyle,modelSchema,modelSystem,NO_INLINE_READING,tokenCap,v2Style,validFeedback,validFeedbackV2,validModel,validPrevious,V2_MAX} from '../_shared/speakingFeedback.ts';
 import {baseTopicId,finishGuidedFeedback,finishGuidedModel,guidedFeedbackProperties,guidedFeedbackStyle,guidedModelSchema,guidedModelSystem,PROJECTS_STYLE,resolveGuide,SCOPE_STYLE,scopeForPrompt,scopeProblem,validProjects,validTopicId} from '../_shared/speakingGuides.ts';
 import {rubyFor,rubyStyle} from '../_shared/speakingRuby.ts';
+import {geminiModel,readVideoNotes,validVideoInput,videoMicros,videoRequestBody} from '../_shared/speakingVideo.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 // topic is 200: the old English-interview app (idea #15) sends one résumé line (capped at 200); the other typed topics stay at 40 in the app.
@@ -153,6 +154,24 @@ Deno.serve(async(req:Request)=>{
    const audio=bytesToBase64(new Uint8Array(await res.arrayBuffer()));
    await meter.add(input.text.trim().length,0,speakMicros(input.text));
    return reply({audio});
+  }
+  // 11/19 자막을 못 가져온 유튜브: Gemini가 영상을 직접 보고 내용 노트를 돌려준다(앱이 이걸 원문으로 questions를 부른다).
+  if(input?.mode==='video'){
+   if(raw.length>MAX_BODY||!validVideoInput(input))return reply({message:'요청을 확인해 주세요.'},400);
+   const gkey=Deno.env.get('GEMINI_API_KEY');if(!gkey)return reply({message:'영상 읽기 준비 중이에요. 기억나는 내용을 붙여 넣어 주세요.'},503);
+   const meter=await meterFor(user.id,'speaking-coach');if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
+   const gmodel=geminiModel(k=>Deno.env.get(k));
+   const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gmodel}:generateContent`,{method:'POST',signal:AbortSignal.timeout(120000),headers:{'x-goog-api-key':gkey,'Content-Type':'application/json'},body:JSON.stringify(videoRequestBody(input.videoId))});
+   const gbody=await res.json().catch(()=>null);
+   const use=videoMicros(gbody);await meter.add(use.tokensIn,use.tokensOut,use.micros);
+   if(!res.ok){
+    const err=gbody?.error,code=[res.status,typeof err?.status==='string'?err.status:''].filter(Boolean).join(' ');
+    console.error('speaking-coach gemini',gmodel,code,typeof err?.message==='string'?err.message.slice(0,300):'');
+    return reply({message:res.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':res.status===400||res.status===403||res.status===404?`이 영상은 AI가 볼 수 없어요. 기억나는 내용을 붙여 넣어 주세요. (${code})`:`영상을 읽지 못했어요. 잠시 뒤 다시 해 주세요. (${code})`},502);
+   }
+   const notes=readVideoNotes(gbody);
+   if(!notes.ok)return reply({message:notes.reason==='no_access'?'이 영상은 AI가 볼 수 없어요(비공개·연령 제한 등). 기억나는 내용을 붙여 넣어 주세요.':'영상 내용을 읽지 못했어요. 기억나는 내용을 붙여 넣어 주세요.'},422);
+   return reply({title:notes.title,text:notes.text});
   }
   if(!Object.prototype.hasOwnProperty.call(schemas,mode))return reply({message:'요청을 확인해 주세요.'},400);
   if(mode!=='questions'&&raw.length>MAX_BODY)return reply({message:'답변이 너무 길어요.'},413);

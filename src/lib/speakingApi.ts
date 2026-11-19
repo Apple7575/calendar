@@ -202,6 +202,21 @@ export async function askLinkQuestions(day:string,input:{source:string;count:Que
  // 11/19: 새 서버는 원문 요약(summary)도 준다. 옛 서버·틀린 요약이면 없이(앱이 원문 발췌로 대신한다).
  return {title:d.title.trim(),questions:d.questions.map((q:string)=>q.trim()),...(fine(d?.summary,SOURCE_SUMMARY_MAX)?{summary:d.summary.trim()}:{})};
 }
+/**
+ * 11/19 자막을 기기에서 못 가져온 유튜브: 서버가 Gemini에게 영상을 보여 주고 내용 노트를 받는다(AI 호출 1회).
+ * 옛 서버(모르는 모드 400 '요청을 확인해 주세요.')면 횟수를 돌려주고 null — 화면은 예전처럼 "붙여 넣어 주세요"를 낸다.
+ */
+export async function askVideoNotes(day:string,videoId:string):Promise<{title:string;text:string}|null>{
+ let d:any;
+ try{d=await call(day,{mode:'video',videoId})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ if(!fine(d?.text,6000)||typeof d?.title!=='string')throw badShape();
+ return {title:d.title.trim().slice(0,80),text:d.text.trim()};
+}
 /** 11/16 질문 읽어 주기: 질문 글이 이보다 길면 서버에 보내지 않는다(서버 SPEAK_MAX와 같은 값). */
 export const QUESTION_SPEECH_MAX=SPEAK_MAX;
 /** 옛 서버(모르는 모드 400)를 한 번 만나면 앱을 다시 켤 때까지 묻지 않는다. */
