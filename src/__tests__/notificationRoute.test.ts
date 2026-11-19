@@ -3,7 +3,8 @@ import {NOTIFICATION_SCREENS,notificationScreen,notificationSubject} from '../li
 // BL-04 (Felix 11/8): 알림을 누르면 허용 목록 4개 화면만 연다. 목록 밖·빈 값·이상한 값은 앱만 열고 아무 데도 가지 않는다.
 // 화면만 고르고 아무것도 시작하지 않는다(focusLink 원칙). 다음 공부 예약 알림 본문의 과목은 20자까지.
 test('the four screens today\'s alarms send, and nothing else',()=>{
- expect([...NOTIFICATION_SCREENS].sort()).toEqual(['Camera','FocusTimer','NightReflection','WeeklyReview']);
+ // 11/19: 구글 연결 하루 전 알림이 SettingsHub(다시 연결 버튼)를 연다.
+ expect([...NOTIFICATION_SCREENS].sort()).toEqual(['Camera','FocusTimer','NightReflection','SettingsHub','WeeklyReview']);
 });
 test('each allowed screen opens itself',()=>{
  for(const screen of NOTIFICATION_SCREENS)expect(notificationScreen({screen})).toBe(screen);
