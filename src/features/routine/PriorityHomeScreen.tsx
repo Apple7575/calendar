@@ -32,6 +32,7 @@ import {PersonalBestRow} from './PersonalBestRow';
 import type {MetricKind} from './MetricParts';
 import {HomeMoreMenu} from './HomeMoreMenu';
 import {TodaySchedulePopup,useTodaySchedulePopup} from './TodaySchedulePopup';
+import {GATE_ENABLED} from '../../lib/useGate';
 
 export function PriorityHomeScreen(){
  const switches=useFeatureSwitches(),{data,dayKey,ready,error,native,refreshNative,accountId}=useRoutine(),pull=useRefresh(refreshNative),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -62,7 +63,7 @@ export function PriorityHomeScreen(){
     {key:'order',label:'실천 순서 보너스',detail:day.bonus?.order?'+60분 적립':day.orderProgress?.status==='outOfOrder'?'내 순서 확인':`${day.orderProgress?.step??0}/${day.orderProgress?.sequence.length??0} 완료`,icon:'trail-sign-outline',onPress:()=>nav.navigate('HabitOrderSettings')},
     {key:'routine',label:'루틴 설정',icon:'options-outline',onPress:()=>nav.navigate('RoutineSetup')},
     {key:'rules',label:'규칙 켜기·끄기',icon:'toggle-outline',onPress:()=>nav.navigate('ExperienceSettings')},
-    {key:'time',label:'시간 사용·입장 체크 자세히',icon:'timer-outline',onPress:()=>nav.navigate('TimeWallet')},
+    {key:'time',label:GATE_ENABLED?'시간 사용·입장 체크 자세히':'시간 사용 자세히',icon:'timer-outline',onPress:()=>nav.navigate('TimeWallet')},
    ]}/><ProfileButton/></View></View>
   <View testID="home-status" style={{borderRadius:radii.card,backgroundColor:p.paper,overflow:'hidden'}}>
   <View testID="home-metrics" style={{flexDirection:'row',alignItems:'stretch',paddingVertical:space.xxs}}>{[

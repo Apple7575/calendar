@@ -27,7 +27,7 @@ jest.mock('../features/routine/FocusClock',()=>({FocusClock:(p:any)=>{mockClockP
 jest.mock('../features/routine/RewardUseToggle',()=>({useRewardUse:()=>({busy:false,on:false,wallet:{balance:0},native:null,change:async()=>{}})}));
 jest.mock('../features/routine/FocusMascot',()=>({FocusMascot:()=>null}));
 jest.mock('../features/routine/useStudyFeedback',()=>({useStudyFeedback:()=>{}}));
-jest.mock('../lib/useGate',()=>({gateTimerButton:()=>null,loadPassMinutes:async()=>{},onPassMinutes:()=>()=>{},passMinutes:()=>0}));
+jest.mock('../lib/useGate',()=>({GATE_ENABLED:false,gateTimerButton:()=>null,loadPassMinutes:async()=>{},onPassMinutes:()=>()=>{},passMinutes:()=>0}));
 import React from 'react';
 import {emptyData} from '../lib/routineModel';
 import {saveFocusPlan,startBookTimer} from '../lib/bookStudy';
