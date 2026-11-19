@@ -33,6 +33,7 @@ import {HomeMoreMenu} from './HomeMoreMenu';
 import {TodaySchedulePopup,useTodaySchedulePopup} from './TodaySchedulePopup';
 import {GATE_ENABLED} from '../../lib/useGate';
 import {GoogleLinkNotice} from './GoogleLinkNotice';
+import {MotionEnter} from './motion';
 import {StdButton,StdCard,StdIconButton,StdRow,StdSection,StdText,useStd} from './std';
 
 /**
@@ -95,7 +96,7 @@ export function PriorityHomeScreen(){
   </View>
   <View style={{gap:8}}>
    <StdSection title="루틴과 학습" right={<><Text testID="home-routine-count" accessibilityLabel={`오늘 루틴과 학습 ${entries.length}개 중 ${finished}개 완료`} style={[stdType.caption,{color:c.text2}]}>{`${entries.length}개 중 ${finished}개`}</Text><StdIconButton icon="options-outline" size={20} color={c.text3} label="루틴 설정" onPress={()=>nav.navigate('RoutineSetup')}/></>}/>
-   <StdCard testID="home-routines">{entries.map((e,i)=><StdRow key={e.name} divider={i>0} icon={e.done?'checkmark-circle':'ellipse-outline'} iconBare iconColor={e.done?c.text:c.text3} title={e.name} muted={e.done} subtitle={e.status} accessibilityLabel={e.done?`${e.name} 완료 · 다시 보기`:`${e.name} 시작·이어하기`} disabled={!ready} onPress={e.onPress}/>)}
+   <StdCard testID="home-routines">{entries.map((e,i)=><StdRow key={e.name} divider={i>0} iconWrap={node=><MotionEnter key={String(e.done)} celebration={e.done}>{node}</MotionEnter>} icon={e.done?'checkmark-circle':'ellipse-outline'} iconBare iconColor={e.done?c.text:c.text3} title={e.name} muted={e.done} subtitle={e.status} accessibilityLabel={e.done?`${e.name} 완료 · 다시 보기`:`${e.name} 시작·이어하기`} disabled={!ready} onPress={e.onPress}/>)}
     <StdRow divider icon="book-outline" title="원하는 공부 더 하기" subtitle="집중 공부로 시간 모으기" accessibilityLabel="원하는 공부 더 하기 · 집중 공부로 시간 모으기" onPress={()=>nav.navigate('BookStudy')}/>
    </StdCard>
    {finished===entries.length?<Notice tone="success">오늘 루틴과 학습을 모두 해냈어요.</Notice>:null}

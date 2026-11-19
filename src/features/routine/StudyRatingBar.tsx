@@ -4,7 +4,8 @@ import { AccessibilityInfo, Platform, Pressable, Text, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Grade,Rating } from 'ts-fsrs';
 import { useTheme } from '../../theme/ThemeContext';
-import { Action, Icon } from './ui';
+import { Icon } from './ui';
+import { StdButton } from './std';
 
 /** pill(11/19 디자인 기준 B2): 정답 보기·채점 버튼 바로 위에 떠 있는 유리 칩 한 줄("12/20장 · +5분까지 3장"). */
 export function StudyRatingBar({revealed,busy,onReveal,onAnswer,interval,reward,revealLabel='정답 보기',pill}:{revealed:boolean;busy:boolean;onReveal:()=>void;onAnswer:(grade:Grade)=>void;interval:(grade:Grade)=>string;reward?:(grade:Grade)=>number;revealLabel?:string;pill?:string}) {
@@ -19,7 +20,7 @@ export function StudyRatingBar({revealed,busy,onReveal,onAnswer,interval,reward,
       <Icon name="time-outline" size={16} color={c.textMuted}/><Text style={{color:c.text,fontSize:13,lineHeight:19,fontWeight:'600'}}>{pill}</Text>
     </BlurView>
   </View>:null;
-  if(!revealed)return <View style={{marginBottom:Math.max(insets.bottom,12)}}>{chip}<Action label={revealLabel} accessibilityLabel={revealLabel} disabled={busy} onPress={onReveal}/></View>;
+  if(!revealed)return <View style={{marginBottom:Math.max(insets.bottom,12)}}>{chip}<StdButton label={revealLabel} accessibilityLabel={revealLabel} disabled={busy} onPress={onReveal}/></View>;
   return <View style={{marginBottom:Math.max(insets.bottom,12)}}>{chip}<View style={{borderRadius:26,shadowColor:c.shadow,shadowOpacity:0.1,shadowRadius:18,shadowOffset:{width:0,height:5}}}>
     <BlurView intensity={opaque?100:18} tint={isDark?'systemUltraThinMaterialDark':'systemUltraThinMaterialLight'} style={{borderRadius:26,overflow:'hidden',padding:6,borderWidth:1,borderColor:isDark?'rgba(255,255,255,0.22)':'rgba(255,255,255,0.75)',backgroundColor:opaque?c.card:isDark?'rgba(20,25,34,0.16)':'rgba(255,255,255,0.12)'}}>
       <View style={{flexDirection:'row',gap:4}}>{([[Rating.Again,'다시'],[Rating.Hard,'어려움'],[Rating.Good,'좋음'],[Rating.Easy,'쉬움']]as const).map(([grade,label])=><Pressable key={grade} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled:busy}} disabled={busy} onPressIn={()=>{pressedIn.current=true;onAnswer(grade)}} onPress={()=>{if(pressedIn.current){pressedIn.current=false;return;}onAnswer(grade)}}

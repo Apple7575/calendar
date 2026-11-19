@@ -10,6 +10,8 @@ import {noteTap,tapName} from '../../lib/trail';
 import {Icon} from './ui';
 
 type IconName=React.ComponentProps<typeof Icon>['name'];
+/** 누를 때 가벼운 진동(ui의 Action·Link와 같은 tapLight). 테스트처럼 진동 모듈을 못 부르는 곳에서는 조용히 건너뛴다. */
+function haptic(){try{(require('../../lib/haptics') as typeof import('../../lib/haptics')).tapLight();}catch{/* 진동이 버튼을 막지 않는다 */}}
 export function useStd(){const theme=useTheme();return {theme,c:stdColors(theme),role:colorRoles(theme)};}
 
 export function StdText({variant='body',tone=1,color,children,numberOfLines,center=false,testID,accessibilityRole,accessibilityLabel}:{variant?:StdTypeRole;tone?:1|2|3;color?:string;children:ReactNode;numberOfLines?:number;center?:boolean;testID?:string;accessibilityRole?:'header'|'text';accessibilityLabel?:string}){
@@ -18,10 +20,10 @@ export function StdText({variant='body',tone=1,color,children,numberOfLines,cent
 }
 
 /** 평평한 버튼. primary는 화면의 다음 행동 하나(기능색), secondary는 회색 면, text는 글자만. */
-export function StdButton({label,onPress,kind='primary',size='large',icon,disabled=false,accessibilityLabel,testID,full=true,trail}:{label:string;onPress:()=>void;kind?:'primary'|'secondary'|'text';size?:'large'|'small';icon?:IconName;disabled?:boolean;accessibilityLabel?:string;testID?:string;full?:boolean;trail?:string}){
+export function StdButton({label,onPress,kind='primary',size='large',icon,disabled=false,accessibilityLabel,testID,full=true,trail,vibrate=true,accessibilityState}:{label:string;onPress:()=>void;kind?:'primary'|'secondary'|'text';size?:'large'|'small';icon?:IconName;disabled?:boolean;accessibilityLabel?:string;testID?:string;full?:boolean;trail?:string;/** false: 예전에 진동 없던 글자 버튼 자리. */vibrate?:boolean;accessibilityState?:{expanded?:boolean}}){
  const {c,role}=useStd(),height=size==='large'?stdControl.large:stdControl.small;
  const fill=kind==='primary'?role.primary.fill:kind==='secondary'?c.pressed:'transparent',ink=kind==='primary'?role.primary.on:kind==='secondary'?c.text:c.text2;
- return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{noteTap(tapName('StdButton',icon,trail));onPress();}}
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={accessibilityLabel??label} accessibilityState={{...accessibilityState,disabled}} disabled={disabled} onPress={()=>{if(vibrate)haptic();noteTap(tapName('StdButton',icon,trail));onPress();}}
   style={({pressed})=>({minHeight:Math.max(height,stdControl.touch),alignSelf:full?'stretch':'center',flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,paddingHorizontal:kind==='text'?6:size==='large'?22:14,borderRadius:stdRadius.button,backgroundColor:fill,opacity:disabled?.45:pressed?.78:1})}>
   {icon?<Icon name={icon} size={size==='large'?19:17} color={ink}/>:null}
   <Text style={[size==='large'?{fontSize:17,lineHeight:23}:{fontSize:14,lineHeight:20},{fontWeight:kind==='text'?'600':'700',letterSpacing:-0.2,color:ink,textAlign:'center',flexShrink:1}]}>{label}</Text>
@@ -29,10 +31,10 @@ export function StdButton({label,onPress,kind='primary',size='large',icon,disabl
 }
 
 /** 목록 한 줄: 회색 아이콘 칸·제목·설명·오른쪽. 줄 사이는 가는 선(divider). onPress가 없으면 누르는 줄이 아니다. */
-export function StdRow({icon,iconColor,iconBare=false,title,subtitle,right,onPress,chevron=!!onPress,divider=false,disabled=false,testID,accessibilityLabel,accessibilityHint,muted=false,inset=16}:{icon?:IconName;iconColor?:string;iconBare?:boolean;title:ReactNode;subtitle?:ReactNode;right?:ReactNode;onPress?:()=>void;chevron?:boolean;divider?:boolean;disabled?:boolean;testID?:string;accessibilityLabel?:string;accessibilityHint?:string;muted?:boolean;inset?:number}){
+export function StdRow({iconWrap,icon,iconColor,iconBare=false,title,subtitle,right,onPress,chevron=!!onPress,divider=false,disabled=false,testID,accessibilityLabel,accessibilityHint,muted=false,inset=16}:{icon?:IconName;iconColor?:string;iconBare?:boolean;title:ReactNode;subtitle?:ReactNode;right?:ReactNode;onPress?:()=>void;chevron?:boolean;divider?:boolean;disabled?:boolean;testID?:string;accessibilityLabel?:string;accessibilityHint?:string;muted?:boolean;inset?:number;/** 아이콘을 감싸는 효과(예: 완료 때 MotionEnter). */iconWrap?:(icon:React.ReactNode)=>React.ReactNode}){
  const {c}=useStd();
  const body=<>
-  {icon?<View style={{width:stdControl.tile,height:stdControl.tile,borderRadius:stdRadius.tile,alignItems:'center',justifyContent:'center',backgroundColor:iconBare?'transparent':c.pressed}}><Icon name={icon} size={iconBare?24:19} color={iconColor??c.text}/></View>:null}
+  {icon?<View style={{width:stdControl.tile,height:stdControl.tile,borderRadius:stdRadius.tile,alignItems:'center',justifyContent:'center',backgroundColor:iconBare?'transparent':c.pressed}}>{(()=>{const node=<Icon name={icon} size={iconBare?24:19} color={iconColor??c.text}/>;return iconWrap?iconWrap(node):node})()}</View>:null}
   <View style={{flex:1,minWidth:0,gap:1}}>{typeof title==='string'?<StdText variant="strong" tone={muted?2:1}>{title}</StdText>:title}{subtitle?typeof subtitle==='string'?<StdText variant="caption" tone={2}>{subtitle}</StdText>:subtitle:null}</View>
   {right}{chevron?<Icon name="chevron-forward" size={18} color={c.text3}/>:null}
  </>;
@@ -53,9 +55,15 @@ export function StdCard({children,padded=false,testID}:{children:ReactNode;padde
 }
 
 /** 아이콘만 있는 버튼(44). */
-export function StdIconButton({icon,label,onPress,color,size=22,testID,disabled=false}:{icon:IconName;label:string;onPress:()=>void;color?:string;size?:number;testID?:string;disabled?:boolean}){
+export function StdIconButton({icon,label,onPress,color,size=22,testID,disabled=false,surface=false}:{icon:IconName;label:string;onPress:()=>void;color?:string;size?:number;testID?:string;disabled?:boolean;/** 회색 면 위에 둔다(카드 안 작은 버튼). */surface?:boolean}){
  const {c}=useStd();
- return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{noteTap(tapName('StdIconButton',icon));onPress();}} style={({pressed})=>({width:stdControl.touch,height:stdControl.touch,borderRadius:stdControl.touch/2,alignItems:'center',justifyContent:'center',backgroundColor:pressed?c.pressed:'transparent',opacity:disabled?.45:1})}><Icon name={icon} size={size} color={color??c.text}/></Pressable>;
+ return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={()=>{noteTap(tapName('StdIconButton',icon));onPress();}} style={({pressed})=>({width:stdControl.touch,height:stdControl.touch,borderRadius:stdControl.touch/2,alignItems:'center',justifyContent:'center',backgroundColor:pressed||surface?c.pressed:'transparent',opacity:disabled?.45:1})}><Icon name={icon} size={size} color={color??c.text}/></Pressable>;
+}
+
+/** 작은 상태 칩(평평, 반경 8). done이면 완료 아이콘과 완료색. */
+export function StdChip({children,done=false}:{children:ReactNode;done?:boolean}){
+ const {c,role}=useStd(),ink=done?role.success.ink:c.text2;
+ return <View style={{flexDirection:'row',alignItems:'center',gap:5,minHeight:28,paddingHorizontal:10,borderRadius:stdRadius.chip,backgroundColor:c.pressed}}><Icon name={done?'checkmark-circle':'ellipse-outline'} size={14} color={ink}/><Text style={[stdType.small,{fontSize:12,lineHeight:16,color:ink}]}>{children}</Text></View>;
 }
 
 /** 가는 진행 막대(4). 색은 화면의 기능색(주 색). */

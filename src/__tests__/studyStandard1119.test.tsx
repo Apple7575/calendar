@@ -12,6 +12,8 @@ jest.mock('../features/routine/InfoTip',()=>({InfoTip:({children}:any)=>children
 jest.mock('../features/routine/WordMemoEditor',()=>({WordMemoEditor:()=>null}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({update:jest.fn(),updateNow:jest.fn(),data:{decks:[]},dayKey:'2026-11-19'})}));
 jest.mock('../features/routine/ui',()=>{const R=require('react'),{Text,Pressable}=require('react-native');return {Action:({label,onPress}:any)=>R.createElement(Pressable,{accessibilityLabel:label,onPress},R.createElement(Text,null,label)),Copy:({children}:any)=>R.createElement(Text,null,children),Icon:()=>null,Link:({label,onPress}:any)=>R.createElement(Pressable,{accessibilityLabel:label,onPress},R.createElement(Text,null,label)),u:{between:{}}}});
+const mockTapLight=jest.fn();
+jest.mock('../lib/haptics',()=>({tapLight:()=>mockTapLight()}));
 const {StudyRatingBar}=require('../features/routine/StudyRatingBar');
 const {StudyCardMenu}=require('../features/routine/StudyCardMenu');
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
@@ -50,4 +52,28 @@ test('standard tokens: dark greys, one colour per feature, filled-button text �
   expect(contrastRatio(role.primary.fill,role.primary.on)).toBeGreaterThanOrEqual(4.5);
  }
  expect(contrastRatio('#000000','#FFFFFF')).toBeCloseTo(21,1);
+});
+
+// 리더 결정(11/19): 정답 보기와 우선 공부 카드의 버튼·칩도 평평한 기준 부품. 라벨·동작·가벼운 진동은 그대로.
+const pressLabel=async(tree:any,label:string)=>{const n=tree.root.findAll((x:any)=>x.props.accessibilityLabel===label&&x.props.accessibilityRole==='button'&&x.props.onPress)[0];expect(n).toBeDefined();await renderer.act(async()=>n.props.onPress());};
+test('정답 보기 is the flat button: same label, still vibrates and reveals',async()=>{
+ const onReveal=jest.fn();mockTapLight.mockClear();
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(<StudyRatingBar revealed={false} busy={false} onReveal={onReveal} onAnswer={()=>{}} interval={()=>''}/>)});
+ await pressLabel(tree,'정답 보기');
+ expect(onReveal).toHaveBeenCalledTimes(1);expect(mockTapLight).toHaveBeenCalledTimes(1);
+ await renderer.act(async()=>tree.unmount());
+});
+test('priority mission card: flat start button, chips and plan button keep their labels and actions',async()=>{
+ const {emptyData}=require('../lib/routineModel'),{savePriorityDay,priorityPlan,priorityTaskProgress}=require('../lib/priorityPlan');
+ const {PriorityMissionView}=require('../features/routine/PriorityMissionView'),{HomeBookmarkPresentation}=require('../features/routine/HomeBookmarkPresentation');
+ const clock=new Date(2026,10,19,14).getTime(),data=savePriorityDay(emptyData(),'2026-11-19',[{id:'a',subject:'수능',action:'기출 1번',preparation:'자',target:'',minimum:120}],new Date(2026,10,19,5));
+ const plan=priorityPlan(data,'2026-11-19'),task=plan.tasks[0],onStart=jest.fn(),onEdit=jest.fn();mockTapLight.mockClear();
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(<HomeBookmarkPresentation.Provider value={{compact:true,active:true}}><PriorityMissionView data={data} plan={plan} task={task} pending={task} progress={priorityTaskProgress(data,task,clock)} clock={clock} busy={false} ready error="" warning={false} onStart={onStart} onEdit={onEdit} onTomorrow={()=>{}}/></HomeBookmarkPresentation.Provider>)});
+ const start=tree.root.findAll((x:any)=>typeof x.props.accessibilityLabel==='string'&&x.props.accessibilityLabel.endsWith('이 행동부터 시작')&&x.props.accessibilityRole==='button'&&x.props.onPress)[0];
+ await renderer.act(async()=>start.props.onPress());expect(onStart).toHaveBeenCalledWith('a');expect(mockTapLight).toHaveBeenCalledTimes(1);
+ await pressLabel(tree,'계획');expect(onEdit).toHaveBeenCalled();
+ await pressLabel(tree,'준비물과 분량 보기');expect(texts(tree)).toContain('준비 · 자');
+ expect(texts(tree)).toContain('필기 사진');
+ expect(tree.root.findAll((n:any)=>n.props.testID==='action-face')).toHaveLength(0);
+ await renderer.act(async()=>tree.unmount());
 });
