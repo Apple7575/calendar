@@ -24,6 +24,8 @@ export type ScreenTimeStatus = {
   rewardMode?: boolean;supportsPlayLog?:boolean;playLogSince?:number;playLog?:import('./playLog').PlayNativeRow[];consumedByDay?:Record<string,number>;
   /** 오늘의 영상: minutes watched inside the app, taken from the balance and the carried debt (setVideoUse). */
   supportsVideoUse?:boolean;videoUseMinutes?:number;videoUseByDay?:Record<string,number>;
+  /** 씻기 중 유튜브 (11/19): the allow list and the once-a-day wash window (startWashWindow). washUntil is 0 when closed. */
+  supportsWashWindow?:boolean;washUntil?:number;washUsedToday?:boolean;washAllowConfigured?:boolean;washAllowApps?:number;washAllowWebsites?:number;
 };
 
 type NativeScreenTime = {
@@ -40,6 +42,7 @@ type NativeScreenTime = {
   startRewardUse():Promise<void>;pauseRewardUse():Promise<void>;setFocusWindow(until:number):Promise<void>;
   setUseGate(on:boolean):Promise<void>;startPass(minutes:number):Promise<void>;setRestWindow(until:number):Promise<void>;
   setVideoUse(day:string,minutes:number):Promise<void>;
+  selectWashApps():Promise<void>;startWashWindow(minutes:number):Promise<WashNativeResult>;endWashWindow():Promise<void>;
   syncRewards(day: string, paid: Record<string, number>): Promise<void>;
   adjustStudyRewards(day:string,previous:Record<string,number>,target:Record<string,number>):Promise<void>;
 };
@@ -47,7 +50,34 @@ type NativeScreenTime = {
 const native = Platform.OS === "ios"
   ? requireOptionalNativeModule<NativeScreenTime>("RoutineScreenTime") : null;
 
-export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow" | "setVideoUse">;
+export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow" | "setVideoUse" | "selectWashApps" | "startWashWindow" | "endWashWindow">;
+
+/** 씻기 중 유튜브: why the phone did not open the window. unsupported = no native build with it (or the web). */
+export type WashRefusal='used'|'focus'|'notConfigured'|'notConnected'|'invalid'|'unsupported'|'failed';
+type WashNativeResult={ok:boolean;reason?:string;until?:number};
+export type WashStartResult={ok:true;until:number}|{ok:false;reason:WashRefusal};
+const WASH_REASONS:WashRefusal[]=['used','focus','notConfigured','notConnected','invalid'];
+export function hasWashWindow():boolean{return !!native&&typeof native.startWashWindow==="function";}
+/** Opens only the allowed apps for the minutes asked (the phone caps at 20, once per routine day). Never throws. */
+export async function startWashWindow(minutes:number):Promise<WashStartResult>{
+  if(!native||typeof native.startWashWindow!=="function")return {ok:false,reason:'unsupported'};
+  try{
+    const result=await native.startWashWindow(minutes);
+    if(result?.ok&&typeof result.until==="number")return {ok:true,until:result.until};
+    const reason=WASH_REASONS.find(r=>r===result?.reason);
+    return {ok:false,reason:reason??'failed'};
+  }catch{return {ok:false,reason:'failed'};}
+}
+/** Shields the allowed apps again. Older builds without it: nothing to do. */
+export async function endWashWindow():Promise<void>{
+  if(!native||typeof native.endWashWindow!=="function")return;
+  await native.endWashWindow();
+}
+/** The picker for the apps left open while washing. Works while the limit is on. */
+export async function selectWashApps():Promise<void>{
+  if(!native||typeof native.selectWashApps!=="function")throw new Error("이 기능이 포함된 새 아이폰 빌드를 설치해 주세요.");
+  await native.selectWashApps();
+}
 
 /** BL-55: the device switch for the gate. Older builds without it: nothing to do. */
 export async function setScreenTimeUseGate(on:boolean):Promise<void>{

@@ -30,6 +30,8 @@ import {CelebrationSurface} from './CelebrationSurface';
 import {useStudyFeedback} from './useStudyFeedback';
 import {stepHowTo} from '../../lib/stepHowTo';
 import {StepHowToSheet} from './StepHowToSheet';
+import {isWashStep,washLine} from '../../lib/washWindow';
+import {useWashWindow} from './useWashWindow';
 
 export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRoutine'>){
  const slot=route.params.slot,{data,dayKey,update,ready,native,refreshNative,readSaved}=useRoutine(),day=getDay(data,dayKey),baseTheme=useTheme();
@@ -103,6 +105,9 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const skipButton=<IconAction icon="play-skip-forward" label="이 행동 건너뛰기" caption="건너뛰기" disabled={!others.length||busy} onPress={skip}/>;
  const finishAction=<Action compact label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
  const cuts=started?stepHowTo(step):null;
+ // 씻기 중 유튜브 (11/19): the wash step's running timer opens the allowed apps, free, at most 20 minutes once a day.
+ const washResult=useWashWindow({stepId:started&&step&&identity.current===dayKey&&isWashStep(slot,step)?step.id:null,running:!!timer?.running,secondsLeft:left,timerKey:timer?`${dayKey}:${timer.stepId}:${timer.endsAt}`:null});
+ const washNotice=washResult?<View testID="wash-window-line" style={[u.row,{justifyContent:'center',gap:space.xxs,flexWrap:'wrap'}]}><Copy variant="caption" muted style={{textAlign:'center',flexShrink:1}}>{washLine(washResult,Math.max(clock,Date.now()))}</Copy>{!washResult.ok&&washResult.reason==='notConfigured'?<Link label="허용할 앱 고르기" onPress={()=>navigation.navigate('RoutineScreenTime')}/>:null}</View>:null;
  const modals=<>
   {cuts&&step?<StepHowToSheet visible={howTo} title={step.title} cuts={cuts} colors={c} onClose={()=>setHowTo(false)}/>:null}
   <Modal supportedOrientations={["portrait","landscape"]} visible={celebrate} presentationStyle="fullScreen" animationType="fade" onRequestClose={()=>setCelebrate(false)}><CelebrationSurface character={slot==='morning'?'C01':sceneFriend('C04',doneAction)} action={doneAction} title={level==='min'?'작게 해도,\n해냈어요!':slot==='evening'?'포근하게\n하루 마무리!':'아침 루틴\n완료!'} subtitle="실천 기록을 캘린더에 남겼어요" onClose={()=>setCelebrate(false)} footer={<View style={{gap:5}}>{nightReflectionAction}<Action label="오늘로 돌아가기" onPress={()=>{setCelebrate(false);hold.leave(()=>navigation.popTo('Main',{screen:'Today'}))}}/></View>}><View style={{alignSelf:'stretch',backgroundColor:c.card,borderRadius:26,padding:18,alignItems:'center',gap:8}}><InfoTip inline label="루틴 완료 도움말" text={slot==='evening'?'저녁은 별도 시간 보상 없이 실천 기록을 남겨요.':'이미 받은 시간은 중복 지급하지 않아요.'}><Copy size={18} weight="800">{slot==='evening'?'저녁 루틴 완료':`오늘 아침 보상 합계 ${day.paid.morning}분`}</Copy></InfoTip></View></CelebrationSurface></Modal>
@@ -116,6 +121,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
    <Text accessibilityRole="header" numberOfLines={2} style={[type.heading,{color:c.text}]}>{step.title}</Text>
    {step.detail?<Copy variant="caption" muted numberOfLines={2}>{shownStepDetail(step)}</Copy>:null}
    {cuts?<Link label="방법 보기" onPress={()=>setHowTo(true)}/>:null}
+   {washNotice}
    <View style={{flexDirection:'row',justifyContent:'space-around'}}>{backButton}{skipButton}</View>
    {finishAction}
    {reviewDiaryAction}{nightReflectionAction}
@@ -141,6 +147,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
      {backButton}{timerFace}{skipButton}
     </View>
     <View style={[u.row,{justifyContent:'center',gap:space.xxs}]}><Copy variant="caption" muted style={{textAlign:'center',flexShrink:1}}>{overtime?'초과 시간을 재고 있어요. 마쳤다면 아래 버튼을 눌러 주세요.':`목표 ${step.minutes??5}분`}</Copy>{overtime?null:<InfoTip text={['완벽보다 제시간에.','끝나면 소리와 진동으로 알려드려요.']} label="행동 시간 도움말" style={{marginVertical:-6}}/>}</View>
+    {washNotice}
    </View>:null}
   </CardView></View>}
   {step?<View style={{gap:space.xxs,paddingHorizontal:space.xxs}}>

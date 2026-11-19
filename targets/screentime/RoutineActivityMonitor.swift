@@ -35,6 +35,16 @@ class RoutineActivityMonitor: DeviceActivityMonitor {
           return
         }
         let previous = state.consumed
+        // 씻기 중 유튜브 (11/19): use during the wash window is free. Like capConsumedToOpenUse, the base moves down so
+        // the session's running total carries on from the same consumed after the window.
+        if state.rewardMode == true && ScreenTimeStorage.washFree(state) {
+          state.monitoringBaseConsumed = previous - minutes
+          if minutes == 120 {
+            if #available(iOS 17.4, *) { try ScreenTimeStorage.ensureProductionMonitoring(&state) }
+          }
+          ScreenTimeStorage.apply(state)
+          return
+        }
         // ScreenTimeStorage.update caps this after the closure (capConsumedToOpenUse), so the apply below can see the
         // uncapped figure for a moment. Use the app has not opened only happens while the apps are shielded anyway, so
         // the shield it applies is the same (Felix review).

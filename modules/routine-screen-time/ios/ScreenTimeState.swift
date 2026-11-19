@@ -59,6 +59,12 @@ struct ScreenTimeState: Codable {
   var passUntil: Int? = nil
   /// BL-59 (decision #51): a rest earned by study ends at this time (epoch seconds). Until then the gate does not shield.
   var restUntil: Double? = nil
+  /// 씻기 중 유튜브 (11/19): apps and sites left open while the evening wash step runs. Picked apart from selection.
+  var washAllow: FamilyActivitySelection? = nil
+  /// The wash window ends at this time (epoch seconds). Free: it never takes from the balance.
+  var washUntil: Double? = nil
+  /// Routine day the wash window was last opened on. Once per routine day.
+  var washUsedDay: String? = nil
   var lastEvent = "아직 테스트하지 않았어요."
   var lastEventAt: Double = Date().timeIntervalSince1970
 }
@@ -72,6 +78,10 @@ enum ScreenTimeStorage {
   static let emergencyActivity = "routine.emergency"
   /// BL-60: a one-off schedule that ends just after a rest earned by study, so the gate shields again on time.
   static let restActivity = "routine.rest"
+  /// 씻기 중 유튜브: a one-off schedule that ends just after the wash window, so the apps are shielded again on time.
+  static let washActivity = "routine.wash"
+  /// The longest wash window, in minutes.
+  static let washMaxMinutes = 20
   static let emergencyLogLimit = 20
   static let store = ManagedSettingsStore(named: .init("routine.screen-time"))
   /// Kept small because the extension reads this file on every callback. The app copies rows out on each status.
@@ -349,6 +359,22 @@ enum ScreenTimeStorage {
     let allowed = Double((state.emergencyLog?.last?.minutes ?? 15) * 60 + 120)
     return until > now && until - now <= allowed
   }
+  /// 씻기 중 유튜브: judged by the clock on every read, like the emergency unlock. An end further off than the longest
+  /// window means the clock was moved, and counts as over.
+  static func washOpen(_ state: ScreenTimeState, at time: Double = Date().timeIntervalSince1970) -> Bool {
+    guard state.enabled, state.rewardMode == true, let until = state.washUntil else { return false }
+    return until > time && until - time <= Double(washMaxMinutes * 60 + 120)
+  }
+  /// Usage iOS reports during the wash window, or up to 2 minutes after it (reports come a little late), is free while
+  /// reward use is off. The monitor moves the base down instead of raising consumed.
+  static func washFree(_ state: ScreenTimeState, at time: Double = Date().timeIntervalSince1970) -> Bool {
+    guard state.enabled, state.rewardMode == true, state.usingRewards != true, let until = state.washUntil else { return false }
+    return until + 120 > time && until - time <= Double(washMaxMinutes * 60 + 120)
+  }
+  static func washAllowConfigured(_ state: ScreenTimeState) -> Bool {
+    guard let allow = state.washAllow else { return false }
+    return !allow.applicationTokens.isEmpty || !allow.webDomainTokens.isEmpty
+  }
   static func locked(_ state: ScreenTimeState) -> Bool {
     guard state.enabled else { return false }
     // Study keeps its lock whatever else is true. An emergency unlock passes every other condition.
@@ -374,14 +400,20 @@ enum ScreenTimeStorage {
   }
   static func apply(_ state: ScreenTimeState) {
     let isLocked = locked(state)
-    store.shield.applications = isLocked && !state.selection.applicationTokens.isEmpty
-      ? state.selection.applicationTokens : nil
+    // 씻기 중 유튜브: during the wash window everything stays shielded except the allowed apps and sites, also in the
+    // sleep lock. Study keeps its full lock.
+    let studying = state.rewardMode == true && (state.focusUntil ?? 0) > Date().timeIntervalSince1970
+    let allow = washOpen(state) && !studying ? state.washAllow : nil
+    let allowApps = allow?.applicationTokens ?? []
+    let allowSites = allow?.webDomainTokens ?? []
+    let apps = state.selection.applicationTokens.subtracting(allowApps)
+    let sites = state.selection.webDomainTokens.subtracting(allowSites)
+    store.shield.applications = isLocked && !apps.isEmpty ? apps : nil
     store.shield.applicationCategories = isLocked && !state.selection.categoryTokens.isEmpty
-      ? .specific(state.selection.categoryTokens) : nil
-    store.shield.webDomains = isLocked && !state.selection.webDomainTokens.isEmpty
-      ? state.selection.webDomainTokens : nil
+      ? .specific(state.selection.categoryTokens, except: allowApps) : nil
+    store.shield.webDomains = isLocked && !sites.isEmpty ? sites : nil
     store.shield.webDomainCategories = isLocked && !state.selection.categoryTokens.isEmpty
-      ? .specific(state.selection.categoryTokens) : nil
+      ? .specific(state.selection.categoryTokens, except: allowSites) : nil
   }
 
   static func snapshot(_ state: ScreenTimeState) -> [String: Any] {
@@ -436,6 +468,12 @@ enum ScreenTimeStorage {
       "useGate": state.useGate == true,
       "passMinutesLeft": state.useGate == true && !gateClosed(state) ? max(0, (state.passUntil ?? 0) - state.consumed) : 0,
       "focusUntil": (state.focusUntil ?? 0) * 1000,
+      "supportsWashWindow": true,
+      "washUntil": washOpen(state) ? (state.washUntil ?? 0) * 1000 : 0,
+      "washUsedToday": state.washUsedDay == state.day,
+      "washAllowConfigured": washAllowConfigured(state),
+      "washAllowApps": state.washAllow?.applicationTokens.count ?? 0,
+      "washAllowWebsites": state.washAllow?.webDomainTokens.count ?? 0,
       "lastEvent": state.lastEvent,
       "lastEventAt": state.lastEventAt * 1000
     ]
