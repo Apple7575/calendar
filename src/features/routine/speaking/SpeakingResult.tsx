@@ -112,9 +112,11 @@ export function SpeakingResult(p:SpeakingResultProps){
    <View style={s.chk}>{a.structureCheck.map(x=><View key={x.label} accessible accessibilityLabel={x.label+' '+CHECK_WORD[x.state]} style={s.chkItem}><Text style={[s.chkText,{color:CHECK_COLOR[x.state]}]}>{CHECK_MARK[x.state]+' '+x.label}</Text></View>)}</View>
   </View>:null;
  const asks=a?.interviewerAsk?<View testID="interviewer-ask" style={s.card}><Text style={s.cardLabel}>{p.guide?.key==='life'||p.guide?.key==='day'?'듣는 사람이라면':'면접관이라면'}</Text><Text style={s.body}>{a.interviewerAsk}</Text></View>:null;
+ // 11/19 링크 질문: 원문과 다르게 기억한 것(있을 때만).
+ const facts=a?.factCheck?.length?<View testID="fact-check" style={s.card}><Text style={s.cardLabel}>원문과 다르게 기억한 것</Text>{a.factCheck.map((f,i)=><Text key={i} style={s.body}>{'· '+f}</Text>)}</View>:null;
  const model=p.model,parts=model?.parts?.length?model.parts:undefined;
  const panel=p.tab==='coach'?<>
-   {fb?<>{check}{asks}</>:null}
+   {fb?<>{facts}{check}{asks}</>:null}
    {fb?<>
     <View style={[s.card,s.follow]}>
      <Text style={[s.cardLabel,{color:SPEAKING_ACCENT}]}>{r.followUpAnswer?'되묻는 질문':'되묻는 질문 · 답하면 2배 인정'}</Text>

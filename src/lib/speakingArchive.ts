@@ -3,6 +3,7 @@ import {spokenChars,letters as speechLetters} from './speaking';
 import type {SpeakingLanguage} from './speakingTopics';
 import {guideKeyForTopic,isGuideKey,PROJECTS_MAX,SCOPE_LEVELS,SCOPE_MAX,topicScope,validPartLabels,validStructureCheck,type GuideKey,type ModelPart,type ScopeLevel,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
 import {cleanRuby,isFuriganaLevel,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
+import {cleanFactCheck} from '../../supabase/functions/_shared/speakingQuestions';
 
 export const ARCHIVE_LIMITS={textWarnBytes:50*1024*1024,audioWarnBytes:2*1024**3,freeWarnBytes:5*1024**3,exportRemindDays:30,reviewFirstDays:3,reviewSecondDays:7} as const;
 export type AttemptScores={content:number;structure:number;delivery:number};
@@ -14,7 +15,9 @@ export type ArchiveAttempt={id:string;at:string;day:string;topicId:string;topicT
  /** 11/16 답 가이드: 코치가 쓴 가이드, 짜임 체크(가이드 칸마다 하나), 면접관이라면 한 줄. 옛 기록에는 없다. */
  guideKey?:GuideKey;structureCheck?:StructureCheckItem[];interviewerAsk?:string;
  /** 11/16 요미가나(일본어): 각 글과 똑같이 이어지는 조각만 남는다. answerRuby는 answer, improvedRuby는 improved, questionRuby는 question. */
- answerRuby?:RubySeg[];improvedRuby?:RubySeg[];questionRuby?:RubySeg[]};
+ answerRuby?:RubySeg[];improvedRuby?:RubySeg[];questionRuby?:RubySeg[];
+ /** 11/19 링크 질문: 원문과 다르게 기억한 것(코치가 원문 맥락으로만 짚은 것). 옛 기록에는 없다. */
+ factCheck?:string[]};
 /** parts·guideKey·modelRuby: 11/16 가이드 모범답안(칸 이름 붙은 문단). model은 그 문단을 이은 글이라 옛 화면도 그대로 읽는다. */
 export type ArchiveModelPart=ModelPart&{ruby?:RubySeg[]};
 export type ArchiveQuestion={key:string;question:string;topicId:string;topicTitle:string;model?:string;modelKo?:string;marked?:boolean;reviewStage?:0|1|2;dueDay?:string;
@@ -72,6 +75,7 @@ function cleanAttempt(v:unknown):ArchiveAttempt|null{
  if(isGuideKey(r.guideKey))o.guideKey=r.guideKey;
  if(gk&&validStructureCheck(r.structureCheck,gk))o.structureCheck=r.structureCheck.map(x=>({label:x.label,state:x.state}));
  if(str(r.interviewerAsk)&&r.interviewerAsk.trim())o.interviewerAsk=r.interviewerAsk;
+ const fc=cleanFactCheck(r.factCheck);if(fc?.length)o.factCheck=fc;
  const ar=cleanRuby(r.answerRuby,o.answer);if(ar)o.answerRuby=ar;
  const ir=o.improved!==undefined?cleanRuby(r.improvedRuby,o.improved):undefined;if(ir)o.improvedRuby=ir;
  const qr=cleanRuby(r.questionRuby,o.question);if(qr)o.questionRuby=qr;

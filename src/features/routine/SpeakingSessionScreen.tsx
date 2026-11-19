@@ -183,7 +183,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
   try{
    const res=await coachSpeakingAnswer(dayKey,asking,answerForAi(answer),{...style,topicId,...(guide?{guide}:{})},previous);await update(s=>attachSpeakingFeedback(s,id,res.feedback,res.verdict));ok=true;setTab('coach');setFresh(id+':answered');usedGuide=res.guideKey;
    await toArchive(a=>upsertAttempt(a,{id,feedback:res.feedback,improved:res.improved,improvedKo:res.improvedKo,scores:res.scores,progress:res.progress,
-    guideKey:res.guideKey,structureCheck:res.structureCheck,interviewerAsk:res.interviewerAsk,improvedRuby:res.improvedRuby,answerRuby:res.answerRuby}));
+    guideKey:res.guideKey,structureCheck:res.structureCheck,interviewerAsk:res.interviewerAsk,factCheck:res.factCheck,improvedRuby:res.improvedRuby,answerRuby:res.answerRuby}));
   }catch(e){setError(e instanceof Error?e.message:'AI 답변을 받지 못했어요. 말한 내용은 남아 있어요.')}
   finally{setBusy(false)}
   if(ok&&speakingCallsLeft(dayKey)>0)await fetchModel(key,asking,guide??usedGuide);
