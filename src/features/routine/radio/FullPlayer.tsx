@@ -8,7 +8,7 @@ import {ThemeOverride} from '../../../theme/ThemeContext';
 import {getTheme} from '../../../theme/themes';
 import {podcastTheme} from '../podcastTheme';
 import {RadioCover,coverTint} from '../RadioCovers';
-import {coverOf} from '../radioPodcast';
+import {coverOf,episodeBadge} from '../radioPodcast';
 import {Icon} from '../ui';
 import {GlassButton} from './GlassButton';
 import {GlassPopover,measureAnchor,usePopoverAnchor,type Anchor} from './GlassPopover';
@@ -104,8 +104,8 @@ export function useClipFraction(index:number,playing:boolean){
 
 export type DockView='listen'|'queue'|'transcript';
 export type PlayerDockProps={program:LongProgram;index:number;playing:boolean;rate:number;busy:boolean;canStart:boolean;view:DockView;sleep:SleepTimer;
- showKo:boolean;showReading:boolean;onKo:(v:boolean)=>void;onReading?:(v:boolean)=>void;
- onSleep:(t:SleepTimer)=>void;onToggle:()=>void;onSeek:(i:number)=>void;/** ⏮: 지금 문장 처음부터 또는 이전 문장(들은 시간으로 플레이어가 고른다) */onPrevious:()=>void;onRate:(r:number)=>void;onTranscript:()=>void;onShadow:()=>void;onQueue:()=>void};
+ showKo:boolean;showReading:boolean;/** 없으면(한국어 라디오) 보기 설정 버튼을 숨긴다 */onKo?:(v:boolean)=>void;onReading?:(v:boolean)=>void;
+ onSleep:(t:SleepTimer)=>void;onToggle:()=>void;onSeek:(i:number)=>void;/** ⏮: 지금 문장 처음부터 또는 이전 문장(들은 시간으로 플레이어가 고른다) */onPrevious:()=>void;onRate:(r:number)=>void;onTranscript:()=>void;/** 없으면(한국어 라디오) 따라 말하기 버튼을 숨긴다 */onShadow?:()=>void;onQueue:()=>void};
 
 /** 진행 막대 · 시간 · 버튼 줄(1× · 이전 · ▶❚❚ · 다음 · 잠자기) · 맨 아래 줄(대본 · 따라 말하기 · 보기 설정 · 대기열). */
 export function PlayerDock(p:PlayerDockProps){
@@ -124,8 +124,8 @@ export function PlayerDock(p:PlayerDockProps){
   </View>
   <View style={s.bottom}>
    <BottomIcon label={p.view==='transcript'?'대본 닫기':'대본 열기'} icon="chatbubble-ellipses-outline" on={p.view==='transcript'} onPress={p.onTranscript}/>
-   <BottomIcon label="따라 말하기 열기" icon="mic-outline" on={false} onPress={p.onShadow}/>
-   <ViewSettingsButton showKo={p.showKo} onKo={p.onKo} showReading={p.showReading} onReading={p.onReading}/>
+   {p.onShadow?<BottomIcon label="따라 말하기 열기" icon="mic-outline" on={false} onPress={p.onShadow}/>:null}
+   {p.onKo?<ViewSettingsButton showKo={p.showKo} onKo={p.onKo} showReading={p.showReading} onReading={p.onReading}/>:null}
    <BottomIcon label={p.view==='queue'?'대기열 닫기':'대기열 열기'} icon="list" on={p.view==='queue'} onPress={p.onQueue}/>
   </View>
  </View>;
@@ -157,7 +157,7 @@ export function Handle({onCollapse}:{onCollapse:()=>void}){
 /** 5. 전체 플레이어 (재생 화면). 대기열(8)일 때는 아트 대신 children(QueueView)을 보인다. */
 export function FullPlayer({program,programName,onCollapse,onMenu,notices,queue,dock}:{program:LongProgram;programName:string;onCollapse:()=>void;onMenu:(a:Anchor)=>void;notices?:React.ReactNode;/** 대기열 보기 */queue?:React.ReactNode;dock:React.ReactNode}){
  const menuRef=useRef<View>(null);
- const tag=program.link?'링크':program.id.toUpperCase();
+ const tag=episodeBadge(program);
  // 손잡이를 끌면 아트·컨트롤까지 화면 전체가 같이 내려온다(대본과 같은 시트, #DAWRU).
  return <PlayerShell program={program}><MinimizeSheet onCollapse={onCollapse}>{drag=><>
   <View style={s.top}>

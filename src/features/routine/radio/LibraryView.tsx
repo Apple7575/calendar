@@ -11,11 +11,11 @@ import {ProgressPill} from './ProgressPill';
 import {continueList,episodeProgress,newEpisodes,pillLabel,type RadioProgress} from './radioPodcastModel';
 
 export type LibraryViewProps={programs:LongProgram[];collections:RadioCollection[];progress:RadioProgress;/** 이 회차가 지금 소리 나는 중인지 */isPlaying:(id:string)=>boolean;notice?:React.ReactNode;
- onClose:()=>void;onCreate:()=>void;onOpenEpisode:(p:LongProgram)=>void;onOpenProgram:(collectionId:string)=>void;onPlay:(p:LongProgram)=>void;/** ⋯ 회차 메뉴 */onMore?:(p:LongProgram,a:Anchor)=>void;/** 지금은 들을 수 없음(집중 중) */disabled?:boolean};
+ onClose:()=>void;onCreate:()=>void;onOpenEpisode:(p:LongProgram)=>void;onOpenProgram:(collectionId:string)=>void;onPlay:(p:LongProgram)=>void;/** ⋯ 회차 메뉴 */onMore?:(p:LongProgram,a:Anchor)=>void;/** 지금은 들을 수 없음(집중 중) */disabled?:boolean;/** 프로그램 줄 아래 '한국어 라디오' 칸 */koSection?:React.ReactNode};
 const stateWord={listening:'듣는 중',done:'다 들음',new:'새 회차'} as const;
 
 /** 1. 첫 화면(라이브러리): 큰 제목 + 글래스 +, 이어 듣기 카드, 프로그램 줄, 새 에피소드. */
-export function LibraryView({programs,collections,progress,isPlaying,notice,onClose,onCreate,onOpenEpisode,onOpenProgram,onPlay,onMore,disabled=false}:LibraryViewProps){
+export function LibraryView({programs,collections,progress,isPlaying,notice,onClose,onCreate,onOpenEpisode,onOpenProgram,onPlay,onMore,disabled=false,koSection}:LibraryViewProps){
  const {colors:c}=useTheme();
  // 이어 듣기 카드에 이미 있는 회차는 새 에피소드에 다시 넣지 않는다.
  const cont=continueList(programs,progress),fresh=newEpisodes(programs,progress,programs.length).filter(p=>!cont.includes(p)).slice(0,3);
@@ -39,12 +39,13 @@ export function LibraryView({programs,collections,progress,isPlaying,notice,onCl
   </>:null}
   <Text accessibilityRole="header" style={[s.section,{color:c.text}]}>프로그램</Text>
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.rail} style={s.bleed}>
-   {collections.map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title} 프로그램 소개`} onPress={()=>onOpenProgram(item.id)} style={s.tile}>
+   {collections.filter(item=>!item.ko).map(item=><Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title} 프로그램 소개`} onPress={()=>onOpenProgram(item.id)} style={s.tile}>
     <RadioCover id={item.cover??`program:${item.id}`} label={item.title} size="tile"/>
     <Text numberOfLines={2} lineBreakStrategyIOS="hangul-word" style={[s.tileTitle,{color:c.text}]}>{item.title}</Text>
     <Text style={[s.meta,{color:c.textMuted}]}>에피소드 {item.episodes.length}편</Text>
    </Pressable>)}
   </ScrollView>
+  {koSection}
   {fresh.length?<>
    <Text accessibilityRole="header" style={[s.section,{color:c.text}]}>새 에피소드</Text>
    <View>{fresh.map((p,i)=><EpisodeRow key={p.id} program={p} progress={episodeProgress(p,progress)} playing={isPlaying(p.id)} divider={i<fresh.length-1} disabled={disabled} onMore={onMore?a=>onMore(p,a):undefined} onOpen={()=>onOpenEpisode(p)} onPlay={()=>onPlay(p)}/>)}</View>

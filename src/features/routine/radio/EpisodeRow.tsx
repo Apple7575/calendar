@@ -3,14 +3,14 @@ import {Pressable,StyleSheet,Text,View} from 'react-native';
 import type {LongProgram} from '../../../lib/longRadio';
 import {useTheme} from '../../../theme/ThemeContext';
 import {RadioCover} from '../RadioCovers';
-import {coverOf} from '../radioPodcast';
+import {coverOf,episodeBadge} from '../radioPodcast';
 import {ProgressPill} from './ProgressPill';
 import {Icon} from '../ui';
 import {measureAnchor,type Anchor} from './GlassPopover';
 import {pillLabel,type EpisodeProgress} from './radioPodcastModel';
 
 /** 작은 회색 머리글: "N2-01 · 30문장" (링크 라디오는 "링크 · 12문장"). */
-export const episodeRowTag=(p:LongProgram)=>`${p.link?'링크':p.id.toUpperCase()} · ${p.sentences.length}${p.unit??'문장'}`;
+export const episodeRowTag=(p:LongProgram)=>`${episodeBadge(p)} · ${p.sentences.length}${p.unit??'문장'}`;
 
 /** 알약 접근성 이름: "제목 듣기" / "제목 이어 듣기" / "제목 일시정지". */
 export const pillA11y=(p:LongProgram,progress:EpisodeProgress,playing:boolean)=>playing?`${p.title} 일시정지`:progress.state==='listening'?`${p.title} 이어 듣기`:`${p.title} 듣기`;

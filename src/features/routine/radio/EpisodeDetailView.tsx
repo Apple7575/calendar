@@ -3,7 +3,7 @@ import {StyleSheet,Text,View} from 'react-native';
 import type {LongProgram} from '../../../lib/longRadio';
 import {useTheme} from '../../../theme/ThemeContext';
 import {RadioEpisodeMeta} from '../RadioPodcastUI';
-import {coverOf} from '../radioPodcast';
+import {coverOf,episodeBadge} from '../radioPodcast';
 import {ArtHero} from './ArtHero';
 import {episodeRowTag} from './EpisodeRow';
 import {ProgressPill} from './ProgressPill';
@@ -24,7 +24,7 @@ export function detailPill(program:LongProgram,progress:RadioProgress,playing:bo
 export function EpisodeDetailView({program,programName,progress,playing,onBack,onPlay,notice,onMore,disabled=false,children}:{program:LongProgram;programName:string;progress:RadioProgress;playing:boolean;onBack:()=>void;onPlay:()=>void;/** 아트 아래 알림(집중 중·오류) */notice?:React.ReactNode;/** 글래스 ⋯ 회차 메뉴 */onMore?:(a:Anchor)=>void;/** 지금은 들을 수 없음 */disabled?:boolean;children?:React.ReactNode}){
  const {colors:c}=useTheme(),{pr,text,a11y}=detailPill(program,progress,playing),intro=episodeIntro(program);
  return <View style={s.wrap}>
-  <ArtHero cover={coverOf(program)} label={program.title} badge={program.link?'링크':program.id.toUpperCase()} onBack={onBack} onMore={onMore} moreLabel={`${program.title} 메뉴`}>
+  <ArtHero cover={coverOf(program)} label={program.title} badge={episodeBadge(program)} onBack={onBack} onMore={onMore} moreLabel={`${program.title} 메뉴`}>
    <Text numberOfLines={1} style={[s.tag,{color:c.textMuted}]}>{programName} · {episodeRowTag(program)}</Text>
    <Text accessibilityRole="header" lineBreakStrategyIOS="hangul-word" style={[s.title,{color:c.text}]}>{program.title}</Text>
    {program.subtitle?<Text numberOfLines={1} style={[s.sub,{color:c.textMuted}]}>{program.subtitle}</Text>:null}
@@ -33,7 +33,7 @@ export function EpisodeDetailView({program,programName,progress,playing,onBack,o
   </ArtHero>
   {notice}
   {intro?<><Text accessibilityRole="header" style={[s.section,{color:c.text}]}>회차 소개</Text><Text numberOfLines={2} lineBreakStrategyIOS="hangul-word" style={[s.intro,{color:c.text}]}>{intro}</Text></>:null}
-  <Text accessibilityRole="header" style={[s.section,{color:c.text}]}>듣기 전 단어</Text>
+  <Text accessibilityRole="header" style={[s.section,{color:c.text}]}>{program.lang==='ko'?'회차 정보':'듣기 전 단어'}</Text>
   {children}
  </View>;
 }

@@ -20,7 +20,7 @@ export function programPillText(collection:RadioCollection,target:LongProgram,pr
  if(pr.state==='done')return '처음부터 다시 듣기';
  return `${target===collection.episodes[0]?'첫 회':'다음 회'} 듣기 · ${time}`;
 }
-const language=(collection:RadioCollection)=>collection.id.startsWith('en-')?'영어':'일본어';
+const language=(collection:RadioCollection)=>collection.ko?'두 진행자 대화':collection.id.startsWith('en-')?'영어':'일본어';
 
 /** 2. 프로그램 페이지: 아트 + 대표색, 큰 알약, 소개 2줄(더 보기), 메타, 에피소드 목록. */
 export function ProgramView({collection,progress,isPlaying,onBack,onPlay,onOpenEpisode,onMore,disabled=false,before,empty}:{collection:RadioCollection;progress:RadioProgress;isPlaying:(id:string)=>boolean;onBack:()=>void;onPlay:(p:LongProgram)=>void;onOpenEpisode:(p:LongProgram)=>void;/** ⋯ 회차 메뉴(위 ⋯는 큰 알약이 틀 회차) */onMore?:(p:LongProgram,a:Anchor)=>void;/** 지금은 들을 수 없음 */disabled?:boolean;/** 목록 앞(만드는 중 회차·링크 만들기) */before?:React.ReactNode;empty?:React.ReactNode}){
