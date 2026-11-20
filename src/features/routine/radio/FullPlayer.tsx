@@ -1,5 +1,5 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {Animated,PanResponder,Pressable,StyleSheet,Switch,Text,View,type GestureResponderEvent,type GestureResponderHandlers,type LayoutChangeEvent} from 'react-native';
+import React,{createContext,useContext,useEffect,useMemo,useRef,useState} from 'react';
+import {Animated,Dimensions,PanResponder,Pressable,StyleSheet,Switch,Text,View,type GestureResponderEvent,type GestureResponderHandlers,type LayoutChangeEvent} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import type {LongProgram} from '../../../lib/longRadio';
@@ -22,7 +22,7 @@ const DARK=podcastTheme(getTheme('dark'));
 
 /** 전체 플레이어·대본 공통 바탕: 늘 어두운 테마, 표지 대표색 → 어두운 그라데이션, 위·아래 안전 영역. */
 export function PlayerShell({program,tint,theme=DARK,children}:{program?:LongProgram;/** 표지 대표색을 바로 줄 때(말하기) */tint?:string;/** 기본은 라디오 보라 어두운 테마 */theme?:typeof DARK;children:React.ReactNode}){
- return <ThemeOverride theme={theme}><View style={s.shell}>
+ return <ThemeOverride theme={theme}><View testID="player-shell" style={s.shell}>
   <LinearGradient colors={[tint??(program?coverTint(coverOf(program)):'#2B2B30'),'#1D232B','#121418']} locations={[0,.7,1]} style={StyleSheet.absoluteFill}/>
   <View style={[StyleSheet.absoluteFill,{backgroundColor:'rgba(0,0,0,0.22)'}]}/>
   <SafeAreaView edges={['top','bottom']} style={s.safe}>{children}</SafeAreaView>
@@ -131,23 +131,39 @@ export function PlayerDock(p:PlayerDockProps){
  </View>;
 }
 
-/** 손잡이 영역: 아래로 80px 넘게 또는 빠르게 쓸면 미니 플레이어로. 누르면(VoiceOver 포함) 바로 접힌다. */
-export function useMinimizeGesture(onCollapse:()=>void){
- const y=useRef(new Animated.Value(0)).current,done=useRef(onCollapse);done.current=onCollapse;
- const pan=useMemo(()=>PanResponder.create({
-  onMoveShouldSetPanResponder:(_e,g)=>g.dy>8&&Math.abs(g.dy)>Math.abs(g.dx),
-  onPanResponderMove:(_e,g)=>y.setValue(Math.max(0,g.dy)),
-  onPanResponderRelease:(_e,g)=>{if(shouldMinimize(g.dy,g.vy)){y.setValue(0);done.current()}else Animated.spring(y,{toValue:0,useNativeDriver:true}).start()},
-  onPanResponderTerminate:()=>Animated.spring(y,{toValue:0,useNativeDriver:true}).start(),
- }),[y]);
+/** 손잡이 영역: 아래로 80px 넘게 또는 빠르게 쓸면 미니 플레이어로. 누르면(VoiceOver 포함) 바로 접힌다.
+ * onStart: 끌기 시작(뒤 화면을 그릴 때). onRest: 제자리로 돌아왔거나 다 내려가 닫힌 뒤. 닫을 때는 화면 아래까지 미끄러져 내려간 다음 onCollapse를 부른다. */
+export function useMinimizeGesture(onCollapse:()=>void,opts:{onStart?:()=>void;onRest?:()=>void}={}){
+ const y=useRef(new Animated.Value(0)).current,latest=useRef({onCollapse,...opts});latest.current={onCollapse,...opts};
+ const pan=useMemo(()=>{
+  const settle=()=>Animated.spring(y,{toValue:0,useNativeDriver:true}).start(({finished})=>{if(finished)latest.current.onRest?.()});
+  return PanResponder.create({
+   onMoveShouldSetPanResponder:(_e,g)=>g.dy>8&&Math.abs(g.dy)>Math.abs(g.dx),
+   onPanResponderGrant:()=>latest.current.onStart?.(),
+   onPanResponderMove:(_e,g)=>y.setValue(Math.max(0,g.dy)),
+   onPanResponderRelease:(_e,g)=>{
+    if(!shouldMinimize(g.dy,g.vy)){settle();return}
+    Animated.timing(y,{toValue:Dimensions.get('window').height,duration:SLIDE_OUT_MS,useNativeDriver:true}).start(()=>{latest.current.onCollapse();y.setValue(0);latest.current.onRest?.()});
+   },
+   onPanResponderTerminate:settle,
+  });
+ },[y]);
  return {y,handlers:pan.panHandlers};
 }
+/** 닫힐 때 화면 아래로 미끄러지는 시간. */
+export const SLIDE_OUT_MS=180;
+/**
+ * 화면 전체를 덮는 플레이어(바탕 그라데이션까지)를 통째로 움직이는 쪽이 끌기 손잡이를 내려 준다(#PRVVZ).
+ * 이 값이 있으면 안쪽 MinimizeSheet는 스스로 움직이지 않고 손잡이만 넘겨받는다 — 내용만 내려가고 같은 배경이 남는 일이 없게.
+ */
+export const SheetDragContext=createContext<GestureResponderHandlers|null>(null);
 /**
  * 시트 전체(위 카드·목록·아래 컨트롤)를 손잡이 끌기에 맞춰 같이 내린다(#DAWRU). 끌기 손잡이는 children에 받은 handlers를 붙인 영역만.
  * 80px 넘게 또는 빠르게 쓸면 접기, 아니면 제자리로.
  */
 export function MinimizeSheet({onCollapse,children}:{onCollapse:()=>void;children:(drag:GestureResponderHandlers)=>React.ReactNode}){
- const {y,handlers}=useMinimizeGesture(onCollapse);
+ const outer=useContext(SheetDragContext),{y,handlers}=useMinimizeGesture(onCollapse);
+ if(outer)return <View testID="player-sheet" style={{flex:1}}>{children(outer)}</View>;
  return <Animated.View testID="player-sheet" style={{flex:1,transform:[{translateY:y}]}}>{children(handlers)}</Animated.View>;
 }
 export function Handle({onCollapse}:{onCollapse:()=>void}){
