@@ -21,7 +21,7 @@ jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
 const mockPlayer={state:{status:'idle',index:0,total:0,step:null} as any,start:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(_v:number)=>{}),seek:jest.fn(async(_v:number)=>{})};
-jest.mock('../lib/commuteRadioPlayer',()=>({RADIO_RATES:[.8,1,1.2,1.5],setRadioRate:(v:number)=>mockPlayer.rate(v),seekRadio:(v:number)=>mockPlayer.seek(v),radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
+jest.mock('../lib/commuteRadioPlayer',()=>({RADIO_RATES:[.8,1,1.2,1.5,1.75,2],setRadioRate:(v:number)=>mockPlayer.rate(v),seekRadio:(v:number)=>mockPlayer.seek(v),radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
 
 const {n3Deck}=require('../lib/n3Deck');
 const {emptyData,encodeCard,mergePublishedDeck,routineDay}=require('../lib/routineModel');
@@ -153,7 +153,7 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
  // #DZRN6: settings open as the timer-menu style card, not an inline section
  expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.children==='듣기 설정').length).toBe(1);
- expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function').length).toBe(7);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function').length).toBe(9); // 내용 3 + 속도 6(#SB23B 1.75·2 포함)
  expect(allText(tree)).toContain('한국어 표시');
  // previous/next are off before listening
  expect(press(tree,'이전 녹음').props.disabled).toBe(true);expect(press(tree,'다음 녹음').props.disabled).toBe(true);

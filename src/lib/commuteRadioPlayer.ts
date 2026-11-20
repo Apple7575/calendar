@@ -10,7 +10,7 @@ type Source=Parameters<typeof AudioType.Sound.createAsync>[0];
 const av=():typeof AudioType=>require('expo-av').Audio;
 /** Keep the voice's pitch when the speed changes: iOS otherwise defaults to Varispeed (faster = higher, like a sped-up record). Spectral (High) is the best algorithm for speech. */
 export const speechPitch=()=>av().PitchCorrectionQuality?.High;
-export const RADIO_RATES=[0.8,1,1.2,1.5] as const;
+export const RADIO_RATES=[0.8,1,1.2,1.5,1.75,2] as const;
 let status:RadioStatus='idle',index=0,queue:RadioStep[]=[],notes:ReadonlyMap<string,JapaneseNote>=new Map();
 let clip:AudioType.Sound|null=null,keep:AudioType.Sound|null=null,between=false,run=0,rate=1,loading=false,error:string|null=null,keepFailed=false;
 let commands:Promise<void>=Promise.resolve();
