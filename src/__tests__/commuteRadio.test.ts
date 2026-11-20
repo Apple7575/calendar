@@ -71,3 +71,10 @@ test('word-only and sentence-only keep original card order and expose only store
  expect(both[0]).toMatchObject({wordMeaning:fields.Word_Meaning,sentence:fields.Sentence,sentenceMeaning:fields.Sentence_Meaning});
  expect(JSON.stringify(data)).toBe(before);
 });
+
+test('#JHKTB: notes filtered for bad audio are left out of the queue and the home line',()=>{
+ const d=due(2),q=radioQueue(d,key),bad=new Set([q[0].noteId]);
+ expect(radioQueue(d,key,'both',bad).map(s=>s.noteId)).toEqual([q[2].noteId,q[2].noteId]);
+ expect(radioHomeLine(d,key,bad)).toBe('듣기 · 오늘 복습 1장');
+ expect(radioHomeLine(d,key,new Set(q.map(s=>s.noteId)))).toBeNull();
+});

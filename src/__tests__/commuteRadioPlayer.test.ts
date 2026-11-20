@@ -13,7 +13,7 @@ jest.mock('../lib/studyAudio', () => ({resolveStudyAudio: (note: any, kind: stri
 jest.mock('../lib/remoteStudyAudio', () => ({cachedRemoteAudio: async () => null}));
 import {Audio} from 'expo-av';
 import {playbackAudioMode, setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {pauseRadio, radioCardPlace, radioState, resumeRadio, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
+import {pauseRadio, radioCardPlace, radioState, resumeRadio, skipRadioNote, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
 
 /** BL-77: one app-wide radio player. Recordings one after another with a 0.2 s gap; the screen can be off. */
 const note = (id: string, missing?: string) => ({ID: id, Word: id, missing} as any);
@@ -92,4 +92,50 @@ test('a recording that breaks while playing is treated as finished, so the radio
   expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence']);
   expect(clips()[0].unloadAsync).toHaveBeenCalled();
   expect(radioState()).toMatchObject({status: 'playing', index: 1});
+});
+
+/** #JHKTB: "이 단어 음성이 이상해요" takes the note out of the running queue. */
+const four = [...steps, {wordId: 'c', noteId: 'c', kind: 'word', front: 'c'}] as any[];
+const notes3 = new Map([['a', note('a')], ['b', note('b')], ['c', note('c')]]);
+
+test('skipping the note that is playing drops both its recordings and goes straight to the next word', async () => {
+  await startRadio([...four], notes3, 'keepalive');
+  await skipRadioNote('a');
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'b-word']);
+  expect(clips()[0].unloadAsync).toHaveBeenCalled();
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, total: 2, card: 1, cards: 2});
+  expect(radioState().step?.noteId).toBe('b');
+  await finish(clips()[1]);
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'b-word', 'c-word']);
+});
+
+test('skipping an earlier or later note keeps the current recording playing and the order right', async () => {
+  await startRadio([...four], notes3, 'keepalive');
+  await finish(clips()[0]); await finish(clips()[1]); // now on b-word (index 2)
+  expect(radioState()).toMatchObject({index: 2});
+  await skipRadioNote('a');
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, total: 2});
+  expect(radioState().step?.noteId).toBe('b');
+  expect(clips()).toHaveLength(3); // nothing reloaded
+  await finish(clips()[2]);
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-sentence', 'b-word', 'c-word']);
+  await skipRadioNote('zzz'); // unknown note: nothing happens
+  expect(radioState()).toMatchObject({status: 'playing', index: 1, total: 2});
+});
+
+test('skipping the last word left stops the radio; skipping while paused resumes on the next word', async () => {
+  await startRadio([...four], notes3, 'keepalive');
+  await pauseRadio();
+  await skipRadioNote('a');
+  expect(radioState()).toMatchObject({status: 'paused', index: 0, total: 2});
+  expect(radioState().step?.noteId).toBe('b');
+  await resumeRadio();
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'b-word']);
+  expect(radioState()).toMatchObject({status: 'playing', index: 0});
+  await skipRadioNote('b');
+  expect(radioState().step?.noteId).toBe('c');
+  await skipRadioNote('c');
+  expect(radioState()).toMatchObject({status: 'idle', total: 0});
+  await skipRadioNote('c'); // idle: nothing happens
+  expect(radioState().status).toBe('idle');
 });
