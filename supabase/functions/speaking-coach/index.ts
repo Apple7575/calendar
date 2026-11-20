@@ -8,6 +8,7 @@ import {baseTopicId,finishGuidedFeedback,finishGuidedModel,guidedFeedbackPropert
 import {rubyFor,rubyStyle} from '../_shared/speakingRuby.ts';
 import {geminiModel,readVideoNotes,validVideoInput,videoMicros,videoRequestBody} from '../_shared/speakingVideo.ts';
 import {finishScript,readTranscript,scriptSchema,scriptSystem,scriptUser,SCRIPT_SECONDS,SCRIPT_TOKEN_CAP,transcriptRequestBody,validScriptInput,validTranscriptInput} from '../_shared/creatorScript.ts';
+import {cleanDigest,DIGEST_TOKEN_CAP,digestSchema,digestSystem,digestUser,validDigestInput} from '../_shared/speakingDigest.ts';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
 const reply=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers});
 // topic is 200: the old English-interview app (idea #15) sends one résumé line (capped at 200); the other typed topics stay at 40 in the app.
@@ -207,6 +208,24 @@ Deno.serve(async(req:Request)=>{
    const choice=body.choices?.[0];if(choice?.finish_reason!=='stop'||!choice.message?.content)return reply({message:'AI 답변을 받지 못했어요. 다시 시도해 주세요.'},422);
    const done=finishScript(JSON.parse(choice.message.content));
    if(!done)return reply({message:'AI 답변 형식이 맞지 않아요. 다시 시도해 주세요.'},422);
+   return reply(done);
+  }
+  // 11/20 링크 AI 정리(#5DSYE): 질문을 만들 때 쓴 원문(자막·영상 노트·붙여 넣은 글)으로 읽을거리를 만든다. 원문에 없는 내용은 쓰지 않는다.
+  // 이 모드도 긴 원문을 받는다(위의 QUESTIONS_MAX_BODY 검사만 지난다). 옛 앱은 이 모드를 보내지 않는다.
+  if(input?.mode==='digest'){
+   if(!validDigestInput(input))return reply({message:'요청 길이를 확인해 주세요.'},400);
+   const meter=await meterFor(user.id,'speaking-coach');if(meter.blocked)return reply(meter.blocked.body,meter.blocked.status);
+   const model=modelFor('speaking',k=>Deno.env.get(k));
+   const response=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal:AbortSignal.timeout(90000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({model,store:false,max_completion_tokens:DIGEST_TOKEN_CAP,reasoning_effort:effortFor(model,'lightest'),response_format:{type:'json_schema',json_schema:{name:'speaking_digest',strict:true,schema:digestSchema()}},messages:[{role:'system',content:digestSystem()},{role:'user',content:digestUser(input)}]})});
+   const body=await response.json();await meter.record(model,body);
+   if(!response.ok){
+    const err=body?.error,code=[response.status,typeof err?.code==='string'?err.code:typeof err?.type==='string'?err.type:''].filter(Boolean).join(' ');
+    console.error('speaking-coach openai digest',code,typeof err?.message==='string'?err.message.slice(0,300):'');
+    return reply({message:response.status===429?'요청이 몰렸어요. 잠시 뒤 다시 시도해 주세요.':`AI에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요. (${code})`},502);
+   }
+   const choice=body.choices?.[0];if(choice?.finish_reason!=='stop'||!choice.message?.content)return reply({message:'AI 정리를 받지 못했어요. 다시 시도해 주세요.'},422);
+   const done=cleanDigest(JSON.parse(choice.message.content));
+   if(!done)return reply({message:'AI 정리 형식이 맞지 않아요. 다시 시도해 주세요.'},422);
    return reply(done);
   }
   if(!Object.prototype.hasOwnProperty.call(schemas,mode))return reply({message:'요청을 확인해 주세요.'},400);

@@ -53,6 +53,8 @@ export type RootStackParamList = {
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
   SpeakingCustomQuestion:undefined;
   SpeakingLinkQuestions:undefined;
+  /** 11/20 #5DSYE AI 정리 읽기: 링크로 만든 질문의 원문 정리(영상을 안 봐도 읽는 글). */
+  SpeakingLinkDigest:{title:string;digest:import('../../supabase/functions/_shared/speakingDigest').LinkDigest;url?:string};
   SpeakingPack:undefined;
   SpeakingImport:undefined;
   SpeakingHistory:undefined;

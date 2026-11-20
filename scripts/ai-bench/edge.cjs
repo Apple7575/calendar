@@ -19,6 +19,7 @@ const speakingSpeech = loadTs('supabase/functions/_shared/speakingSpeech.ts', {b
 const speakingGuides = loadTs('supabase/functions/_shared/speakingGuides.ts').exports;   // 11/16 답 가이드·질문 범위
 const speakingRuby = loadTs('supabase/functions/_shared/speakingRuby.ts').exports;   // 11/16 일본어 요미가나
 const speakingVideo = loadTs('supabase/functions/_shared/speakingVideo.ts').exports;   // 11/19 자막 없는 유튜브 → Gemini 노트
+const speakingDigest = loadTs('supabase/functions/_shared/speakingDigest.ts').exports;   // 11/20 링크 AI 정리: digest 모드
 const creatorScript = loadTs('supabase/functions/_shared/creatorScript.ts').exports;   // 11/19 유튜버 연습: transcript·script 모드
 const koRadio = loadTs('supabase/functions/_shared/koRadio.ts').exports;   // 11/20 한국어 라디오: ko_episode·ko_news·ko_link
 
@@ -43,6 +44,7 @@ function loadFunction(name, {env, call, onRecord = () => {}, onAdd = () => {}, o
       if (id === '../_shared/speakingGuides.ts') return speakingGuides;
       if (id === '../_shared/speakingRuby.ts') return speakingRuby;
       if (id === '../_shared/speakingVideo.ts') return speakingVideo;
+      if (id === '../_shared/speakingDigest.ts') return speakingDigest;
       if (id === '../_shared/creatorScript.ts') return creatorScript;
       if (id === '../_shared/koRadio.ts') return koRadio;
       throw Error('모르는 import: ' + id);

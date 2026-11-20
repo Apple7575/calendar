@@ -57,7 +57,7 @@ const TOPIC='executive-interview',Q='협업에서 생긴 어려움을 해결한 
 const HEARD='오늘은 협업에서 생긴 어려움을 해결한 경험을 말씀드리겠습니다',EDITED='오늘은 다른 팀과 협업하며 생긴 일정 문제를 해결한 경험을 말씀드리겠습니다';
 const IMPROVED='다른 팀과 일정을 맞추려고 매주 짧게 만났어요';
 const MODEL='협업이 어려웠던 순간에 저는 먼저 서로의 목표를 정리했습니다';
-const nav={replace:jest.fn(),goBack:jest.fn()};
+const nav={replace:jest.fn(),goBack:jest.fn(),navigate:jest.fn()};
 
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{
@@ -610,5 +610,21 @@ describe('speaking session · 11/19 AI 실패·키보드 입력·요미가나',(
   // 되묻는 질문에 답하는 중 위 카드도 요미가나
   await press('되묻는 질문에 답하기');
   expect(has('card-ruby')).toBe(true);
+ });
+ // 11/20 #5DSYE: 링크로 만든 묶음의 질문이면 답하기 전에 AI 정리를 다시 볼 수 있다. 다른 주제에는 버튼이 없다.
+ it('a link-made pack question shows AI 정리 보기 before answering and opens the digest',async()=>{
+  const packs=require('../lib/speakingPacks'),sets=require('../lib/speakingLinkSets');
+  const digest={oneLine:'카프카가 처리량을 늘리는 방법이에요.',points:[{title:'파티션',body:'파티션을 나누면 여러 컨슈머가 나눠 읽어요.'}]};
+  const made=await packs.addSpeakingPack({name:'카프카',language:'ko',text:'파티션을 왜 나누나요?'});
+  expect(made.ok).toBe(true);
+  sets.resetLinkSetsForTest();
+  const set=await sets.addLinkSet({title:'카프카',language:'ko',questions:made.pack.questions,packId:made.pack.id,url:'https://youtu.be/abcdefghijk'});
+  await mount({topicId:made.pack.id,question:'파티션을 왜 나누나요?'});
+  expect(has('AI 정리 보기')).toBe(false); // 정리가 아직 없다
+  await renderer.act(async()=>{await sets.setLinkSetDigest(set.id,digest)});await flush();
+  await press('AI 정리 보기');
+  expect(nav.navigate).toHaveBeenCalledWith('SpeakingLinkDigest',{title:'카프카',digest,url:'https://youtu.be/abcdefghijk'});
+  await remount({topicId:TOPIC,question:Q});
+  expect(has('AI 정리 보기')).toBe(false);
  });
 });
