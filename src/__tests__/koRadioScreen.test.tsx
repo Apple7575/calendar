@@ -125,3 +125,37 @@ test('YouTube link → 한국어로: no captions → AI watches the video → Ko
  expect(texts(tree)).toContain('아침 루틴 이야기');
  await renderer.act(async()=>tree.unmount());
 });
+
+// 대표님 11/20 #2E43M: 링크 붙이기 화면에서 일본어·한국어·영어 중 하나(구분 버튼 한 줄), 마지막에 고른 말을 기억.
+test('link paste screen: 일본어 · 한국어 · 영어 in one row; English makes a B2~C1 draft through radio_script lang en and is remembered next time',async()=>{
+ const linkStore=require('../lib/linkRadioStore');linkStore.resetLinkRadio();
+ mockTranscript.mockResolvedValue({ok:true,videoId:'abcdefghijk',title:'Habits video',text:'This video explains how small habits add up over time.',lang:'en'});
+ mockInvoke.mockImplementation(async(_f:string,{body}:any)=>({data:{result:{lang:'en',titleKo:'작은 습관',titleJa:'Small Habits',summary:['요약'],lines:[{speaker:'하루',ja:'Hello, and welcome back.',ko:'안녕하세요.'},{speaker:'소라',ja:'Thanks for having me.',ko:'고마워요.'}],words:[]}},error:null}));
+ const el=()=>React.createElement(LongRadioScreen,{navigation:{goBack:jest.fn()},route:{}} as any);
+ let tree=await mount(el());
+ await press(byLabel(tree,'링크로 새 라디오 만들기'));
+ const radios=()=>['일본어','한국어','영어'].map(l=>tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&n.props.accessibilityLabel===l&&typeof n.props.onPress==='function')[0]);
+ expect(radios().every(Boolean)).toBe(true);
+ expect(radios().map((r:any)=>r.props.accessibilityState.checked)).toEqual([true,false,false]); // first time: Japanese
+ expect(texts(tree)).toContain('N2 이야기 라디오');
+ await press(radios()[2]);
+ expect(radios().map((r:any)=>r.props.accessibilityState.checked)).toEqual([false,false,true]);
+ expect(texts(tree)).toContain('영어 라디오로 들어요');expect(texts(tree)).toContain('B2~C1');
+ expect(texts(tree)).not.toContain('N2 이야기 라디오'); // an English episode does not go into the Japanese N2 program
+ const input=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='유튜브 링크'&&typeof n.props.onChangeText==='function')[0];
+ await renderer.act(async()=>input.props.onChangeText('https://youtu.be/abcdefghijk'));
+ await press(byText(tree,'AI로 대본 정리하기'));
+ await flush();
+ expect(mockInvoke.mock.calls[0][1].body).toMatchObject({task:'radio_script',input:{lang:'en',title:'Habits video'}});
+ expect(linkStore.linkRadioState().episodes[0]).toMatchObject({lang:'en',status:'draft',title:'작은 습관'});
+ // the script check screen talks about English, not Japanese
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='1번째 문장 영어').length).toBeGreaterThan(0);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel==='1번째 문장 일본어')).toHaveLength(0);
+ await renderer.act(async()=>tree.unmount());
+ // next time the screen opens with English already chosen
+ tree=await mount(el());
+ await press(byLabel(tree,'링크로 새 라디오 만들기'));
+ expect(radios().map((r:any)=>r.props.accessibilityState.checked)).toEqual([false,false,true]);
+ await renderer.act(async()=>tree.unmount());
+ linkStore.resetLinkRadio();
+});

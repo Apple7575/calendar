@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
-import {BackHandler,StyleSheet,Text,View} from 'react-native';
+import {Animated,BackHandler,StyleSheet,Text,View} from 'react-native';
 import {longRadioPrograms,type LongProgram} from '../../lib/longRadio';
 import {radioCanStart} from '../../lib/commuteRadio';
 import {stopRadio} from '../../lib/commuteRadioPlayer';
@@ -12,7 +12,7 @@ import {LongRadioWordPrep} from './LongRadioWordPrep';
 import type {RadioTextRange} from './LongRadioTranscriptRow';
 import type {RadioWordSource} from './longRadioWordCapture';
 import {collectionOf,radioCollections} from './radioPodcast';
-import {linkEpisodeProgram} from '../../lib/linkRadio';
+import {linkEpisodeProgram,type LinkCreateLang} from '../../lib/linkRadio';
 import {deleteLinkEpisode,useLinkRadio} from '../../lib/linkRadioStore';
 import {LinkRadioCreate} from './LinkRadioCreate';
 import {koBundledProgram,koEpisodeProgram} from '../../lib/koRadio';
@@ -30,7 +30,7 @@ import {setRadioSessionCanStart,setRadioSessionCatalog,setRadioSleep,stopRadioSe
 import {LibraryView} from './radio/LibraryView';
 import {ProgramView} from './radio/ProgramView';
 import {EpisodeDetailView} from './radio/EpisodeDetailView';
-import {FullPlayer,Handle,MinimizeSheet,PlayerDock,PlayerShell,type DockView} from './radio/FullPlayer';
+import {FullPlayer,Handle,MinimizeSheet,PlayerDock,PlayerShell,SheetDragContext,useMinimizeGesture,type DockView} from './radio/FullPlayer';
 import type {Anchor} from './radio/GlassPopover';
 import {MiniPlayer} from './radio/MiniPlayer';
 import {PillButton} from './radio/PillButton';
@@ -59,12 +59,14 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
  // 한국어 라디오: 번들 회차 + 다 만든 회차. 만드는 중인 회차는 그 프로그램 화면 위에만 보인다.
  const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram),...KO_BUNDLED,...ko.episodes.filter(e=>e.status==='ready').map(koEpisodeProgram)],[link.episodes,ko.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
- const [editId,setEditId]=useState<string|undefined>(),[createLang,setCreateLang]=useState<'ja'|'ko'>('ja'),[confirmDelete,setConfirmDelete]=useState(false);
+ const [editId,setEditId]=useState<string|undefined>(),[createLang,setCreateLang]=useState<LinkCreateLang|undefined>(),[confirmDelete,setConfirmDelete]=useState(false);
  const active=radio.status==='idle'?undefined:programs.find(p=>p.sentences.some(s=>s.audio&&s.audio===radio.sentence?.audio));
  const [browse,setBrowse]=useState<Browse>('library'),[collectionId,setCollectionId]=useState(collections[0]?.id),[selectedId,setSelectedId]=useState(programs[0]?.id);
  const [expanded,setExpanded]=useState(()=>radio.status!=='idle'),[view,setView]=useState<PlayerView>('listen'),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [capture,setCapture]=useState<(RadioWordSource&{pick?:RadioTextRange|'whole'})|null>(null),[showKo,setShowKo]=useState(false),[showReading,setShowReading]=useState(false),[follow,setFollow]=useState(true);
  const [menu,setMenu]=useState<MenuState>(null);
+ // #PRVVZ: 손잡이를 끄는 동안에만 뒤에 이전 화면(목록·프로그램·회차)을 그린다. 플레이어는 바탕까지 통째로 내려간다.
+ const [peek,setPeek]=useState(false),sheet=useMinimizeGesture(()=>setExpanded(false),{onStart:()=>setPeek(true),onRest:()=>setPeek(false)});
  // 들은 기록·회차 끝(다 들음, 자동 다음 회차)·잠자기는 radioSession이 화면 밖에서도 맡는다. 화면은 회차 목록과 집중 여부만 알려 준다.
  // 자동 다음 회차로 넘어가는 동안(앞 회차가 끝나 잠깐 idle) 전체 플레이어를 닫지 않는다.
  const {sleep,handoff}=useRadioSession();
@@ -88,6 +90,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  useEffect(()=>()=>{void flushRadioProgress()},[]);
  const stopNow=stopRadioSession;
  useEffect(()=>{if(radio.status==='idle'&&!handoff){setExpanded(false);setView('listen');setCapture(null)}},[radio.status,handoff]);
+ useEffect(()=>{if(!expanded)setPeek(false)},[expanded]);
  // 집중이 끝나면 "지금은 들을 수 없어요" 안내를 지운다.
  useEffect(()=>{if(canStart)setError(e=>e===FOCUS_TAP?'':e)},[canStart]);
  const back=()=>{if(capture){setCapture(null);return true}if(expanded){if(view==='queue'||view==='shadow'){setView('listen');return true}setExpanded(false);return true}if(browse==='create'||browse==='ko-storage'){setBrowse('library');return true}if(browse==='episode'){setBrowse('program');return true}if(browse==='program'){setBrowse('library');return true}onClose();return true};
@@ -115,7 +118,8 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  })};
  const choose=(program:LongProgram)=>{setSelectedId(program.id);setCollectionId(collectionOf(program));setConfirmDelete(false);setBrowse('episode')};
  const openProgram=(program:LongProgram)=>{setCollectionId(collectionFor(program)?.id??collectionOf(program));setBrowse('program')};
- const openCreate=(id?:string,lang:'ja'|'ko'='ja')=>{setEditId(id);setCreateLang(lang);setBrowse('create')};
+ /** lang을 주지 않으면 링크 붙이기 화면이 마지막에 고른 말로 연다. */
+ const openCreate=(id?:string,lang?:LinkCreateLang)=>{setEditId(id);setCreateLang(lang);setBrowse('create')};
  // 한국어 라디오에는 단어장 저장·따라 말하기가 없다(일본어·영어 공부용 기능).
  const captureWord=(program:LongProgram,index:number,pick?:RadioTextRange|'whole')=>{if(program.lang==='ko')return;setFollow(false);setCapture({program,index,pick})};
  const openShadow=()=>void act(async()=>{await pauseLongRadio();setView('shadow')});
@@ -151,11 +155,12 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const mini=playing&&radio.status!=='idle'?<MiniPlayer program={playing} programName={programName(playing)} index={radio.index} playing={radio.status==='playing'} loading={loading} busy={busy} canStart={canStart}
   onOpen={()=>setExpanded(true)} onToggle={toggle} onClose={()=>void act(stopNow)}/>:undefined;
  if(!programs.length)return <Page title="긴 라디오" right={<Link label="닫기" onPress={onClose}/>}><Notice tone="info">아직 들을 이야기가 없어요.</Notice></Page>;
- if(browse==='create')return <LinkRadioCreate key={editId??`new-${createLang}`} editId={editId} initialLang={createLang} onKoStarted={()=>{setEditId(undefined);setCollectionId('ko-link');setBrowse('program')}} onClose={()=>{setBrowse(editId||createLang==='ko'?'program':'library');setEditId(undefined)}} onListen={id=>{const p=programsNow.current.find(x=>x.id===id);setEditId(undefined);if(p){setSelectedId(p.id);setCollectionId(collectionOf(p));setBrowse('episode');start(p)}else setBrowse('library')}}/>;
- if(!expanded||!playing){
+ if(browse==='create')return <LinkRadioCreate key={editId??`new-${createLang??'last'}`} editId={editId} initialLang={createLang} onKoStarted={()=>{setEditId(undefined);setCollectionId('ko-link');setBrowse('program')}} onClose={()=>{setBrowse(editId||createLang==='ko'?'program':'library');setEditId(undefined)}} onListen={id=>{const p=programsNow.current.find(x=>x.id===id);setEditId(undefined);if(p){setSelectedId(p.id);setCollectionId(collectionOf(p));setBrowse('episode');start(p)}else setBrowse('library')}}/>;
+ // 목록·프로그램·회차 화면. 플레이어가 열려 있을 때는 손잡이를 끄는 동안 그 뒤에 그대로 보인다(미니 플레이어는 닫힌 뒤에).
+ const browsePage=(behind:boolean)=>{
   const title=browse==='library'?'긴 라디오':browse==='program'?'프로그램 소개':'회차 상세';
-  return <Page title={title} showHeader={false} footer={mini} floatingFooter>
-   {menuEl}
+  return <Page title={title} showHeader={false} footer={behind?undefined:mini} floatingFooter>
+   {behind?null:menuEl}
    {browse==='library'?<LibraryView programs={programs} collections={collections} progress={progress} isPlaying={isPlaying} disabled={!canStart} notice={notice(true)} onClose={onClose} onCreate={()=>openCreate()} onOpenEpisode={choose} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onPlay={play} onMore={(p,a)=>openMenu(p,a)}
     koSection={<FeatureBoundary name="ko-radio" fallback={null}><KoLibrarySection collections={collections} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onOpenStorage={()=>setBrowse('ko-storage')}/></FeatureBoundary>}/>
    :browse==='ko-storage'?<KoStorageView progress={progress} onBack={()=>setBrowse('library')}/>
@@ -172,7 +177,8 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
     {selected.link?confirmDelete?<View style={s.between}><Copy muted>이 회차와 음성을 지울까요?</Copy><Link label="지우기" onPress={()=>{void deleteLinkEpisode(selected.id);setConfirmDelete(false);setBrowse('program')}}/></View>:<Link muted label="이 회차 지우기" onPress={()=>setConfirmDelete(true)}/>:null}
    </EpisodeDetailView>:null}
   </Page>;
- }
+ };
+ if(!expanded||!playing)return browsePage(false);
  const unit=playing.unit??'문장',index=Math.max(0,Math.min(radio.index,playing.sentences.length-1));
  const hasReading=playing.sentences.some(line=>line.reading);
  const dock=(dockView:DockView)=><PlayerDock program={playing} index={index} playing={radio.status==='playing'} rate={radio.rate} busy={busy} canStart={canStart} view={dockView} sleep={sleep} onSleep={setRadioSleep}
@@ -181,24 +187,32 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   onTranscript={()=>{if(view!=='transcript')setFollow(true);setView(view==='transcript'?'listen':'transcript')}} onShadow={playing.lang==='ko'?undefined:openShadow} onQueue={()=>setView(view==='queue'?'listen':'queue')}/>;
  const notices=<>{notice(false)}{radio.stalled?<Notice tone="warning">소리가 끊겨서 멈췄어요. 이어 듣기를 눌러 주세요.</Notice>:null}{radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}</>;
  const captureSheet=capture?<LongRadioWordSheet source={capture} pick={capture.pick} onClose={()=>setCapture(null)}/>:null;
- const collapse=()=>setExpanded(false);
+ const collapse=()=>{setPeek(false);setExpanded(false)};
  // 따라 말하기: 전체 플레이어와 같은 틀(아트 색 배경·손잡이·위 글래스 카드의 ✕). 위 카드·버튼 줄은 RadioShadowing 안.
- if(view==='shadow')return <PlayerShell program={playing}>{captureSheet}{menuEl}
+ let player:React.ReactNode;
+ if(view==='shadow')player=<PlayerShell program={playing}>{captureSheet}{menuEl}
   <RadioShadowing key={playing.id} program={playing} programName={programName(playing)} initialIndex={index} canStart={canStart} notices={notices} onCollapse={collapse} onExit={()=>setView('listen')} onOriginal={parentIndex=>{seek(parentIndex);setView('transcript')}}/></PlayerShell>;
  // 7. 가사형 대본: 위 글래스 카드(손잡이 영역), 아래 컨트롤은 스크롤에 따라 숨김.
  // 손잡이를 끌면 위 카드만이 아니라 대본 목록·컨트롤까지 시트 전체가 같이 내려온다(#DAWRU).
- if(view==='transcript')return <PlayerShell program={playing}>
+ else if(view==='transcript')player=<PlayerShell program={playing}>
   {captureSheet}{menuEl}
   <MinimizeSheet onCollapse={collapse}>{drag=><LyricsTranscript program={playing} index={index} unit={unit} canSeek={canStart&&!busy} showKo={showKo} showReading={showReading}
    follow={follow} onFollow={setFollow} hold={!!capture} onSeek={rowSeek} onPick={rowPick}
    top={<View testID="player-drag" {...drag}><Handle onCollapse={collapse}/><TranscriptCard program={playing} programName={programName(playing)} onMenu={a=>openMenu(playing,a,true)}/></View>}
    notices={notices} dock={dock('transcript')}/>}</MinimizeSheet>
  </PlayerShell>;
+ else{
  const col=collectionFor(playing);
  const queue=view==='queue'?<QueueView current={playing} programName={programName(playing)} queue={col?queueAfter(col,playing.id,repeat):[]} autoNext={autoNext} repeat={repeat} onRepeat={r=>void setRadioRepeat(r)} onPlay={p=>start(p)} onMenu={a=>openMenu(playing,a,true)} onBack={()=>setView('listen')}/>:undefined;
- return <>{captureSheet}{menuEl}<FullPlayer program={playing} programName={programName(playing)} onCollapse={collapse} onMenu={a=>openMenu(playing,a,true)} notices={notices} queue={queue} dock={dock(view==='queue'?'queue':'listen')}/></>;
+ player=<>{captureSheet}{menuEl}<FullPlayer program={playing} programName={programName(playing)} onCollapse={collapse} onMenu={a=>openMenu(playing,a,true)} notices={notices} queue={queue} dock={dock(view==='queue'?'queue':'listen')}/></>;
+ }
+ return <View style={s.fill}>
+  {peek?<View testID="player-behind" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>{browsePage(true)}</View>:null}
+  <SheetDragContext.Provider value={sheet.handlers}><Animated.View testID="player-overlay" style={[s.fill,{transform:[{translateY:sheet.y}]}]}>{player}</Animated.View></SheetDragContext.Provider>
+ </View>;
 }
 
 const s=StyleSheet.create({
+ fill:{flex:1},
  title:{fontSize:19,lineHeight:27,fontWeight:'700'},episode:{paddingVertical:20,gap:8,borderBottomWidth:StyleSheet.hairlineWidth},between:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:10},
 });
