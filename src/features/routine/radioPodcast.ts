@@ -17,7 +17,7 @@ export function radioCollections(programs:LongProgram[],custom:readonly {id:stri
   {id:'n2',level:'N2',title:'일본어 긴 라디오 · N2',description:'일상 속 생각을 일본어 이야기로 들어요.',episodes:[...programs.filter(p=>!p.link&&p.id.startsWith('n2-')),...linkIn('n2')]},
   {id:'original',level:'N3',title:'아침 산책 · N3',description:'익숙한 아침 이야기부터 가볍게 들어요.',episodes:programs.filter(p=>!p.link&&p.lang!=='en'&&p.lang!=='ko'&&!p.id.startsWith('n2-'))},
   ...EN_LEVELS.map(level=>({...EN_COLLECTION[level],level,episodes:programs.filter(p=>p.lang==='en'&&p.level===level)})),
-  {id:'mine',level:'N2',link:true,cover:'n2-04',title:'내 링크 라디오',description:'본 영상을 N2 라디오로 만들어 들어요.',episodes:linkIn('mine')},
+  {id:'mine',level:'N2',link:true,cover:'n2-04',title:'내 링크 라디오',description:'본 영상을 일본어·영어 라디오로 만들어 들어요.',episodes:linkIn('mine')},
   ...custom.map(p=>({id:p.id,level:'N2',link:true,cover:p.cover,title:p.title,description:'내가 만든 프로그램',episodes:linkIn(p.id)})),
   // 한국어 라디오: 비어 있어도 둔다(새 회차 만들기가 그 안에 있다). 오늘 뉴스는 새 회차가 위로.
   ...KO_COLLECTIONS.map(k=>{const eps=programs.filter(p=>p.lang==='ko'&&p.collection===k.id);return {...k,level:'한국어',ko:true,episodes:k.id==='ko-news'?[...eps].reverse():eps}}),
@@ -25,7 +25,7 @@ export function radioCollections(programs:LongProgram[],custom:readonly {id:stri
  return list.filter(c=>c.episodes.length>0||c.id==='mine'||c.ko);
 }
 /** 회차 작은 글씨: N2 · N2-04 / N2 · 링크 */
-export const episodeTag=(p:LongProgram)=>p.lang==='ko'?`한국어 · ${p.subtitle??'라디오'}`:p.link?'N2 · 링크':p.lang==='en'?`영어 ${p.level} · ${p.id.toUpperCase()}`:`${p.id.startsWith('n2-')?'N2':'N3'} · ${p.id.toUpperCase()}`;
+export const episodeTag=(p:LongProgram)=>p.lang==='ko'?`한국어 · ${p.subtitle??'라디오'}`:p.link?`${p.lang==='en'?'영어':'N2'} · 링크`:p.lang==='en'?`영어 ${p.level} · ${p.id.toUpperCase()}`:`${p.id.startsWith('n2-')?'N2':'N3'} · ${p.id.toUpperCase()}`;
 /** 회차 작은 표지 글씨: 링크 / 한국어 번들 '3화' / 한국어 만든 회차 '만든 회차' / 그 밖은 id(N2-04). */
 export const episodeBadge=(p:LongProgram)=>p.link?'링크':p.lang==='ko'?(/^ko-[a-z]+-\d+$/.test(p.id)?`${Number(p.id.split('-').pop())}화`:'만든 회차'):p.id.toUpperCase();
 export const coverOf=(p:LongProgram)=>p.cover??p.id;

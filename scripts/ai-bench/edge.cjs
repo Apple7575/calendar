@@ -21,6 +21,7 @@ const speakingRuby = loadTs('supabase/functions/_shared/speakingRuby.ts').export
 const speakingVideo = loadTs('supabase/functions/_shared/speakingVideo.ts').exports;   // 11/19 자막 없는 유튜브 → Gemini 노트
 const creatorScript = loadTs('supabase/functions/_shared/creatorScript.ts').exports;   // 11/19 유튜버 연습: transcript·script 모드
 const koRadio = loadTs('supabase/functions/_shared/koRadio.ts').exports;   // 11/20 한국어 라디오: ko_episode·ko_news·ko_link
+const enLinkRadio = loadTs('supabase/functions/_shared/enLinkRadio.ts').exports;   // 11/20 영어 링크 라디오: radio_script·radio_ko·radio_tts의 lang:'en'
 
 // 가짜 Supabase: 로그인은 늘 'bench', DB는 비어 있음(ai-report 캐시 없음), 저장은 아무것도 안 함.
 const fakeDb = () => { const q = {select: () => q, eq: () => q, maybeSingle: async () => ({data: null, error: null}), upsert: async () => ({error: null})}; return q; };
@@ -45,6 +46,7 @@ function loadFunction(name, {env, call, onRecord = () => {}, onAdd = () => {}, o
       if (id === '../_shared/speakingVideo.ts') return speakingVideo;
       if (id === '../_shared/creatorScript.ts') return creatorScript;
       if (id === '../_shared/koRadio.ts') return koRadio;
+      if (id === '../_shared/enLinkRadio.ts') return enLinkRadio;
       throw Error('모르는 import: ' + id);
     },
   });
@@ -53,4 +55,4 @@ function loadFunction(name, {env, call, onRecord = () => {}, onAdd = () => {}, o
 }
 const post = body => new Request('https://bench.invalid', {method: 'POST', headers: {Authorization: 'Bearer bench', 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
 
-module.exports = {ROOT, loadTs, usage, models, koRadio, loadFunction, post};
+module.exports = {ROOT, loadTs, usage, models, koRadio, enLinkRadio, loadFunction, post};

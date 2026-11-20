@@ -4,7 +4,7 @@
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
 //  - translate_diary: 일기 → 한/영/일 자연스러운 번역 + 외국어 첨삭 + 학습 표현 추출
 //  - learn_link: 배움 링크(영상 자막·붙여 넣은 글) → 내 행동 1~3개 + 복습 카드 3~6장
-//  - radio_script / radio_ko / radio_tts: 링크 라디오(영상 → N2 대본 → 문장 음성 mp3 base64)
+//  - radio_script / radio_ko / radio_tts: 링크 라디오(영상 → N2 대본 → 문장 음성 mp3 base64). lang:'en'이면 영어 B2~C1 대본·영어 읽기(_shared/enLinkRadio.ts), lang이 없으면 일본어
 //  - ko_episode / ko_news / ko_link: 한국어 라디오(주제 새 회차·오늘 뉴스(RSS)·유튜브 링크 → 하루·소라 한국어 대본). 음성은 radio_tts에 lang:'ko'
 //  - word_meaning: 긴 라디오에서 고른 일본어 단어 → 그 문장에 맞는 짧은 한국어 뜻(+읽기·기본형)
 //
@@ -20,6 +20,7 @@ import {
   KO_NEWS_CATEGORIES, KO_NEWS_DAILY, KO_NEWS_SCHEMA, KO_SCRIPT_SCHEMA, KO_SOURCE_LIMIT, KO_TOPIC_IDS, KO_TTS_BATCH, KO_TTS_INSTRUCTIONS,
   cleanKoScript, koMinutes, linkPrompt, newsPrompt, parseRss, pickNews, sourcesFor, topicPrompt, validAvoid, validCategories, type NewsItem,
 } from "../_shared/koRadio.ts";
+import { EN_KO_SYSTEM, EN_SCRIPT_SCHEMA, EN_TTS_INSTRUCTIONS, EN_TTS_TEXT_LIMIT, enLinkPrompt, enLinkScript } from "../_shared/enLinkRadio.ts";
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -563,6 +564,14 @@ ${sourceText}`,
       const sourceText = String(input.sourceText ?? "").slice(0, LEARN_SOURCE_LIMIT);
       if (sourceText.trim().length < 20) return json({ error: "bad_request" }, 400);
       const minutes = RADIO_MINUTES.includes(Number(input.minutes)) ? Number(input.minutes) : 6;
+      // 영어로(11/20 #2E43M): 같은 화면에서 쓰도록 일본어 대본과 같은 꼴(ja 칸 = 영어 원문)로 돌려준다. lang이 없으면(옛 앱) 일본어.
+      if (input.lang === "en") {
+        const text = await callOpenAI({ ...enLinkPrompt(title, sourceText, minutes), maxTokens: 12000, jsonSchema: EN_SCRIPT_SCHEMA });
+        let script: Record<string, unknown> | null = null;
+        try { script = enLinkScript(JSON.parse(text)); } catch { script = null; }
+        if (!script) return json({ error: "ai_error", detail: "short_script" }, 502);
+        return json({ result: script }, 200);
+      }
       const lines = minutes * RADIO_LINES_PER_MINUTE;
       const text = await callOpenAI({
         system:
@@ -582,10 +591,11 @@ ${sourceText}`,
     }
 
     if (task === "radio_ko") {
-      const lines = (Array.isArray(input.lines) ? input.lines : []).map((l) => String(l ?? "").slice(0, RADIO_TTS_TEXT_LIMIT)).slice(0, 120);
+      const en = input.lang === "en";
+      const lines = (Array.isArray(input.lines) ? input.lines : []).map((l) => String(l ?? "").slice(0, en ? EN_TTS_TEXT_LIMIT : RADIO_TTS_TEXT_LIMIT)).slice(0, 120);
       if (!lines.length) return json({ error: "bad_request" }, 400);
       const text = await callOpenAI({
-        system: "일본어 라디오 대본 문장들을 자연스러운 한국어로 옮겨. 입력과 같은 순서, 같은 개수로. 설명은 붙이지 마.",
+        system: en ? EN_KO_SYSTEM : "일본어 라디오 대본 문장들을 자연스러운 한국어로 옮겨. 입력과 같은 순서, 같은 개수로. 설명은 붙이지 마.",
         user: JSON.stringify(lines),
         maxTokens: 6000,
         jsonSchema: RADIO_KO_SCHEMA,
@@ -597,13 +607,15 @@ ${sourceText}`,
       // 한 번에 최대 10문장. 하루 횟수 상한을 문장마다 쓰지 않게 묶어서 부른다.
       const raw = Array.isArray(input.lines) ? input.lines : [];
       // 한국어 라디오(lang:'ko')는 한국어 읽기 지시로, 한 번에 20문장까지. 목소리는 같다(하루 cedar · 소라 marin).
-      const ko = input.lang === "ko";
+      // 영어 링크 라디오(lang:'en')는 영어 읽기 지시로, 일본어처럼 10문장씩. speed는 어느 언어든 1(speakRadioLine).
+      const ko = input.lang === "ko", en = input.lang === "en";
+      const instructions = ko ? KO_TTS_INSTRUCTIONS : en ? EN_TTS_INSTRUCTIONS : RADIO_TTS_INSTRUCTIONS;
       const lines = raw.slice(0, ko ? KO_TTS_BATCH : RADIO_TTS_BATCH).map((l) => {
         const x = (l ?? {}) as { text?: unknown; speaker?: unknown };
-        return { text: String(x.text ?? "").trim().slice(0, RADIO_TTS_TEXT_LIMIT), voice: RADIO_VOICES[String(x.speaker)] ?? "cedar" };
+        return { text: String(x.text ?? "").trim().slice(0, en ? EN_TTS_TEXT_LIMIT : RADIO_TTS_TEXT_LIMIT), voice: RADIO_VOICES[String(x.speaker)] ?? "cedar" };
       });
       if (!lines.length || lines.some((l) => !l.text)) return json({ error: "bad_request" }, 400);
-      const audio = await Promise.all(lines.map((l) => speakRadioLine(l.text, l.voice, ko ? KO_TTS_INSTRUCTIONS : RADIO_TTS_INSTRUCTIONS)));
+      const audio = await Promise.all(lines.map((l) => speakRadioLine(l.text, l.voice, instructions)));
       const chars = lines.reduce((n, l) => n + l.text.length, 0);
       await meter.add(chars, 0, chars * RADIO_TTS_MICROS_PER_CHAR);
       return json({ result: { audio } }, 200);

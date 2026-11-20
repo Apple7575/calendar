@@ -12,7 +12,7 @@ import {LongRadioWordPrep} from './LongRadioWordPrep';
 import type {RadioTextRange} from './LongRadioTranscriptRow';
 import type {RadioWordSource} from './longRadioWordCapture';
 import {collectionOf,radioCollections} from './radioPodcast';
-import {linkEpisodeProgram} from '../../lib/linkRadio';
+import {linkEpisodeProgram,type LinkCreateLang} from '../../lib/linkRadio';
 import {deleteLinkEpisode,useLinkRadio} from '../../lib/linkRadioStore';
 import {LinkRadioCreate} from './LinkRadioCreate';
 import {koBundledProgram,koEpisodeProgram} from '../../lib/koRadio';
@@ -59,7 +59,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
  // 한국어 라디오: 번들 회차 + 다 만든 회차. 만드는 중인 회차는 그 프로그램 화면 위에만 보인다.
  const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram),...KO_BUNDLED,...ko.episodes.filter(e=>e.status==='ready').map(koEpisodeProgram)],[link.episodes,ko.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
- const [editId,setEditId]=useState<string|undefined>(),[createLang,setCreateLang]=useState<'ja'|'ko'>('ja'),[confirmDelete,setConfirmDelete]=useState(false);
+ const [editId,setEditId]=useState<string|undefined>(),[createLang,setCreateLang]=useState<LinkCreateLang|undefined>(),[confirmDelete,setConfirmDelete]=useState(false);
  const active=radio.status==='idle'?undefined:programs.find(p=>p.sentences.some(s=>s.audio&&s.audio===radio.sentence?.audio));
  const [browse,setBrowse]=useState<Browse>('library'),[collectionId,setCollectionId]=useState(collections[0]?.id),[selectedId,setSelectedId]=useState(programs[0]?.id);
  const [expanded,setExpanded]=useState(()=>radio.status!=='idle'),[view,setView]=useState<PlayerView>('listen'),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -115,7 +115,8 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  })};
  const choose=(program:LongProgram)=>{setSelectedId(program.id);setCollectionId(collectionOf(program));setConfirmDelete(false);setBrowse('episode')};
  const openProgram=(program:LongProgram)=>{setCollectionId(collectionFor(program)?.id??collectionOf(program));setBrowse('program')};
- const openCreate=(id?:string,lang:'ja'|'ko'='ja')=>{setEditId(id);setCreateLang(lang);setBrowse('create')};
+ /** lang을 주지 않으면 링크 붙이기 화면이 마지막에 고른 말로 연다. */
+ const openCreate=(id?:string,lang?:LinkCreateLang)=>{setEditId(id);setCreateLang(lang);setBrowse('create')};
  // 한국어 라디오에는 단어장 저장·따라 말하기가 없다(일본어·영어 공부용 기능).
  const captureWord=(program:LongProgram,index:number,pick?:RadioTextRange|'whole')=>{if(program.lang==='ko')return;setFollow(false);setCapture({program,index,pick})};
  const openShadow=()=>void act(async()=>{await pauseLongRadio();setView('shadow')});
@@ -151,7 +152,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const mini=playing&&radio.status!=='idle'?<MiniPlayer program={playing} programName={programName(playing)} index={radio.index} playing={radio.status==='playing'} loading={loading} busy={busy} canStart={canStart}
   onOpen={()=>setExpanded(true)} onToggle={toggle} onClose={()=>void act(stopNow)}/>:undefined;
  if(!programs.length)return <Page title="긴 라디오" right={<Link label="닫기" onPress={onClose}/>}><Notice tone="info">아직 들을 이야기가 없어요.</Notice></Page>;
- if(browse==='create')return <LinkRadioCreate key={editId??`new-${createLang}`} editId={editId} initialLang={createLang} onKoStarted={()=>{setEditId(undefined);setCollectionId('ko-link');setBrowse('program')}} onClose={()=>{setBrowse(editId||createLang==='ko'?'program':'library');setEditId(undefined)}} onListen={id=>{const p=programsNow.current.find(x=>x.id===id);setEditId(undefined);if(p){setSelectedId(p.id);setCollectionId(collectionOf(p));setBrowse('episode');start(p)}else setBrowse('library')}}/>;
+ if(browse==='create')return <LinkRadioCreate key={editId??`new-${createLang??'last'}`} editId={editId} initialLang={createLang} onKoStarted={()=>{setEditId(undefined);setCollectionId('ko-link');setBrowse('program')}} onClose={()=>{setBrowse(editId||createLang==='ko'?'program':'library');setEditId(undefined)}} onListen={id=>{const p=programsNow.current.find(x=>x.id===id);setEditId(undefined);if(p){setSelectedId(p.id);setCollectionId(collectionOf(p));setBrowse('episode');start(p)}else setBrowse('library')}}/>;
  if(!expanded||!playing){
   const title=browse==='library'?'긴 라디오':browse==='program'?'프로그램 소개':'회차 상세';
   return <Page title={title} showHeader={false} footer={mini} floatingFooter>
