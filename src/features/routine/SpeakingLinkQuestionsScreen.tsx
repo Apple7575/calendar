@@ -1,9 +1,12 @@
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {Pressable,StyleSheet,Text,TextInput,View} from 'react-native';
-import {askLinkQuestions,askVideoNotes} from '../../lib/speakingApi';
+import {askLinkDigest,askLinkQuestions,askVideoNotes} from '../../lib/speakingApi';
+import {canMakeDigest,makeSetDigest} from '../../lib/speakingLinkDigest';
+import type {LinkDigest} from '../../../supabase/functions/_shared/speakingDigest';
+import {DigestRow} from './SpeakingLinkDigestScreen';
 import {canStartSpeaking,unsettledSpeaking} from '../../lib/speaking';
 import {useSpeakingArchive} from '../../lib/speakingArchiveStore';
-import {addLinkSet,answeredInSet,linkSets,loadLinkSets,makeSourceContext,removeLinkSet,setLinkSetPack,type SpeakingLinkSet} from '../../lib/speakingLinkSets';
+import {addLinkSet,answeredInSet,linkSets,loadLinkSets,makeSourceContext,removeLinkSet,setLinkSetDigest,setLinkSetPack,watchLinkSets,type SpeakingLinkSet} from '../../lib/speakingLinkSets';
 import {addSpeakingPack,SPEAKING_PACK_LIMITS,speakingPacks,loadSpeakingPacks,type AddPackResult,type SpeakingPackLanguage} from '../../lib/speakingPacks';
 import {fetchYouTubeTranscript,youtubeVideoId} from '../../lib/youtubeTranscript';
 import {QUESTION_COUNTS,type QuestionCount} from '../../../supabase/functions/_shared/speakingQuestions';
@@ -24,7 +27,7 @@ const shortDate=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTi
  * 11/19(#JD9VT) 저장한 링크 질문: 링크로 만든 질문 묶음마다 질문 전체와 답했는지(✓)를 보여 주고, 안 한 질문은 바로 답한다.
  * 묶음이 꽉 차 내 질문 묶음으로 못 만든 것은 [묶음으로 만들고 답하기]로 나중에 만든다.
  */
-function SavedLinkSets({sets,startable,onAnswer,onMakePack,onRemove}:{sets:SpeakingLinkSet[];startable:boolean;onAnswer:(set:SpeakingLinkSet,q:string)=>void;onMakePack:(set:SpeakingLinkSet)=>void;onRemove:(set:SpeakingLinkSet)=>void}){
+function SavedLinkSets({sets,startable,making,onAnswer,onMakePack,onRemove,onRead,onMakeDigest}:{sets:SpeakingLinkSet[];startable:boolean;/** 지금 AI 정리를 만드는 묶음 id. */making:string|null;onRead:(set:SpeakingLinkSet)=>void;onMakeDigest:(set:SpeakingLinkSet)=>void;onAnswer:(set:SpeakingLinkSet,q:string)=>void;onMakePack:(set:SpeakingLinkSet)=>void;onRemove:(set:SpeakingLinkSet)=>void}){
  const {archive}=useSpeakingArchive(),{colors:c}=useTheme();
  const [open,setOpen]=useState<string|null>(null),[asking,setAsking]=useState<string|null>(null);
  if(!sets.length)return null;
@@ -43,6 +46,8 @@ function SavedLinkSets({sets,startable,onAnswer,onMakePack,onRemove}:{sets:Speak
      <Icon name={on?'chevron-up':'chevron-down'} size={18} color={c.textMuted}/>
     </Pressable>
     {on?<>
+     {/* 11/20 #5DSYE: 정리가 있으면 읽기, 없는 옛 묶음은 눌러서 만든다(재료가 없으면 줄을 숨긴다). */}
+     {set.digest||making===set.id||canMakeDigest(set)?<View style={{marginBottom:6}}><DigestRow testID={'link-digest-row:'+set.id} state={set.digest?'ready':making===set.id?'busy':'make'} onRead={()=>onRead(set)} onMake={making?undefined:()=>onMakeDigest(set)}/></View>:null}
      {set.questions.map((q,i)=><View key={i} testID={'link-q:'+set.id+':'+i+(done[i]?':done':'')} style={s.setRow}>
       <Text accessibilityLabel={done[i]?'답함':'아직 안 함'} style={[s.mark,{color:done[i]?'#7AD68A':c.textMuted}]}>{done[i]?'✓':'·'}</Text>
       <Text style={[s.setQ,{color:done[i]?c.textMuted:c.text}]}>{q}</Text>
@@ -70,7 +75,19 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
  const {data,dayKey,ready}=useRoutine(),{colors:c}=useTheme();
  const [saved,setSaved]=useState<SpeakingLinkSet[]>([]);
  const refresh=useCallback(()=>setSaved(linkSets().slice()),[]);
- useEffect(()=>{let on=true;void loadLinkSets().then(()=>{if(on)refresh()});return()=>{on=false}},[refresh]);
+ useEffect(()=>{let on=true;void loadLinkSets().then(()=>{if(on)refresh()});const off=watchLinkSets(()=>{if(on)refresh()});return()=>{on=false;off()}},[refresh]);
+ // 11/20 #5DSYE AI 정리: 질문과 같이(따로, 동시에) 받는다. 'none'은 옛 서버(줄을 숨김), 'failed'는 다시 만들 수 있다.
+ const [digest,setDigest]=useState<LinkDigest|null>(null),[digestState,setDigestState]=useState<'none'|'busy'|'ready'|'failed'>('none'),[making,setMaking]=useState<string|null>(null),[info,setInfo]=useState('');
+ const digestRun=useRef(0),digestWait=useRef<Promise<LinkDigest|null|undefined>|null>(null);
+ /** 정리를 받는다. 질문을 막지 않게 기다리지 않고, 끝나면 화면에(이미 저장했으면 그 묶음에) 붙인다. */
+ const startDigest=(source:string,name:string)=>{
+  const run=++digestRun.current;setDigest(null);setDigestState('busy');
+  // null: 옛 서버(준비 중), undefined: 실패.
+  const wait=askLinkDigest(dayKey,{source,...(name?{title:name}:{})}).then(d=>d,()=>undefined);
+  digestWait.current=wait;
+  void wait.then(d=>{if(digestRun.current!==run)return;setDigest(d??null);setDigestState(d?'ready':d===null?'none':'failed')});
+ };
+ const dropDigest=()=>{digestRun.current++;digestWait.current=null;setDigest(null);setDigestState('none')};
  // 만든 질문의 원문(요약·발췌)을 저장할 때 같이 남긴다(피드백이 영상·글의 뜻을 보게).
  const origin=useRef<{source:string;name:string;summary?:string}|null>(null);
  const startable=ready&&(!data||(!unsettledSpeaking(data)&&canStartSpeaking(data)));
@@ -104,7 +121,10 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
     }
    }
    setBusy('asking');
-   const made=await askLinkQuestions(dayKey,{source,count,language:language==='en'?'en-US':'ko-KR',...(name?{title:name}:{})});
+   const asked=askLinkQuestions(dayKey,{source,count,language:language==='en'?'en-US':'ko-KR',...(name?{title:name}:{})});
+   startDigest(source,name);
+   let made:Awaited<typeof asked>;
+   try{made=await asked}catch(e){dropDigest();throw e}
    origin.current={source,name,summary:made.summary};
    setTitle(made.title.slice(0,L.nameChars));setQuestions(made.questions);
   }catch(e){setError(e instanceof Error?e.message:'질문을 만들지 못했어요. 잠시 뒤 다시 해 주세요.')}
@@ -120,7 +140,9 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
    // 묶음이 꽉 차도 만든 질문은 '저장한 링크 질문'에 남긴다(묶음은 나중에 만들 수 있다).
    if(!made.ok&&made.problem!=='tooManyPacks'){setError(packProblem(made));return}
    const o=origin.current,context=o?makeSourceContext({title:o.name||title,summary:o.summary,source:o.source}):undefined;
-   await addLinkSet({title:title.trim(),language,questions:made.ok?made.pack.questions:list,...(url.trim()?{url:url.trim().slice(0,500)}:{}),...(made.ok?{packId:made.pack.id}:{}),...(context?{context}:{})});
+   const kept=await addLinkSet({title:title.trim(),language,questions:made.ok?made.pack.questions:list,...(url.trim()?{url:url.trim().slice(0,500)}:{}),...(made.ok?{packId:made.pack.id}:{}),...(context?{context}:{}),...(digest?{digest}:{})});
+   // 정리가 아직 오는 중이면, 도착했을 때 이 묶음에 붙인다(말하기 화면으로 넘어간 뒤에도).
+   const wait=digestWait.current;if(kept&&!digest&&wait)void wait.then(d=>{if(d)void setLinkSetDigest(kept.id,d)});
    refresh();
    if(!made.ok){setError(packProblem(made)+' 만든 질문은 아래 저장한 링크 질문에 남겨 두었어요.');setQuestions(null);return}
    navigation.replace('SpeakingSession',{topicId:made.pack.id,question:made.pack.questions[0]});
@@ -138,8 +160,21 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
    navigation.navigate('SpeakingSession',{topicId:made.pack.id,question:made.pack.questions[0]});
   }finally{working.current=false}
  };
+ const readDigest=(name:string,d:LinkDigest,link?:string)=>navigation.navigate('SpeakingLinkDigest',{title:name,digest:d,...(link?{url:link}:{})});
+ /** 저장된 옛 묶음(정리 없음): 눌렀을 때 만든다. 만들면 바로 읽는 화면으로 간다. */
+ const makeDigest=async(set:SpeakingLinkSet)=>{
+  if(making||busy||working.current)return;
+  setMaking(set.id);setError('');setInfo('');
+  try{
+   const made=await makeSetDigest(dayKey,set);
+   if(!made.ok){setError(made.message);return}
+   refresh();
+   if(made.thin)setInfo('원문 전체가 이 폰에 남아 있지 않아, 저장해 둔 짧은 요약으로 정리했어요.');
+   readDigest(set.title,made.digest,set.url);
+  }finally{setMaking(null)}
+ };
  const remove=async(set:SpeakingLinkSet)=>{if(await removeLinkSet(set.id))refresh();else setError('목록에서 빼지 못했어요. 다시 눌러 주세요.')};
- const back=()=>{if(questions&&!busy){setQuestions(null);return}navigation.goBack()};
+ const back=()=>{if(questions&&!busy){setQuestions(null);dropDigest();return}navigation.goBack()};
  const header=<><View style={s.top}><GlassButton icon="chevron-back" label="뒤로" onPress={back}/></View><Text accessibilityRole="header" style={[s.big,{color:c.text}]}>링크로 질문 만들기</Text></>;
  const chip=(on:boolean)=>[s.seg,on?{backgroundColor:SPEAKING_ACCENT}:null];
 
@@ -150,6 +185,7 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
    <Text style={[s.label,{color:c.text}]}>묶음 제목</Text>
    <TextInput accessibilityLabel="묶음 제목" value={title} onChangeText={setTitle} maxLength={L.nameChars} style={[s.input,{color:c.text}]} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark"/>
    {full?<Notice tone="warning">{'내 질문 묶음은 '+L.maxPacks+'개까지예요. 묶음 관리에서 하나를 지운 뒤 저장해 주세요.'}</Notice>:null}
+   {digestState!=='none'?<DigestRow testID="made-digest-row" state={digestState==='ready'?'ready':digestState==='busy'?'busy':'make'} onRead={()=>{if(digest)readDigest(title.trim()||'AI 정리',digest,url.trim()||undefined)}} onMake={()=>{const o=origin.current;if(o)startDigest(o.source,o.name)}}/>:null}
    <SectionHead title="만든 질문" count={String(questions.length)}/>
    {questions.map((q,i)=><View key={i} style={s.qRow}>
     <TextInput accessibilityLabel={(i+1)+'번째 질문'} value={q} onChangeText={v=>setQuestions(list=>list&&list.map((x,j)=>j===i?v:x))} multiline maxLength={L.questionChars} style={[s.qInput,{color:c.text}]} selectionColor={SPEAKING_ACCENT} keyboardAppearance="dark"/>
@@ -174,8 +210,9 @@ export function SpeakingLinkQuestionsScreen({navigation}:RootScreenProps<'Speaki
   <Text style={[s.label,{color:c.text}]}>어떤 말로 답할까요?</Text>
   <View accessibilityRole="radiogroup" style={s.segs}>{([['ko','한국어'],['en','영어']] as const).map(([id,name])=><Pressable key={id} accessibilityRole="radio" accessibilityLabel={name+'로 답해요'} accessibilityState={{checked:language===id}} onPress={()=>setLanguage(id)} style={chip(language===id)}><Text style={[s.segText,language===id?{color:SPEAKING_ON_ACCENT}:null]}>{name}</Text></Pressable>)}</View>
   {error?<Notice tone="warning">{error}</Notice>:null}
-  <Copy variant="caption" muted>AI 답변 1회를 써요. 원문 전체는 저장하지 않고, 짧은 요약만 이 폰에 남겨 피드백 때 참고해요.</Copy>
-  <SavedLinkSets sets={saved} startable={startable} onAnswer={answer} onMakePack={set=>void makePack(set)} onRemove={set=>void remove(set)}/>
+  {info?<Notice tone="info">{info}</Notice>:null}
+  <Copy variant="caption" muted>질문 만들기와 AI 정리에 AI 답변을 1회씩 써요. 원문 전체는 저장하지 않고, 짧은 요약과 AI 정리만 이 폰에 남겨요.</Copy>
+  <SavedLinkSets sets={saved} startable={startable} making={making} onRead={set=>{if(set.digest)readDigest(set.title,set.digest,set.url)}} onMakeDigest={set=>void makeDigest(set)} onAnswer={answer} onMakePack={set=>void makePack(set)} onRemove={set=>void remove(set)}/>
   <View style={{height:24}}/>
  </Page></SpeakingThemed>;
 }

@@ -54,6 +54,7 @@ import { FocusHomeScreen } from "../features/routine/FocusHomeScreen";
 import { SpeakingTopicScreen } from "../features/routine/SpeakingTopicScreen";
 import { SpeakingCustomQuestionScreen } from "../features/routine/SpeakingCustomQuestionScreen";
 import { SpeakingLinkQuestionsScreen } from "../features/routine/SpeakingLinkQuestionsScreen";
+import { SpeakingLinkDigestScreen } from "../features/routine/SpeakingLinkDigestScreen";
 import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
 import { SpeakingImportScreen } from "../features/routine/SpeakingImportScreen";
 import { SpeakingHistoryScreen } from "../features/routine/SpeakingHistoryScreen";
@@ -217,6 +218,7 @@ export function RootNavigator() {
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingCustomQuestion" component={SpeakingCustomQuestionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingLinkQuestions" component={SpeakingLinkQuestionsScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingLinkDigest" component={SpeakingLinkDigestScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingHistory" component={SpeakingHistoryScreen} options={{headerShown:false}}/>
