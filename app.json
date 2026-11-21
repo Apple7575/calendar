@@ -27,7 +27,7 @@
         "NSHealthShareUsageDescription": "수면 시간을 일기에 자동으로 기록하기 위해 건강 데이터를 읽습니다.",
         "NSHealthUpdateUsageDescription": "건강 데이터를 수정하지 않습니다.",
         "NSSpeechRecognitionUsageDescription": "말하는 내용을 실시간으로 글로 바꾸기 위해 음성 인식을 사용합니다.",
-        "NSMicrophoneUsageDescription": "음성으로 일기와 기록을 작성하고, 말하기 연습과 목표 이유 녹음을 위해 마이크를 사용합니다.",
+        "NSMicrophoneUsageDescription": "음성으로 일기와 기록을 작성하고, 말하기 연습·목표 이유 녹음·유튜버 연습 영상 소리를 위해 마이크를 사용합니다.",
         "NSAlarmKitUsageDescription": "쉬는 시간이 끝나면 무음 모드에서도 깨워 드리려고 알람을 써요.",
         "NSSupportsLiveActivities": true
       },
@@ -87,13 +87,13 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "순간을 사진으로 기록하기 위해 카메라를 사용합니다."
+          "cameraPermission": "순간을 사진으로 기록하고, 유튜버 연습 영상을 찍기 위해 카메라를 사용합니다."
         }
       ],
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "사진과 한 달 기록 카드를 사진 보관함에 저장합니다."
+          "savePhotosPermission": "사진, 한 달 기록 카드, 유튜버 연습 영상을 사진 보관함에 저장합니다."
         }
       ],
       [

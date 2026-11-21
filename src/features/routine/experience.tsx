@@ -13,6 +13,7 @@ import {priorityVisuals} from '../../theme/themes';
 import {control,radii,space,type} from '../../theme/tokens';
 import {MascotMood} from './boriAssets';
 import {noteTap,tapName} from '../../lib/trail';
+import {MenuRowLines} from './menuRowLines';
 export type SceneTone='morning'|'focus'|'evening';
 export function useScene(tone:SceneTone='morning'){
  const theme=useTheme(),{isDark,colors:c}=theme,stage=priorityVisuals(theme);
@@ -29,4 +30,4 @@ export function BoriScene({tone='morning',title,description,mood='cheer',size=15
    <View style={{backgroundColor:p.bubble,borderRadius:radii.card,padding:space.md,gap:space.xxs}}><Text accessibilityRole="header" style={[type.heading,{color:p.ink}]}>{title}</Text>{description?<Text style={[type.body,{color:p.muted}]}>{description}</Text>:null}</View>{children}
  </LinearGradient>;
 }
-export function MenuRow({title,subtitle,icon,onPress}:{title:string;subtitle?:string;icon?:React.ComponentProps<typeof Icon>['name'];onPress:()=>void}){return <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={()=>{noteTap(tapName('MenuRow',icon));onPress();}} style={({pressed})=>[u.between,{paddingVertical:space.sm,minHeight:control.large,opacity:pressed?.6:1}]}>{icon?<Icon name={icon} size={21}/>:null}<View style={{flex:1,gap:2}}><Copy variant="label">{title}</Copy>{subtitle?<Copy variant="caption" muted>{subtitle}</Copy>:null}</View><Icon name="chevron-forward" size={18}/></Pressable>}
+export function MenuRow({title,subtitle,icon,onPress,right}:{title:string;subtitle?:string;icon?:React.ComponentProps<typeof Icon>['name'];onPress:()=>void;right?:ReactNode}){const line=React.useContext(MenuRowLines);return <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={()=>{noteTap(tapName('MenuRow',icon));onPress();}} style={({pressed})=>[u.between,{paddingVertical:space.sm,minHeight:control.large,opacity:pressed?.6:1},line?{borderBottomWidth:1,borderColor:line}:null]}>{icon?<Icon name={icon} size={21}/>:null}<View style={{flex:1,gap:2}}><Copy variant="label">{title}</Copy>{subtitle?<Copy variant="caption" muted>{subtitle}</Copy>:null}</View>{right}<Icon name="chevron-forward" size={18}/></Pressable>}

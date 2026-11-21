@@ -28,7 +28,7 @@ for(const job of manifest.jobs){
  if(job.text.length>1000)throw Error('Speech input cap exceeded.');
  const file=path.join(folder,job.id+'.mp3');
  if(job.status==='pending'){
-  const response=await call(job,'speech','https://api.openai.com/v1/audio/speech',JSON.stringify({model:'tts-1',voice:job.voice,input:job.text,response_format:'mp3',speed:.95}));
+  const response=await call(job,'speech','https://api.openai.com/v1/audio/speech',JSON.stringify({model:'tts-1',voice:job.voice,input:job.text,response_format:'mp3',speed:1}));
   const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length<1000||bytes.length>2000000)throw Error('Audio size invalid.');fs.writeFileSync(file,bytes);
   job.sha256=crypto.createHash('sha256').update(bytes).digest('hex');job.bytes=bytes.length;job.status='generated';save();
  }

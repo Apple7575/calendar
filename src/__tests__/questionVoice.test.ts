@@ -30,9 +30,9 @@ describe('server mode speak',()=>{
   expect(checkSpeakInput({mode:'speak',text:'x'.repeat(SPEAK_MAX+1)})).toEqual({status:413,message:'질문이 너무 길어요.'});
   for(const bad of [{},{text:''},{text:'   '},{text:3},{text:'a',language:'fr-FR'}]){const r=checkSpeakInput(bad);expect(r?.status).toBe(400);expect(r?.message).not.toBe(UNKNOWN_MODE_MESSAGE)}
  });
- test('voice per language: gpt-4o-mini-tts mp3, interviewer tone, Japanese slower',()=>{
-  for(const l of ['ko-KR','ja-JP','en-US'] as const){const b=speakBody(' 질문 ',l);expect(b).toMatchObject({model:'gpt-4o-mini-tts',response_format:'mp3',input:'질문'});expect(['marin','cedar']).toContain(b.voice);expect(b.speed).toBeLessThanOrEqual(0.95)}
-  expect(SPEAK_VOICES['ja-JP'].instructions).toContain('N3');expect(SPEAK_VOICES['ja-JP'].speed).toBeLessThan(SPEAK_VOICES['ko-KR'].speed);
+ test('voice per language: gpt-4o-mini-tts mp3, interviewer tone, speed 1 (0.9·0.95 crackle), Japanese slower by instructions',()=>{
+  for(const l of ['ko-KR','ja-JP','en-US'] as const){const b=speakBody(' 질문 ',l);expect(b).toMatchObject({model:'gpt-4o-mini-tts',response_format:'mp3',input:'질문'});expect(['marin','cedar']).toContain(b.voice);expect(b.speed).toBe(1)}
+  expect(SPEAK_VOICES['ja-JP'].instructions).toContain('N3');expect(SPEAK_VOICES['ja-JP'].instructions).toContain('ゆっくり');
   expect(SPEAK_VOICES['ko-KR'].instructions).toContain('면접관');expect(SPEAK_VOICES['en-US'].instructions).toContain('US English');
   expect(speakLanguage(undefined)).toBe('ko-KR');expect(speakBody('q',undefined).instructions).toBe(SPEAK_VOICES['ko-KR'].instructions);
   expect(speakMicros(' abc ')).toBe(150);

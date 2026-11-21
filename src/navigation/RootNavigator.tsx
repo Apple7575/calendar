@@ -54,12 +54,14 @@ import { FocusHomeScreen } from "../features/routine/FocusHomeScreen";
 import { SpeakingTopicScreen } from "../features/routine/SpeakingTopicScreen";
 import { SpeakingCustomQuestionScreen } from "../features/routine/SpeakingCustomQuestionScreen";
 import { SpeakingLinkQuestionsScreen } from "../features/routine/SpeakingLinkQuestionsScreen";
+import { SpeakingLinkDigestScreen } from "../features/routine/SpeakingLinkDigestScreen";
 import { SpeakingPackScreen } from "../features/routine/SpeakingPackScreen";
 import { SpeakingImportScreen } from "../features/routine/SpeakingImportScreen";
 import { SpeakingHistoryScreen } from "../features/routine/SpeakingHistoryScreen";
 import { SpeakingQuestionScreen } from "../features/routine/SpeakingQuestionScreen";
 import { SpeakingAttemptScreen } from "../features/routine/SpeakingAttemptScreen";
 import { SpeakingSettingsScreen } from "../features/routine/SpeakingSettingsScreen";
+import {CreatorAfterScreen,CreatorFollowScreen,CreatorRecordScreen,CreatorReviewScreen,CreatorScriptScreen} from '../features/creator/screens';
 import { EmergencyUnlockScreen } from "../features/routine/EmergencyUnlockScreen";
 import { BackupScreen } from "../features/routine/BackupScreen";
 import { SavedStudyScreen } from "../features/routine/SavedStudyScreen";
@@ -216,12 +218,18 @@ export function RootNavigator() {
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingCustomQuestion" component={SpeakingCustomQuestionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingLinkQuestions" component={SpeakingLinkQuestionsScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingLinkDigest" component={SpeakingLinkDigestScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingHistory" component={SpeakingHistoryScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingQuestion" component={SpeakingQuestionScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingAttempt" component={SpeakingAttemptScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSettings" component={SpeakingSettingsScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CreatorFollow" component={CreatorFollowScreen} options={{headerShown:false,presentation:"modal"}}/>
+            <Stack.Screen name="CreatorScript" component={CreatorScriptScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CreatorRecord" component={CreatorRecordScreen} options={{headerShown:false,presentation:"fullScreenModal",gestureEnabled:false,orientation:"portrait"}}/>
+            <Stack.Screen name="CreatorReview" component={CreatorReviewScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="CreatorAfter" component={CreatorAfterScreen} options={{headerShown:false}}/>
             <Stack.Screen name="EmergencyUnlock" component={EmergencyUnlockScreen} options={{headerShown:false}}/>
             <Stack.Screen name="RoutineBackup" component={Guarded.RoutineBackup} options={{headerShown:false}}/>
             <Stack.Screen name="SavedStudy" component={SavedStudyScreen} options={{ headerShown: false }} />

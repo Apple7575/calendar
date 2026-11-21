@@ -24,8 +24,8 @@ jest.mock('../lib/haptics',()=>({tapSuccess:jest.fn()}));
 jest.mock('../features/routine/useStudyFeedback',()=>({useStudyFeedback:jest.fn()}));
 jest.mock('../features/routine/ui',()=>{const R=require('react');const Box=({children}:any)=>R.createElement('View',null,children);return {Page:({children,footer}:any)=>R.createElement('View',null,children,footer),Copy:Box,CardView:Box,Action:Box,Link:Box,Mascot:Box,Progress:Box,u:{}}});
 jest.mock('../features/routine/StudyRatingBar',()=>({StudyRatingBar:(p:any)=>{mockRating=p;return null}}));
-let mockCardWord='';
-jest.mock('../features/routine/StudyCard',()=>({StudyCard:(p:any)=>{mockCardWord=p.word.front;return null}}));
+let mockCardWord='',mockCardDetails:string[]|undefined;
+jest.mock('../features/routine/StudyCard',()=>({StudyCard:(p:any)=>{mockCardWord=p.word.front;mockCardDetails=p.details;return null}}));
 jest.mock('../features/routine/AccountConnection',()=>({AccountConnection:()=>null}));
 jest.mock('../features/routine/AdditionalStudyChooser',()=>({AdditionalStudyChooser:()=>null}));
 jest.mock('../features/routine/AdditionalCompletionCard',()=>({AdditionalCompletionCard:()=>null}));
@@ -82,4 +82,15 @@ test('the last card scores at once, since its answer may bring it back or end th
  await mount(1);
  await renderer.act(async()=>{mockRating.onAnswer(Rating.Again)});
  expect(mockPending).toHaveLength(1);
+});
+
+// 11/19 디자인 기준(B2): 맨 위 줄에서 뺀 정보. 장 수·보상은 채점 버튼 위 칩, 응답·다음 구간·오늘 합계는 카드 ⋯ → 자세히.
+test('B2: the floating pill shows cards and the next +5분 step; 자세히 keeps responses, next step and today total',async()=>{
+ await mount(12);
+ expect(mockRating.pill).toMatch(/^0\/12장 · \+5분까지 \d+장$/);
+ expect(mockCardDetails).toEqual(expect.arrayContaining(['0/12장 완료','응답 0회','오늘 단어 적립 합계 0분']));
+ expect(mockCardDetails!.some(line=>line.startsWith('이번 구간 '))).toBe(true);expect(mockCardDetails!.some(line=>line.startsWith('다음 구간은 '))).toBe(true);
+ const before=Number(/(\d+)장$/.exec(mockRating.pill)![1]);
+ await press();await ack();
+ expect(mockRating.pill).toBe(`1/12장 · +5분까지 ${before-1}장`);expect(mockCardDetails).toContain('응답 1회');
 });

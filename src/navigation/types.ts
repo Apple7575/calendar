@@ -53,12 +53,20 @@ export type RootStackParamList = {
   SpeakingSession:{topicId?:string;recordId?:string;question?:string}|undefined;
   SpeakingCustomQuestion:undefined;
   SpeakingLinkQuestions:undefined;
+  /** 11/20 #5DSYE AI 정리 읽기: 링크로 만든 질문의 원문 정리(영상을 안 봐도 읽는 글). */
+  SpeakingLinkDigest:{title:string;digest:import('../../supabase/functions/_shared/speakingDigest').LinkDigest;url?:string};
   SpeakingPack:undefined;
   SpeakingImport:undefined;
   SpeakingHistory:undefined;
   SpeakingQuestion:{key:string};
   SpeakingAttempt:{id:string};
   SpeakingSettings:undefined;
+  /** 11/19 유튜버 연습(학습 탭 '유튜버' 칸): 링크로 따라 하기 · 대본 쓰기·고치기 · 촬영 · 돌아보기 · 올린 기록 */
+  CreatorFollow:undefined;
+  CreatorScript:{id?:string}|undefined;
+  CreatorRecord:{scriptId:string};
+  CreatorReview:{takeId:string};
+  CreatorAfter:{takeId:string};
   EarnedReward:{id:string;kind:'plan'|'handwriting'|'speaking'|'content'|'reservation';minutes:number;cash:number;cashEnabled:boolean;quantity:number;pending?:boolean;cashBaseline?:number;continueTo?:'FocusTimer'};
   DiaryDetail:{date:string;saved?:boolean};
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
@@ -166,7 +174,7 @@ export type RootStackParamList = {
 export type MainTabParamList = {
   Calendar: undefined;
   Today: undefined;
-  Study: {section?:'word'|'focus'|'speak'|'content'}|undefined;
+  Study: {section?:'word'|'focus'|'speak'|'content'|'creator'}|undefined;
   More: undefined;
   GoalTab:undefined;
   /** 배움 링크 */

@@ -181,7 +181,8 @@ export function LoadingState({label}:{label:string}){
   const {colors:c}=useTheme();
   return <View accessibilityLiveRegion="polite" style={[u.row,{gap:space.xs,paddingVertical:space.md}]}><ActivityIndicator size="small" color={c.primary}/><Copy variant="caption" muted>{label}</Copy></View>;
 }
-export function Progress({ value, label }: { value: number; label: string }) {
+/** thin(11/19 디자인 기준): 4 높이의 가는 막대. 단어 학습 맨 위처럼 조용히 진행만 보일 때. */
+export function Progress({ value, label, thin = false }: { value: number; label: string; thin?: boolean }) {
   const { colors: c } = useTheme();
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
@@ -194,8 +195,8 @@ export function Progress({ value, label }: { value: number; label: string }) {
   }, [value, reduced, amount]);
   return <View accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}
     onLayout={event => setWidth(event.nativeEvent.layout.width)}
-    style={{ height: 12, borderRadius: 6, backgroundColor: c.border, overflow: "hidden" }}>
-    <Animated.View style={{ width: "100%", height: "100%", backgroundColor: c.primary, borderRadius: 6,
+    style={{ height: thin ? 4 : 12, borderRadius: thin ? 2 : 6, backgroundColor: c.border, overflow: "hidden" }}>
+    <Animated.View style={{ width: "100%", height: "100%", backgroundColor: c.primary, borderRadius: thin ? 2 : 6,
       transform: [{ translateX: amount.interpolate({ inputRange: [0, 1], outputRange: [-width / 2, 0] }) }, { scaleX: amount }] }} />
   </View>;
 }

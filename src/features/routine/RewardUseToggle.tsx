@@ -67,7 +67,7 @@ function GateLine({status,open}:{status:ReturnType<typeof timeUseStatus>;open:()
  if(!status.gateActive)return null;
  return status.passLeft>0?<Copy size={12} muted>{`입장권 ${status.passLeft}분 남음 · 총 잔액 ${status.totalMinutes}분`}</Copy>:status.gateReady?<Link label={`입장 체크 · 잔액 안에서 최대 ${Math.min(minutes,status.totalMinutes)}분`} onPress={open}/>:null;
 }
-export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false,switchOnly=false}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean;/** 시간 보관함 큰 숫자 카드 오른쪽: '시간 사용' 이름과 스위치만. */switchOnly?:boolean}){
+export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=false,switchOnly=false,leading}:{onConnect?:()=>void;compact?:boolean;inline?:boolean;toolbar?:boolean;/** 시간 보관함 큰 숫자 카드 오른쪽: '시간 사용' 이름과 스위치만. */switchOnly?:boolean;/** 11/19 오늘 홈 한 줄 요약: toolbar와 같은 켜기·끄기 규칙으로, 설명 글 대신 이 내용(연속·시간·돈 값) 오른쪽 끝에 스위치만 둔다. */leading?:React.ReactNode}){
  const {colors:c}=useTheme(),navigation=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
  const use=useRewardUse(onConnect),{busy,error,canStart,connect,change,day,dayKey,accountId,native,refreshNative}=use;
  const [homeBusy,setHomeBusy]=useState(false),[homeError,setHomeError]=useState(''),[readFailed,setReadFailed]=useState(false);
@@ -123,6 +123,13 @@ export function RewardUseToggle({onConnect,compact=false,inline=false,toolbar=fa
  };
  const controlBusy=busy||(toolbar&&homeBusy),control=<Switch accessibilityLabel="시간 사용" accessibilityHint="켜짐은 사용 설정이에요. 실제 열림은 기기 잠금 상태를 확인해요." accessibilityState={{disabled:controlBusy}} disabled={controlBusy} value={on} trackColor={{true:c.primary,false:c.border}} thumbColor={c.white} ios_backgroundColor={c.border} onValueChange={value=>void (toolbar?changeHome(value):change(value))}/>;
  const gateLine=!GATE_ENABLED?null:<FeatureBoundary name="useGate" fallback={null}><GateLine status={status} open={()=>navigation.navigate('UseGate')}/></FeatureBoundary>;
+ const gateEntry=GATE_ENABLED&&shownNative?.supportsUseGate&&shownNative.useGate&&shownNative.locked&&wallet.balance>0?<Pressable accessibilityRole="button" accessibilityLabel="입장 체크하기" disabled={controlBusy||readFailed} accessibilityState={{disabled:controlBusy||readFailed}} onPress={()=>void changeHome(true)} style={{minHeight:44,justifyContent:'center'}}><Copy weight="800">입장 체크하기</Copy></Pressable>:null;
+ if(toolbar&&leading)return <View testID="home-summary-line" style={{gap:4}}>
+  <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44,gap:8}}>
+   <View style={{flex:1,minWidth:0}}>{leading}</View>
+   {readFailed?<Link label="상태 다시 확인" onPress={()=>void readHome().catch(()=>{})}/>:<Pressable testID="reward-use-switch-area" accessible={false} disabled={controlBusy} onPress={()=>void changeHome(!on)} style={{minHeight:44,minWidth:56,alignItems:'flex-end',justifyContent:'center'}}>{control}</Pressable>}
+  </View>{gateEntry}{homeError||error?<Copy size={12}>{homeError||error}</Copy>:null}
+ </View>;
  if(toolbar)return <View style={{gap:4}}>
   <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:44}}>
    <Pressable accessibilityRole="button" accessibilityLabel="사용 시간 상세" onPress={()=>navigation.navigate('TimeWallet')} style={{flex:1,minWidth:0,minHeight:44,justifyContent:'center'}}><Copy size={12} muted>{`남은 총 시간 ${wallet.balance}분 · 사용 설정 ${readFailed?'확인 필요':on?'켜짐':'꺼짐'}`}</Copy><Copy size={11} muted>{readFailed?'기기 상태를 다시 확인해 주세요.':status.access}</Copy></Pressable>

@@ -55,6 +55,8 @@ async function drag(node:any,dx:number,dy:number,dt:number){
  const track=(x:number,y:number,t:number,active:boolean)=>({touchActive:active,startPageX:0,startPageY:0,startTimeStamp:0,currentPageX:x,currentPageY:y,currentTimeStamp:t,previousPageX:0,previousPageY:0,previousTimeStamp:0});
  const ev=(x:number,y:number,t:number,active:boolean)=>({nativeEvent:{pageX:x,pageY:y,locationX:x,locationY:y,touches:[],changedTouches:[],timestamp:t},touchHistory:{numberActiveTouches:active?1:0,indexOfSingleActiveTouch:0,mostRecentTimeStamp:t,touchBank:[track(x,y,t,active)]}});
  await renderer.act(async()=>{node.props.onResponderGrant(ev(0,0,0,true));node.props.onResponderMove(ev(dx,dy,dt,true));node.props.onResponderRelease(ev(dx,dy,dt,false))});
+ // closing slides the player off the bottom first (FullPlayer SLIDE_OUT_MS), then collapses
+ await renderer.act(async()=>{await new Promise(r=>setTimeout(r,300))});
 }
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(()=>require('../features/routine/radio/radioSession').resetRadioSessionForTest());
@@ -313,6 +315,55 @@ test('transcript: while dragging the handle the whole sheet (card, list and cont
  expect(sheet.findAll((n:any)=>n.props.testID==='player-drag').length).toBeGreaterThan(0);
  await renderer.act(async()=>{handle.props.onResponderRelease(ev(50,500))});
  await renderer.act(async()=>tree.unmount());
+});
+
+// #PRVVZ: 손잡이를 끌어내리면 같은 배경색이 아니라 뒤에 이전 화면(목록)이 보여야 한다. 플레이어 바탕(그라데이션)도 시트와 같이 내려간다.
+test.each([['재생',null],['대본','대본 열기']] as const)('%s: dragging the handle shows the previous screen behind, the whole player (background too) moves, short drag springs back, long drag closes without touching playback',async(_name,open)=>{
+ const ep=n2('n2-09');mockPlayer.state=playingAt(ep,0);const tree=await mount(el());
+ if(open)await press(byLabel(tree,open));
+ mockPlayer.stop.mockClear();mockPlayer.pause.mockClear();mockPlayer.start.mockClear();mockPlayer.seek.mockClear();
+ const behind=()=>tree.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='player-behind');
+ expect(behind()).toHaveLength(0); // not drawn while the player just sits there (no extra work per sentence)
+ const handle=()=>tree.root.findAll((n:any)=>n.props.testID==='player-drag'&&typeof n.props.onResponderMove==='function')[0];
+ const track=(y:number,t:number,active=true)=>({touchActive:active,startPageX:0,startPageY:0,startTimeStamp:0,currentPageX:0,currentPageY:y,currentTimeStamp:t,previousPageX:0,previousPageY:0,previousTimeStamp:0});
+ const ev=(y:number,t:number,active=true)=>({nativeEvent:{pageX:0,pageY:y,locationX:0,locationY:y,touches:[],changedTouches:[],timestamp:t},touchHistory:{numberActiveTouches:active?1:0,indexOfSingleActiveTouch:0,mostRecentTimeStamp:t,touchBank:[track(y,t,active)]}});
+ await renderer.act(async()=>{handle().props.onResponderGrant(ev(0,0));handle().props.onResponderMove(ev(50,500))});
+ // the previous screen (library) is behind the sheet, not touchable and hidden from VoiceOver while it peeks
+ expect(behind()).toHaveLength(1);
+ expect(behind()[0].findAllByType(Text).map((t:any)=>[t.props.children].flat().join('')).join(' ')).toContain('긴 라디오');
+ expect(behind()[0].props.pointerEvents).toBe('none');expect(behind()[0].props.accessibilityElementsHidden).toBe(true);
+ expect(behind()[0].findAll((n:any)=>n.props.testID==='player-shell')).toHaveLength(0);
+ // the moving part holds the player background, so nothing of the player stays in place
+ const flat=(st:any):any=>Array.isArray(st)?Object.assign({},...st.map(flat)):st??{};
+ const moved=tree.root.findAll((n:any)=>typeof n.type==='string'&&(flat(n.props.style).transform??[]).some((t:any)=>t.translateY===50));
+ expect(moved.length).toBeGreaterThan(0);
+ expect(moved[0].findAll((n:any)=>n.props.testID==='player-shell').length).toBeGreaterThan(0);
+ // not far enough: back in place, still the full player
+ await renderer.act(async()=>{handle().props.onResponderRelease(ev(50,500,false))});
+ expect(byLabel(tree,'전체 플레이어 열기')).toBeUndefined();expect(handle()).toBeTruthy();
+ // far enough: closes to the mini player, the radio keeps playing
+ await drag(handle(),0,160,1000);
+ expect(byLabel(tree,'전체 플레이어 열기')).toBeTruthy();expect(behind()).toHaveLength(0);
+ for(const fn of [mockPlayer.stop,mockPlayer.pause,mockPlayer.start,mockPlayer.seek])expect(fn).not.toHaveBeenCalled();
+ await renderer.act(async()=>tree.unmount());
+});
+
+// #PRVVZ: 따라 말하기(RadioShadowing)도 같은 MinimizeSheet를 쓴다. 바깥(LongRadioPodcast)이 끌기를 맡으면 시트는 스스로 움직이지 않고 손잡이만 넘겨받는다.
+test('MinimizeSheet inside the player overlay hands the drag to the outer sheet (shadowing uses the same sheet)',async()=>{
+ const {MinimizeSheet,SheetDragContext}=require('../features/routine/radio/FullPlayer');const h:any=React.createElement;
+ const outer={onResponderMove:jest.fn(),onResponderGrant:jest.fn()};
+ const body=(drag:any)=>React.createElement(View,{testID:'drag-area',...drag});
+ const inside=await mount(h(SheetDragContext.Provider,{value:outer},h(MinimizeSheet,{onCollapse:jest.fn()},body)));
+ const area=inside.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='drag-area')[0];
+ expect(area.props.onResponderMove).toBe(outer.onResponderMove);
+ const sheet=inside.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='player-sheet')[0];
+ expect([sheet.props.style].flat().some((st:any)=>st&&st.transform)).toBe(false);
+ await renderer.act(async()=>inside.unmount());
+ // alone (no outer overlay) it still moves by itself, as before
+ const alone=await mount(h(MinimizeSheet,{onCollapse:jest.fn()},body));
+ const own=alone.root.findAll((n:any)=>typeof n.type==='string'&&n.props.testID==='drag-area')[0];
+ expect(typeof own.props.onResponderMove).toBe('function');expect(own.props.onResponderMove).not.toBe(outer.onResponderMove);
+ await renderer.act(async()=>alone.unmount());
 });
 
 test('popover placement: clamps inside the safe area and flips when there is no room',()=>{

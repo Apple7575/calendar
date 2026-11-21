@@ -13,9 +13,9 @@ const RULE={
  en:' Read only the question text once. Add no preface, explanation, translation or repetition.',
 };
 export const SPEAK_VOICES:Record<Lang,{voice:string;instructions:string;speed:number}>={
- 'ko-KR':{voice:'marin',instructions:'차분하고 따뜻한 한국어 면접관처럼, 자연스러운 억양으로 또박또박 질문해 주세요.'+RULE.ko,speed:0.95},
- 'ja-JP':{voice:'marin',instructions:'標準的な日本語で、落ち着いた面接官のように自然な抑揚で質問してください。日本語能力試験N3レベルの学習者向けに、少しゆっくり、はっきり話してください。'+RULE.ja,speed:0.9},
- 'en-US':{voice:'cedar',instructions:'Speak as a friendly, clear US English job interviewer asking a question, with natural intonation at a calm pace.'+RULE.en,speed:0.95},
+ 'ko-KR':{voice:'marin',instructions:'차분하고 따뜻한 한국어 면접관처럼, 자연스러운 억양으로 또박또박 질문해 주세요.'+RULE.ko,speed:1},
+ 'ja-JP':{voice:'marin',instructions:'標準的な日本語で、落ち着いた面接官のように自然な抑揚で質問してください。日本語能力試験N3レベルの学習者向けに、少しゆっくり、はっきり話してください。'+RULE.ja,speed:1},
+ 'en-US':{voice:'cedar',instructions:'Speak as a friendly, clear US English job interviewer asking a question, with natural intonation at a calm pace.'+RULE.en,speed:1},
 };
 export const speakLanguage=(v:unknown):Lang=>v==='ja-JP'||v==='en-US'?v:'ko-KR';
 /** null이면 통과. 비었음·언어 틀림은 400, 400자 넘음은 413. 모르는 모드 글(UNKNOWN_MODE_MESSAGE)은 쓰지 않는다. */

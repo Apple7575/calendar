@@ -4,7 +4,7 @@ import {Rating} from 'ts-fsrs';
 jest.mock('expo-blur',()=>({BlurView:({children}:any)=>children}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({bottom:0})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>({colors:new Proxy({},{get:()=>'#000'}),isDark:false})}));
-jest.mock('../features/routine/ui',()=>({Action:()=>null}));
+jest.mock('../features/routine/ui',()=>({Action:()=>null,Icon:()=>null}));
 import {StudyRatingBar} from '../features/routine/StudyRatingBar';
 const renderer=require('react-test-renderer');
 test('press-in answers once; a press without press-in (VoiceOver) still answers',async()=>{

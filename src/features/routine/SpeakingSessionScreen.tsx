@@ -14,6 +14,7 @@ import {answerForAi,attachSpeakingFeedback,canStartSpeaking,creditSpeakingReadAl
 import {clearDraft,loadDraft,saveDraft} from '../../lib/speakingDraft';
 import {speakingCharWeight} from '../../lib/speakingTopics';
 import {anySpeakingTopic} from '../../lib/speakingPacks';
+import {linkSetForPack,loadLinkSets,watchLinkSets,type SpeakingLinkSet} from '../../lib/speakingLinkSets';
 import {rewardChange} from '../../lib/rewardChange';
 import {clockLabel} from '../../lib/focusJourney';
 import {RootScreenProps} from '../../navigation/types';
@@ -81,6 +82,9 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
  const [speaking,setSpeaking]=useState<Speaking|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[clock,setClock]=useState(Date.now()),[callsLeft,setCallsLeft]=useState<number>(SPEAKING_POLICY.dailyAiCalls),[customTopic,setCustomTopic]=useState(''),[answering,setAnswering]=useState(false);
  const stopper=useRef<Stopper|null>(null),asked=useRef(false),current=useRef(speaking);current.current=speaking;
  const P=SPEAKING_POLICY;
+ // 11/20 #5DSYE: 링크로 만든 묶음의 질문이면 답하기 전에 AI 정리를 다시 볼 수 있다. 정리가 늦게 붙어도(watch) 버튼이 나타난다.
+ const [linkSet,setLinkSet]=useState<SpeakingLinkSet|undefined>(undefined),packId=route.params?.topicId;
+ useEffect(()=>{let on=true;const read=()=>{if(on)setLinkSet(linkSetForPack(packId))};void loadLinkSets().then(read).catch(()=>{});const off=watchLinkSets(read);return()=>{on=false;off()}},[packId]);
  // The old records move into the archive before this screen writes; each write also fills any record the archive lacks.
  const records=useRef<SpeakingRecord[]>([]);records.current=speakingRecords(data);
  const toArchive=(fn:(a:SpeakingArchive)=>SpeakingArchive)=>writeArchive(records.current,fn);
@@ -436,6 +440,7 @@ export function SpeakingSessionScreen({route,navigation}:RootScreenProps<'Speaki
      {qGuide&&showsStructureChips(archive)?<StructureFlow testID="structure-chips" steps={qGuide.short} length={qGuide.length}/>:null}
      {times||marked?<View style={st.chips}>{times?<Chip text={times+'번 답했어요'}/>:null}{marked?<Chip on text="다시 연습 표시"/>:null}</View>:null}
      {topic?.notice?<Text style={st.note}>{topic.notice}</Text>:null}
+     {linkSet?.digest?<View style={{alignSelf:'flex-start',marginTop:4}}><SpeakPill icon="reader-outline" text="AI 정리 보기" label="AI 정리 보기" onPress={()=>navigation.navigate('SpeakingLinkDigest',{title:linkSet.title,digest:linkSet.digest!,...(linkSet.url?{url:linkSet.url}:{})})}/></View>:null}
     </>
     :asking?<View style={{gap:8}}>
      <Text style={st.kicker}>{topic?.ask?.label??'어떤 주제로 말할까요?'}</Text>
