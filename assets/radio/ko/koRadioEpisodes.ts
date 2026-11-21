@@ -1,8 +1,40 @@
-// 한국어 라디오 번들 회차 목록(11/20). 형식은 같은 폴더의 README.md.
-// 회차마다 assets/radio/ko-<주제>-NN/episode.ts 하나를 만들고 여기에 import해서 배열에 넣는다(주제·번호 순서).
-// 아직 회차가 없으면 빈 배열이어도 된다: 앱은 주제마다 "새 회차 만들기"만 보여 준다.
 import type {KoBundledEpisode} from '../../../src/lib/koRadio';
+import {episode as ko_book_01} from '../ko-book-01/episode';
+import {episode as ko_book_02} from '../ko-book-02/episode';
+import {episode as ko_book_03} from '../ko-book-03/episode';
+import {episode as ko_creator_01} from '../ko-creator-01/episode';
+import {episode as ko_creator_02} from '../ko-creator-02/episode';
+import {episode as ko_creator_03} from '../ko-creator-03/episode';
+import {episode as ko_dev_01} from '../ko-dev-01/episode';
+import {episode as ko_dev_02} from '../ko-dev-02/episode';
+import {episode as ko_dev_03} from '../ko-dev-03/episode';
+import {episode as ko_habit_01} from '../ko-habit-01/episode';
+import {episode as ko_habit_02} from '../ko-habit-02/episode';
+import {episode as ko_habit_03} from '../ko-habit-03/episode';
+import {episode as ko_mind_01} from '../ko-mind-01/episode';
+import {episode as ko_mind_02} from '../ko-mind-02/episode';
+import {episode as ko_mind_03} from '../ko-mind-03/episode';
+import {episode as ko_money_01} from '../ko-money-01/episode';
+import {episode as ko_money_02} from '../ko-money-02/episode';
+import {episode as ko_money_03} from '../ko-money-03/episode';
 
 export const KO_BUNDLED_EPISODES: KoBundledEpisode[] = [
-  // 예) import {episode as koHabit01} from '../ko-habit-01/episode'; 를 위에 쓰고 여기에 koHabit01,
+  ko_book_01,
+  ko_book_02,
+  ko_book_03,
+  ko_creator_01,
+  ko_creator_02,
+  ko_creator_03,
+  ko_dev_01,
+  ko_dev_02,
+  ko_dev_03,
+  ko_habit_01,
+  ko_habit_02,
+  ko_habit_03,
+  ko_mind_01,
+  ko_mind_02,
+  ko_mind_03,
+  ko_money_01,
+  ko_money_02,
+  ko_money_03,
 ];
