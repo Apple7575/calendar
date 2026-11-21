@@ -4,7 +4,8 @@
 //  - diary_questions: 그날 데이터 → 회고 질문 3개 + 답변 예시 칩
 //  - translate_diary: 일기 → 한/영/일 자연스러운 번역 + 외국어 첨삭 + 학습 표현 추출
 //  - learn_link: 배움 링크(영상 자막·붙여 넣은 글) → 내 행동 1~3개 + 복습 카드 3~6장
-//  - radio_script / radio_ko / radio_tts: 링크 라디오(영상 → N2 대본 → 문장 음성 mp3 base64)
+//  - radio_script / radio_ko / radio_tts: 링크 라디오(영상 → N2 대본 → 문장 음성 mp3 base64). lang:'en'이면 영어 B2~C1 대본·영어 읽기(_shared/enLinkRadio.ts), lang이 없으면 일본어
+//  - ko_episode / ko_news / ko_link: 한국어 라디오(주제 새 회차·오늘 뉴스(RSS)·유튜브 링크 → 하루·소라 한국어 대본). 음성은 radio_tts에 lang:'ko'
 //  - word_meaning: 긴 라디오에서 고른 일본어 단어 → 그 문장에 맞는 짧은 한국어 뜻(+읽기·기본형)
 //
 // 배포:
@@ -15,6 +16,11 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { meterFor } from "../_shared/aiUsageClient.ts";
 import type { Meter } from "../_shared/aiUsage.ts";
 import { effortFor, modelFor } from "../_shared/models.ts";
+import {
+  KO_NEWS_CATEGORIES, KO_NEWS_DAILY, KO_NEWS_SCHEMA, KO_SCRIPT_SCHEMA, KO_SOURCE_LIMIT, KO_TOPIC_IDS, KO_TTS_BATCH, KO_TTS_INSTRUCTIONS,
+  cleanKoScript, koMinutes, linkPrompt, newsPrompt, parseRss, pickNews, sourcesFor, topicPrompt, validAvoid, validCategories, type NewsItem,
+} from "../_shared/koRadio.ts";
+import { EN_KO_SYSTEM, EN_SCRIPT_SCHEMA, EN_TTS_INSTRUCTIONS, EN_TTS_TEXT_LIMIT, enLinkPrompt, enLinkScript } from "../_shared/enLinkRadio.ts";
 
 function json(body: Record<string, unknown>, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -292,17 +298,36 @@ function bytesToBase64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
 }
-async function speakRadioLine(text: string, voice: string): Promise<string> {
+// speed는 1 고정: 11/14 비교에서 0.95배로 만든 음성은 지글거렸다(앱 안 라디오도 1배로 다시 만듦, 커밋 83f3c0f1).
+async function speakRadioLine(text: string, voice: string, instructions = RADIO_TTS_INSTRUCTIONS): Promise<string> {
   const res = await fetch("https://api.openai.com/v1/audio/speech", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("OPENAI_API_KEY")}` },
-    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions: RADIO_TTS_INSTRUCTIONS, response_format: "mp3", speed: 0.95 }),
+    body: JSON.stringify({ model: "gpt-4o-mini-tts", voice, input: text, instructions, response_format: "mp3", speed: 1 }),
   });
   if (!res.ok) throw new Error(`tts_http_${res.status}`);
   return bytesToBase64(new Uint8Array(await res.arrayBuffer()));
 }
 
-const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link", "word_meaning", "radio_script", "radio_ko", "radio_tts"];
+// 한국어 라디오 뉴스: 고른 분야의 공개 RSS에서 제목·짧은 설명·링크만. 한 피드가 실패하거나 느려도(6초) 나머지로 만든다.
+const NEWS_FEED_TIMEOUT_MS = 6000;
+async function fetchNews(categories: string[]): Promise<NewsItem[]> {
+  const jobs = categories.flatMap((cat) => (KO_NEWS_CATEGORIES[cat]?.feeds ?? []).map(async (url) => {
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (radio-news)", Accept: "application/rss+xml, application/xml, text/xml" }, signal: AbortSignal.timeout(NEWS_FEED_TIMEOUT_MS) });
+      if (!res.ok) return [];
+      return parseRss((await res.text()).slice(0, 600000), cat, url);
+    } catch {
+      return [];
+    }
+  }));
+  return (await Promise.all(jobs)).flat();
+}
+async function koScriptReply(text: string, minLines: number): Promise<ReturnType<typeof cleanKoScript>> {
+  try { return cleanKoScript(JSON.parse(text), minLines); } catch { return null; }
+}
+
+const TASKS = ["parse_event", "briefing", "diary_questions", "highlight", "ask_records", "diary_dictation", "parse_logs", "goal_mottos", "goal_link", "week_line", "translate_diary", "learn_link", "word_meaning", "radio_script", "radio_ko", "radio_tts", "ko_episode", "ko_news", "ko_link"];
 
 // 배움 링크 글 상한(앱 src/lib/learnLinkAI.ts LEARN_SOURCE_LIMIT과 같은 값). 앱이 이미 자르지만 서버에서도 지킨다.
 const LEARN_SOURCE_LIMIT = 20000;
@@ -539,6 +564,14 @@ ${sourceText}`,
       const sourceText = String(input.sourceText ?? "").slice(0, LEARN_SOURCE_LIMIT);
       if (sourceText.trim().length < 20) return json({ error: "bad_request" }, 400);
       const minutes = RADIO_MINUTES.includes(Number(input.minutes)) ? Number(input.minutes) : 6;
+      // 영어로(11/20 #2E43M): 같은 화면에서 쓰도록 일본어 대본과 같은 꼴(ja 칸 = 영어 원문)로 돌려준다. lang이 없으면(옛 앱) 일본어.
+      if (input.lang === "en") {
+        const text = await callOpenAI({ ...enLinkPrompt(title, sourceText, minutes), maxTokens: 12000, jsonSchema: EN_SCRIPT_SCHEMA });
+        let script: Record<string, unknown> | null = null;
+        try { script = enLinkScript(JSON.parse(text)); } catch { script = null; }
+        if (!script) return json({ error: "ai_error", detail: "short_script" }, 502);
+        return json({ result: script }, 200);
+      }
       const lines = minutes * RADIO_LINES_PER_MINUTE;
       const text = await callOpenAI({
         system:
@@ -558,10 +591,11 @@ ${sourceText}`,
     }
 
     if (task === "radio_ko") {
-      const lines = (Array.isArray(input.lines) ? input.lines : []).map((l) => String(l ?? "").slice(0, RADIO_TTS_TEXT_LIMIT)).slice(0, 120);
+      const en = input.lang === "en";
+      const lines = (Array.isArray(input.lines) ? input.lines : []).map((l) => String(l ?? "").slice(0, en ? EN_TTS_TEXT_LIMIT : RADIO_TTS_TEXT_LIMIT)).slice(0, 120);
       if (!lines.length) return json({ error: "bad_request" }, 400);
       const text = await callOpenAI({
-        system: "일본어 라디오 대본 문장들을 자연스러운 한국어로 옮겨. 입력과 같은 순서, 같은 개수로. 설명은 붙이지 마.",
+        system: en ? EN_KO_SYSTEM : "일본어 라디오 대본 문장들을 자연스러운 한국어로 옮겨. 입력과 같은 순서, 같은 개수로. 설명은 붙이지 마.",
         user: JSON.stringify(lines),
         maxTokens: 6000,
         jsonSchema: RADIO_KO_SCHEMA,
@@ -572,15 +606,58 @@ ${sourceText}`,
     if (task === "radio_tts") {
       // 한 번에 최대 10문장. 하루 횟수 상한을 문장마다 쓰지 않게 묶어서 부른다.
       const raw = Array.isArray(input.lines) ? input.lines : [];
-      const lines = raw.slice(0, RADIO_TTS_BATCH).map((l) => {
+      // 한국어 라디오(lang:'ko')는 한국어 읽기 지시로, 한 번에 20문장까지. 목소리는 같다(하루 cedar · 소라 marin).
+      // 영어 링크 라디오(lang:'en')는 영어 읽기 지시로, 일본어처럼 10문장씩. speed는 어느 언어든 1(speakRadioLine).
+      const ko = input.lang === "ko", en = input.lang === "en";
+      const instructions = ko ? KO_TTS_INSTRUCTIONS : en ? EN_TTS_INSTRUCTIONS : RADIO_TTS_INSTRUCTIONS;
+      const lines = raw.slice(0, ko ? KO_TTS_BATCH : RADIO_TTS_BATCH).map((l) => {
         const x = (l ?? {}) as { text?: unknown; speaker?: unknown };
-        return { text: String(x.text ?? "").trim().slice(0, RADIO_TTS_TEXT_LIMIT), voice: RADIO_VOICES[String(x.speaker)] ?? "cedar" };
+        return { text: String(x.text ?? "").trim().slice(0, en ? EN_TTS_TEXT_LIMIT : RADIO_TTS_TEXT_LIMIT), voice: RADIO_VOICES[String(x.speaker)] ?? "cedar" };
       });
       if (!lines.length || lines.some((l) => !l.text)) return json({ error: "bad_request" }, 400);
-      const audio = await Promise.all(lines.map((l) => speakRadioLine(l.text, l.voice)));
+      const audio = await Promise.all(lines.map((l) => speakRadioLine(l.text, l.voice, instructions)));
       const chars = lines.reduce((n, l) => n + l.text.length, 0);
       await meter.add(chars, 0, chars * RADIO_TTS_MICROS_PER_CHAR);
       return json({ result: { audio } }, 200);
+    }
+
+    // 한국어 라디오(대표님 11/20) ---------------------------------------------
+    if (task === "ko_episode") {
+      const topic = String(input.topic ?? "");
+      if (!KO_TOPIC_IDS.includes(topic)) return json({ error: "bad_request" }, 400);
+      const minutes = koMinutes(input.minutes);
+      const prompt = topicPrompt(topic, minutes, validAvoid(input.avoid));
+      const text = await callOpenAI({ ...prompt, maxTokens: 14000, jsonSchema: KO_SCRIPT_SCHEMA });
+      const script = await koScriptReply(text, minutes === 5 ? 6 : 20);
+      if (!script) return json({ error: "ai_error", detail: "short_script" }, 502);
+      return json({ result: { ...script, minutes } }, 200);
+    }
+
+    if (task === "ko_link") {
+      const title = String(input.title ?? "").slice(0, 200);
+      const sourceText = String(input.sourceText ?? "").slice(0, KO_SOURCE_LIMIT);
+      if (sourceText.trim().length < 20) return json({ error: "bad_request" }, 400);
+      const minutes = koMinutes(input.minutes);
+      const text = await callOpenAI({ ...linkPrompt(title, sourceText, minutes), maxTokens: 14000, jsonSchema: KO_SCRIPT_SCHEMA });
+      const script = await koScriptReply(text, 6);
+      if (!script) return json({ error: "ai_error", detail: "short_script" }, 502);
+      return json({ result: { ...script, minutes } }, 200);
+    }
+
+    if (task === "ko_news") {
+      const kind = input.kind === "headline" ? "headline" : "deep";
+      // 하루 10회: ai-helper 횟수와 따로 센다(ai_limits 표가 없어도 함수 안에서 지킴).
+      const news = await meterFor(userData.user.id, "ko-news", { hardLimit: KO_NEWS_DAILY });
+      if (news.blocked) return json(news.blocked.body, news.blocked.status);
+      const items = pickNews(await fetchNews(validCategories(input.categories)), Date.now());
+      if (items.length < (kind === "deep" ? 4 : 5)) {
+        return json({ error: "news_unavailable", message: "지금은 뉴스를 가져오지 못했어요. 잠시 뒤 다시 해 주세요." }, 503);
+      }
+      const text = await callOpenAI({ ...newsPrompt(kind, items), maxTokens: 14000, jsonSchema: KO_NEWS_SCHEMA });
+      const script = await koScriptReply(text, kind === "deep" ? 20 : 6);
+      if (!script) return json({ error: "ai_error", detail: "short_script" }, 502);
+      const { used, ...rest } = script;
+      return json({ result: { ...rest, minutes: kind === "deep" ? 15 : 5, sources: sourcesFor(items, used) } }, 200);
     }
 
     if (task === "word_meaning") {

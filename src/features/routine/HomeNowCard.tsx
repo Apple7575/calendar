@@ -1,7 +1,6 @@
 import React,{useContext,useEffect,useRef,useState} from 'react';
-import {HomeBookmarkPresentation,HOME_BOOKMARK_RECOMMEND_TEXT_MIN_HEIGHT} from './HomeBookmarkPresentation';
+import {HomeBookmarkPresentation} from './HomeBookmarkPresentation';
 import {HomeBookmarkFriend} from './HomeBookmarkFriend';
-import {HomeBookmarkProgress} from './HomeBookmarkProgress';
 import {Text,View,useWindowDimensions} from 'react-native';
 import {useIsFocused,useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
@@ -18,6 +17,10 @@ import {PriorityButton,usePriorityVisuals} from './PriorityUI';
 import {PriorityMissionCard} from './PriorityMissionCard';
 import {FriendNudgeBubble,useNudgeClosed} from './FriendNudgeBubble';
 import {InfoTip} from './InfoTip';
+import {StdButton,StdRow} from './std';
+
+/** 11/19: 카드 칸마다 목록 줄 아이콘(Ionicons 외곽선). */
+const KIND_ICON:Record<NowCard['kind'],React.ComponentProps<typeof StdRow>['icon']>={focusRun:'timer-outline',rest:'cafe-outline',morning:'sunny-outline',priority:'flag-outline',planFocus:'create-outline',focus:'timer-outline',words:'layers-outline',gym:'barbell-outline',book:'pencil-outline',evening:'moon-outline',done:'checkmark-circle-outline'};
 
 /** 한 번 하는 행동을 보여 주는 시간. 그다음은 같은 친구의 반복 행동으로 바뀐다. */
 const INTRO_MS=2600,NOD_MS=1600;
@@ -57,7 +60,7 @@ function go(nav:NativeStackNavigationProp<RootStackParamList>,t:NowTarget){
 
 /** 우선 공부가 아닌 칸의 카드. 크기는 지금 홈 친구와 같다. */
 function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
- const {compact,progress}=useContext(HomeBookmarkPresentation),p=usePriorityVisuals(),{height,width,fontScale}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
+ const {compact}=useContext(HomeBookmarkPresentation),p=usePriorityVisuals(),{height,width}=useWindowDimensions(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),{data,dayKey}=useRoutine();
  const {closed,close}=useNudgeClosed(dayKey),nudge=friendNudge({now:new Date(clock),dayKey,todayDone:studiedToday(data,dayKey),closed}); // S2-22: 공부했는지(PriorityMissionCard와 같음)
  const friend=useFriendMotion(card),isDark=useTheme().isDark,who=card.character===null?null:nudge?HOME_CAT:friend.character,small=compact||height<780||!!nudge,open=card.target?()=>go(nav,card.target!):undefined;
  const title=compact&&card.kind==='planFocus'?(card.subject??'첫 공부 준비하기'):card.title;
@@ -65,6 +68,12 @@ function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
  const tip=compact&&card.kind==='planFocus'?'할 일을 한 줄만 정해요.':compact&&card.kind==='focus'?'계획 밖 공부 · 직접 시작해요.':null;
  const detail=tip?null:card.detail;
  const titleText=<Text testID="now-card-title" style={[type.title,{color:p.ink}]}>{title}</Text>;
+ // 11/19 디자인 기준(A2): 홈 카드 안에서는 친구 그림 없이 목록 줄 하나 + 주 버튼(기능색). 가는 화면·말풍선은 그대로.
+ if(compact)return <View testID="now-card">
+  {nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)}/>:null}
+  <StdRow icon={KIND_ICON[card.kind]} title={<Text testID="now-card-title" style={{fontSize:16,lineHeight:23,fontWeight:'600',letterSpacing:-0.2,color:p.ink}}>{title}</Text>} subtitle={card.kind==='done'?card.detail:detail??undefined} right={tip?<InfoTip text={tip} label={title+' 도움말'}/>:undefined}/>
+  {open?<View style={{paddingHorizontal:16,paddingTop:4,paddingBottom:16}}><StdButton label={card.button} accessibilityLabel={card.title+' · '+card.button} icon={card.kind==='done'?'arrow-forward':'play'} onPress={open}/></View>:null}
+ </View>;
  return <View testID="now-card">
   {nudge?<FriendNudgeBubble nudge={nudge} onClose={()=>close(nudge.slot)} action={!compact&&open?{label:card.button,onPress:open}:undefined}/>:null}
   {/* #37: 지금 홈 고양이와 같은 크기·자르기(잘려도 됨). 친구마다 옅은 바탕(friendTile)을 보이는 띠 뒤에 깐다. 말풍선 시각(18:00·20:30)은 고양이가 말한다. */}
@@ -72,7 +81,7 @@ function PlainNowCard({card,clock}:{card:NowCard;clock:number}){
   {/* 친구 띠 아래가 각져 있으니 카드 위 모서리도 각지게(이음매 홈 없음, June 리뷰 2·peek.html). */}
   <View style={{backgroundColor:p.paper,borderRadius:radii.stage,...(who?{borderTopLeftRadius:0,borderTopRightRadius:0}:null),padding:small?space.md:space.lg,gap:small?space.sm:space.md}}>
    <View style={{flexDirection:'row',gap:7,alignItems:'center'}}><View style={{width:7,height:7,borderRadius:4,backgroundColor:card.kind==='done'?p.success:p.brand}}/><Text style={[type.caption,{color:p.muted,fontWeight:'700'}]}>{card.kind==='done'?card.title:'지금 할 일'}</Text>{tip?<InfoTip text={tip} label={title+' 도움말'}/>:null}</View>
-   <View style={{flexDirection:compact?'row':'column',flexWrap:'wrap',alignItems:compact?'center':undefined,gap:space.sm,minHeight:compact&&fontScale<=1.3?HOME_BOOKMARK_RECOMMEND_TEXT_MIN_HEIGHT:undefined}}><View style={{flex:compact?1:undefined,minWidth:compact?120:undefined,gap:space.sm}}>{titleText}{detail?<Text style={[type.body,{color:p.muted}]}>{detail}</Text>:null}</View>{compact?<HomeBookmarkProgress value={progress}/>:null}</View>
+   <View style={{gap:space.sm}}>{titleText}{detail?<Text style={[type.body,{color:p.muted}]}>{detail}</Text>:null}</View>
    {open?<PriorityButton nudge={card.kind!=='done'&&card.kind!=='rest'&&card.kind!=='focusRun'} icon={card.kind==='done'?'arrow-forward':'play'} label={card.button} accessibilityLabel={card.title+' · '+card.button} onPress={open}/>:null}
   </View>
  </View>;

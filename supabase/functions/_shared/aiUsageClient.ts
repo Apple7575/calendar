@@ -10,6 +10,6 @@ function usageRpc():Rpc{
 }
 
 /** checkAllowList=false: AI가 아닌 함수(google-token-refresh)는 횟수만 세고 허용 목록으로 막지 않는다(Ian 리뷰 B). */
-export function meterFor(userId:string,fn:string,{checkAllowList=true}:{checkAllowList?:boolean}={}):Promise<Meter>{
- return startMeter(usageRpc(),userId,fn,{allowList:checkAllowList?Deno.env.get('ALLOWED_USER_IDS'):undefined});
+export function meterFor(userId:string,fn:string,{checkAllowList=true,hardLimit}:{checkAllowList?:boolean;hardLimit?:number}={}):Promise<Meter>{
+ return startMeter(usageRpc(),userId,fn,{allowList:checkAllowList?Deno.env.get('ALLOWED_USER_IDS'):undefined,hardLimit});
 }

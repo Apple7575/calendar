@@ -10,7 +10,7 @@ type Source=Parameters<typeof AudioType.Sound.createAsync>[0];
 const av=():typeof AudioType=>require('expo-av').Audio;
 /** Keep the voice's pitch when the speed changes: iOS otherwise defaults to Varispeed (faster = higher, like a sped-up record). Spectral (High) is the best algorithm for speech. */
 export const speechPitch=()=>av().PitchCorrectionQuality?.High;
-export const RADIO_RATES=[0.8,1,1.2,1.5] as const;
+export const RADIO_RATES=[0.8,1,1.2,1.5,1.75,2] as const;
 let status:RadioStatus='idle',index=0,queue:RadioStep[]=[],notes:ReadonlyMap<string,JapaneseNote>=new Map();
 let clip:AudioType.Sound|null=null,keep:AudioType.Sound|null=null,between=false,run=0,rate=1,loading=false,error:string|null=null,keepFailed=false;
 let commands:Promise<void>=Promise.resolve();
@@ -65,7 +65,8 @@ async function ensureKeep(token:number){
  catch{if(token===run){keepFailed=true;changed()}}
 }
 async function sourceFor(step:RadioStep){const note=notes.get(step.noteId);return note?resolveStudyAudio(note,step.kind)??await cachedRemoteAudio(note,step.kind).catch(()=>null):null}
-function watch(sound:AudioType.Sound,at:number,token:number){
+/** 끝나면 다음 녹음으로. 듣는 중에 앞쪽 녹음이 빠지면(skipRadioNote) 자리가 당겨지므로 끝난 순간의 index를 쓴다(이 녹음이 도는 동안 index는 at). */
+function watch(sound:AudioType.Sound,_at:number,token:number){
  lastPosition=-1;lastProgress=Date.now();
  sound.setOnPlaybackStatusUpdate(s=>{
   if(token!==run||clip!==sound||status!=='playing')return;
@@ -73,7 +74,7 @@ function watch(sound:AudioType.Sound,at:number,token:number){
   if(s.isLoaded&&(s.positionMillis!==lastPosition||s.isBuffering)){lastPosition=s.positionMillis;lastProgress=Date.now()}
   if(s.isLoaded?s.didJustFinish:!!s.error){
    stopWatchdog();sound.setOnPlaybackStatusUpdate(null);clip=null;between=true;mediaPlaying=false;loading=true;changed();void unload(sound);
-   setTimeout(()=>{if(token===run&&status==='playing')void command(()=>playFrom(at+1,token))},RADIO_GAP_MS);
+   setTimeout(()=>{if(token===run&&status==='playing')void command(()=>playFrom(index+1,token))},RADIO_GAP_MS);
   }else if(s.isLoaded&&!loading&&!s.isPlaying&&!s.isBuffering&&s.shouldPlay===false){void pauseRadio()}
  });
 }
@@ -134,4 +135,17 @@ export function seekRadio(to:number){
 export function setRadioRate(value:number){
  if(!(RADIO_RATES as readonly number[]).includes(value))return Promise.resolve();rate=value;changed();
  return command(async()=>{try{await clip?.setRateAsync(rate,true,speechPitch())}catch{error='배속을 바꾸지 못했어요. 다시 시작하면 적용돼요.';changed()}});
+}
+/**
+ * #JHKTB: 음성이 이상한 단어를 지금 듣는 순서에서 뺀다(그 노트의 단어·예문 녹음 모두). 지금 그 단어를 듣는 중이면 바로 다음 단어로 넘어간다.
+ * 남은 녹음이 없으면 그만 듣는다. 학습 기록은 바꾸지 않는다.
+ */
+export function skipRadioNote(noteId:string){
+ if(status==='idle'||!queue.some(s=>s.noteId===noteId))return Promise.resolve();
+ const current=queue[index],kept=queue.filter(s=>s.noteId!==noteId),to=queue.slice(0,index).filter(s=>s.noteId!==noteId).length;
+ if(current&&current.noteId!==noteId){queue=kept;index=to;changed();return Promise.resolve()}
+ if(to>=kept.length)return stopRadio();
+ queue=kept;
+ if(status==='paused'){++run;index=to;between=false;reloadOnResume=true;changed();return Promise.resolve()}
+ return seekRadio(to);
 }

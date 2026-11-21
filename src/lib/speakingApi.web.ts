@@ -51,3 +51,6 @@ export async function askLinkQuestions(day:string,input:{source:string;count:num
 /** Web preview: no server voice. */
 export const QUESTION_SPEECH_MAX=400;
 export async function askQuestionSpeech(_text:string,_language?:string):Promise<string|null>{return null}
+/** Web preview (유튜버 연습): 서버 없이 null = "준비 중" 안내. */
+export async function askVideoTranscript(_day:string,_videoId:string):Promise<null>{return null}
+export async function askScriptPolish(_day:string,_input:{notes:string;title?:string;seconds?:number}):Promise<null>{return null}

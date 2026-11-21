@@ -20,12 +20,15 @@ jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').
 jest.mock('../features/routine/experience',()=>{const R=require('react'),{Text}=require('react-native');return {MenuRow:({title}:any)=>R.createElement(Text,null,title)};});
 const mockRoutine:{data:any;dayKey:string}={data:{},dayKey:''};
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockRoutine}));
-const mockPlayer={state:{status:'idle',index:0,total:0,step:null} as any,start:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(_v:number)=>{}),seek:jest.fn(async(_v:number)=>{})};
-jest.mock('../lib/commuteRadioPlayer',()=>({RADIO_RATES:[.8,1,1.2,1.5],setRadioRate:(v:number)=>mockPlayer.rate(v),seekRadio:(v:number)=>mockPlayer.seek(v),radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
+const mockPlayer={state:{status:'idle',index:0,total:0,step:null} as any,start:jest.fn(async(..._a:any[])=>{}),stop:jest.fn(async()=>{}),rate:jest.fn(async(_v:number)=>{}),seek:jest.fn(async(_v:number)=>{}),skip:jest.fn(async(_id:string)=>{})};
+// 듣는 덱 고르기는 유리 팝오버. 열렸을 때만 내용을 그린다.
+jest.mock('../features/routine/radio/GlassPopover',()=>({GlassPopover:({open,children}:any)=>open?children:null,usePopoverAnchor:()=>{const R=require('react'),[open,setOpen]=R.useState(false);return {ref:R.useRef(null),open,anchor:null,show:()=>setOpen(true),close:()=>setOpen(false)}}}));
+jest.mock('../lib/commuteRadioPlayer',()=>({RADIO_RATES:[.8,1,1.2,1.5,1.75,2],setRadioRate:(v:number)=>mockPlayer.rate(v),seekRadio:(v:number)=>mockPlayer.seek(v),skipRadioNote:(id:string)=>mockPlayer.skip(id),radioState:()=>mockPlayer.state,subscribeRadio:()=>()=>{},startRadio:(...a:any[])=>mockPlayer.start(...a),stopRadio:()=>mockPlayer.stop(),pauseRadio:async()=>{},resumeRadio:async()=>{}}));
 
 const {n3Deck}=require('../lib/n3Deck');
 const {emptyData,encodeCard,mergePublishedDeck,routineDay}=require('../lib/routineModel');
 const {setSwitchesForTest}=require('../lib/featureSwitches');
+const {commuteRadioPrefs,resetCommuteRadioPrefsForTest}=require('../lib/commuteRadioStore');
 const {CommuteRadioGuard,CommuteRadioHomeLine,CommuteRadioScreen}=require('../features/routine/CommuteRadioScreen');
 const renderer=require('react-test-renderer');
 
@@ -48,7 +51,7 @@ const play=(tree:any)=>tree.root.findAll((n:any)=>n.props.testID==='radio-play'&
 const press=(tree:any,label:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&typeof n.props.onPress==='function')[0];
 const allText=(tree:any)=>tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
-beforeEach(()=>{setSwitchesForTest({});mockPlayer.state={status:'idle',index:0,total:0,step:null};mockPlayer.start.mockClear();mockPlayer.stop.mockClear();mockPlayer.seek.mockClear();mockRoutine.data=due(2);mockRoutine.dayKey=key;});
+beforeEach(()=>{setSwitchesForTest({});resetCommuteRadioPrefsForTest();mockPlayer.skip.mockClear();mockPlayer.rate.mockClear();mockPlayer.state={status:'idle',index:0,total:0,step:null};mockPlayer.start.mockClear();mockPlayer.stop.mockClear();mockPlayer.seek.mockClear();mockRoutine.data=due(2);mockRoutine.dayKey=key;});
 
 test('screen: today\'s review count and a start button that hands the queue and notes to the player',async()=>{
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
@@ -74,7 +77,7 @@ test('screen: while playing it shows the word and pause / stop',async()=>{
  mockPlayer.state={status:'playing',index:1,total:4,card:1,cards:2,step:{wordId:'w',noteId:'n',kind:'sentence',front:'会社'}};
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
  const t=tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''));
- expect(t).toEqual(expect.arrayContaining(['1 / 2장 · 예문','会社','그만 듣기']));
+ expect(t).toEqual(expect.arrayContaining(['1 / 2장','会社','그만 듣기']));
  // #L67NF: 녹음 준비 중·듣는 중 표시는 없앴다.
  expect(t).not.toContain('듣는 중');expect(t).not.toContain('녹음 준비 중');
  expect(play(tree).props.accessibilityLabel).toBe('일시정지');
@@ -111,9 +114,11 @@ test('registered Korean can be hidden and unavailable translations are honest',a
  mockPlayer.state={status:'playing',index:1,total:2,card:1,cards:1,step:{front:'会社',kind:'sentence',wordMeaning:'회사',sentence:'会社へ行きます。',sentenceMeaning:''}};
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
  const text=()=>tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join('')).join(' ');
- expect(text()).toContain('会社へ行きます。');expect(text()).toContain('단어 뜻 · 회사');expect(text()).toContain('등록된 한국어 해석이 없어요.');
+ const list=()=>tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''));
+ // #KFFQU: 뜻·해석은 라벨과 가운뎃점 없이 그 글만 한 줄로 나온다.
+ expect(list()).toEqual(expect.arrayContaining(['会社','회사','会社へ行きます。','등록된 한국어 해석이 없어요.']));expect(text()).not.toContain('단어 뜻');expect(text()).not.toContain('예문 해석');
  const toggle=()=>tree.root.findAll((n:any)=>n.props.accessibilityRole==='switch'&&typeof n.props.onPress==='function')[0];
- await renderer.act(async()=>toggle().props.onPress());expect(toggle().props.accessibilityState.checked).toBe(false);expect(text()).not.toContain('단어 뜻 · 회사');
+ await renderer.act(async()=>toggle().props.onPress());expect(toggle().props.accessibilityState.checked).toBe(false);expect(list()).not.toContain('회사');expect(list()).not.toContain('등록된 한국어 해석이 없어요.');
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -136,15 +141,18 @@ test('guard: turning the switch off stops the radio',async()=>{
  await renderer.act(async()=>tree.unmount());
 });
 
-test('C안 main screen: big play control, a peek at the next recording, settings and tips behind secondary controls',async()=>{
+test('C안 main screen: big play control, no next-up box (#KFFQU), settings and tips behind secondary controls',async()=>{
  const {radioQueue}=require('../lib/commuteRadio'),steps=radioQueue(mockRoutine.data,key);
  let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
  // idle: the first recording is shown large and the second one peeks
  expect(play(tree)).toBeDefined();
  expect(tree.root.findAll((n:any)=>n.props.testID==='radio-now').length).toBeGreaterThan(0);
- const peek=()=>tree.root.findAll((n:any)=>n.props.testID==='radio-next')[0];
- expect(peek().findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''))).toEqual(expect.arrayContaining(['다음에 들을 내용',steps[1].front,'예문']));
- expect(allText(tree)).toContain(steps[0].front);expect(allText(tree)).toContain('단어 뜻 · '+steps[0].wordMeaning.trim());
+ // #KFFQU: "다음에 들을 내용" 칸은 없다. 지금 녹음 칸에는 가운뎃점이 한 글자도 없다.
+ const nowTexts=()=>tree.root.findAll((n:any)=>n.props.testID==='radio-now')[0].findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''));
+ const noNext=()=>{expect(tree.root.findAll((n:any)=>n.props.testID==='radio-next').length).toBe(0);expect(allText(tree)).not.toContain('다음에 들을 내용');};
+ noNext();
+ expect(nowTexts()).toEqual(['단어 + 예문 2장',steps[0].front,steps[0].wordMeaning.trim()]);
+ expect(nowTexts().join('')).not.toMatch(/[·•]/);
  // content/speed lists and the long explanation are not on the main screen until asked for
  expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio').length).toBe(0);
  expect(allText(tree)).not.toContain('기록·보상에 들어가지 않아요');
@@ -153,7 +161,7 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
  // #DZRN6: settings open as the timer-menu style card, not an inline section
  expect(tree.root.findAllByType(Text).filter((n:any)=>n.props.children==='듣기 설정').length).toBe(1);
- expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function').length).toBe(7);
+ expect(tree.root.findAll((n:any)=>n.props.accessibilityRole==='radio'&&typeof n.props.onPress==='function').length).toBe(9); // 내용 3 + 속도 6(#SB23B 1.75·2 포함)
  expect(allText(tree)).toContain('한국어 표시');
  // previous/next are off before listening
  expect(press(tree,'이전 녹음').props.disabled).toBe(true);expect(press(tree,'다음 녹음').props.disabled).toBe(true);
@@ -161,7 +169,7 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  // playing the first recording: next peeks steps[1], previous is off, next seeks forward, speed chip steps to the next rate
  mockPlayer.state={status:'playing',index:0,total:steps.length,card:1,cards:2,step:steps[0],rate:1};
  await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
- expect(peek().findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''))).toContain(steps[1].front);
+ noNext();expect(nowTexts()).toEqual(['1 / 2장',steps[0].front,steps[0].wordMeaning.trim()]);
  expect(press(tree,'이전 녹음').props.disabled).toBe(true);
  await renderer.act(async()=>press(tree,'다음 녹음').props.onPress());expect(mockPlayer.seek).toHaveBeenCalledWith(1);
  await renderer.act(async()=>press(tree,'재생 속도 1배속').props.onPress());expect(mockPlayer.rate).toHaveBeenCalledWith(1.2);
@@ -169,7 +177,9 @@ test('C안 main screen: big play control, a peek at the next recording, settings
  // last recording: the peek says so and next is off
  mockPlayer.state={...mockPlayer.state,index:steps.length-1,card:2,step:steps[steps.length-1]};
  await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
- expect(allText(tree)).toContain('마지막 녹음이에요');expect(press(tree,'다음 녹음').props.disabled).toBe(true);
+ noNext();expect(allText(tree)).not.toContain('마지막 녹음이에요');expect(press(tree,'다음 녹음').props.disabled).toBe(true);
+ // 예문 녹음: 단어 · 뜻 · (간격) · 예문 · 해석 순서, 라벨 없음
+ const last=steps[steps.length-1];expect(nowTexts()).toEqual(['2 / 2장',last.front,last.wordMeaning.trim(),last.sentence,last.sentenceMeaning.trim()]);
  await renderer.act(async()=>tree.unmount());
 });
 
@@ -183,8 +193,96 @@ test('#DZRN6 settings card: Korean switch drives the same state as the quick tog
  expect(allText(tree)).toContain('들을 내용을 바꾸려면 먼저 그만 듣기를 눌러 주세요.');
  const korean=tree.root.findAll((n:any)=>n.props.accessibilityLabel==='한국어 표시'&&typeof n.props.onValueChange==='function')[0];
  await renderer.act(async()=>korean.props.onValueChange(false));
- expect(allText(tree)).not.toContain('단어 뜻 · 회사');
+ expect(tree.root.findAllByType(Text).map((n:any)=>[n.props.children].flat().join(''))).not.toContain('회사');
  const quick=tree.root.findAll((n:any)=>n.props.accessibilityRole==='switch'&&typeof n.props.onPress==='function')[0];
  expect(quick.props.accessibilityState.checked).toBe(false);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('#JHKTB: "이 단어 음성이 이상해요" saves the playing word, skips it in the player, and the list can put it back',async()=>{
+ const {radioQueue}=require('../lib/commuteRadio'),steps=radioQueue(mockRoutine.data,key);
+ mockPlayer.state={status:'playing',index:0,total:steps.length,card:1,cards:2,step:steps[0],rate:1};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
+ expect(press(tree,'거른 단어 0개 보기')).toBeDefined();
+ await renderer.act(async()=>{press(tree,'이 단어 음성이 이상해요').props.onPress();await new Promise(r=>setTimeout(r,0));});
+ expect(mockPlayer.skip).toHaveBeenCalledWith(steps[0].noteId);
+ const saved=commuteRadioPrefs().badAudio;
+ expect(saved).toHaveLength(1);
+ expect(saved[0]).toMatchObject({noteId:steps[0].noteId,wordId:steps[0].wordId,front:steps[0].front});
+ expect(Number.isNaN(Date.parse(saved[0].at))).toBe(false);
+ // the card closes and one quiet line says what happened
+ expect(press(tree,'이 단어 음성이 이상해요')).toBeUndefined();
+ expect(allText(tree)).toContain(`'${steps[0].front}' 단어를 뺐어요.`);
+ // study data is untouched: listening filters never write to the routine store
+ expect(mockRoutine.data.words.find((w:any)=>w.id===steps[0].wordId).issue).toBeUndefined();
+ // the list shows the word and "다시 넣기" removes it
+ await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
+ await renderer.act(async()=>press(tree,'거른 단어 1개 보기').props.onPress());
+ expect(allText(tree)).toContain('거른 단어 1개');expect(allText(tree)).toContain('단어 공부에는 그대로 나와요');
+ await renderer.act(async()=>{press(tree,steps[0].front+' 다시 넣기').props.onPress();await new Promise(r=>setTimeout(r,0));});
+ expect(commuteRadioPrefs().badAudio).toEqual([]);expect(allText(tree)).toContain('거른 단어가 없어요.');
+ await renderer.act(async()=>tree.unmount());
+},WARM_TIMEOUT); // 목록의 ScrollView를 처음 불러올 때 느릴 수 있다
+
+test('#JHKTB: a filtered word is left out before listening, and with nothing to show the row is off',async()=>{
+ const {radioQueue}=require('../lib/commuteRadio'),steps=radioQueue(mockRoutine.data,key);
+ resetCommuteRadioPrefsForTest({badAudio:[{noteId:steps[0].noteId,wordId:steps[0].wordId,front:steps[0].front,at:'2026-11-20T00:00:00.000Z'}]});
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ expect(play(tree).props.accessibilityLabel).toBe('듣기 시작 · 1장');
+ await renderer.act(async()=>{play(tree).props.onPress()});
+ expect(mockPlayer.start.mock.calls[0][0].every((s:any)=>s.noteId!==steps[0].noteId)).toBe(true);
+ await renderer.act(async()=>tree.unmount());
+ expect((await texts(React.createElement(CommuteRadioHomeLine,{onOpen:()=>{}}))).map(x=>x.text)).toEqual(['듣기 · 오늘 복습 1장']);
+ mockRoutine.data=due(0);
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ await renderer.act(async()=>press(tree,'듣기 설정 열기').props.onPress());
+ expect(press(tree,'이 단어 음성이 이상해요').props.disabled).toBe(true);
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('#HC56U deck picker: deck name on top, counts per deck, empty decks cannot be picked, the choice is remembered',async()=>{
+ // two review cards due today; the second one was forgotten twice
+ const base=due(2),second=base.words.filter((w:any)=>w.kind!=='sentence')[1];
+ mockRoutine.data={...base,words:base.words.map((w:any)=>w.id===second.id?{...w,card:{...w.card,lapses:2}}:w)};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ const chip=()=>tree.root.findAll((n:any)=>n.props.testID==='radio-deck'&&typeof n.props.onPress==='function')[0];
+ const row=(id:string)=>tree.root.findAll((n:any)=>n.props.testID==='radio-deck-'+id&&typeof n.props.onPress==='function')[0];
+ expect(chip().props.accessibilityLabel).toBe('듣는 덱 오늘 단어');
+ expect(row('wrong')).toBeUndefined();
+ await renderer.act(async()=>chip().props.onPress());
+ expect(row('today').props.accessibilityLabel).toBe('오늘 단어 2개');expect(row('today').props.accessibilityState.checked).toBe(true);
+ expect(row('wrong').props.accessibilityLabel).toBe('자주 틀린 단어 1개');
+ expect(row('stale').props.accessibilityLabel).toBe('오래 안 본 단어 2개');
+ expect(row('recent').props.accessibilityLabel).toBe('최근 배운 단어 0개');expect(row('recent').props.disabled).toBe(true);
+ expect(row('favorite').props.disabled).toBe(true);
+ await renderer.act(async()=>{row('wrong').props.onPress();await new Promise(r=>setTimeout(r,0));});
+ expect(commuteRadioPrefs().deck).toBe('wrong');
+ expect(row('wrong')).toBeUndefined(); // picking closes the popover
+ expect(chip().props.accessibilityLabel).toBe('듣는 덱 자주 틀린 단어');
+ expect(play(tree).props.accessibilityLabel).toBe('듣기 시작 · 1장');
+ await renderer.act(async()=>{play(tree).props.onPress()});
+ expect(new Set(mockPlayer.start.mock.calls[0][0].map((s:any)=>s.wordId))).toEqual(new Set([second.id]));
+ await renderer.act(async()=>tree.unmount());
+ // next time the screen opens the deck is still chosen
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ expect(chip().props.accessibilityLabel).toBe('듣는 덱 자주 틀린 단어');
+ await renderer.act(async()=>tree.unmount());
+});
+
+test('#HC56U: picking another deck while listening stops the radio first; an empty remembered deck says so',async()=>{
+ mockRoutine.data={...mockRoutine.data,words:mockRoutine.data.words.map((w:any,i:number)=>i===0?{...w,favorite:true}:w)};
+ mockPlayer.state={status:'playing',index:0,total:4,card:1,cards:2,step:{wordId:'w',noteId:'n',kind:'word',front:'会社'}};
+ let tree:any;await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ const chip=()=>tree.root.findAll((n:any)=>n.props.testID==='radio-deck'&&typeof n.props.onPress==='function')[0];
+ await renderer.act(async()=>chip().props.onPress());
+ expect(allText(tree)).toContain('다른 덱을 고르면 지금 듣던 것은 멈춰요.');
+ const stale=tree.root.findAll((n:any)=>n.props.testID==='radio-deck-stale'&&typeof n.props.onPress==='function')[0];
+ await renderer.act(async()=>{stale.props.onPress();await new Promise(r=>setTimeout(r,0));});
+ expect(mockPlayer.stop).toHaveBeenCalledTimes(1);expect(commuteRadioPrefs().deck).toBe('stale');
+ await renderer.act(async()=>tree.unmount());
+ resetCommuteRadioPrefsForTest({deck:'recent'});mockPlayer.state={status:'idle',index:0,total:0,step:null};
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(CommuteRadioScreen,{navigation:nav,route:{}}))});
+ expect(allText(tree)).toContain('이 덱에는 들을 단어가 없어요');expect(play(tree).props.disabled).toBe(true);
  await renderer.act(async()=>tree.unmount());
 });

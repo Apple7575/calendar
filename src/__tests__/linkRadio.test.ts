@@ -108,7 +108,7 @@ test('collections: link episodes join the chosen program; 내 링크 라디오 s
  const linkN2={id:'link-1',title:'c',sentences:[],link:true,collection:'n2',cover:'n2-03'};
  const linkCustom={id:'link-2',title:'d',sentences:[],link:true,collection:'p-1'};
  const cols=radioCollections([...base,linkN2,linkCustom],[{id:'p-1',title:'경제 뉴스',cover:'n2-05'}]);
- expect(cols.map(c=>[c.id,c.episodes.map(e=>e.id)])).toEqual([['n2',['n2-01','link-1']],['original',['ep01']],['mine',[]],['p-1',['link-2']]]);
+ expect(cols.filter(c=>!c.ko).map(c=>[c.id,c.episodes.map(e=>e.id)])).toEqual([['n2',['n2-01','link-1']],['original',['ep01']],['mine',[]],['p-1',['link-2']]]);
  expect(cols.find(c=>c.id==='p-1')?.cover).toBe('n2-05');
 });
 

@@ -176,19 +176,27 @@ export function RoutineStudySessionScreen({ route, navigation }: RootScreenProps
     const minutes = Math.max(1, Math.ceil((due.getTime() - clock.getTime()) / 60000));
     return minutes < 60 ? `${minutes}분 후` : minutes < 1440 ? `${Math.round(minutes / 60)}시간 후` : `${Math.round(minutes / 1440)}일 후`;
   };
-  const grading = !word || sessionDay.current !== dayKey ? undefined : <StudyRatingBar revealed={revealed} busy={busy||!!data.pendingStudyAdjustment} onReveal={reveal} onAnswer={answer} interval={grade=>previews?intervalLabel(balanceAnswer(data,word,previews[grade].card).due):''} reward={grade=>word?gradeRewardSeconds(day,word.id,grade):0}/>;
+  // 11/19 디자인 기준(B2): 맨 위에는 닫기(✕)와 가는 진행 막대만. 장 수·보상은 채점 버튼 위 떠 있는 유리 칩 하나,
+  // 응답 횟수·다음 구간·오늘 합계는 카드 ⋯ → 자세히로 옮겼다(카드가 없을 때는 아래 카드 안에 그대로 보인다).
+  const myDeck=deckId===MY_DECK_ID;
+  const pill=`${progress.done}/${progress.total}장`+(myDeck?' · 내 단어는 공부만 해요':` · +5분까지 ${reward.untilNext}장`);
+  const details=[
+    ...(deckId?[`${data.decks.find(d=>d.id===deckId)?.name??'선택한 덱'} · 이 덱만 학습 중`]:[]),
+    `${progress.done}/${progress.total}장 완료${progress.excluded?` · ${progress.excluded}장 제외`:''}`,
+    `응답 ${additional?extra?.responses??0:day.responses}회`,
+    ...(myDeck?['내 단어는 보상 구간에는 들어가지 않아요.']:[`이번 구간 ${reward.pending}/${reward.required}장 · ${reward.untilNext}장 더 완료하면 +5분`,`다음 구간은 ${reward.required+5}장에 +5분`,`오늘 단어 적립 합계 ${reward.earned}분`]),
+  ];
+  const grading = !word || sessionDay.current !== dayKey ? undefined : <StudyRatingBar pill={pill} revealed={revealed} busy={busy||!!data.pendingStudyAdjustment} onReveal={reveal} onAnswer={answer} interval={grade=>previews?intervalLabel(balanceAnswer(data,word,previews[grade].card).due):''} reward={grade=>word?gradeRewardSeconds(day,word.id,grade):0}/>;
   const undo=async()=>{if(busy)return;const event=data.reviewHistory?.find(e=>e.id===data.studyUndo?.eventId);setBusy(true);setFeedback(null);try{await undoStudy();answeredKey.current=null;if(event)navigation.setParams({level:event.level??'full',deckId:event.deckId,mode:event.mode==='additional'?'additional':undefined});setRevealedKey(null);setAddedMinutes(0);setClock(new Date());}catch(e){setError(e instanceof Error?e.message:'채점을 취소하지 못했어요.');}finally{setBusy(false);}};
-  return <MascotVisible.Provider value={!sceneFeedback.active}><Page title={additional ? "추가 학습" : level === "min" ? "작게 복습하기" : "오늘의 학습"} right={<View style={u.row}>{!word&&canUndoStudy(data,dayKey)?<Link label="채점 취소" onPress={()=>void undo()}/>:null}<Link label="닫기" onPress={() => navigation.goBack()} /></View>} footer={grading} floatingFooter fillContent={!!word}>
-    {deckId?<Copy muted size={12}>{data.decks.find(d=>d.id===deckId)?.name} · 이 덱만 학습 중</Copy>:null}
-    <Progress value={progress.total ? progress.done / progress.total : 0} label="학습 진행률" />
-    <View style={u.between}><Copy muted>{progress.done}/{progress.total}장 완료{progress.excluded?` · ${progress.excluded}장 제외`:''}</Copy><Copy muted>응답 {additional?extra?.responses??0:day.responses}회</Copy></View>
-    {encouragement?<View style={u.row}><Mascot size={30} character="C02" mood="cheer"/><View style={{flex:1}}><Copy muted size={12}>{encouragement}</Copy></View></View>:null}
+  const title=additional ? "추가 학습" : level === "min" ? "작게 복습하기" : "오늘의 학습";
+  return <MascotVisible.Provider value={!sceneFeedback.active}><Page title={title} showHeader={false} footer={grading} floatingFooter fillContent={!!word}>
+    <View testID="study-session-top" style={[u.row,{gap:6,marginLeft:-10,minHeight:44}]}><Link label="닫기" onPress={() => navigation.goBack()} /><View style={{flex:1}}><Progress thin value={progress.total ? progress.done / progress.total : 0} label={`${title} 진행률 · ${progress.total}장 중 ${progress.done}장`} /></View>{!word&&canUndoStudy(data,dayKey)?<Link label="채점 취소" onPress={()=>void undo()}/>:null}</View>
+    {encouragement?<Copy muted size={12}>{encouragement}</Copy>:null}
     {error ? <Copy>{error}</Copy> : null}
     {data.pendingStudyAdjustment?<CardView><Copy>채점을 취소했어요. 기기의 학습 보상을 되돌리는 중이에요.</Copy><Link label="보상 복원 다시 시도" onPress={retryStudyAdjustment}/></CardView>:null}
-    {deckId===MY_DECK_ID?<View style={u.row}><Copy muted size={12}>내 단어는 공부만 해요</Copy><InfoTip text="내 단어는 보상 구간에는 들어가지 않아요." label="내 단어 보상 도움말"/></View>:<><Copy size={13} weight="700">이번 구간 {reward.pending}/{reward.required}장 · {reward.untilNext}장 더 완료하면 +5분</Copy>
-    <Copy muted size={12}>다음 구간은 {reward.required+5}장에 +5분 · 오늘 단어 적립 합계 {reward.earned}분</Copy></>}
-    {sessionDay.current !== dayKey ? <CardView><Copy>새 하루가 시작됐어요. 기록은 저장했어요.</Copy><Action label="오늘 학습으로 돌아가기" onPress={() => navigation.goBack()} /></CardView> : word ? <StudyCard fill key={wordKey} word={word} revealed={revealed} onReveal={reveal} onUndo={canUndoStudy(data,dayKey)&&!busy?()=>void undo():undefined}/> : <CardView>
+    {sessionDay.current !== dayKey ? <CardView><Copy>새 하루가 시작됐어요. 기록은 저장했어요.</Copy><Action label="오늘 학습으로 돌아가기" onPress={() => navigation.goBack()} /></CardView> : word ? <><StudyCard fill key={wordKey} word={word} revealed={revealed} onReveal={reveal} details={details} onUndo={canUndoStudy(data,dayKey)&&!busy?()=>void undo():undefined}/><View style={{height:48}}/></> : <CardView>
       <View style={[u.between,{alignItems:'flex-start'}]}><View style={{flex:1}}><Copy size={23} weight="800">{!ready || !day.plan ? "오늘 카드를 준비하고 있어요" : additional ? "추가 분량을 마쳤어요" : progress.full ? "오늘 분량을 마쳤어요" : "계속 공부할 수 있어요"}</Copy></View><InfoTip label="단어 보상 규칙 도움말" text={['다음 복습이 내일 이후로 넘어가야 1장 완료예요.','‘다시’와 당일 재학습은 응답 횟수에만 기록돼요.','기본·추가 학습을 합쳐 10장, 그다음 15장, 20장처럼 5장씩 늘어난 분량마다 5분이에요.','하루 상한 없이 새벽 4시에 10장부터 다시 시작해요.']}/></View>
+      <View testID="study-session-details" style={{gap:2}}>{details.map(line=><Copy key={line} muted size={12}>{line}</Copy>)}</View>
       {!additional&&pendingAdditionalWords(data,dayKey,deckId).length?<Action label="하던 추가 학습 이어하기" disabled={busy} onPress={()=>navigation.setParams({mode:'additional',level:'full'})}/>:<AdditionalStudyChooser deferredCount={deferredReviewCount(data,dayKey,deckId)} newCount={additionalCandidates(data,dayKey,'new',deckId).length} reviewCount={additionalCandidates(data,dayKey,'review',deckId).length} busy={busy||!ready} onStart={(kind,count)=>void startMore(kind,count)}/>}
       {ready&&progress.full?(additional?<AdditionalCompletionCard plan={extra} count={progress.total} excluded={progress.excluded}/>:<View testID="study-batch-complete" style={{gap:6,paddingBottom:10}}><View style={[u.row,{gap:8}]}><Mascot size={36} action="A26"/><Copy size={14} weight="700">오늘 분량 {progress.total}장 완료</Copy></View><WordRewardProgress excluded={progress.excluded}/></View>):null}
       {level === "min" && progress.min ? <Link label="작은 목표 보상 보기" onPress={() => void finishMinimum()} /> : null}

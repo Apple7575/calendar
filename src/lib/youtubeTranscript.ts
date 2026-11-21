@@ -125,14 +125,18 @@ async function getText(fetchFn:FetchLike,url:string,init?:Parameters<FetchLike>[
  try{const res=await fetchFn(url,init);return res.ok?await res.text():null;}catch{return null;}
 }
 
-async function trackText(fetchFn:FetchLike,track:CaptionTrack):Promise<string>{
+/** 자막 한 트랙: json3 먼저, 비면 xml. read가 빈 값이면 다음으로. */
+async function trackRead<T>(fetchFn:FetchLike,track:CaptionTrack,read:CaptionReader<T>):Promise<T|null>{
  const base=track.baseUrl.startsWith('http')?track.baseUrl:`https://www.youtube.com${track.baseUrl}`;
  const json=await getText(fetchFn,timedTextUrl(base,'json3'),{headers:HEADERS});
- const fromJson=json?parseJson3(json):'';
- if(fromJson)return fromJson;
+ const fromJson=json?read.json(json):null;
+ if(fromJson!==null&&!read.empty(fromJson))return fromJson;
  const xml=await getText(fetchFn,timedTextUrl(base,'xml'),{headers:HEADERS});
- return xml?parseTimedTextXml(xml):'';
+ const fromXml=xml?read.xml(xml):null;
+ return fromXml!==null&&!read.empty(fromXml)?fromXml:null;
 }
+type CaptionReader<T>={json:(body:string)=>T;xml:(body:string)=>T;empty:(value:T)=>boolean};
+const TEXT_READER:CaptionReader<string>={json:parseJson3,xml:parseTimedTextXml,empty:t=>!t};
 
 /** 시청 페이지 자막 주소가 비어 올 때(유튜브 쪽 토큰 요구) Innertube ANDROID 응답의 자막 목록으로 다시 시도한다. */
 async function innertubeTracks(fetchFn:FetchLike,videoId:string,apiKey?:string):Promise<{tracks:CaptionTrack[];title:string}>{
@@ -144,7 +148,8 @@ async function innertubeTracks(fetchFn:FetchLike,videoId:string,apiKey?:string):
  try{const player=JSON.parse(body) as PlayerResponse;return {tracks:tracksFromPlayer(player),title:player.videoDetails?.title?.trim()??''};}catch{return {tracks:[],title:''};}
 }
 
-export async function fetchYouTubeTranscript(url:string,fetchFn:FetchLike=fetch as unknown as FetchLike):Promise<TranscriptResult>{
+type CaptionResult<T>={ok:true;videoId:string;title:string;value:T;lang:string}|{ok:false;reason:'not_youtube'|'network'|'no_captions';videoId?:string;title?:string};
+async function fetchCaptions<T>(url:string,fetchFn:FetchLike,read:CaptionReader<T>):Promise<CaptionResult<T>>{
  const videoId=youtubeVideoId(url);
  if(!videoId)return {ok:false,reason:'not_youtube'};
  const html=await getText(fetchFn,`https://www.youtube.com/watch?v=${videoId}&hl=ko`,{headers:HEADERS});
@@ -152,16 +157,63 @@ export async function fetchYouTubeTranscript(url:string,fetchFn:FetchLike=fetch 
  let title=page.title;
  const first=pickTrack(page.tracks);
  if(first){
-  const text=await trackText(fetchFn,first);
-  if(text)return {ok:true,videoId,title,text,lang:first.languageCode};
+  const value=await trackRead(fetchFn,first,read);
+  if(value!==null)return {ok:true,videoId,title,value,lang:first.languageCode};
  }
  const alt=await innertubeTracks(fetchFn,videoId,'apiKey' in page?page.apiKey:undefined);
  title||=alt.title;
  const second=pickTrack(alt.tracks);
  if(second){
-  const text=await trackText(fetchFn,second);
-  if(text)return {ok:true,videoId,title,text,lang:second.languageCode};
+  const value=await trackRead(fetchFn,second,read);
+  if(value!==null)return {ok:true,videoId,title,value,lang:second.languageCode};
  }
  if(!html&&!alt.tracks.length&&!alt.title)return {ok:false,reason:'network',videoId};
  return {ok:false,reason:'no_captions',videoId,...(title?{title}:{})};
+}
+
+export async function fetchYouTubeTranscript(url:string,fetchFn:FetchLike=fetch as unknown as FetchLike):Promise<TranscriptResult>{
+ const r=await fetchCaptions(url,fetchFn,TEXT_READER);
+ if(!r.ok)return r;
+ return {ok:true,videoId:r.videoId,title:r.title,text:r.value,lang:r.lang};
+}
+
+// ── 11/19 유튜버 연습: 시각이 붙은 자막 줄(따라 읽을 대본에 0:04 같은 시각을 보여 준다) ──
+export type TimedCaptionLine={start:number;text:string};
+export type TimedTranscriptResult=
+ |{ok:true;videoId:string;title:string;lines:TimedCaptionLine[];lang:string}
+ |{ok:false;reason:'not_youtube'|'network'|'no_captions';videoId?:string;title?:string};
+/** json3: events[].tStartMs + segs. 같은 줄이 이어지면 하나만. start는 초. */
+export function parseJson3Timed(body:string):TimedCaptionLine[]{
+ let data:unknown;try{data=JSON.parse(body);}catch{return [];}
+ const events=(data as {events?:unknown})?.events;
+ if(!Array.isArray(events))return [];
+ const out:TimedCaptionLine[]=[];
+ for(const event of events){
+  const segs=(event as {segs?:unknown})?.segs;
+  if(!Array.isArray(segs))continue;
+  const text=clean(segs.map(s=>typeof (s as {utf8?:unknown})?.utf8==='string'?(s as {utf8:string}).utf8:'').join(''));
+  const ms=Number((event as {tStartMs?:unknown}).tStartMs);
+  if(text&&text!==out[out.length-1]?.text)out.push({start:Number.isFinite(ms)&&ms>=0?Math.round(ms/100)/10:0,text});
+ }
+ return out;
+}
+/** xml: <text start="1.2"> 또는 <p t="1200">. */
+export function parseTimedTextXmlTimed(body:string):TimedCaptionLine[]{
+ const out:TimedCaptionLine[]=[];
+ const re=/<(text|p)\b([^>]*)>([\s\S]*?)<\/\1>/gi;
+ let m:RegExpExecArray|null;
+ while((m=re.exec(body))){
+  const text=clean(decodeEntities(decodeEntities(m[3].replace(/<[^>]+>/g,''))));
+  const sec=m[2].match(/\bstart="([\d.]+)"/)?.[1],ms=m[2].match(/\bt="(\d+)"/)?.[1];
+  const start=sec!==undefined?Number(sec):ms!==undefined?Number(ms)/1000:0;
+  if(text&&text!==out[out.length-1]?.text)out.push({start:Number.isFinite(start)?Math.round(start*10)/10:0,text});
+ }
+ return out;
+}
+const TIMED_READER:CaptionReader<TimedCaptionLine[]>={json:parseJson3Timed,xml:parseTimedTextXmlTimed,empty:l=>!l.length};
+/** fetchYouTubeTranscript와 같은 순서로 찾되, 줄마다 시작 시각을 남긴다. */
+export async function fetchYouTubeTimedTranscript(url:string,fetchFn:FetchLike=fetch as unknown as FetchLike):Promise<TimedTranscriptResult>{
+ const r=await fetchCaptions(url,fetchFn,TIMED_READER);
+ if(!r.ok)return r;
+ return {ok:true,videoId:r.videoId,title:r.title,lines:r.value,lang:r.lang};
 }

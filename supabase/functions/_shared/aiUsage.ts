@@ -21,7 +21,7 @@ export const PRICES:Record<string,{in:number;out:number}>={
 };
 const MAX_PRICE={in:Math.max(...Object.values(PRICES).map(p=>p.in)),out:Math.max(...Object.values(PRICES).map(p=>p.out))};
 
-const LABEL:Record<string,string>={'speaking-coach':'말하기 AI','handwriting-study':'필기 사진 인식','transcribe':'받아쓰기','ai-helper':'AI 도우미','ai-report':'AI 리포트','concept-lab':'개념 학습 AI','google-token-refresh':'구글 연결'};
+const LABEL:Record<string,string>={'speaking-coach':'말하기 AI','handwriting-study':'필기 사진 인식','transcribe':'받아쓰기','ai-helper':'AI 도우미','ai-report':'AI 리포트','concept-lab':'개념 학습 AI','google-token-refresh':'구글 연결','ko-news':'오늘 뉴스 만들기'};
 
 export const METER_TIMEOUT_MS=2500;
 const within=<T>(p:PromiseLike<T>,ms:number):Promise<T>=>new Promise((ok,bad)=>{const id=setTimeout(()=>bad(new Error('meter_timeout')),ms);Promise.resolve(p).then(v=>{clearTimeout(id);ok(v);},e=>{clearTimeout(id);bad(e);});});
@@ -45,7 +45,8 @@ export function allowedUser(userId:string,allowList:string|undefined):boolean{
  return ids.length===0||ids.includes(userId);
 }
 
-export async function startMeter(rpc:Rpc,userId:string,fn:string,opts:{allowList?:string;now?:number;timeoutMs?:number}={}):Promise<Meter>{
+/** hardLimit: ai_limits 표와 상관없이 이 함수 안에서 지키는 하루 상한(예: 한국어 라디오 뉴스 10회). 집계가 실패하면 막지 않는다. */
+export async function startMeter(rpc:Rpc,userId:string,fn:string,opts:{allowList?:string;now?:number;timeoutMs?:number;hardLimit?:number}={}):Promise<Meter>{
  const day=kstDay(opts.now),ms=opts.timeoutMs??METER_TIMEOUT_MS;
  const add=async(tokensIn:number,tokensOut:number,micros:number)=>{
   try{await within(rpc('record_ai_cost',{p_user:userId,p_fn:fn,p_day:day,p_in:tokensIn,p_out:tokensOut,p_micros:micros}),ms);}catch{/* 기록 실패는 무시 */}
@@ -56,6 +57,7 @@ export async function startMeter(rpc:Rpc,userId:string,fn:string,opts:{allowList
   const {data,error}=await within(rpc('claim_ai_call',{p_user:userId,p_fn:fn,p_day:day}),ms);
   const r=data as {allowed?:boolean;used?:number;limit?:number}|null;
   if(!error&&r&&r.allowed===false)return meter({status:429,body:{error:'daily_limit',message:`오늘 ${LABEL[fn]??'AI'} ${r.limit}회를 모두 썼어요. 내일 다시 할 수 있어요.`,used:r.used,limit:r.limit}});
+  if(!error&&r&&opts.hardLimit&&typeof r.used==='number'&&r.used>opts.hardLimit)return meter({status:429,body:{error:'daily_limit',message:`오늘 ${LABEL[fn]??'AI'} ${opts.hardLimit}회를 모두 썼어요. 내일 다시 할 수 있어요.`,used:r.used-1,limit:opts.hardLimit}});
  }catch{/* 집계 실패는 막지 않는다 */}
  return meter(null);
 }

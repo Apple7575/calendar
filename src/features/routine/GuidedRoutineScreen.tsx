@@ -106,7 +106,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const finishAction=<Action compact label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
  const cuts=started?stepHowTo(step):null;
  // 씻기 중 유튜브 (11/19): the wash step's running timer opens the allowed apps, free, at most 20 minutes once a day.
- const washResult=useWashWindow({stepId:started&&step&&identity.current===dayKey&&isWashStep(slot,step)?step.id:null,running:!!timer?.running,secondsLeft:left,timerKey:timer?`${dayKey}:${timer.stepId}:${timer.endsAt}`:null});
+ const washResult=useWashWindow({stepId:started&&step&&identity.current===dayKey&&isWashStep(slot,step)?step.id:null,running:!!timer?.running,secondsLeft:left,focused,timerKey:timer?`${dayKey}:${timer.stepId}:${timer.endsAt}`:null});
  const washNotice=washResult?<View testID="wash-window-line" style={[u.row,{justifyContent:'center',gap:space.xxs,flexWrap:'wrap'}]}><Copy variant="caption" muted style={{textAlign:'center',flexShrink:1}}>{washLine(washResult,Math.max(clock,Date.now()))}</Copy>{!washResult.ok&&washResult.reason==='notConfigured'?<Link label="허용할 앱 고르기" onPress={()=>navigation.navigate('RoutineScreenTime')}/>:null}</View>:null;
  const modals=<>
   {cuts&&step?<StepHowToSheet visible={howTo} title={step.title} cuts={cuts} colors={c} onClose={()=>setHowTo(false)}/>:null}

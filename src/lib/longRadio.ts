@@ -17,7 +17,7 @@ export type LongSentence={id:string|number;ja:string;reading?:string;ko?:string;
  /** N2를 문장 단위로 나눴을 때만: 이 문장이 들어 있는 원래 구간(문단)의 id. */paragraph?:number};
 export type LongWord={word:string;reading:string;meaning:string;/** 이 단어가 처음 나오는 문장의 id(시트의 "이 이야기에서") */firstSentence?:number|string};
 /** words: 대본이 미리 뽑아 둔 단어(사전형·읽기·뜻·처음 나오는 문장). 이 목록 안에서만 예습 단어를 고른다. */
-export type LongProgram={id:string;title:string;/** 원문 언어. 없으면 일본어. 영어 라디오는 'en'(원문은 LongSentence.ja 칸에 들어 있다). */lang?:'ja'|'en';/** 난이도 표시(N2·B2·C1·C2) */level?:string;/** 표지 그림 키(RadioCovers). 없으면 id. 링크 라디오는 사용자가 고른 표지. */cover?:string;/** 링크 라디오가 들어간 프로그램(mine·n2·사용자 프로그램 id) */collection?:string;/** 링크 라디오(기기에서 만든 회차) */link?:boolean;/** 일본어 제목 등 작은 글씨 */subtitle?:string;unit?:'문장'|'구간';durationSeconds?:number;words?:LongWord[];sentences:LongSentence[]};
+export type LongProgram={id:string;title:string;/** 원문 언어. 없으면 일본어. 영어 라디오는 'en'(원문은 LongSentence.ja 칸에 들어 있다). */lang?:'ja'|'en'|'ko';/** 난이도 표시(N2·B2·C1·C2) */level?:string;/** 표지 그림 키(RadioCovers). 없으면 id. 링크 라디오는 사용자가 고른 표지. */cover?:string;/** 링크 라디오가 들어간 프로그램(mine·n2·사용자 프로그램 id) */collection?:string;/** 링크 라디오(기기에서 만든 회차) */link?:boolean;/** 일본어 제목 등 작은 글씨 */subtitle?:string;unit?:'문장'|'구간';durationSeconds?:number;words?:LongWord[];sentences:LongSentence[]};
 /** 예습 목록 최대 개수: 듣기 전에 오래 외우지 않게. */
 export const PREVIEW_MAX=8;
 /** why: weak = 많이 틀린 단어(기준은 '자주 틀린 단어' 목록과 같은 LAPSE_MIN), new = 아직 안 배운 단어. sentence: 이 단어가 나오는 첫 문장의 자리(시트의 "이 이야기에서"). */

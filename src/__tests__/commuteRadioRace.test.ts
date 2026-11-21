@@ -42,7 +42,9 @@ test('long-radio release and commute release do not clear the other owner',async
 });
 test('rate changes the current clip and is applied to subsequent loads, invalid rates are ignored',async()=>{
  await setRadioRate(1.2);await startRadio(steps,notes,'keepalive');const clip=mockSounds.find(s=>s.source==='a-word');expect(clip.status).toMatchObject({rate:1.2,shouldCorrectPitch:true});
- await setRadioRate(1.5);expect(clip.setRateAsync).toHaveBeenCalledWith(1.5,true,'spectral');await setRadioRate(99);expect(radioState().rate).toBe(1.5);await setRadioRate(1);
+ await setRadioRate(1.5);expect(clip.setRateAsync).toHaveBeenCalledWith(1.5,true,'spectral');await setRadioRate(99);expect(radioState().rate).toBe(1.5);
+ // #SB23B: 1.75배·2배도 고를 수 있다(그 위는 여전히 무시).
+ await setRadioRate(1.75);expect(clip.setRateAsync).toHaveBeenLastCalledWith(1.75,true,'spectral');await setRadioRate(2);expect(radioState().rate).toBe(2);await setRadioRate(2.5);expect(radioState().rate).toBe(2);await setRadioRate(1);
 });
 test('native interruption updates the snapshot instead of leaving a silent playing label',async()=>{
  await startRadio(steps,notes,'keepalive');const clip=mockSounds.find(s=>s.source==='a-word');clip.listener({isLoaded:true,isPlaying:false,isBuffering:false,shouldPlay:false});await tick();

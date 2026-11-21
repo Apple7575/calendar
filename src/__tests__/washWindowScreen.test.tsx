@@ -5,11 +5,11 @@ import {emptyData,getDay} from '../lib/routineModel';
 const renderer=require('react-test-renderer');
 const mockNav={navigate:jest.fn(),replace:jest.fn(),popTo:jest.fn(),goBack:jest.fn(),isFocused:()=>true},mockUpdate=jest.fn(async()=>{}),mockUpdateNow=jest.fn(async()=>{});
 const mockStart=jest.fn(),mockEnd=jest.fn(async()=>{}),mockPick=jest.fn(async()=>{});
-let mockValue:any,tree:any;
+let mockValue:any,tree:any,mockFocused=true;
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:()=>null}));
 jest.mock('react-native',()=>({Platform:{OS:'ios'},View:'View',Text:'Text',Pressable:'Pressable',ScrollView:'ScrollView',Alert:{alert:jest.fn()},useWindowDimensions:()=>({width:390,height:844,fontScale:1})}));
 jest.mock('expo-notifications',()=>({requestPermissionsAsync:jest.fn(async()=>({granted:true}))}));
-jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true,useNavigation:()=>mockNav}));
+jest.mock('@react-navigation/native',()=>({useIsFocused:()=>mockFocused,useNavigation:()=>mockNav}));
 jest.mock('react-native-safe-area-context',()=>({useSafeAreaInsets:()=>({top:0,bottom:0,left:0,right:0})}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>mockValue}));
 jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:new Proxy({},{get:()=>'#111'})})}));
@@ -44,7 +44,7 @@ const screen=()=><GuidedRoutineScreen route={{params:{slot:'evening'}} as any} n
 const text=()=>JSON.stringify(tree.toJSON());
 const links=(label:string)=>tree.root.findAll((n:any)=>n.type==='Text'&&n.props.label===label&&typeof n.props.onPress==='function');
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
-beforeEach(()=>{jest.clearAllMocks();tree=null;mockStart.mockResolvedValue({ok:true,until:Date.now()+15*60000});});
+beforeEach(()=>{jest.clearAllMocks();tree=null;mockFocused=true;mockStart.mockResolvedValue({ok:true,until:Date.now()+15*60000});});
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=null});
 
 test('starting the wash step timer opens the allowed apps for its minutes and says nothing is taken',async()=>{
@@ -104,6 +104,18 @@ test('without an allow list it points to the picker',async()=>{
  expect(text()).toContain('허용할 앱을 먼저 골라 주세요');
  await renderer.act(async()=>links('허용할 앱 고르기')[0].props.onPress());
  expect(mockNav.navigate).toHaveBeenCalledWith('RoutineScreenTime');
+});
+test('returning from the picker retries the current wash timer after a missing allow list',async()=>{
+ mockStart.mockResolvedValueOnce({ok:false,reason:'notConfigured'});
+ setDay({timer:washTimer()});
+ await renderer.act(async()=>{tree=renderer.create(screen())});
+ mockFocused=false;
+ await renderer.act(async()=>{tree.update(screen())});
+ expect(mockStart).toHaveBeenCalledTimes(1);
+ mockFocused=true;
+ await renderer.act(async()=>{tree.update(screen())});
+ expect(mockStart).toHaveBeenCalledTimes(2);
+ expect(text()).toContain('15'+String.fromCharCode(48516));
 });
 test('web or an old build: a quiet hint, nothing thrown',async()=>{
  mockStart.mockResolvedValue({ok:false,reason:'unsupported'});

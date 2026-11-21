@@ -67,7 +67,7 @@ test('owner 11/16: the 집중 tab is an entry only: the entry card, no subject c
 test('word/focus/speak/content retain one Page, one ordered tab control and opened panel instances',async()=>{
  await mount(<StudyHomeScreen/>);
  expect(tree.root.findAllByType('Segments')).toHaveLength(1);
- expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content']);
+ expect(tree.root.findByType('Segments').props.items.map((item:any)=>item.id)).toEqual(['word','focus','speak','content','creator']); // 11/19 다섯 번째 칸 '유튜버'
  for(const section of ['focus','speak','content','word','speak','focus'])await tab(section);
  expect(mockPageMounts).toBe(1);expect(mockSpeakingMounts).toBe(1);expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);
 });
@@ -85,7 +85,7 @@ test('deck filtering sends the real deckId and never invents a shared language p
  data.words=['en','ja'].map(id=>({id:`word-${id}`,deckId:id,front:`synthetic-${id}`,back:'synthetic meaning',card:{...createEmptyCard(new Date(at)),due:new Date(at).toISOString()}}));mockState.data=data;
  await mount(<StudyHomeScreen/>);const before=JSON.stringify(mockState.data);
  const deck=tree.root.findAllByType('Choice').find((node:any)=>node.props.accessibilityLabel==='영어 단어장 선택');await click(deck);
- const start=tree.root.findAllByType('Action').find((node:any)=>['오늘 학습 시작','이어서 학습하기','더 공부하기','추가 학습하기'].includes(node.props.label));await click(start);
+ const start=tree.root.findAll((node:any)=>typeof node.props.onPress==='function'&&['오늘 학습 시작','이어서 학습하기','더 공부하기','추가 학습하기'].includes(node.props.label))[0];await click(start);
  expect(mockNav.navigate).toHaveBeenLastCalledWith('RoutineStudySession',{level:'full',deckId:'en'});expect(JSON.stringify(mockState.data)).toBe(before);expect(mockUpdate).not.toHaveBeenCalled();
 });
 
@@ -164,4 +164,23 @@ test('owner 11/13: deck management button only on the 단어 tab; no panel headi
  await tab('word');expect(menuButton().length).toBeGreaterThan(0);
  const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/StudyHomeScreen.tsx'),'utf8');
  expect(src).not.toContain('<StudySectionHeading');
+});
+
+test('11/19 B3: one word card (number, thin bar, counts, +5분, continue), 더 공부하기 rows, and the reward 자세히 keeps the rest',async()=>{
+ const data=emptyData();data.decks=[{id:'ja',name:'일본어 단어장',active:true}];
+ data.words=[0,1,2].map(i=>({id:`word-${i}`,deckId:'ja',front:`synthetic-${i}`,back:'synthetic meaning',card:{...createEmptyCard(new Date(at)),due:new Date(at).toISOString()}}));mockState.data=data;
+ await mount(<StudyHomeScreen/>);
+ const text=()=>tree.root.findAllByType('Text').map((node:any)=>[node.props.children].flat().join(''));
+ expect(tree.root.findAll((node:any)=>node.props.testID==='study-word-card'&&typeof node.props.children!=='undefined').length).toBeGreaterThan(0);
+ expect(tree.root.findByProps({testID:'study-word-count'}).props.accessibilityLabel).toMatch(/^오늘 단어 \d+장 중 0장 완료$/);
+ expect(text().some((t:string)=>/^새 카드 \d+ · 복습 \d+ · 재학습 \d+$/.test(t))).toBe(true);
+ expect(text().some((t:string)=>/^\d+장 더 하면 \+5분$/.test(t))).toBe(true);
+ expect(tree.root.findAll((node:any)=>node.props.label==='오늘 학습 시작'&&typeof node.props.onPress==='function').length).toBeGreaterThan(0);
+ const list=tree.root.findByProps({testID:'study-more-list'});expect(list.findAllByType('MenuRow').map((n:any)=>n.props.title)).toContain('오늘의 일본어 시작');
+ // 예전 아래 줄의 '이번 구간·하루 상한 없음'은 자세히 안으로
+ expect(text().some((t:string)=>t.startsWith('이번 구간 '))).toBe(false);
+ await click(tree.root.findAll((node:any)=>node.props.accessibilityLabel==='단어 보상 자세히'&&typeof node.props.onPress==='function')[0]);
+ expect(text().some((t:string)=>/^이번 구간 \d+\/\d+장 · 하루 상한 없음$/.test(t))).toBe(true);
+ const src=require('fs').readFileSync(require('path').join(__dirname,'../features/routine/StudyHomeScreen.tsx'),'utf8');
+ expect(src).not.toContain('<CharacterPeek');expect(src).not.toContain('fontSize:46');
 });

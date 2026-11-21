@@ -5,11 +5,13 @@ import {V2_MAX} from '../../supabase/functions/_shared/speakingFeedback';
 import type {SpeakingLanguage} from './speakingTopics';
 import {SPEAK_MAX,UNKNOWN_MODE_MESSAGE} from '../../supabase/functions/_shared/speakingSpeech';
 import {QUESTIONS_MAX,QUESTIONS_MIN_SOURCE,QUESTIONS_SOURCE_MAX,SOURCE_SUMMARY_MAX,cleanFactCheck,isQuestionCount,validSourceContext,type QuestionCount,type SourceContext} from '../../supabase/functions/_shared/speakingQuestions';
+import {cleanDigest,DIGEST_MIN_SOURCE,DIGEST_SOURCE_MAX,DIGEST_SOURCE_TITLE_MAX,type LinkDigest} from '../../supabase/functions/_shared/speakingDigest';
 import {linkSourceFor} from './speakingLinkSets';
 import {clipScope,guideKeyForTopic,INTERVIEWER_ASK_MAX,isGuideKey,validStructureCheck,type GuideKey,type SpeakingScope,type StructureCheckItem} from '../../supabase/functions/_shared/speakingGuides';
 import {cleanRuby,type RubySeg} from '../../supabase/functions/_shared/speakingRuby';
 import {cleanParts,cleanProjects,type ArchiveModelPart} from './speakingArchive';
 import {recordSpeakingAi} from './speakingAiStatus';
+import {cleanTranscript,finishScript,SCRIPT_MAX,type PolishedScript,type TranscriptSegment} from '../../supabase/functions/_shared/creatorScript';
 
 export class SpeakingLimitError extends Error{constructor(){super('오늘 AI 답변 100회를 모두 썼어요. 말한 내용은 남아 있고, 내일 이어서 받을 수 있어요.')}}
 /** Failed before the model could answer: no cost, so the day's count goes back. */
@@ -217,6 +219,25 @@ export async function askVideoNotes(day:string,videoId:string):Promise<{title:st
  if(!fine(d?.text,6000)||typeof d?.title!=='string')throw badShape();
  return {title:d.title.trim().slice(0,80),text:d.text.trim()};
 }
+/**
+ * 11/20 링크 AI 정리(#5DSYE): 질문을 만들 때 쓴 원문으로 읽을거리(한 줄 요약·핵심 내용·기억할 말·주장·따져 볼 점)를 받는다. AI 호출 1회.
+ * 옛 서버(모르는 모드 400 '요청을 확인해 주세요.'·긴 본문 413)면 횟수를 돌려주고 null — 질문 만들기는 그대로 되고 정리 줄만 없다.
+ */
+export async function askLinkDigest(day:string,input:{source:string;title?:string}):Promise<LinkDigest|null>{
+ const source=clipQuestionSource(input.source,DIGEST_SOURCE_MAX);
+ if(source.length<DIGEST_MIN_SOURCE)throw new Error('정리할 내용이 너무 짧아요.');
+ const title=input.title?.trim().slice(0,DIGEST_SOURCE_TITLE_MAX);
+ let d:any;
+ try{d=await call(day,{mode:'digest',source,...(title?{title}:{})})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===413||(status===400&&(e as Error).message==='요청을 확인해 주세요.')){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ const digest=cleanDigest(d);
+ if(!digest)throw badShape();
+ return digest;
+}
 /** 11/16 질문 읽어 주기: 질문 글이 이보다 길면 서버에 보내지 않는다(서버 SPEAK_MAX와 같은 값). */
 export const QUESTION_SPEECH_MAX=SPEAK_MAX;
 /** 옛 서버(모르는 모드 400)를 한 번 만나면 앱을 다시 켤 때까지 묻지 않는다. */
@@ -235,4 +256,36 @@ export async function askQuestionSpeech(text:string,language:SpeakingLanguage='k
   }
   return typeof data?.audio==='string'&&data.audio.length>100?data.audio:null;
  }catch{return null}
+}
+/**
+ * 11/19 유튜버 연습 · 자막을 기기에서 못 가져온 유튜브: 서버가 Gemini에게 영상을 보여 주고 말한 그대로 받아 적는다(AI 호출 1회).
+ * 옛 서버(모르는 모드 400)면 횟수를 돌려주고 null — 화면은 "대본을 직접 붙여 넣어 주세요"를 낸다.
+ */
+export async function askVideoTranscript(day:string,videoId:string):Promise<{title:string;language:string;segments:TranscriptSegment[]}|null>{
+ let d:any;
+ try{d=await call(day,{mode:'transcript',videoId})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ const got=cleanTranscript(d);
+ if(!got.ok)throw badShape();
+ return {title:got.title,language:got.language,segments:got.segments};
+}
+/** 11/19 유튜버 연습 AI 다듬기: 메모(+제목·목표 초) → 훅·본론·마무리. 사용자가 누를 때만 부른다(AI 호출 1회). 옛 서버면 null. */
+export async function askScriptPolish(day:string,input:{notes:string;title?:string;seconds?:number}):Promise<PolishedScript|null>{
+ const notes=input.notes.trim().slice(0,SCRIPT_MAX.notes);
+ if(!notes)throw new Error('하고 싶은 말을 먼저 적어 주세요.');
+ const title=input.title?.trim().slice(0,SCRIPT_MAX.title);
+ let d:any;
+ try{d=await call(day,{mode:'script',notes,...(title?{title}:{}),...(input.seconds?{seconds:input.seconds}:{})})}
+ catch(e){
+  const status=(e as {status?:number}).status;
+  if(status===400&&(e as Error).message==='요청을 확인해 주세요.'){returnSpeakingCall(day);return null}
+  throw e;
+ }
+ const done=finishScript(d);
+ if(!done)throw badShape();
+ return done;
 }

@@ -6,20 +6,21 @@ import {useSyncExternalStore} from 'react';
 import {invokeHelper} from './aiHelper';
 import {clipSource} from './learnLinkAI';
 import {fetchYouTubeTranscript,youtubeVideoId} from './youtubeTranscript';
-import {cleanLines,linesNeedingAudio,linesNeedingKo,newLinkId,normalizeLinkScript,LINK_DEFAULT_COVER,linkAudioPath,migrateLinkEpisode,safeLinkName,type LinkCustomProgram,type LinkEpisode,type LinkMinutes,type LinkProgramId} from './linkRadio';
+import {cleanLines,linesNeedingAudio,linesNeedingKo,linkLang,newLinkId,normalizeLinkScript,LINK_DEFAULT_COVER,linkAudioPath,migrateLinkEpisode,safeLinkName,type LinkCreateLang,type LinkCustomProgram,type LinkEpisode,type LinkLang,type LinkMinutes,type LinkProgramId} from './linkRadio';
 
 const KEY='linkRadio.v1';
 export const LINK_TTS_BATCH=10;
 export type LinkProgress={done:number;total:number;error?:string};
-type State={ready:boolean;episodes:LinkEpisode[];programs:LinkCustomProgram[];progress:Record<string,LinkProgress>};
-let state:State={ready:false,episodes:[],programs:[],progress:{}};
+type State={ready:boolean;episodes:LinkEpisode[];programs:LinkCustomProgram[];progress:Record<string,LinkProgress>;/** 링크 붙이기 화면에서 마지막에 고른 말(다음에 열 때 그대로). */createLang:LinkCreateLang};
+let state:State={ready:false,episodes:[],programs:[],progress:{},createLang:'ja'};
+const validLang=(v:unknown):LinkCreateLang=>v==='ko'||v==='en'?v:'ja';
 const listeners=new Set<()=>void>();
 const emit=()=>listeners.forEach(fn=>fn());
 const set=(next:Partial<State>)=>{state={...state,...next};emit()};
 let loading:Promise<void>|null=null;
 
 async function persist(){
- try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,programs:state.programs}))}catch{/* 다음 저장 때 다시 */}
+ try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,programs:state.programs,createLang:state.createLang}))}catch{/* 다음 저장 때 다시 */}
 }
 export function loadLinkRadio():Promise<void>{
  if(!loading)loading=(async()=>{
@@ -28,7 +29,7 @@ export function loadLinkRadio():Promise<void>{
    // 앱이 꺼질 때 만들던 회차는 "편집 중"으로 돌려 다시 만들 수 있게 한다(이미 만든 음성은 남는다).
    // 예전 절대 경로 음성은 문서 폴더 기준 이름으로 바꿔 읽는다(앱 업데이트 뒤 폴더 경로가 바뀌어도 찾게).
    const episodes=(Array.isArray(saved.episodes)?saved.episodes:[]).map(migrateLinkEpisode).map(ep=>ep.status==='making'?{...ep,status:'draft' as const}:ep);
-   set({ready:true,episodes,programs:Array.isArray(saved.programs)?saved.programs:[]});
+   set({ready:true,episodes,programs:Array.isArray(saved.programs)?saved.programs:[],createLang:validLang(saved.createLang)});
   }catch{set({ready:true})}
  })();
  return loading;
@@ -37,7 +38,10 @@ export function subscribeLinkRadio(fn:()=>void){listeners.add(fn);if(!state.read
 export const linkRadioState=()=>state;
 export function useLinkRadio(){return useSyncExternalStore(subscribeLinkRadio,linkRadioState,linkRadioState)}
 /** 테스트용 */
-export function resetLinkRadio(next?:Partial<State>){state={ready:true,episodes:[],programs:[],progress:{},...next};loading=Promise.resolve();emit()}
+export function resetLinkRadio(next?:Partial<State>){state={ready:true,episodes:[],programs:[],progress:{},createLang:'ja',...next};loading=Promise.resolve();emit()}
+
+/** 고른 말을 기억한다(일본어·한국어·영어). */
+export async function setLinkCreateLang(lang:LinkCreateLang){if(state.createLang===lang)return;set({createLang:lang});await persist()}
 
 export async function saveLinkEpisode(ep:LinkEpisode){
  const others=state.episodes.filter(e=>e.id!==ep.id);
@@ -60,13 +64,17 @@ export async function fetchLinkSource(url:string):Promise<LinkSource>{
  const r=await fetchYouTubeTranscript(url).catch(()=>({ok:false as const,reason:'network' as const}));
  return r.ok?{ok:true,title:r.title,text:r.text,videoUrl:url}:{ok:false,reason:r.reason,title:'title' in r?r.title:undefined};
 }
-export async function draftLinkEpisode(input:{url:string;sourceTitle:string;sourceText:string;minutes:LinkMinutes;program:LinkProgramId;cover?:string}):Promise<LinkEpisode>{
+export async function draftLinkEpisode(input:{url:string;sourceTitle:string;sourceText:string;minutes:LinkMinutes;program:LinkProgramId;cover?:string;/** 없으면 일본어 */lang?:LinkLang}):Promise<LinkEpisode>{
+ const en=input.lang==='en';
  const body=clipSource(input.sourceText);
  if(body.length<20)throw new Error('내용이 너무 짧아요. 기억나는 내용을 조금 더 붙여 넣어 주세요.');
- const raw=await invokeHelper<unknown>('radio_script',{title:input.sourceTitle.slice(0,200),sourceText:body,minutes:input.minutes});
- const script=normalizeLinkScript(raw);
+ // 일본어는 예전과 똑같이 부른다(lang 없음). 영어만 lang:'en'.
+ const raw=await invokeHelper<unknown>('radio_script',{title:input.sourceTitle.slice(0,200),sourceText:body,minutes:input.minutes,...(en?{lang:'en'}:{})});
+ // 서버가 아직 영어를 모르면(옛 함수) 일본어 대본이 온다: 영어 회차로 저장하지 않고 알려 준다.
+ if(en&&(raw as {lang?:unknown}|null)?.lang!=='en')throw new Error('영어 라디오는 아직 준비 중이에요. 조금 뒤에 다시 시도해 주세요.');
+ const script=normalizeLinkScript(raw,en?'en':'ja');
  const ep:LinkEpisode={id:newLinkId('link'),program:input.program,title:script.titleKo,titleJa:script.titleJa,cover:input.cover??LINK_DEFAULT_COVER,
-  sourceUrl:input.url,sourceTitle:input.sourceTitle,minutes:input.minutes,summary:script.summary,lines:script.lines,words:script.words,createdAt:Date.now(),status:'draft'};
+  sourceUrl:input.url,sourceTitle:input.sourceTitle,...(en?{lang:'en' as const}:{}),minutes:input.minutes,summary:script.summary,lines:script.lines,words:script.words,createdAt:Date.now(),status:'draft'};
  await saveLinkEpisode(ep);return ep;
 }
 
@@ -81,14 +89,15 @@ export function makeLinkEpisode(id:string):Promise<void>{
  const job=(async()=>{
   const found=state.episodes.find(e=>e.id===id);if(!found)return;
   const dir=episodeDir(id);if(!dir)throw new Error('이 기기에서는 음성을 저장할 수 없어요.');
-  let ep:LinkEpisode={...found,lines:cleanLines(found.lines),status:'making'};
+  const lang=linkLang(found),langInput=lang==='en'?{lang:'en'}:{};
+  let ep:LinkEpisode={...found,lines:cleanLines(found.lines,lang),status:'making'};
   await saveLinkEpisode(ep);
   const missing=linesNeedingAudio(ep.lines),total=ep.lines.length;
   setProgress(id,{done:total-missing.length,total});
   try{
    const needKo=linesNeedingKo(ep.lines);
    if(needKo.length){
-    const r=await invokeHelper<{ko?:unknown}>('radio_ko',{lines:needKo.map(i=>ep.lines[i].ja)});
+    const r=await invokeHelper<{ko?:unknown}>('radio_ko',{lines:needKo.map(i=>ep.lines[i].ja),...langInput});
     const ko=Array.isArray(r?.ko)?r.ko:[];
     ep={...ep,lines:ep.lines.map((l,i)=>{const at=needKo.indexOf(i);return at>=0&&typeof ko[at]==='string'?{...l,ko:String(ko[at]).slice(0,300)}:l})};
     await saveLinkEpisode(ep);
@@ -97,7 +106,7 @@ export function makeLinkEpisode(id:string):Promise<void>{
    let done=total-missing.length;
    for(let start=0;start<missing.length;start+=LINK_TTS_BATCH){
     const batch=missing.slice(start,start+LINK_TTS_BATCH);
-    const r=await invokeHelper<{audio?:unknown}>('radio_tts',{lines:batch.map(i=>({text:ep.lines[i].ja,speaker:ep.lines[i].speaker}))});
+    const r=await invokeHelper<{audio?:unknown}>('radio_tts',{lines:batch.map(i=>({text:ep.lines[i].ja,speaker:ep.lines[i].speaker})),...langInput});
     const audio=Array.isArray(r?.audio)?r.audio:[];
     if(audio.length!==batch.length)throw new Error('음성을 다 받지 못했어요.');
     const lines=[...ep.lines];
