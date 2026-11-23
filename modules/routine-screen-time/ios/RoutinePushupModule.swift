@@ -83,11 +83,23 @@ final class PushupCameraView: ExpoView, AVCaptureVideoDataOutputSampleBufferDele
       [.leftShoulder, .leftElbow, .leftWrist, .leftHip, .leftAnkle],
       [.rightShoulder, .rightElbow, .rightWrist, .rightHip, .rightAnkle]
     ]
-    let joints = sides.map { $0.compactMap { points[$0] } }
-      .filter { $0.count == 5 && $0.allSatisfy { $0.confidence >= 0.35 } }
-      .max { $0.map(\.confidence).reduce(0, +) < $1.map(\.confidence).reduce(0, +) }
-    guard let joints else { emit("out"); return }
-    let p = joints.map(\.location)
+    var joints: [VNRecognizedPoint] = []
+    var bestConfidence: Float = 0
+    for side in sides {
+      var candidate: [VNRecognizedPoint] = []
+      var confidence: Float = 0
+      for joint in side {
+        guard let point = points[joint], point.confidence >= 0.35 else { break }
+        candidate.append(point)
+        confidence += point.confidence
+      }
+      if candidate.count == side.count && confidence > bestConfidence {
+        joints = candidate
+        bestConfidence = confidence
+      }
+    }
+    guard joints.count == 5 else { emit("out"); return }
+    let p: [CGPoint] = joints.map { point in point.location }
     guard abs(p[0].x - p[4].x) > 0.22, abs(p[0].y - p[4].y) < 0.36,
           abs(p[0].y - p[3].y) < 0.22 else { emit("out"); return }
     let w = CGFloat(CVPixelBufferGetWidth(frame)), h = CGFloat(CVPixelBufferGetHeight(frame))
