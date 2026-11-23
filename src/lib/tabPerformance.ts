@@ -1,6 +1,6 @@
 /** BL-134: next-build diagnostic, bounded in memory; no records, params or disk writes. */
-export type TabName='Today'|'Study'|'GoalTab'|'Learn'|'Records';
-const names:readonly string[]=['Today','Study','GoalTab','Learn','Records'];
+export type TabName='Today'|'Study'|'Challenge'|'GoalTab'|'Learn'|'Records';
+const names:readonly string[]=['Today','Study','Challenge','GoalTab','Learn','Records'];
 type Sample={from:TabName;to:TabName;ms:number;engine:'Hermes'|'other'};
 const samples:Sample[]=[];
 let pending:{from:TabName;to:TabName;start:number;id:number}|null=null;

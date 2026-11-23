@@ -13,7 +13,7 @@ jest.mock('../lib/studyAudio', () => ({resolveStudyAudio: (note: any, kind: stri
 jest.mock('../lib/remoteStudyAudio', () => ({cachedRemoteAudio: async () => null}));
 import {Audio} from 'expo-av';
 import {playbackAudioMode, setNoiseKeepsAudioAlive} from '../lib/focusNoise';
-import {pauseRadio, radioCardPlace, radioState, resumeRadio, skipRadioNote, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
+import {pauseRadio, radioCardPlace, radioState, resumeRadio, setRadioRepeat, skipRadioNote, startRadio, stopRadio} from '../lib/commuteRadioPlayer';
 
 /** BL-77: one app-wide radio player. Recordings one after another with a 0.2 s gap; the screen can be off. */
 const note = (id: string, missing?: string) => ({ID: id, Word: id, missing} as any);
@@ -24,7 +24,27 @@ const finish = async (s: any) => { s.listener?.({isLoaded: true, didJustFinish: 
 const clips = () => mockSounds.filter(s => s.source !== 'keepalive');
 
 beforeEach(() => { mockSounds.length = 0; jest.clearAllMocks(); });
-afterEach(async () => { await stopRadio(); setNoiseKeepsAudioAlive(false); });
+afterEach(async () => { await stopRadio(); setRadioRepeat(false); setNoiseKeepsAudioAlive(false); });
+
+test('repeat returns to the first recording and can be turned off during playback', async () => {
+  setRadioRepeat(true);
+  await startRadio([steps[0]], notes, 'keepalive');
+  await finish(clips()[0]);
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-word']);
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, repeat: true});
+  setRadioRepeat(false);
+  await finish(clips()[1]);
+  expect(radioState().status).toBe('idle');
+});
+
+test('repeat skips unavailable recordings at the end and restarts the queue', async () => {
+  setRadioRepeat(true);
+  const incompleteNotes = new Map([['a', note('a', 'sentence')]]);
+  await startRadio([steps[0], steps[1]], incompleteNotes, 'keepalive');
+  await finish(clips()[0]);
+  expect(clips().map(s => s.source)).toEqual(['a-word', 'a-word']);
+  expect(radioState()).toMatchObject({status: 'playing', index: 0, repeat: true});
+});
 
 test('counts cards, not recordings, also when a card has no example recording', () => {
   const mixed = [...steps, {wordId: 'c', noteId: 'c', kind: 'word', front: 'c'}, {wordId: 'c', noteId: 'c', kind: 'sentence', front: 'c'}] as any[];

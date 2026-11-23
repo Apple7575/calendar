@@ -47,6 +47,11 @@ import { useSession } from "./src/hooks/useSession";
 import { GuidedRoutineScreen } from "./src/features/routine/GuidedRoutineScreen";
 import { BookStudyScreen } from "./src/features/routine/BookStudyScreen";
 import {SpeakingSessionScreen} from './src/features/routine/SpeakingSessionScreen';
+import {SpeakingHomeScreen} from './src/features/routine/SpeakingHomeScreen';
+import {SpeakingTopicScreen} from './src/features/routine/SpeakingTopicScreen';
+import {SpeakingCustomQuestionScreen} from './src/features/routine/SpeakingCustomQuestionScreen';
+import {SpeakingLinkQuestionsScreen} from './src/features/routine/SpeakingLinkQuestionsScreen';
+import {SpeakingLinkDigestScreen} from './src/features/routine/SpeakingLinkDigestScreen';
 import {SpeakingPackScreen} from './src/features/routine/SpeakingPackScreen';
 import {SpeakingImportScreen} from './src/features/routine/SpeakingImportScreen';
 import {SpeakingHistoryScreen} from './src/features/routine/SpeakingHistoryScreen';
@@ -94,6 +99,7 @@ function DeviceOnly({ navigation }: { navigation: { goBack: () => void } }) {
 function Preview() {
   const {session}=useSession();
   const priorityDemo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('priorityDemo')==='1';
+  const speakingDemo=priorityDemo&&new URLSearchParams(window.location.search).get('speakingDemo')==='1';
   const demo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('studyDemo')==='1';
   const n2Demo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('n2Demo')==='1';
   const conceptDemo=typeof window!=="undefined"&&new URLSearchParams(window.location.search).get('conceptDemo')==='1';
@@ -114,7 +120,7 @@ function Preview() {
       </View>
       <ExperienceNativeModalHost scope={feedbackScope}>
       {((content:React.ReactNode)=>showcase?<ShowcaseRoutineProvider key="showcase">{content}<ShowcaseBadge/></ShowcaseRoutineProvider>:<RoutineProvider key={japaneseDemo?'japanese-demo':conceptDemo?'concept-demo':priorityDemo?'priority-demo':n2Demo?'n2-demo':demo?'study-demo':session?.user.id??'preview'} userId={japaneseDemo?'web-japanese-demo':conceptDemo?'web-concept-demo':priorityDemo?'web-priority-demo':n2Demo?'web-n2-demo':demo?'web-study-demo':session?`web-preview:${session.user.id}`:'web-preview'} cloudUserId={priorityDemo||n2Demo||demo||conceptDemo||japaneseDemo?undefined:session?.user.id} initialData={demoData}>{content}</RoutineProvider>)(<>
-        <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(albumDemo)navigation.navigate('FriendAlbum');else if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
+        <NavigationContainer onStateChange={()=>setWide(['FocusTimer','GuidedRoutine'].includes(seeScreen()??''))} ref={navigation} onReady={()=>{seeScreen();if(speakingDemo)navigation.navigate('SpeakingHome');else if(albumDemo)navigation.navigate('FriendAlbum');else if(japaneseDemo)navigation.navigate('JapaneseSample');else if(conceptDemo)navigation.navigate('ConceptLab');else if(demo||n2Demo)navigation.navigate('RoutineStudySession',{level:'full'})}}>
         <ExperienceFeedbackRoot>
           <StrangeHost screen={screen} navigate={(route)=>{if(navigation.isReady())navigation.navigate(route);}}>
           <Stack.Navigator screenOptions={{ headerShown: false }} screenLayout={showcase?showcaseLayout:undefined}>
@@ -151,6 +157,11 @@ function Preview() {
             <Stack.Screen name="FocusTimer" component={FocusTimerScreen} options={{headerShown:false}}/>
             <Stack.Screen name="BookStudy" component={BookStudyScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingSession" component={SpeakingSessionScreen} options={{headerShown:false}}/>
+            <Stack.Screen name="SpeakingHome" component={SpeakingHomeScreen}/>
+            <Stack.Screen name="SpeakingTopic" component={SpeakingTopicScreen}/>
+            <Stack.Screen name="SpeakingCustomQuestion" component={SpeakingCustomQuestionScreen}/>
+            <Stack.Screen name="SpeakingLinkQuestions" component={SpeakingLinkQuestionsScreen}/>
+            <Stack.Screen name="SpeakingLinkDigest" component={SpeakingLinkDigestScreen}/>
             <Stack.Screen name="SpeakingPack" component={SpeakingPackScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingImport" component={SpeakingImportScreen} options={{headerShown:false}}/>
             <Stack.Screen name="SpeakingHistory" component={SpeakingHistoryScreen} options={{headerShown:false}}/>

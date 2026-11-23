@@ -8,7 +8,8 @@ jest.mock('expo-blur',()=>{const R=require('react'),{View}=require('react-native
 jest.mock('expo-linear-gradient',()=>{const R=require('react'),{View}=require('react-native');return {LinearGradient:({children}:any)=>R.createElement(View,null,children)}});
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>require('../theme/themes').getTheme('dark')}));
+jest.mock('../theme/ThemeContext',()=>{const {THEMES}=require('../theme/themes');return {ThemeOverride:({children}:any)=>children,useTheme:()=>THEMES[0]}});
+jest.mock('../../assets/radio/ko/koRadioEpisodes',()=>({KO_BUNDLED_EPISODES:[]}));
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
@@ -74,7 +75,7 @@ test('speed bubble: 1× opens a row of rate circles above it; picking one sets t
  await press(byLabel(tree,'재생 배속'));await press(byLabel(tree,'배속 닫기'));expect(options()).toHaveLength(0);
  expect(mockPlayer.seek).not.toHaveBeenCalled();expect(mockPlayer.start).not.toHaveBeenCalled();
  await renderer.act(async()=>tree.unmount());
-});
+},WARM_TIMEOUT);
 
 test('full player: chapter bar, times, 4 bottom icons; 보기 설정 popover drives 한글 뜻 보기',async()=>{
  const ep=n2('n2-09');mockPlayer.state=playingAt(ep,3);const tree=await mount(el());
@@ -170,10 +171,11 @@ test('queue: ☰ shows 계속 재생 with the next episodes; tapping one plays i
 
 test('episode end: auto-next plays the next episode; with it off (⋯ switch) it stops',async()=>{
  const ep=n2('n2-05'),last=ep.sentences.length-1;
+ store.resetRadioProgressForTest({'n2-06':{pos:2,furthest:3,at:1}});
  mockPlayer.state=playingAt(ep,last);let tree=await mount(el());
  await update(tree,snap({endReason:'finished'}));
  expect(store.radioProgressState()['n2-05'].furthest).toBe(ep.sentences.length);
- expect(mockPlayer.start).toHaveBeenCalledWith(n2('n2-06').sentences,expect.anything(),0);
+ expect(mockPlayer.start).toHaveBeenCalledWith(n2('n2-06').sentences,expect.anything(),2);
  await renderer.act(async()=>tree.unmount());
  mockPlayer.start.mockClear();
  mockPlayer.state=playingAt(ep,last);tree=await mount(el());
@@ -205,7 +207,7 @@ test('repeat: 한 편 반복 plays the same episode again from the start; 목록
  const {radioCollections}=require('../features/routine/radioPodcast');
  const col=radioCollections(programs()).find((c:any)=>c.episodes.some((e:any)=>e.id==='n2-05'));
  const end=col.episodes[col.episodes.length-1],first=col.episodes[0];
- store.resetRadioProgressForTest({[first.id]:{pos:0,furthest:first.sentences.length,at:1}}); // 다 들은 첫 회차도 처음부터
+ store.resetRadioProgressForTest({[first.id]:{pos:2,furthest:3,at:1}});
  mockPlayer.state=playingAt(end,end.sentences.length-1);tree=await mount(el());
  await press(byLabel(tree,'대기열 열기'));
  const queueRepeat=()=>byLabel(tree,'반복');

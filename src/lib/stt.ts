@@ -70,7 +70,7 @@ export async function startLive(onPartial: (text: string) => void, language = "k
   liveListeners.push(
     onSpeech("result", (e: SpeechEvent) => {
       const t: string =
-        e?.results?.map((r: { transcript?: string }) => r?.transcript ?? "").join("") ?? "";
+        e?.results?.[0]?.transcript ?? "";
       if (e?.isFinal) {
         liveCommitted = `${liveCommitted}${liveCommitted && t ? " " : ""}${t}`;
         liveShown = liveCommitted;

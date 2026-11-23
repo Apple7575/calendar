@@ -57,7 +57,7 @@ function finished(id:string,total:number){
  // 반복(#BWBS4): 한 편 반복 = 같은 회차 처음부터, 목록 반복 = 마지막 회차 다음은 첫 회차(nextAfterFinish).
  const col=collections.find(c=>c.episodes.some(e=>e.id===id)),settings=radioSettingsState(),next=col?nextAfterFinish(col,id,settings):undefined;
  if(!next||!canStart){if(state.sleep.kind!=='off')set({sleep:SLEEP_OFF});return}
- const from=next.id===id?0:resumeIndex(next,radioProgressState());
+ const from=next.id===id||settings.repeat==='all'?0:resumeIndex(next,radioProgressState());
  set({handoff:next.id});
  later(()=>{void startLongRadio(next.sentences,resolver,from).catch(()=>{}).finally(()=>{if(state.handoff===next.id)set({handoff:null})})});
 }

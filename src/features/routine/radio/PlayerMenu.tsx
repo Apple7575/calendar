@@ -10,7 +10,7 @@ type IconName=React.ComponentProps<typeof Icon>['name'];
 export type PlayerMenuActions={
  onSaveWord?:()=>void;onShadow?:()=>void;onTranscript?:()=>void;
  onMarkDone?:()=>void;onOpenEpisode?:()=>void;onOpenProgram?:()=>void;onWordPrep?:()=>void;
- onClosePlayer?:()=>void;
+ onClosePlayer?:()=>void;onDeleteEpisode?:()=>void;
 };
 const FG='#FFFFFF',LINE='rgba(255,255,255,0.18)';
 /** 전체 플레이어 ⋯ 메뉴의 위 끝: 안전 영역 아래 49(시안 phone top 96 − 상태 막대 47). */
@@ -33,6 +33,7 @@ export function PlayerMenu({open,onClose,anchor,title,actions,autoNext,onAutoNex
    <Pressable accessibilityRole="button" accessibilityLabel="반복" accessibilityValue={{text:repeatLabel(repeat)}} accessibilityHint="누를 때마다 끔, 한 편 반복, 목록 반복으로 바뀌어요" onPress={()=>onRepeat(nextRepeat(repeat))} style={({pressed})=>[s.item,{opacity:pressed?.6:1}]}>
     <Icon name={repeat==='off'?'repeat-outline':'repeat'} size={20} color={repeat==='off'?FG:PODCAST_PURPLE.dark.primary}/><Text style={[s.itemText,{flex:1}]}>반복</Text><Text style={[s.value,repeat==='off'?null:{color:PODCAST_PURPLE.dark.primary}]}>{repeatShort(repeat)}</Text>
    </Pressable>
+   {item('이 회차 지우기','trash-outline',actions.onDeleteEpisode,true)}
    {item('플레이어 닫기','close',actions.onClosePlayer,true)}
   </View>
  </GlassPopover>;

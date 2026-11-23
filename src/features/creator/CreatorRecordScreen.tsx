@@ -7,7 +7,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import type {RootStackParamList} from '../../navigation/types';
 import {clock,clock2,lineAt,linePieces,marksUpTo,paceLabel,positionForUnits,promptLines,readAloudMarks,readFrontier,scriptText,estimateSeconds,shouldSwitchToTime,SIZE_RANGE,SPM_RANGE,
- SHORTS_MAX_SECONDS,speechUnits,syllablesPerMinute,takeStats,timedUnits,unitsBefore,type ReadMarks,type TakeStats} from './creatorModel';
+ speechUnits,syllablesPerMinute,takeStats,timedUnits,unitsBefore,type ReadMarks,type TakeStats} from './creatorModel';
 import {addTake,setPrefs,useCreator} from './creatorStore';
 import {creatorSpeechModule,createFollowListener,FOLLOW_REASON,type FollowListener} from './creatorSpeech';
 import {deleteCacheFile,openSettings,requestPhotoAddOnly,restorePlaybackAudio,saveVideoToPhotos,stopOtherAudio} from './creatorDevice';
@@ -19,9 +19,9 @@ type Mode='voice'|'time'|'manual';
 type Pending={uri:string;seconds:number;stats:TakeStats};
 /** 녹화 시작 뒤 음성 인식을 켜기까지 기다리는 시간(카메라가 마이크를 먼저 잡게). */
 export const SPEECH_DELAY_MS=300;
-const TICK_MS=250,MAX_SECONDS=SHORTS_MAX_SECONDS;
+const TICK_MS=250;
 
-/** 시안 4·5: 앞 카메라 위에 대본(프롬프터), 아래에 설정과 촬영 버튼. 세로 고정, 최대 60초. */
+/** 앞 카메라 위에 대본(프롬프터), 아래에 설정과 촬영 버튼. */
 export function CreatorRecordScreen({navigation,route}:Props){
  const insets=useSafeAreaInsets(),{state,ready}=useCreator();
  const script=state.scripts.find(s=>s.id===route.params.scriptId);
@@ -93,7 +93,7 @@ export function CreatorRecordScreen({navigation,route}:Props){
   const l=listener.current;listener.current=null;
   if(discard.current){l?.cancel();await deleteCacheFile(uri);return}
   setPhase('saving');
-  const seconds=Math.min(MAX_SECONDS,Math.round((Date.now()-recStart.current-camPaused.current-(camPausedAt.current!==null?Date.now()-camPausedAt.current:0))/1000));
+  const seconds=Math.max(0,Math.round((Date.now()-recStart.current-camPaused.current-(camPausedAt.current!==null?Date.now()-camPausedAt.current:0))/1000));
   const got=l?await l.stop():{text:'',segments:[]};
   await restorePlaybackAudio();
   const followMode:TakeStats['followMode']=modeRef.current;
@@ -118,7 +118,7 @@ export function CreatorRecordScreen({navigation,route}:Props){
   const first:Mode=prefs.follow==='manual'?'manual':'voice';modeRef.current=first;setMode(first);
   setPhase('recording');
   let promise:Promise<{uri:string}|undefined>;
-  try{promise=c.recordAsync({maxDuration:MAX_SECONDS})}catch{setPhase('failed');setError('녹화를 시작하지 못했어요. 닫았다가 다시 열어 주세요.');return}
+  try{promise=c.recordAsync()}catch{setPhase('failed');setError('녹화를 시작하지 못했어요. 닫았다가 다시 열어 주세요.');return}
   setTimeout(()=>{void startSpeech()},SPEECH_DELAY_MS);
   promise.then(res=>finish(res?.uri)).catch(()=>{listener.current?.cancel();listener.current=null;if(alive.current&&!discard.current){setPhase('failed');setError('녹화가 멈췄어요. 다시 찍어 주세요.')}});
  }

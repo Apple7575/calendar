@@ -26,7 +26,7 @@ export function carryText(c:Carry,today:string){
 /** A read-only history: no ledger entries or receipts are created here. */
 export function WalletPenaltyDetails({data,dayKey,native,todayInTimeline=false}:{data:RoutineData;dayKey:string;native:ScreenTimeStatus|null;/** 11/19 B안: 오늘 벌점 줄은 위 '오늘' 목록에 이미 있어 여기서는 넘어온 까닭·차이만 둔다. */todayInTimeline?:boolean}){
  const details=walletPenaltyDetails(data,dayKey,native),past=pastPenaltyDays(data,dayKey);
- const today=todayInTimeline?!!details.carriedMinutes||(details.mismatch&&details.unexplainedMinutes===0):details.rows.length>0||!!details.nativeMinutes||!!details.carriedMinutes;
+ const today=details.previousEmergencyMinutes>0||(todayInTimeline?!!details.carriedMinutes||(details.mismatch&&details.unexplainedMinutes===0):details.rows.length>0||!!details.nativeMinutes||!!details.carriedMinutes);
  if(!today&&!past.length)return null;
  const c=details.carry;
  return <CardView>
@@ -37,9 +37,9 @@ export function WalletPenaltyDetails({data,dayKey,native,todayInTimeline=false}:
    {todayInTimeline?null:details.rows.map((row,index)=><PenaltyLine key={row.kind+':'+row.id+':'+index} row={row}/>)}
    {!todayInTimeline&&details.unexplainedMinutes>0?<Copy>{`기기 합계 중 세부 미확인 ${details.unexplainedMinutes}분`}</Copy>:null}
    {details.mismatch&&details.unexplainedMinutes===0?<Copy>{`앱 기록 합계 ${details.recordedMinutes}분과 기기 합계가 달라요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
-   {details.carriedMinutes===undefined?<Copy>어제에서 넘어온 분은 기기 확인 중</Copy>:details.carriedMinutes>0?<View style={{gap:1}}>
-    <Copy>{`어제에서 넘어온 부족분 ${details.carriedMinutes}분 · 오늘 벌점과 별도예요`}</Copy>
-    {c?carryText(c,dayKey).map(line=><Copy key={line} muted size={12}>{line}</Copy>):<Copy muted size={12}>어제 쓴 시간 기록이 없어 왜 넘어왔는지 다시 계산하지 못했어요.</Copy>}
+   {details.carriedMinutes===undefined?<Copy>어제에서 넘어온 분은 기기 확인 중</Copy>:details.carriedMinutes>0||details.previousEmergencyMinutes>0?<View style={{gap:1}}>
+    <Copy>{details.previousEmergencyMinutes>0?`어제 긴급 해제 벌점 ${details.previousEmergencyMinutes}분 · 오늘로 넘어온 부족분 ${details.carriedMinutes}분`:`어제에서 넘어온 부족분 ${details.carriedMinutes}분 · 오늘 벌점과 별도예요`}</Copy>
+    {c?carryText(c,dayKey).map(line=><Copy key={line} muted size={12}>{line}</Copy>):<Copy muted size={12}>어제 쓴 시간 기록이 없어 부족분을 다시 계산하지 못했어요.</Copy>}
     {c&&c.carried!==details.carriedMinutes?<Copy muted size={12}>{`폰 계산은 ${details.carriedMinutes}분, 앱 기록으로 다시 계산하면 ${c.carried}분이에요. 원인은 아직 확인하지 못했어요.`}</Copy>:null}
    </View>:null}
   </View>:null}

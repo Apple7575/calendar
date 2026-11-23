@@ -1,4 +1,4 @@
-import {FULL,getDay,morningWords,morningWordTarget,routineDay,RoutineData,studyProgress} from './routineModel';
+import {getDay,morningRewardLevel,morningWords,morningWordTarget,routineDay,RoutineData,studyProgress} from './routineModel';
 import {addDays} from './dateUtils';
 import {eveningSteps} from './dailyPlan';
 import {streakWithRescue} from './streaks';
@@ -14,7 +14,7 @@ export function routineActivities(data:RoutineData,key:string):RoutineActivity[]
  const eveningStatus:ActivityStatus=checks.some(Boolean)?evening.length>0&&evening.every((_,i)=>checks[i])?'full':minimum.length>0&&minimum.every(i=>checks[i])?'min':'progress':'none';
  const sessions=(data.bookSessions??[]).filter(s=>routineDay(new Date(s.completedAt))===key);
  return [
-  {id:'morning',title:'아침 루틴',status:paidStatus(day.paid.morning,10,day.morning.some(Boolean))},
+  {id:'morning',title:'아침 루틴',status:morningRewardLevel(day)??(day.morning.some(Boolean)?'progress':'none')},
   {id:'words',title:'단어 학습',status:day.wordRewards?(studyProgress(day).full?'full':studyProgress(day).min?'min':day.responses>0?'progress':'none'):paidStatus(day.paid.words,20,day.responses>0)},
   {id:'gym',title:'운동',status:paidStatus(day.paid.gym,30)},
   {id:'evening',title:'저녁 루틴',status:eveningStatus},
@@ -41,7 +41,7 @@ export const STREAK_RESCUE={morningWordsTimes:2,focusMinutes:50} as const;
 /** Full morning, twice its words (or every word left, as the morning itself allows), and the doubled focus time. Nothing is saved: it is read from the day's records. */
 export function streakRescueNeeds(data:RoutineData,key:string){
  const {done,available}=morningWords(data,key,'full'),words=Math.min(morningWordTarget(data,key,'full')*STREAK_RESCUE.morningWordsTimes,done+available);
- const morning=getDay(data,key).paid.morning>=FULL.morning,minutes=Math.floor(focusSecondsOnDay(data,key)/60);
+ const morning=morningRewardLevel(getDay(data,key))==='full',minutes=Math.floor(focusSecondsOnDay(data,key)/60);
  return [
   {id:'morning' as const,done:morning?1:0,target:1,met:morning},
   {id:'words' as const,done,target:words,met:done>=words},

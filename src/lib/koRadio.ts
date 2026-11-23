@@ -29,6 +29,9 @@ const KO_CHARS_PER_SECOND=5;
 // ---- 번들 회차(다른 팀원이 assets/radio/ko-<주제>-NN/에 만들어 넣는다) ----
 export type KoBundledLine={speaker:KoSpeaker;text:string;/** require('../ko-habit-01/s001.mp3') */audio:number};
 export type KoBundledEpisode={id:string;topic:KoTopicId;n:number;title:string;summary:string[];lines:KoBundledLine[]};
+/** Load the bundled audio references only when radio needs them. */
+export const bundledKoEpisodes=():readonly KoBundledEpisode[]=>
+ (require('../../assets/radio/ko/koRadioEpisodes') as typeof import('../../assets/radio/ko/koRadioEpisodes')).KO_BUNDLED_EPISODES;
 
 // ---- 기기에서 만든 회차 ----
 export type KoKind='topic'|'news'|'headline'|'link';

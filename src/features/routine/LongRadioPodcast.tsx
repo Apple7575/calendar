@@ -15,9 +15,8 @@ import {collectionOf,radioCollections} from './radioPodcast';
 import {linkEpisodeProgram,type LinkCreateLang} from '../../lib/linkRadio';
 import {deleteLinkEpisode,useLinkRadio} from '../../lib/linkRadioStore';
 import {LinkRadioCreate} from './LinkRadioCreate';
-import {koBundledProgram,koEpisodeProgram} from '../../lib/koRadio';
-import {cleanupKoRadio,useKoRadio} from '../../lib/koRadioStore';
-import {KO_BUNDLED_EPISODES} from '../../../assets/radio/ko/koRadioEpisodes';
+import {bundledKoEpisodes,koBundledProgram,koEpisodeProgram} from '../../lib/koRadio';
+import {cleanupKoRadio,deleteKoEpisode,useKoRadio} from '../../lib/koRadioStore';
 import {KoEpisodeExtras,KoLibrarySection,KoProgramBefore,KoStorageView} from './KoRadioPanels';
 import {FeatureBoundary} from './FeatureBoundary';
 import {RadioShadowing} from './RadioShadowing';
@@ -41,7 +40,8 @@ import {Copy,Link,Notice,Page} from './ui';
 
 type Browse='library'|'program'|'episode'|'create'|'ko-storage';
 /** 앱에 든 한국어 라디오 회차(다른 팀원이 assets/radio/ko-*에 넣는다). */
-const KO_BUNDLED=KO_BUNDLED_EPISODES.map(koBundledProgram);
+let bundledPrograms:LongProgram[]|undefined;
+const koBundledPrograms=()=>bundledPrograms??=bundledKoEpisodes().map(koBundledProgram);
 type PlayerView='listen'|'queue'|'transcript'|'shadow';
 const resolver=LONG_RADIO_FAKE?fakeLongResolver:realLongResolver;
 const FOCUS_BUSY='공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.';
@@ -56,9 +56,17 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const loading=useStartLoading(radio);
  const playbackError='error' in radio&&typeof radio.error==='string'?radio.error:'';
  const link=useLinkRadio(),ko=useKoRadio(),{autoNext,repeat}=useRadioSettings();
+ const [bundledReady,setBundledReady]=useState(()=>!!bundledPrograms||radio.status!=='idle');
+ useEffect(()=>{
+  if(bundledReady)return;
+  // Give the library a frame before evaluating every bundled audio reference.
+  let loadFrame=0;
+  const paintFrame=requestAnimationFrame(()=>{loadFrame=requestAnimationFrame(()=>setBundledReady(true))});
+  return ()=>{cancelAnimationFrame(paintFrame);if(loadFrame)cancelAnimationFrame(loadFrame)};
+ },[bundledReady]);
  // 기본 회차 + 다 만든 링크 라디오 회차. 만드는 중인 회차는 프로그램 화면에 "이어서 만들기"로만 보인다.
  // 한국어 라디오: 번들 회차 + 다 만든 회차. 만드는 중인 회차는 그 프로그램 화면 위에만 보인다.
- const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram),...KO_BUNDLED,...ko.episodes.filter(e=>e.status==='ready').map(koEpisodeProgram)],[link.episodes,ko.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
+ const programs=useMemo(()=>[...longRadioPrograms(),...link.episodes.filter(e=>e.status==='ready').map(linkEpisodeProgram),...(bundledReady?koBundledPrograms():[]),...ko.episodes.filter(e=>e.status==='ready').map(koEpisodeProgram)],[bundledReady,link.episodes,ko.episodes]),collections=useMemo(()=>radioCollections(programs,link.programs),[programs,link.programs]),canStart=radioCanStart(data);
  const [editId,setEditId]=useState<string|undefined>(),[createLang,setCreateLang]=useState<LinkCreateLang|undefined>(),[confirmDelete,setConfirmDelete]=useState(false);
  const active=radio.status==='idle'?undefined:programs.find(p=>p.sentences.some(s=>s.audio&&s.audio===radio.sentence?.audio));
  const [browse,setBrowse]=useState<Browse>('library'),[collectionId,setCollectionId]=useState(collections[0]?.id),[selectedId,setSelectedId]=useState(programs[0]?.id);
@@ -124,6 +132,15 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
  const captureWord=(program:LongProgram,index:number,pick?:RadioTextRange|'whole')=>{if(program.lang==='ko')return;setFollow(false);setCapture({program,index,pick})};
  const openShadow=()=>void act(async()=>{await pauseLongRadio();setView('shadow')});
  const closePlayer=()=>void act(async()=>{await stopNow();setExpanded(false)});
+ const canDeleteEpisode=(p:LongProgram)=>link.episodes.some(e=>e.id===p.id)||ko.episodes.some(e=>e.id===p.id);
+ const deleteEpisode=(p:LongProgram)=>void act(async()=>{
+  if(!canDeleteEpisode(p))return;
+  if(active?.id===p.id)await stopNow();
+  setBrowse('program');
+  const removed=link.episodes.some(e=>e.id===p.id)?await deleteLinkEpisode(p.id):await deleteKoEpisode(p.id);
+  if(!removed){setBrowse('episode');setError('회차를 지우지 못했어요. 다시 시도해 주세요.');return}
+  setConfirmDelete(false);
+ });
  // 대본 줄에는 늘 같은 함수를 넘긴다. 그래야 문장이 바뀔 때 지금 줄과 직전 줄만 다시 그린다(전체 다시 그리기 = 버벅임).
  const rowLatest=useRef({playFrom,captureWord,playing});rowLatest.current={playFrom,captureWord,playing};
  const rowSeek=useCallback((at:number)=>{const r=rowLatest.current;if(r.playing)r.playFrom(r.playing,at)},[]);
@@ -143,6 +160,7 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
    onOpenProgram:onProgram?undefined:leave(()=>openProgram(p)),
    onWordPrep:here?undefined:leave(()=>choose(p)),
    onClosePlayer:active?.id===p.id?closePlayer:undefined,
+   onDeleteEpisode:canDeleteEpisode(p)?leave(()=>{choose(p);setConfirmDelete(true)}):undefined,
   };
   if(!m.inPlayer||!playing)return {...base,...(p.lang==='ko'?{onWordPrep:undefined}:{}),onTranscript:()=>start(p,true)};
   const at=Math.max(0,Math.min(radio.index,p.sentences.length-1));
@@ -162,9 +180,9 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
   return <Page title={title} showHeader={false} footer={behind?undefined:mini} floatingFooter>
    {behind?null:menuEl}
    {browse==='library'?<LibraryView programs={programs} collections={collections} progress={progress} isPlaying={isPlaying} disabled={!canStart} notice={notice(true)} onClose={onClose} onCreate={()=>openCreate()} onOpenEpisode={choose} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onPlay={play} onMore={(p,a)=>openMenu(p,a)}
-    koSection={<FeatureBoundary name="ko-radio" fallback={null}><KoLibrarySection collections={collections} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onOpenStorage={()=>setBrowse('ko-storage')}/></FeatureBoundary>}/>
+    koSection={<FeatureBoundary name="ko-radio" fallback={null}><KoLibrarySection collections={collections} loading={!bundledReady} onOpenProgram={id=>{setCollectionId(id);setBrowse('program')}} onOpenStorage={()=>setBrowse('ko-storage')}/></FeatureBoundary>}/>
    :browse==='ko-storage'?<KoStorageView progress={progress} onBack={()=>setBrowse('library')}/>
-   :browse==='program'&&collection?<ProgramView collection={collection} progress={progress} isPlaying={isPlaying} disabled={!canStart} onBack={()=>back()} onPlay={play} onOpenEpisode={choose} onMore={(p,a)=>openMenu(p,a)}
+   :browse==='program'&&collection?<ProgramView key={collection.id} collection={collection} progress={progress} isPlaying={isPlaying} disabled={!canStart} onBack={()=>back()} onPlay={play} onOpenEpisode={choose} onMore={(p,a)=>openMenu(p,a)}
     before={collection.ko?<>{notice(true)}<KoProgramBefore collection={collection} onCreateLink={()=>openCreate(undefined,'ko')}/></>:<>{notice(true)}{collection.link?<PillButton secondary icon="add" label="링크로 새 라디오 만들기" onPress={()=>openCreate()}/>:null}
      {link.episodes.filter(e=>e.status!=='ready'&&(collection.id==='n2'||collection.link)&&e.program===collection.id).map(e=><View key={e.id} style={[s.episode,{borderColor:c.border}]}>
       <Copy muted size={12}>{link.progress[e.id]&&!link.progress[e.id].error?`만드는 중 · ${link.progress[e.id].done} / ${link.progress[e.id].total}`:'편집 중'}</Copy>
@@ -173,8 +191,9 @@ export function LongRadioPodcast({onClose}:{onClose:()=>void}){
      </View>)}</>}
     empty={<Copy muted>{collection.ko?'아직 회차가 없어요. 위에서 새 회차를 만들어 보세요.':'아직 없어요. 위의 링크로 새 라디오 만들기로 영상 링크를 붙여 만들어요.'}</Copy>}/>
    :selected?<EpisodeDetailView program={selected} programName={programName(selected)} progress={progress} playing={isPlaying(selected.id)} disabled={!canStart} onBack={()=>back()} onPlay={()=>play(selected)} onMore={a=>openMenu(selected,a)} notice={notice(true)}>
-    {selected.lang==='ko'?<KoEpisodeExtras id={selected.id} onDeleted={()=>setBrowse('program')}/>:<LongRadioWordPrep program={selected}/>}
-    {selected.link?confirmDelete?<View style={s.between}><Copy muted>이 회차와 음성을 지울까요?</Copy><Link label="지우기" onPress={()=>{void deleteLinkEpisode(selected.id);setConfirmDelete(false);setBrowse('program')}}/></View>:<Link muted label="이 회차 지우기" onPress={()=>setConfirmDelete(true)}/>:null}
+    {canDeleteEpisode(selected)&&confirmDelete?<View style={s.between}><Copy muted>이 회차와 음성을 지울까요?</Copy><Link label="취소" onPress={()=>setConfirmDelete(false)}/><Link label="지우기" onPress={()=>deleteEpisode(selected)}/></View>:null}
+    {selected.lang==='ko'?!confirmDelete?<KoEpisodeExtras id={selected.id} onDelete={()=>setConfirmDelete(true)}/>:null:<LongRadioWordPrep program={selected}/>}
+    {selected.link&&!confirmDelete?<Link muted label="이 회차 지우기" onPress={()=>setConfirmDelete(true)}/>:null}
    </EpisodeDetailView>:null}
   </Page>;
  };

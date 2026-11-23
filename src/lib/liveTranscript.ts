@@ -30,7 +30,8 @@ export function continuousListen({start,stop,on,onText,onStopped,restartMs=RESTA
  const give=(reason:'denied'|'silent'|'failed')=>{stoppedAt??=now();finish();onStopped(reason)};
  const listeners=[
   on('result',e=>{
-   const text:string=e?.results?.map((r:{transcript?:string})=>r?.transcript??'').join('')??'';
+   // Recognition results are alternatives for the same speech segment.
+   const text:string=e?.results?.[0]?.transcript??'';
    if(text)empty=0;
    transcript.heard(text,!!e?.isFinal);
    if(!stopping)onText(transcript.text());

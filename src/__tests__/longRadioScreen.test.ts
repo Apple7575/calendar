@@ -3,12 +3,14 @@ import React from 'react';
 import {Text,TextInput,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
+jest.setTimeout(WARM_TIMEOUT);
+jest.mock('../../assets/radio/ko/koRadioEpisodes',()=>({KO_BUNDLED_EPISODES:[]}));
 jest.mock('../lib/supabase',()=>({supabase:{}}));
 jest.mock('expo-blur',()=>{const R=require('react'),{View}=require('react-native');return {BlurView:({children}:any)=>R.createElement(View,null,children)}});
 jest.mock('expo-linear-gradient',()=>{const R=require('react'),{View}=require('react-native');return {LinearGradient:({children}:any)=>R.createElement(View,null,children)}});
 jest.mock('@expo/vector-icons',()=>({Ionicons:()=>null}));
 jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
-jest.mock('../theme/ThemeContext',()=>({ThemeOverride:({children}:any)=>children,useTheme:()=>({colors:{text:'#000',primary:'#0a0',primarySoft:'#cfc',border:'#ccc',card:'#fff',surface:'#fff',textMuted:'#666'}})}));
+jest.mock('../theme/ThemeContext',()=>{const {THEMES}=require('../theme/themes');return {ThemeOverride:({children}:any)=>children,useTheme:()=>THEMES[0]}});
 jest.mock('../features/routine/ui',()=>{
  const R=require('react'),{Text,View}=require('react-native');
  const box=({children}:any)=>R.createElement(View,null,children);
@@ -57,7 +59,12 @@ test('library exposes N2 and original N3 collections; program and episode naviga
  expect(byLabel(tree,'라디오 닫기')).toBeTruthy();
  await press(byLabel(tree,'일본어 긴 라디오 · N2 프로그램 소개'));
  const n2=require('../lib/longRadio').longRadioPrograms().filter((p:any)=>p.id.startsWith('n2-'));
- for(const p of n2)expect(byLabel(tree,`${p.title} 회차 상세`)).toBeTruthy();
+ for(const p of n2.slice(0,20))expect(byLabel(tree,`${p.title} 회차 상세`)).toBeTruthy();
+ for(let shown=20;shown<n2.length;shown+=20){
+  expect(byLabel(tree,`${n2[shown].title} 회차 상세`)).toBeUndefined();
+  await press(byText(tree,`회차 더 보기 · ${shown}/${n2.length}편`));
+  expect(byLabel(tree,`${n2[shown].title} 회차 상세`)).toBeTruthy();
+ }
  await press(byLabel(tree,`${n2[8].title} 회차 상세`));
  expect(texts(tree).join(' ')).toContain(n2[8].title);expect(tree.root.findAll((n:any)=>n.props.accessibilityLabel===`${n2[8].title} 표지`).length).toBeGreaterThan(0);
  expect(mockPlayer.start).not.toHaveBeenCalled();expect(mockPlayer.seek).not.toHaveBeenCalled();

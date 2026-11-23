@@ -31,6 +31,14 @@ describe('joining what was heard',()=>{
 });
 
 describe('going past Apple\'s one minute limit',()=>{
+ test('uses the first recognition alternative without appending other guesses',()=>{
+  const s=fakeSpeech(),onText=jest.fn();
+  const listener=continuousListen({start:s.module.start,stop:s.module.stop,on:s.on,onText,onStopped:jest.fn()});
+  s.fire('result',{isFinal:true,results:[{transcript:'One sentence'},{transcript:'One sentence.'}]});
+  expect(onText).toHaveBeenLastCalledWith('One sentence');
+  expect(listener.text()).toBe('One sentence');
+  void listener.stop();
+ });
  test('when the task ends by itself it starts again and the text carries on',()=>{
   const s=fakeSpeech(),onText=jest.fn(),l=continuousListen({start:s.module.start,stop:s.module.stop,on:s.on,onText,onStopped:jest.fn()});
   expect(s.module.start).toHaveBeenCalledTimes(1);

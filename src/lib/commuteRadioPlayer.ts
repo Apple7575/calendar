@@ -15,21 +15,23 @@ let status:RadioStatus='idle',index=0,queue:RadioStep[]=[],notes:ReadonlyMap<str
 let clip:AudioType.Sound|null=null,keep:AudioType.Sound|null=null,between=false,run=0,rate=1,loading=false,error:string|null=null,keepFailed=false;
 let commands:Promise<void>=Promise.resolve();
 let content:RadioContent='both';
+let repeat=false,finishedClipThisPass=false;
 let sessionActive=false;
 let media:RadioMediaSession|null=null,mediaPlaying=false;
 let watchdog:ReturnType<typeof setInterval>|null=null,lastProgress=0,lastPosition=-1,reloadOnResume=false;
 export const RADIO_STALL_MS=6000;
 let keepSource:Source=require('../../assets/sounds/noise/white.m4a');
 const listeners=new Set<()=>void>();
-export type RadioSnapshot={status:RadioStatus;index:number;total:number;card:number;cards:number;step:RadioStep|null;rate:number;content:RadioContent;loading:boolean;error:string|null;keepFailed:boolean};
-let snapshot:RadioSnapshot={status,index,total:0,card:0,cards:0,step:null,rate,content,loading,error,keepFailed};
+export type RadioSnapshot={status:RadioStatus;index:number;total:number;card:number;cards:number;step:RadioStep|null;rate:number;content:RadioContent;repeat:boolean;loading:boolean;error:string|null;keepFailed:boolean};
+let snapshot:RadioSnapshot={status,index,total:0,card:0,cards:0,step:null,rate,content,repeat,loading,error,keepFailed};
 export function radioCardPlace(steps:readonly RadioStep[],at:number){const seen=new Set<string>();let card=0;steps.forEach((s,i)=>{seen.add(s.noteId);if(i<=at)card=seen.size});return {card,cards:seen.size}}
 function changed(){
- snapshot={status,index,total:queue.length,...radioCardPlace(queue,index),step:queue[index]??null,rate,content,loading,error,keepFailed};
+ snapshot={status,index,total:queue.length,...radioCardPlace(queue,index),step:queue[index]??null,rate,content,repeat,loading,error,keepFailed};
  media?.update({status,playing:mediaPlaying,loading,title:queue[index]?.front??'통근 라디오',episode:`통근 라디오 · ${index+1}/${queue.length}`,index,total:queue.length,rate});
  listeners.forEach(fn=>fn());
 }
 export const radioState=()=>snapshot;
+export function setRadioRepeat(value:boolean){repeat=value;changed()}
 export function subscribeRadio(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn)}}
 /** Serialize native commands: a late pause cannot silence a newer resume. */
 function command(task:()=>Promise<void>){const work=commands.catch(()=>{}).then(task);commands=work;return work}
@@ -73,6 +75,7 @@ function watch(sound:AudioType.Sound,_at:number,token:number){
   if(s.isLoaded&&typeof s.isPlaying==='boolean'){mediaPlaying=s.isPlaying;changed()}
   if(s.isLoaded&&(s.positionMillis!==lastPosition||s.isBuffering)){lastPosition=s.positionMillis;lastProgress=Date.now()}
   if(s.isLoaded?s.didJustFinish:!!s.error){
+   if(s.isLoaded)finishedClipThisPass=true;
    stopWatchdog();sound.setOnPlaybackStatusUpdate(null);clip=null;between=true;mediaPlaying=false;loading=true;changed();void unload(sound);
    setTimeout(()=>{if(token===run&&status==='playing')void command(()=>playFrom(index+1,token))},RADIO_GAP_MS);
   }else if(s.isLoaded&&!loading&&!s.isPlaying&&!s.isBuffering&&s.shouldPlay===false){void pauseRadio()}
@@ -90,11 +93,15 @@ async function playFrom(start:number,token:number){
    const result=await sound.playAsync();if(token!==run)return;mediaPlaying=!!(result?.isLoaded&&result.isPlaying);loading=false;error=null;reloadOnResume=false;startWatchdog(sound,token);changed();return;
   }catch{failed=true;if(clip===sound)clip=null;await unload(sound)}
  }
- if(token===run){status='idle';queue=[];index=0;loading=false;between=false;if(failed)error='녹음을 재생하지 못했어요. 다시 시작해 주세요.';await clearSounds();await alive(false);changed()}
+ if(token!==run)return;
+ // A pass can end after skipping an unavailable tail. Only loop if something actually finished.
+ if(repeat&&finishedClipThisPass){finishedClipThisPass=false;return playFrom(0,token)}
+ status='idle';queue=[];index=0;loading=false;between=false;if(failed)error='녹음을 재생하지 못했어요. 다시 시작해 주세요.';await clearSounds();await alive(false);changed();
 }
 /** Listening does not change study progress or rewards. */
 export function startRadio(steps:RadioStep[],byNote:ReadonlyMap<string,JapaneseNote>,keepalive:Source=require('../../assets/sounds/noise/white.m4a'),options:{content?:RadioContent}={}){
  content=options.content??'both';
+ finishedClipThisPass=false;
  const token=++run;stopWatchdog();media?.clear();media=steps.length?createRadioMediaControls('commute-radio',{
   play:()=>mediaTransport(resumeRadio,'playing'),pause:()=>mediaTransport(pauseRadio,'paused'),
   next:()=>mediaTransport(()=>seekRadio(index+1),'playing'),previous:()=>mediaTransport(()=>seekRadio(index-1),'playing'),stop:()=>mediaTransport(stopRadio,'idle')}):null;

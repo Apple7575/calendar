@@ -9,14 +9,23 @@ import {StudyCardSurface} from './StudyCardSurface';
 import {LAPSE_MIN,lapseCount,MemoryPictureId,wordMemoImage,wordMemoText} from '../../lib/lapseWords';
 import {MemoryPicture} from './MemoryPicture';
 import {FixedNotice} from './FixedNotice';
+import {MoreJapaneseExamples} from './MoreJapaneseExamples';
 import {VerbPairLine} from './VerbPairLine';
+import {studyExampleMatch} from '../../lib/studyExampleHighlight';
+
+function ExampleText({sentence,word,accent}:{sentence:string;word:string;accent:string}){
+ const match=studyExampleMatch(sentence,word);
+ if(!match)return <>{sentence}</>;
+ const {start,length}=match;
+ return <>{sentence.slice(0,start)}<Text style={{color:accent,fontWeight:'800'}}>{sentence.slice(start,start+length)}</Text>{sentence.slice(start+length)}</>;
+}
 
 /** details(11/19): 학습 화면 위에서 뺀 응답 횟수·다음 구간·오늘 합계 같은 줄. 카드 ⋯ → 자세히에서 보인다. */
-export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo,details:info}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean;onUndo?:()=>void;details?:string[]}) {
+export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo,details:info,exampleWords}:{word:Word;revealed:boolean;onReveal:()=>void;fill?:boolean;paused?:boolean;onUndo?:()=>void;details?:string[];exampleWords?:readonly Word[]}) {
   const {colors:c}=useTheme(),{height}=useWindowDimensions();const compact=height<760;
   const [extra,setExtra]=useState(false);
   const [details,setDetails]=useState(false),[hint,setHint]=useState(false);
-  const audio=useStudyAudio(word.fields,word.kind==='sentence'?'sentence':'word',revealed&&!paused);
+  const audio=useStudyAudio(word.fields,word.kind==='sentence'?'sentence':'word',revealed&&!paused,true,true);
   const audioButton=(kind:'word'|'sentence')=>{
     const source=kind==='word'?audio.wordSource:audio.sentenceSource;
     if(!revealed||source===null)return null;
@@ -41,12 +50,13 @@ export function StudyCard({word,revealed,onReveal,fill=false,paused=false,onUndo
       <Text testID="study-meaning" style={{color:c.text,fontSize:26,lineHeight:34,fontWeight:'700',letterSpacing:-0.5,textAlign:'center'}}>{word.back}</Text>
       {word.fields?.Sentence&&word.kind!=='sentence'?<Pressable testID="study-example-surface" accessibilityRole="button" accessibilityLabel="예문 영역 듣기" onPress={e=>{e.stopPropagation();void audio.play('sentence')}} style={{backgroundColor:c.inputBg,borderRadius:16,padding:14,gap:5}}>
         <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',height:30}}><Copy muted size={11}>예문</Copy>{audioButton('sentence')}</View>
-        <Text testID="study-sentence" style={{color:c.text,fontSize:16,lineHeight:24,fontWeight:'600'}}>{word.fields.Sentence}</Text>
+        <Text testID="study-sentence" style={{color:c.text,fontSize:16,lineHeight:24,fontWeight:'600'}}><ExampleText sentence={word.fields.Sentence} word={word.fields.Word||word.front} accent={c.success}/></Text>
         <Text testID="study-sentence-meaning" style={{color:c.textMuted,fontSize:14,lineHeight:21}}>{word.fields.Sentence_Meaning}</Text>
       </Pressable>:word.kind==='sentence'?<View style={{alignItems:'center'}}>{audioButton('sentence')}</View>:null}
       {wordMemoText(word)||wordMemoImage(word)?<View testID="study-word-memo" style={{borderRadius:14,paddingHorizontal:14,paddingVertical:10,backgroundColor:c.primarySoft,flexDirection:'row',gap:12,alignItems:'center'}}>{wordMemoImage(word)?<MemoryPicture testID="study-word-memo-picture" id={wordMemoImage(word) as MemoryPictureId} size={64}/>:null}<View style={{flex:1,gap:2}}><Copy muted size={11}>{wordMemoText(word)?'내 메모':'내 기억 그림'}</Copy>{wordMemoText(word)?<Copy size={14}>{wordMemoText(word)}</Copy>:null}</View></View>:null}
       <VerbPairLine word={word} paused={paused}/>
       <FixedNotice word={word}/>
+      {exampleWords?<MoreJapaneseExamples word={word} deckWords={exampleWords}/>:null}
       {word.fields?.Sentence_Reading||word.fields?.Grammar_Note||word.fields?.Hint?<Pressable accessibilityRole="button" accessibilityLabel="읽기·학습 메모" onPress={e=>{e.stopPropagation();setExtra(!extra)}} style={{minHeight:44,justifyContent:'center'}}><Copy muted size={12}>{extra?'학습 메모 접기':'읽기·학습 메모'}</Copy></Pressable>:null}
       {extra?<View style={{gap:6}}>{word.fields?.Sentence_Reading?<Copy muted size={13}>{word.fields.Sentence_Reading}</Copy>:null}{word.fields?.Grammar_Note?<Copy muted size={13}>{word.fields.Grammar_Note}</Copy>:null}{word.fields?.Hint?<Copy muted size={13}>{word.fields.Hint}</Copy>:null}</View>:null}
       {audio.sourceLoading?<Copy muted size={12}>음성을 준비하고 있어요…</Copy>:null}

@@ -18,17 +18,17 @@ test('finishing the steps alone does not finish the morning while cards are left
  expect(getDay(data,key).paid.morning).toBe(0);
 });
 
-test('10 finished cards complete the full morning with the same reward as before',()=>{
+test('10 finished cards complete the full morning with the full reward',()=>{
  let data=checkMorning(checkMorning(checkMorning(seed(20),key,'full',0),key,'full',1),key,'full',2);
  data=study(data,9);expect(getDay(checkMorning(data,key,'full'),key).paid.morning).toBe(0);
  data=study(data,10);expect(morningWords(data,key)).toMatchObject({done:10,met:true});
- expect(getDay(checkMorning(data,key,'full'),key).paid.morning).toBe(10);
+ expect(getDay(checkMorning(data,key,'full'),key).paid.morning).toBe(20);
 });
 
 test('cards studied before the steps count, so the last step finishes the morning',()=>{
  let data=study(seed(20),10);
  data=checkMorning(data,key,'min',0);expect(getDay(data,key).paid.morning).toBe(0);
- data=checkMorning(data,key,'min',1);expect(getDay(data,key).paid.morning).toBe(5);
+ data=checkMorning(data,key,'min',1);expect(getDay(data,key).paid.morning).toBe(10);
 });
 
 test('Again answers do not count as finished cards',()=>{
@@ -41,20 +41,20 @@ test('a small deck lowers the requirement instead of blocking the morning',()=>{
  expect(morningWords(data,key)).toMatchObject({required:3,reduced:true,met:false});
  data=study(data,3);
  expect(morningWords(data,key)).toMatchObject({done:3,required:3,met:true});
- expect(getDay(checkMorning(data,key,'min'),key).paid.morning).toBe(5);
+ expect(getDay(checkMorning(data,key,'min'),key).paid.morning).toBe(10);
 });
 
 test('no study cards at all never blocks the morning',()=>{
  expect(morningWords(emptyData(),key)).toMatchObject({required:0,met:true});
- expect(getDay(steps(emptyData()),key).paid.morning).toBe(5);
+ expect(getDay(steps(emptyData()),key).paid.morning).toBe(10);
  const paused=seed(5);paused.decks=paused.decks.map(d=>({...d,active:false}));
- expect(getDay(steps(paused),key).paid.morning).toBe(5);
+ expect(getDay(steps(paused),key).paid.morning).toBe(10);
 });
 
 test('a morning already paid is never taken back',()=>{
- let data=steps(emptyData());expect(getDay(data,key).paid.morning).toBe(5);
+ let data=steps(emptyData());expect(getDay(data,key).paid.morning).toBe(10);
  data=addDeck(data,'later',Array.from({length:12},(_,i)=>({front:`x${i}`,back:'뜻'})),'later',now);
- expect(getDay(checkMorning(data,key,'min'),key).paid.morning).toBe(5);
+ expect(getDay(checkMorning(data,key,'min'),key).paid.morning).toBe(10);
 });
 
 test("'오늘은 작게' needs 5 cards and still pays the small reward",()=>{
@@ -62,7 +62,7 @@ test("'오늘은 작게' needs 5 cards and still pays the small reward",()=>{
  expect(getDay(data,key).guidedLevels?.morning).toBe('min');
  expect(morningWords(data,key)).toMatchObject({target:MORNING_WORD_SMALL,required:5});
  data=study(data,4);expect(getDay(settleMorningWords(data,key),key).paid.morning).toBe(0);
- data=study(data,5);expect(getDay(settleMorningWords(data,key),key).paid.morning).toBe(5);
+ data=study(data,5);expect(getDay(settleMorningWords(data,key),key).paid.morning).toBe(10);
 });
 
 test('the weekly review rule (10·15·20) applies from the week after it was chosen, same as activeWeeklyRules',()=>{
@@ -81,12 +81,12 @@ test('finishing the cards on the study screen pays the morning without going bac
  expect(getDay(data,key).paid.morning).toBe(0);
  // Only study answers from here on, the way the provider's update runs them, never checkMorning.
  for(let i=0;i<10;i++)data=settleMorningWords(answerWord(data,key,`d:${i}`,Rating.Easy,now,3),key);
- expect(getDay(data,key).paid.morning).toBe(10);
+ expect(getDay(data,key).paid.morning).toBe(20);
 });
 
 test('settling leaves untouched data as the same object and never pays without the steps',()=>{
  const fresh=study(seed(20),10);
  expect(settleMorningWords(fresh,key)).toBe(fresh);
  const noLevel=withDay(study(seed(20),10),key,d=>({...d,morningPlan:DEFAULT_MORNING.map(s=>({...s})),morning:[true,true,false]}));
- expect(getDay(settleMorningWords(noLevel,key),key).paid.morning).toBe(5);
+ expect(getDay(settleMorningWords(noLevel,key),key).paid.morning).toBe(10);
 });

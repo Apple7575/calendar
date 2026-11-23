@@ -1,6 +1,7 @@
 import {recallBonus} from './recallReward';
 import {gradeBonusMinutes} from './wordGrade';
-import {Day,earned,contentBonus,focusBreakBonus,promiseBonus,reservationBonus,speakingBonus} from './routineModel';
+import {Day,earned,contentBonus,focusBreakBonus,japaneseRecitationBonus,promiseBonus,reservationBonus,speakingBonus} from './routineModel';
+import {pushupMinutes} from './pushupReward';
 import type {ScreenTimeStatus} from './screenTime';
 /**
  * W2-4 (BL-49): "지금 사용 가능 0분" right under minutes just earned says why when Screen Time is not connected yet.
@@ -48,5 +49,5 @@ export function walletShortfall(w:{current?:boolean;credited:number;used:number;
  * 빼기 줄은 폰이 알려 준 오늘 벌점(그만두기·긴급 해제·지키지 못한 약속)과 어제에서 넘어온 빚, 앱 안에서 본 영상 분이다. 표시만 하고 계산은 바꾸지 않는다.
  */
 export function walletRows(day:Day,native:ScreenTimeStatus|null):(readonly [string,number])[]{
- return [['아침 루틴',day.paid.morning],['오늘 단어 목표',day.paid.words],['운동',day.paid.gym],['추가 단어',day.bonus?.words??0],['이전 집중 공부',day.bonus?.book??0],['짧은 복습',day.bonus?.quick??0],['하루 순서 보너스',day.bonus?.order??0],['이전 자유 공부',day.bonus?.freeStudy??0],['집중 공부·계획',day.bonus?.handwriting??0],['집중 단계(휴식 때 받은 분)',focusBreakBonus(day)],['지킨 약속',promiseBonus(day)],['말하기',speakingBonus(day)],['콘텐츠 업로드',contentBonus(day)],['예약대로 시작',reservationBonus(day)],['단어 좋음·쉬움',gradeBonusMinutes(day)],['3줄 꺼내기',recallBonus(day)],['오늘 벌점',-(native?.penaltyMinutes??0)],['어제에서 넘어온 부족분',-(native?.debtMinutes??0)],...((native?.videoUseMinutes??0)>0?[['앱 안 영상',-native!.videoUseMinutes!] as const]:[])];
+ return [['아침 루틴',day.paid.morning],['오늘 단어 목표',day.paid.words],['운동',day.paid.gym],['카메라 푸쉬업',pushupMinutes(day)],['추가 단어',day.bonus?.words??0],['이전 집중 공부',day.bonus?.book??0],['짧은 복습',day.bonus?.quick??0],['하루 순서 보너스',day.bonus?.order??0],['이전 자유 공부',day.bonus?.freeStudy??0],['집중 공부·계획',day.bonus?.handwriting??0],['집중 단계(휴식 때 받은 분)',focusBreakBonus(day)],['지킨 약속',promiseBonus(day)],['말하기',speakingBonus(day)],['콘텐츠 업로드',contentBonus(day)],['예약대로 시작',reservationBonus(day)],['단어 좋음·쉬움',gradeBonusMinutes(day)],['3줄 꺼내기',recallBonus(day)],['일본어 5줄 암송',japaneseRecitationBonus(day)],['오늘 벌점',-(native?.penaltyMinutes??0)],['어제에서 넘어온 부족분',-(native?.debtMinutes??0)],...((native?.videoUseMinutes??0)>0?[['앱 안 영상',-native!.videoUseMinutes!] as const]:[])];
 }

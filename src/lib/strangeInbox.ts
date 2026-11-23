@@ -9,7 +9,7 @@ import {fixedBuild,strangeCode,STRANGE_FIXED,type StrangeFix} from './strangeFix
  */
 export const INBOX_KEY='strange.reports.v1';
 export const INBOX_LIMIT=50;
-export const NOTE_LIMIT=140;
+export const NOTE_LIMIT=300;
 export type StrangeState='local'|'copied'|'sent';
 export type StrangeEntry={
  id:string;at:number;
@@ -17,7 +17,7 @@ export type StrangeEntry={
  where:string;
  /** 그때 화면 route 이름 */
  screen:string|null;
- /** 대표님이 쓴 한 줄(선택, 140자). 대표님 글이라 그대로 둔다. */
+ /** 대표님이 쓴 한 줄(선택, 300자). 대표님 글이라 그대로 둔다. */
  note:string;
  /** BL-31 복사 글(빌드·화면·최근 20개·자동 확인·칸막이 오류) */
  report:string;

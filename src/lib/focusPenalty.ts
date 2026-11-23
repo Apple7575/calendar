@@ -1,7 +1,9 @@
 import {recallBonus} from './recallReward';
 import {gradeBonusMinutes} from './wordGrade';
 import type {RoutineData} from './routineModel';
-import {contentBonus,focusBreakBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
+import {contentBonus,focusBreakBonus,japaneseRecitationBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
+import {pushupMinutes} from './pushupReward';
+import {eveningPenaltyOnDay} from './eveningPenalty';
 import {focusRampStatus,focusRunCredit,focusRunSeconds} from './focusRamp';
 import {moneySummary} from './moneyRewards';
 import type {BookTimer} from './bookStudy';
@@ -17,7 +19,8 @@ const emergencyMinutesOnDay=(data:RoutineData,key:string)=>(Array.isArray(data.e
 /** Missed promises charged that day (commitments.ts). Read here directly so the two files do not import each other. */
 export const promisePenalties=(data:RoutineData,key:string)=>Object.values(data.dayPromises&&typeof data.dayPromises==='object'?data.dayPromises:{}).map(p=>p&&typeof p==='object'?p.outcome:undefined).filter((o):o is NonNullable<typeof o>=>!!o&&typeof o==='object'&&o.status==='missed'&&o.day===key&&Number.isSafeInteger(o.minutes)&&o.minutes>=0&&o.minutes<=10&&Number.isSafeInteger(o.won)&&o.won>=0);
 /** Everything charged that day. A quit's own daily cap counts quits only, so an emergency unlock cannot make quitting free. */
-export const penaltyMinutesOnDay=(data:RoutineData,key:string)=>quitMinutesOnDay(data,key)+emergencyMinutesOnDay(data,key)+promisePenalties(data,key).reduce((n,o)=>n+o.minutes,0);
+const basePenaltyMinutesOnDay=(data:RoutineData,key:string)=>quitMinutesOnDay(data,key)+emergencyMinutesOnDay(data,key)+promisePenalties(data,key).reduce((n,o)=>n+o.minutes,0);
+export const penaltyMinutesOnDay=(data:RoutineData,key:string)=>basePenaltyMinutesOnDay(data,key)+eveningPenaltyOnDay(data,key);
 /**
  * What ending this run would cost (user decision 2026-11-04). Free within a minute of real study since the
  * last payout, once the stage is met, after the two-hour reset, and for a timer already charged.
@@ -66,6 +69,6 @@ export function rewardSyncExtras(data:RoutineData,key:string,native:{supportsHan
  // counts them the same way, so no build needs a new key.
  // BL-26: button seconds, as whole minutes, go the same way.
  // BL-24 A: three-line minutes go with the photo minutes too (no new native key).
- const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+recallBonus(data.days[key]);
- return native.supportsMinuteHandwriting?{handwriting:value,penalty:penaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
+ const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+recallBonus(data.days[key])+japaneseRecitationBonus(data.days[key])+pushupMinutes(data.days[key]);
+ return native.supportsMinuteHandwriting?{handwriting:value,penalty:basePenaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
 }

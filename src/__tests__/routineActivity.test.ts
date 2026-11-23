@@ -2,12 +2,12 @@ import {emptyData,getDay,checkMorning} from '../lib/routineModel';
 import {completeGuidedStep,SUGGESTED_EVENING,previousDay} from '../lib/dailyPlan';
 import {routineActivities,routineStreak,isActivityComplete} from '../lib/routineActivity';
 const key='2026-10-31';
-test('a small morning finish receives five minutes and counts as completed without requiring the full set',()=>{
+test('a small morning finish receives ten minutes and counts as completed without requiring the full set',()=>{
  let data=emptyData();data=checkMorning(data,key,'min',0);expect(getDay(data,key).paid.morning).toBe(0);
- data=checkMorning(data,key,'min',1);expect(getDay(data,key).paid.morning).toBe(5);
- expect(routineActivities(data,key).find(a=>a.id==='morning')?.status).toBe('min');
- data=checkMorning(data,key,'full',2);expect(getDay(data,key).paid.morning).toBe(10);
  data=checkMorning(data,key,'min',1);expect(getDay(data,key).paid.morning).toBe(10);
+ expect(routineActivities(data,key).find(a=>a.id==='morning')?.status).toBe('min');
+ data=checkMorning(data,key,'full',2);expect(getDay(data,key).paid.morning).toBe(20);
+ data=checkMorning(data,key,'min',1);expect(getDay(data,key).paid.morning).toBe(20);
 });
 test('evening-only minimum completion counts for the calendar and streak without inventing reward minutes',()=>{
  let data=emptyData();SUGGESTED_EVENING.forEach((s,i)=>{if(s.minimum)data=completeGuidedStep(data,key,'evening',i,'min')});

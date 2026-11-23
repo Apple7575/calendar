@@ -3,7 +3,7 @@ import {Pressable,ScrollView,Switch,Text,View} from 'react-native';
 import {RADIO_CONTENTS,RADIO_CONTENT_LABEL,type RadioContent,radioCanStart,radioHomeLine,radioNotes} from '../../lib/commuteRadio';
 import {RADIO_DECK_HINT,RADIO_DECK_IDS,RADIO_DECK_LABEL,radioDeckCounts,radioDeckQueue,type RadioDeckId} from '../../lib/radioDecks';
 import {addBadAudio,badAudioNoteIds,removeBadAudio,setCommuteRadioDeck,useCommuteRadioPrefs,type BadAudioWord} from '../../lib/commuteRadioStore';
-import {RADIO_RATES,setRadioRate,pauseRadio,radioState,resumeRadio,seekRadio,skipRadioNote,startRadio,stopRadio,subscribeRadio} from '../../lib/commuteRadioPlayer';
+import {RADIO_RATES,setRadioRate,setRadioRepeat,pauseRadio,radioState,resumeRadio,seekRadio,skipRadioNote,startRadio,stopRadio,subscribeRadio} from '../../lib/commuteRadioPlayer';
 import {useTheme} from '../../theme/ThemeContext';
 import {colorRoles} from '../../theme/roles';
 import {control,radii,space,type} from '../../theme/tokens';
@@ -64,7 +64,7 @@ function RoundControl({icon,label,onPress,disabled=false,size,primary=false,test
  * 듣기 설정 카드 (#DZRN6). 집중 타이머 ⋯ 메뉴와 같은 카드(FocusMenuCard)·같은 줄 모양을 쓰되, 색은 이 화면 테마를 따른다.
  * 바탕을 누르거나 뒤로 가기로 닫힌다. 고르는 동작은 화면에 있던 버튼과 똑같다(들을 내용은 멈춘 동안만 바꿀 수 있다).
  */
-function RadioSettingsCard({open,close,idle,content,onContent,rate,showKorean,onKorean,flagWord,onFlag,bad,onRestore}:{open:boolean;close:()=>void;idle:boolean;content:RadioContent;onContent:(v:RadioContent)=>void;rate:number;showKorean:boolean;onKorean:(v:boolean)=>void;/** 지금 보이는 단어(없으면 거르기 줄이 꺼진다) */flagWord:string|null;onFlag:()=>void;bad:readonly BadAudioWord[];onRestore:(noteId:string)=>void}){
+function RadioSettingsCard({open,close,idle,content,onContent,rate,repeat,showKorean,onKorean,flagWord,onFlag,bad,onRestore}:{open:boolean;close:()=>void;idle:boolean;content:RadioContent;onContent:(v:RadioContent)=>void;rate:number;repeat:boolean;showKorean:boolean;onKorean:(v:boolean)=>void;/** 지금 보이는 단어(없으면 거르기 줄이 꺼진다) */flagWord:string|null;onFlag:()=>void;bad:readonly BadAudioWord[];onRestore:(noteId:string)=>void}){
  const theme=useTheme(),{colors:c}=theme,role=colorRoles(theme);
  const menu:FocusMenuColors={text:c.text,muted:c.textMuted,accent:c.primary,onAccent:role.primary.on,panel:c.card,cell:c.inputBg,line:c.border};
  const chip=(selected:boolean,disabled=false)=>({minHeight:control.touch,paddingHorizontal:space.sm,justifyContent:'center' as const,borderRadius:radii.chip,borderWidth:1,borderColor:selected?c.primary:c.border,backgroundColor:selected?c.primary:'transparent',opacity:disabled?.5:1});
@@ -100,6 +100,7 @@ function RadioSettingsCard({open,close,idle,content,onContent,rate,showKorean,on
    <Text style={{...type.caption,color:c.textMuted}}>{showKorean?'켜짐':'꺼짐'}</Text>
    <Switch accessibilityLabel="한국어 표시" value={showKorean} onValueChange={onKorean} trackColor={{true:c.primary,false:c.border}}/>
   </View>
+  {row('repeat-outline',`무한 반복 · ${repeat?'켜짐':'꺼짐'}`,()=>setRadioRepeat(!repeat),false,'목록 끝에서 첫 녹음으로 돌아가요.')}
   {row('volume-mute-outline','이 단어 음성이 이상해요',onFlag,!flagWord,flagWord?`${flagWord} 단어를 단어 라디오에서 빼요. 단어 공부에는 그대로 나와요.`:undefined)}
   {row('list-outline',`거른 단어 ${bad.length}개 보기`,()=>setListOpen(true))}
  </FocusMenuCard>;
@@ -176,7 +177,7 @@ function CommuteRadioBody({close}:{close:React.ReactNode}){
    <IconAction icon="options-outline" label="듣기 설정 열기" onPress={()=>setSettingsOpen(true)}/>
   </View>
   {counts?<RadioDeckPicker open={picker.open} onClose={picker.close} anchor={picker.anchor} deck={deck} counts={counts} onPick={pickDeck} listening={!idle}/>:null}
-  <RadioSettingsCard open={settingsOpen} close={()=>setSettingsOpen(false)} idle={idle} content={content} onContent={setContent} rate={rate} showKorean={showKorean} onKorean={setShowKorean} flagWord={current?.front??null} onFlag={flag} bad={prefs.badAudio} onRestore={id=>void removeBadAudio(id)}/>
+  <RadioSettingsCard open={settingsOpen} close={()=>setSettingsOpen(false)} idle={idle} content={content} onContent={setContent} rate={rate} repeat={radio.repeat} showKorean={showKorean} onKorean={setShowKorean} flagWord={current?.front??null} onFlag={flag} bad={prefs.badAudio} onRestore={id=>void removeBadAudio(id)}/>
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중 소리와 겹치지 않게, 집중이 끝나면 들을 수 있어요.</Notice>:null}
   {radio.error?<Notice tone="warning">{radio.error}</Notice>:null}
   {radio.keepFailed?<Notice tone="warning">화면을 끈 동안 재생이 끊길 수 있어요. 화면을 켜고 들어 주세요.</Notice>:null}

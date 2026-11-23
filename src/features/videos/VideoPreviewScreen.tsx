@@ -7,6 +7,7 @@ import {useTheme} from '../../theme/ThemeContext';
 import {radii,space} from '../../theme/tokens';
 import {Action,CardView,Copy,EmptyState,LoadingState,Page} from '../routine/ui';
 import {lengthLabel} from './VideoRow';
+import {saveVideoTimeException,useVideoTimeException} from '../../lib/videos/videoTimeException';
 
 function Section({title,body}:{title:string;body:string}){
  return <View style={{gap:space.xxs}}>
@@ -20,6 +21,13 @@ export function VideoPreviewScreen({route,navigation}:NativeStackScreenProps<Roo
  const {videoId}=route.params;
  const {colors:c}=useTheme();
  const [card,setCard]=useState<VideoCard|null|undefined>(undefined);
+ const {enabled,ready,setEnabled}=useVideoTimeException(videoId);
+ const [saving,setSaving]=useState(false),[exceptionError,setExceptionError]=useState(false);
+ const toggleException=async()=>{
+  if(saving||!ready)return;
+  setSaving(true);setExceptionError(false);
+  try{await saveVideoTimeException(videoId,!enabled);setEnabled(!enabled)}catch{setExceptionError(true)}finally{setSaving(false)}
+ };
  useEffect(()=>{
   let live=true;
   loadVideo(videoId).catch(()=>null).then(v=>{if(live)setCard(v);});
@@ -50,7 +58,13 @@ export function VideoPreviewScreen({route,navigation}:NativeStackScreenProps<Roo
      </>:<Copy variant="body" muted>{card.kind==='shorts'?'쇼츠는 미리보기 없이 바로 봐요':'아직 미리보기가 없어요'}</Copy>}
     </View>
    </CardView>
-   <Action label={resumeMin?`${resumeMin}분부터 이어보기`:'재생'} icon="play" onPress={()=>navigation.navigate('VideoPlayer',{videoId:card.videoId})}/>
+   <CardView>
+    <Copy variant="label">이 영상의 시청 시간</Copy>
+    <Copy variant="caption" muted>이 영상만 앱 안에서 시간 차감 없이 볼 수 있어요.</Copy>
+    <Action secondary disabled={!ready||saving} label={enabled?'시간 제한 다시 적용':'이 영상 시간 제한 예외로 저장'} onPress={()=>void toggleException()}/>
+    {exceptionError?<Copy variant="caption">설정을 저장하지 못했어요. 다시 시도해 주세요.</Copy>:null}
+   </CardView>
+   <Action label={resumeMin?`${resumeMin}분부터 이어보기`:'재생'} icon="play" disabled={saving} onPress={()=>navigation.navigate('VideoPlayer',{videoId:card.videoId})}/>
   </View>
  </Page>;
 }
