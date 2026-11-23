@@ -13,6 +13,15 @@ export type BuildCheckMark={ok?:boolean;note:string};
 export type BuildCheckState=Record<string,BuildCheckMark>;
 
 export const BUILD_CHECKS:BuildChecklist[]=[
+ {build:72,items:[
+  {id:'self-check',title:'설치된 빌드 확인',how:'자동 확인에 빌드 72가 나오나요?'},
+  {id:'morning-evening',title:'아침 보상과 저녁 마감',how:'아침 작게 10분, 전부 20분이 적립되나요? 밤 11시까지 저녁 루틴을 마치지 못하면 10분이 한 번만 차감되나요?',later:true},
+  {id:'streaks',title:'루틴별 연속 실천',how:'연속 실천 상세에서 아침·저녁·집중 공부를 따로 표시하나요?'},
+  {id:'recitation',title:'일본어 5줄 암송',how:'대본을 가리고 다섯 줄을 모두 말하면 하루 한 번 20분을 적립하나요?'},
+  {id:'pushups',title:'푸쉬업 인식과 이용 시간',how:'옆에서 카메라를 켜면 완료한 동작만 세고, 선택한 비율에 맞는 시간이 적립되나요?'},
+  {id:'challenge',title:'성대모사 대본과 내 장면',how:'대본에서 앞뒤 문장을 볼 수 있고, 내 장면을 추가해 녹음·저장할 수 있나요?'},
+  {id:'video-exception',title:'강의 영상 시청 예외',how:'시간 잔액이 없을 때 선택한 영상만 앱 안에서 재생되나요?'},
+ ]},
  {build:71,notes:[
   '영어 링크 라디오와 말하기 AI 정리는 해당 서버 배포 뒤에 확인해요.',
  ],items:[
