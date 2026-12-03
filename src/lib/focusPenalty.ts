@@ -1,7 +1,7 @@
 import {recallBonus} from './recallReward';
 import {gradeBonusMinutes} from './wordGrade';
 import type {RoutineData} from './routineModel';
-import {contentBonus,focusBreakBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
+import {contentBonus,focusBreakBonus,japaneseRecitationBonus,promiseBonus,reservationBonus,routineDay,speakingBonus} from './routineModel';
 import {focusRampStatus,focusRunCredit,focusRunSeconds} from './focusRamp';
 import {moneySummary} from './moneyRewards';
 import type {BookTimer} from './bookStudy';
@@ -66,6 +66,6 @@ export function rewardSyncExtras(data:RoutineData,key:string,native:{supportsHan
  // counts them the same way, so no build needs a new key.
  // BL-26: button seconds, as whole minutes, go the same way.
  // BL-24 A: three-line minutes go with the photo minutes too (no new native key).
- const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+recallBonus(data.days[key]);
+ const value=(data.days[key]?.bonus?.handwriting??0)+focusBreakBonus(data.days[key])+reservationBonus(data.days[key])+gradeBonusMinutes(data.days[key])+recallBonus(data.days[key])+japaneseRecitationBonus(data.days[key]);
  return native.supportsMinuteHandwriting?{handwriting:value,penalty:penaltyMinutesOnDay(data,key),...speaking,...content,...promise}:{handwriting:value-value%5};
 }

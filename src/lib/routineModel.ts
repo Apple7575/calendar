@@ -56,8 +56,9 @@ export type Day = {
   complete: string[]; responses: number; studySeconds: number;
   lastStudyWordId?: string;
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
-  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number};
+  bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number;japaneseRecitation?:number};
   recallPaid?:import('./recallReward').RecallPaid;
+  japaneseRecitation?:string;
   rewardedFreeSessionIds?:string[];
   orderProgress?:import('./habitOrder').HabitOrderProgress;
   evening?:boolean[];eveningPlan?:MorningStep[];guidedTimer?:import('./dailyPlan').GuidedTimer;
@@ -188,7 +189,9 @@ export const promiseBonus=(day:Day|undefined)=>day?.bonus?.promise===10?10:0;
 export const reservationBonus=(day:Day|undefined)=>day?.bonus?.reservation===5?5:0;
 /** Stage minutes paid by a rest (focusBreakReward.ts). Checked against its rows on load; a broken value counts as nothing here. */
 export const focusBreakBonus=(day:Day|undefined)=>{const v=day?.bonus?.focusBreak;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
-export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day); }
+export const JAPANESE_RECITATION_MINUTES=20;
+export const japaneseRecitationBonus=(day:Day|undefined)=>day?.bonus?.japaneseRecitation===JAPANESE_RECITATION_MINUTES?JAPANESE_RECITATION_MINUTES:0;
+export function earned(day: Day): number { return reservationBonus(day) + focusBreakBonus(day) + promiseBonus(day) + contentBonus(day) + speakingBonus(day) + day.paid.morning + day.paid.words + day.paid.gym + (day.bonus?.book??0) + (day.bonus?.words??0) + (day.bonus?.quick??0) + (day.bonus?.order??0) + (day.bonus?.freeStudy??0) + (day.bonus?.handwriting??0) + gradeBonusMinutes(day) + recallBonus(day) + japaneseRecitationBonus(day); }
 export function achieved(day: Day): boolean { return earned(day) > 0; }
 /** BL-93: only a text value counts. A broken value from an old backup must not stop planning or set the card aside. */
 export const learnFirstMark = (w:Word) => typeof w.learnFirstAt==='string'?w.learnFirstAt:'';

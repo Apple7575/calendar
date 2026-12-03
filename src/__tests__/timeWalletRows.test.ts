@@ -61,7 +61,7 @@ test('every field earned() reads has a row in the list (found from the source, s
  const put=(day:any,p:string,v:number)=>{const [a,b]=p.split('.');day[a]={...(day[a]??{}),[b]:v};};
  const full=blank();
  for(const p of paths){
-  const v=[5,10,60,1,2,3].find(v=>{const d=blank();put(d,p,v);return earned(d)>0;});
+  const v=[5,10,20,60,1,2,3].find(v=>{const d=blank();put(d,p,v);return earned(d)>0;});
   if(v===undefined)throw new Error('could not give '+p+' a value earned() counts');
   put(full,p,v);
  }

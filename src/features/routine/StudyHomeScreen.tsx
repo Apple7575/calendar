@@ -10,6 +10,7 @@ import {wordRewardStatus} from '../../lib/studyRewards';
 import {State} from 'ts-fsrs';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
+import {JapanesePractice,type JapanesePracticeMode} from './JapanesePractice';
 import {Notice,CardView,Copy,Icon,Link,Page,Progress,u} from './ui';
 import {StdButton,StdCard,StdSection,StdText} from './std';
 import {MenuRowLines} from './menuRowLines';
@@ -49,6 +50,7 @@ export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),theme=useTheme(),{colors:c}=theme,{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>(),[rewardMore,setRewardMore]=useState(false);
+ const [japanesePractice,setJapanesePractice]=useState<JapanesePracticeMode|null>(null);
  const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
  useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content','creator'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
@@ -91,6 +93,8 @@ export function StudyHomeScreen(){
     </StdCard>}
    <StdSection title="더 공부하기"/>
    <MenuRowLines.Provider value={stdColors(theme).line}><View testID="study-more-list" style={{borderTopWidth:1,borderColor:stdColors(theme).line,marginTop:-8}}>
+    <MenuRow title="일본어 단어 말하기" subtitle="뜻을 보고 일본어 단어를 말해요" icon="mic-outline" onPress={()=>setJapanesePractice('words')}/>
+    <MenuRow title="오늘의 일본어 5줄" subtitle="대본을 가리고 처음부터 끝까지 말해요" icon="reader-outline" onPress={()=>setJapanesePractice('recitation')}/>
     {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
     {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
     {switches.longRadio?<FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>:null}
@@ -104,5 +108,5 @@ export function StudyHomeScreen(){
  </Page>;
  // BL-48 (Diana (나), 주간 점검 W2-3): 학습 탭 안은 집중 칸도 앱 테마다. 집중 테마(검정)는 타이머 전체 화면부터라 탭 막대와 한 화면에 테마가 둘이 되지 않는다.
  // 감싸는 컴포넌트는 늘 같게 둔다. 탭을 바꿔도 Page(상단 안전 영역)를 다시 만들지 않는다. 다시 만들면 첫 프레임에 위 여백이 0이 되어 깜빡인다.
- return <ThemeOverride theme={undefined}>{page}</ThemeOverride>;
+ return <ThemeOverride theme={undefined}>{page}{japanesePractice?<JapanesePractice mode={japanesePractice} onClose={()=>setJapanesePractice(null)}/>:null}</ThemeOverride>;
 }

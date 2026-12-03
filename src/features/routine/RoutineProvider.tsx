@@ -339,7 +339,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       });
     }
     return () => { active = false; };
-    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
+    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,bonus?.japaneseRecitation,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
   const retryStudyAdjustment=useCallback(()=>setAdjustmentAttempt(n=>n+1),[]);
   const readSaved=useCallback(()=>current.current,[]);
   const shown=ahead??data;
