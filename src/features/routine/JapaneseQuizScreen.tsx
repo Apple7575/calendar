@@ -16,9 +16,15 @@ import {Action,CardView,Choice,Copy,Link,Page} from './ui';
  * 스위치(새 기능 > 문장 문제)가 꺼져 있거나 그리다 실패하면 안내 한 줄만 보여 주고, 기록은 그대로다.
  */
 export function JapaneseQuizScreen(props:RootScreenProps<'JapaneseQuiz'>){
+ const [level,setLevel]=useState<'N2'|'N3'|null>(null);
  const switches=useFeatureSwitches(),rest=<Page title="문장 문제" right={<Link label="닫기" onPress={()=>props.navigation.goBack()}/>}><CardView><Copy>문장 문제를 잠시 쉬어요. 푼 기록은 그대로예요.</Copy></CardView></Page>;
  if(!switches.japaneseQuiz)return rest;
- return <FeatureBoundary name="japanese-quiz" fallback={rest}><QuizBody {...props}/></FeatureBoundary>;
+ return <FeatureBoundary name="japanese-quiz" fallback={rest}>{level?<QuizBody {...props} level={level}/>:<Page title="문장 문제" right={<Link label="닫기" onPress={()=>props.navigation.goBack()}/>}>
+  <Copy size={20} weight="800">어떤 난이도로 풀까요?</Copy>
+  <Copy muted>한 번에 5문제씩 풀고, 답을 고르면 읽기·뜻·해설을 볼 수 있어요.</Copy>
+  <CardView><Copy weight="800">N2 목표 · 100문제</Copy><Copy muted>어휘 뜻 50개 · 빈칸 50개</Copy><Action label="N2 문제 풀기" onPress={()=>setLevel('N2')}/></CardView>
+  <CardView><Copy weight="800">N3 · 기존 30문제</Copy><Action label="N3 문제 풀기" secondary onPress={()=>setLevel('N3')}/></CardView>
+ </Page>}</FeatureBoundary>;
 }
 
 /** 뜻 문제는 target에 밑줄, 빈칸 문제는 답한 뒤 정답을 넣은 문장(정답에 색). */
@@ -27,9 +33,9 @@ function Sentence({q,answered}:{q:QuizQuestion;answered:boolean}){
  return <Text style={style}>{sentenceParts(q,answered).map((p,i)=><Text key={i} style={p.mark?{color:c.primary,textDecorationLine:q.type==='meaning'?'underline':'none'}:undefined}>{p.text}</Text>)}</Text>;
 }
 
-function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
+function QuizBody({navigation,level}:RootScreenProps<'JapaneseQuiz'>&{level:'N2'|'N3'}){
  const {data,updateNow}=useRoutine(),{colors:c}=useTheme();
- const questions=useMemo(()=>pickQuiz(data),[]);// eslint-disable-line react-hooks/exhaustive-deps -- one set per visit
+ const questions=useMemo(()=>pickQuiz(data,new Date(),5,level),[]);// eslint-disable-line react-hooks/exhaustive-deps -- one set per visit
  const [index,setIndex]=useState(0),[picked,setPicked]=useState<string|null>(null),[score,setScore]=useState(0),shownIndex=useRef(0);
  shownIndex.current=index;
  const q=questions[index];
@@ -47,7 +53,7 @@ function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
  const next=()=>{setPicked(null);setIndex(i=>i+1);};
  const right=picked===q.answer;
  return <Page title="문장 문제" right={close}>
-  <Copy muted size={12}>{`${index+1} / ${questions.length} · ${q.type==='meaning'?'밑줄 단어의 뜻은?':'빈칸에 맞는 말은?'}`}</Copy>
+  <Copy muted size={12}>{`${level} · ${index+1} / ${questions.length} · ${q.type==='meaning'?'밑줄 단어의 뜻은?':'빈칸에 맞는 말은?'}`}</Copy>
   <CardView>
    <Sentence q={q} answered={!!picked}/>
    {q.type==='blank'?<Copy muted size={14}>{q.meaning}</Copy>:null}
@@ -55,7 +61,7 @@ function QuizBody({navigation}:RootScreenProps<'JapaneseQuiz'>){
   </CardView>
   {picked?<CardView>
    <Copy weight="800">{right?'맞았어요':`정답: ${q.answer}`}</Copy>
-   {!right&&q.note?<Copy muted size={13}>{q.note}</Copy>:null}
+   {q.note?<Copy muted size={13}>{q.note}</Copy>:null}
    <Copy size={14}>{q.reading}</Copy>
    {q.type==='meaning'?<Copy muted size={14}>{q.meaning}</Copy>:null}
    {audio.wordSource!==null?<Link label={`${q.word} 듣기`} onPress={()=>void audio.play('word')}/>:null}

@@ -48,20 +48,28 @@ export function LongRadioScreen(props:RootScreenProps<'LongRadio'>){
 const whyLabel=(w:PreviewWord)=>w.why==='weak'?'자주 틀려요':'처음 봐요';
 
 function LongRadioBody({close}:{close:React.ReactNode}){
- const {data}=useRoutine(),radio=useLong(),program=firstProgram(),canStart=radioCanStart(data);
+ const {data}=useRoutine(),radio=useLong(),canStart=radioCanStart(data),programs=useMemo(()=>longRadioPrograms(),[]);
+ const [selectedId,setSelectedId]=useState(()=>firstProgram()?.id),[picking,setPicking]=useState(false);
+ // A playing queue survives leaving this screen: restore its program rather than showing ep01 over N2 audio.
+ const active=radio.status==='idle'?undefined:programs.find(p=>p.sentences.some(s=>s.audio&&s.audio===radio.sentence?.audio));
+ const program=active??programs.find(p=>p.id===selectedId)??programs[0]??null;
  const [sheet,setSheet]=useState<{list:boolean;word:PreviewWord|null}|null>(null);
  const words=useMemo(()=>program?previewWords(data,program):[],[data,program]);
+ if(picking&&radio.status==='idle')return <Page title="이야기 고르기" right={<Link label="돌아가기" onPress={()=>setPicking(false)}/>}>
+  <Copy muted>N2 목표 이야기 10편과 기존 아침 산책을 골라 들어요.</Copy>
+  {programs.map(p=><MenuRow key={p.id} title={p.title} subtitle={[p.subtitle,p.durationSeconds?`${Math.floor(p.durationSeconds/60)}분 ${Math.round(p.durationSeconds%60)}초`:null].filter(Boolean).join(' · ')} icon="radio-outline" onPress={()=>{setSelectedId(p.id);setSheet(null);setPicking(false);}}/>)}
+ </Page>;
  if(!program)return <Page title="긴 라디오" right={close}><CardView><Copy>아직 들을 긴 글이 없어요.</Copy></CardView></Page>;
  const start=async(from:number)=>{await stopRadio();await startLongRadio(program.sentences,resolver,from);}; // 통근 라디오와 한 번에 하나만
  // 단어 '소리 듣기': 덱에 이미 번들된 단어 음성이 있을 때만(새로 만들지 않음). 라디오가 도는 동안은 겹치지 않게 뺀다.
  const wordSound=(w:PreviewWord)=>radio.status!=='idle'?null:resolveStudyAudio(data.words.find(x=>x.fields?.Word===w.word&&resolveStudyAudio(x.fields,'word')!==null)?.fields,'word');
  const sheetEl=<WordSheet program={program} words={words} state={sheet} onChange={setSheet} soundFor={wordSound}/>;
- if(radio.status==='idle')return <>{<Preview program={program} words={words} canStart={canStart} close={close} onStart={()=>void start(0)} onWord={w=>setSheet({list:false,word:w})}/>}{sheetEl}</>;
+ if(radio.status==='idle')return <>{<Preview program={program} words={words} canStart={canStart} close={close} onChoose={()=>setPicking(true)} onStart={()=>void start(0)} onWord={w=>setSheet({list:false,word:w})}/>}{sheetEl}</>;
  return <>{<Player program={program} words={words} canStart={canStart} close={close} onList={()=>setSheet({list:true,word:null})}/>}{sheetEl}</>;
 }
 
 /** 듣기 전에 단어 보기 (시안 01·05). */
-function Preview({program,words,canStart,close,onStart,onWord}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onStart:()=>void;onWord:(w:PreviewWord)=>void}){
+function Preview({program,words,canStart,close,onStart,onChoose,onWord}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onStart:()=>void;onChoose:()=>void;onWord:(w:PreviewWord)=>void}){
  const {colors:c}=useTheme(),fresh=words.filter(w=>w.why==='new').length,weak=words.length-fresh;
  const footer=<View style={{gap:8}}>
   <Action label="듣기 시작" icon="play" disabled={!canStart||!program.sentences.length} onPress={onStart}/>
@@ -72,7 +80,8 @@ function Preview({program,words,canStart,close,onStart,onWord}:{program:LongProg
   <CardView>
    <Copy weight="800">{program.title}</Copy>
    {program.subtitle?<Copy muted size={13}>{program.subtitle}</Copy>:null}
-   <Copy muted size={13}>{program.sentences.length}문장</Copy>
+   <Copy muted size={13}>{program.sentences.length}{program.unit??'문장'}{program.durationSeconds?` · 약 ${Math.round(program.durationSeconds/60)}분`:''}</Copy>
+   <Link label="이야기 고르기" onPress={onChoose}/>
   </CardView>
   {words.length?<>
    <Notice tone="info">이 이야기에서 낯선 단어 {words.length}개만 먼저 볼게요. 안 배운 단어 {fresh}개{weak?` · 많이 틀린 단어 ${weak}개`:''}</Notice>
@@ -114,7 +123,7 @@ function WordSheet({program,words,state,onChange,soundFor}:{soundFor:(w:PreviewW
 }
 
 /** 이전 / 멈춤·이어 듣기 / 다음 (시안 02·04). 큰 글자 보기에서는 높이 84. */
-function Controls({big,canStart,place,total}:{big:boolean;canStart:boolean;place:number;total:number}){
+function Controls({big,canStart,place,total,unit='문장'}:{big:boolean;canStart:boolean;place:number;total:number;unit?:'문장'|'구간'}){
  const {colors:c}=useTheme(),radio=useLong(),playing=radio.status==='playing',h=big?84:56;
  const btn=(label:string,icon:React.ComponentProps<typeof Icon>['name'],onPress:()=>void,primary=false,disabled=false)=>
   <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
@@ -123,18 +132,19 @@ function Controls({big,canStart,place,total}:{big:boolean;canStart:boolean;place
    {big?<Text style={{color:primary?c.surface:c.text,fontSize:13,marginTop:2}}>{label}</Text>:null}
   </Pressable>;
  return <View style={{gap:10}}>
-  {big?null:<View accessibilityLabel={`${place} / ${total}문장`}><View style={{height:6,borderRadius:3,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:6,width:`${total?Math.round(place/total*100):0}%`,backgroundColor:c.primary}}/></View></View>}
+  {big?null:<View accessibilityLabel={`${place} / ${total}${unit}`}><View style={{height:6,borderRadius:3,backgroundColor:c.border,overflow:'hidden'}}><View style={{height:6,width:`${total?Math.round(place/total*100):0}%`,backgroundColor:c.primary}}/></View></View>}
   <View style={{flexDirection:'row',gap:10,alignItems:'center'}}>
-   {btn('이전 문장','chevron-back',()=>void seekLongRadio(Math.max(0,radio.index-1)))}
+   {btn(`이전 ${unit}`,'chevron-back',()=>void seekLongRadio(Math.max(0,radio.index-1)))}
    {playing?btn('일시정지','pause',()=>void pauseLongRadio(),true):btn('이어 듣기','play',()=>void resumeLongRadio(),true,!canStart)}
-   {btn('다음 문장','chevron-forward',()=>void seekLongRadio(radio.index+1),false,radio.index>=total-1)}
+   {btn(`다음 ${unit}`,'chevron-forward',()=>void seekLongRadio(radio.index+1),false,radio.index>=total-1)}
   </View>
-  {big?null:<Text style={{color:c.textMuted,fontSize:13,textAlign:'center'}}>{place} / {total}문장</Text>}
+  {big?null:<Text style={{color:c.textMuted,fontSize:13,textAlign:'center'}}>{place} / {total}{unit}</Text>}
  </View>;
 }
 
 /** 듣는 중. 소리만(시안 02) · 글 함께 보기(03) · 걷는 중 큰 글자(04). 글 함께 보기는 꺼짐이 기본. */
 function Player({program,words,canStart,close,onList}:{program:LongProgram;words:PreviewWord[];canStart:boolean;close:React.ReactNode;onList:()=>void}){
+ const unit=program.unit??'문장';
  const {colors:c}=useTheme(),radio=useLong(),{place,total}=longRadioPlace(program.sentences.length,radio.index);
  const [view,setView]=useState<View3>('sound'),[showKo,setShowKo]=useState(false),[showReading,setShowReading]=useState(false),[follow,setFollow]=useState(true);
  const scroll=useRef<ScrollView>(null),ys=useRef<Record<number,number>>({});
@@ -145,7 +155,7 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
   {radio.keepFailed?<Notice tone="warning">화면을 끄면 소리가 끊길 수 있어요. 화면을 켜 둔 채 들어 주세요.</Notice>:null}
   {!canStart?<Notice tone="warning">공부 타이머가 집중 중이에요. 집중이 끝나면 들을 수 있어요.</Notice>:null}
  </>;
- const footer=<Controls big={view==='big'} canStart={canStart} place={place} total={total}/>;
+ const footer=<Controls big={view==='big'} canStart={canStart} place={place} total={total} unit={unit}/>;
  const chip=(label:string,on:boolean,onPress:()=>void)=><Pressable key={label} accessibilityRole="button" accessibilityState={{selected:on}} onPress={onPress} style={{paddingHorizontal:14,minHeight:44,justifyContent:'center',borderRadius:22,backgroundColor:on?c.primarySoft:c.card,borderWidth:1,borderColor:on?c.primary:c.border}}><Text style={{color:c.text,fontSize:14,fontWeight:on?'800':'400'}}>{label}</Text></Pressable>;
 
  if(view==='big'){
@@ -158,7 +168,7 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
    {notices}
    <View style={{flex:1,justifyContent:'center',gap:14}}>
     {near(-1)?<Text numberOfLines={1} style={{color:c.textMuted,fontSize:17}}>{near(-1)}</Text>:null}
-    <Text accessibilityLabel="지금 문장" style={{color:c.text,fontSize:36,fontWeight:'800',lineHeight:52}}>{sentence?.ja}</Text>
+    <Text accessibilityLabel={`지금 ${unit}`} style={{color:c.text,fontSize:unit==='구간'?28:36,fontWeight:'800',lineHeight:unit==='구간'?40:52}}>{sentence?.ja}</Text>
     {showKo&&sentence?.ko?<Text style={{color:c.textMuted,fontSize:19}}>{sentence.ko}</Text>:null}
     {near(1)?<Text numberOfLines={1} style={{color:c.textMuted,fontSize:17}}>{near(1)}</Text>:null}
    </View>
@@ -169,13 +179,13 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
   return <Page title="일본어 긴 라디오" right={close} scrollable={false} footer={footer}>
    {notices}
    <View style={{flexDirection:'row',gap:8,flexWrap:'wrap',paddingBottom:8}}>
-    {chip('뜻 보기',showKo,()=>setShowKo(v=>!v))}{chip('읽기 보기',showReading,()=>setShowReading(v=>!v))}{chip('큰 글자',false,()=>setView('big'))}{chip('글 끄기',false,()=>setView('sound'))}{chip('그만 듣기',false,()=>void stopLongRadio())}
+    {chip('뜻 보기',showKo,()=>setShowKo(v=>!v))}{program.sentences.some(s=>s.reading)?chip('읽기 보기',showReading,()=>setShowReading(v=>!v)):null}{chip('큰 글자',false,()=>setView('big'))}{chip('글 끄기',false,()=>setView('sound'))}{chip('그만 듣기',false,()=>void stopLongRadio())}
    </View>
    <View style={{flex:1}}>
     <ScrollView ref={scroll} onScrollBeginDrag={()=>setFollow(false)} contentContainerStyle={{gap:6,paddingBottom:24}}>
      {program.sentences.map((s,i)=>{
       const now=i===radio.index;
-      return <Pressable key={String(s.id)} onLayout={e=>{ys.current[i]=e.nativeEvent.layout.y;}} accessibilityRole="button" accessibilityLabel={`${i+1}번째 문장부터 듣기`} accessibilityState={{selected:now}} onPress={()=>tap(i)}
+      return <Pressable key={String(s.id)} onLayout={e=>{ys.current[i]=e.nativeEvent.layout.y;}} accessibilityRole="button" accessibilityLabel={`${i+1}번째 ${unit}부터 듣기`} accessibilityState={{selected:now}} onPress={()=>tap(i)}
        style={{padding:12,borderRadius:12,borderLeftWidth:4,borderLeftColor:now?c.primary:'transparent',backgroundColor:now?c.primarySoft:'transparent',opacity:i<radio.index?0.55:1}}>
        <Text style={{color:c.textMuted,fontSize:12}}>{i+1}{now?' · 지금':''}</Text>
        <Text style={{color:c.text,fontSize:18,fontWeight:now?'800':'400',lineHeight:28}}>{s.ja}</Text>
@@ -196,7 +206,7 @@ function Player({program,words,canStart,close,onList}:{program:LongProgram;words
   <CardView>
    <Copy weight="800">{program.title}</Copy>
    {program.subtitle?<Copy muted size={13}>{program.subtitle}</Copy>:null}
-   <Copy muted size={13}>{radio.status==='playing'?'듣는 중':'멈춤'} · 문장 {place} / {total}</Copy>
+   <Copy muted size={13}>{radio.status==='playing'?'듣는 중':'멈춤'} · {unit} {place} / {total}</Copy>
   </CardView>
   <View><Copy muted size={13}>말하는 속도</Copy>
    <View style={{flexDirection:'row',gap:6,marginTop:6}}>

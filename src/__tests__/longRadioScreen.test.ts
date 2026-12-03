@@ -39,6 +39,23 @@ const press=async(node:any)=>renderer.act(async()=>{(node.props.onPress??(()=>no
 beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
 beforeEach(()=>{setSwitchesForTest({});mockPlayer.state=snap();[mockPlayer.start,mockPlayer.seek,mockPlayer.stop,mockPlayer.rate].forEach(f=>f.mockClear());mockRoutine.data=mergePublishedDeck(emptyData(),n3Deck,now);mockRoutine.dayKey='2026-11-10';});
 
+test('choose an N2 story, start its own audio, and reopen on its matching transcript',async()=>{
+ const programs=require('../lib/longRadio').longRadioPrograms(),n2=programs.find((p:any)=>p.id==='n2-09');
+ let tree=await mount(el());
+ await press(tree.root.find((n:any)=>n.type===Text&&n.props.children==='이야기 고르기'&&n.props.onPress));
+ expect(texts(tree).join(' ')).toContain('N2 목표 이야기 10편');
+ await press(tree.root.find((n:any)=>n.type===Text&&n.props.children===n2.title&&n.props.onPress));
+ expect(texts(tree).join(' ')).toContain(n2.title);
+ await press(tree.root.findAllByProps({testID:'action'}).find((n:any)=>n.props.children==='듣기 시작'));
+ expect(mockPlayer.start.mock.calls[0][0]).toEqual(n2.sentences);
+ await renderer.act(async()=>tree.unmount());
+ mockPlayer.state=snap({status:'playing',sentence:n2.sentences[3],index:3,total:12});
+ tree=await mount(el());
+ expect(texts(tree).join(' ')).toContain(n2.title);
+ expect(texts(tree).join(' ')).toContain('구간 4 / 12');
+ await renderer.act(async()=>tree.unmount());
+});
+
 test('before listening: unfamiliar words (not learned yet) are listed with a tap-for-meaning sheet; start plays all 51 sentences from the first',async()=>{
  const tree=await mount(el()),t=texts(tree).join(' ');
  expect(t).toContain('듣기 전에 단어 보기');
