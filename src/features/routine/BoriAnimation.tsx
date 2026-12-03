@@ -10,7 +10,8 @@ export type BoriAnimationProps = {
  * 재생 시작은 autoPlay에 맡긴다. iOS에서는 JSON 소스의 onAnimationLoaded가 뷰를 처음 만들 때
  * 이벤트 전달 통로가 연결되기 전에 발생해 JS까지 오지 않으므로, 그 이벤트를 기다리면 재생되지 않는다.
  */
-export function BoriAnimation({ source, loop, active, onFinish, onFailure,stillFrame,resizeMode='contain',speed=1 }: BoriAnimationProps) {
+// BL-134: LottieView는 그릴 때마다 움직임 JSON 전체(최대 100KB)를 문자열로 바꾼다. 값이 같으면 다시 그리지 않는다.
+export const BoriAnimation=React.memo(function BoriAnimation({ source, loop, active, onFinish, onFailure,stillFrame,resizeMode='contain',speed=1 }: BoriAnimationProps) {
   const animation = useRef<LottieView>(null),playing=active&&stillFrame===undefined;
   const total=typeof source==='object'&&source!==null&&'op' in source?Number(source.op):120;
   const first=typeof source==='object'&&source!==null&&'ip' in source?Number(source.ip):0;
@@ -19,4 +20,4 @@ export function BoriAnimation({ source, loop, active, onFinish, onFailure,stillF
     resizeMode={resizeMode} style={{ width: "100%", height: "100%" }}
     onAnimationFinish={canceled => { if (!canceled) onFinish(); }}
     onAnimationFailure={() => onFailure()} />;
-}
+});

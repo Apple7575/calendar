@@ -22,6 +22,8 @@ export type StrangeReportInput={
  errors:StrangeError[];
  /** BL-118: 화면 방향·키보드·재생 중 소리. 값은 고정 낱말뿐이다. */
  device?:StrangeDevice;
+ /** BL-134: 탭을 누른 뒤 첫 프레임까지 걸린 ms. 코드의 탭 이름과 숫자뿐이다. */
+ tabTimings?:{tab:string;ms:number}[];
 };
 
 const WHERE:Record<string,string>={settings:'설정','focus.menu':'큰 타이머 ⋯ 메뉴',twofinger:'두 손가락',title:'화면 제목',corner:'구석 버튼'};
@@ -48,6 +50,7 @@ export function buildStrangeReport(input:StrangeReportInput):string{
  if(p.device)lines.push(`화면: ${p.device.orientation} · 키보드 ${p.device.keyboard?'열림':'닫힘'} · 소리 ${p.device.sound}`);
  lines.push(`누른 곳: ${whereLabel(p.where)}`);
  lines.push(`지금 화면: ${p.screen??'알 수 없음'}`);
+ if(p.tabTimings?.length)lines.push(clip(`탭 전환(누름→첫 프레임, 오래된 것 → 최근): ${p.tabTimings.map(t=>`${t.tab} ${t.ms}ms`).join(' · ')}`));
  lines.push(`최근 이동·버튼 ${p.trail.length}개 (오래된 것 → 최근, 누른 순간 기준):`);
  if(!p.trail.length)lines.push('  (없음)');
  const now=p.now.getTime();

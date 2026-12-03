@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,Text,View} from 'react-native';
-import {useNavigation,useIsFocused} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {getDay,morningSteps,studyProgress} from '../../lib/routineModel';
@@ -33,8 +33,15 @@ import type {MetricKind} from './MetricParts';
 
 export function PriorityHomeScreen(){
  const switches=useFeatureSwitches(),{data,dayKey,ready,error,native,refreshNative}=useRoutine(),pull=useRefresh(refreshNative),p=usePriorityVisuals(),nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>();
- const scroll=useRef<ScrollView>(null),focused=useIsFocused(),stamp=priorityPlan(data,dayKey)?.updatedAt,lastStamp=useRef<string|undefined>(undefined),wasFocused=useRef(false);
- useEffect(()=>{if(focused&&!wasFocused.current&&stamp!==lastStamp.current)scroll.current?.scrollTo({y:0,animated:false});if(focused)lastStamp.current=stamp;wasFocused.current=focused},[focused,stamp]);
+ // BL-134: 오늘 탭 전체를 다시 그리지 않으려고 useIsFocused(상태) 대신 focus 이벤트로 맨 위 이동만 처리한다.
+ const scroll=useRef<ScrollView>(null),stamp=priorityPlan(data,dayKey)?.updatedAt,lastStamp=useRef<string|undefined>(undefined),latestStamp=useRef(stamp),focusedNow=useRef(nav.isFocused());
+ latestStamp.current=stamp;
+ useEffect(()=>{if(focusedNow.current)lastStamp.current=stamp},[stamp]);
+ useEffect(()=>{
+  const seen=nav.addListener('focus',()=>{focusedNow.current=true;if(latestStamp.current!==lastStamp.current)scroll.current?.scrollTo({y:0,animated:false});lastStamp.current=latestStamp.current});
+  const left=nav.addListener('blur',()=>{focusedNow.current=false});
+  return()=>{seen();left()};
+ },[nav]);
  const [sheet,setSheet]=useState<MetricKind>();
  const day=getDay(data,dayKey),words=studyProgress(day),streak=routineStreak(data,dayKey),tomorrow=addDays(dayKey,1),prepared=!!priorityPlan(data,tomorrow);
  // BL-39: 예시 기록 모드에서는 실제 일정(Supabase·구글)을 부르지 않고 예시 일정만 보여 준다.

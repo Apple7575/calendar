@@ -7,7 +7,7 @@ import {
 import * as Notifications from "expo-notifications";
 import { notificationScreen } from "./src/lib/notificationRoute";
 import { StatusBar } from "expo-status-bar";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AppState, Linking, Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { holdAppLink } from "./src/lib/appLink";
@@ -74,8 +74,9 @@ function ThemedApp() {
     return () => sub.remove();
   }, []);
 
+  // BL-134: 탭을 옮길 때마다 screen 상태가 바뀌어 여기가 다시 그려진다. 테마 객체와 화면 묶음은 그대로 둬서 아래 전체가 따라 그려지지 않게 한다.
   const base = t.isDark ? NavDark : NavLight;
-  const navTheme = {
+  const navTheme = useMemo(() => ({
     ...base,
     colors: {
       ...base.colors,
@@ -85,7 +86,8 @@ function ThemedApp() {
       text: t.colors.text,
       border: t.colors.border,
     },
-  };
+  }), [base, t.colors.primary, t.colors.background, t.colors.text, t.colors.border]);
+  const routes = useMemo(() => <RootNavigator />, []);
   return (
     <NavigationContainer
       ref={navigationRef}
@@ -96,7 +98,7 @@ function ThemedApp() {
     >
       <StatusBar style={t.statusBar} />
       <StrangeHost screen={screen} navigate={(route) => { if (navigationRef.isReady()) navigationRef.navigate(route); }}>
-        <RootNavigator />
+        {routes}
       </StrangeHost>
     </NavigationContainer>
   );
