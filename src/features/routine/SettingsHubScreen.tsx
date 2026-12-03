@@ -1,4 +1,5 @@
 import {AnimalCharacterPicker} from './AnimalCharacterPicker';
+import {ButtonSoundSettingsCard} from './ButtonSoundSettings';
 ﻿import React from 'react';
 import {Platform,Switch,View} from 'react-native';
 import {RootScreenProps} from '../../navigation/types';
@@ -35,6 +36,7 @@ export function ExperienceSettingsScreen({navigation}:RootScreenProps<'Experienc
  const [hideSubject,setHideSubject]=useHideLockSubject();
  return <Page title="소리와 화면">
   <ShowcaseSwitch/>
+  <ButtonSoundSettingsCard/>
   <CardView><Copy variant="section">편안한 반응</Copy>{([['sound','축하 효과음','10장 완료와 목표 완료 때만 짧게 들려요.'],['haptics','진동','버튼과 완료를 손끝으로 알려줘요.'],['motion','화면 움직임','기기의 동작 줄이기 설정도 항상 존중해요.']] as const).map(([key,title,description])=><View key={key} style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">{title}</Copy><Copy muted variant="caption">{description}</Copy></View><Switch accessibilityLabel={title} value={preferences[key]} trackColor={{true:c.primary,false:c.border}} onValueChange={value=>{void setExperiencePreference(key,value).catch(()=>setError('설정을 저장하지 못했어요. 다시 시도해 주세요.'));}}/></View>)}<Copy muted size={12}>단어·예문 음성의 자동 재생과 배속은 학습 카드의 … 메뉴에서 따로 정해요.</Copy></CardView>
   {Platform.OS==='ios'?<CardView><Copy variant="section">앱 열기 전 관문</Copy><Copy muted variant="caption">{`관문(두 손가락 ${HOLD_SECONDS}초 또는 단어 10장 보기)을 지나면 최대 이만큼의 통행권을 받아요. 남은 총시간 범위에서만 쓸 수 있고, 쓴 만큼 남은 시간에서 빠져요. 끄려면 아래 '새 기능 켜기·끄기'에서 꺼요.`}</Copy><Segments value={String(pass)} onChange={v=>{void setPassMinutes(Number(v))}} items={PASS_MINUTE_CHOICES.map(n=>({id:String(n),label:n+'분'}))}/></CardView>:null}
   {Platform.OS==='ios'?<CardView><Copy variant="section">잠금 화면</Copy><View style={[u.between,{gap:space.md}]}><View style={{flex:1}}><Copy variant="label">잠금 화면·알림에 과목 숨기기</Copy><Copy muted variant="caption">켜면 잠금 화면 집중 카드와 다음 공부 알림에 과목 대신 '집중 공부'로, 루틴 카드의 단계 이름은 '루틴 단계'로 보여요. 목표 위젯의 이유 줄은 사라져요. 옆 사람이 볼 수 있을 때 켜 두세요.</Copy></View><Switch accessibilityLabel="잠금 화면·알림에 과목 숨기기" value={hideSubject} trackColor={{true:c.primary,false:c.border}} onValueChange={setHideSubject}/></View></CardView>:null}
