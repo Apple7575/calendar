@@ -1,0 +1,86 @@
+{
+  "scope": "exact R1 six-file visual recheck, no approval of new revisions",
+  "june_docket": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\pilot6-verdicts-r1.json",
+  "june_docket_sha256": "f17f6458e5eaf616c892f0f290336d5ed02404d0bbad7fa7026b9fe4270dc09d",
+  "files": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "bytes": 26046,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\alpaca-wave.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\alpaca-pilot\\d92913244582\\alpaca_wave.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_wave.json",
+      "producer_current_sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "current_matches_r1": true,
+      "visual_status": "CEO_REJECTED",
+      "new_revision_not_covered": false
+    },
+    {
+      "animal": "alpaca",
+      "action": "lie_down",
+      "sha256": "a68fd40cdda5633ef5126a284c93ba35757d67d178ca9622279a8d6b5d738c41",
+      "bytes": 39029,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\alpaca-lie_down.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\alpaca-pilot\\a68fd40cdda5\\alpaca_lie_down.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_lie_down.json",
+      "producer_current_sha256": "a68fd40cdda5633ef5126a284c93ba35757d67d178ca9622279a8d6b5d738c41",
+      "current_matches_r1": true,
+      "visual_status": "CEO_REJECTED",
+      "new_revision_not_covered": false
+    },
+    {
+      "animal": "alpaca",
+      "action": "look_back",
+      "sha256": "d54d55f5789ea8928072aceadccfdf594b967275570e5d807fb67a92ea401467",
+      "bytes": 65911,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\alpaca-look_back.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\alpaca-pilot\\d54d55f5789e\\alpaca_look_back.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_look_back.json",
+      "producer_current_sha256": "d54d55f5789ea8928072aceadccfdf594b967275570e5d807fb67a92ea401467",
+      "current_matches_r1": true,
+      "visual_status": "CEO_REJECTED",
+      "new_revision_not_covered": false
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "bytes": 23055,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\koala-wave.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\koala-pilot\\659e5f2ed28b\\koala_wave.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_wave.json",
+      "producer_current_sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "current_matches_r1": true,
+      "visual_status": "RECHECK_REQUIRED",
+      "new_revision_not_covered": false
+    },
+    {
+      "animal": "koala",
+      "action": "lie_down",
+      "sha256": "3577d416eec3ee377fedd788e6b89db980912b94ad300a406ac020942940ea00",
+      "bytes": 34129,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\koala-lie_down.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\koala-pilot\\3577d416eec3\\koala_lie_down.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_lie_down.json",
+      "producer_current_sha256": "3577d416eec3ee377fedd788e6b89db980912b94ad300a406ac020942940ea00",
+      "current_matches_r1": true,
+      "visual_status": "RECHECK_REQUIRED",
+      "new_revision_not_covered": false
+    },
+    {
+      "animal": "koala",
+      "action": "look_back",
+      "sha256": "83d4a8c33c316c88a30a613c249a5fc5c62319ded2c3c4da0e276e73b3056572",
+      "bytes": 56357,
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\inputs\\koala-look_back.json",
+      "june_r1_snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\renders\\koala-pilot\\83d4a8c33c31\\koala_look_back.json",
+      "producer_current_file": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_look_back.json",
+      "producer_current_sha256": "ca5c5698f30d0bd6dd059f0adf70c35f1526cd3969b20d16ccd0d06013a64275",
+      "current_matches_r1": false,
+      "visual_status": "RECHECK_REQUIRED",
+      "new_revision_not_covered": true
+    }
+  ],
+  "native_iphone_verified": false
+}

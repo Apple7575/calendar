@@ -1,0 +1,21 @@
+{
+  "fakeFixtureOnly": true,
+  "blockedExternalNetwork": true,
+  "pauseResumeCycles": 3,
+  "realMediaClockAdvanced": true,
+  "rate": [
+    {
+      "rate": 1.2,
+      "position": 0.002872,
+      "paused": false,
+      "muted": false,
+      "volume": 1
+    }
+  ],
+  "koreanToggle": true,
+  "sentenceOnly": true,
+  "learningDataUnchanged": true,
+  "errors": [],
+  "native_iphone_verified": false,
+  "physicalAudibilityVerified": false
+}

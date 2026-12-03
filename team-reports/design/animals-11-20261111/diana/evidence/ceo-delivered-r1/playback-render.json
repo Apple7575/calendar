@@ -1,0 +1,432 @@
+{
+  "phase": "playback",
+  "player": "C:/Users/SSAFY/orca/projects/routine/calendar/node_modules/lottie-web/build/player/lottie.min.js",
+  "player_sha256": "2eb762973aec914d981f426123040bfac9d26217239605e225ddc7cee17618ac",
+  "started": "2026-11-11T03:35:34.341Z",
+  "native_iphone_verified": false,
+  "assets": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "65b6af1c1e4da579ac8af919dad25d046dd6538810e3081860656ffc86210f21",
+      "frames": [
+        {
+          "elapsed_ms": 424.69999999925494,
+          "frame": 11.999999999999998,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 852.5,
+          "frame": 24.759000000000004,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1368.5,
+          "frame": 40.247999999999934,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1792.800000000745,
+          "frame": 53.000999999999905,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2283.199999999255,
+          "frame": 7.760999999999866,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2708.199999999255,
+          "frame": 20.50799999999985,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3182.800000000745,
+          "frame": 34.75799999999984,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3609.300000000745,
+          "frame": 47.50799999999982,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4091.300000000745,
+          "frame": 2.009999999999791,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4517,
+          "frame": 14.762999999999781,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5001.699999999255,
+          "frame": 29.255999999999794,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5425.199999999255,
+          "frame": 41.99699999999979,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@19b1023ab961bb6f22a42ef660a8121f.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "lie_down",
+      "sha256": "c7b0cda3f32427360cc77e02133c8e4a5274be28c9d8d0f83b55ba7d64e66d86",
+      "frames": [
+        {
+          "elapsed_ms": 423.5,
+          "frame": 12.74004,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 849.6999999992549,
+          "frame": 25.499039999999997,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1357.3999999985099,
+          "frame": 40.73903999999998,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1783.5,
+          "frame": 53.48903999999992,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2277,
+          "frame": 8.237039999999924,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2701.199999999255,
+          "frame": 20.996039999999923,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3210.099999997765,
+          "frame": 36.2480399999999,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3634.099999997765,
+          "frame": 48.9890399999999,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4114.800000000745,
+          "frame": 3.4910399999998707,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4541.699999999255,
+          "frame": 16.247039999999867,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5043.5,
+          "frame": 31.238039999999852,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5467.39999999851,
+          "frame": 43.98803999999981,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@e4d0d3c793bcfe7d86bc7c40d8c31b73.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "look_back",
+      "sha256": "88b8c5ba02ed6e32f7468356bd4ae56c0367e1c599d712b280a1d1eaebecfb0b",
+      "frames": [
+        {
+          "elapsed_ms": 425.80000000074506,
+          "frame": 12.498000000000003,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 849.5999999977648,
+          "frame": 25.241999999999994,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1366.5999999977648,
+          "frame": 40.73999999999994,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1790.5,
+          "frame": 53.49899999999985,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2296.89999999851,
+          "frame": 8.747999999999836,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2725.199999999255,
+          "frame": 21.497999999999827,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3230.800000000745,
+          "frame": 36.746999999999815,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3654.39999999851,
+          "frame": 49.48799999999981,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4151.099999997765,
+          "frame": 4.238999999999788,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4581.89999999851,
+          "frame": 17.240999999999808,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5118.800000000745,
+          "frame": 33.239999999999796,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5544.5,
+          "frame": 45.995999999999746,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@4f896283fe42a792a03cd2bb6d221f8a.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "80f976bf080d012e8b20c4968f763413f5fdfccb8c5efca8440e070d4384cc1e",
+      "frames": [
+        {
+          "elapsed_ms": 424.0999999977648,
+          "frame": 12.495,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 845.8999999985099,
+          "frame": 25.242,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1347.199999999255,
+          "frame": 40.24499999999997,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1770.699999999255,
+          "frame": 52.991999999999926,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2258.199999999255,
+          "frame": 7.4999999999999085,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2680,
+          "frame": 20.243999999999904,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3179.199999999255,
+          "frame": 35.2499999999999,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3603.5,
+          "frame": 47.999999999999886,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4090.2999999970198,
+          "frame": 2.492999999999874,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4513.199999999255,
+          "frame": 15.239999999999897,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4995.5,
+          "frame": 29.750999999999873,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5421.79999999702,
+          "frame": 42.488999999999876,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@1a14831d8357803e9e08c2e6705b89c1.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "koala",
+      "action": "lie_down",
+      "sha256": "6e8e8a11b80cd8ac0d08965b1827e00e593abc93dcba0a395a5de3decc6107f0",
+      "frames": [
+        {
+          "elapsed_ms": 423.70000000298023,
+          "frame": 12.492000000000003,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 849.7000000029802,
+          "frame": 25.241999999999994,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1349.6000000014901,
+          "frame": 40.253999999999955,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1776.7000000029802,
+          "frame": 52.99199999999989,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2268.2000000029802,
+          "frame": 7.754999999999879,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2690.5,
+          "frame": 20.50799999999988,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3174,
+          "frame": 35.00699999999988,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3598.400000002235,
+          "frame": 47.75099999999987,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4077.300000000745,
+          "frame": 2.0009999999998973,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4502.20000000298,
+          "frame": 14.74199999999989,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4992.5,
+          "frame": 29.492999999999864,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5414.70000000298,
+          "frame": 42.24299999999983,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@95bf91b611c33ae704a904d5463cd3d6.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "koala",
+      "action": "look_back",
+      "sha256": "145d475447299e13d6a3f24f26c600e962fd41974174a082c0707accc1936a29",
+      "frames": [
+        {
+          "elapsed_ms": 421.5,
+          "frame": 12.501000000000001,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 844.3999999985099,
+          "frame": 25.239000000000004,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1377.699999999255,
+          "frame": 41.240999999999964,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1804.800000000745,
+          "frame": 53.98799999999993,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2290.300000000745,
+          "frame": 8.49299999999993,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2714.39999999851,
+          "frame": 21.248999999999924,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3194.5,
+          "frame": 35.738999999999926,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3619.5,
+          "frame": 48.49199999999991,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4103.300000000745,
+          "frame": 2.9909999999998953,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4528.599999997765,
+          "frame": 15.737999999999916,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5009.89999999851,
+          "frame": 30.23399999999989,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5436.699999999255,
+          "frame": 42.98999999999984,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\playback\\video\\page@7cab39dd9ae2d8fef38c7ed83eb43927.webm",
+      "actual_playback": true
+    }
+  ],
+  "errors": [],
+  "visual_pass": false,
+  "render_completed": true
+}

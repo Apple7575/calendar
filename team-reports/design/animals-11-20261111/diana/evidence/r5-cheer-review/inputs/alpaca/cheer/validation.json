@@ -1,0 +1,438 @@
+{
+  "action": "cheer",
+  "all60_character_connectivity": [
+    {
+      "frame": 0,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 1,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 2,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 3,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 4,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 5,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 6,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 7,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 8,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 9,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 10,
+      "components": [
+        90503
+      ],
+      "connected": true
+    },
+    {
+      "frame": 11,
+      "components": [
+        92451
+      ],
+      "connected": true
+    },
+    {
+      "frame": 12,
+      "components": [
+        93636
+      ],
+      "connected": true
+    },
+    {
+      "frame": 13,
+      "components": [
+        94071
+      ],
+      "connected": true
+    },
+    {
+      "frame": 14,
+      "components": [
+        94086
+      ],
+      "connected": true
+    },
+    {
+      "frame": 15,
+      "components": [
+        93821
+      ],
+      "connected": true
+    },
+    {
+      "frame": 16,
+      "components": [
+        93440
+      ],
+      "connected": true
+    },
+    {
+      "frame": 17,
+      "components": [
+        93303
+      ],
+      "connected": true
+    },
+    {
+      "frame": 18,
+      "components": [
+        93329
+      ],
+      "connected": true
+    },
+    {
+      "frame": 19,
+      "components": [
+        93376
+      ],
+      "connected": true
+    },
+    {
+      "frame": 20,
+      "components": [
+        93458
+      ],
+      "connected": true
+    },
+    {
+      "frame": 21,
+      "components": [
+        93522
+      ],
+      "connected": true
+    },
+    {
+      "frame": 22,
+      "components": [
+        93572
+      ],
+      "connected": true
+    },
+    {
+      "frame": 23,
+      "components": [
+        93605
+      ],
+      "connected": true
+    },
+    {
+      "frame": 24,
+      "components": [
+        93547
+      ],
+      "connected": true
+    },
+    {
+      "frame": 25,
+      "components": [
+        93496
+      ],
+      "connected": true
+    },
+    {
+      "frame": 26,
+      "components": [
+        93358
+      ],
+      "connected": true
+    },
+    {
+      "frame": 27,
+      "components": [
+        93205
+      ],
+      "connected": true
+    },
+    {
+      "frame": 28,
+      "components": [
+        93037
+      ],
+      "connected": true
+    },
+    {
+      "frame": 29,
+      "components": [
+        92960
+      ],
+      "connected": true
+    },
+    {
+      "frame": 30,
+      "components": [
+        93052
+      ],
+      "connected": true
+    },
+    {
+      "frame": 31,
+      "components": [
+        93208
+      ],
+      "connected": true
+    },
+    {
+      "frame": 32,
+      "components": [
+        93344
+      ],
+      "connected": true
+    },
+    {
+      "frame": 33,
+      "components": [
+        93469
+      ],
+      "connected": true
+    },
+    {
+      "frame": 34,
+      "components": [
+        93565
+      ],
+      "connected": true
+    },
+    {
+      "frame": 35,
+      "components": [
+        93585
+      ],
+      "connected": true
+    },
+    {
+      "frame": 36,
+      "components": [
+        93555
+      ],
+      "connected": true
+    },
+    {
+      "frame": 37,
+      "components": [
+        93516
+      ],
+      "connected": true
+    },
+    {
+      "frame": 38,
+      "components": [
+        93439
+      ],
+      "connected": true
+    },
+    {
+      "frame": 39,
+      "components": [
+        93382
+      ],
+      "connected": true
+    },
+    {
+      "frame": 40,
+      "components": [
+        93329
+      ],
+      "connected": true
+    },
+    {
+      "frame": 41,
+      "components": [
+        93287
+      ],
+      "connected": true
+    },
+    {
+      "frame": 42,
+      "components": [
+        93456
+      ],
+      "connected": true
+    },
+    {
+      "frame": 43,
+      "components": [
+        93756
+      ],
+      "connected": true
+    },
+    {
+      "frame": 44,
+      "components": [
+        94050
+      ],
+      "connected": true
+    },
+    {
+      "frame": 45,
+      "components": [
+        94117
+      ],
+      "connected": true
+    },
+    {
+      "frame": 46,
+      "components": [
+        93896
+      ],
+      "connected": true
+    },
+    {
+      "frame": 47,
+      "components": [
+        93206
+      ],
+      "connected": true
+    },
+    {
+      "frame": 48,
+      "components": [
+        91657
+      ],
+      "connected": true
+    },
+    {
+      "frame": 49,
+      "components": [
+        89950
+      ],
+      "connected": true
+    },
+    {
+      "frame": 50,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 51,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 52,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 53,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 54,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 55,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 56,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 57,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 58,
+      "components": [
+        89567
+      ],
+      "connected": true
+    },
+    {
+      "frame": 59,
+      "components": [
+        89567
+      ],
+      "connected": true
+    }
+  ],
+  "all_connected": true,
+  "endpoint_RGBA_maxdiff": {
+    "light": 0,
+    "dark": 0,
+    "transparent": 0
+  },
+  "json_sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423",
+  "json_bytes": 32721,
+  "size_target_40000_met": true,
+  "gif_sha256": "b6e32d973bfb5a42850cfc5cb2f65caf84dde8ad9832b2a44d5857d902e5204e",
+  "render_errors": [],
+  "native_iphone_verified": false,
+  "visual_status": "PENDING_REVIEW"
+}

@@ -1,4 +1,5 @@
 """Record inspected R2 hashes and the latest max-three pilot scope. Never grants 30."""
+raise SystemExit('Historical pilot grant retired after CEO visual rejection. Rework requires static-keypose visual review first.')
 from pathlib import Path
 from datetime import datetime,timezone
 import hashlib,json

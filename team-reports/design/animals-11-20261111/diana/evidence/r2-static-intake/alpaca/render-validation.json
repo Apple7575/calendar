@@ -1,0 +1,43 @@
+{
+  "renderer": "Chrome SVG static render",
+  "reports": [
+    {
+      "pose": "front",
+      "static_only": true,
+      "svg_paths": 19,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "raised_arm",
+      "static_only": true,
+      "svg_paths": 20,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "support",
+      "static_only": true,
+      "svg_paths": 21,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "prone",
+      "static_only": true,
+      "svg_paths": 23,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "quarter",
+      "static_only": true,
+      "svg_paths": 20,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "side",
+      "static_only": true,
+      "svg_paths": 15,
+      "bitmap_images": 0
+    }
+  ],
+  "animation_files_created": 0,
+  "native_iphone_verified": false
+}

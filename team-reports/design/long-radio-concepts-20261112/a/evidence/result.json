@@ -1,0 +1,97 @@
+{
+  "checks": [
+    {
+      "name": "shared 3 metadata episodes",
+      "pass": true
+    },
+    {
+      "name": "only n2-09 playable",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow 390",
+      "pass": true
+    },
+    {
+      "name": "metadata no play",
+      "pass": true
+    },
+    {
+      "name": "n2-09 not borrowed title",
+      "pass": true
+    },
+    {
+      "name": "real audio loaded/play clock",
+      "pass": true
+    },
+    {
+      "name": "exact native select values",
+      "pass": true
+    },
+    {
+      "name": "real playbackRate1.5",
+      "pass": true
+    },
+    {
+      "name": "Korean hidden initially",
+      "pass": true
+    },
+    {
+      "name": "Korean opt-in",
+      "pass": true
+    },
+    {
+      "name": "pause",
+      "pass": true
+    },
+    {
+      "name": "next segment actual audio",
+      "pass": true
+    },
+    {
+      "name": "back15 clamps current passage",
+      "pass": true
+    },
+    {
+      "name": "forward30 real current passage",
+      "pass": true
+    },
+    {
+      "name": "seek real passage",
+      "pass": true
+    },
+    {
+      "name": "ended advances shared segment",
+      "pass": true
+    },
+    {
+      "name": "mini visible after collapse",
+      "pass": true
+    },
+    {
+      "name": "X pauses and closes",
+      "pass": true
+    },
+    {
+      "name": "player controls reachable",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow320",
+      "pass": true
+    },
+    {
+      "name": "desktop iframe390x844",
+      "pass": true
+    },
+    {
+      "name": "JS errors0",
+      "pass": true
+    }
+  ],
+  "passed": 22,
+  "errors": [],
+  "scope": "Own A static concept, shared real n2-09 audio; no app/server/native verification",
+  "headlessInstances": 1,
+  "slotReturned": true
+}

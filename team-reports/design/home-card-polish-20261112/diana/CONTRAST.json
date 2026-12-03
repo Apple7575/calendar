@@ -1,0 +1,280 @@
+{
+  "method": "WCAG sRGB relative luminance, opaque specified HEX; no device pixels measured",
+  "textPairs": [
+    {
+      "theme": "dark",
+      "role": "recommend",
+      "state": "inactive",
+      "foreground": "#C5B3FF",
+      "background": "#363142",
+      "ratio": 6.727,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "recommend",
+      "state": "active",
+      "foreground": "#C5B3FF",
+      "background": "#2C2F33",
+      "ratio": 7.215,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "word",
+      "state": "inactive",
+      "foreground": "#9FC9F3",
+      "background": "#2D3945",
+      "ratio": 6.8,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "word",
+      "state": "active",
+      "foreground": "#9FC9F3",
+      "background": "#2C2F33",
+      "ratio": 7.764,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "writing",
+      "state": "inactive",
+      "foreground": "#EDB0C1",
+      "background": "#443039",
+      "ratio": 6.703,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "writing",
+      "state": "active",
+      "foreground": "#EDB0C1",
+      "background": "#2C2F33",
+      "ratio": 7.417,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "radio",
+      "state": "inactive",
+      "foreground": "#F2BB84",
+      "background": "#44372D",
+      "ratio": 6.675,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "radio",
+      "state": "active",
+      "foreground": "#F2BB84",
+      "background": "#2C2F33",
+      "ratio": 7.824,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "other",
+      "state": "inactive",
+      "foreground": "#A5D4CF",
+      "background": "#2B3E3D",
+      "ratio": 6.948,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "other",
+      "state": "active",
+      "foreground": "#A5D4CF",
+      "background": "#2C2F33",
+      "ratio": 8.273,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "body",
+      "foreground": "#F5F5F2",
+      "background": "#2C2F33",
+      "ratio": 12.312,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "muted",
+      "foreground": "#C2C6C9",
+      "background": "#2C2F33",
+      "ratio": 7.823,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "cta",
+      "foreground": "#142108",
+      "background": "#C8EB8B",
+      "ratio": 12.562,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "gauge-value",
+      "foreground": "#C8EB8B",
+      "background": "#2C2F33",
+      "ratio": 10.062,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "recommend",
+      "state": "inactive",
+      "foreground": "#62469B",
+      "background": "#EEE8F8",
+      "ratio": 6.112,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "recommend",
+      "state": "active",
+      "foreground": "#62469B",
+      "background": "#FFFFFF",
+      "ratio": 7.32,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "word",
+      "state": "inactive",
+      "foreground": "#285C88",
+      "background": "#E6EFF7",
+      "ratio": 6.065,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "word",
+      "state": "active",
+      "foreground": "#285C88",
+      "background": "#FFFFFF",
+      "ratio": 7.055,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "writing",
+      "state": "inactive",
+      "foreground": "#8A425B",
+      "background": "#F7E8ED",
+      "ratio": 5.885,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "writing",
+      "state": "active",
+      "foreground": "#8A425B",
+      "background": "#FFFFFF",
+      "ratio": 6.974,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "radio",
+      "state": "inactive",
+      "foreground": "#86501E",
+      "background": "#F8EDDF",
+      "ratio": 5.714,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "radio",
+      "state": "active",
+      "foreground": "#86501E",
+      "background": "#FFFFFF",
+      "ratio": 6.604,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "other",
+      "state": "inactive",
+      "foreground": "#28655F",
+      "background": "#E4F1ED",
+      "ratio": 5.808,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "other",
+      "state": "active",
+      "foreground": "#28655F",
+      "background": "#FFFFFF",
+      "ratio": 6.737,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "body",
+      "foreground": "#242722",
+      "background": "#FFFFFF",
+      "ratio": 15.126,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "muted",
+      "foreground": "#5F665E",
+      "background": "#FFFFFF",
+      "ratio": 5.918,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "cta",
+      "foreground": "#FFFFFF",
+      "background": "#406B2A",
+      "ratio": 6.26,
+      "criterion": "text >=4.5",
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "gauge-value",
+      "foreground": "#406B2A",
+      "background": "#FFFFFF",
+      "ratio": 6.26,
+      "criterion": "text >=4.5",
+      "pass": true
+    }
+  ],
+  "allTextPairsPass": true,
+  "darkCardVsPage": 1.562,
+  "surfaceRatioIsNotTextCompliance": true
+}

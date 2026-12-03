@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-12",
+  "candidate_sha": "b0489160e9d289ab593571573b1549a88098069d",
+  "branch": "feature/paul-delivery-20261112",
+  "status": "PASS_STATIC_CURRENT_RN_SCREEN_SCOPE",
+  "june_first_pass_same_sha": true,
+  "june_review_sha256": "0beb36d867a203d7eef5a847795e4ffedae6c4988867de84c5119128f0ffb1e8",
+  "directly_viewed_pngs": [
+    "daily-empty.png",
+    "daily-permission_denied.png",
+    "daily-save_failed.png",
+    "daily-saved.png",
+    "paper-ui-night-light.png",
+    "paper-ui-morning-dark.png"
+  ],
+  "evidence_manifest": {
+    "daily-empty.png": {
+      "bytes": 37081,
+      "sha256": "425fcebf4af6b4613a614c29aeba8ef3fbc0923c6d83d29a41768e3690cf0c11"
+    },
+    "daily-permission_denied.png": {
+      "bytes": 37840,
+      "sha256": "e02710d3df940d15340a0beb9d060755c10c031e3fa847c9d14041ffe488b83c"
+    },
+    "daily-save_failed.png": {
+      "bytes": 30617,
+      "sha256": "e51afcac0cde709c75c13865e5b07b53a22b3efc8544c1078fb5327d98cad868"
+    },
+    "daily-saved.png": {
+      "bytes": 25126,
+      "sha256": "2eb4a6cc7b40b8e7ea078422765d52335ddf64e6fce89f6caa2d689cfde57ead"
+    },
+    "paper-ui-night-light.png": {
+      "bytes": 33116,
+      "sha256": "ff48a51338c53676ae49efa7bd69957021796e40be8f5a0d03e9205eceb1fa22"
+    },
+    "paper-ui-morning-dark.png": {
+      "bytes": 33923,
+      "sha256": "b8fbadbb4ae291bb0a1b197dbf6f081d6d07959c17f7b321c846b642810fb135"
+    },
+    "daily-four-state-final.json": {
+      "bytes": 5070,
+      "sha256": "111f15a21f8e05e22f0e31a051a17c93c908201a4f73e14193eac0a09fe02a73"
+    },
+    "daily-source-hashes.json": {
+      "bytes": 516,
+      "sha256": "f955f1f49de4dda1ec0f45975fa76fb5229aef7df36a4a6c99ff5fc88dd87520"
+    },
+    "combined-source-hashes.json": {
+      "bytes": 2207,
+      "sha256": "8870418976d4ef6c5cd310e17627ac7d9269bcdf98fc98613b46d3dbb041eb22"
+    },
+    "paper-ui-web-results.json": {
+      "bytes": 801,
+      "sha256": "378149bfd54b33f514fa8fbca1e15f97db2f5cd6fbcb3a46754eaccde4a6862b"
+    }
+  },
+  "source_matches": 23,
+  "source_check": "SOURCE-CHECK.json",
+  "prior_missing_rn_evidence_resolved_for_this_sha_scope": true,
+  "minor_ui_copy_note": "Grace privacy paragraphs can be shortened with full existing backup/restore/AI/reward meaning retained in disclosure; no current button occlusion, no hold",
+  "paper_scope": [
+    "night template ready",
+    "morning without night photo"
+  ],
+  "daily_look_scope": [
+    "empty",
+    "permission_denied",
+    "save_failed",
+    "saved"
+  ],
+  "owner_tests_reused_not_rerun": {
+    "paper": 7,
+    "daily_look": 14
+  },
+  "not_full_work_completion": true,
+  "new_browser_render_or_tests": false,
+  "app_source_modified": false,
+  "native_iphone_verified": false
+}

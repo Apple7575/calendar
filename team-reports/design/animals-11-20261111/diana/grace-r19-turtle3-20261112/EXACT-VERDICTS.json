@@ -1,0 +1,364 @@
+{
+  "reviewer": "diana",
+  "date": "2026-11-12",
+  "branch": "feature/grace-animals-nonrotation-20261112",
+  "base_commit": "99b7dd09ae2345c38c3c48f5a11c76ff32228fac",
+  "source_commit": null,
+  "handoff_sha256": "efbd247f3a3428eafebecc0721d089060f342fb35a523871d2eeddb7d98ff320",
+  "overlay_sha256": "806cee8ca3613343ae749b4aecde1f6f675b25683351a62690d85b72c084506c",
+  "june_verdict_path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\review\\animals-11-june-review\\grace-r19-turtle3-20261112\\VERDICTS.json",
+  "june_verdict_sha256": "59847c3f7fe1787ac6794f6a3bc22ab65866c4809b0ff89c2d8792988c0512d6",
+  "static_verdict": "PASS_STATIC_R19_SHELL_OVERLAP_FIX_SCOPE",
+  "new_static_pass": 3,
+  "revise": 0,
+  "preserved54_unchanged": true,
+  "current_static_scope_count": 57,
+  "existing15_action_meaning_not_approved": true,
+  "source_hash_matches": "3/3",
+  "named_capture_hash_matches": "21/21",
+  "direct_images": {
+    "original_frames": 9,
+    "light_dark_contact_sheets": 6
+  },
+  "rest_png_pairs_equal": 6,
+  "full_motion_pass_count": 0,
+  "app_registration_approved_count": 0,
+  "completion_added": 0,
+  "build61_registration_added": 0,
+  "new_browser_renderer_cpu": 0,
+  "rows": [
+    {
+      "animal": "turtle",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\shell-inner-face-r19-20261112\\turtle_sit.json",
+      "source_sha256": "8c023af2812ec7dae4a9752279f52d93d78a5293530ae7e2c3b7a2b05e3f3ed4",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_sit.json",
+        "sha256": "5ea5541bba6bbf95fae43b9290accd5bf8090d4cc246a8c8cce374e2b318510e"
+      },
+      "static_verdict": "PASS_STATIC_R19_SHELL_OVERLAP_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "note": "f18/25/37 원크기와 밝음/어둠16포즈 표본에서 몸-등껍질 사이의 이전 길쭉한 배경 틈이 올리브색 안쪽면으로 닫히고 하나의 몸 뒤 등껍질로 읽혀요. 이번 정적 틈 수정 범위 통과예요. 정상속도/전구간/시각loop 통과는 아니에요.",
+      "captures_hash_checked_GIF_not_played": [
+        {
+          "type": "contact-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\contact-light.png",
+          "sha256": "1525701836237a9374478fefcc40af140c371a5f11d7fb12e47dd0e860b83068",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\preview-light.gif",
+          "sha256": "66877ded4f3927bcd55630b79921d0ebedf4f1c2534eec551f14c938fb6b1720",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "contact-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\contact-dark.png",
+          "sha256": "bc60b532187ba474814872b4ab60fd03e7d20c2755a65a0a4af254f95bcad6ba",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\preview-dark.gif",
+          "sha256": "089738837333184352108dba3e964e2dbb3befb3656b9c56006ec552202793fa",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 18,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\f0018.png",
+          "sha256": "4f1641b89e65cb5166fad167baa65a562f12206fcd26d247e4c76a15c68f7339"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\f0025.png",
+          "sha256": "0844d99673eb660b7c251651ecad16d7037abcdef2f441ffdf67953038047448"
+        },
+        {
+          "frame": 37,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\sit\\f0037.png",
+          "sha256": "85546bf11f39fc8dd9ccaaad2edf43bb4c2838e646ced8b8e74d61d7f72c97c7"
+        }
+      ],
+      "alpha_probe_confirmed": {
+        "action": "sit",
+        "frame": 25,
+        "pixel_xy": [
+          141,
+          350
+        ],
+        "actual_RGBA": [
+          88,
+          102,
+          51,
+          255
+        ],
+        "source_sha256": "8c023af2812ec7dae4a9752279f52d93d78a5293530ae7e2c3b7a2b05e3f3ed4",
+        "scope": "single existing PNG pixel only; no rendering"
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\shell-inner-face-r19-20261112\\turtle_loaf.json",
+      "source_sha256": "0031e22d9bd57e6224593c9db097a8b2df0f27cd81dd1cf8aaf607a7d7634c96",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_loaf.json",
+        "sha256": "0f006925e6d17ae44ddcccf0f5de7a2ac0de2037878e170404e08659ae34e5f2"
+      },
+      "static_verdict": "PASS_STATIC_R19_SHELL_OVERLAP_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "note": "f18/25/37 원크기와 밝음/어둠16포즈 표본에서 몸-등껍질 사이의 이전 길쭉한 배경 틈이 올리브색 안쪽면으로 닫히고 하나의 몸 뒤 등껍질로 읽혀요. 이번 정적 틈 수정 범위 통과예요. 정상속도/전구간/시각loop 통과는 아니에요.",
+      "captures_hash_checked_GIF_not_played": [
+        {
+          "type": "contact-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\contact-light.png",
+          "sha256": "1eb3e15b84efaa65d613b82fcd5b1b3dc1054ebed1e280d6b28200826885e5d4",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\preview-light.gif",
+          "sha256": "301434f0eddcdfe36ce3ca6b860d9a245a8a6ca0c60a3a9e326d3410fbabf254",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "contact-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\contact-dark.png",
+          "sha256": "a0a8605d00643d09347bbbd8b5b3062ff98ee2634cbba68d4bb0c0a7f2c81a0a",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\preview-dark.gif",
+          "sha256": "4183543552c352629307376ee6e98243ae250ced16020b9fb5bd70a7c26748ee",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 18,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\f0018.png",
+          "sha256": "6388f3599c04a0e0b1a1ae38ee3d0a45583a1d42fc90afd7ce0080bd1ff4118f"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\f0025.png",
+          "sha256": "48b224d2512cc1a83a90b6cfb8d9ed01111eefe37a0cdb7eac6967d74fc479fe"
+        },
+        {
+          "frame": 37,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\loaf\\f0037.png",
+          "sha256": "5cb5332bb04159f78c9bbb43bbc41e3029152dae6c8f78bfc2c8e0168af68006"
+        }
+      ],
+      "alpha_probe_confirmed": {
+        "action": "loaf",
+        "frame": 25,
+        "pixel_xy": [
+          157,
+          250
+        ],
+        "actual_RGBA": [
+          88,
+          102,
+          51,
+          255
+        ],
+        "source_sha256": "0031e22d9bd57e6224593c9db097a8b2df0f27cd81dd1cf8aaf607a7d7634c96",
+        "scope": "single existing PNG pixel only; no rendering"
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\shell-inner-face-r19-20261112\\turtle_lie_down.json",
+      "source_sha256": "bea08bf82d0e64ef90b4b3d258c967ae8226e4c7971dcbc3953d37e1565b1be9",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_lie_down.json",
+        "sha256": "9199fd41257e4fc2e5be5d4cfe439f2a04cd1062a64337bfc19bf539f371e1ae"
+      },
+      "static_verdict": "PASS_STATIC_R19_SHELL_OVERLAP_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "note": "f18/25/37 원크기와 밝음/어둠16포즈 표본에서 몸-등껍질 사이의 이전 길쭉한 배경 틈이 올리브색 안쪽면으로 닫히고 하나의 몸 뒤 등껍질로 읽혀요. 이번 정적 틈 수정 범위 통과예요. 정상속도/전구간/시각loop 통과는 아니에요.",
+      "captures_hash_checked_GIF_not_played": [
+        {
+          "type": "contact-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\contact-light.png",
+          "sha256": "f0db9ef49f24cb49c4798bdd381d4ca029f19580e2276a9f2bf2f5998c587997",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\preview-light.gif",
+          "sha256": "2a573fd57ef41a6deedbe8bfbf14f336475e3691756ac773d0a08c1f4a18cdb8",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "contact-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\contact-dark.png",
+          "sha256": "8785dead75b78f3eadbedbab4f5a4fa51c980a38d32a79a58b46ada4eb29e488",
+          "frames": [
+            0,
+            3.5,
+            6,
+            12,
+            18,
+            21,
+            25,
+            29,
+            33,
+            37,
+            42,
+            44,
+            47.5,
+            52.5,
+            55,
+            59
+          ]
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\preview-dark.gif",
+          "sha256": "89cf00e2c73949a85aebf67af753fda4ad245d17cf2b258fb58b7291675a1ee5",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 18,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\f0018.png",
+          "sha256": "090a1540ffad81ef9da2447da6b361adeffd752ae586c38fc869f5fc7788cd59"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\f0025.png",
+          "sha256": "58972b4ba2c83fd824e64f238626959cad083ca888972c7d215b32714b09bae5"
+        },
+        {
+          "frame": 37,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r6\\turtle\\lie_down\\f0037.png",
+          "sha256": "e17da4efdcd6ca9d1c6e909905c7c73aba1748a6879dcc89731395665fbe26ee"
+        }
+      ],
+      "alpha_probe_confirmed": {
+        "action": "lie_down",
+        "frame": 25,
+        "pixel_xy": [
+          151,
+          300
+        ],
+        "actual_RGBA": [
+          88,
+          102,
+          51,
+          255
+        ],
+        "source_sha256": "bea08bf82d0e64ef90b4b3d258c967ae8226e4c7971dcbc3953d37e1565b1be9",
+        "scope": "single existing PNG pixel only; no rendering"
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    }
+  ]
+}

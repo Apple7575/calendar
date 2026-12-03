@@ -1,0 +1,250 @@
+[
+  {
+    "animal": "alpaca",
+    "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04",
+    "bytes": 29827,
+    "dimensions": [
+      512,
+      512
+    ],
+    "fps": 30,
+    "frames": 60,
+    "renderer_library_sha256": "2eb762973aec914d981f426123040bfac9d26217239605e225ddc7cee17618ac",
+    "cold_live_samples": [
+      {
+        "frame": 2.745,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 6.741,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 10.740000000000004,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 14.493000000000004,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 18.492,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 22.241999999999997,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 25.991999999999997,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 29.741999999999997,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 33.49199999999998,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 37.49099999999997,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 41.24099999999996,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 45.24299999999995,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 49.490999999999936,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 53.49299999999994,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 57.497999999999934,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 1.4909999999999317,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 5.495999999999932,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 9.494999999999923,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 13.997999999999935,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 18.25199999999992,
+        "loops": 1,
+        "paused": false
+      }
+    ],
+    "small96_live": {
+      "frame": 8.990999999999977,
+      "loops": 2,
+      "paused": false
+    },
+    "errors": [],
+    "blocked_requests": [],
+    "source_unchanged": true,
+    "gif_sha256": "8b629374ae31ec0b7fe54771d7ab10f8e535dbe260efb00e03e595b1a2fc57e8",
+    "native_iphone_verified": false
+  },
+  {
+    "animal": "koala",
+    "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61",
+    "bytes": 26837,
+    "dimensions": [
+      512,
+      512
+    ],
+    "fps": 30,
+    "frames": 60,
+    "renderer_library_sha256": "2eb762973aec914d981f426123040bfac9d26217239605e225ddc7cee17618ac",
+    "cold_live_samples": [
+      {
+        "frame": 3.246,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 7.493999999999998,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 11.750999999999998,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 15.750000000000002,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 19.995000000000005,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 24.252000000000002,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 28.499999999999996,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 32.99999999999999,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 37.24499999999997,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 42.24899999999996,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 48.251999999999924,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 53.0009999999999,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 58.250999999999905,
+        "loops": 0,
+        "paused": false
+      },
+      {
+        "frame": 3.7499999999998983,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 9.743999999999904,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 14.750999999999907,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 20.7509999999999,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 26.249999999999893,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 32.49299999999989,
+        "loops": 1,
+        "paused": false
+      },
+      {
+        "frame": 38.2409999999999,
+        "loops": 1,
+        "paused": false
+      }
+    ],
+    "small96_live": {
+      "frame": 9.24000000000002,
+      "loops": 2,
+      "paused": false
+    },
+    "errors": [],
+    "blocked_requests": [],
+    "source_unchanged": true,
+    "gif_sha256": "c65fa0dd8f429ddf1bfc99e7a30e9a5a3d0eab111ee363530af60097d2f018dc",
+    "native_iphone_verified": false
+  }
+]

@@ -1,0 +1,146 @@
+{
+  "animal": "alpaca",
+  "static_only": true,
+  "animation_files_created": 0,
+  "all_static_connection_checks_passed": true,
+  "rows": [
+    {
+      "pose": "front",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 89589,
+          "bbox": [
+            119,
+            43,
+            421,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 7116,
+      "passed": true,
+      "png_sha256": "efc3b00786f1123e85afcdd712859c4398271b886fb295430bd293b89303ec39"
+    },
+    {
+      "pose": "raised_arm",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 91338,
+          "bbox": [
+            104,
+            43,
+            421,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 7116,
+      "passed": true,
+      "png_sha256": "923f6af93fe41c6c2dce059015431993107d5618b490b3ab6d926224696bf666"
+    },
+    {
+      "pose": "support",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true,
+        "broad_head_torso_overlap_not_a_thread": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 76486,
+          "bbox": [
+            121,
+            93,
+            427,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 2207,
+      "passed": true,
+      "png_sha256": "12719d33e8e6c60fec5afac5ee7d26aec3c2308fa602613db0b7b418e2e7eb95"
+    },
+    {
+      "pose": "prone",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true,
+        "broad_head_torso_overlap_not_a_thread": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 67282,
+          "bbox": [
+            98,
+            146,
+            441,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 3175,
+      "passed": true,
+      "png_sha256": "6c336381cfd7d71e359cd7c20b8d75008c4f6c9f0d7b7ba15ff7006195492b56"
+    },
+    {
+      "pose": "quarter",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true,
+        "broad_head_torso_overlap_not_a_thread": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 68255,
+          "bbox": [
+            158,
+            43,
+            385,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 5257,
+      "passed": true,
+      "png_sha256": "a6c87e01eb60586948252680c8b71f71bd6af376d5744e40e65a231cdcdbec79"
+    },
+    {
+      "pose": "side",
+      "checks": {
+        "one_connected_character_without_ground": true,
+        "canvas_corner_transparent": true,
+        "width_height": true,
+        "broad_head_torso_overlap_not_a_thread": true
+      },
+      "alpha_components_over3pixels": [
+        {
+          "pixels": 56539,
+          "bbox": [
+            163,
+            44,
+            392,
+            456
+          ]
+        }
+      ],
+      "head_torso_overlap_pixels": 3467,
+      "passed": true,
+      "png_sha256": "e646c1de764a025e36f148451c195193393573ed3283a486ec64978f6e4527a0"
+    }
+  ],
+  "limitations": "Alpha connectivity and overlap checks do not establish visual quality, anatomical correctness, transition safety or native playback.",
+  "native_iphone_verified": false
+}

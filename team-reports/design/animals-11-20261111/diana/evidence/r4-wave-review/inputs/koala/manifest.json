@@ -1,0 +1,74 @@
+{
+  "revision": "R4_PILOT_TRANSITIONS",
+  "animal": "koala",
+  "static_approval_file": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\diana\\R3-STATIC-VERDICTS.json",
+  "static_approval_sha256": "879452d6c24bbd31bca71a3eb34fb5336950b7df09785b5a1a9ae24045edc6a8",
+  "static_sources": [
+    {
+      "animal": "koala",
+      "pose": "front",
+      "sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_front.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "raised_arm",
+      "sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_raised_arm.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "support",
+      "sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_support.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "prone",
+      "sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_prone.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "quarter",
+      "sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_quarter.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "side",
+      "sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_side.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    }
+  ],
+  "outputs": [
+    {
+      "action": "wave",
+      "file": "koala_wave.json",
+      "bytes": 26837,
+      "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61"
+    }
+  ],
+  "production_30_authorized": false,
+  "visual_status": "TRANSITION_REVIEW_PENDING",
+  "native_iphone_verified": false,
+  "rig": "Closed approved arm path rigidly rotates around shoulder shared with body parent1000. No contour resampling. Eye highlights stay nested in pupil for gaze and blink."
+}

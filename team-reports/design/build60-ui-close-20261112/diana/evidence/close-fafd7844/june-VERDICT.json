@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-12",
+  "candidate_sha": "fafd7844793b0ef3a738d54cbc099a61fb5a4e90",
+  "june": "PASS_STATIC_CURRENT_CLOSE_CONTROL_SCOPE",
+  "source_matches": {
+    "src/features/routine/ui.tsx": true,
+    "src/features/routine/CloseControl.tsx": true,
+    "src/features/routine/ExperienceOverlay.tsx": true,
+    "src/features/routine/PomodoroClock.tsx": true,
+    "src/features/routine/ActionPanel.tsx": true,
+    "src/screens/CameraScreen.tsx": true
+  },
+  "source_sha256": {
+    "src/features/routine/ui.tsx": "74b8ed34c0120fb5b5bdffba91b89640eefaa79e34183bf53ce20ab9aa9551d8",
+    "src/features/routine/CloseControl.tsx": "c8cb6c2c48063377fad500ad8b29b6bb34677d45492b471cc9584339739a1427",
+    "src/features/routine/ExperienceOverlay.tsx": "19d72396b5464f76bb3ea4cb983cd09bebb133c599dd39cc3a0017ad632a385b",
+    "src/features/routine/PomodoroClock.tsx": "6364faa6c8122632b225dda1ea81b6d3aacc2b4eb12d161a2352b00d4c8d704e",
+    "src/features/routine/ActionPanel.tsx": "e507e9bb1b9794fb47b08b734886f8163b4eded48b9d56a521e4a519b36ec82b",
+    "src/screens/CameraScreen.tsx": "08aab7214708d9a4ca86b4e0d7bb46ab9afbfdfd0b99815eb980a3c381004acf"
+  },
+  "png_directly_viewed": [
+    "header-light-390.png",
+    "header-dark-390.png",
+    "action-light-390.png",
+    "overlay-dark-390.png",
+    "camera-light-390.png",
+    "clock-dark-390.png",
+    "clock-adjust-light-390.png"
+  ],
+  "evidence_sha256": {
+    "header-light-390.png": "7627435605179027e0ad46d1ad7483153946cfc7cac48e62f78f1478ef124c9e",
+    "header-dark-390.png": "d5401508a9e3aade92d72d4e88bbbd44425311255bab8f502f46fca213e53b9f",
+    "action-light-390.png": "6c27d2f8c943669b4f5002fc77bad0dd5d9a87a52883583f478f7d28a138f113",
+    "overlay-dark-390.png": "1c6d726c03e0781a22efd207a1b597a5f6e05692a6806d41f1c5bf42aee49215",
+    "camera-light-390.png": "c1b3a039444906cffea5db784c6b4ef81621e546cf02d2280a3cf1838e59cdf7",
+    "clock-dark-390.png": "40d336a0c8bb4b79558c5f38ae375080c71bbf2ee0f49fe7da926f9360ae2e0f",
+    "clock-adjust-light-390.png": "96abc066d5eaebfc5a3300e3ce9eaf0ed0d600bd1b1d8d7c3ed2952fcd759022",
+    "results.json": "9ee7dd3c5d659950ce3f0290575bfa533d1d4c384b77f1a1b84e3d9784e262a2",
+    "source-hashes.json": "fa01f5d0c4f54d38b9c7e8f1fe952e4d40de73f8582cb4eeff154a5119c8d05c"
+  },
+  "owner_results": {
+    "checks": 63,
+    "passed": 63,
+    "errors": [],
+    "not_reexecuted_by_june": true
+  },
+  "no_new_code_tests_render_browser": true,
+  "os_alert_exceptions": [
+    "Camera save success",
+    "RewardUse guard",
+    "month album permission"
+  ],
+  "native_iphone_verified": false,
+  "diana_final": "REQUESTED_SAME_FAFD_SHA"
+}

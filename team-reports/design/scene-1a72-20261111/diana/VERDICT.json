@@ -1,0 +1,59 @@
+{
+  "reviewed_commit": "1a72eb034d5d5813fbf1a510608ac9c002323cb7",
+  "review_method": "direct review of two fresh supplied local PNGs only; no UI actions or rerender",
+  "capture_sha_matches": true,
+  "git_blob_matches_exact_commit": [
+    {
+      "file": "src/features/routine/ExperienceOverlay.tsx",
+      "blob": "a28c602ff2cf8d4cc1d43e21fe6cd434fe88be1d",
+      "loadedByFixture": true
+    },
+    {
+      "file": "src/features/routine/ExperienceNativeModal.tsx",
+      "blob": "b7518dfc3020fa2700bfc1809c4fac32caede50a",
+      "loadedByFixture": true
+    },
+    {
+      "file": "src/features/routine/ExperienceFeedbackProvider.tsx",
+      "blob": "28f16e3282eff2929da84c7c319c6ec9a1be87ab",
+      "loadedByFixture": false
+    }
+  ],
+  "june_first_review_scope": [
+    "focus-start light",
+    "penalty dark"
+  ],
+  "submitted_frames": [
+    {
+      "kind": "focus-rest",
+      "theme": "light",
+      "png": "1a72eb03-focus-rest-light-390.png",
+      "png_sha256": "1b04441fbc06fb30ae65c9c90f0ff1cef869a16057da53d762a6528d5c161bad",
+      "layout_status": "PASS_STATIC_LAYOUT_ONLY",
+      "visual_status": "REVISE_REDUCED_POSTER_COPY",
+      "finding": "standing koala with caption claiming lying down; current reduced still does not match caption",
+      "requested_fix": "hide action-name caption when reduced poster is standing, or choose actually lying approved representative frame; no source animal remake",
+      "other_states_blocked": false
+    },
+    {
+      "kind": "penalty",
+      "theme": "dark",
+      "png": "1a72eb03-penalty-dark-390.png",
+      "png_sha256": "8ab0ae765e9ed44d24fe0615884ed4c10173fb6d3bfe05a7d6638c08ee9af7ec",
+      "visual_status": "PASS_STATIC_SUBMITTED_FRAME",
+      "finding": "clear preview marker, penalty example title, minus time/money, explanation, close and primary CTA; no text/button overlap in supplied frame"
+    }
+  ],
+  "provider_fixture_loaded": false,
+  "host_lifecycle_verified_by_diana": false,
+  "native_iphone_verified": false,
+  "money_ledger_review": "separate Ada/Money exact-commit review; not a visual fixture proof",
+  "merge_push_build_performed": false,
+  "whole_app_or_commit_approved": false,
+  "june_exact_submitted_frame_refresh_received": true,
+  "separate_code_money_status": "Paul confirms Ada, independent Money and technical P2 PASS; not rerun by Diana",
+  "followup_scope": "new SHA, one rest still only: internal actionName/basic-idle caption removal; source animal/frame and money/modal unchanged",
+  "followup_status": "resolved in exact 7b5123c1 caption removal scope",
+  "followup_commit": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+  "followup_verdict_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\scene-7b5123c1-20261111\\diana\\VERDICT.json"
+}

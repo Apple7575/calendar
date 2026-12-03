@@ -1,0 +1,236 @@
+[
+  {
+    "animal": "fox",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\fox\\3e0fdfb27afb\\fox_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\revisions\\eye-highlight-r3\\fox_idle.json",
+    "sha256": "3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745",
+    "bytes": 19322,
+    "before_sha256": "d1335894e7e258c59d3cf73537d70e01104b9dfca55e7daea4b82dfe83c2e8a9",
+    "changed_layers": [
+      {
+        "index": 4,
+        "name": "GAZE / right iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      },
+      {
+        "index": 7,
+        "name": "GAZE / left iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "live_samples": [
+      {
+        "frame": 3.501000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 9.747000000000003,
+        "loops": 0
+      },
+      {
+        "frame": 15.744,
+        "loops": 0
+      },
+      {
+        "frame": 21.747000000000003,
+        "loops": 0
+      },
+      {
+        "frame": 27.744,
+        "loops": 0
+      },
+      {
+        "frame": 34.493999999999986,
+        "loops": 0
+      },
+      {
+        "frame": 41.49899999999997,
+        "loops": 0
+      },
+      {
+        "frame": 48.49499999999995,
+        "loops": 0
+      },
+      {
+        "frame": 55.00199999999993,
+        "loops": 0
+      },
+      {
+        "frame": 0.9959999999999212,
+        "loops": 1
+      },
+      {
+        "frame": 7.493999999999932,
+        "loops": 1
+      },
+      {
+        "frame": 13.499999999999929,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false
+  },
+  {
+    "animal": "wolf",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\wolf\\289654298bb2\\wolf_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\revisions\\eye-highlight-r3\\wolf_idle.json",
+    "sha256": "289654298bb227a4b2053da7a0e2584b5926238f67570c55e2236f9533aa141a",
+    "bytes": 19341,
+    "before_sha256": "2bcf8e595899f29d395c3689dc05e9e47abb8a93bd3a8c7872feda847bbb9972",
+    "changed_layers": [
+      {
+        "index": 4,
+        "name": "GAZE / right iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      },
+      {
+        "index": 7,
+        "name": "GAZE / left iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.997999999999997,
+        "loops": 0
+      },
+      {
+        "frame": 11.747999999999998,
+        "loops": 0
+      },
+      {
+        "frame": 18.257999999999996,
+        "loops": 0
+      },
+      {
+        "frame": 25.007999999999996,
+        "loops": 0
+      },
+      {
+        "frame": 31.256999999999994,
+        "loops": 0
+      },
+      {
+        "frame": 37.505999999999965,
+        "loops": 0
+      },
+      {
+        "frame": 43.50599999999993,
+        "loops": 0
+      },
+      {
+        "frame": 50.00699999999992,
+        "loops": 0
+      },
+      {
+        "frame": 56.504999999999924,
+        "loops": 0
+      },
+      {
+        "frame": 3.0059999999999363,
+        "loops": 1
+      },
+      {
+        "frame": 9.998999999999931,
+        "loops": 1
+      },
+      {
+        "frame": 16.499999999999925,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false
+  },
+  {
+    "animal": "elephant",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\elephant\\7052faa362c5\\elephant_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\revisions\\eye-highlight-r3\\elephant_idle.json",
+    "sha256": "7052faa362c575ff6c3a930328cea54176ad4964e2d40661840b3907e8e7e1c0",
+    "bytes": 22335,
+    "before_sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583",
+    "changed_layers": [
+      {
+        "index": 4,
+        "name": "GAZE / right iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      },
+      {
+        "index": 7,
+        "name": "GAZE / left iris and pupil",
+        "only_shapes_changed": true,
+        "parent": 3
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.500000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 13.758000000000006,
+        "loops": 0
+      },
+      {
+        "frame": 25.248000000000008,
+        "loops": 0
+      },
+      {
+        "frame": 32.007,
+        "loops": 0
+      },
+      {
+        "frame": 38.502,
+        "loops": 0
+      },
+      {
+        "frame": 45.501,
+        "loops": 0
+      },
+      {
+        "frame": 54.999,
+        "loops": 0
+      },
+      {
+        "frame": 2.250000000000014,
+        "loops": 1
+      },
+      {
+        "frame": 8.757000000000005,
+        "loops": 1
+      },
+      {
+        "frame": 14.997000000000003,
+        "loops": 1
+      },
+      {
+        "frame": 21.506999999999998,
+        "loops": 1
+      },
+      {
+        "frame": 27.504000000000005,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false
+  }
+]

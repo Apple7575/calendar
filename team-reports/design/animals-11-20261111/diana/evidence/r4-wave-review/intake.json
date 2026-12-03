@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r4-wave-review\\inputs\\alpaca\\alpaca_wave.json",
+      "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04"
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r4-wave-review\\inputs\\koala\\koala_wave.json",
+      "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61"
+    }
+  ]
+}

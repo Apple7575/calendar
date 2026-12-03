@@ -1,0 +1,212 @@
+﻿[
+    {
+        "animal":  "ferret",
+        "action":  "cheer",
+        "sha256":  "0aabc4de88e6cdebc78136c25c3e47cc2611f100abf5d1cb0501736483f429e2",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\ferret_cheer.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\cheer-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\cheer-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\cheer-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\cheer-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "REVISE_RAISED_ARMS_READABILITY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    },
+    {
+        "animal":  "ferret",
+        "action":  "clap",
+        "sha256":  "0d47fbdbc2922f3c5f9ae90a53f7e2d4071d1d5a014c914ee8f55d4a4864f3cd",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\ferret_clap.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    },
+    {
+        "animal":  "ferret",
+        "action":  "yawn",
+        "sha256":  "061cf83347fc7278c1ab15ab1e6a87b32180f0dc09c76a82d4c35d3af299e1f5",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\ferret_yawn.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    },
+    {
+        "animal":  "raccoon",
+        "action":  "cheer",
+        "sha256":  "2bf1c1c04d93e1ea9a95f3bc3b71eded9cdf610e4d503b87fe7433ab1481787d",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\raccoon_cheer.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\cheer-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\cheer-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\cheer-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\cheer-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "REVISE_RAISED_ARMS_READABILITY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    },
+    {
+        "animal":  "raccoon",
+        "action":  "clap",
+        "sha256":  "5f9b5fe7d4668532f3302101d4932d537abe1bd1b81f39dceaf78f9a008a4e82",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\raccoon_clap.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    },
+    {
+        "animal":  "raccoon",
+        "action":  "yawn",
+        "sha256":  "cfee94d33eeec11e13c80666aa12163b16166a62332444518c770b74425e6721",
+        "source_json":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\raccoon_yawn.json",
+        "source_hash_matches":  true,
+        "evidence":  [
+                         {
+                             "kind":  "gif",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-playback.gif",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "light_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-sheet-light.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "dark_sheet",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-sheet-dark.png",
+                             "matches":  true
+                         },
+                         {
+                             "kind":  "all60_contact",
+                             "path":  "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-all60.png",
+                             "matches":  true
+                         }
+                     ],
+        "june_static_verdict":  "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+        "normal_speed_playback_verified_by_june":  false,
+        "full_motion_pass":  false,
+        "diana_final":  "PENDING_SAME_SHA",
+        "app_registration":  "NOT_AUDITED_THEO_OWNS",
+        "native_iphone_verified":  false
+    }
+]

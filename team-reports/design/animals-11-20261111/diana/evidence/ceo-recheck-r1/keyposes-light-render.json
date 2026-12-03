@@ -1,0 +1,254 @@
+{
+  "phase": "keyposes-light",
+  "player": "C:/Users/SSAFY/orca/projects/routine/calendar/node_modules/lottie-web/build/player/lottie_light.min.js",
+  "player_sha256": "9588432bec30c8ef8200bac4a67d8aaad881047bc2a6c9fa624d90ec96402410",
+  "started": "2026-11-11T03:27:42.014Z",
+  "native_iphone_verified": false,
+  "assets": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-000.png",
+          "sha256": "b334038010d8e2d0277fcdb6de864c855b41924ab6be28ef8d66302e8156ff1f"
+        },
+        {
+          "frame": 6,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-006.png",
+          "sha256": "9aabda5f830de13b22e62784060852358a9386b2e5100c5dc10159f6bad9cca9"
+        },
+        {
+          "frame": 15,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-015.png",
+          "sha256": "e7e87cdb3f6f6df081d94caec87b834182f08fd6f1c895926523bb672de58eb9"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-025.png",
+          "sha256": "24d0753abefedfc15ab81665de62f252865251e1001c8f6aa28774a62d03ef9a"
+        },
+        {
+          "frame": 44,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-044.png",
+          "sha256": "341bb8999c4a1235014b23189aa772538105fea0e375c49b3031040c59e4c1a8"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-wave\\f-059.png",
+          "sha256": "b334038010d8e2d0277fcdb6de864c855b41924ab6be28ef8d66302e8156ff1f"
+        }
+      ]
+    },
+    {
+      "animal": "alpaca",
+      "action": "lie_down",
+      "sha256": "a68fd40cdda5633ef5126a284c93ba35757d67d178ca9622279a8d6b5d738c41",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-000.png",
+          "sha256": "4b7f9c9db5145a1fef6936623f795b748d087658ab80c50e3ff02cf442aba86e"
+        },
+        {
+          "frame": 8,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-008.png",
+          "sha256": "15da7a5eddb84ba7ad01778e092a7929b1dd0fc19ccbc90bbc7c12a80b517c8b"
+        },
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-012.png",
+          "sha256": "7afcb9e3d9424da8b4b2a17d173cc6ada8c263ea14b9b62abf2f44579b99684d"
+        },
+        {
+          "frame": 24,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-024.png",
+          "sha256": "2f39af7b5c48ce9cc78927f00e06a8c318ea0fa24fd9059335417a40d2a2ce3c"
+        },
+        {
+          "frame": 35,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-035.png",
+          "sha256": "ef6445ddfd0be4b8f281a939eb91e04019c02d4dba15451d92950a1370442488"
+        },
+        {
+          "frame": 47,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-047.png",
+          "sha256": "e7c6d709336b1798b3f2ac706b8f15a8c0b1e42c33422003283eae1c54f96270"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-lie_down\\f-059.png",
+          "sha256": "4b7f9c9db5145a1fef6936623f795b748d087658ab80c50e3ff02cf442aba86e"
+        }
+      ]
+    },
+    {
+      "animal": "alpaca",
+      "action": "look_back",
+      "sha256": "d54d55f5789ea8928072aceadccfdf594b967275570e5d807fb67a92ea401467",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-000.png",
+          "sha256": "f37bd87b96959880dd0580bf8538c1381a20d670961bd51765c081031ce5af43"
+        },
+        {
+          "frame": 6,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-006.png",
+          "sha256": "ea8fca741f9bb91f028ccaf819819ae431abf4d1dbbdddb2e35aab77454ad706"
+        },
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-012.png",
+          "sha256": "6845b657670f3099e0a9f98ea01ace07b871f1f946637b5f64ac1e5c5ec1bec6"
+        },
+        {
+          "frame": 24,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-024.png",
+          "sha256": "60891a647b1e7583cfad3646490a61c2113856b328d695026b045c1cf8b67e77"
+        },
+        {
+          "frame": 35,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-035.png",
+          "sha256": "6ce7f4b427a9224897f0e9e047723784f1a1b959fee925f5f21ecc261fc62278"
+        },
+        {
+          "frame": 47,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-047.png",
+          "sha256": "9ee576665c81df0aacdede0b5d2095b662cb6f3e319ef0df8c83b0e2a0731751"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\alpaca-look_back\\f-059.png",
+          "sha256": "f37bd87b96959880dd0580bf8538c1381a20d670961bd51765c081031ce5af43"
+        }
+      ]
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-000.png",
+          "sha256": "e9b89cdaa6436a8641584f0d927e39ea22f3f5ab3f0557b40f2b7896932f1d04"
+        },
+        {
+          "frame": 6,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-006.png",
+          "sha256": "801f4867b3f710469508d02cfd94f3f716a6065462522c7b1d261482363d595c"
+        },
+        {
+          "frame": 15,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-015.png",
+          "sha256": "753d6229b36e288d652ab2b102723a8651244395d25f8791cfd0faf7aaf892eb"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-025.png",
+          "sha256": "7a78c999902152db620f456d366b637e460400f92330fd45ebf7e066bed32a62"
+        },
+        {
+          "frame": 44,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-044.png",
+          "sha256": "032402346f9d47f7192d8dee20bd9510785337265951e18722b6831dcb46eb69"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-wave\\f-059.png",
+          "sha256": "e9b89cdaa6436a8641584f0d927e39ea22f3f5ab3f0557b40f2b7896932f1d04"
+        }
+      ]
+    },
+    {
+      "animal": "koala",
+      "action": "lie_down",
+      "sha256": "3577d416eec3ee377fedd788e6b89db980912b94ad300a406ac020942940ea00",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-000.png",
+          "sha256": "b698c4e1fd361a5e2084afe5d739b7e0265d480393856b60ad352c71bc425664"
+        },
+        {
+          "frame": 8,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-008.png",
+          "sha256": "48049417ec82598bfb265bcc56fb905928c23c4e27b6ddd747e799d1004d54a1"
+        },
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-012.png",
+          "sha256": "d60146d623e1f3bd8c88b76a7e50c64af5f6dbe6a737bd6739d0c2b49d0984de"
+        },
+        {
+          "frame": 24,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-024.png",
+          "sha256": "2236c29aadccb7458d5d6db1e587731bb8343f604d4eaa144650f371b86731f5"
+        },
+        {
+          "frame": 35,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-035.png",
+          "sha256": "da18294e78a25fa731244770a816f0a1ea6874a9504faf89fa95839af1de0a79"
+        },
+        {
+          "frame": 47,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-047.png",
+          "sha256": "66caa4489b3c826809f68993d8a8a5fff3682399b4a11533777bd84801f8092d"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-lie_down\\f-059.png",
+          "sha256": "b698c4e1fd361a5e2084afe5d739b7e0265d480393856b60ad352c71bc425664"
+        }
+      ]
+    },
+    {
+      "animal": "koala",
+      "action": "look_back",
+      "sha256": "83d4a8c33c316c88a30a613c249a5fc5c62319ded2c3c4da0e276e73b3056572",
+      "frames": [
+        {
+          "frame": 0,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-000.png",
+          "sha256": "0da07f7fa564d048444f181d52603f9979dad9077ed2e3269c5f6107c53dc3bf"
+        },
+        {
+          "frame": 6,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-006.png",
+          "sha256": "8294fc9858e7b5ea7b2c9e47dc65ac34e0f829a87a3d07f2b9352c6ed670e8bc"
+        },
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-012.png",
+          "sha256": "0bb38e65bffea87b7b8067c7914389db9bdfdbb64d2764003e6f9c9a8c9cdb69"
+        },
+        {
+          "frame": 24,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-024.png",
+          "sha256": "efe41d5b26dad10db42b1edcdf66baa34b41b32d77d1aac6c76a428807adf560"
+        },
+        {
+          "frame": 35,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-035.png",
+          "sha256": "58bdce849f1839af8b80bf7742f36dd0adc5c212bde32afcb3b7e738ecefd9c3"
+        },
+        {
+          "frame": 47,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-047.png",
+          "sha256": "0d1999c63b3c999fa6c9100df7082754d77bd7bf1756e789f0dc066d6a32e5c3"
+        },
+        {
+          "frame": 59,
+          "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\keyposes-light\\koala-look_back\\f-059.png",
+          "sha256": "0da07f7fa564d048444f181d52603f9979dad9077ed2e3269c5f6107c53dc3bf"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "visual_pass": false,
+  "render_completed": true
+}

@@ -1,0 +1,11 @@
+{
+  "environment": "actual app Windows Chrome390x844; external requests blocked",
+  "delayedFrameFixtureMs": 4000,
+  "explicitLoadingLabel": true,
+  "greetingOverlapsLoading": false,
+  "pendingConfirmedBeforeStackNavigation": true,
+  "mountedStackBlurClearsFeedback": true,
+  "noFeedbackFor1100msAfterBlur": true,
+  "errors": [],
+  "native_iphone_verified": false
+}

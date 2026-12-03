@@ -1,0 +1,20 @@
+{
+  "reviewed_commit": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+  "base_commit": "1a72eb034d5d5813fbf1a510608ac9c002323cb7",
+  "diana": "PASS_CAPTION_REMOVAL_STATIC_SCOPE",
+  "june_first_review": "PASS_CAPTION_REMOVAL",
+  "resolved_issue": "REVISE_REDUCED_POSTER_COPY",
+  "scope": "one rest light390 reduced still; internal friend actionName/basic-idle caption removed only",
+  "png_sha256": "f464f8c3d2e38c0025ae613fd132a909c507afb45954c2c72e77aa1e48fbf62c",
+  "evidence_sha256": "41f2bb0ebd541afec37c1538350ced952a967abae97e8d259439e2d6363c1808",
+  "direct_local_image_review": true,
+  "exact_commit_source_blobs_verified": 3,
+  "animal_source_frame_pose_unchanged_in_diff": true,
+  "money_and_modal_core_unchanged_in_diff": true,
+  "provider_loaded_by_fixture": false,
+  "host_lifecycle_verified": false,
+  "native_iphone_verified": false,
+  "existing_1a72_normal_ui_code_money_technical_passes_preserved": true,
+  "whole_app_approved": false,
+  "merge_push_build_performed": false
+}

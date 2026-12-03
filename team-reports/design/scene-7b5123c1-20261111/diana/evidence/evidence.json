@@ -1,0 +1,97 @@
+{
+  "sourceCommit": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+  "sourceFiles": [
+    {
+      "file": "src/features/routine/ExperienceOverlay.tsx",
+      "gitBlob": "80dfb65cf166bf90718749939590ba3654b76acf",
+      "workingBlob": "80dfb65cf166bf90718749939590ba3654b76acf",
+      "sha256": "19d72396b5464f76bb3ea4cb983cd09bebb133c599dd39cc3a0017ad632a385b",
+      "loadedByFixture": true,
+      "sourceMapURL": "http://localhost:8899/index.map?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+      "servedNormalizedSha256": "26c82b7ab99db2ffb1e5ae03c315dfb8c15cd80174a71b7beefc9eb7da4d45da",
+      "workingNormalizedSha256": "26c82b7ab99db2ffb1e5ae03c315dfb8c15cd80174a71b7beefc9eb7da4d45da",
+      "servedMatchesWorking": true
+    },
+    {
+      "file": "src/features/routine/ExperienceNativeModal.tsx",
+      "gitBlob": "b7518dfc3020fa2700bfc1809c4fac32caede50a",
+      "workingBlob": "b7518dfc3020fa2700bfc1809c4fac32caede50a",
+      "sha256": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+      "loadedByFixture": true,
+      "sourceMapURL": "http://localhost:8899/index.map?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+      "servedNormalizedSha256": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+      "workingNormalizedSha256": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+      "servedMatchesWorking": true
+    },
+    {
+      "file": "src/features/routine/ExperienceFeedbackProvider.tsx",
+      "gitBlob": "28f16e3282eff2929da84c7c319c6ec9a1be87ab",
+      "workingBlob": "28f16e3282eff2929da84c7c319c6ec9a1be87ab",
+      "sha256": "4142551999de881b0df3795e20fa11219c53d51b053e149e810399c78360fb22",
+      "loadedByFixture": false,
+      "sourceMapURL": "http://localhost:8899/index.map?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable"
+    }
+  ],
+  "bundle": {
+    "bundleURL": "http://localhost:8899/index.bundle?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+    "mapURL": "http://localhost:8899/index.map?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+    "sha256": "e107d5b53457dca0cf54417165c2b7a690418ee25ac8ba6be1b8de50c4641a83",
+    "verifiedAt": "2026-11-11T12:32:33.890Z",
+    "bytes": 15135993
+  },
+  "fixture": "existing .expo/feedback-visual; raw visual preview; RoutineProvider stub; no real feedback root or ledger",
+  "newMetro": false,
+  "newBuild": false,
+  "native_iphone_verified": false,
+  "hostLifecycleVerified": false,
+  "largeText": "not repeated in this one-image caption refresh",
+  "results": [
+    {
+      "kind": "focus-rest",
+      "mode": "light",
+      "url": "http://localhost:8899/?feedbackPreview=1",
+      "capturedAt": "2026-11-11T12:32:34.176Z",
+      "sourceCommit": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+      "filename": "7b5123c1-focus-rest-light-390.png",
+      "overlays": 1,
+      "svg": 2,
+      "animals": 1,
+      "animalSvg": 1,
+      "textOverflow": false,
+      "overflow": false,
+      "width": 390,
+      "height": 844,
+      "text": "닫기\n미리보기 · 실제 저장·차감 없음\n집중 뒤에 잠깐 쉬어요\n기록된 휴식 5분\n이 화면은 미리보기예요. 시간은 적립하지 않아요.\n계속하기",
+      "buttons": [
+        {
+          "label": "닫기",
+          "left": 328.390625,
+          "right": 374,
+          "top": 0,
+          "bottom": 44
+        },
+        {
+          "label": "계속하기",
+          "left": 16,
+          "right": 374,
+          "top": 776,
+          "bottom": 832
+        }
+      ],
+      "reduced": true,
+      "closed": true,
+      "pngSha256": "f464f8c3d2e38c0025ae613fd132a909c507afb45954c2c72e77aa1e48fbf62c"
+    }
+  ],
+  "baseCommit": "1a72eb034d5d5813fbf1a510608ac9c002323cb7",
+  "changedFiles": [
+    "src/__tests__/experienceOverlay.test.tsx",
+    "src/features/routine/ExperienceOverlay.tsx"
+  ],
+  "productionDiff": "one friend-caption line removed",
+  "moneyAndModalCoreDiff": [],
+  "animalSourceFrameAssetDiff": [],
+  "sourceHeadAfterCapture": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+  "worktreeCleanAfterCapture": true,
+  "freshIsolatedBrowserProfile": true
+}

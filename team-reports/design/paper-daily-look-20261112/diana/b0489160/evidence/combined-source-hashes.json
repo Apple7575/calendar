@@ -1,0 +1,24 @@
+{
+  "head": "b0489160e9d289ab593571573b1549a88098069d",
+  "hashes": {
+    "src/features/paperRoutine/PaperRoutineCard.tsx": "49c983cd131df34d36107a4b55bc3e2edd767b8d824cce91dc562efd89b33147",
+    "src/features/paperRoutine/model.ts": "20ef0c7c83bd4a7b83957374a1394bd96111925936086fc796cd79604fbc6d3f",
+    "src/features/paperRoutine/store.ts": "eb2a9bf738a77f1368ee0f3b344758fd3f173ede0ec49f2b15bdd4308e5cb5ee",
+    "src/features/paperRoutine/platform.ts": "055bffa0a854479a7c0af1b32f03eba403652529d1210569c29740d8a36aee0a",
+    "src/features/paperRoutine/printHtml.ts": "17f974513b2d799950b6f81594d68a74721ac656b78568c7af013568b0e921b8",
+    "src/features/paperRoutine/template.ts": "c20da688b33b7112938ae57ef7a4dffd7f096f813d8cbf3a2a90e6ecf4cc4b8b",
+    "src/features/routine/NightReflectionScreen.tsx": "81bdffe3887ed9f3757eae0cffc4324dc50716c26f2f37145e0a0a7b16144210",
+    "src/features/routine/FocusRampStart.tsx": "aad4d1a0e4abbadb43ff885c91033d246580aff1eaa632a9973bf3949b1029d7",
+    "src/features/routine/ui.tsx": "74b8ed34c0120fb5b5bdffba91b89640eefaa79e34183bf53ce20ab9aa9551d8",
+    "src/features/routine/CloseControl.tsx": "fa9550856577e2ea2f3069c8782c32ee0180526fa4a1eb5c0a2e7cd17564b4c7",
+    "src/features/routine/HomeBookmarkCard.tsx": "a84243fd12bbe07774c22effc250924a906ee439b0f3484e2c451fc08b34c350",
+    "src/features/routine/HomeBookmarkSelectedSurface.tsx": "ec091a54bf363f971dabee9a4ee8b885d79c72537c24f320df5b66bd6f2a07c5",
+    "src/lib/weeklyCommitments.ts": "df933674557f9f175191777531051519b738e4e996b55b7dc461307c0f19a413",
+    "src/lib/startTimeMap.ts": "951c21edf7fa748367c5fb0b173c22f6a33e543fe575b12b4e2858ae3bba9fdc",
+    "src/lib/missedPromiseReason.ts": "bd7bf51063087daba309c032db25d83d0c92a78f09d9c375fb2390b6b0cbe977",
+    "src/lib/handwritingPhoto.ts": "c10e8b62f4ea9dabde2ba5bb2ebda7f56ec240fd7c258250144699a4011f8bfb",
+    "src/features/routine/AlbumSundayNotice.tsx": "e656741ce266fda39992595d153623e8074d0de3667e13490a1de342428ea7eb",
+    "src/features/routine/StartTimeMap.tsx": "8afa1b2aedce81fdb9344f6235bc73de2c3d5c8f7cb87f5e0a3f5c675bf3acef",
+    "src/features/routine/saveBehind.ts": "fa14bce5071d86f84cf0f6a5017c3884b30965b95f9483584484fabaf023af87"
+  }
+}

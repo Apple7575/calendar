@@ -1,0 +1,24 @@
+{
+  "observed_repo_head": "e29ed04f3ca85a842d48d1c1295bfc3bec84b1e5",
+  "source_sha256": {
+    "src/features/routine/StudyHomeScreen.tsx": "debc49907cc77c4af200fcd419ec494007fdb62cd6a2fbd77a6690c6302e86d5",
+    "src/features/routine/FocusStart.tsx": "a01ad1cf1c67831de2a972c180f71a1c1ab5321f5cef74dc8250ab50b64b6c8b",
+    "src/features/routine/FocusRampStart.tsx": "aad4d1a0e4abbadb43ff885c91033d246580aff1eaa632a9973bf3949b1029d7",
+    "src/features/routine/experience.tsx": "9f3ff57a9e5057e2e86832dab34bacdc9be1c228dd82a5ce62c56367e6e6c001",
+    "src/lib/bookStudy.ts": "186c53513e9fca28b7a4c3fbee068643408013e74a48af5184360d43d3e4fbb2"
+  },
+  "english_already_in_subjects": true,
+  "failure_cause_confirmed": false,
+  "actual_owner_collision_confirmed": false,
+  "source_modified": false,
+  "new_render_tests_server": false,
+  "grace_contract_received": true,
+  "grace_branch": "feature/grace-study-tabs-20261112",
+  "declared_grace_owned_files": [
+    "src/features/routine/StudyHomeScreen.tsx",
+    "src/features/routine/StudyLandingControls.tsx",
+    "dedicated tests/docs"
+  ],
+  "focus_shared_files_read_only": true,
+  "rn_failure_reproduction_verified": false
+}

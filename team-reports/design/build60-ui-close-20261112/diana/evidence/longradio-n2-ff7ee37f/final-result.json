@@ -1,0 +1,71 @@
+{
+  "sourceSHA": "ff7ee37fa8ccf4253d589def884c67e9d2cb7120",
+  "scope": "light failed boundary only + dark representative; dialog scoped",
+  "checks": [
+    {
+      "ok": true,
+      "label": "light one accessible active dialog"
+    },
+    {
+      "ok": true,
+      "label": "light dialog-scoped exact N2 long original"
+    },
+    {
+      "ok": true,
+      "label": "light no inferred meaning"
+    },
+    {
+      "ok": true,
+      "label": "light cancel has zero writes"
+    },
+    {
+      "ok": true,
+      "label": "light actual dismiss returns to prior player view"
+    },
+    {
+      "ok": true,
+      "label": "dark one accessible active dialog"
+    },
+    {
+      "ok": true,
+      "label": "dark dialog-scoped exact N2 long original"
+    },
+    {
+      "ok": true,
+      "label": "dark no inferred meaning"
+    },
+    {
+      "ok": true,
+      "label": "dark cancel has zero writes"
+    },
+    {
+      "ok": true,
+      "label": "dark actual dismiss returns to prior player view"
+    },
+    {
+      "ok": true,
+      "label": "dark representative failed save preserves data"
+    },
+    {
+      "ok": true,
+      "label": "dark failure is not success"
+    },
+    {
+      "ok": true,
+      "label": "dark representative retry persists once"
+    },
+    {
+      "ok": true,
+      "label": "dark saved sheet dismiss releases host UI"
+    },
+    {
+      "ok": true,
+      "label": "no page errors in narrow final fixture"
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "blockedRequests": 8,
+  "native_iphone_verified": false,
+  "real_account_used": false
+}

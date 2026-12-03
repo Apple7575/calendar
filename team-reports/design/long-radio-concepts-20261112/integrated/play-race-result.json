@@ -1,0 +1,11 @@
+{
+  "checks": 4,
+  "passed": 4,
+  "scenarios": [
+    "rapid skip stale AbortError and old-source failure ignored",
+    "current real failure retained",
+    "current successful retry clears error",
+    "intentional pause remains paused without failure"
+  ],
+  "browserRun": false
+}

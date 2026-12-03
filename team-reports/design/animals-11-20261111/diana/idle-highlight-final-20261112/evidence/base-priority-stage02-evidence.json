@@ -1,0 +1,1335 @@
+[
+  {
+    "animal": "owl",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\owl\\0e567cee9d2d\\owl_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\eye-blackcat-r1\\owl_idle.json",
+    "sha256": "0e567cee9d2d840ebf8809d0d9a3a7b83c7935f0198193298463783edc162c4c",
+    "bytes": 16392,
+    "before_sha256": "41de608bd194391b8eba2198a9d6aa60a97b1e1b392e77b615a175bdef10cd6d",
+    "changed_layers": [
+      {
+        "index": 4,
+        "name": "open eye / sclera iris pupil",
+        "only_shapes_changed": true,
+        "parent": 900
+      },
+      {
+        "index": 6,
+        "name": "open eye / sclera iris pupil",
+        "only_shapes_changed": true,
+        "parent": 900
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "layer_count_changed": false,
+    "live_samples": [
+      {
+        "frame": 2.7480000000000007,
+        "loops": 0
+      },
+      {
+        "frame": 8.751000000000003,
+        "loops": 0
+      },
+      {
+        "frame": 14.250000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 19.748999999999995,
+        "loops": 0
+      },
+      {
+        "frame": 25.251,
+        "loops": 0
+      },
+      {
+        "frame": 30.756,
+        "loops": 0
+      },
+      {
+        "frame": 36.25199999999998,
+        "loops": 0
+      },
+      {
+        "frame": 41.747999999999976,
+        "loops": 0
+      },
+      {
+        "frame": 47.255999999999965,
+        "loops": 0
+      },
+      {
+        "frame": 53.00699999999995,
+        "loops": 0
+      },
+      {
+        "frame": 58.757999999999946,
+        "loops": 0
+      },
+      {
+        "frame": 4.247999999999946,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 5,
+        "name": "open eye / sclera iris pupil",
+        "keys": [
+          "shapes"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "open eye / sclera iris pupil",
+        "keys": [
+          "shapes"
+        ]
+      }
+    ],
+    "added_layers": [],
+    "june": "PASS_BASE_HIGHLIGHT"
+  },
+  {
+    "animal": "turtle",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\turtle\\4ca48d7bf611\\turtle_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\eye-blackcat-r1\\turtle_idle.json",
+    "sha256": "4ca48d7bf6114c3d3d77aaaf7846da2d9a58b85052ca45a4a765b569950e4196",
+    "bytes": 17108,
+    "before_sha256": "02fe587a9858713147e97d6f361d9d6e2c8744291c4b0b32710bed764967853d",
+    "changed_layers": [
+      {
+        "index": 4,
+        "name": "open eye / sclera iris pupil",
+        "only_shapes_changed": true,
+        "parent": 900
+      },
+      {
+        "index": 6,
+        "name": "open eye / sclera iris pupil",
+        "only_shapes_changed": true,
+        "parent": 900
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "layer_count_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.497000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 10.248000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 15.990000000000004,
+        "loops": 0
+      },
+      {
+        "frame": 21.498,
+        "loops": 0
+      },
+      {
+        "frame": 26.988,
+        "loops": 0
+      },
+      {
+        "frame": 32.739,
+        "loops": 0
+      },
+      {
+        "frame": 38.246999999999964,
+        "loops": 0
+      },
+      {
+        "frame": 43.74599999999995,
+        "loops": 0
+      },
+      {
+        "frame": 49.23599999999994,
+        "loops": 0
+      },
+      {
+        "frame": 54.74699999999995,
+        "loops": 0
+      },
+      {
+        "frame": 0.4979999999999353,
+        "loops": 1
+      },
+      {
+        "frame": 6.488999999999931,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 5,
+        "name": "open eye / sclera iris pupil",
+        "keys": [
+          "shapes"
+        ]
+      },
+      {
+        "id": 7,
+        "name": "open eye / sclera iris pupil",
+        "keys": [
+          "shapes"
+        ]
+      }
+    ],
+    "added_layers": [],
+    "june": "PASS_BASE_HIGHLIGHT"
+  },
+  {
+    "animal": "dog",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\dog\\43d1ed8bccfd\\dog_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\eye-blackcat-r1\\dog_idle.json",
+    "sha256": "43d1ed8bccfd0e76890676af41d88ac9e6468362830572371517bc0e3c42ec1e",
+    "bytes": 24430,
+    "before_sha256": "9c925e9a016f7b508689efc4f88962f82c99e4736fcfb7ce9fd2ebb9aaa346fc",
+    "changed_layers": [
+      {
+        "index": 29,
+        "name": "REVIEW / gaze 0",
+        "only_shapes_changed": true,
+        "parent": 28
+      },
+      {
+        "index": 34,
+        "name": "REVIEW / gaze 1",
+        "only_shapes_changed": true,
+        "parent": 35
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "layer_count_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.758,
+        "loops": 0
+      },
+      {
+        "frame": 11.007000000000003,
+        "loops": 0
+      },
+      {
+        "frame": 17.007000000000005,
+        "loops": 0
+      },
+      {
+        "frame": 22.998000000000005,
+        "loops": 0
+      },
+      {
+        "frame": 28.998,
+        "loops": 0
+      },
+      {
+        "frame": 34.75799999999997,
+        "loops": 0
+      },
+      {
+        "frame": 40.51799999999992,
+        "loops": 0
+      },
+      {
+        "frame": 46.25699999999989,
+        "loops": 0
+      },
+      {
+        "frame": 52.25699999999986,
+        "loops": 0
+      },
+      {
+        "frame": 58.00799999999985,
+        "loops": 0
+      },
+      {
+        "frame": 3.998999999999841,
+        "loops": 1
+      },
+      {
+        "frame": 9.758999999999842,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 1100,
+        "name": "REVIEW / gaze 0",
+        "keys": [
+          "shapes"
+        ]
+      },
+      {
+        "id": 1102,
+        "name": "REVIEW / gaze 1",
+        "keys": [
+          "shapes"
+        ]
+      }
+    ],
+    "added_layers": [],
+    "june": "PASS_BASE_HIGHLIGHT"
+  },
+  {
+    "animal": "deer",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\deer\\8d9640105ada\\deer_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\revisions\\eye-display-r1-20261111\\deer_idle.json",
+    "sha256": "8d9640105ada28998e21b14cc6428be5318fd391f1c7416ad29aa37dc5d71054",
+    "bytes": 28598,
+    "before_sha256": "a575bff59e3f1ef2c45d3e04621a516660bcf0fbce3ab99285484d973136d33b",
+    "changed_layers": [
+      {
+        "index": 0,
+        "name": "right closed curved eyelid",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 1,
+        "name": "right secondary white highlight",
+        "only_shapes_changed": false,
+        "parent": 11
+      },
+      {
+        "index": 2,
+        "name": "right main white highlight",
+        "only_shapes_changed": false,
+        "parent": 11
+      },
+      {
+        "index": 3,
+        "name": "right GAZE / highlights share pupil parent",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 4,
+        "name": "left closed curved eyelid",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 5,
+        "name": "left secondary white highlight",
+        "only_shapes_changed": false,
+        "parent": 14
+      },
+      {
+        "index": 6,
+        "name": "left main white highlight",
+        "only_shapes_changed": false,
+        "parent": 14
+      },
+      {
+        "index": 7,
+        "name": "left GAZE / highlights share pupil parent",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 8,
+        "name": "LAYOUT / original 1254px to 512px",
+        "only_shapes_changed": false,
+        "parent": 53
+      },
+      {
+        "index": 9,
+        "name": "BODY / breath pivot; feet stay planted",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 10,
+        "name": "HEAD / eyes ears species details",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 11,
+        "name": "TAIL / species-specific root",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 12,
+        "name": "ARM left / shoulder pivot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 13,
+        "name": "ARM right / rest",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 14,
+        "name": "nose stem and smile",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 15,
+        "name": "soft triangular nose",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 16,
+        "name": "right eyebrow",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 17,
+        "name": "left eyebrow",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 18,
+        "name": "right dark pupil",
+        "only_shapes_changed": false,
+        "parent": 49
+      },
+      {
+        "index": 19,
+        "name": "right amber iris",
+        "only_shapes_changed": false,
+        "parent": 49
+      },
+      {
+        "index": 20,
+        "name": "right cream eye",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 21,
+        "name": "left dark pupil",
+        "only_shapes_changed": false,
+        "parent": 45
+      },
+      {
+        "index": 22,
+        "name": "left amber iris",
+        "only_shapes_changed": false,
+        "parent": 45
+      },
+      {
+        "index": 23,
+        "name": "left cream eye",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 24,
+        "name": "right curved foreleg",
+        "only_shapes_changed": false,
+        "parent": 6
+      },
+      {
+        "index": 25,
+        "name": "left foreleg seam",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 26,
+        "name": "left curved foreleg",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 27,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 28,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 29,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 30,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 31,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 32,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 33,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 34,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 35,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 36,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 37,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 38,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 39,
+        "name": "cream source spot",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 40,
+        "name": "body warm face and belly",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 41,
+        "name": "body silhouette",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 42,
+        "name": "ear right cream",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 43,
+        "name": "ear right outer",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 44,
+        "name": "ear left cream",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 45,
+        "name": "ear left outer",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 46,
+        "name": "right branching antler",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 47,
+        "name": "left branching antler",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 48,
+        "name": "fixed dark hoof 738",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 49,
+        "name": "fixed dark hoof 431",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 50,
+        "name": "tail orange top",
+        "only_shapes_changed": false,
+        "parent": 4
+      },
+      {
+        "index": 51,
+        "name": "tail cream underside",
+        "only_shapes_changed": false,
+        "parent": 4
+      },
+      {
+        "index": 52,
+        "name": "DISPLAY / black-cat neutral height and baseline / constant uniform",
+        "only_shapes_changed": false
+      }
+    ],
+    "all_non_eye_layers_preserved": false,
+    "source_scale_changed": true,
+    "layer_count_changed": true,
+    "live_samples": [
+      {
+        "frame": 4.749000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 12.000000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 18.000000000000007,
+        "loops": 0
+      },
+      {
+        "frame": 23.751,
+        "loops": 0
+      },
+      {
+        "frame": 29.751,
+        "loops": 0
+      },
+      {
+        "frame": 36.25199999999998,
+        "loops": 0
+      },
+      {
+        "frame": 42.251999999999946,
+        "loops": 0
+      },
+      {
+        "frame": 48.749999999999915,
+        "loops": 0
+      },
+      {
+        "frame": 55.25099999999991,
+        "loops": 0
+      },
+      {
+        "frame": 1.7489999999999064,
+        "loops": 1
+      },
+      {
+        "frame": 7.499999999999913,
+        "loops": 1
+      },
+      {
+        "frame": 14.000999999999905,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 1,
+        "name": "LAYOUT / original 1254px to 512px",
+        "keys": [
+          "parent"
+        ]
+      },
+      {
+        "id": 11,
+        "name": "right dark pupil",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 12,
+        "name": "right amber iris",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 13,
+        "name": "right cream eye",
+        "keys": [
+          "ks"
+        ]
+      },
+      {
+        "id": 14,
+        "name": "left dark pupil",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 15,
+        "name": "left amber iris",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 16,
+        "name": "left cream eye",
+        "keys": [
+          "ks"
+        ]
+      }
+    ],
+    "added_layers": [
+      "right closed curved eyelid",
+      "right secondary white highlight",
+      "right main white highlight",
+      "right GAZE / highlights share pupil parent",
+      "left closed curved eyelid",
+      "left secondary white highlight",
+      "left main white highlight",
+      "left GAZE / highlights share pupil parent",
+      "DISPLAY / black-cat neutral height and baseline / constant uniform"
+    ],
+    "june": "REVISE_SOURCE_DISPLAY_PARENT"
+  },
+  {
+    "animal": "lion",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\lion\\af79b9595b22\\lion_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\revisions\\eye-display-r1-20261111\\lion_idle.json",
+    "sha256": "af79b9595b22f71fba108fe57019e083421ee72908ef2111cb0e9b4490670799",
+    "bytes": 23538,
+    "before_sha256": "89ecad2e835c99e595997955939d093a51253a78adbe077c09db4c3e35939333",
+    "changed_layers": [
+      {
+        "index": 0,
+        "name": "right closed curved eyelid",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 1,
+        "name": "right secondary white highlight",
+        "only_shapes_changed": false,
+        "parent": 11
+      },
+      {
+        "index": 2,
+        "name": "right main white highlight",
+        "only_shapes_changed": false,
+        "parent": 11
+      },
+      {
+        "index": 3,
+        "name": "right GAZE / highlights share pupil parent",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 4,
+        "name": "left closed curved eyelid",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 5,
+        "name": "left secondary white highlight",
+        "only_shapes_changed": false,
+        "parent": 14
+      },
+      {
+        "index": 6,
+        "name": "left main white highlight",
+        "only_shapes_changed": false,
+        "parent": 14
+      },
+      {
+        "index": 7,
+        "name": "left GAZE / highlights share pupil parent",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 8,
+        "name": "LAYOUT / original 1254px to 512px",
+        "only_shapes_changed": false,
+        "parent": 44
+      },
+      {
+        "index": 9,
+        "name": "BODY / breath pivot; feet stay planted",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 10,
+        "name": "HEAD / eyes ears species details",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 11,
+        "name": "TAIL / species-specific root",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 12,
+        "name": "ARM left / shoulder pivot",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 13,
+        "name": "ARM right / rest",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 14,
+        "name": "nose stem and smile",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 15,
+        "name": "soft triangular nose",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 16,
+        "name": "right eyebrow",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 17,
+        "name": "left eyebrow",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 18,
+        "name": "right dark pupil",
+        "only_shapes_changed": false,
+        "parent": 40
+      },
+      {
+        "index": 19,
+        "name": "right amber iris",
+        "only_shapes_changed": false,
+        "parent": 40
+      },
+      {
+        "index": 20,
+        "name": "right cream eye",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 21,
+        "name": "left dark pupil",
+        "only_shapes_changed": false,
+        "parent": 36
+      },
+      {
+        "index": 22,
+        "name": "left amber iris",
+        "only_shapes_changed": false,
+        "parent": 36
+      },
+      {
+        "index": 23,
+        "name": "left cream eye",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 24,
+        "name": "right source toe seam",
+        "only_shapes_changed": false,
+        "parent": 6
+      },
+      {
+        "index": 25,
+        "name": "right source toe seam",
+        "only_shapes_changed": false,
+        "parent": 6
+      },
+      {
+        "index": 26,
+        "name": "left source toe seam",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 27,
+        "name": "left source toe seam",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 28,
+        "name": "right forepaw seam",
+        "only_shapes_changed": false,
+        "parent": 6
+      },
+      {
+        "index": 29,
+        "name": "left forepaw seam",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 30,
+        "name": "left forepaw fill",
+        "only_shapes_changed": false,
+        "parent": 5
+      },
+      {
+        "index": 31,
+        "name": "golden scalloped face",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 32,
+        "name": "right terracotta inner ear",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 33,
+        "name": "right round golden ear",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 34,
+        "name": "left terracotta inner ear",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 35,
+        "name": "left round golden ear",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 36,
+        "name": "scalloped warm brown mane",
+        "only_shapes_changed": false,
+        "parent": 3
+      },
+      {
+        "index": 37,
+        "name": "golden belly",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 38,
+        "name": "golden body silhouette",
+        "only_shapes_changed": false,
+        "parent": 2
+      },
+      {
+        "index": 39,
+        "name": "fixed golden foot 736",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 40,
+        "name": "fixed golden foot 418",
+        "only_shapes_changed": false,
+        "parent": 1
+      },
+      {
+        "index": 41,
+        "name": "tail tuft",
+        "only_shapes_changed": false,
+        "parent": 4
+      },
+      {
+        "index": 42,
+        "name": "golden curved tail",
+        "only_shapes_changed": false,
+        "parent": 4
+      },
+      {
+        "index": 43,
+        "name": "DISPLAY / black-cat neutral height and baseline / constant uniform",
+        "only_shapes_changed": false
+      }
+    ],
+    "all_non_eye_layers_preserved": false,
+    "source_scale_changed": true,
+    "layer_count_changed": true,
+    "live_samples": [
+      {
+        "frame": 5.001,
+        "loops": 0
+      },
+      {
+        "frame": 11.001000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 17.253,
+        "loops": 0
+      },
+      {
+        "frame": 23.502000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 29.502000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 35.75099999999998,
+        "loops": 0
+      },
+      {
+        "frame": 42.50099999999993,
+        "loops": 0
+      },
+      {
+        "frame": 49.5029999999999,
+        "loops": 0
+      },
+      {
+        "frame": 56.00099999999989,
+        "loops": 0
+      },
+      {
+        "frame": 2.5109999999998838,
+        "loops": 1
+      },
+      {
+        "frame": 9.251999999999892,
+        "loops": 1
+      },
+      {
+        "frame": 15.998999999999896,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 1,
+        "name": "LAYOUT / original 1254px to 512px",
+        "keys": [
+          "parent"
+        ]
+      },
+      {
+        "id": 11,
+        "name": "right dark pupil",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 12,
+        "name": "right amber iris",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 13,
+        "name": "right cream eye",
+        "keys": [
+          "ks"
+        ]
+      },
+      {
+        "id": 14,
+        "name": "left dark pupil",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 15,
+        "name": "left amber iris",
+        "keys": [
+          "parent",
+          "ks"
+        ]
+      },
+      {
+        "id": 16,
+        "name": "left cream eye",
+        "keys": [
+          "ks"
+        ]
+      }
+    ],
+    "added_layers": [
+      "right closed curved eyelid",
+      "right secondary white highlight",
+      "right main white highlight",
+      "right GAZE / highlights share pupil parent",
+      "left closed curved eyelid",
+      "left secondary white highlight",
+      "left main white highlight",
+      "left GAZE / highlights share pupil parent",
+      "DISPLAY / black-cat neutral height and baseline / constant uniform"
+    ],
+    "june": "REVISE_SOURCE_DISPLAY_PARENT"
+  },
+  {
+    "animal": "ferret",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\ferret\\9ce9f9c3003d\\ferret_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\base\\ferret_idle.json",
+    "sha256": "9ce9f9c3003d5393566a8a29d29deb764278af4587c619e7993364c4489d0fec",
+    "bytes": 18151,
+    "before_sha256": "cddcbb3e715c421d6428c45bdcbc62c8815b8b90a57bc26c24933920029955ea",
+    "changed_layers": [
+      {
+        "index": 8,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "only_shapes_changed": true,
+        "parent": 101
+      },
+      {
+        "index": 9,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "only_shapes_changed": true,
+        "parent": 101
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "layer_count_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.998000000000001,
+        "loops": 0
+      },
+      {
+        "frame": 10.748999999999999,
+        "loops": 0
+      },
+      {
+        "frame": 16.998,
+        "loops": 0
+      },
+      {
+        "frame": 22.749000000000006,
+        "loops": 0
+      },
+      {
+        "frame": 28.248,
+        "loops": 0
+      },
+      {
+        "frame": 33.74999999999998,
+        "loops": 0
+      },
+      {
+        "frame": 39.49199999999994,
+        "loops": 0
+      },
+      {
+        "frame": 45.50099999999989,
+        "loops": 0
+      },
+      {
+        "frame": 51.23999999999987,
+        "loops": 0
+      },
+      {
+        "frame": 56.99999999999986,
+        "loops": 0
+      },
+      {
+        "frame": 2.73899999999986,
+        "loops": 1
+      },
+      {
+        "frame": 8.249999999999853,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 12,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "keys": [
+          "shapes"
+        ]
+      },
+      {
+        "id": 11,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "keys": [
+          "shapes"
+        ]
+      }
+    ],
+    "added_layers": [],
+    "june": "PASS_BASE_HIGHLIGHT"
+  },
+  {
+    "animal": "raccoon",
+    "stage": "base_idle_only",
+    "json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\highlight-fit-20261111\\bases\\raccoon\\512fd35e2eea\\raccoon_idle.json",
+    "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\base\\raccoon_idle.json",
+    "sha256": "512fd35e2eea3e71d7d6c31d6acdea83f3845cb7730757dceb5f6471cb1d6145",
+    "bytes": 21300,
+    "before_sha256": "18f33f3906c4d59263d58cbff0e2d4008c8796070aac7b2530330bf99ee53067",
+    "changed_layers": [
+      {
+        "index": 8,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "only_shapes_changed": true,
+        "parent": 101
+      },
+      {
+        "index": 9,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "only_shapes_changed": true,
+        "parent": 101
+      }
+    ],
+    "all_non_eye_layers_preserved": true,
+    "source_scale_changed": false,
+    "layer_count_changed": false,
+    "live_samples": [
+      {
+        "frame": 4.5,
+        "loops": 0
+      },
+      {
+        "frame": 10.248000000000003,
+        "loops": 0
+      },
+      {
+        "frame": 15.747000000000002,
+        "loops": 0
+      },
+      {
+        "frame": 21.747,
+        "loops": 0
+      },
+      {
+        "frame": 27.500999999999998,
+        "loops": 0
+      },
+      {
+        "frame": 33.249,
+        "loops": 0
+      },
+      {
+        "frame": 39.248999999999974,
+        "loops": 0
+      },
+      {
+        "frame": 45.99599999999991,
+        "loops": 0
+      },
+      {
+        "frame": 52.99799999999988,
+        "loops": 0
+      },
+      {
+        "frame": 59.49899999999987,
+        "loops": 0
+      },
+      {
+        "frame": 5.49599999999987,
+        "loops": 1
+      },
+      {
+        "frame": 11.747999999999859,
+        "loops": 1
+      }
+    ],
+    "errors": [],
+    "source_unchanged": true,
+    "native_iphone_verified": false,
+    "semantic_changed_layers": [
+      {
+        "id": 13,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "keys": [
+          "shapes"
+        ]
+      },
+      {
+        "id": 12,
+        "name": "EYE / ivory + gold iris + black pupil",
+        "keys": [
+          "shapes"
+        ]
+      }
+    ],
+    "added_layers": [],
+    "june": "PASS_BASE_HIGHLIGHT"
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "animal": "alpaca",
+  "action": "cheer",
+  "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r5-cheer-review\\inputs\\alpaca\\cheer\\alpaca_cheer.json",
+  "sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423",
+  "bytes": 32721,
+  "june_document": "cheer-batch01-result.md",
+  "revision": "NON_TURNING_BATCH01",
+  "producer_source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\non-turning\\batch-01\\cheer\\alpaca_cheer.json",
+  "june": "PASS_VISUAL",
+  "diana": "PASS_VISUAL",
+  "visual_pass": true,
+  "june_evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r5-cheer-review\\cheer-batch01-result.md",
+  "june_evidence_sha256": "776d642e94d27932b397cac25f0d7454021b2143cba3d66ae60d9bdfde0f0b33",
+  "app_inclusion_authorized": true,
+  "size_target_bytes": 40000,
+  "size_target_met": true,
+  "native_iphone_verified": false
+}

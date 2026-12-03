@@ -1,0 +1,57 @@
+{
+  "animal": "alpaca",
+  "stage": "R2_static_keypose_review_pending",
+  "source_base_sha256": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+  "outputs": [
+    {
+      "pose": "front",
+      "file": "svg\\alpaca_front.svg",
+      "sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "raised_arm",
+      "file": "svg\\alpaca_raised_arm.svg",
+      "sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "support",
+      "file": "svg\\alpaca_support.svg",
+      "sha256": "07438ced871776bbea42f5427943dc38ffa30b0e0a3e2d12709ee377b7c9548f",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "prone",
+      "file": "svg\\alpaca_prone.svg",
+      "sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "quarter",
+      "file": "svg\\alpaca_quarter.svg",
+      "sha256": "66c2b62eb80b242a6b408232098d165bd36165d855b3bcdb58b1851502dd857e",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "side",
+      "file": "svg\\alpaca_side.svg",
+      "sha256": "853d3ea0b5b4dd782186d4460434a0db74eb4c713a15b1aa4a5c31565f4ad21d",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    }
+  ],
+  "animation_files_created": 0,
+  "transition_authorized": false,
+  "production_30_authorized": false,
+  "native_iphone_verified": false,
+  "arm_width_reference": {
+    "approved_front_tucked_width_px": 47,
+    "candidate_closed_wave_diameter_px": 48,
+    "ratio": 1.0212765957446808
+  },
+  "review": {
+    "june": "pending",
+    "diana": "pending"
+  },
+  "method": "Explicit static pose paths and landmark placements. No arc-length pose interpolation, no animation samples, no R1 generator."
+}

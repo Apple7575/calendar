@@ -1,0 +1,11 @@
+{
+  "integrationBase": "64ba6920",
+  "repeatedStudyScreenPrimary": 1,
+  "cancelPreserved": true,
+  "saveFailureKeptOpen": true,
+  "retrySaved": true,
+  "persistedAcrossReload": true,
+  "errors": [],
+  "horizontalOverflow": false,
+  "native_iphone_verified": false
+}

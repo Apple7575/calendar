@@ -1,0 +1,31 @@
+{
+  "renderer": "Chrome SVG static render",
+  "reports": [
+    {
+      "pose": "support",
+      "static_only": true,
+      "svg_paths": 25,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "prone",
+      "static_only": true,
+      "svg_paths": 23,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "quarter",
+      "static_only": true,
+      "svg_paths": 19,
+      "bitmap_images": 0
+    },
+    {
+      "pose": "side",
+      "static_only": true,
+      "svg_paths": 13,
+      "bitmap_images": 0
+    }
+  ],
+  "animation_files_created": 0,
+  "native_iphone_verified": false
+}

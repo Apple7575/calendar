@@ -1,0 +1,21 @@
+{
+  "animal": "elephant",
+  "character_id": "C17",
+  "action": "idle",
+  "sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583",
+  "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\elephant-mouth-b2072b2f\\elephant_after.json",
+  "diana_observation": "mouth is below trunk root on lower right facial surface; does not attach to trunk tip or cross trunk in supplied phases",
+  "non_mouth_layers_unchanged": true,
+  "mouth_parent_style_timing_transform_unchanged": true,
+  "app_C17_sha_matches": true,
+  "june_first_review_status": "PASS_NARROW_MOUTH_VISUAL",
+  "final_status": "PASS_NARROW_MOUTH_VISUAL",
+  "app_inclusion_authorized": true,
+  "P2_resolved": true,
+  "not_a_rejection_of_other_species": true,
+  "native_iphone_verified": false,
+  "june_evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\elephant-mouth-b2072b2f\\june-result.md",
+  "june_evidence_sha256": "86c10d42d811d71d84f4375b5d64d5927c7626161ac7b58de035cb6ab6ac771e",
+  "diana": "PASS_NARROW_MOUTH_VISUAL",
+  "scope": "Exact mouth correction only; no rotation or other new motion approval"
+}

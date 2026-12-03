@@ -1,0 +1,13 @@
+﻿animal,action,sha256,json_path,maker_json_path,june,diana,source_scale_changed,motion_review_included,native_iphone_verified
+fox,idle,3e0fdfb27afb91694f2f5329a335f041689785ec29314ff99037b1da2c19a745,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11-june-review\highlight-fit-20261111\bases\fox\3e0fdfb27afb\fox_idle.json,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11\fox\revisions\eye-highlight-r3\fox_idle.json,PASS_BASE_HIGHLIGHT,PENDING_SAME_SHA_FINAL,False,False,False
+owl,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+alpaca,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+ferret,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+turtle,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+deer,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+wolf,idle,289654298bb227a4b2053da7a0e2584b5926238f67570c55e2236f9533aa141a,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11-june-review\highlight-fit-20261111\bases\wolf\289654298bb2\wolf_idle.json,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11\wolf\revisions\eye-highlight-r3\wolf_idle.json,PASS_BASE_HIGHLIGHT,PENDING_SAME_SHA_FINAL,False,False,False
+lion,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+koala,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+raccoon,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False
+elephant,idle,7052faa362c575ff6c3a930328cea54176ad4964e2d40661840b3907e8e7e1c0,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11-june-review\highlight-fit-20261111\bases\elephant\7052faa362c5\elephant_idle.json,C:\Users\SSAFY\orca\projects\routine\team-reports\assets\rey-inbox\animals-11\elephant\revisions\eye-highlight-r3\elephant_idle.json,PASS_BASE_HIGHLIGHT,PENDING_SAME_SHA_FINAL,False,False,False
+dog,idle,,,,PENDING_NEW_SPEC_REVIEW,NOT_SUBMITTED_BY_JUNE_IN_THIS_STAGE,False,False,False

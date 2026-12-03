@@ -1,0 +1,127 @@
+{
+  "candidate_sha": "b0489160e9d289ab593571573b1549a88098069d",
+  "source_matches": [
+    {
+      "path": "src/features/paperRoutine/PaperRoutineCard.tsx",
+      "sha256": "49c983cd131df34d36107a4b55bc3e2edd767b8d824cce91dc562efd89b33147",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/paperRoutine/model.ts",
+      "sha256": "20ef0c7c83bd4a7b83957374a1394bd96111925936086fc796cd79604fbc6d3f",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/paperRoutine/store.ts",
+      "sha256": "eb2a9bf738a77f1368ee0f3b344758fd3f173ede0ec49f2b15bdd4308e5cb5ee",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/paperRoutine/platform.ts",
+      "sha256": "055bffa0a854479a7c0af1b32f03eba403652529d1210569c29740d8a36aee0a",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/paperRoutine/printHtml.ts",
+      "sha256": "17f974513b2d799950b6f81594d68a74721ac656b78568c7af013568b0e921b8",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/paperRoutine/template.ts",
+      "sha256": "c20da688b33b7112938ae57ef7a4dffd7f096f813d8cbf3a2a90e6ecf4cc4b8b",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/NightReflectionScreen.tsx",
+      "sha256": "81bdffe3887ed9f3757eae0cffc4324dc50716c26f2f37145e0a0a7b16144210",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/FocusRampStart.tsx",
+      "sha256": "aad4d1a0e4abbadb43ff885c91033d246580aff1eaa632a9973bf3949b1029d7",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/ui.tsx",
+      "sha256": "74b8ed34c0120fb5b5bdffba91b89640eefaa79e34183bf53ce20ab9aa9551d8",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/CloseControl.tsx",
+      "sha256": "fa9550856577e2ea2f3069c8782c32ee0180526fa4a1eb5c0a2e7cd17564b4c7",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/HomeBookmarkCard.tsx",
+      "sha256": "a84243fd12bbe07774c22effc250924a906ee439b0f3484e2c451fc08b34c350",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/HomeBookmarkSelectedSurface.tsx",
+      "sha256": "ec091a54bf363f971dabee9a4ee8b885d79c72537c24f320df5b66bd6f2a07c5",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/weeklyCommitments.ts",
+      "sha256": "df933674557f9f175191777531051519b738e4e996b55b7dc461307c0f19a413",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/startTimeMap.ts",
+      "sha256": "951c21edf7fa748367c5fb0b173c22f6a33e543fe575b12b4e2858ae3bba9fdc",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/missedPromiseReason.ts",
+      "sha256": "bd7bf51063087daba309c032db25d83d0c92a78f09d9c375fb2390b6b0cbe977",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/handwritingPhoto.ts",
+      "sha256": "c10e8b62f4ea9dabde2ba5bb2ebda7f56ec240fd7c258250144699a4011f8bfb",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/AlbumSundayNotice.tsx",
+      "sha256": "e656741ce266fda39992595d153623e8074d0de3667e13490a1de342428ea7eb",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/StartTimeMap.tsx",
+      "sha256": "8afa1b2aedce81fdb9344f6235bc73de2c3d5c8f7cb87f5e0a3f5c675bf3acef",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/saveBehind.ts",
+      "sha256": "fa14bce5071d86f84cf0f6a5017c3884b30965b95f9483584484fabaf023af87",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/dailyLook/DailyLookExperience.tsx",
+      "sha256": "4df9c0ef3a1014f4ddc617ca150ee3356b084ea109c4b9f39e16575a5600e30c",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/dailyLook/dailyLookFixture.ts",
+      "sha256": "a8a23688311cb720ac20985e43df48d646ca9ec1b6f0e461659b87fdc98b415f",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/dailyLookStore.ts",
+      "sha256": "a35d48d6a16d36dc235fd392ff61dc6b1cefa0b7ffde924c8fa7bd67ce7369c1",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/lib/dailyLookModel.ts",
+      "sha256": "3d9f13312589fcac0625e921b1f45723d8a66c5b560a6f090b8d221c6b9898bc",
+      "git_content_lf_normalized_equal": true
+    }
+  ],
+  "grace_baddf_source_blobs_equal": 4,
+  "paper_5db_blobs_equal": [
+    "src/__tests__/paperRoutineCard.test.tsx",
+    "src/features/paperRoutine/PaperRoutineCard.tsx"
+  ],
+  "packet_manifest_matches": 10,
+  "new_browser_tests": false
+}

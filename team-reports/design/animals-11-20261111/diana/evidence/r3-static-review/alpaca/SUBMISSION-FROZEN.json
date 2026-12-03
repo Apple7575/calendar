@@ -1,0 +1,48 @@
+{
+  "status": "R3_SUBMITTED_FROZEN_WAITING_JUNE_DIANA",
+  "frozen_at": "2026-11-11T13:47:05.279729+09:00",
+  "visual_review": "pending; approval hashes required before transitions",
+  "outputs": [
+    {
+      "pose": "front",
+      "file": "svg\\alpaca_front.svg",
+      "sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "raised_arm",
+      "file": "svg\\alpaca_raised_arm.svg",
+      "sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "support",
+      "file": "svg\\alpaca_support.svg",
+      "sha256": "1ecca0ee29526864d6c280a26c9c9db5f91a0913cd287134b4c95f5a480080cd",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "prone",
+      "file": "svg\\alpaca_prone.svg",
+      "sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "quarter",
+      "file": "svg\\alpaca_quarter.svg",
+      "sha256": "352134f2bddf03f8a6ca1a34742b4fd888cf1dbe75022ce6cef299b8f1d7aa59",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "side",
+      "file": "svg\\alpaca_side.svg",
+      "sha256": "136ede158b8d24e8576bb02f70ae1944bd4d9aab70452ff26f1eccf94ab52d20",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    }
+  ],
+  "light_sheet_sha256": "1ea461229a5ccb861092b12c2338e4da1385189e99abd018c8c6b64340fea8c9",
+  "dark_sheet_sha256": "dfaa261aabe6317b2260b5932bc0d04042f3a8b3d3183e2f68992bc9d5b6a385",
+  "scope": "Existing six pilots only after static approval; 30-action production stays stopped",
+  "artifact_expansion_stopped": true,
+  "native_iphone_verified": false
+}

@@ -1,0 +1,308 @@
+{
+  "canonical_pilot_jsons": 36,
+  "animals": [
+    {
+      "animal": "fox",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\pilots\\ceo-3-actions\\fox_wave.json",
+          "sha256": "77759542db2e080e0ee032091584b57f6a97cccd81cbd5e1760f34689656ade7",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\pilots\\ceo-3-actions\\fox_lie_down.json",
+          "sha256": "d34e3c7d8a57c83462ee1915d52300a0afc24f9655afdf48f17e946f68d89606",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\fox\\pilots\\ceo-3-actions\\fox_look_back.json",
+          "sha256": "bce636bbd2f5316cd9ce3e78ef1603b67ba63783f572c1dff25cc6174f070bc0",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "owl",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\pilots\\ceo-3-actions\\owl_wave.json",
+          "sha256": "ffe36d40c8f62e0bd055896896084048a8524d64fa42cf7fc06f2db45d9befde",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\pilots\\ceo-3-actions\\owl_lie_down.json",
+          "sha256": "98034f0960c5412c4f5659957d1ba69f9563ed87639c0a00a28fe2d375f4c814",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\pilots\\ceo-3-actions\\owl_look_back.json",
+          "sha256": "ece9d8160240712c1b91128983400188d6cbfdfaede090bd3ff9cc020a5a6bf7",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "alpaca",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_wave.json",
+          "sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_lie_down.json",
+          "sha256": "a68fd40cdda5633ef5126a284c93ba35757d67d178ca9622279a8d6b5d738c41",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\alpaca_look_back.json",
+          "sha256": "d54d55f5789ea8928072aceadccfdf594b967275570e5d807fb67a92ea401467",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "ferret",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\pilots\\ceo-3-actions\\ferret_wave.json",
+          "sha256": "08a64fa1eb9b939c7f7399be944d9c70943c5bd4c53133fb59c87bb9315e8e88",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\pilots\\ceo-3-actions\\ferret_lie_down.json",
+          "sha256": "6cba010b94299866b2abdf7afb044986c6d9f744c3c03d7e79c518fe56a1a119",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\pilots\\ceo-3-actions\\ferret_look_back.json",
+          "sha256": "7b59a3d211adcd6abed494dd330b763a7e827a295797b40ca46341b9ed4b41bd",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "turtle",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\pilots\\ceo-3-actions\\turtle_wave.json",
+          "sha256": "9bcea3df2cdd2f4ee2915b0878c6019d5e31b21ff6e96012c7da4587e98889ec",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\pilots\\ceo-3-actions\\turtle_lie_down.json",
+          "sha256": "643de56248a684d5860b3f71bdf5414b91f679a2353155fed8ff975999ece2e2",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\pilots\\ceo-3-actions\\turtle_look_back.json",
+          "sha256": "9fe5252c4534cc9535486d6dca57e140262ff2f8b61468c2155111cd361de079",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "deer",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\pilots\\ceo-3-actions\\deer_wave.json",
+          "sha256": "ea0d107e3d7c00558d58199614dd18b8fb8d66d892af511854d91b9d237cb84c",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\pilots\\ceo-3-actions\\deer_lie_down.json",
+          "sha256": "19282fbe62ce94cd5bfadf50d097aec492af8f1784707726b7871160bee24177",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\deer\\pilots\\ceo-3-actions\\deer_look_back.json",
+          "sha256": "c76d796a515390042cebd943fedc5db0d18ab45cc575bb240d75b1145ce0372c",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "wolf",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\pilots\\ceo-3-actions\\wolf_wave.json",
+          "sha256": "5bc345dc1a7a6e0f45475fdfd0c5f56bd31e707980c9bdedfe1328bc22607c1e",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\pilots\\ceo-3-actions\\wolf_lie_down.json",
+          "sha256": "97762d152264746d1d3d17cfa2c49ec6d1958ea8c191abb8a1e3167073babc53",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\wolf\\pilots\\ceo-3-actions\\wolf_look_back.json",
+          "sha256": "320491524f1feb67fed1b3c533a0f95e133162dc39d18564eb551f4aca7b7061",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "lion",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\pilots\\ceo-3-actions\\lion_wave.json",
+          "sha256": "abe4c5395a94536a94d2245b185556d6d2541f24d6fb280e219eb491cb5f4954",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\pilots\\ceo-3-actions\\lion_lie_down.json",
+          "sha256": "e8b35a54f45148813c1e41fef6919706d6c0f46e69a3e366c63a2c158cf622d1",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\lion\\pilots\\ceo-3-actions\\lion_look_back.json",
+          "sha256": "bff1cab572ee84594bf52a59c45a127006112e84bc18224bf336edd69a5261cb",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "koala",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_wave.json",
+          "sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_lie_down.json",
+          "sha256": "3577d416eec3ee377fedd788e6b89db980912b94ad300a406ac020942940ea00",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\koala_look_back.json",
+          "sha256": "ca5c5698f30d0bd6dd059f0adf70c35f1526cd3969b20d16ccd0d06013a64275",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "raccoon",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\pilots\\ceo-3-actions\\raccoon_wave.json",
+          "sha256": "f4f0363b7db6d28698e5c1e6fd6164375db5d0e1ecfbbc46be3c41bf4961608b",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\pilots\\ceo-3-actions\\raccoon_lie_down.json",
+          "sha256": "07a6ce4fd0547c123422ed6d841f0e2febe8dd383580cde34b8817c774adf583",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\pilots\\ceo-3-actions\\raccoon_look_back.json",
+          "sha256": "b9468b252dd43ba5a24164e4064a76bdbc933ddaa0b3d7692b914cdb591fc2a5",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "elephant",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\pilots\\ceo-3-actions\\elephant_wave.json",
+          "sha256": "019096d7cdfb58831e0e767a0b5d56f7cbaa72d340deb0fa8241a379a10c4a08",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\pilots\\ceo-3-actions\\elephant_lie_down.json",
+          "sha256": "946a4214f5388db9bbae3e7d5f0bc3c402a117182fa67cd8af92cc4e9829a35d",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\pilots\\ceo-3-actions\\elephant_look_back.json",
+          "sha256": "ec9272d0f4a5043f1b347accd14c9ea07fe71043f5194d8c4cafd617e0a2bb2d",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    },
+    {
+      "animal": "dog",
+      "existing_pilot_json_count": 3,
+      "files": [
+        {
+          "action": "wave",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\pilots\\ceo-3-actions\\dog_wave.json",
+          "sha256": "911a2002b08f7e9a851c2202693e8fb605cc6dfae11a5ec093a0412ca79323a0",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "lie_down",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\pilots\\ceo-3-actions\\dog_lie_down.json",
+          "sha256": "c6e881ce942ab04175fcd67da91cc15ad60609527c83baa1b45dce3db1bdeb4a",
+          "classification": "existing pilot, presence is not visual acceptance"
+        },
+        {
+          "action": "look_back",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\pilots\\ceo-3-actions\\dog_look_back.json",
+          "sha256": "774b9af9cb0163e8a7b882166355a2fa5f64e53f088cde9b5d6c753ccfbe98cd",
+          "classification": "existing pilot, presence is not visual acceptance"
+        }
+      ],
+      "independent_production_authorized": true
+    }
+  ],
+  "nora_new_r4_wave": 2,
+  "revisions_not_double_counted": true,
+  "elephant_mouth_change_not_yet_verified": true
+}

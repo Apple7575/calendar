@@ -1,0 +1,74 @@
+{
+  "revision": "R4_PILOT_TRANSITIONS",
+  "animal": "alpaca",
+  "static_approval_file": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\diana\\R3-STATIC-VERDICTS.json",
+  "static_approval_sha256": "879452d6c24bbd31bca71a3eb34fb5336950b7df09785b5a1a9ae24045edc6a8",
+  "static_sources": [
+    {
+      "animal": "alpaca",
+      "pose": "front",
+      "sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_front.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "raised_arm",
+      "sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_raised_arm.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "support",
+      "sha256": "1ecca0ee29526864d6c280a26c9c9db5f91a0913cd287134b4c95f5a480080cd",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_support.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "prone",
+      "sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_prone.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "quarter",
+      "sha256": "352134f2bddf03f8a6ca1a34742b4fd888cf1dbe75022ce6cef299b8f1d7aa59",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_quarter.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "side",
+      "sha256": "136ede158b8d24e8576bb02f70ae1944bd4d9aab70452ff26f1eccf94ab52d20",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_side.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    }
+  ],
+  "outputs": [
+    {
+      "action": "wave",
+      "file": "alpaca_wave.json",
+      "bytes": 29827,
+      "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04"
+    }
+  ],
+  "production_30_authorized": false,
+  "visual_status": "TRANSITION_REVIEW_PENDING",
+  "native_iphone_verified": false,
+  "rig": "Closed approved arm path rigidly rotates around shoulder shared with body parent1000. No contour resampling. Eye highlights stay nested in pupil for gaze and blink."
+}

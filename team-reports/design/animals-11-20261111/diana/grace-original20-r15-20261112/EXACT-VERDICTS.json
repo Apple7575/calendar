@@ -1,0 +1,371 @@
+{
+  "reviewer": "diana",
+  "date": "2026-11-12",
+  "june_verdict_source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\review\\animals-11-june-review\\grace-original20-r15-render-20261112\\VERDICTS.json",
+  "june_verdict_sha256": "3a5b0990d0207dcb970ac4ccd207a3be32dfb01c2d4c70f4d3ccc979da4682cf",
+  "branch": "feature/grace-animals-nonrotation-20261112",
+  "base_commit": "99b7dd09ae2345c38c3c48f5a11c76ff32228fac",
+  "source_commit": null,
+  "static_sampled_pass": 5,
+  "revise_join_contour": 14,
+  "revise_exposed_leg_contour": 1,
+  "diana_direct_images": {
+    "listed_original_frames": 18,
+    "pass_light_contact_sheets": 5
+  },
+  "source_hash_matches": "20/20",
+  "original_frame_hash_matches": "18/18",
+  "new_renderer": 0,
+  "full_motion_pass": false,
+  "app_registration_approved": false,
+  "completion_added": 0,
+  "rows": [
+    {
+      "animal": "owl",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_sit.json",
+      "source_sha256": "670bb580d162ec2598921a26f840ee9d6a3b7b795928338fb143474c65a281b6",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\owl\\sit\\f0012.png",
+          "sha256": "ed676f792cdb1f5d304175c1c95e662cb339e970bd53b60e83924dcce71fa412",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_loaf.json",
+      "source_sha256": "bcd7998efd4acec800f86cfa2569abd0e5d48c09ca6fac814e16c24b24c6883e",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\owl\\loaf\\f0012.png",
+          "sha256": "6acf09f05be3c004bdeb1387eff14633929738daccffd5f616cb79de551931bb",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_lie_down.json",
+      "source_sha256": "a6ef7390bec419486766981f34c2b73b8a1021c843f5d0ad69c1731c0bc5f75b",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\owl\\lie_down\\f0012.png",
+          "sha256": "858188faea82f524e11e0c9ab167c1e5d3d0f7cd0c12771c3d4f54f770e88ff5",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-actions-r12-20261112\\owl_rock_side_to_side.json",
+      "source_sha256": "2d4c72e44ac0ae5ed24cd4f721ed9ed7676ed21e160f043bdb38a78cbf6663f8",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "revision_note": "16개 밝은 접촉표 포즈에서 좌우 흔들기·양발 지지·감은눈 표현은 읽혀요. 이 표본 안에서 별도 정적 차단은 못 찾았어요. 정상속도 리듬·전이·시각 루프 통과는 아니에요.",
+      "june_listed_original_frames": [],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-actions-r12-20261112\\owl_scratch_ear.json",
+      "source_sha256": "c39cced54003a1eb368d87d9170c15c55f92eef44613ebfac89762420724595c",
+      "static_verdict": "REVISE_EXPOSED_LEG_CONTOUR",
+      "revision_note": "f12 원크기에서 몸 왼쪽 아래로 가느다란 주황 V자 다리가 크게 튀어나와 접힌 다리보다 삼각 선으로 읽혀요. f25 발끝의 귀 접촉은 보이지만 발까지의 연결은 몸 안에 묻혀요. 숨은 구간과 바깥 무릎/발목 윤곽을 정리해 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\owl\\scratch_ear\\f0012.png",
+          "sha256": "d475490a0172dc7681c16232453066bf6489733ef4559a8027923bb0a9945358",
+          "frame": 12
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\owl\\scratch_ear\\f0025.png",
+          "sha256": "095a1ed996466f632d4f3528d21d11f72922bbe08856de30c8c204e0d237b465",
+          "frame": 25
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_head_tilt.json",
+      "source_sha256": "742327c7fa841cbcdf789be2be13dd57dee9bdf1aba288338f903d3a31546128",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "f52.5 원크기에서 화면 왼쪽 목 외곽이 사각 계단으로 꺾여요. f55 접촉표에도 남아요. 목 전체 틈이 아니라 외곽 접선/가림을 고칠 항목이에요. 머리·눈의 함께 기울기는 읽혀요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\owl\\head_tilt\\f52.5.png",
+          "sha256": "9a26ad61645c796b3f4f5a172211cba1f759285293f1a0b3d8ee37831010eb63",
+          "frame": 52.5
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_sit.json",
+      "source_sha256": "75362b3015d014529157024cb8c5bffc14fc99f7695a0238b4e4d24be0648e10",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\sit\\f0012.png",
+          "sha256": "460ce3a3889b2c36ad49986584d29bc9dd3146996fbbcaf868cdec73b7b787ed",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_loaf.json",
+      "source_sha256": "20f42eb286516ecd215774b90ba934be487046e72d3f81dd5a01d45b240267ea",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\loaf\\f0012.png",
+          "sha256": "4ddb198d7d3e17c57de26ce07b9bf819228ce23c4fd75a188e89bda982454f41",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_lie_down.json",
+      "source_sha256": "e12825e744a09ac54737378422c3c605ccffd81ef2ed78088fa0611269231321",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\lie_down\\f0012.png",
+          "sha256": "e638ab80d5abe5b5c485238f0bf63ad4808fabc75f0b90b4b15a5e58973a0479",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-actions-r12-20261112\\turtle_rock_side_to_side.json",
+      "source_sha256": "12e0f07589b71064d20adbb363b32a2183f896ebda42ac6497d3fdbfcf57b623",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "revision_note": "16개 밝은 접촉표 포즈에서 좌우 흔들기·양발 지지·감은눈 표현은 읽혀요. 이 표본 안에서 별도 정적 차단은 못 찾았어요. 정상속도 리듬·전이·시각 루프 통과는 아니에요.",
+      "june_listed_original_frames": [],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "lick_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_lick_paw.json",
+      "source_sha256": "e0922e8ad17f66b5f1fc46162443b5ad5e469507c272bac2299e88a91446db0c",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "f25 원크기에서 머리와 몸통/등껍질이 만나는 양옆이 사각 홈·평평한 절단 경계로 보여요. 접촉 위치는 읽혀요(핥기: 혀와 앞발, 귀긁기: 머리 옆 앞발). 목 옆 접선/가림만 정리해 주세요. 전체 투명 틈이라고 주장하지 않아요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\lick_paw\\f0025.png",
+          "sha256": "8352a9362e6b83ddeb5212e7f2e835edcb66693573f922f8fed34160cf163da0",
+          "frame": 25
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_scratch_ear.json",
+      "source_sha256": "d7eccc0225ab1d4faa18617f37a6b09d2a8f0519ebe2915a7979570f9e1b827c",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "f25 원크기에서 머리와 몸통/등껍질이 만나는 양옆이 사각 홈·평평한 절단 경계로 보여요. 접촉 위치는 읽혀요(핥기: 혀와 앞발, 귀긁기: 머리 옆 앞발). 목 옆 접선/가림만 정리해 주세요. 전체 투명 틈이라고 주장하지 않아요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\scratch_ear\\f0025.png",
+          "sha256": "06c4a43d2790e930ad6b8299f161ba0f10861751cea7fb26ccc32bf0dcfd3de6",
+          "frame": 25
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_head_tilt.json",
+      "source_sha256": "7a1fc6e0fe56c65a73893b34db85cc5029c18db562553e9b622e2ba97444f161",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "f52.5 원크기에서 화면 왼쪽 목 외곽이 사각 계단으로 꺾여요. f55 접촉표에도 남아요. 목 전체 틈이 아니라 외곽 접선/가림을 고칠 항목이에요. 머리·눈의 함께 기울기는 읽혀요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\turtle\\head_tilt\\f52.5.png",
+          "sha256": "268391e75349a88250d7b98e9938a62a7b96ef8ad47a731e06ac4e4945b31859",
+          "frame": 52.5
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_sit.json",
+      "source_sha256": "fab9a356589af089f9f04bbc6f1a73cd667c2f7d1e6b145518313ce4099c72e6",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\dog\\sit\\f0012.png",
+          "sha256": "172bbb0351c9202700891990080bfb7dd88be33ce4c2bfef1f5c759e5d871961",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_loaf.json",
+      "source_sha256": "8a97efcd6fd697243421f16ac60cdf53b55bef9d5d7763c78abf27109784138d",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\dog\\loaf\\f0012.png",
+          "sha256": "0dd55fc50814af8e44cd7cdba7b7a9390de45e7c32189ad129ca1f9a31a9e794",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_lie_down.json",
+      "source_sha256": "d7ecef3b01dadfb1a6fdcab1b82a2bfb147f01b31efbebd0f8ae8e48bdf19c4c",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "목 전체 투명 틈으로 단정하지 않아요. f12 원크기에서 머리 아래 수평 끝과 몸통 옆 경계가 단차/뾰족한 홈으로 이어져 한 덩어리의 자세 변화보다 머리판을 얹은 인상이 남아요. f47.5 접촉표에도 같은 경계가 보여요. 연결부 외곽의 접선과 가림을 이어 주세요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\dog\\lie_down\\f0012.png",
+          "sha256": "d29309a71b5ef6819324e7f1980b275e6d68cde9b3f5fc7e2a543b47808c8a53",
+          "frame": 12
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_rock_side_to_side.json",
+      "source_sha256": "c876263bb7ef2d6be630b8b5877d8d44fa996b1f1caa23d5ec975cb0e4400d56",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "revision_note": "16개 밝은 접촉표 포즈에서 좌우 흔들기·양발 지지·감은눈 표현은 읽혀요. 이 표본 안에서 별도 정적 차단은 못 찾았어요. 정상속도 리듬·전이·시각 루프 통과는 아니에요.",
+      "june_listed_original_frames": [],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "lick_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_lick_paw.json",
+      "source_sha256": "1abffc531dd8fc39a5860b8e29263a3bcbacecafbf81cc91cc57ec0b6ad00a83",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "revision_note": "16개 밝은 포즈와 f25 원크기에서 핥기 혀-앞발 또는 귀 옆 앞발 접촉이 읽혀요. 별도 목 절단/분리나 감은눈 잔점을 보지 못했어요. 정상속도 접촉시간·전이 팝·시각 루프는 미검증이에요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\lick_paw\\f0025.png",
+          "sha256": "89308b0579a25d9496af211673ca0a0507c1cf2c68319c472aab5afe967a21ff",
+          "frame": 25
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_scratch_ear.json",
+      "source_sha256": "bae69b3090327beaa528d5af768452aaf38a3238e7d0f4640a539f46e1f277b7",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "revision_note": "16개 밝은 포즈와 f25 원크기에서 핥기 혀-앞발 또는 귀 옆 앞발 접촉이 읽혀요. 별도 목 절단/분리나 감은눈 잔점을 보지 못했어요. 정상속도 접촉시간·전이 팝·시각 루프는 미검증이에요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\scratch_ear\\f0025.png",
+          "sha256": "c367409bf9b125723839183ddc231a70052f1f6ca672af1cbeb3ea2e64bf2642",
+          "frame": 25
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_head_tilt.json",
+      "source_sha256": "5746fa6cf9372192ff2aceccbe91285f8b7750881c46a02f1e6e7f61449f92aa",
+      "static_verdict": "REVISE_JOIN_CONTOUR",
+      "revision_note": "f52.5 원크기에서 화면 왼쪽 목 외곽이 사각 계단으로 꺾여요. f55 접촉표에도 남아요. 목 전체 틈이 아니라 외곽 접선/가림을 고칠 항목이에요. 머리·눈의 함께 기울기는 읽혀요.",
+      "june_listed_original_frames": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r2\\dog\\head_tilt\\f52.5.png",
+          "sha256": "0a8df92e0d7ac6aacb238dc9efcd864f7c1cd08c1acf91d9f5194e9f212c7a67",
+          "frame": 52.5
+        }
+      ],
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    }
+  ]
+}

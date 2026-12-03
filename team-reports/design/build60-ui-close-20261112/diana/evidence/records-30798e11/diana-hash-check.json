@@ -1,0 +1,80 @@
+{
+  "candidate_sha": "30798e11de28f3094b56fb40a31b3ba7033e4d09",
+  "source_checks": [
+    {
+      "path": "src/features/routine/RecordsHomeScreen.tsx",
+      "worktree_sha256": "97f1e8e96bf7002c2bc2ead95717030d5f8db7519be4610be851cc901d2794a6",
+      "git_blob_sha256": "91e6b0de6296d6e8d24cb93309abd4907257eb260ecbf97d0b8580a4f0cbcc3b",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/features/routine/RecordsPeriodPanel.tsx",
+      "worktree_sha256": "f30ee3c48a7508e3dc3ed2ec03af9de94facad44dc8c579e3e21baa297d1ff30",
+      "git_blob_sha256": "f30ee3c48a7508e3dc3ed2ec03af9de94facad44dc8c579e3e21baa297d1ff30",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/features/routine/RecordsActivityPanel.tsx",
+      "worktree_sha256": "20eff244c6f4596ed540d94ed305d38118be5c10cb38bb3b22f218df48d8a87c",
+      "git_blob_sha256": "20eff244c6f4596ed540d94ed305d38118be5c10cb38bb3b22f218df48d8a87c",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/features/routine/RecordsAnnualHeatmap.tsx",
+      "worktree_sha256": "6d7ad2304061d3da259085bdca5e5f2c3e5dffb2faa4b7a1cc25caf413fccd84",
+      "git_blob_sha256": "6d7ad2304061d3da259085bdca5e5f2c3e5dffb2faa4b7a1cc25caf413fccd84",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/recordsReadModel.ts",
+      "worktree_sha256": "2bed9c162d06f1f753a7157a4524b81e9183131e3745453a8da558682e7b875e",
+      "git_blob_sha256": "2bed9c162d06f1f753a7157a4524b81e9183131e3745453a8da558682e7b875e",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/dateUtils.ts",
+      "worktree_sha256": "b1806b54f0065ffada4b8968e6d779598608e6a88316fea1cf15fc87b5b1c65e",
+      "git_blob_sha256": "65e4d4eb3280dd9729b6ed71126bdbbac839e7208cb9c8096a4fb628a74a9d9e",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/metricWeek.ts",
+      "worktree_sha256": "688486b4ab4694d7eacba78ba0eed064b94954bf00c143694b9bd44f27469588",
+      "git_blob_sha256": "c902947188a78d5157c496c97328f93d9285e3ae3e97595d8813d43750dffbca",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/dailyTimeline.ts",
+      "worktree_sha256": "3abeab6f1e56155b29c558b27723e79f2785352b64c6d3fc981cbc027fdd1967",
+      "git_blob_sha256": "2b06bffec6253d436dd4751a344de400aa2b960823119057a9f0bffd46b1d28a",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/routineActivity.ts",
+      "worktree_sha256": "083ba2ea1cb9f74ca2769ce80fe2417ba4255d4d9a43277619456306fcb265dc",
+      "git_blob_sha256": "ca02312289eb27e2c05c532a19ceab743d2b68cae70c79c84c8c72bb8ff30732",
+      "git_equal_lf_normalized": true
+    },
+    {
+      "path": "src/lib/playLog.ts",
+      "worktree_sha256": "aff269cb5427a5187e4fad65775f5c79fa769b5d3f3090daac1632ec2f3bb62d",
+      "git_blob_sha256": "93c6743166153b8a38e774509c38704dadc697817c8d103793c6441618eaa9d0",
+      "git_equal_lf_normalized": true
+    }
+  ],
+  "evidence_sha256": {
+    "activity-light-390.png": "88ddceafb45901ea74c16aee84e00fd50b7e000944898a5eedadfb1dc6c523c9",
+    "diary-light-390.png": "855954ea36451f8b649c2b3fed3db9b7ea48f4ad54d05fcc92386d19d1908762",
+    "results.json": "cab58a73e585eea4cbbbe95736fdde49385b6c1bf4dd2195ee76e3eec484ecce",
+    "source-hashes.json": "1c0b0968951d91004162f386ef0fdd92e49cf21d6a5530145aabf38865a4560d",
+    "year-dark-390.png": "3fc67ef27b846e56cd7933ab658bb210d6b20a5d1083431b260db36c3d5e6d21",
+    "year-font2-390.png": "c7fefeed621fb9f18c29185c1017aab80fc3b5a06f5310722d8672a4ce599427",
+    "year-light-320.png": "514c993aaca6e3e926d433d5937d7d3f562705c23cfebbd2684d9f58141321e9",
+    "year-light-390.png": "146b81cec6b0322487193d3a845099d2378f73b976236980eaeaf63ff0d83a46"
+  },
+  "directly_viewed_png_count": 6,
+  "new_render_or_tests": false,
+  "june_first_review": "PASS_STATIC_CURRENT_RECORDS_UI_SCOPE",
+  "june_evidence_hash_matches": 13,
+  "head_clean": true
+}

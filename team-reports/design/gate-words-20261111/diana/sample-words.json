@@ -1,0 +1,56 @@
+{
+  "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\calendar\\assets\\decks\\n3-vocabulary.json",
+  "policy": "demo corpus only; no personal learning data",
+  "words": [
+    {
+      "id": "n3_hk_p002_001",
+      "front": "改札",
+      "back": "개찰"
+    },
+    {
+      "id": "n3_hk_p002_002",
+      "front": "価格",
+      "back": "가격"
+    },
+    {
+      "id": "n3_hk_p002_003",
+      "front": "各駅",
+      "back": "각 역"
+    },
+    {
+      "id": "n3_hk_p002_004",
+      "front": "観客",
+      "back": "관객"
+    },
+    {
+      "id": "n3_hk_p002_005",
+      "front": "完成",
+      "back": "완성"
+    },
+    {
+      "id": "n3_hk_p002_006",
+      "front": "血液型",
+      "back": "혈액형"
+    },
+    {
+      "id": "n3_hk_p002_007",
+      "front": "方角",
+      "back": "방향"
+    },
+    {
+      "id": "n3_hk_p002_008",
+      "front": "録画",
+      "back": "녹화"
+    },
+    {
+      "id": "n3_hk_p002_009",
+      "front": "延期",
+      "back": "연기"
+    },
+    {
+      "id": "n3_hk_p002_010",
+      "front": "気温",
+      "back": "기온"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   "animal": "alpaca",
   "reviewer": "diana",
   "reviewed_at_utc": "2026-11-11T02:33:57.020442+00:00",
-  "status": "highlight_passed_pilot_3_only_mass_production_on_hold",
+  "status": "CEO_REJECTED_PILOT_REWORK_PENDING",
   "scope": "representative_approved_base_quality_eye_highlight_condition_pending",
   "reference_sha256": {
     "alpaca.png": "560b8e00278e844808ddadf5ffdcc4e95d057240e541fe5202d17319d9c8678b"
@@ -144,7 +144,49 @@
     "mass_production_authorized": false,
     "black_cat": "existing_assigned_scope_only"
   },
-  "pilot_creation_authorized": true,
+  "pilot_creation_authorized": false,
   "pilot_actions_reviewed_count": 0,
-  "mass_production_authorized": false
+  "mass_production_authorized": false,
+  "pilot_visual_status": "CEO_REJECTED",
+  "rework_keypose_preparation_allowed": true,
+  "rework_gate": "static_keyposes_then_all_frames_then_actual_playback",
+  "rejection_policy": {
+    "status": "CEO_REJECTED_REWORK_PENDING",
+    "observed_at_utc": "2026-11-11T03:22:05.487606+00:00",
+    "verified_by": "diana",
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\ceo-rejection-order.md",
+    "evidence_sha256": "4efcd7182ba094bf1d3226cb10a006cb9d5737877ffc7bf6ba5455b970e3a431",
+    "ceo_images": [
+      {
+        "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\ceo-rejection-r1\\issue-1.png",
+        "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\ceo\\issue-1.png",
+        "sha256": "68459dec18f48a8a0c107d45cada7a59f392a99414c4e5f48145f549289c89e5"
+      },
+      {
+        "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\ceo-rejection-r1\\issue-2.png",
+        "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\ceo\\issue-2.png",
+        "sha256": "08ea3dd1b2bbc60a0473e77db81656a62c649edef7e78deeecda7b4e5ac4766b"
+      },
+      {
+        "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\ceo-rejection-r1\\issue-3.png",
+        "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\ceo\\issue-3.png",
+        "sha256": "9559eacfadf9107d7ce2ab75b59bf2e60e19b744175dd447a6588006f524af0d"
+      },
+      {
+        "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\design\\animals-11-20261111\\ceo-rejection-r1\\issue-4.png",
+        "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-recheck-r1\\ceo\\issue-4.png",
+        "sha256": "4040343032f2ee220ec3f42e1291f3292c1dfbec29898fc2764693e173255897"
+      }
+    ],
+    "nora_pilot_recheck_required": 6,
+    "mass_production_authorized": false,
+    "same_rig_extension_authorized": false,
+    "rework_order": [
+      "static_keyposes",
+      "all_display_frames",
+      "actual_continuous_playback"
+    ],
+    "static_keypose_visual_gate_required": true,
+    "black_cat": "preserve_normal_existing_assigned_work_only"
+  }
 }

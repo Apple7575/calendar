@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-12",
+  "candidate_sha": "30798e11de28f3094b56fb40a31b3ba7033e4d09",
+  "branch": "feature/paul-records-tabs-annual-20261111",
+  "worktree": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\records-tabs-annual-20261111",
+  "clean": true,
+  "june": "PASS_STATIC_CURRENT_RECORDS_UI_SCOPE",
+  "june_images_directly_seen": [
+    "year-light-390.png",
+    "year-dark-390.png",
+    "year-light-320.png",
+    "activity-light-390.png",
+    "diary-light-390.png",
+    "year-font2-390.png",
+    "activity-dark-390.png",
+    "diary-light-320.png",
+    "empty-390.png"
+  ],
+  "no_new_visual_p2_found": true,
+  "evidence_sha256": {
+    "activity-dark-390.png": "fb347ff1ce620329856abbc699c9a82306d89f1ca133b7c331e3f363d760bc2f",
+    "activity-light-320.png": "f078ddbb6ab4f26d5a0d39ea9f508be128cd4e1224b67cdd707408e30e0edcb1",
+    "activity-light-390.png": "88ddceafb45901ea74c16aee84e00fd50b7e000944898a5eedadfb1dc6c523c9",
+    "diary-dark-390.png": "34eb3f5a9f3072f59353cfa38f64e4abe01007a99afb39a2fdc236a7f898ad3d",
+    "diary-light-320.png": "aab15cdff209eb7974a98863f11d23f4187ff6cb470589452a4f09484d5324be",
+    "diary-light-390.png": "855954ea36451f8b649c2b3fed3db9b7ea48f4ad54d05fcc92386d19d1908762",
+    "empty-390.png": "30069bc5eaa7e9ff0e9bba9011df3ae69654bacaf75c05ca37b0860b921a00e0",
+    "year-dark-390.png": "3fc67ef27b846e56cd7933ab658bb210d6b20a5d1083431b260db36c3d5e6d21",
+    "year-font2-390.png": "c7fefeed621fb9f18c29185c1017aab80fc3b5a06f5310722d8672a4ce599427",
+    "year-light-320.png": "514c993aaca6e3e926d433d5937d7d3f562705c23cfebbd2684d9f58141321e9",
+    "year-light-390.png": "146b81cec6b0322487193d3a845099d2378f73b976236980eaeaf63ff0d83a46",
+    "results.json": "cab58a73e585eea4cbbbe95736fdde49385b6c1bf4dd2195ee76e3eec484ecce",
+    "source-hashes.json": "1c0b0968951d91004162f386ef0fdd92e49cf21d6a5530145aabf38865a4560d"
+  },
+  "current_source_sha_matches": {
+    "src/features/routine/RecordsHomeScreen.tsx": true,
+    "src/features/routine/RecordsPeriodPanel.tsx": true,
+    "src/features/routine/RecordsActivityPanel.tsx": true,
+    "src/features/routine/RecordsAnnualHeatmap.tsx": true,
+    "src/lib/recordsReadModel.ts": true,
+    "src/lib/dateUtils.ts": true,
+    "src/lib/metricWeek.ts": true,
+    "src/lib/dailyTimeline.ts": true,
+    "src/lib/routineActivity.ts": true,
+    "src/lib/playLog.ts": true
+  },
+  "current_source_sha256": {
+    "src/features/routine/RecordsHomeScreen.tsx": "97f1e8e96bf7002c2bc2ead95717030d5f8db7519be4610be851cc901d2794a6",
+    "src/features/routine/RecordsPeriodPanel.tsx": "f30ee3c48a7508e3dc3ed2ec03af9de94facad44dc8c579e3e21baa297d1ff30",
+    "src/features/routine/RecordsActivityPanel.tsx": "20eff244c6f4596ed540d94ed305d38118be5c10cb38bb3b22f218df48d8a87c",
+    "src/features/routine/RecordsAnnualHeatmap.tsx": "6d7ad2304061d3da259085bdca5e5f2c3e5dffb2faa4b7a1cc25caf413fccd84",
+    "src/lib/recordsReadModel.ts": "2bed9c162d06f1f753a7157a4524b81e9183131e3745453a8da558682e7b875e",
+    "src/lib/dateUtils.ts": "b1806b54f0065ffada4b8968e6d779598608e6a88316fea1cf15fc87b5b1c65e",
+    "src/lib/metricWeek.ts": "688486b4ab4694d7eacba78ba0eed064b94954bf00c143694b9bd44f27469588",
+    "src/lib/dailyTimeline.ts": "3abeab6f1e56155b29c558b27723e79f2785352b64c6d3fc981cbc027fdd1967",
+    "src/lib/routineActivity.ts": "083ba2ea1cb9f74ca2769ce80fe2417ba4255d4d9a43277619456306fcb265dc",
+    "src/lib/playLog.ts": "aff269cb5427a5187e4fad65775f5c79fa769b5d3f3090daac1632ec2f3bb62d"
+  },
+  "source_manifest_sha256": "1c0b0968951d91004162f386ef0fdd92e49cf21d6a5530145aabf38865a4560d",
+  "owner_results_reference": {
+    "checks": 69,
+    "passed": 69,
+    "errors": [],
+    "not_reexecuted_by_june": true
+  },
+  "source_review_attribution": {
+    "reviewer": "Paul subordinate money_storage_audit agent",
+    "mode": "read-only",
+    "pass_reported_by": "Paul",
+    "actual_employee_Ada_30798_approval_received": false,
+    "june_not_substituting_code_or_money_review": true
+  },
+  "scope": [
+    "period/activity/diary layout and labels",
+    "390 light/dark + 320 representative stills",
+    "two annual word-response blocks and 0/unknown/future legend",
+    "text date lookup alternative source presence, 48pt input + action",
+    "approximate 2x text still only"
+  ],
+  "fixture_boundary": [
+    "RoutineProvider fake",
+    "diary response fake",
+    "existing calendar/album/timeline leaf boundaries stubbed",
+    "no full-app/native route assertion"
+  ],
+  "accepted_contract_vs_design_draft": [
+    "annual word responses, not activity-kind intensity",
+    "completed focus sessions including unsaved notes, not savedAt-only",
+    "text date input and existing detail button, no native picker added"
+  ],
+  "june_new_browser_render_tests_or_metro": false,
+  "native_iphone_verified": false,
+  "diana_final": "REQUESTED_SAME_SHA",
+  "actual_Ada_final": "NOT_RECEIVED"
+}

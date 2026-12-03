@@ -1,0 +1,79 @@
+{
+  "candidate_sha": "7b5123c1f2346dcd559bc042fc28f8593b634605",
+  "served_source_map": {
+    "url": "http://localhost:8899/index.map?platform=web&dev=true&hot=false&lazy=true&transform.engine=hermes&transform.routerRoot=app&unstable_transformProfile=hermes-stable",
+    "overlay_normalized_sha256": "26c82b7ab99db2ffb1e5ae03c315dfb8c15cd80174a71b7beefc9eb7da4d45da",
+    "working_normalized_sha256": "26c82b7ab99db2ffb1e5ae03c315dfb8c15cd80174a71b7beefc9eb7da4d45da",
+    "matches": true
+  },
+  "branch": "feature/felix-scene-integration-20261111",
+  "source_before": {
+    "src/features/routine/ExperienceOverlay.tsx": "19d72396b5464f76bb3ea4cb983cd09bebb133c599dd39cc3a0017ad632a385b",
+    "src/features/routine/ExperienceNativeModal.tsx": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+    "src/features/routine/ExperienceModal.tsx": "f1a6d6dd0ffa696a363eaca6e5dfa1b2ab7272764a72f16882bf789198fd8e83",
+    "src/features/routine/ExperienceFeedbackProvider.tsx": "4142551999de881b0df3795e20fa11219c53d51b053e149e810399c78360fb22",
+    "src/features/routine/ExperienceFeedbackPreview.tsx": "d1c6a6c5c9c6c8c44a947264a4ab77389e437f7ddcc70f5111e84a6012465662",
+    "src/features/routine/animalSceneRoles.ts": "20b6ce7d48bb6ab258d0a1324aef60c20ac010e7f5fe82b738a06cacae4d519f",
+    "src/features/routine/AnimalMascot.tsx": "4bb46d6d06cddbf6242391bab44f1d224cedfc7ee2caedc0211840fdaa1a595d",
+    "src/features/routine/FocusTimerScreen.tsx": "2e33e9e2dbbc08e914f5970ebb39c18df3849f8fe15ee749abe01ab7293e3158",
+    "src/features/routine/PriorityMissionCard.tsx": "247f76d8d6c5cdcb88e01362748049e2a65dc986053d5c3402566a0fc83f0c07",
+    "src/navigation/RootNavigator.tsx": "bce67a60f34de67581b05c50ac0a18eb3a40885a03acab168140f97962bcdde4",
+    "App.web.tsx": "8e2bdfc667360a12f2b4966307b47b1bf4929062593afbb1d9815b2197a98a12",
+    ".expo/feedback-visual/index.js": "f34526ca810ce8e8089bdcd16f82424d549145abe462187c06bc6f3ce3b3dbfa",
+    ".expo/feedback-visual/metro.config.js": "9959f68fa226d5fbf2f77fb58dc59ae08125d51e42d7bb561428ac3867a6f253"
+  },
+  "source_after": {
+    "src/features/routine/ExperienceOverlay.tsx": "19d72396b5464f76bb3ea4cb983cd09bebb133c599dd39cc3a0017ad632a385b",
+    "src/features/routine/ExperienceNativeModal.tsx": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+    "src/features/routine/ExperienceModal.tsx": "f1a6d6dd0ffa696a363eaca6e5dfa1b2ab7272764a72f16882bf789198fd8e83",
+    "src/features/routine/ExperienceFeedbackProvider.tsx": "4142551999de881b0df3795e20fa11219c53d51b053e149e810399c78360fb22",
+    "src/features/routine/ExperienceFeedbackPreview.tsx": "d1c6a6c5c9c6c8c44a947264a4ab77389e437f7ddcc70f5111e84a6012465662",
+    "src/features/routine/animalSceneRoles.ts": "20b6ce7d48bb6ab258d0a1324aef60c20ac010e7f5fe82b738a06cacae4d519f",
+    "src/features/routine/AnimalMascot.tsx": "4bb46d6d06cddbf6242391bab44f1d224cedfc7ee2caedc0211840fdaa1a595d",
+    "src/features/routine/FocusTimerScreen.tsx": "2e33e9e2dbbc08e914f5970ebb39c18df3849f8fe15ee749abe01ab7293e3158",
+    "src/features/routine/PriorityMissionCard.tsx": "247f76d8d6c5cdcb88e01362748049e2a65dc986053d5c3402566a0fc83f0c07",
+    "src/navigation/RootNavigator.tsx": "bce67a60f34de67581b05c50ac0a18eb3a40885a03acab168140f97962bcdde4",
+    "App.web.tsx": "8e2bdfc667360a12f2b4966307b47b1bf4929062593afbb1d9815b2197a98a12",
+    ".expo/feedback-visual/index.js": "f34526ca810ce8e8089bdcd16f82424d549145abe462187c06bc6f3ce3b3dbfa",
+    ".expo/feedback-visual/metro.config.js": "9959f68fa226d5fbf2f77fb58dc59ae08125d51e42d7bb561428ac3867a6f253"
+  },
+  "source_stable": true,
+  "clean": true,
+  "fixture_entry": ".expo/feedback-visual/index.js imports current ExperienceFeedbackPreview; RoutineProvider fixture override",
+  "preview": "existing localhost8899 only",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "reducedMotion": true,
+  "rows": [
+    {
+      "kind": "focus-rest",
+      "theme": "light",
+      "text": "닫기\n미리보기 · 실제 저장·차감 없음\n집중 뒤에 잠깐 쉬어요\n기록된 휴식 5분\n이 화면은 미리보기예요. 시간은 적립하지 않아요.\n계속하기",
+      "buttons": [
+        {
+          "text": "닫기",
+          "x": 328.390625,
+          "y": 0,
+          "width": 45.609375,
+          "height": 44
+        },
+        {
+          "text": "계속하기",
+          "x": 16,
+          "y": 776,
+          "width": 358,
+          "height": 56
+        }
+      ],
+      "overflow": false,
+      "animals": 1,
+      "closed": true
+    }
+  ],
+  "errors": [],
+  "native_iphone_verified": false,
+  "real_ledger": false,
+  "scope": "one current rest screen only; internal caption removed; no native lifecycle/money/full-app validation"
+}

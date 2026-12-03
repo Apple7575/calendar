@@ -1,0 +1,427 @@
+{
+  "pairs": [
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 6.105
+    },
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 6.837
+    },
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 6.379
+    },
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 5.325
+    },
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 5.964
+    },
+    {
+      "theme": "light",
+      "role": "learning",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 5.565
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 5.739
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 6.527
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 6.09
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 5.117
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 5.82
+    },
+    {
+      "theme": "light",
+      "role": "focus",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 5.43
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 5.802
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 6.415
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 5.985
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 5.42
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 5.992
+    },
+    {
+      "theme": "light",
+      "role": "listening",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 5.591
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 5.67
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 6.412
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 5.982
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 5.001
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 5.656
+    },
+    {
+      "theme": "light",
+      "role": "record",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 5.277
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 5.928
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 6.829
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 6.372
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 5.12
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 5.899
+    },
+    {
+      "theme": "light",
+      "role": "rest",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 5.505
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 9.639
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 11.786
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 13.677
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 8.476
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 10.364
+    },
+    {
+      "theme": "dark",
+      "role": "learning",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 12.027
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 9.115
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 10.888
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 12.635
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 8.087
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 9.661
+    },
+    {
+      "theme": "dark",
+      "role": "focus",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 11.211
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 9.045
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 11.383
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 13.209
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 7.943
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 9.995
+    },
+    {
+      "theme": "dark",
+      "role": "listening",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 11.599
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 9.072
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 10.862
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 12.605
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 7.704
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 9.223
+    },
+    {
+      "theme": "dark",
+      "role": "record",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 10.703
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "ink",
+      "background": "soft",
+      "ratio": 9.071
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "ink",
+      "background": "card",
+      "ratio": 11.223
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "ink",
+      "background": "background",
+      "ratio": 13.024
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "icon",
+      "background": "soft",
+      "ratio": 7.924
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "icon",
+      "background": "card",
+      "ratio": 9.803
+    },
+    {
+      "theme": "dark",
+      "role": "rest",
+      "fg": "icon",
+      "background": "background",
+      "ratio": 11.377
+    }
+  ],
+  "all_pass": true,
+  "count": 60,
+  "method": "WCAG sRGB luminance; no opacity"
+}

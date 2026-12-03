@@ -1,0 +1,57 @@
+{
+  "source": "Existing8300, static HTML slots only",
+  "rows": [
+    {
+      "name": "direct-light",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "루틴 친구들 열기",
+      "secondaryVisible": true
+    },
+    {
+      "name": "direct-dark",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "루틴 친구들 열기",
+      "secondaryVisible": true
+    },
+    {
+      "name": "legacy-notification",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "열기 안내 받기",
+      "secondaryVisible": true
+    },
+    {
+      "name": "notification-denied",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "확인하고 종료",
+      "secondaryVisible": false
+    },
+    {
+      "name": "logo-missing-dark",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "루틴 친구들 열기",
+      "secondaryVisible": true
+    },
+    {
+      "name": "large-dark",
+      "horizontalOverflow": false,
+      "verticalOverflow": false,
+      "title": "잠깐 쉬어 가요",
+      "primary": "루틴 친구들 열기",
+      "secondaryVisible": true
+    }
+  ],
+  "errors": [],
+  "newServer": false,
+  "nativeVerified": false,
+  "browserClosed": true
+}

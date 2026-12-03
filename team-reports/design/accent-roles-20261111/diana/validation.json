@@ -1,0 +1,57 @@
+{
+  "contrast_pairs": 36,
+  "contrast_all_pass": true,
+  "minimum_ink": 5.67,
+  "minimum_icon": 5.001,
+  "local_links_valid": true,
+  "three_screens_six_static_views_directly_seen": true,
+  "browser_ui_verified": false,
+  "native_iphone_verified": false,
+  "app_files_modified": false,
+  "files": [
+    {
+      "file": "01-learning-gate.html",
+      "sha256": "d98a020cacbb1407347d5134619825cc2dc5992cedd263b27a6ddf5ed924131d"
+    },
+    {
+      "file": "01-learning-gate.png",
+      "sha256": "01af8dccc123985faa7e3edaf1b0ff0a94cae030cb1f58b4aaf748123b885d8c"
+    },
+    {
+      "file": "02-rest.html",
+      "sha256": "34f18c84843876ac7b317bef18f3da3beaf023e09e3c54188d8d82a43cf18f23"
+    },
+    {
+      "file": "02-rest.png",
+      "sha256": "d674392e24754be4721c95907c8a2577650891741f0f5c674edc071c5333e752"
+    },
+    {
+      "file": "03-record.html",
+      "sha256": "4e78dfb34698ea34f4b8d5a13c2ac3fbee7c2adf266b04f56a837900fa6d5534"
+    },
+    {
+      "file": "03-record.png",
+      "sha256": "20677c4b83373b5ab779c1b3a8b8742801583ede08c4172a0f1e99cc276b8ba1"
+    },
+    {
+      "file": "build-samples.py",
+      "sha256": "bfbde2c8c1e54c61da7e56ad0b92f6c69788b0d29184f326cbb3eae405fdb530"
+    },
+    {
+      "file": "contrast.json",
+      "sha256": "efd5b93f57ad65bb5b9f2df181f17c8b78b11d2eb9402377bf66732b0eea9607"
+    },
+    {
+      "file": "PALETTE-TABLE.md",
+      "sha256": "c4ca056b8d8da244b074b31383ca56634b94b70b570cdcdeec4d0147df2b80dd"
+    },
+    {
+      "file": "palette.json",
+      "sha256": "d4ac000c879f2d19a3a3a4a7327c337c432ad9af8ec305fb381e2133bb65c3b9"
+    },
+    {
+      "file": "SPEC-ETHAN.md",
+      "sha256": "16022352e1ef38a6bfcdbdfa35e4ea6e65beab1f5a54626a4f8a7527773e382c"
+    }
+  ]
+}

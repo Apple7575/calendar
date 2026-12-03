@@ -1,0 +1,284 @@
+{
+  "checks": 69,
+  "passed": 69,
+  "results": [
+    {
+      "name": "light390 year365",
+      "pass": true
+    },
+    {
+      "name": "light390 year selected",
+      "pass": true
+    },
+    {
+      "name": "light390 page no overflow",
+      "pass": true
+    },
+    {
+      "name": "light390 grid no overflow",
+      "pass": true
+    },
+    {
+      "name": "light390 leap2024 366",
+      "pass": true
+    },
+    {
+      "name": "light390 exact selected DayDetail",
+      "pass": true
+    },
+    {
+      "name": "light390 invalid day disabled",
+      "pass": true
+    },
+    {
+      "name": "light390 weekly null honest",
+      "pass": true
+    },
+    {
+      "name": "light390 partial time label",
+      "pass": true
+    },
+    {
+      "name": "light390 month boundary retained",
+      "pass": true
+    },
+    {
+      "name": "light390 all",
+      "pass": true
+    },
+    {
+      "name": "light390 activity 단어",
+      "pass": true
+    },
+    {
+      "name": "light390 activity 집중",
+      "pass": true
+    },
+    {
+      "name": "light390 activity 루틴",
+      "pass": true
+    },
+    {
+      "name": "light390 activity 필기",
+      "pass": true
+    },
+    {
+      "name": "light390 activity 중요한 일",
+      "pass": true
+    },
+    {
+      "name": "light390 diary list",
+      "pass": true
+    },
+    {
+      "name": "light390 Gallery Camera routes",
+      "pass": true
+    },
+    {
+      "name": "light390 FriendAlbum route",
+      "pass": true
+    },
+    {
+      "name": "light390 blur unmount panel",
+      "pass": true
+    },
+    {
+      "name": "dark390 year365",
+      "pass": true
+    },
+    {
+      "name": "dark390 year selected",
+      "pass": true
+    },
+    {
+      "name": "dark390 page no overflow",
+      "pass": true
+    },
+    {
+      "name": "dark390 grid no overflow",
+      "pass": true
+    },
+    {
+      "name": "dark390 leap2024 366",
+      "pass": true
+    },
+    {
+      "name": "dark390 exact selected DayDetail",
+      "pass": true
+    },
+    {
+      "name": "dark390 invalid day disabled",
+      "pass": true
+    },
+    {
+      "name": "dark390 weekly null honest",
+      "pass": true
+    },
+    {
+      "name": "dark390 partial time label",
+      "pass": true
+    },
+    {
+      "name": "dark390 month boundary retained",
+      "pass": true
+    },
+    {
+      "name": "dark390 all",
+      "pass": true
+    },
+    {
+      "name": "dark390 activity 단어",
+      "pass": true
+    },
+    {
+      "name": "dark390 activity 집중",
+      "pass": true
+    },
+    {
+      "name": "dark390 activity 루틴",
+      "pass": true
+    },
+    {
+      "name": "dark390 activity 필기",
+      "pass": true
+    },
+    {
+      "name": "dark390 activity 중요한 일",
+      "pass": true
+    },
+    {
+      "name": "dark390 diary list",
+      "pass": true
+    },
+    {
+      "name": "dark390 Gallery Camera routes",
+      "pass": true
+    },
+    {
+      "name": "dark390 FriendAlbum route",
+      "pass": true
+    },
+    {
+      "name": "dark390 blur unmount panel",
+      "pass": true
+    },
+    {
+      "name": "light320 year365",
+      "pass": true
+    },
+    {
+      "name": "light320 year selected",
+      "pass": true
+    },
+    {
+      "name": "light320 page no overflow",
+      "pass": true
+    },
+    {
+      "name": "light320 grid no overflow",
+      "pass": true
+    },
+    {
+      "name": "light320 leap2024 366",
+      "pass": true
+    },
+    {
+      "name": "light320 exact selected DayDetail",
+      "pass": true
+    },
+    {
+      "name": "light320 invalid day disabled",
+      "pass": true
+    },
+    {
+      "name": "light320 weekly null honest",
+      "pass": true
+    },
+    {
+      "name": "light320 partial time label",
+      "pass": true
+    },
+    {
+      "name": "light320 month boundary retained",
+      "pass": true
+    },
+    {
+      "name": "light320 all",
+      "pass": true
+    },
+    {
+      "name": "light320 activity 단어",
+      "pass": true
+    },
+    {
+      "name": "light320 activity 집중",
+      "pass": true
+    },
+    {
+      "name": "light320 activity 루틴",
+      "pass": true
+    },
+    {
+      "name": "light320 activity 필기",
+      "pass": true
+    },
+    {
+      "name": "light320 activity 중요한 일",
+      "pass": true
+    },
+    {
+      "name": "light320 diary list",
+      "pass": true
+    },
+    {
+      "name": "light320 Gallery Camera routes",
+      "pass": true
+    },
+    {
+      "name": "light320 FriendAlbum route",
+      "pass": true
+    },
+    {
+      "name": "light320 blur unmount panel",
+      "pass": true
+    },
+    {
+      "name": "legacy section calendar",
+      "pass": true
+    },
+    {
+      "name": "legacy section stats",
+      "pass": true
+    },
+    {
+      "name": "legacy section diary",
+      "pass": true
+    },
+    {
+      "name": "loading no false zero grid",
+      "pass": true
+    },
+    {
+      "name": "loading honest message",
+      "pass": true
+    },
+    {
+      "name": "error no false zero grid",
+      "pass": true
+    },
+    {
+      "name": "error honest message",
+      "pass": true
+    },
+    {
+      "name": "verified empty start study",
+      "pass": true
+    },
+    {
+      "name": "2x DOM text approximation no page overflow",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "scope": "Exact Records source + actual shared RN web/theme/ui dependencies; fake RoutineProvider/diary and existing month/album/timeline leaf boundaries. Native iPhone not verified."
+}

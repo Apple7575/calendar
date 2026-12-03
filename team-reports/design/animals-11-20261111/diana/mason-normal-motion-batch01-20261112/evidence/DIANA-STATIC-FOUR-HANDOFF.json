@@ -1,0 +1,126 @@
+[
+  {
+    "animal": "ferret",
+    "action": "clap",
+    "source_json": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\ferret_clap.json",
+    "sha256": "0d47fbdbc2922f3c5f9ae90a53f7e2d4071d1d5a014c914ee8f55d4a4864f3cd",
+    "june": "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+    "june_evidence": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\mason-normal-motion-batch01-20261112\\VERDICTS.json",
+    "normal_speed_playback_verified_by_june": false,
+    "diana_full_motion_status": "PENDING_SAME_SHA_NOT_INHERITED",
+    "app_eligible": false,
+    "gif": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-playback.gif",
+      "exists": true,
+      "sha256": "2bf92f3e3f234086e61178a2dbeaa7a1822ccfc8a5c20e25d735b3a01cf93fc6"
+    },
+    "light_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-sheet-light.png",
+      "exists": true,
+      "sha256": "81022d7b4d42ba578ab7d921710edebf9e91811266187245eee589e4011f45ef"
+    },
+    "dark_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-sheet-dark.png",
+      "exists": true,
+      "sha256": "15817993ec25159e08b6b446a94900defb16f830e196cc5988bc8f8af6d3384e"
+    },
+    "all60_contact": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\clap-all60.png",
+      "exists": true,
+      "sha256": "3652872df0d0e374d58ee698d3ac42639d914ec4a025a2780dc8fdb01ee63b39"
+    }
+  },
+  {
+    "animal": "ferret",
+    "action": "yawn",
+    "source_json": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\ferret_yawn.json",
+    "sha256": "061cf83347fc7278c1ab15ab1e6a87b32180f0dc09c76a82d4c35d3af299e1f5",
+    "june": "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+    "june_evidence": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\mason-normal-motion-batch01-20261112\\VERDICTS.json",
+    "normal_speed_playback_verified_by_june": false,
+    "diana_full_motion_status": "PENDING_SAME_SHA_NOT_INHERITED",
+    "app_eligible": false,
+    "gif": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-playback.gif",
+      "exists": true,
+      "sha256": "bca7b5395095263d70306bab2ed3a6cf2c09d9c7cc052199bfd3ee4706df94d7"
+    },
+    "light_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-sheet-light.png",
+      "exists": true,
+      "sha256": "dffbf589d1863b16b8a30cb21d59811f0b2465a924d1eb0c2388de7b5e4b6820"
+    },
+    "dark_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-sheet-dark.png",
+      "exists": true,
+      "sha256": "9b5704c89364f82e0d6e3e6fdb0bee4954e6e1446b2456cdf233e5eb69db4b0a"
+    },
+    "all60_contact": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\ferret\\motions\\highlight-r2\\yawn-all60.png",
+      "exists": true,
+      "sha256": "c31a82788399e01bc97a6d42adc08914431601657b59892de07fbc89328c63e0"
+    }
+  },
+  {
+    "animal": "raccoon",
+    "action": "clap",
+    "source_json": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\raccoon_clap.json",
+    "sha256": "5f9b5fe7d4668532f3302101d4932d537abe1bd1b81f39dceaf78f9a008a4e82",
+    "june": "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+    "june_evidence": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\mason-normal-motion-batch01-20261112\\VERDICTS.json",
+    "normal_speed_playback_verified_by_june": false,
+    "diana_full_motion_status": "PENDING_SAME_SHA_NOT_INHERITED",
+    "app_eligible": false,
+    "gif": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-playback.gif",
+      "exists": true,
+      "sha256": "4f82de276e21aca19429213800c3d63ef0f2af6f99cc7eabc954c998aa39034d"
+    },
+    "light_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-sheet-light.png",
+      "exists": true,
+      "sha256": "c2d22dd19900aaf680cac611e073fc4d984b1338e49ebf74a795bef2333b3c05"
+    },
+    "dark_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-sheet-dark.png",
+      "exists": true,
+      "sha256": "b00af78d478f560a4a8b013f66e2c539d79f1fc4b237b5a461692c97eeae612e"
+    },
+    "all60_contact": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\clap-all60.png",
+      "exists": true,
+      "sha256": "de44f8b7c70e71c8625b738cd389e9d2343bde7a1c836c5dd19f459f580da073"
+    }
+  },
+  {
+    "animal": "raccoon",
+    "action": "yawn",
+    "source_json": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\raccoon_yawn.json",
+    "sha256": "cfee94d33eeec11e13c80666aa12163b16166a62332444518c770b74425e6721",
+    "june": "PASS_STATIC_KEYPOSE_SCOPE_ONLY",
+    "june_evidence": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\mason-normal-motion-batch01-20261112\\VERDICTS.json",
+    "normal_speed_playback_verified_by_june": false,
+    "diana_full_motion_status": "PENDING_SAME_SHA_NOT_INHERITED",
+    "app_eligible": false,
+    "gif": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-playback.gif",
+      "exists": true,
+      "sha256": "b641717bdd75fbe7f4fa8780dda9ded0c7b492cae213b9199eaa991e26a773fb"
+    },
+    "light_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-sheet-light.png",
+      "exists": true,
+      "sha256": "13e53e9aa93a4169234fe15d9585389c3c3510d57000f991a579da2d04d53a5c"
+    },
+    "dark_sheet": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-sheet-dark.png",
+      "exists": true,
+      "sha256": "02a2608e1c726c6a00b94263e2bc1fc355d26491021450b18504a02f3799d6b0"
+    },
+    "all60_contact": {
+      "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\raccoon\\motions\\highlight-r2\\yawn-all60.png",
+      "exists": true,
+      "sha256": "0d421d3fd25976eeb9712ee94df5953e46eb5a07e9d1560be3f99fa037078843"
+    }
+  }
+]

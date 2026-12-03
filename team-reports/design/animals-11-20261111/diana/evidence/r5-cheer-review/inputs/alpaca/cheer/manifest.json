@@ -1,0 +1,17 @@
+{
+  "animal": "alpaca",
+  "action": "cheer",
+  "revision": "NON_TURNING_BATCH01",
+  "source_wave_approved_sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04",
+  "outputs": [
+    {
+      "action": "cheer",
+      "file": "alpaca_cheer.json",
+      "bytes": 32721,
+      "sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423"
+    }
+  ],
+  "native_iphone_verified": false,
+  "visual_status": "PENDING_REVIEW",
+  "method": "Approved fixed rounded arm paths and shoulder pivots, independent hands/feet or mouth/eyelids. No look-back morph, no view turn."
+}

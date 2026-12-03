@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "label": "light primary transport target at least 64pt",
+      "ok": true
+    },
+    {
+      "label": "light captured source",
+      "ok": true
+    },
+    {
+      "label": "light no fabricated word translation",
+      "ok": true
+    },
+    {
+      "label": "light one local fake word persisted",
+      "ok": true
+    },
+    {
+      "label": "dark primary transport target at least 64pt",
+      "ok": true
+    },
+    {
+      "label": "dark captured source",
+      "ok": true
+    },
+    {
+      "label": "dark no fabricated word translation",
+      "ok": true
+    },
+    {
+      "label": "landscape save reachable",
+      "ok": true
+    },
+    {
+      "label": "landscape cancel reachable",
+      "ok": true
+    },
+    {
+      "label": "web 1.6 text save reachable",
+      "ok": true
+    },
+    {
+      "label": "web 1.6 text cancel reachable",
+      "ok": true
+    },
+    {
+      "label": "dark one local fake word persisted",
+      "ok": true
+    },
+    {
+      "label": "no page errors",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "blockedRequests": 6,
+  "native_iphone_verified": false,
+  "real_account_used": false,
+  "network": "only localhost:8167 allowed; external requests blocked",
+  "source": "fake priorityDemo local data only; existing bundled ep01 audio"
+}

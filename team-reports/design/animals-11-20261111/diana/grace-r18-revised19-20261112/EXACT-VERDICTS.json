@@ -1,0 +1,586 @@
+{
+  "reviewer": "diana",
+  "date": "2026-11-12",
+  "branch": "feature/grace-animals-nonrotation-20261112",
+  "base_commit": "99b7dd09ae2345c38c3c48f5a11c76ff32228fac",
+  "source_commit": null,
+  "handoff_sha256": "3b8c51dabfe6b8e159b7f13fe6cdafc82021273e8bcfd3de04eb54179c48c4a8",
+  "overlay_sha256": "926f0f6198bb48761a90fcd4633c045caa4af31fb237ff2100227810e7736d6e",
+  "june_verdict_path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\review\\animals-11-june-review\\grace-r18-revised19-20261112\\VERDICTS.json",
+  "june_verdict_sha256": "15f3f009a56927783589a812fea6be030655f980fa5b88e16d5927a3c0147faa",
+  "static_fix_pass": 16,
+  "revise_shell_body_background_slit": 3,
+  "previous_static38_unchanged": true,
+  "current_static_scope_count_54": 54,
+  "existing15_action_meaning_not_approved": true,
+  "direct_original_png_count": 32,
+  "direct_dark_turtle_pose_sheets": 3,
+  "source_hash_matches": "19/19",
+  "original_png_hash_matches": "32/32",
+  "full_motion_pass_count": 0,
+  "app_registration_approved_count": 0,
+  "completion_added": 0,
+  "new_browser_renderer_cpu": 0,
+  "rows": [
+    {
+      "animal": "owl",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_sit.json",
+      "source_sha256": "d53c977bb45c8ffdf6555959c11cacb4ba1579c479bde3b86206bbaf31897770",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_sit.json",
+        "sha256": "670bb580d162ec2598921a26f840ee9d6a3b7b795928338fb143474c65a281b6"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\sit\\f0012.png",
+          "sha256": "1cb25e57726fe20803d3258fba6c61cfedc230ef55ebfa8cee56fb45f5df3fbc"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\sit\\f47.5.png",
+          "sha256": "a3f12e3b2dfb2441f401adbbe25f4d7e9e08248bdec93f78f2c5f56c18e1da81"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_loaf.json",
+      "source_sha256": "6780625ba4d83d731480b01a8cd7fde837a28224e71ee20c5c0ce14f403a1466",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_loaf.json",
+        "sha256": "bcd7998efd4acec800f86cfa2569abd0e5d48c09ca6fac814e16c24b24c6883e"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\loaf\\f0012.png",
+          "sha256": "eaffca0ed8d03ee3421400b8f08866e9077c05ca16cd45f93ad6538e99b1aa8c"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\loaf\\f47.5.png",
+          "sha256": "a9510c7f2fd4c7d8d7c142ca054cf005c21e0ab6924af29cd2e66f3dc41d4bdc"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_lie_down.json",
+      "source_sha256": "d50418b5ace6c53ccbc9344fccab2994b3b9835e49e346550aeedfa3366d70c1",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_lie_down.json",
+        "sha256": "a6ef7390bec419486766981f34c2b73b8a1021c843f5d0ad69c1731c0bc5f75b"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\lie_down\\f0012.png",
+          "sha256": "d633189b70b27078dda54d55fe5d5b45e67ad257111e184a8d690b256f571e29"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\lie_down\\f47.5.png",
+          "sha256": "d3d60b1e3ee6bd8c80fba216627b91b05472312ce7bf1be644400bcd1158b3b8"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "rub_eye",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_rub_eye.json",
+      "source_sha256": "2d1d633115fa59fc58b5c9715e08e1d530cb1f273e369cba9a8a0d2da84d9ee5",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-contact-r16-20261112\\owl_rub_eye.json",
+        "sha256": "94308d87dc110df616b64ca5d209536a4dc910f5d7e47ff1c977a86e4f729946"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "f25 원크기에서 닫힌 눈선과 앞발 끝 접촉이 읽히고 목 옆 단차가 정리됐어요. 밝음/어둠16포즈 표본에서 닫힌 눈의 동공·흰점 잔류를 보지 못했어요. 비비기 횟수/리듬/전이팝은 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\rub_eye\\f0025.png",
+          "sha256": "8183a6a69af14722f9a7188537c14884d07530f894fbd149b8d40fe0d4e8a739"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "lick_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_lick_paw.json",
+      "source_sha256": "60043f1d9c7aadcc669173a59c7bb71e4813db75ad5443e6ebf1b06e52e184a1",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-contact-r16-20261112\\owl_lick_paw.json",
+        "sha256": "b48cd5770666fecb6833194ed8490f0da236016865a240fad7ec81bad9d662da"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "f25에서 기존 목 옆 단차가 정리되고 부리-날개 끝 접촉이 읽혀요. 결정5 부리 깃다듬기 예외 의미를 유지해요. 정적 외곽 수정 범위만 통과이며 깃다듬기 연속 리듬은 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\lick_paw\\f0025.png",
+          "sha256": "be8d8ec4068b42d6ff97fc87272f012535174f657f12bd53b9c4d6daf047e771"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_scratch_ear.json",
+      "source_sha256": "05b5fcea39b1dc287a6297caaeac243d8afd82de1aeffad9f25936bad0788ee1",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-actions-r12-20261112\\owl_scratch_ear.json",
+        "sha256": "c39cced54003a1eb368d87d9170c15c55f92eef44613ebfac89762420724595c"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "f12 원크기에서 이전 몸 왼쪽 아래 주황V자 노출이 사라졌어요. f25는 귀 옆 짧은 둥근 발목/발끝으로 읽혀요. 밝은16포즈 표본의 다리 윤곽 수정 범위 통과예요. 숨은 관절의 전구간/반복 긁기 리듬은 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\scratch_ear\\f0012.png",
+          "sha256": "cd7d65b9f71c89811237edd4ed31f564e6519ffe470a2f73d5c6f0d72fa9f32c"
+        },
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\scratch_ear\\f0025.png",
+          "sha256": "48db45def83d42f9635f73e1739a9d78127a9dca467788ba666a9375d069a9b5"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\june19-continuous-r18-20261112\\owl_head_tilt.json",
+      "source_sha256": "85c7af2ceba01e34b496fca64e095b995e2855c549098cbe19e536f821824929",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-neck-join-r15-20261112\\owl_head_tilt.json",
+        "sha256": "742327c7fa841cbcdf789be2be13dd57dee9bdf1aba288338f903d3a31546128"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "복귀 f52.5/f55 원크기에서 이전 왼쪽 목 외곽의 사각 계단이 사라졌고 몸으로 이어져요. 밝은16포즈에서 머리·눈·귀가 함께 기울어 읽혀요. 복귀 시간/전이/loop는 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 52.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\head_tilt\\f52.5.png",
+          "sha256": "7bd5334360814842675543a6b17bf1860863255c84e2009fbad02ae6146cbdbb"
+        },
+        {
+          "frame": 55,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\owl\\head_tilt\\f0055.png",
+          "sha256": "e62eaa93c656d13d52af16973d1d6ddeb1d294da41bd7aa4d980cbf5c1155dea"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_sit.json",
+      "source_sha256": "5ea5541bba6bbf95fae43b9290accd5bf8090d4cc246a8c8cce374e2b318510e",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_sit.json",
+        "sha256": "75362b3015d014529157024cb8c5bffc14fc99f7695a0238b4e4d24be0648e10"
+      },
+      "static_verdict": "REVISE_SHELL_BODY_BACKGROUND_SLIT",
+      "static_fix_scope_finalized": true,
+      "notes": "이전 목 옆 절단 경계는 개선됐지만, f25 원크기에서 몸과 등껍질 양옆 사이에 길쭉한 배경 틈이 있어 등껍질 두 조각이 몸에서 벌어진 인상이에요. light/dark f18~37 표본에도 보여요. f47.5 복귀에서는 틈이 닫혀요. 몸이 낮아질 때 등껍질 안쪽 면과 겹침/가림도 함께 대응해 주세요. 전역fit/idle 변경을 요청하는 것은 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\sit\\f0025.png",
+          "sha256": "2b0c52778f236b11a413b11d8ba17fa14e6947e0fe8df50187e223b059143203"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\sit\\f47.5.png",
+          "sha256": "49a803b829ead679f9783c8841cdfad90457d367439db4d35f0d96d8224ee8ba"
+        }
+      ],
+      "alpha_probe": {
+        "scope": "one existing PNG pixel, not gap area/whole motion measure",
+        "pixel_xy": [
+          141,
+          350
+        ],
+        "RGBA": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 25
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_loaf.json",
+      "source_sha256": "0f006925e6d17ae44ddcccf0f5de7a2ac0de2037878e170404e08659ae34e5f2",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_loaf.json",
+        "sha256": "20f42eb286516ecd215774b90ba934be487046e72d3f81dd5a01d45b240267ea"
+      },
+      "static_verdict": "REVISE_SHELL_BODY_BACKGROUND_SLIT",
+      "static_fix_scope_finalized": true,
+      "notes": "이전 목 옆 절단 경계는 개선됐지만, f25 원크기에서 몸과 등껍질 양옆 사이에 길쭉한 배경 틈이 있어 등껍질 두 조각이 몸에서 벌어진 인상이에요. light/dark f18~37 표본에도 보여요. f47.5 복귀에서는 틈이 닫혀요. 몸이 낮아질 때 등껍질 안쪽 면과 겹침/가림도 함께 대응해 주세요. 전역fit/idle 변경을 요청하는 것은 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\loaf\\f0025.png",
+          "sha256": "0596039bff542c1f908dcb8fb4825c2c9caa4f58c37fdab00447ce0c1fa48d4b"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\loaf\\f47.5.png",
+          "sha256": "c523a6e677b7f021075b64ab9bc5d7acd4abc8c91c1e888d5c4346a454eb8d0f"
+        }
+      ],
+      "alpha_probe": {
+        "scope": "one existing PNG pixel, not gap area/whole motion measure",
+        "pixel_xy": [
+          157,
+          250
+        ],
+        "RGBA": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 25
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_lie_down.json",
+      "source_sha256": "9199fd41257e4fc2e5be5d4cfe439f2a04cd1062a64337bfc19bf539f371e1ae",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_lie_down.json",
+        "sha256": "e12825e744a09ac54737378422c3c605ccffd81ef2ed78088fa0611269231321"
+      },
+      "static_verdict": "REVISE_SHELL_BODY_BACKGROUND_SLIT",
+      "static_fix_scope_finalized": true,
+      "notes": "이전 목 옆 절단 경계는 개선됐지만, f25 원크기에서 몸과 등껍질 양옆 사이에 길쭉한 배경 틈이 있어 등껍질 두 조각이 몸에서 벌어진 인상이에요. light/dark f18~37 표본에도 보여요. f47.5 복귀에서는 틈이 닫혀요. 몸이 낮아질 때 등껍질 안쪽 면과 겹침/가림도 함께 대응해 주세요. 전역fit/idle 변경을 요청하는 것은 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\lie_down\\f0025.png",
+          "sha256": "e7a3c4a6a9df9e95039f7d4716619f1ec9b7f87c25eec4287efaea8cad52bfab"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\lie_down\\f47.5.png",
+          "sha256": "3c90a22ccf2342bb166dfb01921a334d2e9b335b0c115eb6a7afb2b19b3e1686"
+        }
+      ],
+      "alpha_probe": {
+        "scope": "one existing PNG pixel, not gap area/whole motion measure",
+        "pixel_xy": [
+          151,
+          300
+        ],
+        "RGBA": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame": 25
+      },
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "rub_eye",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_rub_eye.json",
+      "source_sha256": "67658f7ac4b7038708a782dee053a31b3ba0bbf2b4a9d93a35c9ebc8b7dd578c",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-contact-r16-20261112\\turtle_rub_eye.json",
+        "sha256": "9b54be2b487ea56561f7230b67c0658956a81d16af8ce56056db57c490b7e9a6"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "f25 원크기에서 닫힌 눈선과 앞발 끝 접촉이 읽히고 목 옆 단차가 정리됐어요. 밝음/어둠16포즈 표본에서 닫힌 눈의 동공·흰점 잔류를 보지 못했어요. 비비기 횟수/리듬/전이팝은 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\rub_eye\\f0025.png",
+          "sha256": "b76d70860c0dae42c881d89e4ff56d2ba2fe6b013cd0973fe9d083c512e60fe8"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "lick_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_lick_paw.json",
+      "source_sha256": "ab7d9e8bf002dedd3731abf6bf5e246f7fc7fefc875fad0aa915dfdaafa6d72b",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_lick_paw.json",
+        "sha256": "e0922e8ad17f66b5f1fc46162443b5ad5e469507c272bac2299e88a91446db0c"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\lick_paw\\f0025.png",
+          "sha256": "0e82dac54e752e4e98de0a883a1dd62dcb77aec8608dd222eb01de423f085074"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_scratch_ear.json",
+      "source_sha256": "f8f73fa73734145b28f53ea423d54004910450b3ceb7f6cebb61977990b47251",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_scratch_ear.json",
+        "sha256": "d7eccc0225ab1d4faa18617f37a6b09d2a8f0519ebe2915a7979570f9e1b827c"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\scratch_ear\\f0025.png",
+          "sha256": "569ed8c38cc31a61992b80f348ee014e8314a51bba84f33121052d3f2a70d521"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\june19-continuous-r18-20261112\\turtle_head_tilt.json",
+      "source_sha256": "5610ad994078fd606de6ad51655f085cb045dadc45ee7649642e7f808ea85de9",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-neck-join-r15-20261112\\turtle_head_tilt.json",
+        "sha256": "7a1fc6e0fe56c65a73893b34db85cc5029c18db562553e9b622e2ba97444f161"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "복귀 f52.5/f55 원크기에서 이전 왼쪽 목 외곽의 사각 계단이 사라졌고 몸으로 이어져요. 밝은16포즈에서 머리·눈·귀가 함께 기울어 읽혀요. 복귀 시간/전이/loop는 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 52.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\head_tilt\\f52.5.png",
+          "sha256": "6c714d8c204d610692cdd1042bd377331f3ca7a67cc5f69db44f39312650feec"
+        },
+        {
+          "frame": 55,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\turtle\\head_tilt\\f0055.png",
+          "sha256": "102a898af7ee52e560a0f1755659b76ed66f94efd1f2119c52f113bd85c4bcfd"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "sit",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\june19-continuous-r18-20261112\\dog_sit.json",
+      "source_sha256": "361958d236aeb191fe9257871da20155372887ab9857c22f103322721d0aab64",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_sit.json",
+        "sha256": "fab9a356589af089f9f04bbc6f1a73cd667c2f7d1e6b145518313ce4099c72e6"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\sit\\f0012.png",
+          "sha256": "87705dbd9b1bf9c5f430d4a44e32f77e236bf3169b71f697a65848bdf840228e"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\sit\\f47.5.png",
+          "sha256": "d5a649d5d026cfe983e4e6a529d4ef0afbba6e5c1fbeefe7f5edcc6fe826724d"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "loaf",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\june19-continuous-r18-20261112\\dog_loaf.json",
+      "source_sha256": "c88a4beae898069b4926aad13373dd5438e4eac9d3e4e444b0ddf3371bf17308",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_loaf.json",
+        "sha256": "8a97efcd6fd697243421f16ac60cdf53b55bef9d5d7763c78abf27109784138d"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\loaf\\f0012.png",
+          "sha256": "17fc6c49f3a3e1192f098aa837d94171eb033fd8ede1ed030761d6c95209e934"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\loaf\\f47.5.png",
+          "sha256": "0e5b4d8b7b38cf7feb91b53c9ef8d32e0be5f2653190bbcac2fabd6ee66f89df"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "lie_down",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\june19-continuous-r18-20261112\\dog_lie_down.json",
+      "source_sha256": "5446bf9fff6c406a06a9ca490f05683887f6750287703104c78e37e1789cacf0",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_lie_down.json",
+        "sha256": "d7ecef3b01dadfb1a6fdcab1b82a2bfb147f01b31efbebd0f8ae8e48bdf19c4c"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "기존 목 옆 계단·수평 절단 인상이 원크기 지적 표본에서 사라지고 이어진 외곽으로 읽혀요. 밝은16포즈 표본에서 같은 정적 차단을 다시 찾지 못했어요. 전구간/정상속도/시각loop PASS는 아니에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 12,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\lie_down\\f0012.png",
+          "sha256": "241179e6841e5771f03997306d6b698e19b52ab5575e02998aa474d39d742621"
+        },
+        {
+          "frame": 47.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\lie_down\\f47.5.png",
+          "sha256": "93b21df641da1f5ffd4076f1c237b63d977cfa590c0824c601efc4b2ea7b979f"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "rub_eye",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\june19-continuous-r18-20261112\\dog_rub_eye.json",
+      "source_sha256": "b3fe6d4cf5650103cb73830b7f125bae2428b9902cf1228d4592f0fc1c2b3ff1",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-eye-contact-r17-20261112\\dog_rub_eye.json",
+        "sha256": "117f875500ff58f7821dbf02511156d4645d61003f795c6287555022c88a28ae"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "f25 원크기에서 닫힌 눈선과 앞발 끝 접촉이 읽히고 목 옆 단차가 정리됐어요. 밝음/어둠16포즈 표본에서 닫힌 눈의 동공·흰점 잔류를 보지 못했어요. dog는 접촉구간 테두리로 앞발이 구분돼요. 비비기 횟수/리듬/전이팝은 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 25,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\rub_eye\\f0025.png",
+          "sha256": "95a6465d05a8e68cba0dd4b9775cca3381363ab5b6aaec2fccc9bfd078122676"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "action": "head_tilt",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\june19-continuous-r18-20261112\\dog_head_tilt.json",
+      "source_sha256": "60f9e50d076774ecdb6bb1366109fabfc6be272af7993220a999b1cd16cbf98a",
+      "previous_rejected_source": {
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-neck-join-r15-20261112\\dog_head_tilt.json",
+        "sha256": "5746fa6cf9372192ff2aceccbe91285f8b7750881c46a02f1e6e7f61449f92aa"
+      },
+      "static_verdict": "PASS_STATIC_R18_FIX_SCOPE",
+      "static_fix_scope_finalized": true,
+      "notes": "복귀 f52.5/f55 원크기에서 이전 왼쪽 목 외곽의 사각 계단이 사라졌고 몸으로 이어져요. 밝은16포즈에서 머리·눈·귀가 함께 기울어 읽혀요. 복귀 시간/전이/loop는 미검증이에요.",
+      "original_PNGs_direct_viewed": [
+        {
+          "frame": 52.5,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\head_tilt\\f52.5.png",
+          "sha256": "a869ce343300bdb4dfb09b073172c8254595e4baa0eee42ae4483338daaf71d2"
+        },
+        {
+          "frame": 55,
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r5\\dog\\head_tilt\\f0055.png",
+          "sha256": "7c400995ced83031b8f3fbd66d08ae9c366df34e9a434310587a896f413fae3f"
+        }
+      ],
+      "alpha_probe": null,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    }
+  ]
+}

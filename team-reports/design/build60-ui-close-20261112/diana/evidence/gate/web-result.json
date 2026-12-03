@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2026-11-11T10:49:08.481Z",
+  "entry": "UseGatePreview.web.tsx with public N3 corpus and in-memory native status",
+  "nativeIphoneVerified": false,
+  "textScale": "200% CSS text stress; not iOS Dynamic Type verification",
+  "rows": [
+    {
+      "theme": "dark",
+      "width": 390,
+      "scale": 1,
+      "tag": "dark-390-100",
+      "front": "改札",
+      "hiddenMeaningAbsentFromAx": true,
+      "nextHidesMeaning": true,
+      "modeHidesMeaning": true,
+      "lastReachableWithoutReveal": true,
+      "footer": {
+        "x": 16,
+        "y": 772,
+        "width": 358,
+        "height": 56
+      },
+      "horizontalOverflow": [],
+      "errors": [],
+      "externalRequests": [],
+      "passVerification": "native unavailable; local failure/retry UI only"
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "scale": 2,
+      "tag": "dark-320-200",
+      "front": "気温",
+      "hiddenMeaningAbsentFromAx": true,
+      "nextHidesMeaning": true,
+      "modeHidesMeaning": true,
+      "lastReachableWithoutReveal": true,
+      "footer": {
+        "x": 16,
+        "y": 704,
+        "width": 288,
+        "height": 124
+      },
+      "horizontalOverflow": [],
+      "errors": [],
+      "externalRequests": [],
+      "passVerification": "native unavailable; local failure/retry UI only"
+    },
+    {
+      "kind": "empty",
+      "pass": true
+    },
+    {
+      "kind": "blank",
+      "pass": true
+    }
+  ]
+}

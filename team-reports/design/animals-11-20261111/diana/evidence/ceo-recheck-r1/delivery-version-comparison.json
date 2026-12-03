@@ -1,0 +1,95 @@
+{
+  "note": "Earlier media source versus pinned June R1. No approval; CEO rejection remains active.",
+  "records": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "earlier_render_source_sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": true,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_wave\\source.json"
+    },
+    {
+      "animal": "alpaca",
+      "action": "lie_down",
+      "earlier_render_source_sha256": "f8d22aa82bef05c2d637af18e5a8feb1a766d5c3ec3405ba7f790226f10098d7",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": false,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_lie_down\\source.json"
+    },
+    {
+      "animal": "alpaca",
+      "action": "look_back",
+      "earlier_render_source_sha256": "6567642b62937c98bd94785c56151f29a8cafe219c96b3320158cf95721ea45c",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": false,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_look_back\\source.json"
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "earlier_render_source_sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": true,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_wave\\source.json"
+    },
+    {
+      "animal": "koala",
+      "action": "lie_down",
+      "earlier_render_source_sha256": "939a749f782b6ca3c0cfbd971cf9b3c16be13a22495de4b05128e3938d150070",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": false,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_lie_down\\source.json"
+    },
+    {
+      "animal": "koala",
+      "action": "look_back",
+      "earlier_render_source_sha256": "6983c785eccb9f919257d32a26dcdff3ccde76274e71971b0bee55889014e07b",
+      "earlier_keyframes": [
+        0,
+        12,
+        24,
+        35,
+        47,
+        59
+      ],
+      "earlier_source_object_equals_June_R1": false,
+      "earlier_source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_look_back\\source.json"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "contrast_pairs": 60,
+  "all_contrast_pairs_pass": true,
+  "html_links_valid": true,
+  "own_mascot_bytes_unchanged": true,
+  "four_static_views_seen_directly": true,
+  "browser_verified": false,
+  "native_iphone_verified": false,
+  "app_files_modified": false,
+  "files": [
+    {
+      "file": "01-home-dark.png",
+      "sha256": "423ea4b0ec5ab918bf467fc269754a0113c9cfc131a4d49d6e8fe8d51f0967c5"
+    },
+    {
+      "file": "02-home-light.png",
+      "sha256": "ebb8ac341ac3778dfe61e044870814166162d2dfddcb23c7008e6ffec9d8e492"
+    },
+    {
+      "file": "03-home-large-dark.png",
+      "sha256": "a6c4ad0f036fb5eb048a55bb8e004131cc1a62c3d4db10e4654815f1822368cc"
+    },
+    {
+      "file": "04-picker-dark.png",
+      "sha256": "5c987db461b5f4778b9c84a4fd45d1d50be54fdb1348e839fbe748afa81e0a6f"
+    },
+    {
+      "file": "activity-contrast.json",
+      "sha256": "cfbda2e25064cd66d3c2338b408cd53af1597297098e1e49a047fbeb493dbf54"
+    },
+    {
+      "file": "activity-palette.json",
+      "sha256": "65b46c8e6fec12fd5f9c37a985af13b048e5d49ad502561650bd5a062c716d4e"
+    },
+    {
+      "file": "asset-provenance.json",
+      "sha256": "9f995f6b5db72a23b9300ee51ad43d0001478a8d5353bc0627aba3fb133abe16"
+    },
+    {
+      "file": "build-first-look.py",
+      "sha256": "fb3b94401e5e5452589b3f498c8a4408ffe9c1479ec235d0ffe2c80d0cbc60c5"
+    },
+    {
+      "file": "COLOR-UPDATE.md",
+      "sha256": "0d049861fddc4e5faadad1b053911313b39e4a49026b3faabdd0635beb2aa7fa"
+    },
+    {
+      "file": "handoff.json",
+      "sha256": "5d0f4ebbd6bef0f28c8a439650110ea54f89b3518fb7beb30c959a9c73f40fef"
+    },
+    {
+      "file": "IMPLEMENTATION-MAP.md",
+      "sha256": "956eca54571d2f36ec19eefec2ae3c4255b5325faae5be0e77836eed5e9fb7d7"
+    },
+    {
+      "file": "index.html",
+      "sha256": "f1033ed15ba970807ae9fccdb02be518e86200c9d8c8f214779635d6d12cc7a6"
+    },
+    {
+      "file": "our-mascot.png",
+      "sha256": "0a4fc1b5bdc28ac43adf487ced31e37ef88dcb2ae66cffc8faa7d81a82b7ad30"
+    },
+    {
+      "file": "README.md",
+      "sha256": "0c9c718d2c2a0897c636070bba466aae4914ed5f3ef911085cb16579bc3d014f"
+    },
+    {
+      "file": "SPEC-MOBILE.md",
+      "sha256": "399dcfbfe10ac3ddcf2ef82f0ce4c559e3cfb03cf789a1c8f65eb3c21d0856df"
+    }
+  ]
+}

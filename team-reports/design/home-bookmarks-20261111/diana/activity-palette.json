@@ -1,0 +1,62 @@
+{
+  "version": "diana-home-activity-r2",
+  "scope": "about five activity colors allowed for icons, legends and real graphs; prior max3 and max2 accents are superseded",
+  "light": {
+    "background": "#F8F5EE",
+    "card": "#FFFDF9",
+    "learning": {
+      "ink": "#345D80",
+      "soft": "#EBF1F7",
+      "icon": "#3D668A"
+    },
+    "rest": {
+      "ink": "#70543E",
+      "soft": "#F3ECE5",
+      "icon": "#7C5D43"
+    },
+    "record": {
+      "ink": "#795269",
+      "soft": "#F5EDF2",
+      "icon": "#825A72"
+    },
+    "focus": {
+      "ink": "#615393",
+      "soft": "#F0EDF8",
+      "icon": "#685B9A"
+    },
+    "listening": {
+      "ink": "#885026",
+      "soft": "#FBF0E5",
+      "icon": "#8C552B"
+    }
+  },
+  "dark": {
+    "background": "#000000",
+    "card": "#161616",
+    "learning": {
+      "ink": "#B7D4EF",
+      "soft": "#1B2937",
+      "icon": "#A5C8E8"
+    },
+    "rest": {
+      "ink": "#E3C7AB",
+      "soft": "#30271F",
+      "icon": "#D6BA9E"
+    },
+    "record": {
+      "ink": "#E4BED3",
+      "soft": "#30222B",
+      "icon": "#D8ADC5"
+    },
+    "focus": {
+      "ink": "#CEC2F3",
+      "soft": "#29223B",
+      "icon": "#C3B6EB"
+    },
+    "listening": {
+      "ink": "#F4C49A",
+      "soft": "#35271E",
+      "icon": "#E9B789"
+    }
+  }
+}

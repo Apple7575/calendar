@@ -1,0 +1,98 @@
+{
+  "date": "2026-11-12",
+  "candidate_sha": "ff7ee37fa8ccf4253d589def884c67e9d2cb7120",
+  "branch": "feature/sophie-longradio-n2-integration-20261112",
+  "worktree": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\bladderwrack\\longradio-n2-integration-20261112",
+  "clean": true,
+  "june": "PASS_STATIC_CURRENT_N2_LONG_SEGMENT_SHEET_SCOPE",
+  "final_result_sha256": "a2c7ebf749973d2391a9ff082fc8b3ab56479cde3e7bcfebfeba6338bf073333",
+  "current_png8_and_result_sha256": {
+    "final-light-preview.png": "6d08596f832fb1cd64f466515b098c509e1c9c9448d429445c6be45fe4dfe9e1",
+    "final-light-capture.png": "8724cd9cd7eb02cfe09eac2f63ccdec78acd9dfbf1355f58138b05267c97d0a9",
+    "final-light-dismissed.png": "040b68070f8969d53217e1b8d8e8d916a996e9d41bc957d80c64727934477379",
+    "final-dark-preview.png": "d553c46146641565b8b8caa38d8ab70d4724e9fd12d5f3e7a3afd244dc8f3ee8",
+    "final-dark-capture.png": "6fda0032d2b8b86534da326888418df37946b7a6a1f9f441d5dcb27c4a65ab97",
+    "final-dark-failed.png": "5f5220aef24ff14123b31138324a2192a99abcb064247f3c4530e63bfe03a0e7",
+    "final-dark-saved.png": "7a9b08afa8521b15c5383ecfcb6450ba124ef28a37fa55086ae6053fbfed30c4",
+    "final-dark-dismissed.png": "8fd97658f56e978a197ab7e74e23c721105f7765c0390891e9e1078bc6f995d7",
+    "final-result.json": "a2c7ebf749973d2391a9ff082fc8b3ab56479cde3e7bcfebfeba6338bf073333"
+  },
+  "current_source_manifest_matches": {
+    "src/features/routine/LongRadioScreen.tsx": true,
+    "src/features/routine/LongRadioTranscriptRow.tsx": true,
+    "src/features/routine/LongRadioWordSheet.tsx": true,
+    "src/features/routine/longRadioWordCapture.ts": true,
+    "src/__tests__/longRadioScreen.test.ts": true,
+    "src/__tests__/longRadioWordCapture.test.ts": true,
+    "src/__tests__/longRadioWordSheet.test.tsx": true,
+    "docs/sophie-longradio-n2-integration-20261112.md": true
+  },
+  "current_source_files": [
+    {
+      "file": "src/features/routine/LongRadioScreen.tsx",
+      "sha256": "52f31c1aa5ff74ab786f66b0faca725423487d71823ed77e62c45679584f9dd6"
+    },
+    {
+      "file": "src/features/routine/LongRadioTranscriptRow.tsx",
+      "sha256": "3b885addd79047c6a503657dc3fa0d544f2e89c2695034b6aedc713c26fb82ec"
+    },
+    {
+      "file": "src/features/routine/LongRadioWordSheet.tsx",
+      "sha256": "93023ed94776f5b9460ece9b877b36640b320333f5837642d1c3ade14368ce46"
+    },
+    {
+      "file": "src/features/routine/longRadioWordCapture.ts",
+      "sha256": "3ad4cf6ced496d499516c58bd7abbe44b9d64825d9dc533ec4652c25265d6150"
+    },
+    {
+      "file": "src/__tests__/longRadioScreen.test.ts",
+      "sha256": "aac2e2d540785b2a6829ae53e55319a352842d5c928a3b4d1ff218974528bc88"
+    },
+    {
+      "file": "src/__tests__/longRadioWordCapture.test.ts",
+      "sha256": "a7f8224c8b317de85bfa463a683d8d7ed7143bffd6ff49c4f9cba885fe2013cc"
+    },
+    {
+      "file": "src/__tests__/longRadioWordSheet.test.tsx",
+      "sha256": "8db79a76dcdfdef28f58fe0407049a0047c0f64c5cb20ae8ef3167216bd07c1e"
+    },
+    {
+      "file": "docs/sophie-longradio-n2-integration-20261112.md",
+      "sha256": "adb2d1681fbc7905adcb651295885924e93afd0d734aed11c64fff619786ddd0"
+    }
+  ],
+  "owner_final_narrow_checks": 15,
+  "owner_final_errors": [],
+  "owner_final_failures": [],
+  "june_new_render_or_tests": false,
+  "old_selector_failure_preserved": "history/result-selector-failure.json; not a full app PASS",
+  "prior_764_ui_approval": "SEPARATE_EXACT_SHA_NOT_AUTO_INHERITED",
+  "code_p2_and_storage_verdict": "Felix P2/N2 source and Ada storage PASS provided by Paul; not replaced by June visual verdict",
+  "scope": [
+    "actual N2 long original in light/dark capture/preview",
+    "large-segment text visible through ending in light dismissed still",
+    "error/retry/success/dismissed dark representatives",
+    "dialog-scoped owner final15 checks read, not rerun"
+  ],
+  "limitations": [
+    "fake web-n2-demo and scoped storage failure only",
+    "iPhone selection/keyboard/VoiceOver/native modal lifecycle not verified",
+    "full app/navigation/real audio not verified"
+  ],
+  "native_iphone_verified": false,
+  "diana_final": "REQUESTED_SAME_FF7_SHA",
+  "primary_current_pngs": [
+    "final-light-capture.png",
+    "final-light-preview.png",
+    "final-light-dismissed.png",
+    "final-dark-capture.png",
+    "final-dark-failed.png",
+    "final-dark-saved.png",
+    "final-dark-dismissed.png"
+  ],
+  "supplementary_png_only": [
+    "final-dark-preview.png"
+  ],
+  "primary_final_png_count": 7,
+  "owner_FINAL_REVIEW_sha256": "e97819dc027e347bd96169747140610e5b8fa38ae4a69f572c49f7beadfb1274"
+}

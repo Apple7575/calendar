@@ -1,0 +1,2166 @@
+{
+  "reviewer": "diana",
+  "date": "2026-11-12",
+  "branch": "feature/grace-animals-nonrotation-20261112",
+  "base_commit": "99b7dd09ae2345c38c3c48f5a11c76ff32228fac",
+  "source_commit": null,
+  "handoff_sha256": "698c4b8930a0bccea28e4999433c8f354c223e363d57b020c62a72106b9cd8fe",
+  "overlay_sha256": "04eb5d083b9371aefb53bfc3ff867b18120e7c6b6e6d16ea1c4f45ec560167db",
+  "june_verdict_path": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\review\\animals-11-june-review\\grace-all57-static-20261112\\VERDICTS.json",
+  "june_verdict_sha256": "7a82f3dc10aed4db9da22e8571d00ce3e627545272a76ae14ceb5acc7ece4536",
+  "static_pass_count": 38,
+  "static_revise_count": 19,
+  "old20_reused": 20,
+  "new37_direct_contact_sheets": 37,
+  "new_original_frames_direct_viewed": 4,
+  "source_hash_matches": "57/57",
+  "named_evidence_hash_matches": "193/193",
+  "action_readability_not_approved_count": 15,
+  "full_motion_pass_count": 0,
+  "app_registration_approved_count": 0,
+  "completion_added": 0,
+  "new_browser_renderer_cpu": 0,
+  "scope": "STATIC_SAMPLED_POSES_ONLY_NOT_APP_ALLOWLIST",
+  "rows": [
+    {
+      "animal": "owl",
+      "slot_action": "running_leap",
+      "source_action": "running_leap",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r8-20261112\\batch-03\\owl_running_leap.json",
+      "source_sha256": "1edfc4b1fdbefa4d8594fd892958c5909d8d4b89e674147ab2dedbc76490637c",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\running_leap\\contact-light.png",
+        "sha256": "a799c23ada104c8ff58d15d9c7a8ff86971a84e476f7fea0987e24bf821b9d08",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\running_leap\\preview-light.gif",
+          "sha256": "add36dbc30686eed5370808e1ca6d167bd241f3366dae47620fdd013603a99f9",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\running_leap\\preview-dark.gif",
+          "sha256": "891cae57a2f6f31fdb58cd6dac0156db4e271ed91ab693c9f90bfb6692bc8e1b",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "land",
+      "source_action": "land",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r8-20261112\\batch-03\\owl_land.json",
+      "source_sha256": "126fd17cb8aa33d5fd56a03a9a5feb0a708624701cb01ee87cd86a4bd082be68",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\land\\contact-light.png",
+        "sha256": "3edb3a187d84a2a8b1b8e4236bddc1b58f7edd9bde62f6053f84b97f8ffafe87",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\land\\preview-light.gif",
+          "sha256": "f664a186c9dd9be12b14af100717255f205edb3edd2784ae8598a981845b22c7",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\land\\preview-dark.gif",
+          "sha256": "9d60df2a939b7ad570c2fd35355a9640dbfe09cb29dd0a1a6ef8f011af42290c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "twirl",
+      "source_action": "front_limb_taps",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r7-20261112\\batch-02\\owl_front_limb_taps.json",
+      "source_sha256": "9210a8b5fe86a6b2d051c70fd0f7d45edc5061ada31f3070610e47736d25861d",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\twirl\\contact-light.png",
+        "sha256": "d2d66a5e209849ccf2f7634320ccd361b8239acce3bfb5e78596d5c23f4873dc",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\twirl\\preview-light.gif",
+          "sha256": "4aeb3f393966a51948fe0cb89ce609dfc445bd19f5a5a06ba2632094bc939630",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\twirl\\preview-dark.gif",
+          "sha256": "8b46eb441bdf61705cc7b6092cee3b540f387ef9ea2253bd9c7033d222cde906",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "forward_stretch",
+      "source_action": "forward_stretch",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r6-20261112\\batch-01\\owl_forward_stretch.json",
+      "source_sha256": "29fa25be5f1bdb9fa3c791db6795ecc87775685f34648ba07e8174bb40e1f205",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\forward_stretch\\contact-light.png",
+        "sha256": "e3d25b74d1a1b1c93599b3825ca4acf9a1c2ef03897e1e2e7a8fd19934ff650b",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\forward_stretch\\preview-light.gif",
+          "sha256": "1a672876220a224a660b616205d7d697e15364db0062fef94e5935ec3e7eec7f",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\forward_stretch\\preview-dark.gif",
+          "sha256": "43a97e322bb5f238f768532250f33a85460748ca10d749c5e236349b9ef14cc3",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "roll_onto_back",
+      "source_action": "doze_front",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r10-20261112\\batch-05\\owl_doze_front.json",
+      "source_sha256": "b383829c8f7e709de009c0b3b28072f2370a4420a318d66be3741705b283be5e",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\roll_onto_back\\contact-light.png",
+        "sha256": "5522a230ddcd6a8cf05f17d2ba67c5d5d14c541a874e8d0464935aa9460835c5",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\roll_onto_back\\preview-light.gif",
+          "sha256": "f85be108b93b3bdf4fafd14aae7cc71cbce6103f57511882af78869156661531",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\roll_onto_back\\preview-dark.gif",
+          "sha256": "05e828c96f49f589569f1e32a9a1e8cbcadbef59fe391732ac7d58944780aa5d",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "rock_side_to_side",
+      "source_action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\original-actions-r12-20261112\\owl_rock_side_to_side.json",
+      "source_sha256": "2d4c72e44ac0ae5ed24cd4f721ed9ed7676ed21e160f043bdb38a78cbf6663f8",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": true,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\owl\\rock_side_to_side\\contact-light.png",
+        "sha256": "6d03898e62ee42a90ad63f437ab4f7489580b160eb770ad43bc9762b599fba95",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\owl\\rock_side_to_side\\preview-light.gif",
+          "sha256": "f14059266ee268559bc77f039fbf77426fe40fd252a00454a3cb293562c70b68",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\owl\\rock_side_to_side\\preview-dark.gif",
+          "sha256": "f5ca420091b9dc4c9482919647d56dfe5eb95d77293975fdc2e3ee0fb426fb21",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "paw_to_cheek",
+      "source_action": "paw_to_cheek",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r6-20261112\\batch-01\\owl_paw_to_cheek.json",
+      "source_sha256": "dd49ca621df842f697ef0f2b30eb591e4b28029cff10c8329245193a3e1710eb",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\paw_to_cheek\\contact-light.png",
+        "sha256": "5605ddfaf73c88913e04be512091fd62b2a2866f00b590d0d7702c6e20dcd894",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\paw_to_cheek\\preview-light.gif",
+          "sha256": "24d2601fbdc1db6af21d36a9f7f6f48a32df034a312a7b968b934fdb403a3f5e",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\paw_to_cheek\\preview-dark.gif",
+          "sha256": "69bcea1cf7725786b8d116b548b1d4b7eb102d40d4a67770ef67a7b58c83c3de",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "chase_tail",
+      "source_action": "inspect_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r11-20261112\\batch-06\\owl_inspect_paw.json",
+      "source_sha256": "65427f5dba4a91e4a663e69003290d3252d1a7fbcb60844f379fe8f5b9895857",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\chase_tail\\contact-light.png",
+        "sha256": "54dd45986f3da6b367b5c7c957ac6f20512369e613af25b694480795271fc9ee",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\chase_tail\\preview-light.gif",
+          "sha256": "b6e7a51334b3e753d8ebdb9ef8742a2b9439323d8ae1c69c2aa8abce865f88ef",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\chase_tail\\preview-dark.gif",
+          "sha256": "bd9682f3b69279afa180247ffe9f8817727241c4754368669006e3d694325775",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "prepare_to_pounce",
+      "source_action": "prepare_to_pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r8-20261112\\batch-03\\owl_prepare_to_pounce.json",
+      "source_sha256": "09fbb1c21c8fcfe0ce14409e78df903c964e616ee9e2f6cdb41b7d9cfba9f275",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\prepare_to_pounce\\contact-light.png",
+        "sha256": "11518d6969680cf46586e3c311a1b3a347a09b871b307cb1a2675ad81c355888",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\prepare_to_pounce\\preview-light.gif",
+          "sha256": "a4e3e3e1fa500a9ac7e3e76e9b288bdfde23802dea089155065f7713a099a2eb",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\prepare_to_pounce\\preview-dark.gif",
+          "sha256": "dc91dd5cbc91c4bd2b234b7ba5aaa3d6df95c91a5679748f20b243c127f2ed3b",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "pounce",
+      "source_action": "pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r9-20261112\\batch-04\\owl_pounce.json",
+      "source_sha256": "292b81d0b4bfa8eaa15d729d937b41dffc7d2e7d65d3e7d65a718d6f87110b2e",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\pounce\\contact-light.png",
+        "sha256": "f5e6ad5b7fed3067df5d9d17bdbb2ec0dd820e53aede3db58f4fdb950973b771",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\pounce\\preview-light.gif",
+          "sha256": "1cb87ed63e2d2bf8edd4e35b85dd60ee65d19f44cccbf6e3682c1a1618ad6cc4",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\pounce\\preview-dark.gif",
+          "sha256": "5735746a4f9b2430b3ade7c07b7da8be6c11bfa701a3e1b3e8c6781b0b25ec91",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "look_back",
+      "source_action": "look_up",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r7-20261112\\batch-02\\owl_look_up.json",
+      "source_sha256": "082942c28830a512a23cb227a9e5c671ba0660078786beea40197166d4c9aa67",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\look_back\\contact-light.png",
+        "sha256": "d720ecbf5aee3b456befce1037b14c850c8366b70f7df40e436e587c09066c06",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\look_back\\preview-light.gif",
+          "sha256": "e401a98d9cbc8fa5aac1e66c792aade96121d7e2de737d8e43c5f83c5c649a49",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\look_back\\preview-dark.gif",
+          "sha256": "f2f359355bb6e84983db441ada25790abdcdb32976e8ab3a67cd9321376c6ea9",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "owl",
+      "slot_action": "blow_a_kiss",
+      "source_action": "blow_a_kiss",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\owl\\revisions\\nonrotation-source-r7-20261112\\batch-02\\owl_blow_a_kiss.json",
+      "source_sha256": "7852590e7e25924619a20913f6c5063c9caf516f3b775f92764182b9e2d569d3",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\blow_a_kiss\\contact-light.png",
+        "sha256": "c016c75906b9a055c02b21e03244915df27be4ef234abf88581d061df44c101f",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\blow_a_kiss\\preview-light.gif",
+          "sha256": "f579c0ba7c95052af7030ea258a4d92ed4a53f4cec617695d6eba5a03e55a39d",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\owl\\blow_a_kiss\\preview-dark.gif",
+          "sha256": "d9468edee3c8f0eab643078330002f4ba0071da963866fc753c1d311c3ae8fba",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "running_leap",
+      "source_action": "running_leap",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r8-20261112\\batch-03\\turtle_running_leap.json",
+      "source_sha256": "96a0a8d384b9a9f73c54868906430ccde2e5342feaccba12c4a29e3ee807021f",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\running_leap\\contact-light.png",
+        "sha256": "0a2e86c8294d26542f79eab3c4bba3f4eaf803ba02f687004cbed754ff7cbf8d",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\running_leap\\preview-light.gif",
+          "sha256": "47a4d9f35d70b6339c7257bd4f2b664a5f41161f9fa7c17a2947d18022e1644f",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\running_leap\\preview-dark.gif",
+          "sha256": "64c10389c867a6191aa4b6c728577316529b1ec4a8a5e40eb1d6c6bb2b3723e8",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "land",
+      "source_action": "land",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r8-20261112\\batch-03\\turtle_land.json",
+      "source_sha256": "de70b763d8abbe0ef895cca0e0b7832bcc2e56be24b1238f8d0e7fdced89c34a",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\land\\contact-light.png",
+        "sha256": "2bbbed8d10f2d9493e292da1add7b5ba3a676768528fa69ed17109b94a69cd9f",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\land\\preview-light.gif",
+          "sha256": "b98a2403a518114131dbc7335b79f34e3f60a43173bcf8de5411069b39fdfbc8",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\land\\preview-dark.gif",
+          "sha256": "acf0af0ddad288b6efc60a491345b8fd38aefcdc729e5e73d699b1b334547922",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "twirl",
+      "source_action": "front_limb_taps",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r7-20261112\\batch-02\\turtle_front_limb_taps.json",
+      "source_sha256": "74fa84fc26d7835f0dfa2a70886b703d1cf2f0271bfdaf67991ede94ba645b91",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\twirl\\contact-light.png",
+        "sha256": "a775cb7307189001991fef3ec2c2f9b8de7ede1f8302432d3ae8281a182c8a94",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\twirl\\preview-light.gif",
+          "sha256": "6096c00f15c5ad4c048dcd14cdc384c0f6876cfca6e696d46d09d31f0099c181",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\twirl\\preview-dark.gif",
+          "sha256": "a89c75f7694be9731adcf0520af5ea6db9b48bc3495a783d11c70a204459e76f",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "forward_stretch",
+      "source_action": "forward_stretch",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r6-20261112\\batch-01\\turtle_forward_stretch.json",
+      "source_sha256": "8038d57c57581b63a6295f0cb6ff2461976d43dc26281f89e58627975067820b",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\forward_stretch\\contact-light.png",
+        "sha256": "fc9f5830ed0a7d6b3d3b3a6088ed316e80fe408f790186221cd352da5a5c6a97",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\forward_stretch\\preview-light.gif",
+          "sha256": "d31aeccd21c95c6b479a48543baf7e80cf8f42a30dbe5ef0f3f53e170765f85a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\forward_stretch\\preview-dark.gif",
+          "sha256": "74c4bc14060ed991a5f55a51b6bbec482530a0456331d18ed24d240f29e04871",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "roll_onto_back",
+      "source_action": "doze_front",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r10-20261112\\batch-05\\turtle_doze_front.json",
+      "source_sha256": "12ff4b1bbcdcb841351c7805ad78aeb0d84dfdc112e2a8ef688833d50c113a28",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\roll_onto_back\\contact-light.png",
+        "sha256": "dd8923d37515ac2de3f3ba21c0c9b4b0900e64765e157b7c7abeca10c8ac2078",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\roll_onto_back\\preview-light.gif",
+          "sha256": "8080333bedeb8838dd68cd3b7778d5e3e455fc02c0cda5b1da3b8d6d4b4fb726",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\roll_onto_back\\preview-dark.gif",
+          "sha256": "69224c7bae11803aba06b89a47a67c87b4930658803333c1035dee2a11831e75",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "rock_side_to_side",
+      "source_action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\original-actions-r12-20261112\\turtle_rock_side_to_side.json",
+      "source_sha256": "12e0f07589b71064d20adbb363b32a2183f896ebda42ac6497d3fdbfcf57b623",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": true,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\turtle\\rock_side_to_side\\contact-light.png",
+        "sha256": "76f8d4f60784748193d02150321ab829e58fb3854c280cf182f2fa8a0f300fc2",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\turtle\\rock_side_to_side\\preview-light.gif",
+          "sha256": "ee16ef154ee88456498324d7d3a81367d8462146088eaa0b7d18ca348462477c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\turtle\\rock_side_to_side\\preview-dark.gif",
+          "sha256": "f68d3ae4597f3bdb2a26de775ae6bc2e36f7915f127590c9b8999feb6a6e54c2",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "paw_to_cheek",
+      "source_action": "paw_to_cheek",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r6-20261112\\batch-01\\turtle_paw_to_cheek.json",
+      "source_sha256": "21a04058f53cbbf1601f2044bde2a81737fe8e31fdc7b86debb08f54763e6297",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\paw_to_cheek\\contact-light.png",
+        "sha256": "93bfa4cb52e090e9b2fdfc7279d86ee299c640d3b14a8b8443478a95dc96305e",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\paw_to_cheek\\preview-light.gif",
+          "sha256": "7a50727f7323e9e6d750b7a6242acf8509f0c021a99f1bc6453147e1e37355ab",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\paw_to_cheek\\preview-dark.gif",
+          "sha256": "d54a9fe57709e89633505eeecdd1ee8f47f1ef0edee982988a2553e8002a3a1a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "chase_tail",
+      "source_action": "inspect_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r11-20261112\\batch-06\\turtle_inspect_paw.json",
+      "source_sha256": "e81a089e26ec02cea31e4264ca2cdd9ecc5afee4fe619e1286674226d210ed5a",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\chase_tail\\contact-light.png",
+        "sha256": "05e1a691de139ce269f5e106a4e407cd49378e26d047af73fd65a193459aed2e",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\chase_tail\\preview-light.gif",
+          "sha256": "433adf89a24fd78461f8b14a5b68870ddb549712e100ea755e4f7a68c20c1724",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\chase_tail\\preview-dark.gif",
+          "sha256": "b3b164f63a8dea9a78c01d617648dd665e4a60080d0e09a205eaef49b4c944dd",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "prepare_to_pounce",
+      "source_action": "prepare_to_pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r8-20261112\\batch-03\\turtle_prepare_to_pounce.json",
+      "source_sha256": "8ae926a6d526be8a9a6415cf44217511023a3d4b7e9efc6bf2e0c6c09ab3f938",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\prepare_to_pounce\\contact-light.png",
+        "sha256": "f7a8ccedf02556a80f6a37ea393a22738dd8136f13c9bceabba98d917a0a6d61",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\prepare_to_pounce\\preview-light.gif",
+          "sha256": "ae5887df61b3fa1e395959d458ec46b3ada30d70b0630217eff2feb99901978c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\prepare_to_pounce\\preview-dark.gif",
+          "sha256": "4b6c96d1696d94ef0d2728fee46cc66affd2e7c4d6e51b5350a662493b137a60",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "pounce",
+      "source_action": "pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r9-20261112\\batch-04\\turtle_pounce.json",
+      "source_sha256": "6ba1862ebed1785186ff7b82056868862bbba384bce09d81c57551cf69023d84",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\pounce\\contact-light.png",
+        "sha256": "a4ebdf7a7795db4d070a885af20d07f8afeb141bb08a867080f16a1daaaa7763",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\pounce\\preview-light.gif",
+          "sha256": "5f4f81ee0cd007cee3d94ba16fdb974ffd49f92493bbeccbc096be2fca2b3f5a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\pounce\\preview-dark.gif",
+          "sha256": "e078ab045708fe4f46eaa6bb986ee2e8746c46a5e5e99be1d50915bb9fdea6a8",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "look_back",
+      "source_action": "look_up",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r7-20261112\\batch-02\\turtle_look_up.json",
+      "source_sha256": "df865bc8b081b864f02bf695d5bc0673363a99436ee14d79658f8acf0571c2c2",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\look_back\\contact-light.png",
+        "sha256": "cd2c7057c33cc800bb9c70601ece936f5a321271d5e9eab861d28ef10db92ec1",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\look_back\\preview-light.gif",
+          "sha256": "8743052ae9dec035e1aa4057f000b2c7908abc2543b96ad23a5b4295b12e4672",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\look_back\\preview-dark.gif",
+          "sha256": "4b54e738bfc9ea76a8dc8e964404adff4920d9e0c450b3ba4d4c95df6c38d59c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "turtle",
+      "slot_action": "blow_a_kiss",
+      "source_action": "blow_a_kiss",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\turtle\\revisions\\nonrotation-source-r7-20261112\\batch-02\\turtle_blow_a_kiss.json",
+      "source_sha256": "ee2fcb2f63d29e57c6e77ab0a9593cb0ee3d8a46ccf28360ba5d5f5e2dd89e00",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\blow_a_kiss\\contact-light.png",
+        "sha256": "bec0f2b0b384ac50be51ec471fc7268943e974d972cafbd44c8c59a6fa31febe",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\blow_a_kiss\\preview-light.gif",
+          "sha256": "171ab10a0c2389e75c4635925e86fc0d6b87a3182ada1edb1f87266914c9f070",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\turtle\\blow_a_kiss\\preview-dark.gif",
+          "sha256": "05982aaccfeb6f853c9f2e857a6ea66e9bf1c5144193e79bcfbc28c8b0c0194a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "running_leap",
+      "source_action": "running_leap",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r8-20261112\\batch-03\\dog_running_leap.json",
+      "source_sha256": "de68f7f4dfda902c2ffc35c099f774d63fbcb8c681760688ea3527849413c032",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\running_leap\\contact-light.png",
+        "sha256": "11e57f00385ad59e7f429ffaf7e2f2a7f94f700b2cf15a5e9220ef417ac758c7",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\running_leap\\preview-light.gif",
+          "sha256": "36dbc11948950e0122ba27f2bd567483029f077f1b136704bc1d812a1e22349e",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\running_leap\\preview-dark.gif",
+          "sha256": "0a8409b9581c6a1e5d43af39dc591a85d68060410bb3abef551a36fc69b1ec17",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "land",
+      "source_action": "land",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r8-20261112\\batch-03\\dog_land.json",
+      "source_sha256": "0ff3f4ece6f63a7cc2da92e1fc65d51fe1374b561d2ab58be7439b5c2c6f5a43",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\land\\contact-light.png",
+        "sha256": "60eb12bd0825ec3f95124c78ada4b363db58fe71ad94ba9994fcda4cbfbee982",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\land\\preview-light.gif",
+          "sha256": "8577018366dc0be0aed59cbcd9243c28e61ba4dfea29559211d393de0a2c7d0c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\land\\preview-dark.gif",
+          "sha256": "ed1519780edff634f717b66a23b3f23be105f9fd3aeb4a525aa8213946c3c58a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "twirl",
+      "source_action": "front_limb_taps",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r7-20261112\\batch-02\\dog_front_limb_taps.json",
+      "source_sha256": "a1c35700c0707ee6e7100ade9ba5e29dff198d83d9e0d1f79df6b7dac5bb0167",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\twirl\\contact-light.png",
+        "sha256": "e692060f2e3972aefcce95466be87a84b5bbedfc3266c9e0fe14224765aee0ee",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\twirl\\preview-light.gif",
+          "sha256": "66834fa92aa89965955dd7ba9fb4ab2eaa56116fe574658336248c5567181185",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\twirl\\preview-dark.gif",
+          "sha256": "2f1fdbced55798205dc5069ef69d32c6af121681796dd1bb46168df8cec9298f",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "forward_stretch",
+      "source_action": "forward_stretch",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r6-20261112\\batch-01\\dog_forward_stretch.json",
+      "source_sha256": "42a80e16fc87636f42eb12db6e6971dbc7a540e2093b3281f87b1b9517348558",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\forward_stretch\\contact-light.png",
+        "sha256": "5815834e1cc2a432fc8f744bbe52f6fe87d5e6c53ec4e2a31dc4be26df89ded9",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\forward_stretch\\preview-light.gif",
+          "sha256": "d48def0d348b4dd54adb8d321061930a75579c7fe7bc9d1869183e7b2aae3855",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\forward_stretch\\preview-dark.gif",
+          "sha256": "8a60cdf86f65272313a9e95ed0cccd8fd0359cc219a3c470b2d09d3ce240df17",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "roll_onto_back",
+      "source_action": "doze_front",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r10-20261112\\batch-05\\dog_doze_front.json",
+      "source_sha256": "8cfc4ff258da573e5ad0ff96d5bb10a547590979140df93e7f91aac5bc1bf7c4",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\roll_onto_back\\contact-light.png",
+        "sha256": "6f4a7396b4fe3112bbfb9ae27f164e9c2cb209a15d99e76d84a90a754f676556",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\roll_onto_back\\preview-light.gif",
+          "sha256": "480561499b2cb4ccb047afd98bf5dac1fc44090ab8c069ee84f5da3228bce582",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\roll_onto_back\\preview-dark.gif",
+          "sha256": "d06ba3efd84bd3c7377f60a213d8eb457d7f661afaec406829eb048e65a6d16a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "rock_side_to_side",
+      "source_action": "rock_side_to_side",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_rock_side_to_side.json",
+      "source_sha256": "c876263bb7ef2d6be630b8b5877d8d44fa996b1f1caa23d5ec975cb0e4400d56",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": true,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\rock_side_to_side\\contact-light.png",
+        "sha256": "9ee43498e6358a89a01470f424bc7ecb6182369bae57782204eb2440196430ab",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\rock_side_to_side\\preview-light.gif",
+          "sha256": "73a80a723102a56fa5ba98e1ec78b79132c704643b8fcc73f43c0aace110636b",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\rock_side_to_side\\preview-dark.gif",
+          "sha256": "a140e7078ac3906dfa314c510afd24e3e6bc3478e6794f53b33e8713c2db13be",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "lick_paw",
+      "source_action": "lick_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_lick_paw.json",
+      "source_sha256": "1abffc531dd8fc39a5860b8e29263a3bcbacecafbf81cc91cc57ec0b6ad00a83",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": true,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\lick_paw\\contact-light.png",
+        "sha256": "668bfb96e16e56eea4ad6bc133617790414b1664893bde651ed79204b1bf4d5a",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\lick_paw\\f0025.png",
+          "sha256": "89308b0579a25d9496af211673ca0a0507c1cf2c68319c472aab5afe967a21ff",
+          "frame": 25
+        }
+      ],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\lick_paw\\preview-light.gif",
+          "sha256": "21bf85806b8eac03ec59ea887d55b61b8da016e13528b7621b60877cc48a9c00",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\lick_paw\\preview-dark.gif",
+          "sha256": "6a426227c46dc963f483268d66d0027fe2819efa25154c6b14efeb17264b762b",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "paw_to_cheek",
+      "source_action": "paw_to_cheek",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r6-20261112\\batch-01\\dog_paw_to_cheek.json",
+      "source_sha256": "a062642c30d8263cdb9e39fd2db544646985a17ea84652167cbd21ce498a4459",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\paw_to_cheek\\contact-light.png",
+        "sha256": "599c3cca9834500353cc9e5d9976dddad6c4a7da175ab546cb73c083b0a80033",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\paw_to_cheek\\preview-light.gif",
+          "sha256": "3816b17ef9c08854afe5971cbc19c4654a2cfbccee17e65b824d921ddbd28ba6",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\paw_to_cheek\\preview-dark.gif",
+          "sha256": "84cce2ec2964fc3574f3f21e2e10e23bd63d1a2431a7846ad85783f0aebf119a",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "scratch_ear",
+      "source_action": "scratch_ear",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\original-actions-r12-20261112\\dog_scratch_ear.json",
+      "source_sha256": "bae69b3090327beaa528d5af768452aaf38a3238e7d0f4640a539f46e1f277b7",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": true,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\scratch_ear\\contact-light.png",
+        "sha256": "7a2f8401501e5ff0851a7eee5b9d3a17b8e8dc7fc06a63fa1754e80dce55f624",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\scratch_ear\\f0025.png",
+          "sha256": "c367409bf9b125723839183ddc231a70052f1f6ca672af1cbeb3ea2e64bf2642",
+          "frame": 25
+        }
+      ],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\scratch_ear\\preview-light.gif",
+          "sha256": "42fb54614f5804a0cc53c6a3c1676af92ce1113ac7b9a4d85ed3048f1c4753d0",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\original-r1\\dog\\scratch_ear\\preview-dark.gif",
+          "sha256": "c1e6083d66925744d66402208f8b048d1093e2de60bc0d945afba812b97e28ff",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "chase_tail",
+      "source_action": "inspect_paw",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r11-20261112\\batch-06\\dog_inspect_paw.json",
+      "source_sha256": "3699aad26a649b36875d6108e8d640294bd0ea7f3ec03d9c0be994659b1a2e93",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\chase_tail\\contact-light.png",
+        "sha256": "8f5b2a467b90a771b32ab277c468cdcbb8317c793ca74bae91001a07e5ea64d9",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\chase_tail\\preview-light.gif",
+          "sha256": "6501c52278586ac8555b1b7178551fcac04aa283f715d4ce14b1ab6ade45dfb3",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\chase_tail\\preview-dark.gif",
+          "sha256": "c72fe68e0f2f51a6dedb0edc7c232b599b119a0fe74f843571a45b58bbd39d36",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "prepare_to_pounce",
+      "source_action": "prepare_to_pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r8-20261112\\batch-03\\dog_prepare_to_pounce.json",
+      "source_sha256": "e66a9c65e8b0eaf0d315be046194f0df49235948eb0538966db51b157b401d8f",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\prepare_to_pounce\\contact-light.png",
+        "sha256": "3a85fc3503de4d2245687fd0b3af5d6d0250193589f680b82bb8443baecee021",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\prepare_to_pounce\\preview-light.gif",
+          "sha256": "63730b321509a0bb7e53905e5c46dccc515b2424679a374e70cd43a1420333c2",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\prepare_to_pounce\\preview-dark.gif",
+          "sha256": "0923aa5da02f26bfe0454e1cc17606bba35222dff7833e3b85c7b819b9a72af1",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "pounce",
+      "source_action": "pounce",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r9-20261112\\batch-04\\dog_pounce.json",
+      "source_sha256": "7bee8c4ad409e32448e0cd641b520b9ce623012dfae3602c3f03ddb0cfb55de3",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "ACTION_READABILITY_NOT_APPROVED_FROM_STATIC_SAMPLES",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\pounce\\contact-light.png",
+        "sha256": "4fd318803c96ffd067bf8e41961f8eba2369984cc2400f3af6745538db23f74f",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\pounce\\preview-light.gif",
+          "sha256": "493a4c0f4145f381cde6f9b0d262726a0e651c863b6d71a10e10ebb8820ab5c8",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\pounce\\preview-dark.gif",
+          "sha256": "5e8fe2f0cef748ad725cd67af2162372150883f5de5d079c1a21797475ea3f65",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "look_back",
+      "source_action": "look_up",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r7-20261112\\batch-02\\dog_look_up.json",
+      "source_sha256": "452369ea5d2563eda13308e83aeec7e9bee65e9a944457327598642d3e10a231",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\look_back\\contact-light.png",
+        "sha256": "f2f162e5bf750db727205825ac1d0fbad91f92142cb96d41c95bc88c99e5b196",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\look_back\\preview-light.gif",
+          "sha256": "6a648378a45a7273a1037409520f7ff37129fb7124b13aff35e8c2f6d8a0969c",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\look_back\\preview-dark.gif",
+          "sha256": "feaee38f10a625f9fff0ea5493ccbc1d12aecc2d4629cb0c7a2faafd3e69d746",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    },
+    {
+      "animal": "dog",
+      "slot_action": "blow_a_kiss",
+      "source_action": "blow_a_kiss",
+      "source_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\dog\\revisions\\nonrotation-source-r7-20261112\\batch-02\\dog_blow_a_kiss.json",
+      "source_sha256": "7e3d5ab096e2ac2c3e702b3fa1cdf26ee1d186f699683e0d3d5ecca9cf9c98c4",
+      "static_verdict": "PASS_STATIC_SAMPLED_POSES",
+      "static_scope_finalized": true,
+      "prior_exact20_reused": false,
+      "action_meaning": "NORMAL_SPEED_NOT_REVIEWED",
+      "light_contact": {
+        "type": "contact-light",
+        "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\blow_a_kiss\\contact-light.png",
+        "sha256": "cbb0a781bf376eab2fba4233c8202f290e7aa492fdd3f8852e3c0196d7c5ccb4",
+        "frames": [
+          0,
+          3.5,
+          6,
+          12,
+          18,
+          21,
+          25,
+          29,
+          33,
+          37,
+          42,
+          44,
+          47.5,
+          52.5,
+          55,
+          59
+        ]
+      },
+      "june_original_PNGs": [],
+      "existing_GIFs_hash_checked_not_played": [
+        {
+          "type": "preview-light",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\blow_a_kiss\\preview-light.gif",
+          "sha256": "2f553c2b000b94ee758de63521c60c36da6f4bc1f99b7be54fd72670f62712c6",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        },
+        {
+          "type": "preview-dark",
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_grace-render-20261112\\remaining-r1\\dog\\blow_a_kiss\\preview-dark.gif",
+          "sha256": "18df52e7a1bb420bb56e053ae5f3545828b3beda5d089897e8010bf0ae41951b",
+          "integer_frame_count": 60,
+          "duration_ms": 2000
+        }
+      ],
+      "normal_speed_human_reviewed": false,
+      "visual_loop_verified": false,
+      "full_motion_pass": false,
+      "app_registration_approved": false,
+      "completion_added": 0
+    }
+  ]
+}

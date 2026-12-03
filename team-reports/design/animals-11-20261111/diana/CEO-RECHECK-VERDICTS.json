@@ -1,0 +1,162 @@
+{
+  "status": "CEO_REJECTED_REWORK_PENDING",
+  "visual_passed": 0,
+  "total": 6,
+  "new_transitions_authorized": false,
+  "mass30_authorized": false,
+  "review_sequence": [
+    "static keyposes",
+    "all integer frames 0..59 diagnostic",
+    "normal continuous playback captured and observed"
+  ],
+  "static_failure_does_not_authorize_new_transitions": true,
+  "checks": [
+    {
+      "version": "ceo-delivered-r1",
+      "phase": "keyposes",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    },
+    {
+      "version": "ceo-delivered-r1",
+      "phase": "allframes",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    },
+    {
+      "version": "ceo-delivered-r1",
+      "phase": "playback",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    },
+    {
+      "version": "ceo-recheck-r1",
+      "phase": "keyposes",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    },
+    {
+      "version": "ceo-recheck-r1",
+      "phase": "allframes",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    },
+    {
+      "version": "ceo-recheck-r1",
+      "phase": "playback",
+      "assets": 6,
+      "render_errors": 0,
+      "visual_pass": false
+    }
+  ],
+  "assets": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "65b6af1c1e4da579ac8af919dad25d046dd6538810e3081860656ffc86210f21",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\alpaca-wave.json",
+      "earlier_render_metadata_source_sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": true,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_wave",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "f0–59",
+      "finding": "기본형의 둥근 앞발과 다른 가늘고 긴 팔이에요. 어깨 접합과 둥근 손끝을 다시 설계해요.",
+      "later_june_r1_sha256": "d9291324458282faf52aaf6ac759358ed83a0d18deca439b13fd7b77d2228cbd",
+      "later_r1_is_not_new_approval": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "lie_down",
+      "sha256": "c7b0cda3f32427360cc77e02133c8e4a5274be28c9d8d0f83b55ba7d64e66d86",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\alpaca-lie_down.json",
+      "earlier_render_metadata_source_sha256": "f8d22aa82bef05c2d637af18e5a8feb1a766d5c3ec3405ba7f790226f10098d7",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": false,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_lie_down",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "대표 f8/12/24/35/47",
+      "finding": "전이 중 대각선으로 찢어진 몸통, 목 아래 빈 공간, 삼각 앞발과 분리된 꼬리를 확인했어요.",
+      "later_june_r1_sha256": "a68fd40cdda5633ef5126a284c93ba35757d67d178ca9622279a8d6b5d738c41",
+      "later_r1_is_not_new_approval": true
+    },
+    {
+      "animal": "alpaca",
+      "action": "look_back",
+      "sha256": "88b8c5ba02ed6e32f7468356bd4ae56c0367e1c599d712b280a1d1eaebecfb0b",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\alpaca-look_back.json",
+      "earlier_render_metadata_source_sha256": "6567642b62937c98bd94785c56151f29a8cafe219c96b3320158cf95721ea45c",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": false,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\alpaca_look_back",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "대표 f12/15/18/43/47",
+      "finding": "몸통 수축과 몸 밖 팔·발, 머리 아래 연결 단절이 보여요. 먼 눈도 반투명하게 남아요.",
+      "later_june_r1_sha256": "d54d55f5789ea8928072aceadccfdf594b967275570e5d807fb67a92ea401467",
+      "later_r1_is_not_new_approval": true
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "80f976bf080d012e8b20c4968f763413f5fdfccb8c5efca8440e070d4384cc1e",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\koala-wave.json",
+      "earlier_render_metadata_source_sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": true,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_wave",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "f0–59",
+      "finding": "기본형보다 가는 막대 팔이에요. 코알라 몸에 맞춘 폭·손끝·어깨 중첩이 필요해요.",
+      "later_june_r1_sha256": "659e5f2ed28b08664dd9b4430b57f8889c02189b19c7642220cf4bd8daee013e",
+      "later_r1_is_not_new_approval": true
+    },
+    {
+      "animal": "koala",
+      "action": "lie_down",
+      "sha256": "6e8e8a11b80cd8ac0d08965b1827e00e593abc93dcba0a395a5de3decc6107f0",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\koala-lie_down.json",
+      "earlier_render_metadata_source_sha256": "939a749f782b6ca3c0cfbd971cf9b3c16be13a22495de4b05128e3938d150070",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": false,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_lie_down",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "대표 f12/24/35/47",
+      "finding": "앞발이 뾰족한 삼각형으로 바뀌어요. 알파카와 같은 큰 목몸통 분리는 재현되지 않았어요.",
+      "later_june_r1_sha256": "3577d416eec3ee377fedd788e6b89db980912b94ad300a406ac020942940ea00",
+      "later_r1_is_not_new_approval": true
+    },
+    {
+      "animal": "koala",
+      "action": "look_back",
+      "sha256": "145d475447299e13d6a3f24f26c600e962fd41974174a082c0707accc1936a29",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\ceo-delivered-r1\\inputs\\koala-look_back.json",
+      "earlier_render_metadata_source_sha256": "6983c785eccb9f919257d32a26dcdff3ccde76274e71971b0bee55889014e07b",
+      "snapshot_encoding_note": "Earlier source.json is JSON.stringify output; its byte hash differs from original source bytes. Compare parsed data, not raw formatting.",
+      "parsed_data_equals_June_R1": false,
+      "earlier_render_directory": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\_ethan-preview\\pilot-runs\\2026-11-11T02-39-40-216Z\\koala_look_back",
+      "visual_status": "REJECTED_REWORK_REQUIRED",
+      "approved": false,
+      "representative_frames": "대표 f14/18/21/43/47",
+      "finding": "먼 눈·귀가 반투명하게 겹치고 가까운 눈·코 윤곽이 간섭해요. 알파카와 같은 큰 몸통 붕괴로 기록하지 않아요.",
+      "later_june_r1_sha256": "83d4a8c33c316c88a30a613c249a5fc5c62319ded2c3c4da0e276e73b3056572",
+      "later_r1_is_not_new_approval": true
+    }
+  ],
+  "native_iphone_verified": false,
+  "not_seen": [
+    "all fractional frames",
+    "native iPhone13Pro",
+    "actual CEO HTML URL",
+    "new R2 static sheets after June first review"
+  ]
+}

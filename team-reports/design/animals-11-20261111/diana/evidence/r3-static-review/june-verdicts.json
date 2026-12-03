@@ -1,0 +1,221 @@
+{
+  "date": "2026-11-11",
+  "revision": "R3_STATIC_ONLY",
+  "june_static_pass": 12,
+  "newly_confirmed": 5,
+  "unchanged_confirmed": 7,
+  "diana": "pending",
+  "transition_authorized": false,
+  "production30_authorized": false,
+  "representative_final_delivery_authorized": false,
+  "animation_visual_pass": 0,
+  "native_iphone_verified": false,
+  "rows": [
+    {
+      "animal": "alpaca",
+      "pose": "front",
+      "svg_sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "transparent_png_sha256": "6439aa243c4360904e9c09109b4fae1e8b86f8558ccef46215970ae3e214eaf1",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "raised_arm",
+      "svg_sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "transparent_png_sha256": "0c80c0c4a322e0778aa107f0a17457283bee99f44b355f0a7ce02000b446d243",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "support",
+      "svg_sha256": "1ecca0ee29526864d6c280a26c9c9db5f91a0913cd287134b4c95f5a480080cd",
+      "transparent_png_sha256": "4e6354402d1acdd838c1682e18f17ca2659efaef577a09077fa8b601b0d75ca1",
+      "changed_from_r2": true,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "prone",
+      "svg_sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "transparent_png_sha256": "de2def2d754ac7cb9994db9c17afc9aa2a79e90974184aa44a299adeea7de2a5",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "quarter",
+      "svg_sha256": "352134f2bddf03f8a6ca1a34742b4fd888cf1dbe75022ce6cef299b8f1d7aa59",
+      "transparent_png_sha256": "3cb429da60c728f324dfef889f5daf3285eff05f801c761ace8c44b9202fd12a",
+      "changed_from_r2": true,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "side",
+      "svg_sha256": "136ede158b8d24e8576bb02f70ae1944bd4d9aab70452ff26f1eccf94ab52d20",
+      "transparent_png_sha256": "b121066c0f1e3cb26450aad02a2835a8f7a24f9a830b64b1d38e1347d5ef6c74",
+      "changed_from_r2": true,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "front",
+      "svg_sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "transparent_png_sha256": "079c88767e3eef927e48ad027206e24059de47db7b3a986dde045fcd2e5c01d8",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "raised_arm",
+      "svg_sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "transparent_png_sha256": "1f64aa38d0bd4f67d82df4e46e4df8971dad88eb5b3a2142c915c6418d538a2a",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "support",
+      "svg_sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "transparent_png_sha256": "c247c290c5642d2b8b1a86d2885d19e4604641949c0887492ba61d9d8452379a",
+      "changed_from_r2": true,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "prone",
+      "svg_sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "transparent_png_sha256": "22e64017fe182570015d289005dab70d021d0bb963e5b231448dbe6289814ee2",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "quarter",
+      "svg_sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "transparent_png_sha256": "95f61e73539475a9e617e37e7860983912b63dde500c8d062724b02925cd952a",
+      "changed_from_r2": true,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "side",
+      "svg_sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "transparent_png_sha256": "b42a8068756002cc311e32defa4f2cf9dc81c57a3351cbf949ccc88f97ccc8b4",
+      "changed_from_r2": false,
+      "june": "PASS_STATIC",
+      "diana": "pending",
+      "animation_visual_pass": false
+    }
+  ],
+  "deltas": [
+    {
+      "animal": "alpaca",
+      "pose": "front",
+      "changed": false,
+      "r2_svg_sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "r3_svg_sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc"
+    },
+    {
+      "animal": "alpaca",
+      "pose": "raised_arm",
+      "changed": false,
+      "r2_svg_sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "r3_svg_sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363"
+    },
+    {
+      "animal": "alpaca",
+      "pose": "support",
+      "changed": true,
+      "r2_svg_sha256": "07438ced871776bbea42f5427943dc38ffa30b0e0a3e2d12709ee377b7c9548f",
+      "r3_svg_sha256": "1ecca0ee29526864d6c280a26c9c9db5f91a0913cd287134b4c95f5a480080cd"
+    },
+    {
+      "animal": "alpaca",
+      "pose": "prone",
+      "changed": false,
+      "r2_svg_sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "r3_svg_sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a"
+    },
+    {
+      "animal": "alpaca",
+      "pose": "quarter",
+      "changed": true,
+      "r2_svg_sha256": "66c2b62eb80b242a6b408232098d165bd36165d855b3bcdb58b1851502dd857e",
+      "r3_svg_sha256": "352134f2bddf03f8a6ca1a34742b4fd888cf1dbe75022ce6cef299b8f1d7aa59"
+    },
+    {
+      "animal": "alpaca",
+      "pose": "side",
+      "changed": true,
+      "r2_svg_sha256": "853d3ea0b5b4dd782186d4460434a0db74eb4c713a15b1aa4a5c31565f4ad21d",
+      "r3_svg_sha256": "136ede158b8d24e8576bb02f70ae1944bd4d9aab70452ff26f1eccf94ab52d20"
+    },
+    {
+      "animal": "koala",
+      "pose": "front",
+      "changed": false,
+      "r2_svg_sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "r3_svg_sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454"
+    },
+    {
+      "animal": "koala",
+      "pose": "raised_arm",
+      "changed": false,
+      "r2_svg_sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "r3_svg_sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4"
+    },
+    {
+      "animal": "koala",
+      "pose": "support",
+      "changed": true,
+      "r2_svg_sha256": "3622b8e8ae121e23a4888411362db6edd289f98898aa15bac51d100375b6838d",
+      "r3_svg_sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215"
+    },
+    {
+      "animal": "koala",
+      "pose": "prone",
+      "changed": false,
+      "r2_svg_sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "r3_svg_sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42"
+    },
+    {
+      "animal": "koala",
+      "pose": "quarter",
+      "changed": true,
+      "r2_svg_sha256": "12b0f7863fdd99ed7b2fda388bd8e15d27ea58747ce4af892939877a7c25280f",
+      "r3_svg_sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b"
+    },
+    {
+      "animal": "koala",
+      "pose": "side",
+      "changed": false,
+      "r2_svg_sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "r3_svg_sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1"
+    }
+  ]
+}

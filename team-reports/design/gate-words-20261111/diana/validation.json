@@ -1,0 +1,84 @@
+{
+  "actual_corpus_words": 10,
+  "local_link_check": true,
+  "utf8_no_replacement_character": true,
+  "PNG_visual_review": "six static design frames directly viewed",
+  "state_checks": "DOM mock only; no browser/native claims",
+  "browser_verified": false,
+  "native_iphone_verified": false,
+  "app_files_modified": false,
+  "files": [
+    {
+      "file": "01-front-light.png",
+      "sha256": "b04b9a82af87a849c8875382f3d1c08b5b9a7e21785a7cf461ccc10d6c8356e1"
+    },
+    {
+      "file": "02-meaning-light.png",
+      "sha256": "3abcdbef34b2486d465386d15b5ba98296a3b3a40445c5f1885b4749be822311"
+    },
+    {
+      "file": "03-last-dark.png",
+      "sha256": "d70616f398511d3eea64f29be78f27f0999d25091ac7a3cc21b0fde4ab8c9dc9"
+    },
+    {
+      "file": "04-error-light.png",
+      "sha256": "0bda1b3b0859fd66de741be54379aa719eec4fe618a806d389dc0ca07d704438"
+    },
+    {
+      "file": "05-large-dark.png",
+      "sha256": "38a73757f8ae1f1f2a9b5adf8d19c0fb40c833de451c6a7956f9cb1b6a8b0037"
+    },
+    {
+      "file": "06-empty-light.png",
+      "sha256": "905fc6a87bb98a90c26c84c9c3787c094c25534753d3209f7e2a15b6786b2db2"
+    },
+    {
+      "file": "check-prototype.cjs",
+      "sha256": "287270fd9388ea10c641e6912bfa699abe1726cccfe87b93c03ea4ae1fb0ce08"
+    },
+    {
+      "file": "design-board.png",
+      "sha256": "5951cd35159592cff4cb7e688ec5fcb3af05e16e630655a2e85fe8851dd4ccc7"
+    },
+    {
+      "file": "draw-design.py",
+      "sha256": "95122a87f8dcaa99c3bc7266ce753c354d9a39c89a59ef627f9ceeedab14dc36"
+    },
+    {
+      "file": "index.html",
+      "sha256": "9324c86d81a4bb3a6ccc963a90328441700f6996126b78ceb6cd09d139f40cb8"
+    },
+    {
+      "file": "interactions.js",
+      "sha256": "5c64abfda93021a636225f180de3e6527a5bc7f5baea4b68a8913caa2848a063"
+    },
+    {
+      "file": "preview.html",
+      "sha256": "9324c86d81a4bb3a6ccc963a90328441700f6996126b78ceb6cd09d139f40cb8"
+    },
+    {
+      "file": "prototype.css",
+      "sha256": "ec291a3536fe28608cbbffa21ebaa18620cb23f1ef8244a93d423f1e229f8756"
+    },
+    {
+      "file": "prototype.js",
+      "sha256": "5c64abfda93021a636225f180de3e6527a5bc7f5baea4b68a8913caa2848a063"
+    },
+    {
+      "file": "README.md",
+      "sha256": "502942e7547c6865d8c07221aac5ea5b8782b2bd199a5569bb95291faeeb10c2"
+    },
+    {
+      "file": "sample-words.json",
+      "sha256": "907882cb492850d4b18808241c59af5d8600a52d93ae8bf73a829d895f47201b"
+    },
+    {
+      "file": "SPEC-LEO.md",
+      "sha256": "866eab244e32f041b416dea2aa30d9fc5614a6931305154ac09fe04256469343"
+    },
+    {
+      "file": "words.js",
+      "sha256": "e1333e5e8b66383aa56b401368cdd9f413140a3093ef3c6c9db724b49a1d1efc"
+    }
+  ]
+}

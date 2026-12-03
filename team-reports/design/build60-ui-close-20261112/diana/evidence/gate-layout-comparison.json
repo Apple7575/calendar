@@ -1,0 +1,9 @@
+{
+  "baseline": "c7e3d7875a5d373a7b0d31ade3d997153dead3b8",
+  "candidate": "81de9a555d82e34a7f59a6ba1be1812de05dde4d",
+  "render_from": "const close= through end",
+  "normalization": "flipped -> meaningVisible",
+  "equivalent": true,
+  "new_capture": false,
+  "first_commit_AX_test_repeated": false
+}

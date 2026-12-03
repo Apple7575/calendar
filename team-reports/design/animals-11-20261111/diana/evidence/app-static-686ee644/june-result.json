@@ -1,0 +1,177 @@
+{
+  "reviewed_commit": "686ee6446e21edc6f0a2ee6bb7aa13d70bc2bddf",
+  "url": "http://127.0.0.1:8339/?animals=1",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "scope": "new registration UI only; isolated fresh browser storage",
+  "species": [
+    {
+      "id": "C01",
+      "name": "북극곰"
+    },
+    {
+      "id": "C02",
+      "name": "고슴도치"
+    },
+    {
+      "id": "C03",
+      "name": "수달"
+    },
+    {
+      "id": "C04",
+      "name": "고양이"
+    },
+    {
+      "id": "C05",
+      "name": "검은 고양이"
+    },
+    {
+      "id": "C06",
+      "name": "강아지"
+    },
+    {
+      "id": "C07",
+      "name": "여우"
+    },
+    {
+      "id": "C08",
+      "name": "부엉이"
+    },
+    {
+      "id": "C09",
+      "name": "알파카"
+    },
+    {
+      "id": "C10",
+      "name": "페럿"
+    },
+    {
+      "id": "C11",
+      "name": "거북이"
+    },
+    {
+      "id": "C12",
+      "name": "사슴"
+    },
+    {
+      "id": "C13",
+      "name": "늑대"
+    },
+    {
+      "id": "C14",
+      "name": "사자"
+    },
+    {
+      "id": "C15",
+      "name": "코알라"
+    },
+    {
+      "id": "C16",
+      "name": "라쿤"
+    },
+    {
+      "id": "C17",
+      "name": "코끼리"
+    }
+  ],
+  "existing_ids_preserved": true,
+  "existing_C05_rendered": true,
+  "existing_C05_actions": 60,
+  "new_species_action_counts": {
+    "C09": 4,
+    "C15": 4
+  },
+  "approved_motion_checks": [
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "A02",
+      "slug": "wave",
+      "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    },
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "A23",
+      "slug": "cheer",
+      "sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    },
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "A45",
+      "slug": "lie_down",
+      "sha256": "7e0315effe7fd4cc4f8a08ca4ed3177410141a2b5ab87c0f56c406c73645f8e5",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "A02",
+      "slug": "wave",
+      "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "A23",
+      "slug": "cheer",
+      "sha256": "02953b1ab42360e28cd7eae3f437ef8cebfdc8c099ead956c2e10e370c64bd41",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "A45",
+      "slug": "lie_down",
+      "sha256": "13cd68c0247406595c5f812ce6f380c44451e739ba7e5b2f00caaf393aa864cd",
+      "actually_moving": true,
+      "player_box": {
+        "x": 55,
+        "y": 64,
+        "width": 280,
+        "height": 280
+      }
+    }
+  ],
+  "selected_species_after_reload": "C17",
+  "overflow": false,
+  "errors": [],
+  "blocked_external_origins": [],
+  "native_iphone_verified": false
+}

@@ -1,0 +1,25 @@
+{
+  "animal": "elephant",
+  "outputs": [
+    {
+      "file": "elephant_before.json",
+      "bytes": 20972,
+      "sha256": "1da0f8d3b92e65287192b46e5c8cfcea3dd445a2d812a7ac0330cce8bcc71b48"
+    },
+    {
+      "file": "elephant_after.json",
+      "bytes": 20941,
+      "sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583"
+    }
+  ],
+  "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\base\\elephant_idle.json",
+  "source_sha256": "1da0f8d3b92e65287192b46e5c8cfcea3dd445a2d812a7ac0330cce8bcc71b48",
+  "changed_layers": [
+    "SMILE"
+  ],
+  "other_layers_identical": true,
+  "original_preserved": true,
+  "mouth_location": "lower facial surface to right of trunk root, not trunk tip",
+  "visual_review": "pending",
+  "native_iphone_verified": false
+}

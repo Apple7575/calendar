@@ -1,0 +1,104 @@
+{
+  "static_only": true,
+  "coordinate_system": "512x512 world, static design landmarks; not implemented animation pivots",
+  "poses": {
+    "support": {
+      "near": {
+        "shoulder": [
+          187,
+          337
+        ],
+        "elbow": [
+          180,
+          383
+        ],
+        "wrist": [
+          190,
+          416
+        ],
+        "floor": [
+          184,
+          451
+        ]
+      },
+      "far": {
+        "shoulder": [
+          238,
+          337
+        ],
+        "elbow": [
+          231,
+          383
+        ],
+        "wrist": [
+          241,
+          416
+        ],
+        "floor": [
+          235,
+          451
+        ]
+      }
+    },
+    "prone": {
+      "near": {
+        "shoulder": [
+          188,
+          391
+        ],
+        "elbow": [
+          177,
+          411
+        ],
+        "wrist": [
+          203,
+          434
+        ],
+        "floor": [
+          184,
+          451
+        ]
+      },
+      "far": {
+        "shoulder": [
+          239,
+          391
+        ],
+        "elbow": [
+          228,
+          411
+        ],
+        "wrist": [
+          254,
+          434
+        ],
+        "floor": [
+          235,
+          451
+        ]
+      }
+    },
+    "quarter": {
+      "far": {
+        "shoulder": [
+          213,
+          289
+        ],
+        "elbow": [
+          211,
+          311
+        ],
+        "paw": [
+          214,
+          328
+        ]
+      },
+      "visibility": "fully occluded behind opaque torso; no floating silhouette fragment"
+    },
+    "side": {
+      "near_ear": "unchanged R2",
+      "far_ear": "hidden"
+    }
+  },
+  "native_iphone_verified": false
+}

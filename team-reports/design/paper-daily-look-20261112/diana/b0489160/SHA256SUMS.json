@@ -1,0 +1,20 @@
+{
+  "FINAL-REVIEW.md": "47c63fa868869a2695e61a70a8e573b22d0590f9957ed56a6076dc6390d1f7c8",
+  "GRACE-MESSAGE.md": "1df2c5cb62a816cbe63647f0a13a29da4f16fcc2221c7244dd5a6c2e1a5854f4",
+  "GRACE-SEND-RECEIPT.json": "f87e4adde7435af8c2704291320dddf391f761c8fbb3c9f2fbb104d96418d1e2",
+  "SOURCE-CHECK.json": "3ae81a47d13b1d77e380c4ac614779115dfae0adeb8e0a2f26bc2b9f85ff2479",
+  "VERDICT.json": "d0ff1e7059eef6353bed789a3a33d9e7095e8ac3067062a6e52be1336383985e",
+  "evidence/combined-source-hashes.json": "8870418976d4ef6c5cd310e17627ac7d9269bcdf98fc98613b46d3dbb041eb22",
+  "evidence/daily-empty.png": "425fcebf4af6b4613a614c29aeba8ef3fbc0923c6d83d29a41768e3690cf0c11",
+  "evidence/daily-four-state-final.json": "111f15a21f8e05e22f0e31a051a17c93c908201a4f73e14193eac0a09fe02a73",
+  "evidence/daily-permission_denied.png": "e02710d3df940d15340a0beb9d060755c10c031e3fa847c9d14041ffe488b83c",
+  "evidence/daily-saved.png": "2eb4a6cc7b40b8e7ea078422765d52335ddf64e6fce89f6caa2d689cfde57ead",
+  "evidence/daily-save_failed.png": "e51afcac0cde709c75c13865e5b07b53a22b3efc8544c1078fb5327d98cad868",
+  "evidence/daily-source-hashes.json": "f955f1f49de4dda1ec0f45975fa76fb5229aef7df36a4a6c99ff5fc88dd87520",
+  "evidence/june-REVIEW.md": "0beb36d867a203d7eef5a847795e4ffedae6c4988867de84c5119128f0ffb1e8",
+  "evidence/manifest.json": "d052f68dc6801ae1418506b248a65a3c274a15e10831b9b68fcb340f5a0dc20e",
+  "evidence/paper-ui-morning-dark.png": "b8fbadbb4ae291bb0a1b197dbf6f081d6d07959c17f7b321c846b642810fb135",
+  "evidence/paper-ui-night-light.png": "ff48a51338c53676ae49efa7bd69957021796e40be8f5a0d03e9205eceb1fa22",
+  "evidence/paper-ui-web-results.json": "378149bfd54b33f514fa8fbca1e15f97db2f5cd6fbcb3a46754eaccde4a6862b",
+  "evidence/REVIEW-HANDOFF.md": "d5e9fa7ecca3ab605acd26c60c5cacee194b5ad0ccf65a5a6e005009f30cab3f"
+}

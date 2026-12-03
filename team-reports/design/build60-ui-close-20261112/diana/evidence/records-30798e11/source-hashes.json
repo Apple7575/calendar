@@ -1,0 +1,12 @@
+{
+  "src/features/routine/RecordsHomeScreen.tsx": "97f1e8e96bf7002c2bc2ead95717030d5f8db7519be4610be851cc901d2794a6",
+  "src/features/routine/RecordsPeriodPanel.tsx": "f30ee3c48a7508e3dc3ed2ec03af9de94facad44dc8c579e3e21baa297d1ff30",
+  "src/features/routine/RecordsActivityPanel.tsx": "20eff244c6f4596ed540d94ed305d38118be5c10cb38bb3b22f218df48d8a87c",
+  "src/features/routine/RecordsAnnualHeatmap.tsx": "6d7ad2304061d3da259085bdca5e5f2c3e5dffb2faa4b7a1cc25caf413fccd84",
+  "src/lib/recordsReadModel.ts": "2bed9c162d06f1f753a7157a4524b81e9183131e3745453a8da558682e7b875e",
+  "src/lib/dateUtils.ts": "b1806b54f0065ffada4b8968e6d779598608e6a88316fea1cf15fc87b5b1c65e",
+  "src/lib/metricWeek.ts": "688486b4ab4694d7eacba78ba0eed064b94954bf00c143694b9bd44f27469588",
+  "src/lib/dailyTimeline.ts": "3abeab6f1e56155b29c558b27723e79f2785352b64c6d3fc981cbc027fdd1967",
+  "src/lib/routineActivity.ts": "083ba2ea1cb9f74ca2769ce80fe2417ba4255d4d9a43277619456306fcb265dc",
+  "src/lib/playLog.ts": "aff269cb5427a5187e4fad65775f5c79fa769b5d3f3090daac1632ec2f3bb62d"
+}

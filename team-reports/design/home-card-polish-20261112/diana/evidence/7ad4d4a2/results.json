@@ -1,0 +1,578 @@
+{
+  "checks": 44,
+  "passed": 44,
+  "checks_detail": [
+    {
+      "pass": true,
+      "name": "dark/recommend overlap2"
+    },
+    {
+      "pass": true,
+      "name": "dark/recommend no border seam"
+    },
+    {
+      "pass": true,
+      "name": "dark/recommend width contained"
+    },
+    {
+      "pass": true,
+      "name": "dark/recommend surface cannot paint neighbouring rows"
+    },
+    {
+      "pass": true,
+      "name": "dark/recommend touch pass-through"
+    },
+    {
+      "pass": true,
+      "name": "dark/recommend existing progress50"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio overlap2"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio no border seam"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio width contained"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio surface cannot paint neighbouring rows"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio touch pass-through"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio existing progress50"
+    },
+    {
+      "pass": true,
+      "name": "dark baseline geometry unchanged"
+    },
+    {
+      "pass": true,
+      "name": "dark neighbour colours unchanged"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio extended rail geometry"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio upper/lower curves stay in hitbox"
+    },
+    {
+      "pass": true,
+      "name": "dark/radio original hit target retained"
+    },
+    {
+      "pass": true,
+      "name": "dark/focus extended rail geometry"
+    },
+    {
+      "pass": true,
+      "name": "dark/focus upper/lower curves stay in hitbox"
+    },
+    {
+      "pass": true,
+      "name": "dark/focus original hit target retained"
+    },
+    {
+      "pass": true,
+      "name": "dark real MainTabs retained"
+    },
+    {
+      "pass": true,
+      "name": "dark exact new source on reviewed full-app fixture"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend overlap2"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend no border seam"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend width contained"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend surface cannot paint neighbouring rows"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend touch pass-through"
+    },
+    {
+      "pass": true,
+      "name": "light/recommend existing progress50"
+    },
+    {
+      "pass": true,
+      "name": "light/radio overlap2"
+    },
+    {
+      "pass": true,
+      "name": "light/radio no border seam"
+    },
+    {
+      "pass": true,
+      "name": "light/radio width contained"
+    },
+    {
+      "pass": true,
+      "name": "light/radio surface cannot paint neighbouring rows"
+    },
+    {
+      "pass": true,
+      "name": "light/radio touch pass-through"
+    },
+    {
+      "pass": true,
+      "name": "light/radio existing progress50"
+    },
+    {
+      "pass": true,
+      "name": "light baseline geometry unchanged"
+    },
+    {
+      "pass": true,
+      "name": "light neighbour colours unchanged"
+    },
+    {
+      "pass": true,
+      "name": "light/radio extended rail geometry"
+    },
+    {
+      "pass": true,
+      "name": "light/radio upper/lower curves stay in hitbox"
+    },
+    {
+      "pass": true,
+      "name": "light/radio original hit target retained"
+    },
+    {
+      "pass": true,
+      "name": "light/focus extended rail geometry"
+    },
+    {
+      "pass": true,
+      "name": "light/focus upper/lower curves stay in hitbox"
+    },
+    {
+      "pass": true,
+      "name": "light/focus original hit target retained"
+    },
+    {
+      "pass": true,
+      "name": "light real MainTabs retained"
+    },
+    {
+      "pass": true,
+      "name": "light exact new source on reviewed full-app fixture"
+    }
+  ],
+  "states": [
+    {
+      "theme": "dark",
+      "id": "recommend",
+      "position": "first",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(43, 47, 51)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 235,
+        "tabBottom": 311,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(38, 59, 73)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(67, 47, 58)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgb(67, 53, 38)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 235,
+          "bottom": 311,
+          "pointerEvents": "none",
+          "fill": "#2B2F33",
+          "path": "M 0 0 H 50 C 62.1502645 0 72 9.8497355 72 22 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "id": "radio",
+      "position": "last",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(43, 47, 51)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 463,
+        "tabBottom": 539,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(51, 45, 66)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(38, 59, 73)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(67, 47, 58)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 463,
+          "bottom": 539,
+          "pointerEvents": "none",
+          "fill": "#2B2F33",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "id": "radio",
+      "position": "middle",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(43, 47, 51)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 463,
+        "tabBottom": 539,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(51, 45, 66)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(38, 59, 73)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(67, 47, 58)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "id": "home-bookmark-focus",
+            "color": "rgb(41, 61, 52)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 463,
+          "bottom": 539,
+          "pointerEvents": "none",
+          "fill": "#2B2F33",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "dark",
+      "id": "focus",
+      "position": "last-after-picker",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(43, 47, 51)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 558,
+        "tabBottom": 634,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(51, 45, 66)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(38, 59, 73)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(67, 47, 58)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgb(67, 53, 38)"
+          },
+          {
+            "id": "home-bookmark-focus",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 558,
+          "bottom": 634,
+          "pointerEvents": "none",
+          "fill": "#2B2F33",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "light",
+      "id": "recommend",
+      "position": "first",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(255, 253, 249)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 235,
+        "tabBottom": 311,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(227, 239, 248)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(248, 229, 237)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgb(249, 236, 217)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 235,
+          "bottom": 311,
+          "pointerEvents": "none",
+          "fill": "#FFFDF9",
+          "path": "M 0 0 H 50 C 62.1502645 0 72 9.8497355 72 22 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "light",
+      "id": "radio",
+      "position": "last",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(255, 253, 249)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 463,
+        "tabBottom": 539,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(238, 231, 248)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(227, 239, 248)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(248, 229, 237)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 463,
+          "bottom": 539,
+          "pointerEvents": "none",
+          "fill": "#FFFDF9",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "light",
+      "id": "radio",
+      "position": "middle",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(255, 253, 249)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 463,
+        "tabBottom": 539,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(238, 231, 248)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(227, 239, 248)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(248, 229, 237)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgba(0, 0, 0, 0)"
+          },
+          {
+            "id": "home-bookmark-focus",
+            "color": "rgb(230, 241, 231)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 463,
+          "bottom": 539,
+          "pointerEvents": "none",
+          "fill": "#FFFDF9",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    },
+    {
+      "theme": "light",
+      "id": "focus",
+      "position": "last-after-picker",
+      "measurement": {
+        "mainRight": 304,
+        "mainWidth": 288,
+        "mainColor": "rgb(255, 253, 249)",
+        "tabX": 302,
+        "tabRight": 374,
+        "tabY": 558,
+        "tabBottom": 634,
+        "tabWidth": 72,
+        "tabHeight": 76,
+        "rootRight": 374,
+        "gap": -2,
+        "border": "0px",
+        "overflow": false,
+        "tabColors": [
+          {
+            "id": "home-bookmark-recommend",
+            "color": "rgb(238, 231, 248)"
+          },
+          {
+            "id": "home-bookmark-words",
+            "color": "rgb(227, 239, 248)"
+          },
+          {
+            "id": "home-bookmark-writing",
+            "color": "rgb(248, 229, 237)"
+          },
+          {
+            "id": "home-bookmark-radio",
+            "color": "rgb(249, 236, 217)"
+          },
+          {
+            "id": "home-bookmark-focus",
+            "color": "rgba(0, 0, 0, 0)"
+          }
+        ],
+        "surface": {
+          "x": 302,
+          "right": 374,
+          "y": 558,
+          "bottom": 634,
+          "pointerEvents": "none",
+          "fill": "#FFFDF9",
+          "path": "M 0 0 C 0 6.6274169999999994 5.3725830000000006 12 12 12 H 50 C 62.1502645 12 72 21.8497355 72 34 V 42 C 72 54.1502645 62.1502645 64 50 64 H 12 C 5.3725830000000006 64 0 69.372583 0 76 Z"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Exact two new-tree source files override only HomeCard in browser memory. Remaining full MainTabs/home/provider fixture is reviewed3f8 graph on existing8359. Fake records/session/calendar; no backend writes; native iPhone unverified."
+}

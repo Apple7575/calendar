@@ -1,0 +1,11 @@
+{
+  "status": "CEO_REJECTED_SAME_ROTATION_APPROACH_STOPPED",
+  "verified_by": "diana",
+  "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\rotation-rejected-order.md",
+  "evidence_sha256": "099883e01ebd98fd22adb9aa9dffc4e77274dc1f819375e02905cc21792ead15",
+  "normal_non_turning_production_allowed": true,
+  "rejected_actions": [
+    "look_back"
+  ],
+  "same_approach_stopped_all_owners": true
+}

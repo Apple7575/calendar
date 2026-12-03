@@ -2,4 +2,16 @@
 # regenerate locally with snapshot.py rather than duplicating source images in Git.
 reference-board.html
 representative/basic-review.html
+evidence/ceo-recheck-r1/allframes/
+evidence/ceo-recheck-r1/playback/video/
+evidence/ceo-recheck-r1/local-playwright/
+evidence/ceo-delivered-r1/allframes/
+evidence/ceo-delivered-r1/playback/video/
+evidence/ceo-delivered-r1/local-playwright/
 __pycache__/
+evidence/r4-wave-review/local-playwright/
+evidence/r4-wave-review/playback/video/
+evidence/r4-wave-review/allframes/
+evidence/r5-cheer-review/local-playwright/
+evidence/r5-cheer-review/playback/video/
+evidence/r5-cheer-review/allframes/

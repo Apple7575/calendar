@@ -1,0 +1,29 @@
+{
+  "reviewed_commit": "f1af3cd5fa0bbb55746276f92e505bb7a341eb79",
+  "diana": "PASS_STATIC_CHANGED_SCOPE",
+  "june_first_review": "PASS",
+  "june_precommit_patch_7_files_match_committed_head": {
+    "assets/animals/runtime/display-fit.json": true,
+    "assets/animals/runtime/manifest.json": true,
+    "src/features/routine/animalPresentation.ts": true,
+    "src/features/routine/AnimalMascot.tsx": true,
+    "src/features/routine/AnimalPreviewScreen.tsx": true,
+    "src/features/routine/AnimalCharacterPicker.tsx": true,
+    "src/lib/animalPreference.ts": true
+  },
+  "scope": [
+    "13 species relative height",
+    "foot baseline",
+    "ears antlers tails not clipped",
+    "old C01-C04 choices hidden"
+  ],
+  "direct_ui_actions_by_diana": false,
+  "new_highlight_source_sha_included": false,
+  "asset_or_storage_files_modified_by_diana": false,
+  "native_iphone_verified": false,
+  "limitations": [
+    "all activity screens and motion frames not covered",
+    "web manipulation and isolated storage behavior credited to June result",
+    "new highlight revisions require independent approval"
+  ]
+}

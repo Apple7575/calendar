@@ -1,0 +1,36 @@
+{
+  "head": "b0489160e9d289ab593571573b1549a88098069d",
+  "capturedAt": "2026-11-12T07:01:07.398Z",
+  "results": [
+    {
+      "name": "night short id matches canonical",
+      "pass": true
+    },
+    {
+      "name": "info exposes original full id",
+      "pass": true
+    },
+    {
+      "name": "night no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "morning same short id restored",
+      "pass": true
+    },
+    {
+      "name": "morning camera absent without night",
+      "pass": true
+    },
+    {
+      "name": "morning no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "scope": "Actual RN relevant routes/current UI; synthetic account/routine/storage; native photos/print unverified"
+}

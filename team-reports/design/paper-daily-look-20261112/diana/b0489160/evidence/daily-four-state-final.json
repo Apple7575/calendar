@@ -1,0 +1,155 @@
+{
+  "head": "b0489160e9d289ab593571573b1549a88098069d",
+  "capturedAt": "2026-11-12T07:00:27.544Z",
+  "results": [
+    {
+      "name": "empty: outfit disabled until face",
+      "pass": true
+    },
+    {
+      "name": "empty: no save offered",
+      "pass": true
+    },
+    {
+      "name": "empty: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "permanent denial offers settings",
+      "pass": true
+    },
+    {
+      "name": "permission_denied: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "failure: no successful write",
+      "pass": true
+    },
+    {
+      "name": "failure: photos retained for retry",
+      "pass": true
+    },
+    {
+      "name": "retry: memory write exactly once",
+      "pass": true
+    },
+    {
+      "name": "close uses callback",
+      "pass": true
+    },
+    {
+      "name": "save_failed: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "saved: both synthetic images",
+      "pass": true
+    },
+    {
+      "name": "saved: no camera control",
+      "pass": true
+    },
+    {
+      "name": "saved: no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "states": {
+    "empty": {
+      "events": {
+        "captures": [],
+        "copies": 0,
+        "writeAttempts": 0,
+        "writes": 0
+      },
+      "scope": {
+        "head": "b0489160e9d289ab593571573b1549a88098069d",
+        "hashes": {
+          "src/features/dailyLook/DailyLookExperience.tsx": "4df9c0ef3a1014f4ddc617ca150ee3356b084ea109c4b9f39e16575a5600e30c",
+          "src/features/dailyLook/dailyLookFixture.ts": "a8a23688311cb720ac20985e43df48d646ca9ec1b6f0e461659b87fdc98b415f",
+          "src/lib/dailyLookStore.ts": "a35d48d6a16d36dc235fd392ff61dc6b1cefa0b7ffde924c8fa7bd67ce7369c1",
+          "src/lib/dailyLookModel.ts": "3d9f13312589fcac0625e921b1f45723d8a66c5b560a6f090b8d221c6b9898bc"
+        },
+        "state": "empty",
+        "native": false,
+        "syntheticOnly": true
+      }
+    },
+    "permission_denied": {
+      "events": {
+        "captures": [
+          "face"
+        ],
+        "copies": 0,
+        "writeAttempts": 0,
+        "writes": 0
+      },
+      "scope": {
+        "head": "b0489160e9d289ab593571573b1549a88098069d",
+        "hashes": {
+          "src/features/dailyLook/DailyLookExperience.tsx": "4df9c0ef3a1014f4ddc617ca150ee3356b084ea109c4b9f39e16575a5600e30c",
+          "src/features/dailyLook/dailyLookFixture.ts": "a8a23688311cb720ac20985e43df48d646ca9ec1b6f0e461659b87fdc98b415f",
+          "src/lib/dailyLookStore.ts": "a35d48d6a16d36dc235fd392ff61dc6b1cefa0b7ffde924c8fa7bd67ce7369c1",
+          "src/lib/dailyLookModel.ts": "3d9f13312589fcac0625e921b1f45723d8a66c5b560a6f090b8d221c6b9898bc"
+        },
+        "state": "permission_denied",
+        "native": false,
+        "syntheticOnly": true
+      }
+    },
+    "save_failed": {
+      "events": {
+        "captures": [
+          "face",
+          "outfit"
+        ],
+        "copies": 4,
+        "writeAttempts": 2,
+        "writes": 1
+      },
+      "scope": {
+        "head": "b0489160e9d289ab593571573b1549a88098069d",
+        "hashes": {
+          "src/features/dailyLook/DailyLookExperience.tsx": "4df9c0ef3a1014f4ddc617ca150ee3356b084ea109c4b9f39e16575a5600e30c",
+          "src/features/dailyLook/dailyLookFixture.ts": "a8a23688311cb720ac20985e43df48d646ca9ec1b6f0e461659b87fdc98b415f",
+          "src/lib/dailyLookStore.ts": "a35d48d6a16d36dc235fd392ff61dc6b1cefa0b7ffde924c8fa7bd67ce7369c1",
+          "src/lib/dailyLookModel.ts": "3d9f13312589fcac0625e921b1f45723d8a66c5b560a6f090b8d221c6b9898bc"
+        },
+        "state": "save_failed",
+        "native": false,
+        "syntheticOnly": true
+      }
+    },
+    "saved": {
+      "events": {
+        "captures": [],
+        "copies": 0,
+        "writeAttempts": 0,
+        "writes": 0
+      },
+      "scope": {
+        "head": "b0489160e9d289ab593571573b1549a88098069d",
+        "hashes": {
+          "src/features/dailyLook/DailyLookExperience.tsx": "4df9c0ef3a1014f4ddc617ca150ee3356b084ea109c4b9f39e16575a5600e30c",
+          "src/features/dailyLook/dailyLookFixture.ts": "a8a23688311cb720ac20985e43df48d646ca9ec1b6f0e461659b87fdc98b415f",
+          "src/lib/dailyLookStore.ts": "a35d48d6a16d36dc235fd392ff61dc6b1cefa0b7ffde924c8fa7bd67ce7369c1",
+          "src/lib/dailyLookModel.ts": "3d9f13312589fcac0625e921b1f45723d8a66c5b560a6f090b8d221c6b9898bc"
+        },
+        "state": "saved",
+        "native": false,
+        "syntheticOnly": true
+      }
+    }
+  },
+  "provenance": {
+    "empty": "daily-web-attempt2-selector-failed.json: valid empty state; following denied selector failure preserved",
+    "remaining": "daily-web-results.json: corrected icon-suffix-aware selectors; only affected three states rerun"
+  },
+  "limits": "Exact RN Experience + exact writer-provided fixture; current shared ui; synthetic photos/memory owner/camera/copy/write; no real account/nativeIO; actual production Screen gate/Settings registration source-reviewed only"
+}

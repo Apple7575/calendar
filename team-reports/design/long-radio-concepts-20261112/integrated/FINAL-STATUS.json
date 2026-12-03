@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-12",
+  "integrated_sha256": "e39a15bde306b89ff2529eac37c91b4ea20727bd726a3ccacdf66625e98bde9a",
+  "preserved_a_sha256": "0793c439cbfc40f49aed08f2aabbc77ac59322646c5f696b4e12b79ecc3c6904",
+  "approved_a_baseline_checks": 22,
+  "approved_a_embedded_followup_checks": 8,
+  "latest_integrated_browser_pass": false,
+  "latest_integrated_static_syntax_pass": true,
+  "single_audio_instances": 1,
+  "microphone_apis": 0,
+  "new_browser_metro_build": false,
+  "cpu_slot_returned": true,
+  "app_source_modified": false,
+  "policy": "Shadowing reward under review; no minutes granted",
+  "url": "http://127.0.0.1:8362/integrated/index.html?embedded=1&frame=1",
+  "audio_error_fix": "stale request/source guard, AbortError suppressed, current success/onplaying clears error",
+  "focused_play_race_checks": 4,
+  "focused_play_race_passed": 4
+}

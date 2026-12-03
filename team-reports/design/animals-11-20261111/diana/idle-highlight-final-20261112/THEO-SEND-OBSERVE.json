@@ -1,0 +1,34 @@
+﻿{
+  "id": "4d341146-a912-479f-b8e3-6983b9c573a8",
+  "ok": true,
+  "result": {
+    "send": {
+      "handle": "term_46cfce98-d5f0-4650-9023-334dde68fcfd",
+      "accepted": true,
+      "bytesWritten": 2463,
+      "prompt": {
+        "requestId": "56fcd913-72fa-4d1e-87fe-1164825a9c0c",
+        "stages": [
+          "input_accepted"
+        ],
+        "provider": "codex",
+        "observation": "supported",
+        "processIncarnation": "92b22ca0-721f-4adb-8b95-0a410625b146",
+        "generation": 31,
+        "baselineWorkingSequence": 9,
+        "baselineExplicitWorkingStartedAt": null,
+        "baselinePermissionSequence": 0
+      }
+    },
+    "mutation": {
+      "requestId": "56fcd913-72fa-4d1e-87fe-1164825a9c0c",
+      "replayed": true
+    },
+    "warnings": [
+      "input was accepted but no turn start was observed, so the Enter may have been swallowed. Confirm delivery by reissuing the exact command with --retry-request 56fcd913-72fa-4d1e-87fe-1164825a9c0c --wait-submit <seconds>; the same request ID replays the receipt instead of sending the prompt again."
+    ]
+  },
+  "_meta": {
+    "runtimeId": "1e76bbf9-54ae-490b-8864-6eed59a5ac9c"
+  }
+}

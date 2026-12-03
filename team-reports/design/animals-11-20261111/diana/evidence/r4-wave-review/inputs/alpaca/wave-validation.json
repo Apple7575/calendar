@@ -1,0 +1,496 @@
+{
+  "revision": "R4_WAVE",
+  "all_60_frame_connectivity": [
+    {
+      "frame": 0,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 1,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 2,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 3,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 4,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 5,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 6,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 7,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 8,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 9,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 10,
+      "character_components": [
+        89875
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 11,
+      "character_components": [
+        90646
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 12,
+      "character_components": [
+        91305
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 13,
+      "character_components": [
+        91649
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 14,
+      "character_components": [
+        91758
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 15,
+      "character_components": [
+        91718
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 16,
+      "character_components": [
+        91563
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 17,
+      "character_components": [
+        91404
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 18,
+      "character_components": [
+        91316
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 19,
+      "character_components": [
+        91343
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 20,
+      "character_components": [
+        91397
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 21,
+      "character_components": [
+        91465
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 22,
+      "character_components": [
+        91502
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 23,
+      "character_components": [
+        91530
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 24,
+      "character_components": [
+        91509
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 25,
+      "character_components": [
+        91427
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 26,
+      "character_components": [
+        91316
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 27,
+      "character_components": [
+        91160
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 28,
+      "character_components": [
+        90987
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 29,
+      "character_components": [
+        90896
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 30,
+      "character_components": [
+        90987
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 31,
+      "character_components": [
+        91160
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 32,
+      "character_components": [
+        91316
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 33,
+      "character_components": [
+        91427
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 34,
+      "character_components": [
+        91509
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 35,
+      "character_components": [
+        91530
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 36,
+      "character_components": [
+        91502
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 37,
+      "character_components": [
+        91465
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 38,
+      "character_components": [
+        91397
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 39,
+      "character_components": [
+        91343
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 40,
+      "character_components": [
+        91316
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 41,
+      "character_components": [
+        91380
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 42,
+      "character_components": [
+        91529
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 43,
+      "character_components": [
+        91674
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 44,
+      "character_components": [
+        91755
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 45,
+      "character_components": [
+        91713
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 46,
+      "character_components": [
+        91498
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 47,
+      "character_components": [
+        91035
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 48,
+      "character_components": [
+        90343
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 49,
+      "character_components": [
+        89681
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 50,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 51,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 52,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 53,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 54,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 55,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 56,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 57,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 58,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    },
+    {
+      "frame": 59,
+      "character_components": [
+        89567
+      ],
+      "connected": true,
+      "transparent_corner": true
+    }
+  ],
+  "all_connected": true,
+  "endpoint_RGBA_maxdiff": {
+    "light": 0,
+    "dark": 0,
+    "transparent": 0
+  },
+  "source_json_sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04",
+  "gif_sha256": "8b629374ae31ec0b7fe54771d7ab10f8e535dbe260efb00e03e595b1a2fc57e8",
+  "render_errors": [],
+  "native_iphone_verified": false,
+  "visual_status": "REVIEW_PENDING_NOT_APPROVED"
+}

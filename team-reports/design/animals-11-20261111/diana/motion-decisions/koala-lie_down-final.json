@@ -1,0 +1,19 @@
+{
+  "animal": "koala",
+  "action": "lie_down",
+  "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r5-cheer-review\\inputs\\koala\\lie_down\\koala_lie_down.json",
+  "sha256": "13cd68c0247406595c5f812ce6f380c44451e739ba7e5b2f00caaf393aa864cd",
+  "bytes": 108051,
+  "june_document": "r5-review-result.md",
+  "revision": "R5",
+  "producer_source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\revisions\\r5-pilots\\lie_down\\koala_lie_down.json",
+  "june": "PASS_VISUAL",
+  "diana": "PASS_VISUAL",
+  "visual_pass": true,
+  "june_evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r5-cheer-review\\r5-review-result.md",
+  "june_evidence_sha256": "ce5a3628ccf7ec84f49d9127428d20edda5de5efe51d086f6e699d4074e903f2",
+  "app_inclusion_authorized": true,
+  "size_target_bytes": 40000,
+  "size_target_met": false,
+  "native_iphone_verified": false
+}

@@ -1,0 +1,139 @@
+{
+  "observed_at_utc": "2026-11-11T03:53:09.490198+00:00",
+  "stage": "RECEIVED_WAITING_JUNE",
+  "svg_sha_verified": 12,
+  "visual_approval": false,
+  "transition_authorized": false,
+  "production_30_authorized": false,
+  "native_iphone_verified": false,
+  "animals": [
+    {
+      "animal": "alpaca",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\alpaca\\pilots\\ceo-3-actions\\revisions\\r2-rework\\static-keyposes",
+      "svg_sha_verified": 6,
+      "manifest": {
+        "animal": "alpaca",
+        "stage": "R2_static_keypose_review_pending",
+        "source_base_sha256": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+        "outputs": [
+          {
+            "pose": "front",
+            "file": "svg\\alpaca_front.svg",
+            "sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "raised_arm",
+            "file": "svg\\alpaca_raised_arm.svg",
+            "sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "support",
+            "file": "svg\\alpaca_support.svg",
+            "sha256": "07438ced871776bbea42f5427943dc38ffa30b0e0a3e2d12709ee377b7c9548f",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "prone",
+            "file": "svg\\alpaca_prone.svg",
+            "sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "quarter",
+            "file": "svg\\alpaca_quarter.svg",
+            "sha256": "66c2b62eb80b242a6b408232098d165bd36165d855b3bcdb58b1851502dd857e",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "side",
+            "file": "svg\\alpaca_side.svg",
+            "sha256": "853d3ea0b5b4dd782186d4460434a0db74eb4c713a15b1aa4a5c31565f4ad21d",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          }
+        ],
+        "animation_files_created": 0,
+        "transition_authorized": false,
+        "production_30_authorized": false,
+        "native_iphone_verified": false,
+        "arm_width_reference": {
+          "approved_front_tucked_width_px": 47,
+          "candidate_closed_wave_diameter_px": 48,
+          "ratio": 1.0212765957446808
+        },
+        "review": {
+          "june": "pending",
+          "diana": "pending"
+        },
+        "method": "Explicit static pose paths and landmark placements. No arc-length pose interpolation, no animation samples, no R1 generator."
+      },
+      "visual_review_performed": false,
+      "diana_status": "WAITING_JUNE_FIRST_REVIEW"
+    },
+    {
+      "animal": "koala",
+      "source": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\koala\\pilots\\ceo-3-actions\\revisions\\r2-rework\\static-keyposes",
+      "svg_sha_verified": 6,
+      "manifest": {
+        "animal": "koala",
+        "stage": "R2_static_keypose_review_pending",
+        "source_base_sha256": "0ab826fd33c9c8ca00b5fffc6d77de6af80a515b4932f38b5edda784e8924020",
+        "outputs": [
+          {
+            "pose": "front",
+            "file": "svg\\koala_front.svg",
+            "sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "raised_arm",
+            "file": "svg\\koala_raised_arm.svg",
+            "sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "support",
+            "file": "svg\\koala_support.svg",
+            "sha256": "3622b8e8ae121e23a4888411362db6edd289f98898aa15bac51d100375b6838d",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "prone",
+            "file": "svg\\koala_prone.svg",
+            "sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "quarter",
+            "file": "svg\\koala_quarter.svg",
+            "sha256": "12b0f7863fdd99ed7b2fda388bd8e15d27ea58747ce4af892939877a7c25280f",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          },
+          {
+            "pose": "side",
+            "file": "svg\\koala_side.svg",
+            "sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+            "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+          }
+        ],
+        "animation_files_created": 0,
+        "transition_authorized": false,
+        "production_30_authorized": false,
+        "native_iphone_verified": false,
+        "arm_width_reference": {
+          "approved_front_tucked_width_px": 47,
+          "candidate_closed_wave_diameter_px": 48,
+          "ratio": 1.0212765957446808
+        },
+        "review": {
+          "june": "pending",
+          "diana": "pending"
+        },
+        "method": "Explicit static pose paths and landmark placements. No arc-length pose interpolation, no animation samples, no R1 generator."
+      },
+      "visual_review_performed": false,
+      "diana_status": "WAITING_JUNE_FIRST_REVIEW"
+    }
+  ]
+}

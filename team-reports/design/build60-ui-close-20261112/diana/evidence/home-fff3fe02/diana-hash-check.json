@@ -1,0 +1,119 @@
+{
+  "candidate_sha": "fff3fe02345d9492554628b14f79a41ded4254a1",
+  "head_clean": true,
+  "matched_source_git_content_lf_normalized": 9,
+  "matched_fixture_files": 3,
+  "matched_evidence_files": 6,
+  "checks": [
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/HomeBookmarkCard.tsx",
+      "sha256": "bf75c429d1a751ab9527c57f416c4a825c41e4cb6530274bdbea30bc5be9ae03",
+      "git_blob_sha256": "05bec68c22a340f9051ec2b7441e45abc599f95e50241c5be72ea3477af2b304",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/HomeBookmarkPicker.tsx",
+      "sha256": "3975ddc82ae71ca39c32d9c73595640f62a5ee7cf9f8a5ab8203f7ba533a6b57",
+      "git_blob_sha256": "9d1c2e11086e5a1cf004a514080138a4a93836c98944ff620ee8d8223cb491a9",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/HomeNowCard.tsx",
+      "sha256": "f6134112420b0d855940e4b9927e76bf20c6fc5b5049deb547a6e5b3fed4e1fd",
+      "git_blob_sha256": "fe45e221ba07dee792d28186accc1a7f91ae9a4eece8001503fa8da0b7f41283",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/PriorityMissionCard.tsx",
+      "sha256": "ee9af343cd6fbca3e83fed1eb63e6a236950b1b0141eefc91b0b7f0ff1e54253",
+      "git_blob_sha256": "983d9635116f7e5ab2e8b1dc172436162c4db18931fa3a1e4f2f15629851415e",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/PriorityMissionView.tsx",
+      "sha256": "4bb4df775a6361fe2cb0d96192d891cb54d87d488cf1e52d8bae16e2193a35fb",
+      "git_blob_sha256": "4bb4df775a6361fe2cb0d96192d891cb54d87d488cf1e52d8bae16e2193a35fb",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/ExperienceNativeModal.tsx",
+      "sha256": "3b42f81d212279d9a2a52a3200616194c482f4677ee061c11aae4ac01cf2df9e",
+      "git_blob_sha256": "86b494755efdb82f93bb4c9e49d3a9ede8a55dbc8318d98a59c138fd4d14abf2",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/ExperienceModal.tsx",
+      "sha256": "f1a6d6dd0ffa696a363eaca6e5dfa1b2ab7272764a72f16882bf789198fd8e83",
+      "git_blob_sha256": "335b55f26cab32c215814106187ddd762a7b725bb1d11a0fdb22b2fd96ad4075",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/theme/tokens.ts",
+      "sha256": "eb9bd4384104f92ff78455a75a84a3b8a3e51330dc3da1024adf677b00f7bc00",
+      "git_blob_sha256": "b890c132e84ded7a37860edb3a0d1bd01b5ec489c43a16da3922558ae7a37cb3",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "source_sha256",
+      "name": "src/features/routine/ui.tsx",
+      "sha256": "e31dad8e1ef9481222f906c84b16b46542787931158d20ea0dd7564fa2bbd6f3",
+      "git_blob_sha256": "d10f359941ee42be9310e40b72c38fee849f8b4cbc881e48638bd5f647694844",
+      "git_content_equal_after_lf_normalization": true
+    },
+    {
+      "group": "fixture_sha256",
+      "name": "App.js",
+      "sha256": "0a71c03c9f7d75783f827a99fbfc51135874851d44a71c8ce48bd8c6ede23711"
+    },
+    {
+      "group": "fixture_sha256",
+      "name": "metro.config.js",
+      "sha256": "161fe83aaebf0554330fa7bedab7e18bf84c4c6d66a94a7bc232231083738125"
+    },
+    {
+      "group": "fixture_sha256",
+      "name": "capture-final.cjs",
+      "sha256": "0460aca2fd602b002febd29c92c9c0f438f33611e29ec2be83b75d5aed8aaab1"
+    },
+    {
+      "group": "evidence_files",
+      "name": "recommend-dark-390.png",
+      "sha256": "8bc82b5cfcf5680af62906ff5bb622e31bff0db30f060eb0733c1b7ea5a5d2ec"
+    },
+    {
+      "group": "evidence_files",
+      "name": "recommend-light-390.png",
+      "sha256": "43150acdabdac77a1ce30dce4adaf48857e584021513bad5ff81f2f351c6a64c"
+    },
+    {
+      "group": "evidence_files",
+      "name": "picker-dark-390.png",
+      "sha256": "557abde020196667fa922b464b54ee2aff32bf6f335b96269f925a42f3b2341c"
+    },
+    {
+      "group": "evidence_files",
+      "name": "picker-save-failure-dark-390.png",
+      "sha256": "4f6062eb25b5612279f8c3fe1ed1f304542f7b7889df9929c2deead3a9ae269d"
+    },
+    {
+      "group": "evidence_files",
+      "name": "saved-after-reload-dark-390.png",
+      "sha256": "ba5ca3c1a62cf88b2b2962d252ae31694423eed7ff0633e0b6758cb0da947f12"
+    },
+    {
+      "group": "evidence_files",
+      "name": "result.json",
+      "sha256": "939261b41a05ed073e71298fbc46a2a690ecdf5449ffe18badcf22b9e218391f"
+    }
+  ],
+  "fresh_browser": false,
+  "directly_viewed_png_count": 5
+}

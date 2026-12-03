@@ -1,0 +1,120 @@
+{
+  "reviewed_commit": "686ee6446e21edc6f0a2ee6bb7aa13d70bc2bddf",
+  "verdict": "PASS_STATIC_SCREEN_CHANGE",
+  "scope": [
+    "17 species selector layout",
+    "390px visible layout",
+    "original square artwork aspect ratio",
+    "six approved non-turning motions displayed",
+    "rejected look_back excluded for C09/C15"
+  ],
+  "direct_ui_interaction_performed": false,
+  "direct_playback_verified_by_diana_this_review": false,
+  "static_screenshots_directly_viewed": true,
+  "june_first_review": {
+    "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\app-web-686ee644\\result.json",
+    "sha256": "7e7de1fac5af811b50fe1f9663c8efa71899f7b1de0a2f1339c1c4c7fac4669e",
+    "species": 17,
+    "motion_exact_hash_matches": 6,
+    "errors": [],
+    "verdict": "PASS_WEB_CHANGED_SCOPE",
+    "review_document_sha256": "5c4399e0f17e6f2837de6ef242a4be505ccad3a1d1d07e08005144523536cf5f"
+  },
+  "implementation_runtime_evidence": {
+    "path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\result.json",
+    "sha256": "66c1d0598a23c28502d8111da9ecd0b57a3874248d9a0cafb107b59226673d59",
+    "reported_moving": 6,
+    "reported_reload_selection": "C17",
+    "reported_overflow": false
+  },
+  "evidence": [
+    {
+      "file": "selected-elephant-390.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\selected-elephant-390.png",
+      "sha256": "c146439351a9a4b9a996ad65614b8aca12866efa0e7f2daff34dd454f3ae3080"
+    },
+    {
+      "file": "C09-wave.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C09-wave.png",
+      "sha256": "3b5aea26be7c9dfa23de349728957d657b5dff013d198c7ae18bdfdf468681b9"
+    },
+    {
+      "file": "C09-cheer.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C09-cheer.png",
+      "sha256": "2852e410493aa464523e58560d6b289ad7b09dd14fe24b7e6cbe6e7e962a3879"
+    },
+    {
+      "file": "C09-lie_down.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C09-lie_down.png",
+      "sha256": "e8b73af022e2ad62a49c9eefd6cb27c9e8892676bd0003123717b42c8ac8c5b9"
+    },
+    {
+      "file": "C15-wave.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C15-wave.png",
+      "sha256": "2acde8a76d29ab038e9b643dff8aac2788fe3ccd7643c16abfe90883d5ceed77"
+    },
+    {
+      "file": "C15-cheer.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C15-cheer.png",
+      "sha256": "04dcf1058605c94d20f2d6679a09b78f2023a505d8ab20b621a8b6364b600475"
+    },
+    {
+      "file": "C15-lie_down.png",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\C15-lie_down.png",
+      "sha256": "5fd82484ead013f92d25c95f7141c698809d827ddc192eedd32ccb0ea5e52796"
+    },
+    {
+      "file": "result.json",
+      "source": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\.expo\\approved-friends-web\\result.json",
+      "sha256": "66c1d0598a23c28502d8111da9ecd0b57a3874248d9a0cafb107b59226673d59"
+    }
+  ],
+  "registered_approved_motions": [
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04"
+    },
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "cheer",
+      "sha256": "c58492db4b7c3adc1b683ccff39ab0eb303423cfca5dd2b394a3d1f5dfe31423"
+    },
+    {
+      "id": "C09",
+      "animal": "alpaca",
+      "action": "lie_down",
+      "sha256": "7e0315effe7fd4cc4f8a08ca4ed3177410141a2b5ab87c0f56c406c73645f8e5"
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61"
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "cheer",
+      "sha256": "02953b1ab42360e28cd7eae3f437ef8cebfdc8c099ead956c2e10e370c64bd41"
+    },
+    {
+      "id": "C15",
+      "animal": "koala",
+      "action": "lie_down",
+      "sha256": "13cd68c0247406595c5f812ce6f380c44451e739ba7e5b2f00caaf393aa864cd"
+    }
+  ],
+  "native_iphone_verified": false,
+  "limitations": [
+    "Diana did not operate browser UI or directly retest runtime/selection/rehydration",
+    "static captures do not prove continuous playback or native iPhone behavior",
+    "390px full-page layout evidence plus crop snapshots only",
+    "no merge push build or app/source writes performed"
+  ],
+  "C17_mouth_P2": "resolved exact b2072b2f narrow visual review; see ELEPHANT-MOUTH-b2072b2f-VERDICT.json",
+  "observed_exit_HEAD": "6d40aec58ce01a2c8e3b9a71b2935c4ddc70cda9",
+  "later_commit_not_covered_by_this_static_verdict": true
+}

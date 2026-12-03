@@ -1,0 +1,40 @@
+{
+  "checks": [
+    {
+      "name": "embedded no duplicate bars",
+      "pass": true
+    },
+    {
+      "name": "embedded full390x844",
+      "pass": true
+    },
+    {
+      "name": "no autoplay",
+      "pass": true
+    },
+    {
+      "name": "shared n2-09 actualplay",
+      "pass": true
+    },
+    {
+      "name": "native dropdown1.25 actualrate",
+      "pass": true
+    },
+    {
+      "name": "current segment highlighted and visible",
+      "pass": true
+    },
+    {
+      "name": "meaning remains optin",
+      "pass": true
+    },
+    {
+      "name": "errors0",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "slotReturned": true,
+  "source": "shared sample-data.js",
+  "scope": "Own A embedded and active-segment followup only"
+}

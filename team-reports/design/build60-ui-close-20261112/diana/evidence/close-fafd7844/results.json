@@ -1,0 +1,260 @@
+{
+  "checks": 63,
+  "passed": 63,
+  "checks_detail": [
+    {
+      "pass": true,
+      "name": "header/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "header/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "header/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "light existing close header suppresses duplicate back"
+    },
+    {
+      "pass": true,
+      "name": "header/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "action/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "action/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "action/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "light no large raised X"
+    },
+    {
+      "pass": true,
+      "name": "action/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "sheet/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "sheet/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "sheet/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "sheet/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "overlay/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "overlay/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "overlay/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "overlay/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "camera/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "camera/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "camera/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "camera/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "clock/light compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "clock/light no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "clock/light no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "clock/light original callback"
+    },
+    {
+      "pass": true,
+      "name": "light adjust close target"
+    },
+    {
+      "pass": true,
+      "name": "light adjust closes local panel only"
+    },
+    {
+      "pass": true,
+      "name": "light clock remains"
+    },
+    {
+      "pass": true,
+      "name": "header/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "header/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "header/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "dark existing close header suppresses duplicate back"
+    },
+    {
+      "pass": true,
+      "name": "header/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "action/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "action/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "action/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "dark no large raised X"
+    },
+    {
+      "pass": true,
+      "name": "action/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "sheet/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "sheet/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "sheet/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "sheet/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "overlay/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "overlay/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "overlay/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "overlay/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "camera/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "camera/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "camera/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "camera/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "clock/dark compact44 target"
+    },
+    {
+      "pass": true,
+      "name": "clock/dark no visible close text"
+    },
+    {
+      "pass": true,
+      "name": "clock/dark no page overflow"
+    },
+    {
+      "pass": true,
+      "name": "clock/dark original callback"
+    },
+    {
+      "pass": true,
+      "name": "dark adjust close target"
+    },
+    {
+      "pass": true,
+      "name": "dark adjust closes local panel only"
+    },
+    {
+      "pass": true,
+      "name": "dark clock remains"
+    },
+    {
+      "pass": true,
+      "name": "header disabled/busy native semantics"
+    },
+    {
+      "pass": true,
+      "name": "header disabled no callback"
+    },
+    {
+      "pass": true,
+      "name": "action disabled/busy native semantics"
+    },
+    {
+      "pass": true,
+      "name": "action disabled no callback"
+    },
+    {
+      "pass": true,
+      "name": "busy accessible state"
+    }
+  ],
+  "errors": [],
+  "scope": "Actual ui/CloseControl/ExperienceOverlay/CameraScreen/FocusClock sources with existing RN-web dependencies. OS camera/storage/timer model/menu/mascot/native-modal boundary are mocked. No native lifecycle or physical iPhone claim."
+}

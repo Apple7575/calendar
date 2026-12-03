@@ -1,0 +1,347 @@
+{
+  "date": "2026-11-12",
+  "phase": "build60 narrow UI closeout",
+  "reviewed_by": "diana",
+  "final_ready_count": 8,
+  "pending_current_evidence": [],
+  "rows": [
+    {
+      "candidate": "wallet",
+      "candidate_sha": "d0cd1899a0cf49a402b321ec51a96284d6dd98f1",
+      "branch": "feature/paul-gate-wallet-state-20261111",
+      "status": "PASS_UI_SYNTHETIC_LEAF_SCOPE",
+      "june_first_review": "PASS_WEB_SYNTHETIC_LEAF",
+      "scope_only": true,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "evidence": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\REVIEW.md",
+          "sha256": "42066c5717991a95757cf42b38c551ee92a84ddcac4ada87b468fef73e1756fc"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\independent-result.json",
+          "sha256": "5c52982cb98100dae6526abe508fcf1f5a0decff636abd141b8fee401c3ac9ee"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\gate30-dark.png",
+          "sha256": "bfc53d595ea2a81af6c74d93182f0fdae24a5986282de00ef3d0a5b6538e0a3b",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\unknown0-light.png",
+          "sha256": "1adf2e58011be587dfb556bee22d7b8243784ccbcc99d0556c7928cc35e77ab4",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\unknown0-dark.png",
+          "sha256": "b35c4f17466b092d9d65591dc24ff73cb4c6f64cfb211bf40c0d50dd39d6f4bc",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\localPriority-light.png",
+          "sha256": "e017309ae5af6df61f168940ff6f4a5e6d90218e1296a1ff77b47cad99b1526e",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\localPriority-dark.png",
+          "sha256": "3686c4a4be5d278103b18845b00e3bec8d14ca4f0318899c200a248b8d8283aa",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\unexplained60-light.png",
+          "sha256": "c3e1c83e6ef02fe7b1a5ea2cc28f55a382114015806e14d306769eac366fc1be",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\unexplained60-dark.png",
+          "sha256": "f90d207d3c72635be042a28949d44c4189d0ee628567deea75bd44db6200fda4",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\recorded50-light.png",
+          "sha256": "40da237aaecd3e45d1b15cbea466bb2965279ff7324b1a086269cbf88cea62b9",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\wallet-d0cd1899\\recorded50-dark.png",
+          "sha256": "065f9f3ad931c16295aee691d56b821a10d55c627bbf1c1ac6849021c32e174f",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\review-fixtures\\gate-wallet-d0cd1899\\evidence\\gate30-light-390.png",
+          "sha256": "fe434f7a57a62587d3e128e16210b59790ee574d11e52622a01ea65694a89769",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\review-fixtures\\gate-wallet-d0cd1899\\evidence\\result.json",
+          "sha256": "426469a76bc3f07d784d977a9895c49b3644b251f9edce42c0d906a98b7a16a4",
+          "author_exact_candidate_provenance_for_existing_light_frame": true
+        }
+      ],
+      "notes": [
+        "June gate30-light PNG blank at capture; valid existing exact-candidate author gate30 light evidence reused, no new renderer or app defect asserted.",
+        "Money/ledger, actual shield and toggle persistence are separate."
+      ]
+    },
+    {
+      "candidate": "tab",
+      "candidate_sha": "ff5e083de6aa7359986555472ae7e9df23e39d36",
+      "branch": "feature/paul-tab-response-20261111",
+      "status": "PASS_UI_CHANGED_SCOPE_WITH_MINOR_NOTE",
+      "june_first_review": "PASS_WEB_CHANGED_SCOPE_WITH_MINOR_NOTE",
+      "scope_only": true,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "evidence": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\tab-response-ff5e083-followup\\REVIEW.md",
+          "sha256": "52e09b87cbfd9a6851dafef06a3bf55f441ad817c2157871c4d3eca2f0827081"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\tab-response-ff5e083-followup\\result.json",
+          "sha256": "74f54e33630aa49ff3caa83810f1b75f6065a1c08616116992fea87ce966160b"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\tab-response-ff5e083-followup\\loading-explicit-390.png",
+          "sha256": "ee158bd1506e36543b8b59ce357e5f303916864d01869a96d6bef9ffdfdb7a7d",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\tab-response-ff5e083-followup\\stack-blur-no-loading-390.png",
+          "sha256": "093e6d387fa2f5adf2e818953db8869e76a41336b05b265ea342516e7d2e37bf",
+          "directly_viewed_png": true
+        }
+      ],
+      "notes": [
+        "Existing about1second entry greeting overlap on top summary remains a minor unchanged note, not newly resolved.",
+        "Old characters/fit in this fixture are outside scope."
+      ]
+    },
+    {
+      "candidate": "gate",
+      "candidate_sha": "81de9a555d82e34a7f59a6ba1be1812de05dde4d",
+      "branch": "feature/leo-gate-words-ux-10s",
+      "status": "PASS_LAYOUT_SOURCE_COMPARE_ONLY",
+      "june_first_review": "PASS_LAYOUT_SOURCE_COMPARE_ONLY",
+      "scope_only": true,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "evidence": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\REVIEW.md",
+          "sha256": "37af3ff9e7deda56be8eddfd334574db9e000620a725544809b9146fecb4bde4"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\web-result.json",
+          "sha256": "971d99ef62421ab408a5ad540dae7b98339014ad76966be36a63bdeb25bc8605"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\dark-390-100-front.png",
+          "sha256": "c443803a7a3917097269e1cd92958672904dbda99f11f4ddc0a61d68666ffe96",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\dark-390-100-back.png",
+          "sha256": "581e7bafb90570a38a71e3f75379ecf9c3e2e4271b3ddb7b43f626f6255a9b27",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\dark-320-200-word-scrolled.png",
+          "sha256": "aa2addb1ef329337dd4d14a600aff75b5c731d15ce1e141148fff8fc9cae7998",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\gate-c7e3d787\\dark-320-200-last.png",
+          "sha256": "7d0e38286f469b9b35399df1a3643d8234ff49df64ff3744926722c7bdcbef9c",
+          "directly_viewed_png": true
+        }
+      ],
+      "notes": [
+        "Actual viewed PNGs are baseline c7e3, not newly captured81de.",
+        "Final render subtree equivalent after one condition-name normalization; no first-commit AX/native or P2 regression test rerun.",
+        "Ian exact81de code P2 PASS is separate static evidence."
+      ]
+    },
+    {
+      "candidate": "commute",
+      "candidate_sha": "5f52501512f16858942b8bddfc1d41e46a736d4a",
+      "branch": "feature/paul-commute-radio-controls-20261111",
+      "status": "PASS_UI_LEAF_SCOPE",
+      "june_first_review": "PASS_WEB_LEAF",
+      "scope_only": true,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "evidence": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\commute-5f525015\\REVIEW.md",
+          "sha256": "4ab0351af43e99113c6e948a4e52ee116d1e956995b118aeadb0bd98ebb7debb"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\commute-5f525015\\result.json",
+          "sha256": "13f39916d595d3bcb361620aff216bf3077a43e972ccef92ef11ccf044cad96d"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\commute-5f525015\\controls-390.png",
+          "sha256": "ebe21e043c9eaa016a19d515af130e7e052816e95107a1762f3f4f490b9a12db",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\commute-5f525015\\playing-390.png",
+          "sha256": "fc1e5ef2bb686deccf54d1a998587fa549cefbb5e91e8da6df5167a27e93b018",
+          "directly_viewed_png": true
+        }
+      ],
+      "notes": [
+        "Real media clock/pause evidence belongs to June existing synthetic fixture; no physical speaker, background or lockscreen verification."
+      ]
+    },
+    {
+      "candidate": "longradio",
+      "candidate_sha": "764c9d04f75fd2e09184c027f00d3466aa49351c",
+      "branch": "feature/sophie-longradio-selection-20261111",
+      "status": "PASS_UI_LEAF_SCOPE",
+      "june_first_review": "PASS_WEB_LEAF",
+      "scope_only": true,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "evidence": [
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\REVIEW.md",
+          "sha256": "a6877a7272dd896247b17af66d6eee7d757a7577837136cc10484480f5e9c656"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\result.json",
+          "sha256": "47c34718da5c7e120013239f609fb7d19caac81f26a90cb2e274abb84c087dfc"
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\light-transcript-390.png",
+          "sha256": "aadad8040631e0b540481a97b2e93e32e1200c262ddd89b5ff139a5f47d55562",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\dark-transcript-390.png",
+          "sha256": "379204e00ad07ca4cf08ed7e01ec9302afbc8963a9ece1ee7dc8ed4098e3ca60",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\dark-preview-390.png",
+          "sha256": "270b2de622d65c186fd1a3ab57567eeef5b4d656f1a51e5aa04e54f98fcc7a2c",
+          "directly_viewed_png": true
+        },
+        {
+          "path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\longradio-764c9d04\\dark-preview-web-font160.png",
+          "sha256": "a987cc1e3366198539591104f77fec8eabf52e6990a85b0fb218b27918ff163c",
+          "directly_viewed_png": true
+        }
+      ],
+      "notes": [
+        "Selection/save evidence is isolated priorityDemo storage only; no actual N2 WIP integration or native selection/keyboard verification."
+      ]
+    },
+    {
+      "candidate": "home",
+      "candidate_sha": "fff3fe02345d9492554628b14f79a41ded4254a1",
+      "branch": "feature/paul-home-bookmarks-integration-20261112",
+      "status": "PASS_STATIC_CURRENT_HOME_FLOW_SCOPE",
+      "june_first_review": "PASS_STATIC_CURRENT_HOME_FLOW_SCOPE",
+      "scope_only": true,
+      "prior_pending_sha": "650a82a9168764a7d44c6dc5f326e26a828dca78",
+      "prior_pending_resolved_by_current_integration_evidence": true,
+      "directly_viewed_png_count": 5,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "whole_app_approved": false,
+      "evidence": {
+        "recommend-dark-390.png": "8bc82b5cfcf5680af62906ff5bb622e31bff0db30f060eb0733c1b7ea5a5d2ec",
+        "recommend-light-390.png": "43150acdabdac77a1ce30dce4adaf48857e584021513bad5ff81f2f351c6a64c",
+        "picker-dark-390.png": "557abde020196667fa922b464b54ee2aff32bf6f335b96269f925a42f3b2341c",
+        "picker-save-failure-dark-390.png": "4f6062eb25b5612279f8c3fe1ed1f304542f7b7889df9929c2deead3a9ae269d",
+        "saved-after-reload-dark-390.png": "ba5ca3c1a62cf88b2b2962d252ae31694423eed7ff0633e0b6758cb0da947f12",
+        "result.json": "939261b41a05ed073e71298fbc46a2a690ecdf5449ffe18badcf22b9e218391f"
+      },
+      "hash_validation": "evidence/home-fff3fe02/diana-hash-check.json",
+      "limits": [
+        "Public fake in-memory routine context/storage with real ExperienceNativeModalHost import; native lifecycle unverified.",
+        "Cancel/failure/retry/reload evidence is owner-provided, not Diana UI execution.",
+        "390 light/dark static review only; current integration large text, VoiceOver, native phone, real controller execution unverified.",
+        "Code6tests/tsc are owner-reported; money/source approval remains independent."
+      ]
+    },
+    {
+      "candidate": "records",
+      "candidate_sha": "30798e11de28f3094b56fb40a31b3ba7033e4d09",
+      "branch": "feature/paul-records-tabs-annual-20261111",
+      "status": "PASS_STATIC_CURRENT_RECORDS_UI_SCOPE",
+      "june_first_review": "PASS_STATIC_CURRENT_RECORDS_UI_SCOPE",
+      "scope_only": true,
+      "directly_viewed_png_count": 6,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "whole_app_approved": false,
+      "head_clean": true,
+      "hash_validation": "evidence/records-30798e11/diana-hash-check.json",
+      "evidence_sha256": {
+        "activity-light-390.png": "88ddceafb45901ea74c16aee84e00fd50b7e000944898a5eedadfb1dc6c523c9",
+        "diary-light-390.png": "855954ea36451f8b649c2b3fed3db9b7ea48f4ad54d05fcc92386d19d1908762",
+        "results.json": "cab58a73e585eea4cbbbe95736fdde49385b6c1bf4dd2195ee76e3eec484ecce",
+        "source-hashes.json": "1c0b0968951d91004162f386ef0fdd92e49cf21d6a5530145aabf38865a4560d",
+        "year-dark-390.png": "3fc67ef27b846e56cd7933ab658bb210d6b20a5d1083431b260db36c3d5e6d21",
+        "year-font2-390.png": "c7fefeed621fb9f18c29185c1017aab80fc3b5a06f5310722d8672a4ce599427",
+        "year-light-320.png": "514c993aaca6e3e926d433d5937d7d3f562705c23cfebbd2684d9f58141321e9",
+        "year-light-390.png": "146b81cec6b0322487193d3a845099d2378f73b976236980eaeaf63ff0d83a46"
+      },
+      "source_review_attribution": {
+        "reviewer": "Paul subordinate money_storage_audit agent",
+        "mode": "read-only",
+        "pass_reported_by": "Paul",
+        "actual_employee_Ada_30798_approval_received": false,
+        "june_not_substituting_code_or_money_review": true
+      },
+      "limits": [
+        "Fake Routine/diary; existing calendar/album/timeline leaves stubbed.",
+        "Owner 69 web checks, model7, tsc0 and diffcheck0 are supplied evidence, not Diana execution.",
+        "2x text approximation only; no native DynamicType/VoiceOver/iPhone/full-app navigation or real storage validation.",
+        "Annual word responses and all completed focus sessions use approved data contract; source aggregation approval remains separate."
+      ]
+    },
+    {
+      "candidate": "longradio-n2-followup",
+      "candidate_sha": "ff7ee37fa8ccf4253d589def884c67e9d2cb7120",
+      "branch": "feature/sophie-longradio-n2-integration-20261112",
+      "status": "PASS_STATIC_CURRENT_N2_LONG_SEGMENT_SHEET_SCOPE",
+      "june_first_review": "PASS_STATIC_CURRENT_N2_LONG_SEGMENT_SHEET_SCOPE",
+      "scope_only": true,
+      "directly_viewed_png_count": 7,
+      "new_browser_or_capture": false,
+      "native_iphone_verified": false,
+      "whole_app_approved": false,
+      "evidence_sha256": {
+        "final-light-capture.png": "8724cd9cd7eb02cfe09eac2f63ccdec78acd9dfbf1355f58138b05267c97d0a9",
+        "final-light-preview.png": "6d08596f832fb1cd64f466515b098c509e1c9c9448d429445c6be45fe4dfe9e1",
+        "final-light-dismissed.png": "040b68070f8969d53217e1b8d8e8d916a996e9d41bc957d80c64727934477379",
+        "final-dark-capture.png": "6fda0032d2b8b86534da326888418df37946b7a6a1f9f441d5dcb27c4a65ab97",
+        "final-dark-failed.png": "5f5220aef24ff14123b31138324a2192a99abcb064247f3c4530e63bfe03a0e7",
+        "final-dark-saved.png": "7a9b08afa8521b15c5383ecfcb6450ba124ef28a37fa55086ae6053fbfed30c4",
+        "final-dark-dismissed.png": "8fd97658f56e978a197ab7e74e23c721105f7765c0390891e9e1078bc6f995d7",
+        "final-result.json": "a2c7ebf749973d2391a9ff082fc8b3ab56479cde3e7bcfebfeba6338bf073333"
+      },
+      "hash_validation": "evidence/longradio-n2-ff7ee37f/diana-hash-check.json",
+      "independent_code_storage_reviews": "Felix P2 and Ada exact ff7 storage PASS provided by Paul, separate from visual verdict",
+      "limits": [
+        "fake web-n2-demo and scoped storage failure only",
+        "iPhone selection/keyboard/VoiceOver/native modal lifecycle not verified",
+        "full app/navigation/real audio not verified",
+        "Owner final15 read, not reexecuted. Old selector-failure history remains separate.",
+        "Failed-state still directly shows retry and edit; cancel reachability relies on owner interaction evidence, not this still."
+      ]
+    }
+  ],
+  "new_design_work": false,
+  "new_metro_browser_tests_build_merge": false,
+  "app_source_modified": false,
+  "whole_app_approved": false,
+  "build_and_integration_owner": "root",
+  "native_iphone_verified": false,
+  "june_source_evidence_hashes_verified_count": 10
+}

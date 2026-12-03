@@ -1,0 +1,36 @@
+{
+  "candidate_sha": "7ad4d4a2cb0613a5cfcfac7031cb7146a8245f28",
+  "status": "PASS_STATIC_CURRENT_JOIN_CURVE_SCOPE",
+  "prior_revise": "REVISE_JOIN_CURVE_ONLY",
+  "prior_revise_resolved_for_this_sha": true,
+  "june_first_pass_confirmed": true,
+  "head_clean": true,
+  "source_checks": [
+    {
+      "path": "src/features/routine/HomeBookmarkCard.tsx",
+      "sha256": "a84243fd12bbe07774c22effc250924a906ee439b0f3484e2c451fc08b34c350",
+      "git_content_lf_normalized_equal": true
+    },
+    {
+      "path": "src/features/routine/HomeBookmarkSelectedSurface.tsx",
+      "sha256": "9f19015b5c07f2c5c8e32316b5bad1bbf5267e52e044e5509d343b72406bc702",
+      "git_content_lf_normalized_equal": true
+    }
+  ],
+  "directly_viewed_pngs": 10,
+  "evidence_sha256": {
+    "card-recommend-dark-390.png": "fb0ade7fd6b15d41da6f02791c63e81f5358ba38aff397a945d650a0317f7412",
+    "card-recommend-light-390.png": "3bed3804a3c26a4fdfa26b69fe03b42b968227f4621b92aa9339cf051f166535",
+    "card-radio-dark-390.png": "97e8b0238917e98e227c1f48cf81243d2c5572d2eda9016b267c3f83981ae852",
+    "card-radio-light-390.png": "91f3f1ea28ac635215d56376f3d767f3fa2e4ecf2fbd4327bc724014042d8b89",
+    "card-radio-middle-dark-390.png": "f251c180ecee0294fe3daa0ec23b7bc2ebd36994b2b587b5c0bcc382e512c1a8",
+    "card-radio-middle-light-390.png": "c62690f4df9224e675fd68cb4d2cc2a8dd80e8694ce33dd32e44460fa283c91c",
+    "card-focus-last-dark-390.png": "143dc51c92b25d2b058f7bbd767d463fa00ff964588a2076ee972730f28f71a4",
+    "card-focus-last-light-390.png": "4c4ec36147641a70d983bb5c257b0fa959ab2ffa970fd0bbfbc9a6310b2ff1d9",
+    "full-radio-dark-390.png": "7a11c4f00e08b7e916ac36edbe443dcfeace2a9a65d91d0e6e505e7e7ada81e3",
+    "full-recommend-light-390.png": "49f05aac545968370663f364d0bfe0c020267531492d03ae636690706eb9aab0",
+    "results.json": "a172ed23290484c298b81cc8e3aa7b83f0118eb9edf75345e88b5bb1b6feead2"
+  },
+  "new_tests_or_render": false,
+  "native_iphone_verified": false
+}

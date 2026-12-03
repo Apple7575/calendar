@@ -1,0 +1,17 @@
+{
+  "animal": "koala",
+  "action": "cheer",
+  "revision": "NON_TURNING_BATCH01",
+  "source_wave_approved_sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61",
+  "outputs": [
+    {
+      "action": "cheer",
+      "file": "koala_cheer.json",
+      "bytes": 29732,
+      "sha256": "02953b1ab42360e28cd7eae3f437ef8cebfdc8c099ead956c2e10e370c64bd41"
+    }
+  ],
+  "native_iphone_verified": false,
+  "visual_status": "PENDING_REVIEW",
+  "method": "Approved fixed rounded arm paths and shoulder pivots, independent hands/feet or mouth/eyelids. No look-back morph, no view turn."
+}

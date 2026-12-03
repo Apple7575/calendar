@@ -1,0 +1,152 @@
+{
+  "phase": "playback",
+  "player": "C:/Users/SSAFY/orca/projects/routine/calendar/node_modules/lottie-web/build/player/lottie.min.js",
+  "player_sha256": "2eb762973aec914d981f426123040bfac9d26217239605e225ddc7cee17618ac",
+  "started": "2026-11-11T05:21:24.378Z",
+  "native_iphone_verified": false,
+  "assets": [
+    {
+      "animal": "alpaca",
+      "action": "wave",
+      "sha256": "a0841591a553d6331972edd18d78d285b9eb6232a8c062940368fca70d836c04",
+      "frames": [
+        {
+          "elapsed_ms": 429.1000000014901,
+          "frame": 12.747000000000002,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 864.6000000014901,
+          "frame": 25.997999999999998,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1425.3000000044703,
+          "frame": 42.74699999999997,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1852,
+          "frame": 55.49699999999996,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2334.2000000029802,
+          "frame": 9.995999999999961,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2759,
+          "frame": 22.745999999999956,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3252.89999999851,
+          "frame": 37.49699999999996,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3677.2000000029802,
+          "frame": 50.24999999999989,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4189,
+          "frame": 5.7449999999998855,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4616.10000000149,
+          "frame": 18.497999999999873,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5108.20000000298,
+          "frame": 33.245999999999874,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5531.89999999851,
+          "frame": 45.99899999999977,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r4-wave-review\\playback\\video\\page@1d254d71483bf58a60cc85d4a7cd99d6.webm",
+      "actual_playback": true
+    },
+    {
+      "animal": "koala",
+      "action": "wave",
+      "sha256": "38cc08fb430fa74518a7d63cb4cc24240d53fe5bf789a08832ee94f4a3551b61",
+      "frames": [
+        {
+          "elapsed_ms": 425.19999999552965,
+          "frame": 12.741000000000001,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 848,
+          "frame": 25.244999999999997,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1379.8999999985099,
+          "frame": 41.24399999999996,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 1802.3999999985099,
+          "frame": 53.99999999999991,
+          "loops": 0
+        },
+        {
+          "elapsed_ms": 2302.2999999970198,
+          "frame": 8.999999999999886,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 2736.5,
+          "frame": 21.992999999999874,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3218.5,
+          "frame": 36.50099999999985,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 3645.0999999940395,
+          "frame": 49.24499999999987,
+          "loops": 1
+        },
+        {
+          "elapsed_ms": 4144.89999999851,
+          "frame": 4.241999999999855,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 4570.29999999702,
+          "frame": 16.997999999999877,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5205.69999999553,
+          "frame": 35.999999999999865,
+          "loops": 2
+        },
+        {
+          "elapsed_ms": 5637.0999999940395,
+          "frame": 48.99299999999982,
+          "loops": 2
+        }
+      ],
+      "actual_loop_count": 2,
+      "video": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r4-wave-review\\playback\\video\\page@e0d6fef761ae82b72098a08f1402ee1c.webm",
+      "actual_playback": true
+    }
+  ],
+  "errors": [],
+  "visual_pass": false,
+  "render_completed": true
+}

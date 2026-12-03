@@ -1,0 +1,140 @@
+{
+  "revision": "R3_STATIC_ONLY",
+  "verified_by": "diana",
+  "observed_at_utc": "2026-11-11T04:49:56.217774+00:00",
+  "static_pass_count": 12,
+  "june_verdict_sha256": "f37c3738da6d63b91040d1a5addd7c9926ca4c8bc013fe6aec8293a3436aac49",
+  "rows": [
+    {
+      "animal": "alpaca",
+      "pose": "front",
+      "sha256": "5634c8ec5ef2fcb2ac7818c651874f8ea4b33978be4098ca9b82bb1e2818dadc",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_front.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "raised_arm",
+      "sha256": "190a5f2e59a574e0eb9795d4510b6760b3a163b7625eb6c02f19aefe5a753363",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_raised_arm.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "support",
+      "sha256": "1ecca0ee29526864d6c280a26c9c9db5f91a0913cd287134b4c95f5a480080cd",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_support.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "prone",
+      "sha256": "277091b25ef988f560992fdc69b7888cae9e41818cc1326d51f108182c961f3a",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_prone.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "quarter",
+      "sha256": "352134f2bddf03f8a6ca1a34742b4fd888cf1dbe75022ce6cef299b8f1d7aa59",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_quarter.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "alpaca",
+      "pose": "side",
+      "sha256": "136ede158b8d24e8576bb02f70ae1944bd4d9aab70452ff26f1eccf94ab52d20",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\alpaca\\svg\\alpaca_side.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "front",
+      "sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_front.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "raised_arm",
+      "sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_raised_arm.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "support",
+      "sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_support.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "prone",
+      "sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_prone.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "quarter",
+      "sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_quarter.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    },
+    {
+      "animal": "koala",
+      "pose": "side",
+      "sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "snapshot": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\r3-static-review\\koala\\svg\\koala_side.svg",
+      "june": "PASS_STATIC",
+      "diana": "PASS_STATIC",
+      "animation_visual_pass": false
+    }
+  ],
+  "findings": {
+    "front": "승인 기본형의 얼굴·귀·몸통 인상을 유지해요.",
+    "raised_arm": "가는 막대 대신 둥근 닫힌 팔과 손끝이 있고 어깨가 몸통에 겹쳐요. U자 폭47px와 면 지름48px의 비율만으로 동일성을 판정하지 않았어요.",
+    "support": "목·가슴이 연결되고 팔꿈치/손목 경계와 둥근 발바닥이 보여요. 완전 엎드림보다 가슴이 높아 지지 자세로 읽혀요. 96px에서는 경계가 약해 전이 중 유지 확인이 필요해요.",
+    "prone": "머리·목·가슴·배가 이어지고 앞발과 접힌 뒷다리가 바닥과 맞닿아요. 삼각 앞발이나 뜬 꼬리가 보이지 않아요.",
+    "quarter": "먼 팔은 몸통 뒤로 가려져 뒤쪽 혹이 사라졌어요. 가까운 팔·얼굴은 읽히며 분리 파편이 없어요.",
+    "side": "한 눈·가까운 귀와 코의 가림이 읽혀요. 알파카 긴 귀와 분홍 안쪽이 보이고 귀 뿌리가 머리에 이어져요. 먼 귀·팔은 실제 표시본에 남기지 않아요."
+  },
+  "transition_rework_authorized": true,
+  "authorized_animals": [
+    "alpaca",
+    "koala"
+  ],
+  "authorized_actions": [
+    "wave",
+    "lie_down",
+    "look_back"
+  ],
+  "authorization_scope": "Rework transitions between reviewed static poses for existing six pilots only; review every integer frame and actual normal playback next. No mass production, no additional actions or animals.",
+  "animation_visual_pass_count": 0,
+  "production_30_authorized": false,
+  "representative_final_delivery_authorized": false,
+  "native_iphone_verified": false
+}

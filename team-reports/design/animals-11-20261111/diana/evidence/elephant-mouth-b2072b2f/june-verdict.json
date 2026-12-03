@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-11",
+  "animal": "elephant",
+  "scope": "P2 mouth-position-only visual first review",
+  "june": "PASS_NARROW_MOUTH_VISUAL",
+  "diana": "PENDING_FINAL",
+  "sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583",
+  "snapshot": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\elephant-mouth-p2-b2072b2f\\elephant_after.json",
+  "maker_json_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11\\elephant\\revisions\\mouth-face-r1\\elephant_after.json",
+  "before_sha256": "1da0f8d3b92e65287192b46e5c8cfcea3dd445a2d812a7ac0330cce8bcc71b48",
+  "app_runtime_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\paul\\character-integration-20261111\\assets\\animals\\runtime\\C17\\elephant_idle.json",
+  "app_same_sha256": "b2072b2fea9aa9a04dcb937063ee99abc14ee8ed37b01e9084d1ee4219ef5583",
+  "changed_layer_indices": [
+    0
+  ],
+  "changed_layer_names": [
+    "SMILE / face below trunk root, clear of trunk"
+  ],
+  "all_non_mouth_data_identical": true,
+  "mouth_transform_and_style_unchanged": true,
+  "only_mouth_shape_and_descriptive_layer_name_changed": true,
+  "visual_png_frames_checked": [
+    0,
+    16,
+    32,
+    48
+  ],
+  "independent_render_frames": [
+    0,
+    15,
+    30,
+    44,
+    59
+  ],
+  "native_iphone_verified": false,
+  "app_files_modified": false
+}

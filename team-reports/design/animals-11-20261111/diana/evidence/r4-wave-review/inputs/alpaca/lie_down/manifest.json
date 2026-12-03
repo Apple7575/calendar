@@ -1,0 +1,968 @@
+{
+  "animal": "alpaca",
+  "action": "lie_down",
+  "revision": "R4",
+  "static_approval_sha256": "879452d6c24bbd31bca71a3eb34fb5336950b7df09785b5a1a9ae24045edc6a8",
+  "outputs": [
+    {
+      "action": "lie_down",
+      "file": "alpaca_lie_down.json",
+      "bytes": 194934,
+      "sha256": "392031806eed5d4e28f2f80ea1289c6157ca0adfa553bba3aca9fb980ac629a1"
+    }
+  ],
+  "anatomical_mapping": [
+    {
+      "part_id": "amber iris:far/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 81,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "amber iris:near/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "cream tail tip",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 0,
+      "anatomical_band_segment_counts": [
+        11
+      ],
+      "source_vertices": {
+        "front": 11,
+        "support": 11,
+        "prone": 11
+      },
+      "mapped_vertices": 11,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "dark pupil:far/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 82,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "dark pupil:far/.1.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 82,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "dark pupil:far/.2.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 82,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "dark pupil:near/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far closed support arm/",
+      "present_in": [
+        "support",
+        "prone"
+      ],
+      "draw_slot": 45,
+      "anatomical_band_segment_counts": [
+        9
+      ],
+      "source_vertices": {
+        "support": 9,
+        "prone": 7
+      },
+      "mapped_vertices": 9,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far hind foot",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 10,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far rounded grounded paw crease/",
+      "present_in": [
+        "support",
+        "prone"
+      ],
+      "draw_slot": 50,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far support inner forearm boundary/",
+      "present_in": [
+        "support"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "support": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far support outer elbow wrist boundary/",
+      "present_in": [
+        "support"
+      ],
+      "draw_slot": 50,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "support": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "far tucked forearm/.0",
+      "present_in": [
+        "front"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "front": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "folded hock crease/",
+      "present_in": [
+        "prone"
+      ],
+      "draw_slot": 40,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "prone": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "head",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 60,
+      "anatomical_band_segment_counts": [
+        6,
+        8,
+        8,
+        5,
+        5,
+        7
+      ],
+      "source_vertices": {
+        "front": 39,
+        "support": 39,
+        "prone": 39
+      },
+      "mapped_vertices": 39,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "left peach inner ear/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "left smiling mouth curve/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 90,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "front": 2,
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "left tall alpaca ear/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "left tucked forearm/.0",
+      "present_in": [
+        "front"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "front": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "near closed support arm/",
+      "present_in": [
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        9
+      ],
+      "source_vertices": {
+        "support": 9,
+        "prone": 7
+      },
+      "mapped_vertices": 9,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "near folded closed hind leg/",
+      "present_in": [
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        5
+      ],
+      "source_vertices": {
+        "prone": 5
+      },
+      "mapped_vertices": 5,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "near hind foot",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 10,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "near support inner forearm boundary/",
+      "present_in": [
+        "support"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "support": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "near support outer elbow wrist boundary/",
+      "present_in": [
+        "support"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        2
+      ],
+      "source_vertices": {
+        "support": 3
+      },
+      "mapped_vertices": 3,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "right peach inner ear/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "right smiling mouth curve/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 90,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "front": 2,
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "right tall alpaca ear/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "round cream wool curl:204/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "round cream wool curl:228/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "round cream wool curl:265/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "round cream wool curl:305/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "round cream wool curl:329/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "rounded grounded paw crease/",
+      "present_in": [
+        "support",
+        "prone"
+      ],
+      "draw_slot": 50,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "short nose mouth connector/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 90,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "front": 2,
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "small alpaca warm nose/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 90,
+      "anatomical_band_segment_counts": [
+        6
+      ],
+      "source_vertices": {
+        "front": 6,
+        "support": 6,
+        "prone": 6
+      },
+      "mapped_vertices": 6,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "small scalloped alpaca tail",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 0,
+      "anatomical_band_segment_counts": [
+        11
+      ],
+      "source_vertices": {
+        "front": 11,
+        "support": 11,
+        "prone": 11
+      },
+      "mapped_vertices": 11,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "soft eyebrow:far/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 83,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "front": 2,
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "soft eyebrow:near/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        1
+      ],
+      "source_vertices": {
+        "front": 2,
+        "support": 2,
+        "prone": 2
+      },
+      "mapped_vertices": 2,
+      "closed": false,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "torso",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 31,
+      "anatomical_band_segment_counts": [
+        4,
+        3,
+        3,
+        3,
+        3,
+        1
+      ],
+      "source_vertices": {
+        "front": 17,
+        "support": 8,
+        "prone": 8
+      },
+      "mapped_vertices": 17,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "torso_shadow",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 30,
+      "anatomical_band_segment_counts": [
+        4,
+        3,
+        2,
+        3,
+        2,
+        1
+      ],
+      "source_vertices": {
+        "front": 15,
+        "support": 8,
+        "prone": 8
+      },
+      "mapped_vertices": 15,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "white sclera:far/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 80,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "white sclera:near/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 20,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "wool curl soft lower edge:204/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "wool curl soft lower edge:228/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "wool curl soft lower edge:265/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "wool curl soft lower edge:305/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    },
+    {
+      "part_id": "wool curl soft lower edge:329/.0",
+      "present_in": [
+        "front",
+        "support",
+        "prone"
+      ],
+      "draw_slot": 70,
+      "anatomical_band_segment_counts": [
+        4
+      ],
+      "source_vertices": {
+        "front": 4,
+        "support": 4,
+        "prone": 4
+      },
+      "mapped_vertices": 4,
+      "closed": true,
+      "direction_consistent": true
+    }
+  ],
+  "timeline": [
+    [
+      0,
+      "front"
+    ],
+    [
+      5,
+      "front"
+    ],
+    [
+      17,
+      "support"
+    ],
+    [
+      30,
+      "prone"
+    ],
+    [
+      36,
+      "prone"
+    ],
+    [
+      47,
+      "support"
+    ],
+    [
+      56,
+      "front"
+    ],
+    [
+      59,
+      "front"
+    ]
+  ],
+  "native_iphone_verified": false,
+  "visual_status": "TRANSITION_REVIEW_PENDING",
+  "method": "Stable semantic part IDs, explicit anatomical contour bands, exact de Casteljau subdivision, common world-coordinate pose phase; no scene path-index or arc-length matching."
+}

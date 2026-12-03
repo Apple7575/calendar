@@ -1,0 +1,48 @@
+{
+  "status": "R3_SUBMITTED_FROZEN_WAITING_JUNE_DIANA",
+  "frozen_at": "2026-11-11T13:47:05.281728+09:00",
+  "visual_review": "pending; approval hashes required before transitions",
+  "outputs": [
+    {
+      "pose": "front",
+      "file": "svg\\koala_front.svg",
+      "sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "raised_arm",
+      "file": "svg\\koala_raised_arm.svg",
+      "sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "support",
+      "file": "svg\\koala_support.svg",
+      "sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "prone",
+      "file": "svg\\koala_prone.svg",
+      "sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "quarter",
+      "file": "svg\\koala_quarter.svg",
+      "sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "side",
+      "file": "svg\\koala_side.svg",
+      "sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    }
+  ],
+  "light_sheet_sha256": "78a4b5e48e850e376982f586d243da3b335d290825c630e673f4389da254da31",
+  "dark_sheet_sha256": "2ad4ccede7b46b7c81c9d27ed744ce7ba9531e46f39a0952455ffd0787eb1db5",
+  "scope": "Existing six pilots only after static approval; 30-action production stays stopped",
+  "artifact_expansion_stopped": true,
+  "native_iphone_verified": false
+}

@@ -1,0 +1,104 @@
+{
+  "animal": "koala",
+  "stage": "R3_static_five_fixes_review_pending",
+  "source_base_sha256": "0ab826fd33c9c8ca00b5fffc6d77de6af80a515b4932f38b5edda784e8924020",
+  "outputs": [
+    {
+      "pose": "front",
+      "file": "svg\\koala_front.svg",
+      "sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "raised_arm",
+      "file": "svg\\koala_raised_arm.svg",
+      "sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "support",
+      "file": "svg\\koala_support.svg",
+      "sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "prone",
+      "file": "svg\\koala_prone.svg",
+      "sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "quarter",
+      "file": "svg\\koala_quarter.svg",
+      "sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    },
+    {
+      "pose": "side",
+      "file": "svg\\koala_side.svg",
+      "sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "stage": "STATIC_ONLY_NOT_A_TRANSITION"
+    }
+  ],
+  "animation_files_created": 0,
+  "transition_authorized": false,
+  "production_30_authorized": false,
+  "native_iphone_verified": false,
+  "arm_width_reference": {
+    "approved_front_tucked_width_px": 47,
+    "candidate_closed_wave_diameter_px": 48,
+    "ratio": 1.0212765957446808
+  },
+  "review": {
+    "june": "pending",
+    "diana": "pending"
+  },
+  "method": "Explicit static pose paths and landmark placements. No arc-length pose interpolation, no animation samples, no R1 generator.",
+  "revision": "R3",
+  "previous_revision": "R2 preserved in r2-rework/static-keyposes",
+  "changes": [
+    {
+      "pose": "front",
+      "r2_sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "r3_sha256": "8006659197ae5342c01b69b257d7f5b390b979850359854000fd850e2bfcc454",
+      "changed": false
+    },
+    {
+      "pose": "raised_arm",
+      "r2_sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "r3_sha256": "34ffd7efe0e189ffdfed84850e8304002212ab357441c5f44907b4a5f3663ab4",
+      "changed": false
+    },
+    {
+      "pose": "support",
+      "r2_sha256": "3622b8e8ae121e23a4888411362db6edd289f98898aa15bac51d100375b6838d",
+      "r3_sha256": "13448aae3a17ac786d55c6759b36d6279b304ed3466470fdc10cdde56a80a215",
+      "changed": true
+    },
+    {
+      "pose": "prone",
+      "r2_sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "r3_sha256": "f70f1257da22cccfface60815f90f49c0214fb2dd32e20b373da194255075f42",
+      "changed": false
+    },
+    {
+      "pose": "quarter",
+      "r2_sha256": "12b0f7863fdd99ed7b2fda388bd8e15d27ea58747ce4af892939877a7c25280f",
+      "r3_sha256": "dfeaa22207200e295efc77ac2586a7a8a59d2aac6fb933473a8c4f1930706a6b",
+      "changed": true
+    },
+    {
+      "pose": "side",
+      "r2_sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "r3_sha256": "f5ce2b939166dfd89bf72101891f8f4c067cc10994f96256cc51eea8e21dd5f1",
+      "changed": false
+    }
+  ],
+  "june_r2_confirmed_poses_preserved": [
+    "front",
+    "raised_arm",
+    "prone",
+    "side"
+  ],
+  "visual_status": "R3_STATIC_REVIEW_PENDING"
+}

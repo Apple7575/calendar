@@ -1,0 +1,93 @@
+{
+  "themes": {
+    "light": {
+      "bg": "#F5F5F0",
+      "title": "#202820",
+      "muted": "#596252",
+      "primary": "#406B2A",
+      "primaryInk": "#FFFFFF"
+    },
+    "dark": {
+      "bg": "#171C18",
+      "title": "#F3F5EB",
+      "muted": "#BCC5B8",
+      "primary": "#C8EB8B",
+      "primaryInk": "#17230D"
+    }
+  },
+  "contrast": [
+    {
+      "theme": "light",
+      "role": "title",
+      "foreground": "#202820",
+      "background": "#F5F5F0",
+      "ratio": 13.856,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "subtitle-secondary",
+      "foreground": "#596252",
+      "background": "#F5F5F0",
+      "ratio": 5.83,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "primary-label",
+      "foreground": "#FFFFFF",
+      "background": "#406B2A",
+      "ratio": 6.26,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "light",
+      "role": "primary-edge",
+      "foreground": "#406B2A",
+      "background": "#F5F5F0",
+      "ratio": 5.724,
+      "required": 3,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "title",
+      "foreground": "#F3F5EB",
+      "background": "#171C18",
+      "ratio": 15.687,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "subtitle-secondary",
+      "foreground": "#BCC5B8",
+      "background": "#171C18",
+      "ratio": 9.72,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "primary-label",
+      "foreground": "#17230D",
+      "background": "#C8EB8B",
+      "ratio": 12.25,
+      "required": 4.5,
+      "pass": true
+    },
+    {
+      "theme": "dark",
+      "role": "primary-edge",
+      "foreground": "#C8EB8B",
+      "background": "#171C18",
+      "ratio": 12.924,
+      "required": 3,
+      "pass": true
+    }
+  ],
+  "method": "opaque sRGB WCAG formula; not native pixel or blur verification"
+}

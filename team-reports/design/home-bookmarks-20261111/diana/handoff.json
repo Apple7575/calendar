@@ -1,0 +1,27 @@
+{
+  "owner": "mobile_performance_audit",
+  "scope": [
+    "new HomeBookmarkCard",
+    "new HomeBookmarkPicker",
+    "PriorityHome leaf"
+  ],
+  "recommendation_pinned_first": true,
+  "settings_last": true,
+  "bookmark_tap_executes_action": false,
+  "bottom_navigation_unchanged": true,
+  "recommendation_algorithm_and_controller_unchanged": true,
+  "current_component_boundary": "HomeNowCard -> homeNowCard -> PriorityMissionCard or PlainNowCard; preserve existing fallback",
+  "default_mock_function_count": 4,
+  "new_hard_function_cap": null,
+  "large_type": "auto height and wrap; separate right rail column never overlays body or CTA",
+  "picker": [
+    "draft selection",
+    "apply confirms bookmarks only",
+    "close cancels",
+    "empty selection leaves recommended only"
+  ],
+  "reference_image_inspected": true,
+  "external_reference_character_used": false,
+  "browser_verified": false,
+  "native_iphone_verified": false
+}

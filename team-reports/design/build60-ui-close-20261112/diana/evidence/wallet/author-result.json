@@ -1,0 +1,80 @@
+{
+  "reviewedSha": "d0cd1899a0cf49a402b321ec51a96284d6dd98f1",
+  "actualLeaf": "TimeWalletScreen / RewardUseToggle / WalletPenaltyDetails; only RoutineProvider replaced by published synthetic fixtures",
+  "device": "Windows Chrome390x844, external requests blocked, controls pointerEvents none",
+  "results": [
+    {
+      "scenario": "gate30",
+      "theme": "light",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "gate30",
+      "theme": "dark",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "unknown0",
+      "theme": "light",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "unknown0",
+      "theme": "dark",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "localPriority",
+      "theme": "light",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "localPriority",
+      "theme": "dark",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "unexplained60",
+      "theme": "light",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "unexplained60",
+      "theme": "dark",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "recorded50",
+      "theme": "light",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    },
+    {
+      "scenario": "recorded50",
+      "theme": "dark",
+      "width": 390,
+      "textStressPercent": 130,
+      "documentHorizontalOverflow": false
+    }
+  ],
+  "errors": [],
+  "native_iphone_verified": false,
+  "fontScaleLimitation": "CSS computed text130% only; not RN native fontScale or VoiceOver test"
+}

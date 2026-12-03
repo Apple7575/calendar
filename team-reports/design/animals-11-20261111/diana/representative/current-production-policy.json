@@ -1,0 +1,16 @@
+{
+  "status": "ALL_BASE_APPROVED_INDEPENDENT_PILOTS",
+  "verified_by": "diana",
+  "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\all-base-approved-order.md",
+  "evidence_sha256": "9cf15b97c08686b43719e1c36fdfde30e1d2e335ad1495eb374e69471ea25eb3",
+  "base_quality_approved_animals": 13,
+  "pilot_creation_authorized": true,
+  "pilot_actions": [
+    "wave",
+    "lie_down",
+    "look_back"
+  ],
+  "expansion_rule": "each species three pilots June then Diana visual pass, then continue total30 without CEO reapproval",
+  "blanket_hold": false,
+  "elephant_mouth_correction_required": true
+}

@@ -1,0 +1,150 @@
+{
+  "animal": "alpaca",
+  "reviewer": "diana",
+  "reviewed_at_utc": "2026-11-11T02:33:57.020442+00:00",
+  "status": "highlight_passed_pilot_3_only_mass_production_on_hold",
+  "scope": "representative_approved_base_quality_eye_highlight_condition_pending",
+  "reference_sha256": {
+    "alpaca.png": "560b8e00278e844808ddadf5ffdcc4e95d057240e541fe5202d17319d9c8678b"
+  },
+  "output_sha256": {
+    "alpaca_idle.json": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+    "alpaca_wave.json": "407b174c3c4d24bc7d8582923e90afcb9f236be8cddb60c406365f6599922176"
+  },
+  "contract_revision": "v1.1",
+  "contract_sha256": "b147fe143330b12a434f3a9e3de97212a07407b822ca51b8c342e1d6b55cdbfa",
+  "june": {
+    "status": "passed",
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\evidence\\nora-highlight-r2\\june-nora-highlight-r2-pass.md",
+    "evidence_sha256": "a2267ec94841f4ffad3babe7befc76ea48b0033ab11d27991138720953f04da2",
+    "original_path": "C:\\Users\\SSAFY\\orca\\projects\\routine\\team-reports\\assets\\rey-inbox\\animals-11-june-review\\nora-highlight-r2-pass.md",
+    "original_sha256": "a2267ec94841f4ffad3babe7befc76ea48b0033ab11d27991138720953f04da2",
+    "reviewed_output_sha256": {
+      "alpaca_idle.json": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+      "alpaca_wave.json": "407b174c3c4d24bc7d8582923e90afcb9f236be8cddb60c406365f6599922176"
+    }
+  },
+  "visual_evidence": [
+    "NORA-HIGHLIGHT-R2.md",
+    "evidence/nora-highlight-r2/browser-evidence.json",
+    "evidence/nora-highlight-r2/highlight-geometry-check.json"
+  ],
+  "identity_checks": {
+    "species_features_preserved": true,
+    "proportions_accepted_as_vector_approximation": true,
+    "flat_shading_simplification_accepted": true,
+    "sampled_open_closed_eyes_and_wave_readable": true,
+    "web_64_96px_samples_accepted": true
+  },
+  "anatomical_substitutions": [
+    {
+      "id": "14",
+      "slug": "loaf",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "fold forelegs and crouch",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    },
+    {
+      "id": "20",
+      "slug": "lick_paw",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "inspect foreleg fur",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    },
+    {
+      "id": "23",
+      "slug": "chase_tail",
+      "concept_approved": false,
+      "rendered_action_approved": false,
+      "plan": "turn body and gaze toward short tail; distinguish from head-only look_back; do not add a long tail",
+      "internal_concept_review_passed": true,
+      "implementation_authorized": false,
+      "representative_approval_required": true
+    }
+  ],
+  "size_target_exceptions": [],
+  "approved_for_30_expansion": false,
+  "actions_30_approved": false,
+  "native_iphone_verified": false,
+  "limitations": [
+    "Human inspection sampled frames; full-frame technical evidence is separate.",
+    "New 30-action files have not been rendered or reviewed.",
+    "No native iPhone test."
+  ],
+  "internal_review_status": "passed",
+  "production_authorized": false,
+  "representative_approval": {
+    "status": "approved_with_conditions",
+    "animal": "alpaca",
+    "quality_approved": true,
+    "requires_repeat_representative_approval": false,
+    "verified_by": "diana",
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\alpaca-koala-eye-condition.md",
+    "evidence_sha256": "d10d2498f040269ec5ed87e0ec90f3daeb601f85693ad7906a91d33dc99e6092",
+    "condition": "Nora eye highlight revision then June first review then Diana final eye highlight review"
+  },
+  "policy_update": {
+    "at_utc": "2026-11-11T02:28:34.243920+00:00",
+    "source": "C:\\Users\\SSAFY\\Desktop\\routine-portfolio\\team-reports\\orders\\2026-11-11-animals-11.md",
+    "source_sha256": "5eceae7b7b96fef1e3be183241e1d8c2ed365bf27d019425c69ac9c3e6ac71c0",
+    "new_expansion_until_highlight_review": "not_authorized",
+    "scope_only": [
+      "alpaca",
+      "koala"
+    ]
+  },
+  "highlight_review": {
+    "status": "passed",
+    "baseline_sha256": {
+      "alpaca_idle.json": "18aaa85b9d6f32dec565bc452fcfbbf700a9b9ebac3cef2dad6ba6c05a3bffda",
+      "alpaca_wave.json": "6478723d1d795f998bffcd4cf45d3cbf2499b82af6032789117337f6a4a6012d"
+    },
+    "reviewed_output_sha256": {
+      "alpaca_idle.json": "e61e1d17cca74de6ccd3d645a33399e41d47a133e7fdd4d195577f93dec78e18",
+      "alpaca_wave.json": "407b174c3c4d24bc7d8582923e90afcb9f236be8cddb60c406365f6599922176"
+    },
+    "production_gate_passed": true,
+    "scope": "eye_highlight_base_check_only"
+  },
+  "pilot_approval": {
+    "status": "representative_authorized_pilot_scope",
+    "verified_by": "diana",
+    "animals": [
+      "fox",
+      "owl",
+      "alpaca",
+      "ferret",
+      "turtle",
+      "deer",
+      "wolf",
+      "lion",
+      "koala",
+      "raccoon",
+      "elephant",
+      "dog"
+    ],
+    "max_actions_per_animal": 3,
+    "allowed_actions": [
+      "wave",
+      "lie_down",
+      "look_back"
+    ],
+    "priority": [
+      "alpaca",
+      "koala"
+    ],
+    "evidence_path": "C:\\Users\\SSAFY\\orca\\workspaces\\routine\\harlequin\\concepts-20261111\\team-reports\\design\\animals-11-20261111\\diana\\representative\\pilot-only-order.md",
+    "evidence_sha256": "53cda1f4fddec8056045dfb879a9f0d3d68c18277a260473ca706f53273905d7",
+    "mass_production_authorized": false,
+    "black_cat": "existing_assigned_scope_only"
+  },
+  "pilot_creation_authorized": true,
+  "pilot_actions_reviewed_count": 0,
+  "mass_production_authorized": false
+}
