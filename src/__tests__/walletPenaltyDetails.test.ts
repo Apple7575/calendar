@@ -27,6 +27,17 @@ test('other days, kept promises and broken rows do not become charges',()=>{
  data.emergencyUnlocks.push(null,{id:'bad',day,minutes:NaN});data.dayPromises.extra={outcome:{status:'kept',day,minutes:10,won:1000}};
  expect(walletPenaltyDetails(data,day,null).recordedMinutes).toBe(50);
 });
+test('yesterday’s emergency penalty is explained even when no shortfall carried',async()=>{
+ const yesterday='2026-11-22',today='2026-11-23';
+ const data={...emptyData(),days:{[yesterday]:{...require('../lib/routineModel').emptyDay(),paid:{morning:10,words:20,gym:0}}},playLog:{consumed:{[yesterday]:0}},emergencyUnlocks:[{id:'unlock',day:yesterday,at:'2026-11-22T22:00:00+09:00',until:0,reason:'',minutes:30,won:0,order:1}]} as any;
+ const native={day:today,penaltyMinutes:0,debtMinutes:0} as any;
+ expect(walletPenaltyDetails(data,today,native)).toMatchObject({previousEmergencyMinutes:30,carriedMinutes:0,carry:{penalty:30,carried:0}});
+ (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
+ const renderer=require('react-test-renderer');let tree:any;
+ await renderer.act(async()=>{tree=renderer.create(React.createElement(WalletPenaltyDetails,{data,dayKey:today,native,todayInTimeline:true}))});
+ expect(JSON.stringify(tree.toJSON())).toContain('어제 긴급 해제 벌점 30분 · 오늘로 넘어온 부족분 0분');
+ await renderer.act(async()=>tree.unmount());
+});
 test('an unexplained device 60 and carried 60 are displayed separately without fabricating a quit',async()=>{
  (globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
  const renderer=require('react-test-renderer');let tree:any;

@@ -5,7 +5,7 @@ import {useAlbumScene} from './useAlbumScene';
 ﻿import React,{useEffect,useRef,useState} from 'react';
 import {Pressable,ScrollView,Text,useWindowDimensions,View} from 'react-native';
 import {ExperienceModal as Modal} from './ExperienceModal';
-import {completeGuidedStep,guidedNextLabel,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
+import {completeGuidedStep,guidedNextLabel,defaultGuidedLevel,routineIntro,shownStepDetail,currentGuidedIndex,eveningSteps,isReturnDay,pauseGuidedStep,refreshEveningCompletion,previousGuidedIndex,resumeGuidedStep,startGuidedStep,guidedSeconds,formatGuidedTime,undoGuidedStep} from '../../lib/dailyPlan';
 import {checkMorning,getDay,Level,morningSteps,morningWords,withDay} from '../../lib/routineModel';
 import {tapSuccess} from '../../lib/haptics';
 import {dailyPick} from '../../lib/celebrationTriggers';
@@ -57,13 +57,13 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const {updateNow}=useRoutine();
  const run=(fn:Parameters<typeof update>[0],undo?:()=>void)=>{saveBehind(updateNow,fn,'방금 누른 타이머 변경을',undo);};
  const runSaved=async(fn:Parameters<typeof update>[0])=>{if(busy)return false;setBusy(true);setError('');try{await update(fn);return true}catch(e){setError(e instanceof Error?e.message:'저장하지 못했어요.');return false}finally{setBusy(false)}};
- const choose=async(value:Level)=>{if(busy)return;let added=0;const saved=await runSaved(s=>{let next=withDay(s,dayKey,d=>({...d,guidedLevels:{...d.guidedLevels,[slot]:value}}));if(slot==='morning'){next=checkMorning(next,dayKey,value);added=getDay(next,dayKey).paid.morning-getDay(s,dayKey).paid.morning;}return next;});if(saved&&added>0)navigation.replace('RoutineReward',{unit:'morning',level:value,added});};
+ const choose=async(value:Level)=>{if(busy)return;let added=0;const saved=await runSaved(s=>{let next=withDay(s,dayKey,d=>({...d,guidedLevels:{...d.guidedLevels,[slot]:value}}));if(slot==='morning'){next=checkMorning(next,dayKey,value);added=getDay(next,dayKey).paid.morning-getDay(s,dayKey).paid.morning;}else{next=refreshEveningCompletion(next,dayKey);}return next;});if(saved&&added>0)navigation.replace('RoutineReward',{unit:'morning',level:value,added});};
  // Decision #78: the next step shows on the press. The phone is paid only from the disk, and the reward screen waits for the save.
  const finishedAt=useRef(0);
  const finish=()=>{
   if(current===undefined||busy||Date.now()-finishedAt.current<400)return;setError('');let added=0,finished=false;
   let paidAfter=0,saved:Promise<void>;const at=Date.now();
-  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);const started=following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at);return recordAlbumScene(started,{friend:slot==='morning'?'C01':'C04',action:routineAnimalAction(steps[current].id,steps[current].title),place:slot},dayKey)});}
+  try{saved=updateNow(s=>{const before=getDay(s,dayKey).paid.morning,next=completeGuidedStep(s,dayKey,slot,current,level,at),after=getDay(next,dayKey);added=after.paid.morning-before;paidAfter=after.paid.morning;const checks=slot==='morning'?after.morning:after.evening??[];finished=required.every(i=>checks[i]);const following=currentGuidedIndex(required,checks,skipped,stepIds);const started=following===undefined?next:startGuidedStep(next,dayKey,slot,steps[following].id,at);return recordAlbumScene(started,{friend:slot==='morning'?'C01':'C04',action:routineAnimalAction(steps[current].id,steps[current].title),place:slot},dayKey)});}
   catch(e){setError(e instanceof Error?e.message:'기록을 저장하지 못했어요.');return;}
   finishedAt.current=at;tapSuccess();
   if(!finished)celebrateMoment({kind:'routineStep',character:slot==='morning'?'C01':'C04'});
@@ -106,7 +106,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  const finishAction=<Action compact label={busy?'기록하고 있어요…':'이 행동 마쳤어요'} disabled={!ready||busy||identity.current!==dayKey} onPress={()=>void finish()}/>;
  const cuts=started?stepHowTo(step):null;
  // 씻기 중 유튜브 (11/19): the wash step's running timer opens the allowed apps, free, at most 20 minutes once a day.
- const washResult=useWashWindow({stepId:started&&step&&identity.current===dayKey&&isWashStep(slot,step)?step.id:null,running:!!timer?.running,secondsLeft:left,timerKey:timer?`${dayKey}:${timer.stepId}:${timer.endsAt}`:null});
+ const washResult=useWashWindow({stepId:started&&step&&identity.current===dayKey&&isWashStep(slot,step)?step.id:null,running:!!timer?.running,secondsLeft:left,focused,timerKey:timer?`${dayKey}:${timer.stepId}:${timer.endsAt}`:null});
  const washNotice=washResult?<View testID="wash-window-line" style={[u.row,{justifyContent:'center',gap:space.xxs,flexWrap:'wrap'}]}><Copy variant="caption" muted style={{textAlign:'center',flexShrink:1}}>{washLine(washResult,Math.max(clock,Date.now()))}</Copy>{!washResult.ok&&washResult.reason==='notConfigured'?<Link label="허용할 앱 고르기" onPress={()=>navigation.navigate('RoutineScreenTime')}/>:null}</View>:null;
  const modals=<>
   {cuts&&step?<StepHowToSheet visible={howTo} title={step.title} cuts={cuts} colors={c} onClose={()=>setHowTo(false)}/>:null}
@@ -132,7 +132,7 @@ export function GuidedRoutineScreen({route,navigation}:RootScreenProps<'GuidedRo
  return <ThemeOverride theme={look==='invert'?overtimeTheme:undefined}><Page title={slot==='morning'?'아침 루틴':'저녁 루틴'} right={<Link label="닫기" onPress={()=>hold.leave(()=>navigation.goBack())}/>} footer={nightReflectionAction?<View style={{gap:5}}>{footer}{nightReflectionAction}</View>:footer}>
   {started&&!complete?null:levelChoice}
   <Progress value={required.length?count/required.length:0} label="루틴 진행률"/>
-  <Copy muted size={12}>{count}/{required.length}개 · {slot==='morning'?level==='full'?'전체 완료 +10분':'작게 완료 +5분':'저녁은 기록만 남아요 · 별도 보상 없음'}</Copy>
+  <Copy muted size={12}>{count}/{required.length}개 · {slot==='morning'?level==='full'?'전체 완료 +20분':'작게 완료 +10분':native?.supportsEveningRoutinePenalty&&native.rewardMode?'밤 11시까지 미완료 시 이용 시간 −10분':'저녁 루틴 실천 기록'}</Copy>
   {waitingWords&&words?<View><CharacterPeek character="C01" action="A04"/><CardView>
    <View style={u.between}><Text accessibilityRole="header" style={[type.heading,{color:c.text,flex:1}]}>마지막으로 단어 {words.required}장</Text><InfoTip text="끝내면 아침 루틴이 완료돼요." label="아침 단어 도움말"/></View>
    <Progress value={words.required?words.done/words.required:1} label="아침 단어 진행률"/>

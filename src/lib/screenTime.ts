@@ -2,6 +2,7 @@ import { requireOptionalNativeModule } from "expo";
 import { Platform } from "react-native";
 
 export type ScreenTimeStatus = {
+  supportsExtendedMorningRewards?:boolean;supportsEveningRoutinePenalty?:boolean;eveningPenaltyFrom?:string;eveningPenaltyByDay?:Record<string,number>;
   supportsPriorityGate?:boolean;priorityRequired?:boolean;priorityComplete?:boolean;
   policyVersion?:number;supportsStudyUndo?:boolean;supportsOrderBonus?:boolean;supportsFreeStudyRewards?:boolean;supportsHandwritingRewards?:boolean;supportsMinuteHandwriting?:boolean;supportsSpeakingRewards?:boolean;supportsContentRewards?:boolean;supportsPromiseRewards?:boolean;supportsEmergencyUnlock?:boolean;emergencyUntil?:number;emergencyLog?:import('./emergencyUnlock').EmergencyNativeEntry[];penaltyMinutes?:number;debtMinutes?:number;noUseDebtSince?:string;supportsProgressiveWordRewards?:boolean;sleepLocked?:boolean;usingRewards?:boolean;focusUntil?:number;
   /** BL-55: the gate (setUseGate / startPass). */
@@ -30,6 +31,7 @@ export type ScreenTimeStatus = {
 
 type NativeScreenTime = {
   setPriorityGate(day:string,from:string,complete:boolean):Promise<void>;
+  setEveningCompletion(day:string,completeByDeadline:boolean):Promise<void>;
   getStatus(): Promise<ScreenTimeStatus | { supported: false }>;
   requestAuthorization(): Promise<void>;
   selectApps(): Promise<void>;
@@ -50,7 +52,7 @@ type NativeScreenTime = {
 const native = Platform.OS === "ios"
   ? requireOptionalNativeModule<NativeScreenTime>("RoutineScreenTime") : null;
 
-export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow" | "setVideoUse" | "selectWashApps" | "startWashWindow" | "endWashWindow">;
+export type ScreenTimeAction = Exclude<keyof NativeScreenTime, "startEmergencyUnlock"|"getStatus" | "syncRewards" | "setFocusWindow" | "adjustStudyRewards" | "setPriorityGate" | "setUseGate" | "startPass" | "setRestWindow" | "setVideoUse" | "selectWashApps" | "startWashWindow" | "endWashWindow" | "setEveningCompletion">;
 
 /** 씻기 중 유튜브: why the phone did not open the window. unsupported = no native build with it (or the web). */
 export type WashRefusal='used'|'focus'|'notConfigured'|'notConnected'|'invalid'|'unsupported'|'failed';
@@ -117,8 +119,14 @@ function ledgerOperation(action:()=>Promise<void>):Promise<void>{const next=ledg
 function ledgerOperation2<T>(action:()=>Promise<T>):Promise<T>{const next=ledgerQueue.catch(()=>{}).then(action);ledgerQueue=next.then(()=>undefined,()=>undefined);return next;}
 export async function syncRoutineRewards(day: string, paid: Record<string, number>): Promise<void> {
   if (!native?.syncRewards) throw new Error("루틴 연결을 지원하는 새 아이폰 빌드가 필요해요.");
-  if(paid.wordDailyCap===0){const status=await native.getStatus();if(!("supportsProgressiveWordRewards" in status)||!status.supportsProgressiveWordRewards)throw new Error("새 단어 보상을 아이폰 사용 시간에 반영하려면 새 빌드를 설치해 주세요. 학습 적립은 저장되어 있어요.");}
-  await ledgerOperation(()=>native.syncRewards(day, paid));
+  const status=paid.wordDailyCap===0||paid.morning===20?await native.getStatus():null;
+  if(paid.wordDailyCap===0&&(!status||!("supportsProgressiveWordRewards" in status)||!status.supportsProgressiveWordRewards))throw new Error("새 단어 보상을 아이폰 사용 시간에 반영하려면 새 빌드를 설치해 주세요. 학습 적립은 저장되어 있어요.");
+  const compatible=paid.morning===20&&(!status||!("supportsExtendedMorningRewards" in status)||!status.supportsExtendedMorningRewards)?{...paid,morning:10}:paid;
+  await ledgerOperation(()=>native.syncRewards(day, compatible));
+}
+export async function syncEveningCompletion(day:string,completeByDeadline:boolean):Promise<void>{
+ if(!native?.setEveningCompletion)return;
+ await ledgerOperation(()=>native.setEveningCompletion(day,completeByDeadline));
 }
 export async function adjustStudyRewards(day:string,from:Record<string,number>,to:Record<string,number>):Promise<void>{
  if(!native?.adjustStudyRewards)throw new Error('보상까지 채점 취소하려면 새 아이폰 빌드가 필요해요.');

@@ -10,9 +10,9 @@ describe("editable morning routines", () => {
   it("completes selected minimum steps and pays only the upgrade difference", () => {
     let state = saveMorningSteps(emptyData(), custom);
     state = checkMorning(state, key, "min", 0); expect(getDay(state, key).paid.morning).toBe(0);
-    state = checkMorning(state, key, "min", 2); expect(getDay(state, key).paid.morning).toBe(5);
-    state = checkMorning(state, key, "full", 1); expect(getDay(state, key).paid.morning).toBe(10);
-    state = checkMorning(state, key, "full"); expect(getDay(state, key).paid.morning).toBe(10);
+    state = checkMorning(state, key, "min", 2); expect(getDay(state, key).paid.morning).toBe(10);
+    state = checkMorning(state, key, "full", 1); expect(getDay(state, key).paid.morning).toBe(20);
+    state = checkMorning(state, key, "full"); expect(getDay(state, key).paid.morning).toBe(20);
   });
   it("freezes the actual started list while future days use edited settings", () => {
     let state = checkMorning(emptyData(), key, "full", 0);

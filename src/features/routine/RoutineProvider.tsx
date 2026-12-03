@@ -1,6 +1,8 @@
 import {newPenaltyReceipts,publishPenaltyFeedback,type FeedbackSaveOptions,type PenaltyReceipt} from '../../lib/experienceFeedback';
 import {priorityGate,reconcilePriorityPlans} from '../../lib/priorityPlan';
 import {syncPriorityGate} from '../../lib/screenTime';
+import {syncEveningCompletion} from '../../lib/screenTime';
+import {finishedEveningByDeadline,reconcileEveningPenalties} from '../../lib/eveningPenalty';
 import {handwritingAccess,settleHandwritingRewards} from '../../lib/handwriting';
 ﻿import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -31,6 +33,7 @@ import {settleReservationReward} from '../../lib/studyReservation';
 import {openSavedData,setAsideCount} from '../../lib/safeLoad';
 import {planRestore} from '../../lib/setAsideRestore';
 import {focusLockUntil,penaltyMinutesOnDay,rewardSyncExtras} from '../../lib/focusPenalty';
+import {pushupMinutes} from '../../lib/pushupReward';
 import {breakAlarmAt,prepareBreakAlarm,syncBreakAlarm} from '../../lib/breakAlarm';
 import {useRestAlarmSetting} from './useRestAlarmSetting';
 import {streakWidgetPayload} from '../../lib/streakWidget';
@@ -104,8 +107,8 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
     settlementFeedbackGeneration.current++;
     alive.current = true;let live=true;cloudChecked.current=false;loadedIdentity.current=undefined;lastBackedUp.current=null;setReady(false);setError(null);setBackupState({busy:false,lastAt:null,error:null});
     // BL-25: 끄기 스위치를 먼저 읽어서, 열자마자 도는 정산도 꺼진 규칙을 안다.
-    loadFeatureSwitches().then(()=>AsyncStorage.getItem(key)).then(async raw => {
-      if (!alive.current) return;
+    Promise.all([loadFeatureSwitches(),AsyncStorage.getItem(key)]).then(async ([,raw]) => {
+      if (!alive.current||!live) return;
       let recovered=null;
       if(!raw&&isCloudAccount(userId)){try{recovered=await latestRoutineBackup(userId!);if(live)cloudChecked.current=true;}catch(e){if(live)setBackupState({busy:false,lastAt:null,error:e instanceof Error?e.message:"백업을 확인하지 못했어요."});}}
       else cloudChecked.current=true;
@@ -124,7 +127,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       if (!alive.current||!live) return;
       if(recovered){lastBackedUp.current=grown;setBackupState({busy:false,lastAt:recovered.createdAt,error:null});}
       loadedIdentity.current=userId;current.current = grown; setData(grown); setReady(true);
-    }).catch(e => { if (alive.current) setError(e instanceof Error ? e.message : "저장한 데이터를 읽지 못했어요."); });
+    }).catch(e => { if (alive.current&&live) setError(e instanceof Error ? e.message : "저장한 데이터를 읽지 못했어요."); });
     const tick = () => { setNow(new Date()); void refreshNative(); };
     tick();
     const timer = setInterval(() => { if (AppState.currentState === "active") tick(); }, 15000);
@@ -323,7 +326,33 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
   useEffect(()=>{if(!ready)return;const announce=settlementFeedbackArmed.current,generation=settlementFeedbackGeneration.current;settlementFeedbackArmed.current=true;if(reconcileCommitments(data)!==data)void update(s=>reconcileCommitments(s),announce?{penaltyReason:'약속한 시각에 시작하지 못했어요'}:undefined,{settlementGeneration:generation}).catch(e=>setError(e.message));},[ready,data,dayKey,Math.floor(now.getTime()/60000)]);// eslint-disable-line react-hooks/exhaustive-deps
   // S1-10: starting focus as reserved pays 5 minutes once a day; settled here like the promises above.
   useEffect(()=>{if(ready&&settleReservationReward(data)!==data)void update(s=>settleReservationReward(s)).catch(e=>setError(e.message));},[ready,data]);
-  useEffect(()=>{if(ready&&native?.supportsEmergencyUnlock&&reconcileEmergency(data,native.emergencyLog)!==data)void update(s=>reconcileEmergency(s,native.emergencyLog)).catch(e=>setError(e.message));},[ready,native?.supportsEmergencyUnlock,native?.emergencyLog?.length,data.emergencyPending?.id,data.emergencyUnlocks?.length]);
+  // The phone keeps a fixed-size log. A new receipt can replace the oldest row without changing its length.
+  useEffect(()=>{if(ready&&native?.supportsEmergencyUnlock&&reconcileEmergency(data,native.emergencyLog)!==data)void update(s=>reconcileEmergency(s,native.emergencyLog)).catch(e=>setError(e.message));},[ready,native?.supportsEmergencyUnlock,native?.emergencyLog,data.emergencyPending?.id,data.emergencyUnlocks?.length]);
+  const eveningOnTime=finishedEveningByDeadline(data,dayKey,now.getTime());
+  const eveningSync=useRef<{account?:string;day:string;completed:boolean;attempts:number;failedAtMinute?:number}|undefined>(undefined);
+  const eveningSyncMinute=Math.floor(now.getTime()/60000);
+  useEffect(()=>{
+   if(!ready||!native?.enabled||!native.rewardMode||!native.supportsEveningRoutinePenalty){eveningSync.current=undefined;return;}
+   if(native.day!==dayKey)return;
+   const previous=eveningSync.current;
+   const same=previous&&previous.account===userId&&previous.day===dayKey&&previous.completed===eveningOnTime?previous:undefined;
+   if(same&&(same.failedAtMinute===undefined||same.attempts>=3||eveningSyncMinute<=same.failedAtMinute))return;
+   const request={account:userId,day:dayKey,completed:eveningOnTime,attempts:(same?.attempts??0)+1};
+   eveningSync.current=request;
+   // Retry a failed write in a later minute, up to two times for the same state.
+   void syncEveningCompletion(dayKey,eveningOnTime).then(refreshNative).catch(e=>{
+    if(eveningSync.current!==request)return;
+    eveningSync.current={...request,failedAtMinute:Math.floor(Date.now()/60000)};
+    if(alive.current)setError(e.message);
+   });
+  },[ready,userId,native?.enabled,native?.rewardMode,native?.supportsEveningRoutinePenalty,native?.day,dayKey,eveningOnTime,eveningSyncMinute,refreshNative]);
+  const eveningReceipts=native?.supportsEveningRoutinePenalty?native.eveningPenaltyByDay:undefined;
+  const eveningDeviceDay=native?.day;
+  useEffect(()=>{
+   if(ready&&eveningReceipts&&eveningDeviceDay&&reconcileEveningPenalties(data,eveningDeviceDay,eveningReceipts)!==data){
+    void update(s=>reconcileEveningPenalties(s,eveningDeviceDay,eveningReceipts)).catch(e=>setError(e.message));
+   }
+  },[ready,eveningReceipts,eveningDeviceDay,data.eveningPenaltyByDay,update]);
   const breakAlarm=breakAlarmAt(t),[ringAlarm]=useRestAlarmSetting();
   // S2-12: the rest end is a time the user chose, so its face never worries.
   const breakFace=breakAlarm===null?undefined:notificationFace({at:breakAlarm,kind:'chosen',today:dayKey,todayDone:streakWidgetPayload(data,dayKey).todayDone});
@@ -339,7 +368,7 @@ export function RoutineProvider({ userId, children,initialData,cloudUserId }: { 
       });
     }
     return () => { active = false; };
-    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
+    }, [ready, adjustment,dayKey, paid.morning, paid.words, paid.gym,bonus?.book,bonus?.words,bonus?.quick,bonus?.order,bonus?.freeStudy,bonus?.handwriting,bonus?.focusBreak,bonus?.speaking,bonus?.content,bonus?.promise,bonus?.reservation,bonus?.japaneseRecitation,pushupMinutes(data.days[dayKey]),penaltyMinutesOnDay(data,dayKey),native?.supportsMinuteHandwriting,native?.supportsSpeakingRewards,native?.supportsContentRewards,native?.supportsPromiseRewards,wordDailyCap(data,dayKey),native?.supportsOrderBonus,native?.supportsFreeStudyRewards,native?.supportsHandwritingRewards,native?.policyVersion, native?.enabled, native?.rewardMode, refreshNative]);
   const retryStudyAdjustment=useCallback(()=>setAdjustmentAttempt(n=>n+1),[]);
   const readSaved=useCallback(()=>current.current,[]);
   const shown=ahead??data;

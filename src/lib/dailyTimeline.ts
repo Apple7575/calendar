@@ -1,4 +1,5 @@
 import {emergencyUnlocksOn} from './emergencyUnlock';
+import {eveningPenaltyOnDay} from './eveningPenalty';
 import {promisePenalties} from './focusPenalty';
 import {earned,getDay,routineDay,type RoutineData} from './routineModel';
 import {bookFocusSeconds} from './bookTimerTime';
@@ -84,7 +85,7 @@ export function dailyTimeline(data:RoutineData,key:string,status:ScreenTimeStatu
   playSeconds:plays.length||play.state!=='none'?playSeconds:null,
   consumedMinutes:consumedOn(data,key,status),
   earnedMinutes:earned(day),
-  penaltyMinutes:[...penalties,...emergency].reduce((n,p)=>n+(Number.isFinite(p.minutes)?p.minutes:0),0),
+  penaltyMinutes:[...penalties,...emergency].reduce((n,p)=>n+(Number.isFinite(p.minutes)?p.minutes:0),eveningPenaltyOnDay(data,key)),
   penaltyWon:[...penalties,...emergency].reduce((n,p)=>n+(Number.isFinite(p.won)?p.won:0),0),
   untimedResponses:untimed?day.responses:0,
  }};

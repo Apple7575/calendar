@@ -3,7 +3,7 @@ import {FOCUS_MONEY_MINUTES,FOCUS_STEPS,LEGACY_FOCUS_STEPS,LEGACY_STAGE_TABLES,s
 import {SPEAKING_POLICY,speakingRecords} from './speaking';
 import {contentUploads} from './content';
 import type {RoutineData} from './routineModel';
-import {getDay} from './routineModel';
+import {getDay,morningRewardLevel} from './routineModel';
 import {eveningSteps} from './dailyPlan';
 export const MONEY_RATE_LABELS={morningMin:'아침 작은 목표',morningFull:'아침 전체 목표',eveningMin:'저녁 작은 목표',eveningFull:'저녁 전체 목표',gymMin:'짧은 집 운동',gymFull:'헬스장 운동',wordStep:'단어 보상 구간 1회',outputStep:'손글씨 100자'} as const;
 export type MoneyRates=Record<keyof typeof MONEY_RATE_LABELS,number>;
@@ -23,7 +23,8 @@ export function parseWon(value:string){const s=value.replace(/,/g,'').trim();if(
 function basis(data:RoutineData,key:string):Record<MoneySource,number>{
  const d=getDay(data,key),steps=eveningSteps(data,key),minimum=steps.map((s,i)=>s.minimum?i:-1).filter(i=>i>=0);
  const rows=(data.handwritingReceipts??[]).filter(r=>r.rewardStatus!=='pending'),carry=rows.filter(r=>(r.rewardDay??r.day)<key).reduce((n,r)=>n+r.units,0)%100,units=rows.filter(r=>(r.rewardDay??r.day)===key).reduce((n,r)=>n+r.units,0);
- return {morning:d.paid.morning>=10?2:d.paid.morning>=5?1:0,gym:d.paid.gym>=30?2:d.paid.gym>=10?1:0,evening:steps.length&&steps.every((_,i)=>d.evening?.[i])?2:minimum.length&&minimum.every(i=>d.evening?.[i])?1:0,words:d.wordRewards?.rounds??0,output:Math.floor((carry+units)/100)};
+ const morning=morningRewardLevel(d);
+ return {morning:morning==='full'?2:morning==='min'&&d.paid.morning>=5?1:0,gym:d.paid.gym>=30?2:d.paid.gym>=10?1:0,evening:steps.length&&steps.every((_,i)=>d.evening?.[i])?2:minimum.length&&minimum.every(i=>d.evening?.[i])?1:0,words:d.wordRewards?.rounds??0,output:Math.floor((carry+units)/100)};
 }
 function checkpoint(data:RoutineData,key:string,rates:MoneyRates):MoneyDay{
  const b=basis(data,key);return {rates:{...rates},sources:Object.fromEntries(sources.map(source=>[source,{basis:b[source],amounts:Array(b[source]).fill(0)}])) as MoneyDay['sources']};

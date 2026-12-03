@@ -10,8 +10,8 @@ import { arrangeReviewOrder, inPlannedOrder } from './reviewOrder';
 
 export type Unit = "morning" | "words" | "gym";
 export type Level = "min" | "full";
-export const FULL = { morning: 10, words: 20, gym: 30 };
-export const MIN = { morning: 5, words: 5, gym: 10 };
+export const FULL = { morning: 20, words: 20, gym: 30 };
+export const MIN = { morning: 10, words: 5, gym: 10 };
 export const STEPS = ["이불 개기", "양치", "간단한 청소"];
 export type MorningStep = { id: string; title: string; detail: string; minimum: boolean;minutes?:number;preparation?:string };
 export const DEFAULT_MORNING: MorningStep[] = [
@@ -51,6 +51,7 @@ export type Deck = { id: string; name: string; active: boolean; source?: "comput
 export type AdditionalPlan={kind:'new'|'review'|'quick';ids:string[];complete:string[];completedIds:string[];responses:number;lastWordId?:string;reward?:{granted:number;withheld:number}};
 export type Day = {
   paid: Record<Unit, number>; morning: boolean[];
+  morningRewardLevel?:Level;
   morningPlan?: MorningStep[];
   plan?: { ids: string[]; reviewIds: string[]; newLimit: number; /** BL-127: due Review cards held back for a later day. */ deferredIds?: string[] };
   complete: string[]; responses: number; studySeconds: number;
@@ -58,9 +59,11 @@ export type Day = {
   additional?:AdditionalPlan;additionalByDeck?:Record<string,AdditionalPlan>;
   bonus?:{words?:number;book?:number;quick?:number;order?:number;freeStudy?:number;handwriting?:number;speaking?:number;content?:number;promise?:number;focusBreak?:number;reservation?:number;recall?:number};
   recallPaid?:import('./recallReward').RecallPaid;
+  japaneseRecitation?:string;
   rewardedFreeSessionIds?:string[];
   orderProgress?:import('./habitOrder').HabitOrderProgress;
   evening?:boolean[];eveningPlan?:MorningStep[];guidedTimer?:import('./dailyPlan').GuidedTimer;
+  eveningDoneAt?:number;
   guidedLevels?:Partial<Record<'morning'|'evening',Level>>;
   rewardedStudyIds?:string[];extraPendingIds?:string[];
   excludedStudyIds?:string[];
@@ -87,6 +90,7 @@ export type RoutineData = {
   version: 1; decks: Deck[]; words: Word[]; days: Record<string, Day>; newLimit: number; morningSteps?: MorningStep[];
   boriStage?: import("./boriGrowth").BoriGrowthStage;
   eveningSteps?:MorningStep[];bookSessions?:import('./bookStudy').BookSession[];bookTimer?:import('./bookStudy').BookTimer;
+  eveningPenaltyByDay?:Record<string,number>;
   learningSummaries?:import('./learningSummary').LearningSummary[];
   recallNotes?:import('./recall').RecallNote[];japaneseQuizAnswers?:import('./japaneseQuiz').QuizAnswer[];recallSkips?:string[];
   studyRewardPolicy?:import('./studyRewards').StudyRewardPolicy;
@@ -176,7 +180,11 @@ export function settleMorningWords(data: RoutineData, key: string): RoutineData 
 }
 export function earn(data: RoutineData, key: string, unit: Unit, level: Level): RoutineData {
   if(unit==='words')return data;
-  return withDay(data, key, day => ({ ...day, paid: { ...day.paid, [unit]: Math.max(day.paid[unit], (level === "full" ? FULL : MIN)[unit]) } }));
+  return withDay(data, key, day => ({ ...day, ...(unit==='morning'?{morningRewardLevel:level==='full'||morningRewardLevel(day)==='full'?'full':'min'}:{}), paid: { ...day.paid, [unit]: Math.max(day.paid[unit], (level === "full" ? FULL : MIN)[unit]) } }));
+}
+/** Older records used 5/10 minutes. The stored level distinguishes a new small payout from a legacy full payout. */
+export function morningRewardLevel(day:Day):Level|undefined{
+ return day.morningRewardLevel==='full'||day.morningRewardLevel==='min'?day.morningRewardLevel:day.paid.morning>=10?'full':day.paid.morning>0?'min':undefined;
 }
 /** Saved values are never trusted: a broken value counts as nothing and never blocks loading. */
 export const speakingBonus=(day:Day|undefined)=>{const v=day?.bonus?.speaking;return typeof v==='number'&&Number.isSafeInteger(v)&&v>0?v:0};
@@ -235,13 +243,15 @@ export function pendingWords(data: RoutineData, key: string, level: Level,deckId
 }
 /** Finish ready/new/day-review cards first, then learn ahead within this routine day. */
 export function nextStudyWord(data: RoutineData, key: string, level: Level, now: Date,deckId?:string,skip?:string): Word | undefined {
-  const pending = pendingWords(data, key, level,deckId,skip);
+  return pickStudyWord(pendingWords(data,key,level,deckId,skip),key,now,getDay(data,key).lastStudyWordId);
+}
+export function pickStudyWord(pending:readonly Word[],key:string,now:Date,lastId?:string):Word|undefined{
   const end = dayEnd(key);
   const ready = pending.find(w => w.card.state === State.New ||
     (w.card.state === State.Review && new Date(w.card.due) < end) || new Date(w.card.due) <= now);
   if (ready) return ready;
   const ahead = pending.filter(w => (w.card.state === State.Learning || w.card.state === State.Relearning) && new Date(w.card.due) < end);
-  return ahead.find(w => w.id !== getDay(data, key).lastStudyWordId) ?? ahead[0];
+  return ahead.find(w => w.id !== lastId) ?? ahead[0];
 }
 export function additionalCandidates(data: RoutineData, key: string, kind: 'new' | 'review' | 'quick',deckId?:string): Word[] {
   const decks = new Set(data.decks.filter(d => d.active && (deckId === MY_DECK_ID || d.id !== MY_DECK_ID)).map(d => d.id)); // BL-91: own deck only when asked for by id
@@ -264,9 +274,11 @@ export function pendingAdditionalWords(data: RoutineData, key: string,deckId?:st
     .sort((a,b) => a.card.due.localeCompare(b.card.due) || a.id.localeCompare(b.id)), plan?.ids ?? []);
 }
 export function nextAdditionalWord(data: RoutineData, key: string, now: Date,deckId?:string,skip?:string): Word | undefined {
-  const pending = pendingAdditionalWords(data,key,deckId,skip);
+  return pickAdditionalWord(pendingAdditionalWords(data,key,deckId,skip),now,additionalPlan(data,key,deckId)?.lastWordId);
+}
+export function pickAdditionalWord(pending:readonly Word[],now:Date,lastId?:string):Word|undefined{
   const ready = pending.find(w => w.card.state === State.New || new Date(w.card.due) <= now);
-  return ready ?? pending.find(w => w.id !== additionalPlan(data,key,deckId)?.lastWordId) ?? pending[0];
+  return ready ?? pending.find(w => w.id !== lastId) ?? pending[0];
 }
 export function additionalProgress(data:RoutineData,key:string,deckId?:string){
  const day=getDay(data,key),plan=additionalPlan(data,key,deckId),excluded=new Set(day.excludedStudyIds??[]),ids=plan?.ids.filter(id=>!excluded.has(id))??[];
