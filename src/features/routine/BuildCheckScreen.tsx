@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {View} from 'react-native';
+import {ScrollView,View} from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import {BUILD_CHECKS,buildCheckReport,latestBuild,loadBuildCheck,saveBuildCheck,type BuildCheckState} from '../../lib/buildChecklist';
 import {evaluateSelfCheck,selfCheckLines,type SelfCheckState} from '../../lib/selfCheck';
@@ -34,7 +34,7 @@ export function BuildCheckScreen(_:RootScreenProps<'BuildCheck'>){
  };
  return <Page title="이번 빌드 확인" footer={state?<Action label="PM에게 보낼 글 복사" icon="copy-outline" onPress={()=>void copy()}/>:undefined}>
   <Copy muted>설치한 빌드에서 하나씩 해 보고 표시해 주세요. 표시와 메모는 이 기기에만 남아요.</Copy>
-  {BUILD_CHECKS.length>1?<Segments value={String(build)} onChange={value=>setBuild(Number(value))} items={BUILD_CHECKS.map(b=>({id:String(b.build),label:`빌드 ${b.build}`}))}/>:<Copy variant="section">{`빌드 ${build}`}</Copy>}
+  {BUILD_CHECKS.length>1?<ScrollView horizontal showsHorizontalScrollIndicator accessibilityLabel="확인할 빌드 선택" contentContainerStyle={{paddingBottom:space.xxs}}><View style={{minWidth:BUILD_CHECKS.length*128}}><Segments value={String(build)} onChange={value=>setBuild(Number(value))} items={BUILD_CHECKS.map(b=>({id:String(b.build),label:`빌드 ${b.build}`}))}/></View></ScrollView>:<Copy variant="section">{`빌드 ${build}`}</Copy>}
   {message?<Notice tone={message.tone}>{message.text}</Notice>:null}
   <CardView>
    <Copy variant="label">앱이 스스로 확인한 칸</Copy>

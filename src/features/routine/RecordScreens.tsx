@@ -67,7 +67,7 @@ export function RoutineCalendarScreen({embedded=false}:{embedded?:boolean}={}) {
   };
   return <Page embedded={embedded} title="캘린더">
     <CardView style={{ padding: space.sm, gap: space.xs }}>
-      <View style={u.between}><Link label="〈 이전" onPress={() => move(-1)} /><View style={{alignItems:"center"}}><Copy variant="section">{month.replace("-", "년 ")}월</Copy><Copy variant="caption" muted>실천 {monthly.length}일 · 작게만 {small}일</Copy></View><Link label="다음 〉" onPress={() => move(1)} /></View>
+      <View style={u.between}><Link label="〈 이전" onPress={() => move(-1)} /><View style={{flex:1,minWidth:0,alignItems:"center"}}><Copy variant="section" style={{textAlign:'center'}}>{month.replace("-", "년 ")}월</Copy><Copy variant="caption" muted style={{textAlign:'center'}}>실천 {monthly.length}일 · 작게만 {small}일</Copy></View><Link label="다음 〉" onPress={() => move(1)} /></View>
       <View style={{ flexDirection: "row" }}>{["월", "화", "수", "목", "금", "토", "일"].map(d => <View style={{ width: `${100 / 7}%`, alignItems: "center" }} key={d}><Copy variant="caption" muted>{d}</Copy></View>)}</View>
       <MotionSwap transitionKey={month} direction={direction}>{monthWeeks(month).map((week, i) => <View key={i} style={{ flexDirection: "row" }}>{week.map(key => {
         const activities=routineActivities(data,key),count=activities.filter(isActivityComplete).length,partial=activities.some(a=>a.status==='progress'),inMonth = key.startsWith(month);
