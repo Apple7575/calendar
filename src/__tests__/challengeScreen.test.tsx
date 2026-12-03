@@ -1,0 +1,54 @@
+import React from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {ChallengeScreen} from '../features/challenge/ChallengeScreen';
+
+jest.mock('@react-native-async-storage/async-storage',()=>require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+jest.mock('@react-navigation/native',()=>({useIsFocused:()=>true}));
+jest.mock('../hooks/useSession',()=>({useSession:()=>({session:{user:{id:'challenge-test'}},loading:false})}));
+jest.mock('../features/challenge/ChallengeVideo',()=>({ChallengeVideo:()=>null}));
+jest.mock('../features/challenge/challengeAudioFile',()=>({saveAudioFile:jest.fn(),deleteAudioFile:jest.fn()}));
+jest.mock('../features/challenge/useChallengeAudio',()=>({useChallengeAudio:()=>({phase:'idle',stopPlayback:async()=>{}})}));
+jest.mock('../features/routine/ui',()=>{
+ const {Pressable,Text,TextInput,View}=require('react-native');
+ const Button=({label,...props}:{label:string})=><Pressable {...props} accessibilityLabel={label}><Text>{label}</Text></Pressable>;
+ return {Action:Button,Link:Button,Field:({label,...props}:{label:string})=><TextInput {...props} accessibilityLabel={label}/>,
+  CardView:View,Copy:Text,Notice:Text,Page:({title,right,children}:any)=><View><Text>{title}</Text>{right}{children}</View>};
+});
+
+const renderer=require('react-test-renderer');
+let tree:any;
+const find=(label:string,handler:string)=>tree.root.findAll((n:any)=>n.props.accessibilityLabel===label&&n.props[handler])[0];
+async function press(label:string){await renderer.act(async()=>{find(label,'onPress').props.onPress()})}
+beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
+beforeEach(async()=>{await AsyncStorage.clear();await renderer.act(async()=>{tree=renderer.create(<ChallengeScreen/>)})});
+afterEach(async()=>{await renderer.act(async()=>tree.unmount())});
+
+test('B library separates presentation and impression cards and opens Song Kang-ho with the verified clip',async()=>{
+ expect(find('미미미누 · 대학생 마케팅 PT','onPress')).toBeTruthy();
+ expect(find('송강호 · 살인의 추억','onPress')).toBeUndefined();
+ await press('성대모사');
+ expect(find('미미미누 · 대학생 마케팅 PT','onPress')).toBeUndefined();
+ await press('송강호 · 살인의 추억');
+ expect(JSON.stringify(tree.toJSON())).toContain('밥은 먹고 다니냐?');
+ expect(find('앱에서 원본 영상 보기','onPress')).toBeTruthy();
+});
+
+test('presentation saves the user transcript, steps in order, and can restart from the hidden-script view',async()=>{
+ await press('미미미누 · 대학생 마케팅 PT');
+ await press('대본 편집');
+ const field=find('연습할 문장을 한 줄씩 입력','onChangeText');
+ await renderer.act(async()=>field.props.onChangeText('첫 문장\n\n둘째 문장\n셋째 문장'));
+ await press('대본 저장');
+ await press('다음 문장');
+ expect(JSON.stringify(tree.toJSON())).toContain('2 / 3 문장');
+ await press('전체 대본 보기');
+ expect(JSON.stringify(tree.toJSON())).toContain('3. 셋째 문장');
+ await press('기억에서 말하기');
+ await press('다음 문장');
+ await press('처음부터');
+ expect(JSON.stringify(tree.toJSON())).toContain('1 / 3 문장');
+ expect(JSON.stringify(tree.toJSON())).toContain('기억나는 문장을 말해 보세요.');
+ await press('목록');
+ await press('미미미누 · 대학생 마케팅 PT');
+ expect(JSON.stringify(tree.toJSON())).toContain('첫 문장');
+});

@@ -175,6 +175,7 @@ export type MainTabParamList = {
   Calendar: undefined;
   Today: undefined;
   Study: {section?:'word'|'focus'|'speak'|'content'|'creator'}|undefined;
+  Challenge:undefined;
   More: undefined;
   GoalTab:undefined;
   /** 배움 링크 */
