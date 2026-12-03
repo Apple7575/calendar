@@ -6,7 +6,8 @@ import {RootStackParamList} from '../../navigation/types';
 import {loadArchive,type VideoCard} from '../../lib/videos/videoApi';
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
-import {Copy,EmptyState,LoadingState,Notice} from '../routine/ui';
+import {Copy,EmptyState,Notice} from '../routine/ui';
+import {LoadingSkeleton} from '../routine/LoadingSkeleton';
 import {VideoRow} from './VideoRow';
 import {VideoSummaryCard,shortDayLabel} from './VideoSummaryCard';
 
@@ -25,7 +26,7 @@ export function VideoArchiveTab(){
  },[dayKey]);
  useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
  if(failed&&!data)return <Notice tone="error" actionLabel="다시 불러오기" onAction={()=>void load()}>보관함을 불러오지 못했어요.</Notice>;
- if(!data)return <LoadingState label="보관함을 불러오는 중…"/>;
+ if(!data)return <LoadingSkeleton label="보관함을 불러오는 중" shape="video"/>;
  if(!data.length)return <EmptyState title="아직 비어 있어요" description="지난 날의 영상과 결산이 여기에 모여요."/>;
  const play=(v:VideoCard)=>nav.navigate('VideoPlayer',{videoId:v.videoId});
  const list=(label:string,cards:VideoCard[])=>cards.length?<View style={{gap:space.xs}}>

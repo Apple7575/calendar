@@ -23,8 +23,10 @@ jest.mock('../features/routine/ui',()=>{
 jest.mock('../lib/videos/videoApi',()=>({loadVideo:jest.fn(),saveWatch:jest.fn(async()=>{})}));
 
 import {VideoPlayerScreen} from '../features/videos/VideoPlayerScreen';
+import {VideoPreviewScreen} from '../features/videos/VideoPreviewScreen';
 import {loadVideo,saveWatch} from '../lib/videos/videoApi';
 import {embedHtml,parseEmbedMessage,allowEmbedNavigation,EMBED_ORIGIN} from '../lib/videos/youtubeEmbed';
+import {saveVideoTimeException} from '../lib/videos/videoTimeException';
 
 const card=(o:any={})=>({videoId:'v1',title:'좋은 영상',channelTitle:'채널',thumb:null,durationS:600,kind:'normal',status:'watching',positionS:120,watchedS:50,slot:'today',reason:null,day:'2026-11-15',rank:1,preview:null,category:null,...o});
 const nav={goBack:jest.fn(),navigate:jest.fn()};
@@ -41,6 +43,36 @@ const open=async(c:any=card())=>{
 beforeAll(()=>{(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true});
 beforeEach(()=>{jest.clearAllMocks();jest.useFakeTimers();mockNative=null;for(const k of Object.keys(mockStore))delete mockStore[k];});
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=null;jest.useRealTimers();});
+
+test('the preview saves and removes an exception for the displayed video',async()=>{
+ (loadVideo as jest.Mock).mockResolvedValue(card());
+ await renderer.act(async()=>{tree=renderer.create(<VideoPreviewScreen route={{params:{videoId:'v1'}} as any} navigation={nav as any}/>)});
+ await renderer.act(async()=>button('이 영상 시간 제한 예외로 저장').props.onPress());
+ expect(mockStore['videoTimeException:v1']).toBe('1');
+ await renderer.act(async()=>button('시간 제한 다시 적용').props.onPress());
+ expect(mockStore['videoTimeException:v1']).toBeUndefined();
+});
+
+test('an exempt video plays with an empty wallet and leaves the daily usage meter unchanged',async()=>{
+ mockNative={enabled:true,rewardMode:true,day:'2026-11-15',grantedMinutes:10,consumedMinutes:10};
+ await saveVideoTimeException('v1',true);
+ await open();
+ expect(texts()).toContain('이 영상은 시청 시간을 차감하지 않아요.');
+ expect(web().props.source.html).toContain('autoplay:1');
+ expect(web().props.onShouldStartLoadWithRequest({url:'https://www.youtube.com/embed/v2',isTopFrame:false})).toBe(false);
+ expect(web().props.onShouldStartLoadWithRequest({url:'https://www.youtube.com/embed/v1?start=3',isTopFrame:false})).toBe(true);
+ await post({type:'state',state:1,v:'v1'});
+ await renderer.act(async()=>jest.advanceTimersByTime(61000));
+ expect(mockStore['videoUseSeconds:2026-11-15']).toBeUndefined();
+});
+
+test('an exception for a different video leaves the wallet limit in force',async()=>{
+ mockNative={enabled:true,rewardMode:true,day:'2026-11-15',grantedMinutes:10,consumedMinutes:10};
+ await saveVideoTimeException('v2',true);
+ await open();
+ expect(texts()).toContain('남은 시간을 다 썼어요');
+ expect(web().props.source.html).toContain('autoplay:0');
+});
 
 describe('youtubeEmbed',()=>{
  test('html uses the IFrame API with inline playback, the start second and our origin',()=>{

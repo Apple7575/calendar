@@ -6,9 +6,8 @@ import {useSyncExternalStore} from 'react';
 import {supabase} from './supabase';
 import {todayKey} from './dateUtils';
 import {clipSource} from './learnLinkAI';
-import {KO_BUNDLED_EPISODES} from '../../assets/radio/ko/koRadioEpisodes';
 import {
- addHistory,avoidListFor,bumpNews,koAudioPath,koCleanupTargets,koListenedTargets,linesNeedingKoAudio,newKoId,newsLeft,normalizeKoScript,safeKoName,base64Bytes,
+ addHistory,avoidListFor,bundledKoEpisodes,bumpNews,koAudioPath,koCleanupTargets,koListenedTargets,linesNeedingKoAudio,newKoId,newsLeft,normalizeKoScript,safeKoName,base64Bytes,
  KO_TTS_BATCH,type KoEpisode,type KoHistory,type KoKind,type KoMinutes,type KoNewsCategory,type KoNewsCount,type KoProgressRecord,type KoTopicId,
 } from './koRadio';
 
@@ -23,7 +22,7 @@ const set=(next:Partial<State>)=>{state={...state,...next};emit()};
 let loading:Promise<void>|null=null;
 
 async function persist(){
- try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,history:state.history,news:state.news,categories:state.categories}))}catch{/* 다음 저장 때 다시 */}
+ try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,history:state.history,news:state.news,categories:state.categories}));return true}catch{return false}
 }
 export function loadKoRadio():Promise<void>{
  if(!loading)loading=(async()=>{
@@ -49,22 +48,30 @@ async function saveEpisode(ep:KoEpisode){
 const episodeDir=(id:string)=>FileSystem.documentDirectory?`${FileSystem.documentDirectory}ko-radio/${safeKoName(id)}/`:null;
 /** 회차와 음성을 지운다. 제목·요약은 기록에 남겨 새 회차가 같은 이야기를 하지 않게 한다. */
 export async function deleteKoEpisodes(ids:readonly string[]){
- if(!ids.length)return;
- let history=state.history;
- for(const ep of state.episodes)if(ids.includes(ep.id))history=addHistory(history,ep);
- set({episodes:state.episodes.filter(e=>!ids.includes(e.id)),history});await persist();
- for(const id of ids){const dir=episodeDir(id);if(dir)await FileSystem.deleteAsync(dir,{idempotent:true}).catch(()=>{})}
+ const targets=new Set(ids),removed=state.episodes.filter(ep=>targets.has(ep.id));
+ if(!removed.length)return true;
+ const previousHistory=state.history;
+ const history=removed.reduce((value,ep)=>addHistory(value,ep),previousHistory);
+ set({episodes:state.episodes.filter(e=>!targets.has(e.id)),history});
+ if(!await persist()){
+  const remaining=new Set(state.episodes.map(ep=>ep.id));
+  const episodes=[...state.episodes,...removed.filter(ep=>!remaining.has(ep.id))].sort((a,b)=>a.createdAt-b.createdAt);
+  set({episodes,history:state.history===history?previousHistory:state.history});
+  return false;
+ }
+ for(const ep of removed){const dir=episodeDir(ep.id);if(dir)await FileSystem.deleteAsync(dir,{idempotent:true}).catch(()=>{})}
+ return true;
 }
 export const deleteKoEpisode=(id:string)=>deleteKoEpisodes([id]);
 export async function setKoKeep(id:string,keep:boolean){const ep=state.episodes.find(e=>e.id===id);if(ep)await saveEpisode({...ep,keep})}
 export async function setKoCategories(categories:KoNewsCategory[]){set({categories:categories.length?categories:ALL_CATEGORIES});await persist()}
 /** 자동 정리: 다 들은 지 7일이 지난 회차(보관 제외). 지운 개수. */
 export async function cleanupKoRadio(progress:Record<string,KoProgressRecord>,now=Date.now()){
- const ids=koCleanupTargets(state.episodes,progress,now);await deleteKoEpisodes(ids);return ids.length;
+ const ids=koCleanupTargets(state.episodes,progress,now);return await deleteKoEpisodes(ids)?ids.length:0;
 }
 /** "다 들은 회차 지우기"(보관 제외). */
 export async function deleteListenedKo(progress:Record<string,KoProgressRecord>){
- const ids=koListenedTargets(state.episodes,progress);await deleteKoEpisodes(ids);return ids.length;
+ const ids=koListenedTargets(state.episodes,progress);return await deleteKoEpisodes(ids)?ids.length:0;
 }
 
 // ---- 서버 호출(오류 글을 그대로 보여 주려고 invokeHelper 대신 직접) ----
@@ -88,7 +95,7 @@ function newEpisode(kind:KoKind,script:ReturnType<typeof normalizeKoScript>,extr
 
 /** 주제 새 회차: 이미 있는 회차(번들·만든 것·지운 기록) 제목을 피할 목록으로 보낸다. 대본을 받으면 바로 음성을 만들기 시작한다. */
 export async function createKoTopicEpisode(topic:KoTopicId,minutes:KoMinutes):Promise<KoEpisode>{
- const avoid=avoidListFor(topic,KO_BUNDLED_EPISODES,state.episodes,state.history);
+ const avoid=avoidListFor(topic,bundledKoEpisodes(),state.episodes,state.history);
  const raw=await call<unknown>('ko_episode',{topic,minutes,avoid});
  const ep=newEpisode('topic',normalizeKoScript({minutes,...(raw as object)}),{topic});
  await saveEpisode(ep);void makeKoEpisode(ep.id).catch(()=>{});return ep;
@@ -102,6 +109,7 @@ export async function createKoNewsEpisode(kind:'news'|'headline'):Promise<KoEpis
  catch(e){if(e instanceof KoRadioError&&e.code==='daily_limit'){set({news:{day,count:10}});await persist()}throw e}
  set({news:bumpNews(state.news,day)});
  const ep=newEpisode(kind,normalizeKoScript(raw));
+ ep.title=`${day} · ${ep.title}`;
  await saveEpisode(ep);void makeKoEpisode(ep.id).catch(()=>{});return ep;
 }
 /** 유튜브 링크 → 한국어 라디오. 자막(또는 Gemini가 본 영상 노트·붙여 넣은 글)을 받아서. */

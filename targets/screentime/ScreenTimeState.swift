@@ -40,6 +40,9 @@ struct ScreenTimeState: Codable {
   var emergencyLog: [EmergencyEntry]? = nil
   var paid: [String: Int]? = nil
   var penalty: Int? = nil
+  var eveningPolicyFrom: String? = nil
+  var eveningComplete: Bool? = nil
+  var eveningPenaltyByDay: [String: Int]? = nil
   var debtIn: Int? = nil
   var playLog: [PlayInterval]? = nil
   var playLogSince: Double? = nil
@@ -75,6 +78,8 @@ enum ScreenTimeStorage {
   static let dailyActivity = "routine.daily"
   static let productionActivity = "routine.production.v2"
   static let sleepActivity = "routine.sleep"
+  static let eveningActivity = "routine.evening-check"
+  static let eveningPenaltyMinutes = 10
   static let emergencyActivity = "routine.emergency"
   /// BL-60: a one-off schedule that ends just after a rest earned by study, so the gate shields again on time.
   static let restActivity = "routine.rest"
@@ -118,6 +123,7 @@ enum ScreenTimeStorage {
     // Lead's rule (11/8): only use while the app had the apps open counts. Capped before the day closes, so the debt below
     // is worked out from the capped figure.
     capConsumedToOpenUse(&state)
+    settleEveningPenalty(&state)
     if state.day != dayKey() {
       // The carry into the new day is worked out by this build, so the new rule starts there (unless it started earlier).
       if state.noUseDebtSince == nil { state.noUseDebtSince = dayKey() }
@@ -126,8 +132,9 @@ enum ScreenTimeStorage {
       // left is a counting error; only penalties, the earlier carry and in-app video can leave a shortfall.
       if state.rewardMode == true {
         let total = (state.paid ?? [:]).values.reduce(0, +)
-        let usedForDebt = min(state.consumed, max(0, total - (state.penalty ?? 0) - (state.debtIn ?? 0) - (state.videoUse ?? 0)))
-        state.debtIn = min(60, max(0, (state.penalty ?? 0) + (state.debtIn ?? 0) + usedForDebt + (state.videoUse ?? 0) - total))
+        let penalty = totalPenalty(state)
+        let usedForDebt = min(state.consumed, max(0, total - penalty - (state.debtIn ?? 0) - (state.videoUse ?? 0)))
+        state.debtIn = min(60, max(0, penalty + (state.debtIn ?? 0) + usedForDebt + (state.videoUse ?? 0) - total))
         state.penalty = nil
         // Display only: a copy for the daily record, read by nothing above.
         var used = state.consumedByDay ?? [:]
@@ -150,6 +157,7 @@ enum ScreenTimeStorage {
       state.usingRewards = false
       state.passUntil = nil
       state.videoUse = nil
+      state.eveningComplete = nil
       mark(&state, "새벽 4시 초기화 · 아침 루틴 대기")
     }
     if state.rewardMode == true && !(state.session?.hasPrefix("\(productionActivity).\(state.day)") ?? false) {
@@ -299,7 +307,36 @@ enum ScreenTimeStorage {
   }
 
   static func netGranted(_ state: ScreenTimeState) -> Int {
-    max(0, (state.paid ?? [:]).values.reduce(0, +) - (state.penalty ?? 0) - (state.debtIn ?? 0) - (state.videoUse ?? 0))
+    max(0, (state.paid ?? [:]).values.reduce(0, +) - totalPenalty(state) - (state.debtIn ?? 0) - (state.videoUse ?? 0))
+  }
+
+  static func totalPenalty(_ state: ScreenTimeState) -> Int {
+    (state.penalty ?? 0) + (state.eveningPenaltyByDay?[state.day] ?? 0)
+  }
+
+  static func eveningDeadline(_ day: String) -> Date? {
+    guard let start = dayStart(day) else { return nil }
+    return Calendar.current.date(bySettingHour: 23, minute: 0, second: 0, of: Date(timeIntervalSince1970: start))
+  }
+
+  static func activateEveningPolicy(_ state: inout ScreenTimeState, now: Date = Date()) {
+    guard state.eveningPolicyFrom == nil, let deadline = eveningDeadline(state.day) else { return }
+    if now < deadline { state.eveningPolicyFrom = state.day }
+    else if let next = Calendar.current.date(byAdding: .day, value: 1, to: deadline) {
+      state.eveningPolicyFrom = dayKey(next)
+    }
+  }
+
+  static func settleEveningPenalty(_ state: inout ScreenTimeState, now: Date = Date()) {
+    guard state.enabled, state.rewardMode == true, let from = state.eveningPolicyFrom, state.day >= from,
+          let deadline = eveningDeadline(state.day), now >= deadline, state.eveningComplete != true,
+          state.eveningPenaltyByDay?[state.day] == nil else { return }
+    var receipts = state.eveningPenaltyByDay ?? [:]
+    receipts[state.day] = eveningPenaltyMinutes
+    for key in receipts.keys.sorted().dropLast(consumedDayLimit) { receipts[key] = nil }
+    state.eveningPenaltyByDay = receipts
+    state.granted = netGranted(state)
+    mark(&state, "저녁 루틴 미완료 · 벌점 \(eveningPenaltyMinutes)분")
   }
 
   static func mark(_ state: inout ScreenTimeState, _ message: String) {
@@ -315,6 +352,11 @@ enum ScreenTimeStorage {
     if !center.activities.contains(sleep) {
       try center.startMonitoring(sleep, during: DeviceActivitySchedule(
         intervalStart: DateComponents(hour: 21), intervalEnd: DateComponents(hour: 4, minute: 30), repeats: true))
+    }
+    let evening = DeviceActivityName(eveningActivity)
+    if state.eveningPolicyFrom != nil && !center.activities.contains(evening) {
+      try center.startMonitoring(evening, during: DeviceActivitySchedule(
+        intervalStart: DateComponents(hour: 23), intervalEnd: DateComponents(hour: 4), repeats: true))
     }
     // Rotate bounded event batches so arbitrarily large earned balances keep counting.
     if state.consumed - (state.monitoringBaseConsumed ?? 0) >= 120 {
@@ -445,7 +487,11 @@ enum ScreenTimeStorage {
       "emergencyLog": (state.emergencyLog ?? []).map { row -> [String: Any] in
         ["id": row.id, "at": row.at * 1000, "until": row.until * 1000, "minutes": row.minutes, "penalty": row.penalty]
       },
-      "penaltyMinutes": state.penalty ?? 0,
+      "supportsExtendedMorningRewards": true,
+      "supportsEveningRoutinePenalty": true,
+      "eveningPenaltyFrom": state.eveningPolicyFrom ?? "",
+      "eveningPenaltyByDay": state.eveningPenaltyByDay ?? [:],
+      "penaltyMinutes": totalPenalty(state),
       "debtMinutes": state.debtIn ?? 0,
       "noUseDebtSince": state.noUseDebtSince ?? "",
       "supportsPlayLog": true,

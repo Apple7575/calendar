@@ -10,6 +10,7 @@ const renderer=require('react-test-renderer');
 const mockNav={navigate:jest.fn(),replace:jest.fn(),goBack:jest.fn(),setParams:jest.fn()};
 const mockRoute:{params?:{section?:'word'|'focus'|'speak'|'content'}}={};
 const mockState={data:emptyData(),ready:true,error:null as string|null,fail:false};
+const mockSwitches={longRadio:false};
 let mockPageMounts=0,mockSpeakingMounts=0,mockUuid=0;
 const mockUpdate=jest.fn(async(fn:(data:RoutineData)=>RoutineData)=>{if(mockState.fail)throw new Error('synthetic save failed');mockState.data=fn(mockState.data)});
 jest.mock('../features/routine/InfoTip',()=>({InfoTip:(p:any)=>require('react').createElement('InfoTip',p)}));
@@ -20,7 +21,7 @@ jest.mock('@react-navigation/native',()=>({useNavigation:()=>mockNav,useRoute:()
 jest.mock('expo-crypto',()=>({randomUUID:()=>`synthetic-study-${++mockUuid}`}));
 jest.mock('../features/routine/RoutineProvider',()=>({useRoutine:()=>({...mockState,dayKey:require('../lib/routineModel').routineDay(),update:mockUpdate,readSaved:()=>mockState.data})}));
 jest.mock('../theme/ThemeContext',()=>({useTheme:()=>require('../theme/themes').getTheme('routine'),ThemeOverride:({children}:any)=>children}));
-jest.mock('../lib/featureSwitches',()=>{const values={};return {useFeatureSwitches:()=>values,featureSwitches:()=>values};});
+jest.mock('../lib/featureSwitches',()=>({useFeatureSwitches:()=>mockSwitches,featureSwitches:()=>mockSwitches}));
 jest.mock('../features/routine/experience',()=>({SettingsButton:()=>null,MenuRow:(p:any)=>require('react').createElement('MenuRow',p),Segments:(p:any)=>require('react').createElement('Segments',p)}));
 jest.mock('../features/routine/FocusStart',()=>({FocusStart:(p:any)=>require('react').createElement('FocusController',p)}));
 // 11/16: 학습 탭 집중 칸은 입구 카드(FocusStudyEntry) 하나. 과목 고르기는 집중 첫 화면으로 옮겼다(focusHomeScreen.test.tsx).
@@ -29,7 +30,7 @@ jest.mock('../features/routine/SpeakingHome',()=>({SpeakingHome:()=>{require('re
 jest.mock('../features/routine/ContentHome',()=>({ContentHome:()=>null}));
 jest.mock('../features/routine/StreetWordSearch',()=>({StreetWordSearch:()=>null}));
 jest.mock('../features/routine/CommuteRadioScreen',()=>({CommuteRadioHomeLine:()=>null}));
-jest.mock('../features/routine/LongRadioScreen',()=>({LongRadioHomeLine:()=>null}));
+jest.mock('../features/routine/LongRadioScreen',()=>({LongRadioHomeLine:(p:any)=>require('react').createElement('LongRadioEntry',p)}));
 jest.mock('../features/routine/DeckFinish',()=>({DeckPaceLines:()=>null}));
 jest.mock('../features/routine/FeatureBoundary',()=>({FeatureBoundary:({children}:any)=>children}));
 jest.mock('../features/routine/ExperienceFeedbackProvider',()=>({useExperienceFeedback:()=>({active:false,show:()=>false,dismiss:()=>{}})}));
@@ -52,7 +53,7 @@ async function tab(section:string){await renderer.act(async()=>tree.root.findByT
 const subject=(name:string)=>tree.root.findAllByType('Choice').find((node:any)=>node.props.accessibilityLabel===`${name} 집중 공부 준비`);
 beforeEach(()=>{
  jest.useFakeTimers();jest.setSystemTime(at);(globalThis as any).IS_REACT_ACT_ENVIRONMENT=true;
- mockState.data=emptyData();mockState.ready=true;mockState.error=null;mockState.fail=false;mockRoute.params=undefined;mockPageMounts=0;mockSpeakingMounts=0;mockUuid=0;jest.clearAllMocks();
+ mockState.data=emptyData();mockState.ready=true;mockState.error=null;mockState.fail=false;mockSwitches.longRadio=false;mockRoute.params=undefined;mockPageMounts=0;mockSpeakingMounts=0;mockUuid=0;jest.clearAllMocks();
  mockNav.setParams.mockImplementation((params:any)=>{mockRoute.params={...mockRoute.params,...params}});
 });
 afterEach(async()=>{if(tree)await renderer.act(async()=>tree.unmount());tree=undefined;jest.useRealTimers();});
@@ -78,6 +79,16 @@ test('one-shot section routes do not replay after user tab choice and focus entr
  await tab('word');await renderer.act(async()=>tree.update(<StudyHomeScreen/>));
  expect(tree.root.findByType('Segments').props.value).toBe('word');await tab('focus');
  expect(tree.root.findAllByType('FocusEntry')).toHaveLength(1);expect(mockNav.navigate).not.toHaveBeenCalled();
+});
+
+test('long radio has its own study section and mounts its entry only after selection',async()=>{
+ mockSwitches.longRadio=true;
+ await mount(<StudyHomeScreen/>);
+ expect(tree.root.findByType('Segments').props.items).toContainEqual({id:'radio',label:'긴 라디오'});
+ expect(tree.root.findAllByType('LongRadioEntry')).toHaveLength(0);
+ await tab('radio');
+ await renderer.act(async()=>tree.root.findByType('LongRadioEntry').props.onOpen());
+ expect(mockNav.navigate).toHaveBeenCalledWith('LongRadio');
 });
 
 test('deck filtering sends the real deckId and never invents a shared language policy',async()=>{

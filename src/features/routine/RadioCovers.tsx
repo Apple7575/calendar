@@ -141,10 +141,27 @@ export const SPEAKING_COVER_IMAGES:Record<string,number>={
 };
 export const speakingCoverImage=(id:string):number|null=>id.startsWith(SPEAKING_COVER_PREFIX)?(SPEAKING_COVER_IMAGES[id.split('@')[0]]??SPEAKING_COVER_IMAGES[radioCoverKey(id)]??SPEAKING_COVER_IMAGES['speaking:default']):null;
 
+const LONG_RADIO_COVER_IMAGES:Record<string,number>={
+ 'n2-01':require('../../../assets/long-radio-covers/n2-01.webp'),
+ 'n2-02':require('../../../assets/long-radio-covers/n2-02.webp'),
+ 'n2-03':require('../../../assets/long-radio-covers/n2-03.webp'),
+ 'n2-04':require('../../../assets/long-radio-covers/n2-04.webp'),
+ 'n2-05':require('../../../assets/long-radio-covers/n2-05.webp'),
+ 'n2-06':require('../../../assets/long-radio-covers/n2-06.webp'),
+ 'n2-07':require('../../../assets/long-radio-covers/n2-07.webp'),
+ 'n2-08':require('../../../assets/long-radio-covers/n2-08.webp'),
+ 'n2-09':require('../../../assets/long-radio-covers/n2-09.webp'),
+ 'n2-10':require('../../../assets/long-radio-covers/n2-10.webp'),
+ ep01:require('../../../assets/long-radio-covers/ep01.webp'),
+ 'program:n2':require('../../../assets/long-radio-covers/program-n2.webp'),
+ 'program:original':require('../../../assets/long-radio-covers/program-original.webp'),
+};
+export const longRadioCoverImage=(id:string):number|null=>LONG_RADIO_COVER_IMAGES[radioCoverKey(id)]??null;
+
 export function RadioCover({id,label,size='art',badge}:{id:string;label:string;size?:'large'|'art'|'tile'|'thumb'|'mini'|'small'|'player';badge?:string}){
  const scene=scenes[radioCoverKey(id)],wide=size==='large';
  const box=wide?{width:'100%' as const,height:214}:size==='art'?{width:236,height:236}:size==='tile'?{width:150,height:150}:size==='thumb'?{width:76,height:76}:size==='player'?{width:'100%' as const,aspectRatio:1}:size==='small'?{width:40,height:40}:{width:46,height:46};
- const img=speakingCoverImage(id);
+ const img=speakingCoverImage(id)??longRadioCoverImage(id);
  if(img!=null)return <View accessible accessibilityRole="image" accessibilityLabel={`${label} 표지`} style={[s.cover,box,size==='mini'||size==='small'?s.small:size==='player'?s.player:size==='thumb'||size==='tile'?s.thumb:null,{backgroundColor:scene.sky}]}>
   <Image source={img} style={s.art} resizeMode="cover" accessible={false}/>
   {badge&&(size==='large'||size==='art'||size==='player')?<View style={[s.badge,{backgroundColor:scene.badge}]}><Text style={[s.badgeText,{color:scene.sky}]}>{badge}</Text></View>:null}

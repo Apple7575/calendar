@@ -23,6 +23,7 @@ const output = execFileSync(process.execPath, [
 ], { encoding: "utf8", cwd: path.resolve(__dirname, "..") });
 const nativeModule = JSON.parse(output).modules.find((item) => item.packageName === "routine-screen-time");
 assert.ok(nativeModule?.modules.includes("RoutineScreenTimeModule"), "Native module is not autolinked");
+assert.ok(nativeModule?.modules.includes("RoutinePushupModule"), "Push-up camera module is not autolinked");
 assert.ok(nativeModule?.pods.some((pod) => pod.podName === "RoutineScreenTime"));
 console.log("Screen Time: host/extension entitlements, shared storage, widget and native autolinking verified.");
 console.log("Swift compilation and real-device behavior still require an iOS build.");

@@ -7,6 +7,7 @@ import {finishDay,loadSummary,loadToday,markSummarySeen,reorder,runCurate,type D
 import {space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,CardView,Copy,EmptyState,LoadingState,Notice,Progress} from '../routine/ui';
+import {LoadingSkeleton} from '../routine/LoadingSkeleton';
 import {NOT_MADE,NEEDS_YOUTUBE,needsYoutube} from './videoRunStatus';
 import {ShortTile,VideoRow,formatMinutes,remainingSeconds} from './VideoRow';
 import {VideoSummaryCard} from './VideoSummaryCard';
@@ -19,7 +20,7 @@ export function VideoTodayTab({onOpenSettings}:{onOpenSettings?:()=>void}={}){
  const nav=useNavigation<Nav>(),{native,dayKey}=useRoutine();
  const [data,setData]=useState<Today|null>(null),[failed,setFailed]=useState(false),[error,setError]=useState(''),[rebuilding,setRebuilding]=useState(false);
  const [summary,setSummary]=useState<DaySummary|null>(null),[finishing,setFinishing]=useState(false),[nothing,setNothing]=useState(false);
- const live=useRef(true),autoFinished=useRef(false),finishingRef=useRef(false),day=dayKey;
+ const live=useRef(true),autoFinished=useRef<string|undefined>(undefined),finishingRef=useRef(false),request=useRef(0),summaryEpoch=useRef(0),day=dayKey;
  const show=useCallback((s:DaySummary|null)=>{
   if(!live.current)return;
   setSummary(s);
@@ -27,23 +28,28 @@ export function VideoTodayTab({onOpenSettings}:{onOpenSettings?:()=>void}={}){
  },[]);
  const finish=useCallback(async()=>{
   if(finishingRef.current)return;
-  finishingRef.current=true;setFinishing(true);setError('');setNothing(false);
+  finishingRef.current=true;++summaryEpoch.current;setFinishing(true);setError('');setNothing(false);
   try{await finishDay(day);const s=await loadSummary(day);show(s);if(live.current)setNothing(!s);}
   catch{if(live.current)setError('결산을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');}
   finally{finishingRef.current=false;if(live.current)setFinishing(false);}
  },[day,show]);
  const load=useCallback(async()=>{
+  const id=++request.current,epoch=summaryEpoch.current,current=()=>live.current&&request.current===id;
+  const summaryRequest=loadSummary(day).catch(()=>null);
   try{
-   const [t,s]=await Promise.all([loadToday(day),loadSummary(day).catch(()=>null)]);
-   if(!live.current)return;
-   setData(t);setFailed(false);show(s);
+   const t=await loadToday(day);
+   if(!current())return;
+   setData(t);setFailed(false);
+   const s=await summaryRequest;
+   if(!current()||summaryEpoch.current!==epoch)return;
+   show(s);
    // 일반 영상을 모두 끝냈는데 결산이 없거나 그 뒤에 더 끝냈으면 한 번만 자동으로 만든다.
    const done=t.normal.filter(v=>v.status==='done').length;
-   if(t.normal.length&&done===t.normal.length&&!autoFinished.current&&(!s||(s.stats?.normal?.done??0)<done)){autoFinished.current=true;void finish();}
+   if(t.normal.length&&done===t.normal.length&&autoFinished.current!==day&&(!s||(s.stats?.normal?.done??0)<done)){autoFinished.current=day;void finish();}
   }
-  catch{if(live.current)setFailed(true);}
+  catch{if(current())setFailed(true);}
  },[day,finish,show]);
- useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;};},[load]));
+ useFocusEffect(useCallback(()=>{live.current=true;void load();return ()=>{live.current=false;++request.current;};},[load]));
  const rebuild=async()=>{
   if(rebuilding)return;
   setRebuilding(true);setError('');
@@ -60,7 +66,7 @@ export function VideoTodayTab({onOpenSettings}:{onOpenSettings?:()=>void}={}){
   reorder(day,'normal',list.map(v=>v.videoId)).catch(e=>{if(live.current){setError(e instanceof Error?e.message:'순서를 저장하지 못했어요.');void load();}});
  };
  if(failed&&!data)return <Notice tone="error" actionLabel={rebuilding?undefined:'다시 만들기'} onAction={()=>void rebuild()}>{NOT_MADE}</Notice>;
- if(!data)return <LoadingState label="오늘 영상을 불러오는 중…"/>;
+ if(!data)return <LoadingSkeleton label="오늘 영상을 불러오는 중" shape="video"/>;
  const {normal,shorts}=data;
  const errorNote=error?<Notice tone="error">{error}</Notice>:null;
  // 유튜브 권한이 없어 확인을 못 했으면 '새 영상 없음' 대신 연결을 안내한다.

@@ -62,7 +62,7 @@ export function parseEmbedMessage(s:string):EmbedMessage|null{
  * 맨 위 창: about:blank, EMBED_ORIGIN, youtube(-nocookie).com/embed, googlevideo만.
  * 안쪽 프레임(플레이어 속 광고 등)은 화면을 떠나게 하지 못해 https면 두되, 유튜브 일반 페이지는 막는다.
  */
-export function allowEmbedNavigation(url:string,isTopFrame=true):boolean{
+export function allowEmbedNavigation(url:string,isTopFrame=true,onlyVideoId?:string):boolean{
  if(url==='about:blank'||url.startsWith('about:srcdoc'))return true;
  if(url===EMBED_ORIGIN||url.startsWith(EMBED_ORIGIN+'/'))return true;
  // RN의 URL은 hostname을 읽지 못할 수 있어 직접 나눈다.
@@ -70,7 +70,7 @@ export function allowEmbedNavigation(url:string,isTopFrame=true):boolean{
  if(!m)return false;
  const host=m[1].toLowerCase(),path=m[2]==='/'?'/'+m[3]:'';
  const youtube=host==='youtu.be'||/(^|\.)youtube(-nocookie)?\.com$/.test(host);
- if(youtube)return /^(www\.)?youtube(-nocookie)?\.com$/.test(host)&&path.startsWith('/embed/');
+ if(youtube)return /^(www\.)?youtube(-nocookie)?\.com$/.test(host)&&path.startsWith('/embed/')&&(!onlyVideoId||path.split(/[?#]/,1)[0]===`/embed/${onlyVideoId}`);
  if(host==='googlevideo.com'||host.endsWith('.googlevideo.com'))return true;
  return !isTopFrame;
 }

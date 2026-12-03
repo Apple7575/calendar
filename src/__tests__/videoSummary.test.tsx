@@ -129,6 +129,15 @@ describe('archive tab',()=>{
 });
 
 describe('finishing the day',()=>{
+ test('the video list is usable while its summary is still pending',async()=>{
+  let resolveSummary:(value:null)=>void=()=>{};
+  (loadToday as jest.Mock).mockResolvedValue({normal:[card('a')],shorts:[],run:{status:'done',error:null}});
+  (loadSummary as jest.Mock).mockReturnValueOnce(new Promise(resolve=>{resolveSummary=resolve}));
+  await renderer.act(async()=>{tree=renderer.create(<VideoTodayTab/>)});
+  expect(pressable('영상 a')).toBeTruthy();
+  expect(finishDay).not.toHaveBeenCalled();
+  await renderer.act(async()=>resolveSummary(null));
+ });
  test('the button finishes the day and shows the summary, marking it seen',async()=>{
   (loadToday as jest.Mock).mockResolvedValue({normal:[card('a'),card('b',{status:'done'})],shorts:[],run:{status:'done',error:null}});
   (loadSummary as jest.Mock).mockResolvedValueOnce(null).mockResolvedValue(summary(DAY()));

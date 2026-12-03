@@ -48,6 +48,10 @@ export function planTimeline(steps:MorningStep[],start='04:30'){
  let minute=Number(start.slice(0,2))*60+Number(start.slice(3));return steps.map(step=>{const at=minute;minute+=step.minutes??5;return {step,start:`${String(Math.floor(at/60)%24).padStart(2,'0')}:${String(at%60).padStart(2,'0')}`,end:`${String(Math.floor(minute/60)%24).padStart(2,'0')}:${String(minute%60).padStart(2,'0')}`};});
 }
 export function eveningSteps(data:RoutineData,key:string){return getDay(data,key).eveningPlan??data.eveningSteps??SUGGESTED_EVENING;}
+export function eveningDeadline(key:string):number{
+ const [year,month,day]=key.split('-').map(Number);
+ return new Date(year,month-1,day,23).getTime();
+}
 /**
  * The evening routine is done when every step the day's level asks for is checked: all of them for '전체 목표', the minimum
  * ones for '오늘은 작게' (the routine screen's own rule). With '작게' as the first day's default, a small evening must count
@@ -57,6 +61,11 @@ export function eveningRequiredDone(data:RoutineData,key:string){
  const steps=eveningSteps(data,key),day=getDay(data,key),level=day.guidedLevels?.evening??defaultGuidedLevel(data,key,'evening');
  const small=level==='min'&&steps.some(s=>s.minimum);
  return steps.every((s,i)=>(small&&!s.minimum)||!!day.evening?.[i]);
+}
+export function refreshEveningCompletion(data:RoutineData,key:string,now=Date.now()):RoutineData{
+ const doneAt=getDay(data,key).eveningDoneAt;
+ const next=eveningRequiredDone(data,key)?doneAt??now:now<eveningDeadline(key)?undefined:doneAt;
+ return next===doneAt?data:withDay(data,key,d=>({...d,eveningDoneAt:next}));
 }
 export function saveEveningSteps(data:RoutineData,steps:MorningStep[]):RoutineData{
  const valid=saveMorningSteps(data,steps);return {...data,eveningSteps:valid.morningSteps};
@@ -73,15 +82,17 @@ export function pauseGuidedStep(data:RoutineData,key:string,now=Date.now()):Rout
 export function resumeGuidedStep(data:RoutineData,key:string,now=Date.now()):RoutineData{
  return withDay(data,key,d=>{const t=d.guidedTimer;return t?{...d,guidedTimer:{...t,running:true,endsAt:now+t.remaining*1000}}:d;});
 }
-export function completeGuidedStep(data:RoutineData,key:string,slot:'morning'|'evening',index:number,level:'full'|'min'):RoutineData{
+export function completeGuidedStep(data:RoutineData,key:string,slot:'morning'|'evening',index:number,level:'full'|'min',now=Date.now()):RoutineData{
  if(slot==='morning')return withDay(checkMorning(data,key,level,index),key,d=>({...d,guidedTimer:undefined}));
  const steps=eveningSteps(data,key);if(!steps[index])return data;
- return withDay(data,key,d=>({...d,eveningPlan:steps.map(s=>({...s})),evening:steps.map((_,i)=>!!d.evening?.[i]||i===index),guidedTimer:undefined}));
+ const next=withDay(data,key,d=>({...d,guidedLevels:{...d.guidedLevels,evening:level},eveningPlan:steps.map(s=>({...s})),evening:steps.map((_,i)=>!!d.evening?.[i]||i===index),guidedTimer:undefined}));
+ return refreshEveningCompletion(next,key,now);
 }
 
 /** 실수로 마친 행동을 되돌린다. 이미 받은 보상은 그대로 두며, 다시 마쳐도 중복 지급되지 않는다. */
 export function undoGuidedStep(data:RoutineData,key:string,slot:'morning'|'evening',index:number):RoutineData{
- return withDay(data,key,d=>{const flags=slot==='morning'?d.morning:d.evening??[];return {...d,...(slot==='morning'?{morning:flags.map((v,i)=>i===index?false:v)}:{evening:flags.map((v,i)=>i===index?false:!!v)}),guidedTimer:undefined};});
+ const next=withDay(data,key,d=>{const flags=slot==='morning'?d.morning:d.evening??[];return {...d,...(slot==='morning'?{morning:flags.map((v,i)=>i===index?false:v)}:{evening:flags.map((v,i)=>i===index?false:!!v)}),guidedTimer:undefined};});
+ return slot==='evening'?refreshEveningCompletion(next,key):next;
 }
 /** 지금 할 행동. 건너뛴 행동은 뒤로 미루고, 남은 것이 그것뿐이면 다시 돌아온다. 건너뛰어도 완료로 치지 않는다. */
 export function currentGuidedIndex(required:number[],done:boolean[],skipped:string[],ids:string[]=[]):number|undefined{

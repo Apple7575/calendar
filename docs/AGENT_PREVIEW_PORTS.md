@@ -4,10 +4,13 @@
 
 | 담당 | 브랜치 | 포트 | 작업 폴더 |
 |---|---|---:|---|
-| PM·통합 | feat/n3-concept-flashcards | 8082 | C:/Users/SSAFY/orca/projects/routine/calendar |
+| PM·통합 | feature/preview-tooling (새 PM은 실제 브랜치 재확인) | 8082 | C:/Users/SSAFY/orca/projects/routine/calendar |
 | 집중 학습 | feature/focus-ux | 8123 | C:/Users/SSAFY/orca/workspaces/routine/cardinalfish/focus-ux |
 | 단어장·일본어 학습 | feature/vocabulary | 8092 | C:/Users/SSAFY/orca/workspaces/routine/driftfish/vocabulary |
 | 친구들 | feature/friends-ux | 8093 | C:/Users/SSAFY/orca/workspaces/routine/cormorant/friends-ux |
+| 디자인 시스템 | feature/design-system | 8094 | C:/Users/SSAFY/orca/workspaces/routine/harlequin/design-system |
+
+PM 역할 이전의 최신 상태는 [PM 인수인계](PM-HANDOFF-2026-11-03.md)를 먼저 확인한다. 진행 중인 시험 병합이 있으면 브랜치 HEAD와 실제 미리보기 파일이 다를 수 있다.
 
 각 작업 폴더에서 `npx.cmd expo start --web --port <배정 포트>`로 실행한다. 이미 자기 서버가 실행 중이면 그대로 재사용한다. 포트가 사용 중이라고 임의의 다음 포트로 이동하지 말고, 점유 프로세스와 담당자를 먼저 확인한다.
 

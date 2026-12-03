@@ -6,6 +6,7 @@ import type {RootStackParamList} from '../../navigation/types';
 import {loadVideo,saveWatch,type VideoCard} from '../../lib/videos/videoApi';
 import {PAUSE_JS,EMBED_ORIGIN,allowEmbedNavigation,embedHtml,parseEmbedMessage} from '../../lib/videos/youtubeEmbed';
 import {useVideoMeter} from '../../lib/videos/useVideoMeter';
+import {useVideoTimeException} from '../../lib/videos/videoTimeException';
 import {radii,space} from '../../theme/tokens';
 import {useRoutine} from '../routine/RoutineProvider';
 import {Action,Copy,EmptyState,Link,LoadingState,Notice,Page} from '../routine/ui';
@@ -35,13 +36,15 @@ export function VideoPlayerScreen({route,navigation}:Props){
  const {videoId}=route.params;
  const {dayKey}=useRoutine();
  const meter=useVideoMeter(dayKey);
+ const exception=useVideoTimeException(videoId);
+ const blocked=!exception.enabled&&meter.exhausted;
  const {height}=useWindowDimensions();
  const [card,setCard]=useState<VideoCard|null|undefined>(undefined);
  const [ended,setEnded]=useState(false),[errorCode,setErrorCode]=useState<number|null>(null),[busy,setBusy]=useState(false);
  const web=useRef<WebView>(null);
  const position=useRef(0),watched=useRef(0),playing=useRef(false),playingTicks=useRef(0),left=useRef(false),status=useRef<WatchStatus>('unwatched');
- const exhausted=useRef(meter.exhausted);exhausted.current=meter.exhausted;
- const tick=useRef(meter.tick);tick.current=meter.tick;
+ const exhausted=useRef(blocked);exhausted.current=blocked;
+ const tick=useRef(meter.tick);tick.current=exception.enabled?()=>{}:meter.tick;
 
  useEffect(()=>{
   let live=true;
@@ -73,13 +76,13 @@ export function VideoPlayerScreen({route,navigation}:Props){
  useEffect(()=>()=>{if(!left.current&&playingTicks.current>0)void saveWatch(videoId,progress());},[videoId,progress]);
 
  const pause=useCallback(()=>web.current?.injectJavaScript(PAUSE_JS),[]);
- useEffect(()=>{if(meter.exhausted&&card){playing.current=false;pause();}},[meter.exhausted,card,pause]);
+ useEffect(()=>{if(blocked&&card){playing.current=false;pause();}},[blocked,card,pause]);
 
  const onMessage=useCallback((e:EmbedEvent)=>{
   const m=parseEmbedMessage(e.nativeEvent.data);
   if(!m)return;
   // 다른 영상(플레이어 안에서 누른 관련 영상)의 시간·상태는 이 영상에 남기지 않는다.
-  if(m.type!=='error'&&m.v!==undefined&&m.v!==videoId){playing.current=false;return;}
+  if(m.type!=='error'&&m.v!==undefined&&m.v!==videoId){playing.current=false;pause();return;}
   if(m.type==='time'){position.current=m.t;return;}
   if(m.type==='error'){playing.current=false;setErrorCode(m.code);return;}
   playing.current=m.state===PLAYING&&!exhausted.current;
@@ -98,17 +101,17 @@ export function VideoPlayerScreen({route,navigation}:Props){
  };
 
  const close=<Link label="닫기" onPress={()=>navigation.goBack()}/>;
- if(card===undefined)return <Page title="영상 재생" right={close}><LoadingState label="영상을 불러오는 중…"/></Page>;
+ if(card===undefined||!exception.ready||(card&&card.videoId!==videoId))return <Page title="영상 재생" right={close}><LoadingState label="영상을 불러오는 중…"/></Page>;
  if(card===null)return <Page title="영상 재생" right={close}><EmptyState title="영상을 찾을 수 없어요"/></Page>;
  return <Page title="영상 재생" right={close}>
-  <PlayerBox shorts={card.kind==='shorts'} height={height} blocked={meter.exhausted}>
-   <EmbedView ref={web} videoId={videoId} startS={startFor(card)} autoplay={!meter.exhausted} onMessage={onMessage}/>
+  <PlayerBox shorts={card.kind==='shorts'} height={height} blocked={blocked}>
+   <EmbedView key={videoId} ref={web} videoId={videoId} startS={startFor(card)} autoplay={!blocked} restrictedToVideo={exception.enabled} onMessage={onMessage}/>
   </PlayerBox>
   <View style={{gap:space.xs}}>
    <Copy variant="section">{card.title}</Copy>
-   {meter.remaining!==null?<Copy variant="caption" muted>{`남은 시간 ${Math.max(0,meter.remaining)}분`}</Copy>:null}
+   {exception.enabled?<Copy variant="caption" muted>이 영상은 시청 시간을 차감하지 않아요.</Copy>:meter.remaining!==null?<Copy variant="caption" muted>{`남은 시간 ${Math.max(0,meter.remaining)}분`}</Copy>:null}
   </View>
-  {meter.exhausted?<Notice tone="warning">남은 시간을 다 썼어요</Notice>:null}
+  {blocked?<Notice tone="warning">남은 시간을 다 썼어요</Notice>:null}
   {errorCode!==null?<Notice tone="error">{errorText(errorCode)}</Notice>:null}
   {ended?<Notice>다 봤으면 시청 완료를 눌러 주세요</Notice>:null}
   <View style={{gap:space.sm}}>
@@ -128,13 +131,13 @@ function PlayerBox({shorts,height,blocked,children}:{shorts:boolean;height:numbe
  </View>;
 }
 
-type EmbedProps={videoId:string;startS:number;autoplay:boolean;onMessage:(e:EmbedEvent)=>void};
+type EmbedProps={videoId:string;startS:number;autoplay:boolean;restrictedToVideo:boolean;onMessage:(e:EmbedEvent)=>void};
 /** html은 처음 위치로 한 번만 만든다. 화면이 다시 그려져도 플레이어가 새로 뜨지 않게. */
-const EmbedView=React.memo(React.forwardRef<WebView,EmbedProps>(function EmbedView({videoId,startS,autoplay,onMessage},ref){
+const EmbedView=React.memo(React.forwardRef<WebView,EmbedProps>(function EmbedView({videoId,startS,autoplay,restrictedToVideo,onMessage},ref){
  // 처음 값으로 한 번만 만든다. 남은 시간 없이 열면 자동 재생하지 않는다.
  const [start]=useState(startS),[auto]=useState(autoplay);
  const source=useMemo(()=>({html:embedHtml(videoId,start,auto),baseUrl:EMBED_ORIGIN}),[videoId,start,auto]);
  return <WebView ref={ref} source={source} originWhitelist={['*']} style={{flex:1,backgroundColor:'#000'}}
   allowsInlineMediaPlayback mediaPlaybackRequiresUserAction={false} allowsFullscreenVideo allowsLinkPreview={false}
-  onShouldStartLoadWithRequest={req=>allowEmbedNavigation(req.url,req.isTopFrame!==false)} onMessage={onMessage}/>;
+  onShouldStartLoadWithRequest={req=>allowEmbedNavigation(req.url,req.isTopFrame!==false,restrictedToVideo?videoId:undefined)} onMessage={onMessage}/>;
 }));

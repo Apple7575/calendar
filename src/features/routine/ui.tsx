@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Svg, { Circle } from "react-native-svg";
 import { useTheme } from "../../theme/ThemeContext";
 import { ActionNudge, motion, MotionEnter, useRaisedPress, useReducedMotion } from "./motion";
-import {useNavigation,useRoute} from '@react-navigation/native';
+import {useNavigation,useRoute,type NavigationProp} from '@react-navigation/native';
 import {NativeStackNavigationProp} from '@react-navigation/native-stack';
 import {RootStackParamList} from '../../navigation/types';
 import {tapLight} from '../../lib/haptics';
@@ -37,8 +37,9 @@ export function ProfileButton(){
 }
 export function Page({ title, right, children, footer, scrollable = true, floatingFooter = false, fillContent = false,embedded=false,scrollEnabled=true,scrollRef,showHeader=true,keyboardInsets=true,onRefresh,refreshing=false }: { title: string; onRefresh?:()=>void; refreshing?:boolean; keyboardInsets?:boolean; showHeader?:boolean; right?: ReactNode; children: ReactNode; footer?: ReactNode; scrollable?: boolean; floatingFooter?: boolean;fillContent?:boolean;embedded?:boolean;scrollEnabled?:boolean;scrollRef?:React.RefObject<ScrollView|null> }) {
   const { colors: c } = useTheme();
-  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),route=useRoute();
-  const pushed=nav.canGoBack()&&!['Today','Study','GoalTab','Learn','Records','Calendar','More'].includes(route.name);
+  const nav=useNavigation<NavigationProp<RootStackParamList>>(),route=useRoute();
+  const isTabHome=nav.getState?.()?.type==='tab'||['Today','Study','Challenge','ChallengeLibrary','GoalTab','Learn','Records','Calendar','More'].includes(route.name);
+  const pushed=!isTabHome&&nav.canGoBack();
   const back=pushed&&!isExitAction(right);
   const ownScroll=useRef<ScrollView>(null),scroller=scrollRef??ownScroll,offset=useRef(0);
   const pageScroll=useMemo(()=>({scrollBy:(dy:number)=>scroller.current?.scrollTo({y:offset.current+dy,animated:true})}),[scroller]);

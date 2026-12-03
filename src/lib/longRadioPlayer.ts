@@ -4,8 +4,7 @@ import {FAKE_SENTENCE_MS, longRadioPrograms, type LongSentence} from './longRadi
 import {playbackAudioMode, setRadioKeepsAudioAlive} from './focusNoise';
 import {createRadioMediaControls,type RadioMediaSession} from './radioMediaControls';
 import {isLinkAudio,linkAudioUri} from './linkRadio';
-import {isKoAudio,koAudioUri,koBundledAudio} from './koRadio';
-import {KO_BUNDLED_EPISODES} from '../../assets/radio/ko/koRadioEpisodes';
+import {bundledKoEpisodes,isKoAudio,koAudioUri,koBundledAudio} from './koRadio';
 import {previousAction} from './radioPrevious';
 
 /**
@@ -428,7 +427,7 @@ const documentDirectory = (): string | null => { try { return (require('expo-fil
 /** The bundled sentence files (assets/radio): `sentence.audio` is the key, e.g. "ep01/014". */
 // 링크 라디오 문장 음성은 기기 문서 폴더의 파일이다. 저장은 문서 폴더 기준 이름(link-radio/…)이고, 재생 때 지금 문서 폴더로 경로를 만든다.
 let koAudioMap: Record<string, number> | null = null;
-const koAudio = () => koAudioMap ??= koBundledAudio(KO_BUNDLED_EPISODES);
+const koAudio = () => koAudioMap ??= koBundledAudio(bundledKoEpisodes());
 export const realLongResolver: LongResolver = s => {
   if (isLinkAudio(s.audio)) { const uri = linkAudioUri(s.audio, documentDirectory()); return uri ? {source: {uri}} : null; }
   // 한국어 라디오: 기기에서 만든 회차(ko-radio/…)는 문서 폴더 파일, 번들 회차("ko-habit-01/s001")는 앱에 든 파일.

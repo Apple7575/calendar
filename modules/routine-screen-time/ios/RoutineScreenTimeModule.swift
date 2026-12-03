@@ -16,6 +16,10 @@ public class RoutineScreenTimeModule: Module {
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       try ScreenTimeService.syncRewards(day: day, paid: paid)
     }
+    AsyncFunction("setEveningCompletion") { (day: String, completeByDeadline: Bool) throws -> Void in
+      guard #available(iOS 17.4, *) else { throw self.unsupported() }
+      try ScreenTimeService.setEveningCompletion(day: day, completeByDeadline: completeByDeadline)
+    }
     AsyncFunction("adjustStudyRewards") { (day: String, previous: [String: Int], target: [String: Int]) throws -> Void in
       guard #available(iOS 17.4, *) else { throw self.unsupported() }
       try ScreenTimeService.adjustStudyRewards(day: day, previous: previous, target: target)
@@ -180,7 +184,7 @@ private enum ScreenTimeService {
     try requireAuthorization()
     try ScreenTimeStorage.update { state in
       guard day == state.day, state.enabled, state.rewardMode == true else { return }
-      let allowed = ["morning": [0, 5, 10], "gym": [0, 10, 30], "book": [0, 5, 10, 15, 20], "quick": [0, 2, 4], "order": [0, 60], "content": [0, 60, 120, 180], "promise": [0, 10]]
+      let allowed = ["morning": [0, 5, 10, 20], "gym": [0, 10, 30], "book": [0, 5, 10, 15, 20], "quick": [0, 2, 4], "order": [0, 60], "content": [0, 60, 120, 180], "promise": [0, 10]]
       var ledger = state.paid ?? [:]
       let words = paid["words"] ?? 0
       guard words >= 0, words % 5 == 0 else { throw ScreenTimeStorage.failure("단어 보상 값을 확인해 주세요.") }
@@ -210,11 +214,27 @@ private enum ScreenTimeService {
       state.paid = ledger
       state.granted = ScreenTimeStorage.netGranted(state)
       state.morningComplete = (ledger["morning"] ?? 0) > 0
-      // Both a small (5) and full (10) morning finish open the reward gate.
+      // Either level opens the reward gate, including morning rewards saved by older builds.
       // Use itself starts only when the user asks, through startRewardUse.
       if !wasMorningComplete && state.morningComplete {
         ScreenTimeStorage.mark(&state, "아침 루틴 완료 · 모은 시간 사용 가능")
       }
+      ScreenTimeStorage.apply(state)
+    }
+  }
+
+  static func setEveningCompletion(day: String, completeByDeadline: Bool) throws {
+    try requireAuthorization()
+    try ScreenTimeStorage.update { state in
+      guard state.enabled, state.rewardMode == true, day == state.day,
+            let deadline = ScreenTimeStorage.eveningDeadline(day) else { return }
+      let now = Date()
+      ScreenTimeStorage.activateEveningPolicy(&state, now: now)
+      if completeByDeadline || now < deadline { state.eveningComplete = completeByDeadline }
+      // A completion recorded before 23:00 may arrive after the monitor callback.
+      if completeByDeadline { state.eveningPenaltyByDay?[day] = nil }
+      state.granted = ScreenTimeStorage.netGranted(state)
+      try ScreenTimeStorage.ensureProductionMonitoring(&state)
       ScreenTimeStorage.apply(state)
     }
   }
@@ -473,6 +493,8 @@ private enum ScreenTimeService {
       state.rewardMode = false
       state.emergencyUntil = nil
       state.washUntil = nil
+      state.eveningPolicyFrom = nil
+      state.eveningComplete = nil
       state.paid = [:]
       state.session = nil
       state.granted = 0

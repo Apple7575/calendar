@@ -21,7 +21,7 @@ export function KoTheme({children}:{children:React.ReactNode}){
 const errText=(e:unknown,fallback:string)=>e instanceof Error&&e.message?e.message:fallback;
 
 /** 라이브러리 '한국어 라디오' 칸: 오늘 뉴스 + 6주제 + 영상 타일, 오른쪽에 저장 공간. */
-export function KoLibrarySection({collections,onOpenProgram,onOpenStorage}:{collections:RadioCollection[];onOpenProgram:(id:string)=>void;onOpenStorage:()=>void}){
+export function KoLibrarySection({collections,loading=false,onOpenProgram,onOpenStorage}:{collections:RadioCollection[];loading?:boolean;onOpenProgram:(id:string)=>void;onOpenStorage:()=>void}){
  const {c}=useStd(),ko=useKoRadio(),bytes=totalKoBytes(ko.episodes),list=collections.filter(item=>item.ko);
  return <KoTheme><View testID="ko-radio-section" style={{gap:6,marginTop:8}}>
   <StdSection title="한국어 라디오" right={<StdButton kind="text" size="small" full={false} icon="folder-open-outline" label={`저장 공간 ${formatMB(bytes)}`} accessibilityLabel={`한국어 라디오 저장 공간 ${formatMB(bytes)}`} onPress={onOpenStorage}/>}/>
@@ -30,7 +30,7 @@ export function KoLibrarySection({collections,onOpenProgram,onOpenStorage}:{coll
    {list.map(item=>{const making=ko.episodes.filter(e=>e.status!=='ready'&&collectionIdOf(e)===item.id).length;return <Pressable key={item.id} accessibilityRole="button" accessibilityLabel={`${item.title} 프로그램 소개`} onPress={()=>onOpenProgram(item.id)} style={s.tile}>
     <RadioCover id={item.cover??item.id} label={item.title} size="tile"/>
     <Text numberOfLines={2} lineBreakStrategyIOS="hangul-word" style={[s.tileTitle,{color:c.text}]}>{item.title}</Text>
-    <Text style={[s.meta,{color:c.text2}]}>{making?`만드는 중 ${making}편`:item.episodes.length?`에피소드 ${item.episodes.length}편`:'새 회차 만들기'}</Text>
+    <Text style={[s.meta,{color:c.text2}]}>{making?`만드는 중 ${making}편`:loading&&item.id!=='ko-news'&&item.id!=='ko-link'?'회차 불러오는 중':item.episodes.length?`에피소드 ${item.episodes.length}편`:'새 회차 만들기'}</Text>
    </Pressable>})}
   </ScrollView>
  </View></KoTheme>;
@@ -94,9 +94,9 @@ function Chip({label,on,onPress,radio=false}:{label:string;on:boolean;onPress:()
 }
 
 /** 회차 상세 아래: 기기에서 만든 회차만 — 보관 · 자세히(뉴스 기사 링크) · 지우기. */
-export function KoEpisodeExtras({id,onDeleted}:{id:string;onDeleted:()=>void}){
+export function KoEpisodeExtras({id,onDelete}:{id:string;onDelete:()=>void}){
  const ko=useKoRadio(),ep=ko.episodes.find(e=>e.id===id),{c}=useStd();
- const [open,setOpen]=useState(false),[confirm,setConfirm]=useState(false);
+ const [open,setOpen]=useState(false);
  if(!ep)return null;
  return <KoTheme><View testID="ko-episode-extras" style={{gap:4}}>
   {ep.summary.length?<View style={{gap:2,paddingVertical:6}}>{ep.summary.map((line,i)=><StdText key={i} variant="body" tone={2}>· {line}</StdText>)}</View>:null}
@@ -106,8 +106,7 @@ export function KoEpisodeExtras({id,onDeleted}:{id:string;onDeleted:()=>void}){
    {open?<View testID="ko-sources">{ep.sources.map((src,i)=><StdRow key={src.url+i} title={src.title} subtitle={src.press} icon="open-outline" iconBare chevron={false} divider={i>0} inset={0} accessibilityLabel={`${src.title} 기사 열기`} onPress={()=>void Linking.openURL(src.url).catch(()=>{})}/>)}</View>:null}
   </>:null}
   {ep.sourceUrl?<StdRow icon="logo-youtube" title="원래 영상" subtitle={ep.sourceTitle} chevron={false} inset={0} onPress={()=>void Linking.openURL(ep.sourceUrl!).catch(()=>{})}/>:null}
-  {confirm?<View style={[s.row,{justifyContent:'space-between'}]}><StdText variant="caption" tone={2}>이 회차와 음성을 지울까요?</StdText><StdButton size="small" kind="secondary" full={false} label="지우기" onPress={()=>{void deleteKoEpisode(ep.id);setConfirm(false);onDeleted()}}/></View>
-   :<StdButton kind="text" size="small" full={false} icon="trash-outline" label="이 회차 지우기" onPress={()=>setConfirm(true)}/>}
+  <StdButton kind="text" size="small" full={false} icon="trash-outline" label="이 회차 지우기" onPress={onDelete}/>
  </View></KoTheme>;
 }
 function KeepRow({ep}:{ep:KoEpisode}){

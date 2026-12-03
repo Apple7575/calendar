@@ -10,6 +10,7 @@ import {wordRewardStatus} from '../../lib/studyRewards';
 import {State} from 'ts-fsrs';
 import {ThemeOverride,useTheme} from '../../theme/ThemeContext';
 import {useRoutine} from './RoutineProvider';
+import {JapanesePractice,type JapanesePracticeMode} from './JapanesePractice';
 import {Notice,CardView,Copy,Icon,Link,Page,Progress,u} from './ui';
 import {StdButton,StdCard,StdSection,StdText} from './std';
 import {MenuRowLines} from './menuRowLines';
@@ -34,7 +35,7 @@ import {CommuteRadioHomeLine} from './CommuteRadioScreen';
 import {LongRadioHomeLine} from './LongRadioScreen';
 import {InfoTip} from './InfoTip';
 import {StudyWordMenu,WordDeckChoices,type StudyMenuItem,type StudySection} from './StudyLandingControls';
-type Section=StudySection|'creator';
+type Section=StudySection|'creator'|'radio';
 /** A section stays mounted once opened and is only hidden, so coming back does not reload its friend (Lottie) or relayout the page. */
 const SectionPane=React.memo(function SectionPane({id,section,opened,children}:{id:Section;section:Section;opened:Section[];children:()=>React.ReactNode}){
  return opened.includes(id)?<View style={{display:id===section?'flex':'none',gap:space.md}}><MascotVisible.Provider value={id===section}>{children()}</MascotVisible.Provider></View>:null;
@@ -49,12 +50,17 @@ export function StudyHomeScreen(){
  const switches=useFeatureSwitches();
  const nav=useNavigation<NativeStackNavigationProp<RootStackParamList>>(),theme=useTheme(),{colors:c}=theme,{data,ready,error,dayKey}=useRoutine();
  const [section,setSection]=useState<Section>('word'),[opened,setOpened]=useState<Section[]>(['word']),[selected,setSelected]=useState<string|undefined>(),[rewardMore,setRewardMore]=useState(false);
+ const [japanesePractice,setJapanesePractice]=useState<JapanesePracticeMode|null>(null);
  const route=useRoute<RouteProp<MainTabParamList,'Study'>>(),tabNav=useNavigation<BottomTabNavigationProp<MainTabParamList,'Study'>>(),requested=route.params?.section;
- useEffect(()=>{if(requested===undefined)return;if(['word','focus','speak','content','creator'].includes(requested)){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav]);
+ useEffect(()=>{if(requested===undefined)return;if(requested!=='radio'||switches.longRadio){setSection(requested);setOpened(previous=>previous.includes(requested)?previous:[...previous,requested])}tabNav.setParams({section:undefined});},[requested,tabNav,switches.longRadio]);
+ useEffect(()=>{if(section==='radio'&&!switches.longRadio)setSection('word')},[section,switches.longRadio]);
  const {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites,issues,lapses}=useMemo(()=>{
-  const planned=planStudy(data,dayKey),day=getDay(planned,dayKey),decks=data.decks.filter(d=>d.active||day.plan?.ids.some(id=>data.words.some(w=>w.id===id&&w.deckId===d.id)));
+  const planned=planStudy(data,dayKey),day=getDay(planned,dayKey);
+  const plannedIds=new Set(day.plan?.ids),completedIds=new Set(day.complete);
+  const plannedDecks=new Set(data.words.filter(w=>plannedIds.has(w.id)).map(w=>w.deckId));
+  const decks=data.decks.filter(d=>d.active||plannedDecks.has(d.id));
  const deckId=decks.some(d=>d.id===selected)?selected:undefined,progress=studyDeckProgress(planned,dayKey,deckId),started=!!getDay(data,dayKey).plan;
- const budget=wordRewardStatus(data,dayKey),pending=data.words.filter(w=>canStudyWord(w,dayKey)&&day.plan?.ids.includes(w.id)&&!day.complete.includes(w.id)&&(!deckId||w.deckId===deckId));
+ const budget=wordRewardStatus(data,dayKey),pending=data.words.filter(w=>plannedIds.has(w.id)&&!completedIds.has(w.id)&&(!deckId||w.deckId===deckId)&&canStudyWord(w,dayKey));
  const fresh=pending.filter(w=>w.card.state===State.New).length,learning=pending.filter(w=>w.card.state===State.Learning||w.card.state===State.Relearning).length,review=pending.length-fresh-learning;
  const label=deckId?decks.find(d=>d.id===deckId)!.name:decks.length===1?decks[0].name:'전체 단어장';
   return {day,decks,deckId,progress,started,budget,fresh,learning,review,label,favorites:data.words.filter(w=>w.favorite).length,issues:data.words.filter(w=>w.issue).length,lapses:lapseWords(data).length};
@@ -66,7 +72,7 @@ export function StudyHomeScreen(){
   {title:'학습 통계',subtitle:'완료와 응답, 복습의 발자국',icon:'stats-chart-outline',onPress:()=>nav.navigate('StudyHistory')},
  ];
  const page=<Page title="학습" right={<View style={{flexDirection:'row',alignItems:'center',gap:space.xs}}>{section==='word'?<StudyWordMenu items={menu}/>:null}<SettingsButton/></View>}>
-  <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'},{id:'creator',label:'유튜버'}]}/>
+  <Segments value={section} onChange={(id:Section)=>{setSection(id);setOpened(o=>o.includes(id)?o:[...o,id])}} items={[{id:'word',label:'단어'},{id:'focus',label:'집중'},{id:'speak',label:'말하기'},{id:'content',label:'콘텐츠'},{id:'creator',label:'유튜버'},...(switches.longRadio?[{id:'radio' as const,label:'긴 라디오'}]:[])]}/>
   {error?<Notice tone="error">{error}</Notice>:null}
   {priorityGate(data,dayKey).blocked&&(section==='speak'||section==='content')?<View style={{flexDirection:'row',alignItems:'flex-start',gap:space.xxs}}><View style={{flex:1}}><Notice tone="warning" actionLabel="준비한 첫 행동으로 이동" onAction={()=>nav.navigate('Main',{screen:'Today'})}>{'오늘 먼저 시작하기로 한 공부가 있어요. '+priorityGate(data,dayKey).reason}</Notice></View><InfoTip text="보상은 적립하고 첫 공부 뒤 사용할 수 있어요." label="보상 적립 도움말"/></View>
   :priorityGate(data,dayKey).blocked?<CardView><View style={u.between}><Copy weight="800">오늘 먼저 시작하기로 한 공부</Copy><InfoTip text={['단어도 자유롭게 공부할 수 있어요.','보상은 적립하고 첫 공부 뒤 사용할 수 있어요.']} label="먼저 할 공부 도움말"/></View><Copy size={13}>{priorityGate(data,dayKey).reason}</Copy><Link label="준비한 첫 행동으로 이동" onPress={()=>nav.navigate('Main',{screen:'Today'})}/></CardView>:null}
@@ -77,6 +83,7 @@ export function StudyHomeScreen(){
   <SectionPane id="speak" section={section} opened={opened}>{()=><SpeakingHome/>}</SectionPane>
   <SectionPane id="content" section={section} opened={opened}>{()=><ContentHome/>}</SectionPane>
   <SectionPane id="creator" section={section} opened={opened}>{()=><FeatureBoundary name="creator-home" fallback={null}><CreatorHome/></FeatureBoundary>}</SectionPane>
+  {switches.longRadio?<SectionPane id="radio" section={section} opened={opened}>{()=><FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>}</SectionPane>:null}
   <SectionPane id="word" section={section} opened={opened}>{()=><>
    <WordDeckChoices decks={decks} selected={deckId} disabled={!ready} onChoose={setSelected}/>
    {/* 11/19 디자인 기준(B3): 단어 칸은 숫자 카드 하나(12/20장·막대·남은 카드·보상·이어서 학습하기). 고양이 그림·겹치던 제목 카드·따로 있던 큰 숫자는 뺐다. */}
@@ -91,9 +98,10 @@ export function StudyHomeScreen(){
     </StdCard>}
    <StdSection title="더 공부하기"/>
    <MenuRowLines.Provider value={stdColors(theme).line}><View testID="study-more-list" style={{borderTopWidth:1,borderColor:stdColors(theme).line,marginTop:-8}}>
+    <MenuRow title="일본어 단어 말하기" subtitle="뜻을 보고 일본어 단어를 말해요" icon="mic-outline" onPress={()=>setJapanesePractice('words')}/>
+    <MenuRow title="오늘의 일본어 5줄" subtitle="대본을 가리고 처음부터 끝까지 말해요" icon="reader-outline" onPress={()=>setJapanesePractice('recitation')}/>
     {switches.recall?<FeatureBoundary name="recall-home" fallback={null}><RecallHomeLine onOpen={()=>nav.navigate('Recall')}/></FeatureBoundary>:null}
     {switches.commuteRadio?<FeatureBoundary name="commute-radio-home" fallback={null}><CommuteRadioHomeLine onOpen={()=>nav.navigate('CommuteRadio')}/></FeatureBoundary>:null}
-    {switches.longRadio?<FeatureBoundary name="long-radio-home" fallback={null}><LongRadioHomeLine onOpen={()=>nav.navigate('LongRadio')}/></FeatureBoundary>:null}
     <MenuRow title="오늘의 일본어 시작" subtitle="25분 구성 샘플 · 예문 복습 → 독해 → 새 상황 → 말하기" icon="language-outline" onPress={()=>nav.navigate('JapaneseSample')}/>
     {switches.japaneseQuiz?<FeatureBoundary name="japanese-quiz-row" fallback={null}><MenuRow title={`문장 문제 ${QUIZ_SIZE}개`} subtitle={quizToday(data).answered?`오늘 ${quizToday(data).answered}개 풀었어요 · 우리가 만든 문장`:'우리가 만든 일본어 문장으로 뜻 고르기·빈칸'} icon="reader-outline" onPress={()=>nav.navigate('JapaneseQuiz')}/></FeatureBoundary>:null}
    </View></MenuRowLines.Provider>
@@ -104,5 +112,5 @@ export function StudyHomeScreen(){
  </Page>;
  // BL-48 (Diana (나), 주간 점검 W2-3): 학습 탭 안은 집중 칸도 앱 테마다. 집중 테마(검정)는 타이머 전체 화면부터라 탭 막대와 한 화면에 테마가 둘이 되지 않는다.
  // 감싸는 컴포넌트는 늘 같게 둔다. 탭을 바꿔도 Page(상단 안전 영역)를 다시 만들지 않는다. 다시 만들면 첫 프레임에 위 여백이 0이 되어 깜빡인다.
- return <ThemeOverride theme={undefined}>{page}</ThemeOverride>;
+ return <ThemeOverride theme={undefined}>{page}{japanesePractice?<JapanesePractice mode={japanesePractice} onClose={()=>setJapanesePractice(null)}/>:null}</ThemeOverride>;
 }

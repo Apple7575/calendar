@@ -20,7 +20,7 @@ const set=(next:Partial<State>)=>{state={...state,...next};emit()};
 let loading:Promise<void>|null=null;
 
 async function persist(){
- try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,programs:state.programs,createLang:state.createLang}))}catch{/* 다음 저장 때 다시 */}
+ try{await AsyncStorage.setItem(KEY,JSON.stringify({episodes:state.episodes,programs:state.programs,createLang:state.createLang}));return true}catch{return false}
 }
 export function loadLinkRadio():Promise<void>{
  if(!loading)loading=(async()=>{
@@ -48,8 +48,15 @@ export async function saveLinkEpisode(ep:LinkEpisode){
  set({episodes:[...others,ep].sort((a,b)=>a.createdAt-b.createdAt)});await persist();
 }
 export async function deleteLinkEpisode(id:string){
- set({episodes:state.episodes.filter(e=>e.id!==id)});await persist();
+ const removed=state.episodes.find(e=>e.id===id);
+ if(!removed)return true;
+ set({episodes:state.episodes.filter(e=>e.id!==id)});
+ if(!await persist()){
+  if(!state.episodes.some(e=>e.id===id))set({episodes:[...state.episodes,removed].sort((a,b)=>a.createdAt-b.createdAt)});
+  return false;
+ }
  const dir=episodeDir(id);if(dir)await FileSystem.deleteAsync(dir,{idempotent:true}).catch(()=>{});
+ return true;
 }
 export async function addLinkProgram(title:string,cover=LINK_DEFAULT_COVER):Promise<LinkCustomProgram>{
  const program={id:newLinkId('p'),title:title.trim().slice(0,30)||'새 프로그램',cover};

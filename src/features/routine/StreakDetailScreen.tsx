@@ -6,7 +6,7 @@ import {getDay} from '../../lib/routineModel';
 import {activityDays,isActivityComplete,routineActivities,routineStreak} from '../../lib/routineActivity';
 import {streakWeek,timeWeek} from '../../lib/metricWeek';
 import {addDays} from '../../lib/dateUtils';
-import type {StreakRescue} from '../../lib/streaks';
+import {computeStreak,type StreakRescue} from '../../lib/streaks';
 import {rescueNeeds} from '../../lib/streakRescueView';
 import {useRoutine} from './RoutineProvider';
 import {CardView,Copy,Page,u} from './ui';
@@ -15,9 +15,13 @@ import {MetricHero,WeekDots} from './MetricParts';
 
 export function streakSummary(data:Parameters<typeof routineStreak>[0],dayKey:string){
  const streak=routineStreak(data,dayKey),week=streakWeek(data,dayKey),past=week.filter(d=>!d.future);
+ const completed=activityDays(data).filter(key=>key<=dayKey).map(key=>({key,activities:routineActivities(data,key).filter(isActivityComplete)}));
+ const individual=[{id:'morning',label:'아침 루틴'},{id:'evening',label:'저녁 루틴'},{id:'book',label:'집중 공부'}].map(({id,label})=>({
+  id,label,days:computeStreak(completed.filter(day=>day.activities.some(activity=>activity.id===id)).map(day=>day.key),dayKey),
+ }));
  return {
-  streak,week,
-  totalDays:activityDays(data).filter(key=>routineActivities(data,key).some(isActivityComplete)).length,
+  streak,week,individual,
+  totalDays:streak.completedDays.length,
   studyMinutes:Math.round(past.reduce((n,d)=>n+getDay(data,d.key).studySeconds,0)/60),
   earnedMinutes:timeWeek(data,dayKey).reduce((n,d)=>n+d.value,0),
   responses:Array.from({length:7},(_,i)=>getDay(data,addDays(dayKey,i-6)).responses).reduce((a,b)=>a+b,0),
@@ -32,6 +36,10 @@ export function StreakDetailScreen({navigation}:RootScreenProps<'StreakDetail'>)
  return <Page title="연속 실천">
   <MetricHero kind="streak" value={s.streak.current}><Copy muted size={13}>{streakLine(s.streak)}</Copy></MetricHero>
   <WeekDots days={s.week}/>
+  <CardView style={{gap:6}}>
+   <Copy weight="800">루틴별 연속 실천</Copy>
+   {s.individual.map(({id,label,days})=><React.Fragment key={id}>{row(label,`${days}일`)}</React.Fragment>)}
+  </CardView>
   {s.streak.rescue==='open'?<CardView style={{gap:6}}>
    <Copy weight="800">오늘 2배로 잇기</Copy>
    {rescueNeeds(data,dayKey).map(n=><View key={n.id} style={u.between}><Copy muted>{n.label}</Copy><Copy weight="800">{n.met?'끝':n.id==='morning'?'아직':`${n.done}/${n.target}`}</Copy></View>)}

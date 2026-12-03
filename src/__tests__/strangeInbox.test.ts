@@ -90,8 +90,8 @@ describe('기기 안 목록 (최근 50개)',()=>{
   await markCopied(['s-2']);expect((await loadInbox()).find(e=>e.id==='s-2')?.state).toBe('copied');
   await removeStrange('s-1');expect(f.files.size).toBe(0);expect((await loadInbox()).map(e=>e.id)).toEqual(['s-2']);
  });
- it('메모는 140자·한 줄로, 모두 복사는 오래된 것부터',()=>{
-  expect([...cleanNote('가'.repeat(200))]).toHaveLength(140);expect(cleanNote(' a\n\n b ')).toBe('a b');
+ it('메모는 300자·한 줄로, 모두 복사는 오래된 것부터',()=>{
+  expect([...cleanNote('가'.repeat(350))]).toHaveLength(300);expect(cleanNote(' a\n\n b ')).toBe('a b');
   const t=unsentText([entry(2,{note:'둘'}),entry(1,{note:'하나'}),entry(0,{state:'sent'})]);
   expect(t.indexOf('메모: 하나')).toBeLessThan(t.indexOf('메모: 둘'));expect(t).not.toContain('r0');
  });

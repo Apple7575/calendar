@@ -3,6 +3,9 @@ import React from 'react';
 import {Text,View} from 'react-native';
 import {warmRender,WARM_TIMEOUT} from './warmRender';
 
+jest.setTimeout(WARM_TIMEOUT);
+// These flows use generated fixtures; the production MP3 modules are covered by asset validation.
+jest.mock('../../assets/radio/ko/koRadioEpisodes',()=>({KO_BUNDLED_EPISODES:[]}));
 const mockInvoke=jest.fn();
 jest.mock('../lib/supabase',()=>({supabase:{functions:{invoke:(...a:unknown[])=>mockInvoke(...a)}}}));
 jest.mock('expo-file-system/legacy',()=>({documentDirectory:'file:///docs/',EncodingType:{Base64:'base64'},makeDirectoryAsync:async()=>{},deleteAsync:async()=>{},writeAsStringAsync:async()=>{}}));
@@ -47,7 +50,10 @@ const press=async(node:any)=>renderer.act(async()=>{node.props.onPress()});
 const flush=()=>renderer.act(async()=>{for(let i=0;i<20;i++)await Promise.resolve()});
 const lines=Array.from({length:8},(_,i)=>({speaker:i%2?'소라':'하루',text:`오늘 소식 ${i}번이에요.`}));
 
-beforeAll(()=>warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm'))),WARM_TIMEOUT);
+beforeAll(async()=>{
+ require('../features/routine/LongRadioPodcast');
+ await warmRender(()=>React.createElement(View,null,React.createElement(Text,null,'warm')));
+},WARM_TIMEOUT);
 beforeEach(async()=>{await AsyncStorage.clear();progressStore.resetRadioProgressForTest();setSwitchesForTest({});koStore.resetKoRadio();mockInvoke.mockReset();mockStart.mockClear();mockRoutine.data=emptyData();mockRoutine.dayKey='2026-11-20';
  require('../features/routine/radio/radioSession').resetRadioSessionForTest();});
 
@@ -66,10 +72,11 @@ test('library → 오늘 뉴스 → 15분 만들기 → ready episode with hidde
  expect(mockInvoke.mock.calls[0][1].body.task).toBe('ko_news');
  const ep=koStore.koRadioState().episodes[0];
  expect(ep.status).toBe('ready');
+ expect(ep.title).toMatch(/^\d{4}-\d{2}-\d{2} · 오늘의 금리 이야기$/);
  expect(texts(tree)).toContain('오늘 9번 더 만들 수 있어요');
  expect(texts(tree)).toContain('오늘의 금리 이야기');
  // open the episode detail: summary, keep switch, 자세히 (links only here)
- await press(byLabel(tree,'오늘의 금리 이야기 회차 상세'));
+ await press(byLabel(tree,ep.title+' 회차 상세'));
  expect(texts(tree)).not.toContain('한국은행, 기준금리 동결');
  await press(byLabel(tree,'자세히 펼치기'));
  expect(texts(tree)).toContain('한국은행, 기준금리 동결');
@@ -87,6 +94,26 @@ test('library → 오늘 뉴스 → 15분 만들기 → ready episode with hidde
  expect(texts(again)).toContain('한국어 라디오 저장 공간');
  expect(texts(again)).toContain('오늘의 금리 이야기');
  await renderer.act(async()=>again.unmount());
+
+ const manage=await mount(React.createElement(LongRadioScreen,{navigation:{goBack:jest.fn()},route:{}}));
+ await press(byLabel(manage,'오늘 뉴스 프로그램 소개'));
+ await press(byLabel(manage,ep.title+' 메뉴'));
+ await press(byLabel(manage,'이 회차 지우기'));
+ expect(texts(manage)).toContain('이 회차와 음성을 지울까요?');
+ await press(byText(manage,'취소'));
+ expect(koStore.koRadioState().episodes).toHaveLength(1);
+ await press(byLabel(manage,ep.title+' 메뉴'));
+ await press(byLabel(manage,'이 회차 지우기'));
+ AsyncStorage.setItem.mockRejectedValueOnce(new Error('synthetic storage failure'));
+ await press(byText(manage,'지우기'));
+ await flush();
+ expect(koStore.koRadioState().episodes).toHaveLength(1);
+ expect(texts(manage)).toContain('회차를 지우지 못했어요.');
+ await press(byText(manage,'지우기'));
+ await flush();
+ expect(koStore.koRadioState().episodes).toHaveLength(0);
+ expect(texts(manage)).not.toContain('오늘의 금리 이야기');
+ await renderer.act(async()=>manage.unmount());
 });
 
 test('topic program: length choice and new episode; old server message shows plainly',async()=>{

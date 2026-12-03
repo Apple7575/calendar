@@ -102,7 +102,7 @@ describe('record → save → review',()=>{
   await mount(recordScreen());
   await press('촬영 시작');
   expect(mockMedia.requestPermissionsAsync).toHaveBeenCalledWith(true);
-  expect(mockCam.record).toHaveBeenCalledWith({maxDuration:60});
+  expect(mockCam.record).toHaveBeenCalledWith(undefined);
   expect(mockSpeech.started).toBe(0); // 음성 인식은 녹화 시작 300ms 뒤
   await advance(350);
   expect(mockSpeech.started).toBe(1);
